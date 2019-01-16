@@ -20,9 +20,9 @@ public abstract class NodeEvaluator {
         this.world = blockView;
         this.mob = mobEntity;
         this.nodes.clear();
-        this.entityWidth = MathHelper.floor(mobEntity.width + 1.0F);
-        this.entityHeight = MathHelper.floor(mobEntity.height + 1.0F);
-        this.entityDepth = MathHelper.floor(mobEntity.width + 1.0F);
+        this.entityWidth = MathHelper.floor(mobEntity.m_64705399() + 1.0F);
+        this.entityHeight = MathHelper.floor(mobEntity.m_94915055() + 1.0F);
+        this.entityDepth = MathHelper.floor(mobEntity.m_64705399() + 1.0F);
     }
 
     public void done() {

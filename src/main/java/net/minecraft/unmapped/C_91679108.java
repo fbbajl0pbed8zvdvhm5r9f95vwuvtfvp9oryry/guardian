@@ -58,7 +58,6 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
 
     public C_91679108(World world) {
         super(EntityType.PILLAGER, world);
-        this.setSize(0.6F, 1.95F);
     }
 
     @Override
@@ -228,7 +227,7 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
     public void doRangedAttack(LivingEntity livingEntity, float f) {
         AbstractArrowEntity abstractArrowEntity = this.m_04572703(f);
         double d = livingEntity.x - this.x;
-        double e = livingEntity.getShape().minY + livingEntity.height / 3.0F - abstractArrowEntity.y;
+        double e = livingEntity.getShape().minY + livingEntity.m_94915055() / 3.0F - abstractArrowEntity.y;
         double g = livingEntity.z - this.z;
         double h = MathHelper.sqrt(d * d + g * g);
         abstractArrowEntity.dispense(d, e + h * 0.2F, g, 1.6F, 14 - this.world.getDifficulty().getId() * 4);

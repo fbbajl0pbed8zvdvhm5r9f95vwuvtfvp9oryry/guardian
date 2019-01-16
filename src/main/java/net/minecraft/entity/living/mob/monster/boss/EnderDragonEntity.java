@@ -76,17 +76,16 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
 
     public EnderDragonEntity(World world) {
         super(EntityType.ENDER_DRAGON, world);
-        this.head = new EnderDragonPart(this, "head", 6.0F, 6.0F);
-        this.neck = new EnderDragonPart(this, "neck", 6.0F, 6.0F);
-        this.body = new EnderDragonPart(this, "body", 8.0F, 8.0F);
-        this.tailBase = new EnderDragonPart(this, "tail", 4.0F, 4.0F);
-        this.tailMiddle = new EnderDragonPart(this, "tail", 4.0F, 4.0F);
-        this.tailEnd = new EnderDragonPart(this, "tail", 4.0F, 4.0F);
-        this.rightWing = new EnderDragonPart(this, "wing", 4.0F, 4.0F);
-        this.leftWing = new EnderDragonPart(this, "wing", 4.0F, 4.0F);
+        this.head = new EnderDragonPart(this, "head", 1.0F, 1.0F);
+        this.neck = new EnderDragonPart(this, "neck", 3.0F, 3.0F);
+        this.body = new EnderDragonPart(this, "body", 5.0F, 3.0F);
+        this.tailBase = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
+        this.tailMiddle = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
+        this.tailEnd = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
+        this.rightWing = new EnderDragonPart(this, "wing", 4.0F, 2.0F);
+        this.leftWing = new EnderDragonPart(this, "wing", 4.0F, 2.0F);
         this.parts = new EnderDragonPart[]{this.head, this.neck, this.body, this.tailBase, this.tailMiddle, this.tailEnd, this.rightWing, this.leftWing};
         this.setHealth(this.getMaxHealth());
-        this.setSize(16.0F, 8.0F);
         this.noClip = true;
         this.immuneToFire = true;
         this.ignoreCameraFrustum = true;
@@ -238,7 +237,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                         double t = MathHelper.clamp(
                             MathHelper.wrapDegrees(180.0 - MathHelper.fastAtan2(o, q) * 180.0F / (float)Math.PI - this.yaw), -50.0, 50.0
                         );
-                        Vec3d vec3d2 = new Vec3d(vec3d.x - this.x, vec3d.y - this.y, vec3d.z - this.z).normalize();
+                        Vec3d vec3d2 = vec3d.subtract(this.x, this.y, this.z).normalize();
                         Vec3d vec3d3 = new Vec3d(
                                 MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), this.velocityY, -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0))
                             )
@@ -266,22 +265,6 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                 }
 
                 this.bodyYaw = this.yaw;
-                this.head.width = 1.0F;
-                this.head.height = 1.0F;
-                this.neck.width = 3.0F;
-                this.neck.height = 3.0F;
-                this.tailBase.width = 2.0F;
-                this.tailBase.height = 2.0F;
-                this.tailMiddle.width = 2.0F;
-                this.tailMiddle.height = 2.0F;
-                this.tailEnd.width = 2.0F;
-                this.tailEnd.height = 2.0F;
-                this.body.height = 3.0F;
-                this.body.width = 5.0F;
-                this.rightWing.height = 2.0F;
-                this.rightWing.width = 4.0F;
-                this.leftWing.height = 3.0F;
-                this.leftWing.width = 4.0F;
                 Vec3d[] vec3ds = new Vec3d[this.parts.length];
 
                 for (int y = 0; y < this.parts.length; y++) {

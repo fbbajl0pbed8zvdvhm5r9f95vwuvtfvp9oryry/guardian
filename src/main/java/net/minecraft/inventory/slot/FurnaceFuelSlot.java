@@ -6,9 +6,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
 public class FurnaceFuelSlot extends InventorySlot {
-    private final FurnaceMenu<?> f_96145021;
+    private final FurnaceMenu f_96145021;
 
-    public FurnaceFuelSlot(FurnaceMenu<?> furnaceMenu, Inventory inventory, int i, int j, int k) {
+    public FurnaceFuelSlot(FurnaceMenu furnaceMenu, Inventory inventory, int i, int j, int k) {
         super(inventory, i, j, k);
         this.f_96145021 = furnaceMenu;
     }

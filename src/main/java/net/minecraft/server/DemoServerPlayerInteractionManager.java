@@ -6,6 +6,7 @@ import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
@@ -97,21 +98,13 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
 
     @Override
     public InteractionResult useBlock(
-        PlayerEntity playerEntity,
-        World world,
-        ItemStack itemStack,
-        InteractionHand interactionHand,
-        BlockPos blockPos,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, ItemStack itemStack, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (this.demoEnded) {
             this.sendDemoReminder();
             return InteractionResult.PASS;
         } else {
-            return super.useBlock(playerEntity, world, itemStack, interactionHand, blockPos, direction, f, g, h);
+            return super.useBlock(playerEntity, world, itemStack, interactionHand, blockHitResult);
         }
     }
 }

@@ -45,7 +45,7 @@ public class EnchantingTableMenu extends InventoryMenu {
     }
 
     public EnchantingTableMenu(int i, PlayerInventory playerInventory, C_69568211 c_69568211) {
-        super(i);
+        super(C_43668050.f_80858450, i);
         this.pos = c_69568211;
         this.addSlot(new InventorySlot(this.inventory, 0, 15, 47) {
             @Override
@@ -85,11 +85,6 @@ public class EnchantingTableMenu extends InventoryMenu {
         this.m_87151453(C_92821142.m_20466237(this.levelClues, 0));
         this.m_87151453(C_92821142.m_20466237(this.levelClues, 1));
         this.m_87151453(C_92821142.m_20466237(this.levelClues, 2));
-    }
-
-    @Override
-    public C_43668050<EnchantingTableMenu> m_20734866() {
-        return C_43668050.f_80858450;
     }
 
     @Override
@@ -251,13 +246,7 @@ public class EnchantingTableMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
-        return this.pos
-            .m_16477879(
-                (world, blockPos) -> world.getBlockState(blockPos).getBlock() != Blocks.ENCHANTING_TABLE
-                    ? false
-                    : playerEntity.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
-                true
-            );
+        return m_14973128(this.pos, playerEntity, Blocks.ENCHANTING_TABLE);
     }
 
     @Override

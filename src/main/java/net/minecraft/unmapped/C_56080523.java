@@ -228,7 +228,7 @@ public abstract class C_56080523<T extends BaseChunkGeneratorSettings> extends A
         int k = baseChunkGeneratorSettings.m_60442598();
         int l = baseChunkGeneratorSettings.m_69170476();
 
-        for (BlockPos blockPos : BlockPos.iterateRegion(i, 0, j, i + 16, 0, j + 16)) {
+        for (BlockPos blockPos : BlockPos.iterateRegion(i, 0, j, i + 15, 0, j + 15)) {
             if (l > 0) {
                 for (int m = l; m >= l - 4; m--) {
                     if (m >= l - random.nextInt(5)) {

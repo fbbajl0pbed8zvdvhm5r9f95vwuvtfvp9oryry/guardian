@@ -18,7 +18,7 @@ public class PlaceRecipeC2SPacket implements Packet<ServerPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public PlaceRecipeC2SPacket(int i, Recipe recipe, boolean bl) {
+    public PlaceRecipeC2SPacket(int i, Recipe<?> recipe, boolean bl) {
         this.menuId = i;
         this.recipe = recipe.getId();
         this.shift = bl;

@@ -15,7 +15,6 @@ import net.minecraft.world.World;
 public class MooshroomEntity extends CowEntity {
     public MooshroomEntity(World world) {
         super(EntityType.MOOSHROOM, world);
-        this.setSize(0.9F, 1.4F);
         this.spawnableBlock = Blocks.MYCELIUM;
     }
 
@@ -32,7 +31,7 @@ public class MooshroomEntity extends CowEntity {
 
             return true;
         } else if (itemStack.getItem() == Items.SHEARS && this.getBreedingAge() >= 0) {
-            this.world.addParticle(ParticleTypes.EXPLOSION, this.x, this.y + this.height / 2.0F, this.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.EXPLOSION, this.x, this.y + this.m_94915055() / 2.0F, this.z, 0.0, 0.0, 0.0);
             if (!this.world.isClient) {
                 this.remove();
                 CowEntity cowEntity = new CowEntity(this.world);
@@ -46,7 +45,7 @@ public class MooshroomEntity extends CowEntity {
                 this.world.addEntity(cowEntity);
 
                 for (int i = 0; i < 5; i++) {
-                    this.world.addEntity(new ItemEntity(this.world, this.x, this.y + this.height, this.z, new ItemStack(Blocks.RED_MUSHROOM)));
+                    this.world.addEntity(new ItemEntity(this.world, this.x, this.y + this.m_94915055(), this.z, new ItemStack(Blocks.RED_MUSHROOM)));
                 }
 
                 itemStack.takeDamageAndBreak(1, playerEntity);

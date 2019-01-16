@@ -25,29 +25,29 @@ public class EndGatewayFeature extends Feature<EndGatewayConfiguration> {
         BlockPos blockPos,
         EndGatewayConfiguration endGatewayConfiguration
     ) {
-        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos.add(-1, -2, -1), blockPos.add(1, 2, 1))) {
-            boolean bl = mutable.getX() == blockPos.getX();
-            boolean bl2 = mutable.getY() == blockPos.getY();
-            boolean bl3 = mutable.getZ() == blockPos.getZ();
-            boolean bl4 = Math.abs(mutable.getY() - blockPos.getY()) == 2;
+        for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-1, -2, -1), blockPos.add(1, 2, 1))) {
+            boolean bl = blockPos2.getX() == blockPos.getX();
+            boolean bl2 = blockPos2.getY() == blockPos.getY();
+            boolean bl3 = blockPos2.getZ() == blockPos.getZ();
+            boolean bl4 = Math.abs(blockPos2.getY() - blockPos.getY()) == 2;
             if (bl && bl2 && bl3) {
-                BlockPos blockPos2 = mutable.immutable();
-                this.setBlockState(worldAccess, blockPos2, Blocks.END_GATEWAY.defaultState());
+                BlockPos blockPos3 = blockPos2.immutable();
+                this.setBlockState(worldAccess, blockPos3, Blocks.END_GATEWAY.defaultState());
                 if (endGatewayConfiguration.isExitExact()) {
-                    BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos2);
+                    BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos3);
                     if (blockEntity instanceof EndGatewayBlockEntity) {
                         EndGatewayBlockEntity endGatewayBlockEntity = (EndGatewayBlockEntity)blockEntity;
                         endGatewayBlockEntity.setExitPos(TheEndDimension.SPAWN_POINT);
                     }
                 }
             } else if (bl2) {
-                this.setBlockState(worldAccess, mutable, Blocks.AIR.defaultState());
+                this.setBlockState(worldAccess, blockPos2, Blocks.AIR.defaultState());
             } else if (bl4 && bl && bl3) {
-                this.setBlockState(worldAccess, mutable, Blocks.BEDROCK.defaultState());
+                this.setBlockState(worldAccess, blockPos2, Blocks.BEDROCK.defaultState());
             } else if ((bl || bl3) && !bl4) {
-                this.setBlockState(worldAccess, mutable, Blocks.BEDROCK.defaultState());
+                this.setBlockState(worldAccess, blockPos2, Blocks.BEDROCK.defaultState());
             } else {
-                this.setBlockState(worldAccess, mutable, Blocks.AIR.defaultState());
+                this.setBlockState(worldAccess, blockPos2, Blocks.AIR.defaultState());
             }
         }
 

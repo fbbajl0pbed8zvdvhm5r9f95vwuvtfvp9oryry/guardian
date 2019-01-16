@@ -23,12 +23,13 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.state.property.Properties;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_17247191;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public class FallingBlockEntity extends Entity {
@@ -50,8 +51,7 @@ public class FallingBlockEntity extends Entity {
         this(world);
         this.state = blockState;
         this.blocksBuilding = true;
-        this.setSize(0.98F, 0.98F);
-        this.setPosition(d, e + (1.0F - this.height) / 2.0F, f);
+        this.setPosition(d, e + (1.0F - this.m_94915055()) / 2.0F, f);
         this.velocityX = 0.0;
         this.velocityY = 0.0;
         this.velocityZ = 0.0;
@@ -120,10 +120,18 @@ public class FallingBlockEntity extends Entity {
                 boolean bl2 = bl && this.world.getFluidState(blockPos2).is(FluidTags.WATER);
                 double d = this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ;
                 if (bl && d > 1.0) {
-                    HitResult hitResult = this.world
-                        .rayTrace(new Vec3d(this.lastX, this.lastY, this.lastZ), new Vec3d(this.x, this.y, this.z), RayTraceFluidContext.SOURCE_ONLY);
-                    if (hitResult != null && this.world.getFluidState(hitResult.getPos()).is(FluidTags.WATER)) {
-                        blockPos2 = hitResult.getPos();
+                    BlockHitResult blockHitResult = this.world
+                        .m_67280428(
+                            new C_17247191(
+                                new Vec3d(this.lastX, this.lastY, this.lastZ),
+                                new Vec3d(this.x, this.y, this.z),
+                                C_17247191.C_72602206.OUTLINE,
+                                C_17247191.C_33598565.SOURCE_ONLY,
+                                this
+                            )
+                        );
+                    if (blockHitResult.getType() != HitResult.Type.MISS && this.world.getFluidState(blockHitResult.getPos()).is(FluidTags.WATER)) {
+                        blockPos2 = blockHitResult.getPos();
                         bl2 = true;
                     }
                 }

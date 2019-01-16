@@ -21,8 +21,10 @@ import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -51,7 +53,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         switch ((Direction)blockState.get(FACING)) {
             case DOWN:
                 return DOWN_SHAPE;
@@ -121,15 +123,7 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (world.isClient) {
             return true;

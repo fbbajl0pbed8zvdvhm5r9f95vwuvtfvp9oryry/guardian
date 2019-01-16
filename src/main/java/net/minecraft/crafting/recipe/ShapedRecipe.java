@@ -14,7 +14,6 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
@@ -24,7 +23,7 @@ import net.minecraft.util.JsonUtils;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
-public class ShapedRecipe implements Recipe {
+public class ShapedRecipe implements CraftingRecipe {
     private final int width;
     private final int height;
     private final DefaultedList<Ingredient> ingredients;
@@ -47,7 +46,7 @@ public class ShapedRecipe implements Recipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializers<?> getSerializer() {
         return RecipeSerializers.SHAPED_RECIPE;
     }
 
@@ -73,14 +72,7 @@ public class ShapedRecipe implements Recipe {
         return i >= this.width && j >= this.height;
     }
 
-    @Override
-    public boolean matches(Inventory inventory, World world) {
-        if (!(inventory instanceof CraftingInventory)) {
-            return false;
-        }
-
-        CraftingInventory craftingInventory = (CraftingInventory)inventory;
-
+    public boolean matches(CraftingInventory craftingInventory, World world) {
         for (int i = 0; i <= craftingInventory.m_20993384() - this.width; i++) {
             for (int j = 0; j <= craftingInventory.m_67861874() - this.height; j++) {
                 if (this.matches(craftingInventory, i, j, true)) {
@@ -119,8 +111,7 @@ public class ShapedRecipe implements Recipe {
         return true;
     }
 
-    @Override
-    public ItemStack getResult(Inventory inventory) {
+    public ItemStack getResult(CraftingInventory craftingInventory) {
         return this.getResult().copy();
     }
 
@@ -273,8 +264,8 @@ public class ShapedRecipe implements Recipe {
         return new ItemStack(item, i);
     }
 
-    public static class Serializer implements RecipeSerializer<ShapedRecipe> {
-        public ShapedRecipe fromJson(Identifier identifier, JsonObject jsonObject) {
+    public static class Serializer implements RecipeSerializers<ShapedRecipe> {
+        public ShapedRecipe m_25437233(Identifier identifier, JsonObject jsonObject) {
             String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
             Map<String, Ingredient> map = ShapedRecipe.keyFromJson(JsonUtils.getJsonObject(jsonObject, "key"));
             String[] strings = ShapedRecipe.shrink(ShapedRecipe.patternFromJson(JsonUtils.getJsonArray(jsonObject, "pattern")));
@@ -285,12 +276,7 @@ public class ShapedRecipe implements Recipe {
             return new ShapedRecipe(identifier, string, i, j, defaultedList, itemStack);
         }
 
-        @Override
-        public String getName() {
-            return "crafting_shaped";
-        }
-
-        public ShapedRecipe deserialize(Identifier identifier, PacketByteBuf packetByteBuf) {
+        public ShapedRecipe m_69221259(Identifier identifier, PacketByteBuf packetByteBuf) {
             int i = packetByteBuf.readVarInt();
             int j = packetByteBuf.readVarInt();
             String string = packetByteBuf.readString(32767);
@@ -304,7 +290,7 @@ public class ShapedRecipe implements Recipe {
             return new ShapedRecipe(identifier, string, i, j, defaultedList, itemStack);
         }
 
-        public void serialize(PacketByteBuf packetByteBuf, ShapedRecipe shapedRecipe) {
+        public void m_35013791(PacketByteBuf packetByteBuf, ShapedRecipe shapedRecipe) {
             packetByteBuf.writeVarInt(shapedRecipe.width);
             packetByteBuf.writeVarInt(shapedRecipe.height);
             packetByteBuf.writeString(shapedRecipe.group);

@@ -11,7 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GameGui;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.resource.Identifier;
@@ -152,7 +152,7 @@ public class MapRenderer implements AutoCloseable {
                             0.0F + mapDecoration.getX() / 2.0F + 64.0F - o * p / 2.0F, 0.0F + mapDecoration.getY() / 2.0F + 64.0F + 4.0F, -0.025F
                         );
                         GlStateManager.scale(p, p, 1.0F);
-                        GameGui.fill(-1, -1, (int)o, 9 - 1, Integer.MIN_VALUE);
+                        GuiElement.fill(-1, -1, (int)o, 9 - 1, Integer.MIN_VALUE);
                         GlStateManager.translate(0.0F, 0.0F, -0.1F);
                         textRenderer.draw(string, 0.0F, 0.0F, -1);
                         GlStateManager.popMatrix();

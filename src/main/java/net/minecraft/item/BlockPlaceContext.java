@@ -4,6 +4,8 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.World;
 
 public class BlockPlaceContext extends ItemUseContext {
@@ -11,48 +13,36 @@ public class BlockPlaceContext extends ItemUseContext {
     protected boolean replace = true;
 
     public BlockPlaceContext(ItemUseContext itemUseContext) {
-        this(
-            itemUseContext.getWorld(),
-            itemUseContext.getPlayer(),
-            itemUseContext.getItem(),
-            itemUseContext.getPos(),
-            itemUseContext.getFace(),
-            itemUseContext.getFaceX(),
-            itemUseContext.getFaceY(),
-            itemUseContext.getFaceZ()
-        );
+        this(itemUseContext.getWorld(), itemUseContext.getPlayer(), itemUseContext.getItem(), itemUseContext.f_45692984);
     }
 
-    protected BlockPlaceContext(
-        World world, @Nullable PlayerEntity playerEntity, ItemStack itemStack, BlockPos blockPos, Direction direction, float f, float g, float h
-    ) {
-        super(world, playerEntity, itemStack, blockPos, direction, f, g, h);
-        this.offsetPos = this.pos.offset(this.face);
-        this.replace = this.getWorld().getBlockState(this.pos).canBeReplaced(this);
+    protected BlockPlaceContext(World world, @Nullable PlayerEntity playerEntity, ItemStack itemStack, BlockHitResult blockHitResult) {
+        super(world, playerEntity, itemStack, blockHitResult);
+        this.offsetPos = blockHitResult.getPos().offset(blockHitResult.getFace());
+        this.replace = world.getBlockState(blockHitResult.getPos()).canBeReplaced(this);
     }
 
-    private BlockPlaceContext(BlockPlaceContext blockPlaceContext, BlockPos blockPos, Direction direction) {
-        super(
+    public static BlockPlaceContext m_93300922(BlockPlaceContext blockPlaceContext, BlockPos blockPos, Direction direction) {
+        return new BlockPlaceContext(
             blockPlaceContext.getWorld(),
             blockPlaceContext.getPlayer(),
             blockPlaceContext.getItem(),
-            blockPos.offset(direction.getOpposite()),
-            direction,
-            blockPlaceContext.getFaceX(),
-            blockPlaceContext.getFaceY(),
-            blockPlaceContext.getFaceZ()
+            new BlockHitResult(
+                new Vec3d(
+                    blockPos.getX() + 0.5 + direction.getOffsetX() * 0.5,
+                    blockPos.getY() + 0.5 + direction.getOffsetY() * 0.5,
+                    blockPos.getZ() + 0.5 + direction.getOffsetZ() * 0.5
+                ),
+                direction,
+                blockPos,
+                false
+            )
         );
-        this.offsetPos = blockPos;
-        this.replace = false;
-    }
-
-    public static BlockPlaceContext m_93300922(BlockPlaceContext blockPlaceContext, BlockPos.Mutable mutable, Direction direction) {
-        return new BlockPlaceContext(blockPlaceContext, mutable, direction);
     }
 
     @Override
     public BlockPos getPos() {
-        return this.replace ? this.pos : this.offsetPos;
+        return this.replace ? super.getPos() : this.offsetPos;
     }
 
     public boolean canPlace() {
@@ -73,15 +63,16 @@ public class BlockPlaceContext extends ItemUseContext {
             return directions;
         }
 
+        Direction direction = this.getFace();
         int i = 0;
 
-        while (i < directions.length && directions[i] != this.face.getOpposite()) {
+        while (i < directions.length && directions[i] != direction.getOpposite()) {
             i++;
         }
 
         if (i > 0) {
             System.arraycopy(directions, 0, directions, 1, i);
-            directions[0] = this.face.getOpposite();
+            directions[0] = direction.getOpposite();
         }
 
         return directions;

@@ -10,6 +10,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -36,7 +37,7 @@ public class EndRodBlock extends FacingBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         switch (blockState.get(FACING).getAxis()) {
             case X:
             default:

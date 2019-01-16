@@ -14,9 +14,11 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.unmapped.C_95330409;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -42,7 +44,7 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements C_95330409 {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         if (!blockState.get(OPEN)) {
             return blockState.get(HALF) == StairHalf.TOP ? TOP_SHAPE : BOTTOM_SHAPE;
         }
@@ -76,15 +78,7 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements C_95330409 {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (this.material == Material.IRON) {
             return false;
@@ -134,7 +128,8 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements C_95330409 {
         FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
         Direction direction = blockPlaceContext.getFace();
         if (!blockPlaceContext.canReplace() && direction.getAxis().isHorizontal()) {
-            blockState = blockState.set(FACING, direction).set(HALF, blockPlaceContext.getFaceY() > 0.5F ? StairHalf.TOP : StairHalf.BOTTOM);
+            blockState = blockState.set(FACING, direction)
+                .set(HALF, blockPlaceContext.m_97766456().y - blockPlaceContext.getPos().getY() > 0.5 ? StairHalf.TOP : StairHalf.BOTTOM);
         } else {
             blockState = blockState.set(FACING, blockPlaceContext.getFacing().getOpposite())
                 .set(HALF, direction == Direction.UP ? StairHalf.BOTTOM : StairHalf.TOP);

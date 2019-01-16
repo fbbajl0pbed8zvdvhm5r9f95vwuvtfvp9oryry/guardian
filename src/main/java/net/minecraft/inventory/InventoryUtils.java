@@ -2,6 +2,7 @@ package net.minecraft.inventory;
 
 import java.util.Random;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DefaultedList;
@@ -30,15 +31,16 @@ public class InventoryUtils {
     }
 
     public static void dropItem(World world, double d, double e, double f, ItemStack itemStack) {
-        float g = 0.75F;
-        float h = 0.125F;
-        float i = RANDOM.nextFloat() * 0.75F + 0.125F;
-        float j = RANDOM.nextFloat() * 0.75F;
-        float k = RANDOM.nextFloat() * 0.75F + 0.125F;
+        float g = EntityType.ITEM.m_20079164();
+        float h = 1.0F - g;
+        float i = g / 2.0F;
+        float j = RANDOM.nextFloat() * h + i;
+        float k = RANDOM.nextFloat() * h;
+        float l = RANDOM.nextFloat() * h + i;
 
         while (!itemStack.isEmpty()) {
-            ItemEntity itemEntity = new ItemEntity(world, d + i, e + j, f + k, itemStack.split(RANDOM.nextInt(21) + 10));
-            float l = 0.05F;
+            ItemEntity itemEntity = new ItemEntity(world, d + j, e + k, f + l, itemStack.split(RANDOM.nextInt(21) + 10));
+            float m = 0.05F;
             itemEntity.velocityX = RANDOM.nextGaussian() * 0.05F;
             itemEntity.velocityY = RANDOM.nextGaussian() * 0.05F + 0.2F;
             itemEntity.velocityZ = RANDOM.nextGaussian() * 0.05F;

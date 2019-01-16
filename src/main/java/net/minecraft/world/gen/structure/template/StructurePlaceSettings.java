@@ -15,7 +15,7 @@ import net.minecraft.world.gen.structure.StructureBox;
 public class StructurePlaceSettings {
     private BlockMirror mirror = BlockMirror.NONE;
     private BlockRotation rotation = BlockRotation.NONE;
-    private BlockPos pivot = new BlockPos(0, 0, 0);
+    private BlockPos pivot = BlockPos.ORIGIN;
     private boolean ignoreEntities;
     @Nullable
     private ChunkPos pos;

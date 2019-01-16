@@ -43,7 +43,6 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.unmapped.C_43668050;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
@@ -250,6 +249,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
             int i = selectedTab;
             selectedTab = -1;
             this.setSelectedTab(CreativeModeTab.ALL[i]);
+            this.minecraft.player.playerMenu.removeListener(this.listener);
             this.listener = new CreativeInventoryListener(this.minecraft);
             this.minecraft.player.playerMenu.addListener(this.listener);
         } else {
@@ -863,7 +863,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
         public final DefaultedList<ItemStack> items = DefaultedList.ofNull();
 
         public CreativePlayerMenu(PlayerEntity playerEntity) {
-            super(-1);
+            super(null, 0);
             PlayerInventory playerInventory = playerEntity.inventory;
 
             for (int i = 0; i < 5; i++) {
@@ -921,17 +921,12 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
 
         @Override
         public boolean canRemoveForPickupAll(ItemStack itemStack, InventorySlot inventorySlot) {
-            return inventorySlot.y > 90;
+            return inventorySlot.inventory != CreativeInventoryScreen.INVENTORY;
         }
 
         @Override
         public boolean canClickDragInto(InventorySlot inventorySlot) {
-            return inventorySlot.inventory instanceof PlayerInventory || inventorySlot.y > 90 && inventorySlot.x <= 162;
-        }
-
-        @Override
-        public C_43668050<CreativeInventoryScreen.CreativePlayerMenu> m_20734866() {
-            throw new UnsupportedOperationException("This menu can't be created in normal way");
+            return inventorySlot.inventory != CreativeInventoryScreen.INVENTORY;
         }
     }
 

@@ -11,7 +11,6 @@ import net.minecraft.world.World;
 public class CodEntity extends SchoolingFishEntity {
     public CodEntity(World world) {
         super(EntityType.COD, world);
-        this.setSize(0.5F, 0.3F);
     }
 
     @Override

@@ -64,7 +64,6 @@ public class DolphinEntity extends WaterMobEntity {
 
     public DolphinEntity(World world) {
         super(EntityType.DOLPHIN, world);
-        this.setSize(0.9F, 0.6F);
         this.movementControl = new DolphinEntity.MovementControl(this);
         this.lookControl = new LookControl(this, 10);
         this.setCanPickupLoot(true);
@@ -284,9 +283,9 @@ public class DolphinEntity extends WaterMobEntity {
             this.world
                 .addParticle(
                     particleOptions,
-                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
-                    this.y + 0.2F + this.random.nextFloat() * this.height,
-                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    this.x + this.random.nextFloat() * this.m_64705399() * 2.0F - this.m_64705399(),
+                    this.y + 0.2F + this.random.nextFloat() * this.m_94915055(),
+                    this.z + this.random.nextFloat() * this.m_64705399() * 2.0F - this.m_64705399(),
                     d,
                     e,
                     f

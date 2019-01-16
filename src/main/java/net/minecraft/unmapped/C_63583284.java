@@ -719,6 +719,7 @@ public class C_63583284 implements Consumer<BiConsumer<Identifier, LootTable.C_9
         this.m_31928298(Blocks.DIORITE_WALL);
         this.m_31928298(Blocks.LOOM);
         this.m_31928298(Blocks.SCAFFOLDING);
+        this.m_31928298(Blocks.COMPOSTER);
         this.m_18133326(Blocks.FARMLAND, Blocks.DIRT);
         this.m_18133326(Blocks.TRIPWIRE, Items.STRING);
         this.m_18133326(Blocks.GRASS_PATH, Blocks.DIRT);

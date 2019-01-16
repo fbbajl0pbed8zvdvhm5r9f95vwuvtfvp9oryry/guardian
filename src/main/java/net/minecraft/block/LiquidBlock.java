@@ -1,10 +1,8 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -24,6 +22,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -36,7 +35,6 @@ public class LiquidBlock extends Block implements Bucketable {
     public static final IntegerProperty LEVEL = net.minecraft.state.property.Properties.LEVEL_15;
     protected final FlowingFluid liquid;
     private final List<FluidState> fluidStates;
-    private final Map<BlockState, VoxelShape> shapes = Maps.newIdentityHashMap();
 
     protected LiquidBlock(FlowingFluid flowingFluid, Block.Properties properties) {
         super(properties);
@@ -73,24 +71,10 @@ public class LiquidBlock extends Block implements Bucketable {
         return this.fluidStates.get(Math.min(i, 8));
     }
 
-    @Override
-    public boolean canRayTrace(BlockState blockState) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldNotRender(BlockState blockState, BlockState blockState2, Direction direction) {
         return blockState2.getFluidState().getFluid().is(this.liquid) ? true : super.hasAmbientOcclusion(blockState);
-    }
-
-    @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        FluidState fluidState = blockView.getFluidState(blockPos.up());
-        return fluidState.getFluid().is(this.liquid) ? VoxelShapes.block() : this.shapes.computeIfAbsent(blockState, blockStatex -> {
-            FluidState fluidStatex = blockStatex.getFluidState();
-            return VoxelShapes.block(0.0, 0.0, 0.0, 1.0, fluidStatex.getHeight(), 1.0);
-        });
     }
 
     @Override
@@ -101,6 +85,11 @@ public class LiquidBlock extends Block implements Bucketable {
     @Override
     public List<ItemStack> getDropItems(BlockState blockState, LootContext.Builder builder) {
         return Collections.emptyList();
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
+        return VoxelShapes.empty();
     }
 
     @Override
@@ -152,7 +141,7 @@ public class LiquidBlock extends Block implements Bucketable {
                     return false;
                 }
 
-                if (fluidState.getHeight() >= 0.44444445F) {
+                if (fluidState.getHeight(world, blockPos) >= 0.44444445F) {
                     world.setBlockState(blockPos, Blocks.COBBLESTONE.defaultState());
                     this.fizz(world, blockPos);
                     return false;

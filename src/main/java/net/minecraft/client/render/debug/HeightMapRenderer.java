@@ -39,12 +39,11 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
         );
         GlStateManager.disableBoundTexture();
         BlockPos blockPos = new BlockPos(playerEntity.x, 0.0, playerEntity.z);
-        Iterable<BlockPos> iterable = BlockPos.iterateRegion(blockPos.add(-40, 0, -40), blockPos.add(40, 0, 40));
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
-        for (BlockPos blockPos2 : iterable) {
+        for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-40, 0, -40), blockPos.add(40, 0, 40))) {
             int i = worldAccess.getHeight(HeightMap.Type.WORLD_SURFACE_WORLDGEN, blockPos2.getX(), blockPos2.getZ());
             if (worldAccess.getBlockState(blockPos2.add(0, i, 0).down()).isAir()) {
                 WorldRenderer.addVerticesForShape(

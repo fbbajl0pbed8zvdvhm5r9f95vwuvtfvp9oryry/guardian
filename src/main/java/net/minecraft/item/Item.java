@@ -23,6 +23,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_17247191;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
@@ -33,7 +34,6 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public class Item implements ItemLike {
@@ -71,8 +71,7 @@ public class Item implements ItemLike {
 
     @Deprecated
     public static Item byBlock(Block block) {
-        Item item = BLOCK_ITEMS.get(block);
-        return item == null ? Items.AIR : item;
+        return BLOCK_ITEMS.getOrDefault(block, Items.AIR);
     }
 
     public Item(Item.Properties properties) {
@@ -254,24 +253,20 @@ public class Item implements ItemLike {
         return this.getMaxStackSize() == 1 && this.isDamageable();
     }
 
-    @Nullable
-    protected HitResult getUseTarget(World world, PlayerEntity playerEntity, boolean bl) {
+    protected static HitResult getUseTarget(World world, PlayerEntity playerEntity, C_17247191.C_33598565 c_33598565) {
         float f = playerEntity.pitch;
         float g = playerEntity.yaw;
-        double d = playerEntity.x;
-        double e = playerEntity.y + playerEntity.getEyeHeight();
-        double h = playerEntity.z;
-        Vec3d vec3d = new Vec3d(d, e, h);
-        float i = MathHelper.cos(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float j = MathHelper.sin(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float k = -MathHelper.cos(-f * (float) (Math.PI / 180.0));
-        float l = MathHelper.sin(-f * (float) (Math.PI / 180.0));
-        float m = j * k;
-        float n = l;
-        float o = i * k;
-        double p = 5.0;
-        Vec3d vec3d2 = vec3d.add(m * 5.0, n * 5.0, o * 5.0);
-        return world.rayTrace(vec3d, vec3d2, bl ? RayTraceFluidContext.SOURCE_ONLY : RayTraceFluidContext.NEVER, false, false);
+        Vec3d vec3d = playerEntity.getEyePosition(1.0F);
+        float h = MathHelper.cos(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float i = MathHelper.sin(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float j = -MathHelper.cos(-f * (float) (Math.PI / 180.0));
+        float k = MathHelper.sin(-f * (float) (Math.PI / 180.0));
+        float l = i * j;
+        float m = k;
+        float n = h * j;
+        double d = 5.0;
+        Vec3d vec3d2 = vec3d.add(l * 5.0, m * 5.0, n * 5.0);
+        return world.m_67280428(new C_17247191(vec3d, vec3d2, C_17247191.C_72602206.OUTLINE, c_33598565, playerEntity));
     }
 
     public int getEnchantability() {

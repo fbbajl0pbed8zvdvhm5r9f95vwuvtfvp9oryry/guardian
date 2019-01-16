@@ -84,6 +84,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
 
             this.onTextChanged(this.id, string);
             this.setCursorToEnd();
+            this.setSelectionEnd(this.selectionStart);
         }
     }
 

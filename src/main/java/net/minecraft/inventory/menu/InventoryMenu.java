@@ -7,18 +7,17 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.unmapped.C_43668050;
 import net.minecraft.unmapped.C_45135695;
+import net.minecraft.unmapped.C_69568211;
 import net.minecraft.unmapped.C_92821142;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.MathHelper;
@@ -28,6 +27,8 @@ public abstract class InventoryMenu {
     private final DefaultedList<ItemStack> items = DefaultedList.ofNull();
     public final List<InventorySlot> slots = Lists.newArrayList();
     private final List<C_92821142> f_82220217 = Lists.newArrayList();
+    @Nullable
+    private final C_43668050<?> f_23107462;
     public final int networkId;
     @Environment(EnvType.CLIENT)
     private short nextInteractionId;
@@ -37,11 +38,27 @@ public abstract class InventoryMenu {
     private final List<InventoryMenuListener> listeners = Lists.newArrayList();
     private final Set<PlayerEntity> restrictedPlayers = Sets.newHashSet();
 
-    public InventoryMenu(int i) {
+    protected InventoryMenu(@Nullable C_43668050<?> c_43668050, int i) {
+        this.f_23107462 = c_43668050;
         this.networkId = i;
     }
 
-    public abstract C_43668050<?> m_20734866();
+    protected static boolean m_14973128(C_69568211 c_69568211, PlayerEntity playerEntity, Block block) {
+        return c_69568211.m_16477879(
+            (world, blockPos) -> world.getBlockState(blockPos).getBlock() != block
+                ? false
+                : playerEntity.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
+            true
+        );
+    }
+
+    public C_43668050<?> m_20734866() {
+        if (this.f_23107462 == null) {
+            throw new UnsupportedOperationException("Unable to construct this menu by type");
+        } else {
+            return this.f_23107462;
+        }
+    }
 
     protected static void m_81676992(Inventory inventory, int i) {
         int j = inventory.getSize();
@@ -76,13 +93,11 @@ public abstract class InventoryMenu {
     }
 
     public void addListener(InventoryMenuListener inventoryMenuListener) {
-        if (this.listeners.contains(inventoryMenuListener)) {
-            throw new IllegalArgumentException("Listener already listening");
+        if (!this.listeners.contains(inventoryMenuListener)) {
+            this.listeners.add(inventoryMenuListener);
+            inventoryMenuListener.onMenuChanged(this, this.getItems());
+            this.updateListeners();
         }
-
-        this.listeners.add(inventoryMenuListener);
-        inventoryMenuListener.onMenuChanged(this, this.getItems());
-        this.updateListeners();
     }
 
     @Environment(EnvType.CLIENT)
@@ -593,20 +608,6 @@ public abstract class InventoryMenu {
 
         f /= inventory.getSize();
         return MathHelper.floor(f * 14.0F) + (i > 0 ? 1 : 0);
-    }
-
-    protected void updateCraftingMenuSlot(World world, PlayerEntity playerEntity, Inventory inventory, ResultInventory resultInventory) {
-        if (!world.isClient) {
-            ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)playerEntity;
-            ItemStack itemStack = ItemStack.EMPTY;
-            Recipe recipe = world.getServer().getCraftingManager().findRecipe(inventory, world);
-            if (resultInventory.shouldCraftRecipe(world, serverPlayerEntity, recipe) && recipe != null) {
-                itemStack = recipe.getResult(inventory);
-            }
-
-            resultInventory.setItem(0, itemStack);
-            serverPlayerEntity.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(this.networkId, 0, itemStack));
-        }
     }
 }
 

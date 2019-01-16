@@ -98,9 +98,9 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
             this.world
                 .addParticle(
                     particleOptions,
-                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
-                    this.y + 0.5 + this.random.nextFloat() * this.height,
-                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    this.x + this.random.nextFloat() * this.m_64705399() * 2.0F - this.m_64705399(),
+                    this.y + 0.5 + this.random.nextFloat() * this.m_94915055(),
+                    this.z + this.random.nextFloat() * this.m_64705399() * 2.0F - this.m_64705399(),
                     d,
                     e,
                     f

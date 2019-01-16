@@ -419,7 +419,7 @@ public class Blocks {
         "crafting_table", new CraftingTableBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD))
     );
     public static final Block WHEAT = register(
-        "wheat", new WheatBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS))
+        "wheat", new WheatBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.CROP))
     );
     public static final Block FARMLAND = register(
         "farmland", new FarmlandBlock(Block.Properties.of(Material.DIRT).ticksRandomly().strength(0.6F).sounds(BlockSounds.GRAVEL))
@@ -738,7 +738,7 @@ public class Blocks {
         "nether_brick_stairs", new StairsBlock(NETHER_BRICKS.defaultState(), Block.Properties.copy(NETHER_BRICKS))
     );
     public static final Block NETHER_WART = register(
-        "nether_wart", new NetherWartBlock(Block.Properties.of(Material.PLANT, MapColor.RED).noCollision().ticksRandomly())
+        "nether_wart", new NetherWartBlock(Block.Properties.of(Material.PLANT, MapColor.RED).noCollision().ticksRandomly().sounds(BlockSounds.NETHER_WART))
     );
     public static final Block ENCHANTING_TABLE = register(
         "enchanting_table", new EnchantingTableBlock(Block.Properties.of(Material.STONE, MapColor.RED).strength(5.0F, 1200.0F))
@@ -852,10 +852,10 @@ public class Blocks {
     );
     public static final Block POTTED_CACTUS = register("potted_cactus", new FlowerPotBlock(CACTUS, Block.Properties.of(Material.DECORATION).instabreak()));
     public static final Block CARROTS = register(
-        "carrots", new CarrotsBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS))
+        "carrots", new CarrotsBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.CROP))
     );
     public static final Block POTATOES = register(
-        "potatoes", new PotatoesBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS))
+        "potatoes", new PotatoesBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.CROP))
     );
     public static final Block OAK_BUTTON = register(
         "oak_button", new WoodenButtonBlock(Block.Properties.of(Material.DECORATION).noCollision().strength(0.5F).sounds(BlockSounds.WOOD))
@@ -1409,7 +1409,7 @@ public class Blocks {
     public static final Block PURPUR_STAIRS = register("purpur_stairs", new StairsBlock(PURPUR_BLOCK.defaultState(), Block.Properties.copy(PURPUR_BLOCK)));
     public static final Block END_BRICKS = register("end_stone_bricks", new Block(Block.Properties.of(Material.STONE, MapColor.SAND).strength(0.8F)));
     public static final Block BEETROOTS = register(
-        "beetroots", new BeetrootsBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS))
+        "beetroots", new BeetrootsBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.CROP))
     );
     public static final Block GRASS_PATH = register(
         "grass_path", new GrassPathBlock(Block.Properties.of(Material.DIRT).strength(0.65F).sounds(BlockSounds.GRASS))
@@ -1895,7 +1895,7 @@ public class Blocks {
     public static final Block END_STONE_BRICK_WALL = register("end_stone_brick_wall", new WallBlock(Block.Properties.copy(END_BRICKS)));
     public static final Block DIORITE_WALL = register("diorite_wall", new WallBlock(Block.Properties.copy(DIORITE)));
     public static final Block SCAFFOLDING = register(
-        "scaffolding", new ScaffoldingBlock(Block.Properties.of(Material.DECORATION).noCollision().strength(2.0F, 3.0F).sounds(BlockSounds.SCAFFOLDING))
+        "scaffolding", new ScaffoldingBlock(Block.Properties.of(Material.DECORATION).noCollision().sounds(BlockSounds.SCAFFOLDING))
     );
     public static final Block LOOM = register("loom", new LoomBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD)));
     public static final Block BARREL = register("barrel", new BarrelBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD)));
@@ -1921,12 +1921,12 @@ public class Blocks {
     public static final Block LANTERN = register(
         "lantern", new LanternBlock(Block.Properties.of(Material.IRON).strength(3.5F).sounds(BlockSounds.METAL).lightLevel(15))
     );
-    public static final Block SWEET_BERRY_BUSH = register(
-        "sweet_berry_bush", new BerryBushBlock(Block.Properties.of(Material.PLANT).ticksRandomly().noCollision())
-    );
     public static final Block CAMPFIRE = register(
         "campfire",
-        new CampfireBlock(Block.Properties.of(Material.WOOD, MapColor.SPRUCE).strength(2.0F).sounds(BlockSounds.WOOD).lightLevel(9).ticksRandomly())
+        new CampfireBlock(Block.Properties.of(Material.WOOD, MapColor.SPRUCE).strength(2.0F).sounds(BlockSounds.WOOD).lightLevel(15).ticksRandomly())
+    );
+    public static final Block SWEET_BERRY_BUSH = register(
+        "sweet_berry_bush", new BerryBushBlock(Block.Properties.of(Material.PLANT).ticksRandomly().noCollision().sounds(BlockSounds.BERRY_BUSH))
     );
     public static final Block STRUCTURE_BLOCK = register(
         "structure_block", new StructureBlock(Block.Properties.of(Material.IRON, MapColor.LIGHT_GRAY).strength(-1.0F, 3600000.0F).m_04992092())
@@ -1934,6 +1934,7 @@ public class Blocks {
     public static final Block JIGSAW = register(
         "jigsaw", new JigsawBlock(Block.Properties.of(Material.IRON, MapColor.LIGHT_GRAY).strength(-1.0F, 3600000.0F).m_04992092())
     );
+    public static final Block COMPOSTER = register("composter", new ComposterBlock(Block.Properties.of(Material.WOOD).strength(0.6F).sounds(BlockSounds.WOOD)));
 
     private static Block register(String string, Block block) {
         return Registry.register(Registry.BLOCK, string, block);

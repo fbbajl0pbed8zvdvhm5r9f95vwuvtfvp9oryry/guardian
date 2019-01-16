@@ -18,6 +18,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntegerProperty;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -49,7 +50,7 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         return VoxelShapes.empty();
     }
 
@@ -230,11 +231,6 @@ public class FireBlock extends Block {
         }
 
         return i;
-    }
-
-    @Override
-    public boolean canRayTrace() {
-        return false;
     }
 
     public boolean canBurn(BlockState blockState) {
@@ -468,6 +464,7 @@ public class FireBlock extends Block {
         fireBlock.setFlammable(Blocks.BAMBOO, 60, 60);
         fireBlock.setFlammable(Blocks.SCAFFOLDING, 60, 60);
         fireBlock.setFlammable(Blocks.LECTERN, 30, 20);
+        fireBlock.setFlammable(Blocks.COMPOSTER, 5, 20);
     }
 }
 

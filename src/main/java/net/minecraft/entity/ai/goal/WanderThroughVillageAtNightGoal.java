@@ -75,7 +75,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
             return false;
         }
 
-        float f = this.entity.width + 4.0F;
+        float f = this.entity.m_64705399() + 4.0F;
         return this.entity.getSquaredDistanceTo(this.villageDoor.getPos()) > f * f;
     }
 

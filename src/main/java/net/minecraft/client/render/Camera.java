@@ -3,9 +3,9 @@ package net.minecraft.client.render;
 import com.mojang.math.Matrix4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.unmapped.C_40247566;
 import net.minecraft.util.math.BlockPos;
@@ -50,33 +50,11 @@ public class Camera {
         return new Vec3d(h, i, j);
     }
 
-    public static BlockState getBlockInside(BlockView blockView, Entity entity, float f) {
-        Vec3d vec3d = getPos(entity, f);
-        BlockPos blockPos = new BlockPos(vec3d);
-        BlockState blockState = blockView.getBlockState(blockPos);
-        FluidState fluidState = blockView.getFluidState(blockPos);
-        if (!fluidState.isEmpty()) {
-            float g = blockPos.getY() + fluidState.getHeight() + 0.11111111F;
-            if (vec3d.y >= g) {
-                blockState = blockView.getBlockState(blockPos.up());
-            }
-        }
-
-        return blockState;
-    }
-
     public static FluidState getFluidInside(BlockView blockView, Entity entity, float f) {
         Vec3d vec3d = getPos(entity, f);
         BlockPos blockPos = new BlockPos(vec3d);
         FluidState fluidState = blockView.getFluidState(blockPos);
-        if (!fluidState.isEmpty()) {
-            float g = blockPos.getY() + fluidState.getHeight() + 0.11111111F;
-            if (vec3d.y >= g) {
-                fluidState = blockView.getFluidState(blockPos.up());
-            }
-        }
-
-        return fluidState;
+        return !fluidState.isEmpty() && vec3d.y >= blockPos.getY() + fluidState.getHeight(blockView, blockPos) ? Fluids.EMPTY.defaultState() : fluidState;
     }
 
     public static float dx() {

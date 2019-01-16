@@ -7,6 +7,6 @@ import net.minecraft.crafting.recipe.Recipe;
 
 @Environment(EnvType.CLIENT)
 public interface RecipeShownListener {
-    void recipesShown(List<Recipe> list);
+    void recipesShown(List<Recipe<?>> list);
 }
 

@@ -66,6 +66,8 @@ public class BlockTagsProvider extends TagsProvider<Block> {
             .add(Blocks.OAK_STAIRS, Blocks.SPRUCE_STAIRS, Blocks.BIRCH_STAIRS, Blocks.JUNGLE_STAIRS, Blocks.ACACIA_STAIRS, Blocks.DARK_OAK_STAIRS);
         this.getBuilder(BlockTags.WOODEN_SLABS)
             .add(Blocks.OAK_SLAB, Blocks.SPRUCE_SLAB, Blocks.BIRCH_SLAB, Blocks.JUNGLE_SLAB, Blocks.ACACIA_SLAB, Blocks.DARK_OAK_SLAB);
+        this.getBuilder(BlockTags.WOODEN_FENCES)
+            .add(Blocks.FENCE, Blocks.ACACIA_FENCE, Blocks.DARK_OAK_FENCE, Blocks.SPRUCE_FENCE, Blocks.BIRCH_FENCE, Blocks.JUNGLE_FENCE);
         this.getBuilder(BlockTags.DOORS).add(BlockTags.WOODEN_DOORS).add(Blocks.IRON_DOOR);
         this.getBuilder(BlockTags.SAPLINGS)
             .add(Blocks.OAK_SAPLING, Blocks.ALL, Blocks.BIRCH_SAPLING, Blocks.JUNGLE_SAPLING, Blocks.ACACIA_SAPLING, Blocks.DARK_OAK_SAPLING);
@@ -363,16 +365,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.WHITE_BED,
                 Blocks.YELLOW_BED
             );
-        this.getBuilder(BlockTags.FENCES)
-            .add(
-                Blocks.NETHER_BRICK_FENCE,
-                Blocks.FENCE,
-                Blocks.ACACIA_FENCE,
-                Blocks.DARK_OAK_FENCE,
-                Blocks.SPRUCE_FENCE,
-                Blocks.BIRCH_FENCE,
-                Blocks.JUNGLE_FENCE
-            );
+        this.getBuilder(BlockTags.FENCES).add(BlockTags.WOODEN_FENCES).add(Blocks.NETHER_BRICK_FENCE);
     }
 
     @Override

@@ -31,7 +31,7 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
     private int y;
     private Minecraft minecraft;
     private RecipeCollection recipes;
-    private Recipe lastClickedRecipe;
+    private Recipe<?> lastClickedRecipe;
     private float time;
     private boolean f_50738294;
 
@@ -43,8 +43,8 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
         }
 
         boolean bl = minecraft.player.getRecipeBook().isFilteringCraftable((AbstractRecipeMenu<?>)minecraft.player.menu);
-        List<Recipe> list = recipeCollection.getDisplayRecipes(true);
-        List<Recipe> list2 = bl ? Collections.emptyList() : recipeCollection.getDisplayRecipes(false);
+        List<Recipe<?>> list = recipeCollection.getDisplayRecipes(true);
+        List<Recipe<?>> list2 = bl ? Collections.emptyList() : recipeCollection.getDisplayRecipes(false);
         int m = list.size();
         int n = m + list2.size();
         int o = n <= 16 ? 4 : 5;
@@ -75,7 +75,7 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
 
         for (int v = 0; v < n; v++) {
             boolean bl2 = v < m;
-            Recipe recipe = bl2 ? list.get(v) : list2.get(v - m);
+            Recipe<?> recipe = bl2 ? list.get(v) : list2.get(v - m);
             int w = this.x + 4 + 25 * (v % o);
             int x = this.y + 5 + 25 * (v / o);
             if (this.f_50738294) {
@@ -92,7 +92,7 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
         return this.recipes;
     }
 
-    public Recipe getLastClickedRecipe() {
+    public Recipe<?> getLastClickedRecipe() {
         return this.lastClickedRecipe;
     }
 
@@ -181,12 +181,12 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
 
     @Environment(EnvType.CLIENT)
     class C_93208900 extends RecipeOverlay.RecipeButton {
-        public C_93208900(int i, int j, Recipe recipe, boolean bl) {
+        public C_93208900(int i, int j, Recipe<?> recipe, boolean bl) {
             super(i, j, recipe, bl);
         }
 
         @Override
-        protected void m_28341239(Recipe recipe) {
+        protected void m_28341239(Recipe<?> recipe) {
             ItemStack[] itemStacks = recipe.getIngredients().get(0).getItems();
             this.f_75362173.add(new RecipeOverlay.RecipeButton.C_70005236(10, 10, itemStacks));
         }
@@ -194,11 +194,11 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
 
     @Environment(EnvType.CLIENT)
     class RecipeButton extends ButtonWidget implements C_60019681<Ingredient> {
-        private final Recipe recipe;
+        private final Recipe<?> recipe;
         private final boolean craftable;
         protected final List<RecipeOverlay.RecipeButton.C_70005236> f_75362173 = Lists.newArrayList();
 
-        public RecipeButton(int i, int j, Recipe recipe, boolean bl) {
+        public RecipeButton(int i, int j, Recipe<?> recipe, boolean bl) {
             super(0, i, j, "");
             this.width = 24;
             this.height = 24;
@@ -207,7 +207,7 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
             this.m_28341239(recipe);
         }
 
-        protected void m_28341239(Recipe recipe) {
+        protected void m_28341239(Recipe<?> recipe) {
             this.m_13659771(3, 3, -1, recipe, recipe.getIngredients().iterator(), 0);
         }
 

@@ -16,7 +16,7 @@ public class HopperMenu extends InventoryMenu {
     }
 
     public HopperMenu(int i, PlayerInventory playerInventory, Inventory inventory) {
-        super(i);
+        super(C_43668050.f_12105748, i);
         this.inventory = inventory;
         m_81676992(inventory, 5);
         inventory.onOpen(playerInventory.player);
@@ -35,11 +35,6 @@ public class HopperMenu extends InventoryMenu {
         for (int n = 0; n < 9; n++) {
             this.addSlot(new InventorySlot(playerInventory, n, 8 + n * 18, 109));
         }
-    }
-
-    @Override
-    public C_43668050<HopperMenu> m_20734866() {
-        return C_43668050.f_12105748;
     }
 
     @Override

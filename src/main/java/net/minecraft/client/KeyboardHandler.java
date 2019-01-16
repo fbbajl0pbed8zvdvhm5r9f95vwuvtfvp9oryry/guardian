@@ -30,6 +30,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.EntityHitResult;
+import net.minecraft.world.HitResult;
 import net.minecraft.world.dimension.DimensionType;
 
 @Environment(EnvType.CLIENT)
@@ -178,10 +181,11 @@ public class KeyboardHandler {
     }
 
     private void copyCommand(boolean bl, boolean bl2) {
-        if (this.minecraft.crosshairTarget != null) {
-            switch (this.minecraft.crosshairTarget.type) {
+        HitResult hitResult = this.minecraft.crosshairTarget;
+        if (hitResult != null) {
+            switch (hitResult.getType()) {
                 case BLOCK:
-                    BlockPos blockPos = this.minecraft.crosshairTarget.getPos();
+                    BlockPos blockPos = ((BlockHitResult)hitResult).getPos();
                     BlockState blockState = this.minecraft.player.world.getBlockState(blockPos);
                     if (bl) {
                         if (bl2) {
@@ -201,11 +205,7 @@ public class KeyboardHandler {
                     }
                     break;
                 case ENTITY:
-                    Entity entity = this.minecraft.crosshairTarget.entity;
-                    if (entity == null) {
-                        return;
-                    }
-
+                    Entity entity = ((EntityHitResult)hitResult).getEntity();
                     Identifier identifier = Registry.ENTITY_TYPE.getKey(entity.getType());
                     Vec3d vec3d = new Vec3d(entity.x, entity.y, entity.z);
                     if (bl) {

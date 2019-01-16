@@ -25,26 +25,26 @@ public class EndExitPortalFeature extends Feature<FlowerConfiguration> {
         BlockPos blockPos,
         FlowerConfiguration flowerConfiguration
     ) {
-        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
+        for (BlockPos blockPos2 : BlockPos.iterateRegion(
             new BlockPos(blockPos.getX() - 4, blockPos.getY() - 1, blockPos.getZ() - 4),
             new BlockPos(blockPos.getX() + 4, blockPos.getY() + 32, blockPos.getZ() + 4)
         )) {
-            double d = mutable.distanceTo(blockPos.getX(), mutable.getY(), blockPos.getZ());
+            double d = blockPos2.distanceTo(blockPos.getX(), blockPos2.getY(), blockPos.getZ());
             if (d <= 3.5) {
-                if (mutable.getY() < blockPos.getY()) {
+                if (blockPos2.getY() < blockPos.getY()) {
                     if (d <= 2.5) {
-                        this.setBlockState(worldAccess, mutable, Blocks.BEDROCK.defaultState());
-                    } else if (mutable.getY() < blockPos.getY()) {
-                        this.setBlockState(worldAccess, mutable, Blocks.END_STONE.defaultState());
+                        this.setBlockState(worldAccess, blockPos2, Blocks.BEDROCK.defaultState());
+                    } else if (blockPos2.getY() < blockPos.getY()) {
+                        this.setBlockState(worldAccess, blockPos2, Blocks.END_STONE.defaultState());
                     }
-                } else if (mutable.getY() > blockPos.getY()) {
-                    this.setBlockState(worldAccess, mutable, Blocks.AIR.defaultState());
+                } else if (blockPos2.getY() > blockPos.getY()) {
+                    this.setBlockState(worldAccess, blockPos2, Blocks.AIR.defaultState());
                 } else if (d > 2.5) {
-                    this.setBlockState(worldAccess, mutable, Blocks.BEDROCK.defaultState());
+                    this.setBlockState(worldAccess, blockPos2, Blocks.BEDROCK.defaultState());
                 } else if (this.active) {
-                    this.setBlockState(worldAccess, new BlockPos(mutable), Blocks.END_PORTAL.defaultState());
+                    this.setBlockState(worldAccess, new BlockPos(blockPos2), Blocks.END_PORTAL.defaultState());
                 } else {
-                    this.setBlockState(worldAccess, new BlockPos(mutable), Blocks.AIR.defaultState());
+                    this.setBlockState(worldAccess, new BlockPos(blockPos2), Blocks.AIR.defaultState());
                 }
             }
         }
@@ -53,10 +53,10 @@ public class EndExitPortalFeature extends Feature<FlowerConfiguration> {
             this.setBlockState(worldAccess, blockPos.up(i), Blocks.BEDROCK.defaultState());
         }
 
-        BlockPos blockPos2 = blockPos.up(2);
+        BlockPos blockPos3 = blockPos.up(2);
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            this.setBlockState(worldAccess, blockPos2.offset(direction), Blocks.WALL_TORCH.defaultState().set(WallTorchBlock.FACING, direction));
+            this.setBlockState(worldAccess, blockPos3.offset(direction), Blocks.WALL_TORCH.defaultState().set(WallTorchBlock.FACING, direction));
         }
 
         return true;

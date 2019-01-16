@@ -7,7 +7,6 @@ import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.entity.Entity;
@@ -49,7 +48,6 @@ public class FogRenderer {
     public void setupClearColor(float f) {
         World world = this.minecraft.world;
         Entity entity = this.minecraft.getCamera();
-        BlockState blockState = Camera.getBlockInside(this.minecraft.world, entity, f);
         FluidState fluidState = Camera.getFluidInside(this.minecraft.world, entity, f);
         if (fluidState.is(FluidTags.WATER)) {
             this.updateColorForWater(entity, world, f);

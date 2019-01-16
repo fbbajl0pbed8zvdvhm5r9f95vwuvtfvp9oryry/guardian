@@ -55,7 +55,6 @@ public class GuardianEntity extends MonsterEntity {
     protected GuardianEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
         this.xpDrop = 10;
-        this.setSize(0.85F, 0.85F);
         this.movementControl = new GuardianEntity.GuardianMovementControl(this);
         this.tailAngle = this.random.nextFloat();
         this.prevTailAngle = this.tailAngle;
@@ -190,7 +189,7 @@ public class GuardianEntity extends MonsterEntity {
 
     @Override
     public float getEyeHeight() {
-        return this.height * 0.5F;
+        return this.m_94915055() * 0.5F;
     }
 
     @Override
@@ -238,9 +237,9 @@ public class GuardianEntity extends MonsterEntity {
                     this.world
                         .addParticle(
                             ParticleTypes.BUBBLE,
-                            this.x + (this.random.nextDouble() - 0.5) * this.width - vec3d.x * 1.5,
-                            this.y + this.random.nextDouble() * this.height - vec3d.y * 1.5,
-                            this.z + (this.random.nextDouble() - 0.5) * this.width - vec3d.z * 1.5,
+                            this.x + (this.random.nextDouble() - 0.5) * this.m_64705399() - vec3d.x * 1.5,
+                            this.y + this.random.nextDouble() * this.m_94915055() - vec3d.y * 1.5,
+                            this.z + (this.random.nextDouble() - 0.5) * this.m_64705399() - vec3d.z * 1.5,
                             0.0,
                             0.0,
                             0.0
@@ -259,7 +258,7 @@ public class GuardianEntity extends MonsterEntity {
                     this.getLookControl().tick();
                     double d = this.getBeamProgress(0.0F);
                     double e = livingEntity.x - this.x;
-                    double f = livingEntity.y + livingEntity.height * 0.5F - (this.y + this.getEyeHeight());
+                    double f = livingEntity.y + livingEntity.m_94915055() * 0.5F - (this.y + this.getEyeHeight());
                     double g = livingEntity.z - this.z;
                     double h = Math.sqrt(e * e + f * f + g * g);
                     e /= h;
@@ -318,7 +317,7 @@ public class GuardianEntity extends MonsterEntity {
 
     @Override
     public boolean isUnobstructed(WorldView worldView) {
-        return worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape());
+        return worldView.isUnobstructed(this, this.getShape());
     }
 
     @Override

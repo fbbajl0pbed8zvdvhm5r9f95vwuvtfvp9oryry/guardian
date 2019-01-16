@@ -1,123 +1,42 @@
 package net.minecraft.crafting.recipe;
 
-import com.google.common.collect.Maps;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
-import java.util.Map;
-import java.util.function.Function;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.JsonUtils;
+import net.minecraft.unmapped.C_66998788;
+import net.minecraft.unmapped.C_72018056;
+import net.minecraft.util.registry.Registry;
 
-public class RecipeSerializers {
-    private static final Map<String, RecipeSerializer<?>> BY_NAME = Maps.newHashMap();
-    public static final RecipeSerializer<ShapedRecipe> SHAPED_RECIPE = register(new ShapedRecipe.Serializer());
-    public static final RecipeSerializer<ShapelessRecipe> SHAPELESS_RECIPE = register(new ShapelessRecipe.Serializer());
-    public static final RecipeSerializers.SimpleSerializer<DyeArmorRecipe> DYE_ARMOR = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_armordye", DyeArmorRecipe::new)
+public interface RecipeSerializers<T extends Recipe<?>> {
+    RecipeSerializers<ShapedRecipe> SHAPED_RECIPE = m_88464048("crafting_shaped", new ShapedRecipe.Serializer());
+    RecipeSerializers<ShapelessRecipe> SHAPELESS_RECIPE = m_88464048("crafting_shapeless", new ShapelessRecipe.Serializer());
+    C_72018056<DyeArmorRecipe> DYE_ARMOR = m_88464048("crafting_special_armordye", new C_72018056<>(DyeArmorRecipe::new));
+    C_72018056<CloneBookRecipe> CLONE_BOOK = m_88464048("crafting_special_bookcloning", new C_72018056<>(CloneBookRecipe::new));
+    C_72018056<CloneMapRecipe> CLONE_MAP = m_88464048("crafting_special_mapcloning", new C_72018056<>(CloneMapRecipe::new));
+    C_72018056<UpscaleMapRecipe> UPSCALE_MAP = m_88464048("crafting_special_mapextending", new C_72018056<>(UpscaleMapRecipe::new));
+    C_72018056<FireworksRecipe> FIREWORKS = m_88464048("crafting_special_firework_rocket", new C_72018056<>(FireworksRecipe::new));
+    C_72018056<FireworksStarRecipe> FIREWORKS_STAR = m_88464048("crafting_special_firework_star", new C_72018056<>(FireworksStarRecipe::new));
+    C_72018056<FireworksStarFadeRecipe> FIREWORKS_STAR_FADE = m_88464048("crafting_special_firework_star_fade", new C_72018056<>(FireworksStarFadeRecipe::new));
+    C_72018056<TippedArrowRecipe> TIPPED_ARROW = m_88464048("crafting_special_tippedarrow", new C_72018056<>(TippedArrowRecipe::new));
+    C_72018056<BannerDuplicateRecipe> BANNER_DUPLICATE = m_88464048("crafting_special_bannerduplicate", new C_72018056<>(BannerDuplicateRecipe::new));
+    C_72018056<ShieldDecorationRecipe> SHIELD_DECORATION = m_88464048("crafting_special_shielddecoration", new C_72018056<>(ShieldDecorationRecipe::new));
+    C_72018056<ShulkerBoxColoringRecipe> SHULKER_BOX_COLORING = m_88464048(
+        "crafting_special_shulkerboxcoloring", new C_72018056<>(ShulkerBoxColoringRecipe::new)
     );
-    public static final RecipeSerializers.SimpleSerializer<CloneBookRecipe> CLONE_BOOK = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_bookcloning", CloneBookRecipe::new)
-    );
-    public static final RecipeSerializers.SimpleSerializer<CloneMapRecipe> CLONE_MAP = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_mapcloning", CloneMapRecipe::new)
-    );
-    public static final RecipeSerializers.SimpleSerializer<UpscaleMapRecipe> UPSCALE_MAP = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_mapextending", UpscaleMapRecipe::new)
-    );
-    public static final RecipeSerializers.SimpleSerializer<FireworksRecipe> FIREWORKS = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_firework_rocket", FireworksRecipe::new)
-    );
-    public static final RecipeSerializers.SimpleSerializer<FireworksStarRecipe> FIREWORKS_STAR = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_firework_star", FireworksStarRecipe::new)
-    );
-    public static final RecipeSerializers.SimpleSerializer<FireworksStarFadeRecipe> FIREWORKS_STAR_FADE = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_firework_star_fade", FireworksStarFadeRecipe::new)
-    );
-    public static final RecipeSerializers.SimpleSerializer<TippedArrowRecipe> TIPPED_ARROW = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_tippedarrow", TippedArrowRecipe::new)
-    );
-    public static final RecipeSerializers.SimpleSerializer<BannerDuplicateRecipe> BANNER_DUPLICATE = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_bannerduplicate", BannerDuplicateRecipe::new)
-    );
-    public static final RecipeSerializers.SimpleSerializer<ShieldDecorationRecipe> SHIELD_DECORATION = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_shielddecoration", ShieldDecorationRecipe::new)
-    );
-    public static final RecipeSerializers.SimpleSerializer<ShulkerBoxColoringRecipe> SHULKER_BOX_COLORING = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_shulkerboxcoloring", ShulkerBoxColoringRecipe::new)
-    );
-    public static final RecipeSerializers.SimpleSerializer<SuspiciousStewRecipe> SUSPICIOUS_STEW = register(
-        new RecipeSerializers.SimpleSerializer<>("crafting_special_suspiciousstew", SuspiciousStewRecipe::new)
-    );
-    public static final RecipeSerializer<FurnaceRecipe> SMELTING = register(new FurnaceRecipe.C_78139962());
-    public static final RecipeSerializer<BlastFurnaceRecipe> BLASTING = register(new BlastFurnaceRecipe.C_72477394());
-    public static final RecipeSerializer<SmokerRecipe> SMOKING = register(new SmokerRecipe.C_82075588());
-    public static final RecipeSerializer<CampfireRecipe> CAMPFIRE = register(new CampfireRecipe.C_13162148());
+    C_72018056<SuspiciousStewRecipe> SUSPICIOUS_STEW = m_88464048("crafting_special_suspiciousstew", new C_72018056<>(SuspiciousStewRecipe::new));
+    C_66998788<FurnaceRecipe> SMELTING = m_88464048("smelting", new C_66998788<>(FurnaceRecipe::new, 200));
+    C_66998788<BlastFurnaceRecipe> BLASTING = m_88464048("blasting", new C_66998788<>(BlastFurnaceRecipe::new, 100));
+    C_66998788<SmokerRecipe> SMOKING = m_88464048("smoking", new C_66998788<>(SmokerRecipe::new, 100));
+    C_66998788<CampfireRecipe> CAMPFIRE = m_88464048("campfire_cooking", new C_66998788<>(CampfireRecipe::new, 100));
 
-    public static <S extends RecipeSerializer<T>, T extends Recipe> S register(S recipeSerializer) {
-        if (BY_NAME.containsKey(recipeSerializer.getName())) {
-            throw new IllegalArgumentException("Duplicate recipe serializer " + recipeSerializer.getName());
-        }
+    T m_25437233(Identifier identifier, JsonObject jsonObject);
 
-        BY_NAME.put(recipeSerializer.getName(), recipeSerializer);
-        return recipeSerializer;
-    }
+    T m_94750532(Identifier identifier, PacketByteBuf packetByteBuf);
 
-    public static Recipe fromJson(Identifier identifier, JsonObject jsonObject) {
-        String string = JsonUtils.getString(jsonObject, "type");
-        RecipeSerializer<?> recipeSerializer = BY_NAME.get(string);
-        if (recipeSerializer == null) {
-            throw new JsonSyntaxException("Invalid or unsupported recipe type '" + string + "'");
-        } else {
-            return recipeSerializer.fromJson(identifier, jsonObject);
-        }
-    }
+    void m_59995652(PacketByteBuf packetByteBuf, T recipe);
 
-    public static Recipe deserialize(PacketByteBuf packetByteBuf) {
-        Identifier identifier = packetByteBuf.readIdentifier();
-        String string = packetByteBuf.readString(32767);
-        RecipeSerializer<?> recipeSerializer = BY_NAME.get(string);
-        if (recipeSerializer == null) {
-            throw new IllegalArgumentException("Unknown recipe serializer " + string);
-        } else {
-            return recipeSerializer.deserialize(identifier, packetByteBuf);
-        }
-    }
-
-    public static <T extends Recipe> void serialize(T recipe, PacketByteBuf packetByteBuf) {
-        packetByteBuf.writeIdentifier(recipe.getId());
-        packetByteBuf.writeString(recipe.getSerializer().getName());
-        RecipeSerializer<T> recipeSerializer = (RecipeSerializer<T>)recipe.getSerializer();
-        recipeSerializer.serialize(packetByteBuf, recipe);
-    }
-
-    public static final class SimpleSerializer<T extends Recipe> implements RecipeSerializer<T> {
-        private final String name;
-        private final Function<Identifier, T> factory;
-
-        public SimpleSerializer(String string, Function<Identifier, T> function) {
-            this.name = string;
-            this.factory = function;
-        }
-
-        @Override
-        public T fromJson(Identifier identifier, JsonObject jsonObject) {
-            return this.factory.apply(identifier);
-        }
-
-        @Override
-        public T deserialize(Identifier identifier, PacketByteBuf packetByteBuf) {
-            return this.factory.apply(identifier);
-        }
-
-        @Override
-        public void serialize(PacketByteBuf packetByteBuf, T recipe) {
-        }
-
-        @Override
-        public String getName() {
-            return this.name;
-        }
+    static <S extends RecipeSerializers<T>, T extends Recipe<?>> S m_88464048(String string, S recipeSerializers) {
+        return Registry.register(Registry.RECIPE_SERIALIZER, string, recipeSerializers);
     }
 }
 

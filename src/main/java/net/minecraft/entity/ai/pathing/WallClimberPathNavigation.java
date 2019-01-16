@@ -43,7 +43,7 @@ public class WallClimberPathNavigation extends GroundPathNavigation {
             super.tick();
         } else {
             if (this.target != null) {
-                double d = this.mob.width * this.mob.width;
+                double d = this.mob.m_64705399() * this.mob.m_64705399();
                 if (!(this.mob.getSquaredDistanceToCenter(this.target) < d)
                     && (
                         !(this.mob.y > this.target.getY())

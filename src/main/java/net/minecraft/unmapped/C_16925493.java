@@ -17,6 +17,7 @@ import net.minecraft.advancement.RequirementsStrategy;
 import net.minecraft.advancement.criterion.CriterionTriggerInstance;
 import net.minecraft.advancement.criterion.RecipeUnlockedTrigger;
 import net.minecraft.crafting.recipe.Ingredient;
+import net.minecraft.crafting.recipe.RecipeSerializers;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.resource.Identifier;
@@ -184,9 +185,7 @@ public class C_16925493 {
         }
 
         @Override
-        public JsonObject m_13901626() {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("type", "crafting_shaped");
+        public void m_13901626(JsonObject jsonObject) {
             if (!this.f_36996676.isEmpty()) {
                 jsonObject.addProperty("group", this.f_36996676);
             }
@@ -212,7 +211,11 @@ public class C_16925493 {
             }
 
             jsonObject.add("result", jsonObject3);
-            return jsonObject;
+        }
+
+        @Override
+        public RecipeSerializers<?> m_03606002() {
+            return RecipeSerializers.SHAPED_RECIPE;
         }
 
         @Override

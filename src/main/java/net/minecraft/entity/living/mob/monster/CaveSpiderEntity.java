@@ -18,7 +18,6 @@ import net.minecraft.world.WorldAccess;
 public class CaveSpiderEntity extends SpiderEntity {
     public CaveSpiderEntity(World world) {
         super(EntityType.CAVE_SPIDER, world);
-        this.setSize(0.7F, 0.5F);
     }
 
     @Override

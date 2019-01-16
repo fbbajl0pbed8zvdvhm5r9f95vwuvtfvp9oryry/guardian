@@ -43,6 +43,8 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_BAMBOO_SAPLING_BREAK = m_06861784("block.bamboo_sapling.break");
     public static final SoundEvent BLOCK_BAMBOO_SAPLING_HIT = m_06861784("block.bamboo_sapling.hit");
     public static final SoundEvent BLOCK_BAMBOO_SAPLING_PLACE = m_06861784("block.bamboo_sapling.place");
+    public static final SoundEvent BLOCK_BARREL_CLOSE = m_06861784("block.barrel.close");
+    public static final SoundEvent BLOCK_BARREL_OPEN = m_06861784("block.barrel.open");
     public static final SoundEvent ENTITY_BAT_AMBIENT = m_06861784("entity.bat.ambient");
     public static final SoundEvent ENTITY_BAT_DEATH = m_06861784("entity.bat.death");
     public static final SoundEvent ENTITY_BAT_HURT = m_06861784("entity.bat.hurt");
@@ -65,6 +67,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_BOBBER_RETRIEVE = m_06861784("entity.fishing_bobber.retrieve");
     public static final SoundEvent ENTITY_BOBBER_SPLASH = m_06861784("entity.fishing_bobber.splash");
     public static final SoundEvent ENTITY_BOBBER_THROW = m_06861784("entity.fishing_bobber.throw");
+    public static final SoundEvent BLOCK_BLASTFURNACE_FIRE_CRACKLE = m_06861784("block.blastfurnace.fire_crackle");
     public static final SoundEvent ITEM_BOTTLE_EMPTY = m_06861784("item.bottle.empty");
     public static final SoundEvent ITEM_BOTTLE_FILL = m_06861784("item.bottle.fill");
     public static final SoundEvent ITEM_BOTTLE_FILL_DRAGONBREATH = m_06861784("item.bottle.fill_dragonbreath");
@@ -111,6 +114,10 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_COD_FLOP = m_06861784("entity.cod.flop");
     public static final SoundEvent ENTITY_COD_HURT = m_06861784("entity.cod.hurt");
     public static final SoundEvent BLOCK_COMPARATOR_CLICK = m_06861784("block.comparator.click");
+    public static final SoundEvent BLOCK_COMPOSTER_EMPTY = m_06861784("block.composter.empty");
+    public static final SoundEvent BLOCK_COMPOSTER_FILL = m_06861784("block.composter.fill");
+    public static final SoundEvent BLOCK_COMPOSTER_FILL_SUCCESS = m_06861784("block.composter.fill_success");
+    public static final SoundEvent BLOCK_COMPOSTER_READY = m_06861784("block.composter.ready");
     public static final SoundEvent BLOCK_CONDUIT_ACTIVATE = m_06861784("block.conduit.activate");
     public static final SoundEvent BLOCK_CONDUIT_AMBIENT = m_06861784("block.conduit.ambient");
     public static final SoundEvent BLOCK_CONDUIT_AMBIENT_SHORT = m_06861784("block.conduit.ambient.short");
@@ -124,6 +131,8 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_CREEPER_DEATH = m_06861784("entity.creeper.death");
     public static final SoundEvent ENTITY_CREEPER_HURT = m_06861784("entity.creeper.hurt");
     public static final SoundEvent ENTITY_CREEPER_PRIMED = m_06861784("entity.creeper.primed");
+    public static final SoundEvent BLOCK_CROP_BREAK = m_06861784("block.crop.break");
+    public static final SoundEvent ITEM_CROP_PLANT = m_06861784("item.crop.plant");
     public static final SoundEvent ITEM_CROSSBOW_HIT = m_06861784("item.crossbow.hit");
     public static final SoundEvent ITEM_CROSSBOW_LOADING_END = m_06861784("item.crossbow.loading_end");
     public static final SoundEvent ITEM_CROSSBOW_LOADING_MIDDLE = m_06861784("item.crossbow.loading_middle");
@@ -375,6 +384,8 @@ public class SoundEvents {
     public static final SoundEvent MUSIC_MENU = m_06861784("music.menu");
     public static final SoundEvent MUSIC_NETHER = m_06861784("music.nether");
     public static final SoundEvent MUSIC_UNDER_WATER = m_06861784("music.under_water");
+    public static final SoundEvent BLOCK_NETHER_WART_BREAK = m_06861784("block.nether_wart.break");
+    public static final SoundEvent ITEM_NETHER_WART_PLANT = m_06861784("item.nether_wart.plant");
     public static final SoundEvent BLOCK_NOTE_BASEDRUM = m_06861784("block.note_block.basedrum");
     public static final SoundEvent BLOCK_NOTE_BASS = m_06861784("block.note_block.bass");
     public static final SoundEvent BLOCK_NOTE_BELL = m_06861784("block.note_block.bell");
@@ -466,6 +477,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_PLAYER_HURT = m_06861784("entity.player.hurt");
     public static final SoundEvent ENTITY_PLAYER_HURT_DROWN = m_06861784("entity.player.hurt_drown");
     public static final SoundEvent ENTITY_PLAYER_HURT_ON_FIRE = m_06861784("entity.player.hurt_on_fire");
+    public static final SoundEvent ENTITY_PLAYER_HURT_SWEET_BERRY_BUSH = m_06861784("entity.player.hurt_sweet_berry_bush");
     public static final SoundEvent ENTITY_PLAYER_LEVELUP = m_06861784("entity.player.levelup");
     public static final SoundEvent ENTITY_PLAYER_SMALL_FALL = m_06861784("entity.player.small_fall");
     public static final SoundEvent ENTITY_PLAYER_SPLASH = m_06861784("entity.player.splash");
@@ -575,6 +587,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_SMALL_SLIME_HURT = m_06861784("entity.slime.hurt_small");
     public static final SoundEvent ENTITY_SMALL_SLIME_JUMP = m_06861784("entity.slime.jump_small");
     public static final SoundEvent ENTITY_SMALL_SLIME_SQUISH = m_06861784("entity.slime.squish_small");
+    public static final SoundEvent BLOCK_SMOKER_SMOKE = m_06861784("block.smoker.smoke");
     public static final SoundEvent ENTITY_SNOWBALL_THROW = m_06861784("entity.snowball.throw");
     public static final SoundEvent BLOCK_SNOW_BREAK = m_06861784("block.snow.break");
     public static final SoundEvent BLOCK_SNOW_FALL = m_06861784("block.snow.fall");
@@ -608,6 +621,9 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_STRAY_DEATH = m_06861784("entity.stray.death");
     public static final SoundEvent ENTITY_STRAY_HURT = m_06861784("entity.stray.hurt");
     public static final SoundEvent ENTITY_STRAY_STEP = m_06861784("entity.stray.step");
+    public static final SoundEvent BLOCK_SWEET_BERRY_BUSH_BREAK = m_06861784("block.sweet_berry_bush.break");
+    public static final SoundEvent BLOCK_SWEET_BERRY_BUSH_PLACE = m_06861784("block.sweet_berry_bush.place");
+    public static final SoundEvent ITEM_SWEET_BERRIES_PICK_FROM_BUSH = m_06861784("item.sweet_berries.pick_from_bush");
     public static final SoundEvent ENCHANT_THORNS_HIT = m_06861784("enchant.thorns.hit");
     public static final SoundEvent ENTITY_TNT_PRIMED = m_06861784("entity.tnt.primed");
     public static final SoundEvent ITEM_TOTEM_USE = m_06861784("item.totem.use");

@@ -205,7 +205,7 @@ public class AnvilChunkStorage implements ChunkStorage {
                 chunkAccess.setInhabitedTime(o);
                 protoChunk.setStatus(ChunkStatus.byKey(nbtCompound2.getString("Status")));
                 if (!bl2 && chunkAccess.getStatus().isAtLeast(ChunkStatus.LIGHTED)) {
-                    for (BlockPos blockPos : BlockPos.Mutable.iterateRegion(i << 4, 0, j << 4, (i + 1 << 4) - 1, 255, (j + 1 << 4) - 1)) {
+                    for (BlockPos blockPos : BlockPos.iterateRegion(i << 4, 0, j << 4, (i + 1 << 4) - 1, 255, (j + 1 << 4) - 1)) {
                         if (chunkAccess.getBlockState(blockPos).getLight() != 0) {
                             protoChunk.addLight(blockPos);
                         }

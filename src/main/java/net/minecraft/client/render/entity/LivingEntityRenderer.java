@@ -59,20 +59,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Mod
         return this.model;
     }
 
-    protected float getRotatedAngle(float f, float g, float h) {
-        float i = g - f;
-
-        while (i < -180.0F) {
-            i += 360.0F;
-        }
-
-        while (i >= 180.0F) {
-            i -= 360.0F;
-        }
-
-        return f + h * i;
-    }
-
     public void render(T livingEntity, double d, double e, double f, float g, float h) {
         GlStateManager.pushMatrix();
         GlStateManager.disableCull();
@@ -81,12 +67,12 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Mod
         this.model.isBaby = livingEntity.isBaby();
 
         try {
-            float i = this.getRotatedAngle(livingEntity.lastBodyYaw, livingEntity.bodyYaw, h);
-            float j = this.getRotatedAngle(livingEntity.lastHeadYaw, livingEntity.headYaw, h);
+            float i = MathHelper.m_41989395(h, livingEntity.lastBodyYaw, livingEntity.bodyYaw);
+            float j = MathHelper.m_41989395(h, livingEntity.lastHeadYaw, livingEntity.headYaw);
             float k = j - i;
             if (livingEntity.isRiding() && livingEntity.getMount() instanceof LivingEntity) {
                 LivingEntity livingEntity2 = (LivingEntity)livingEntity.getMount();
-                i = this.getRotatedAngle(livingEntity2.lastBodyYaw, livingEntity2.bodyYaw, h);
+                i = MathHelper.m_41989395(h, livingEntity2.lastBodyYaw, livingEntity2.bodyYaw);
                 k = j - i;
                 float l = MathHelper.wrapDegrees(k);
                 if (l < -85.0F) {
@@ -355,7 +341,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Mod
             if (string != null
                 && ("Dinnerbone".equals(string) || "Grumm".equals(string))
                 && (!(livingEntity instanceof PlayerEntity) || ((PlayerEntity)livingEntity).isModelPartVisible(PlayerModelPart.CAPE))) {
-                GlStateManager.translate(0.0F, livingEntity.height + 0.1F, 0.0F);
+                GlStateManager.translate(0.0F, livingEntity.m_94915055() + 0.1F, 0.0F);
                 GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
             }
         }

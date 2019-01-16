@@ -36,10 +36,10 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.SavedForcedChunkData;
 import net.minecraft.world.chunk.WorldChunk;
@@ -72,8 +72,8 @@ public class DebugOverlay extends GuiElement {
         this.minecraft.m_04248554().push("debug");
         GlStateManager.pushMatrix();
         Entity entity = this.minecraft.getCamera();
-        this.f_85392259 = entity.rayTrace(20.0, 0.0F, RayTraceFluidContext.NEVER);
-        this.f_78594099 = entity.rayTrace(20.0, 0.0F, RayTraceFluidContext.ALWAYS);
+        this.f_85392259 = entity.rayTrace(20.0, 0.0F, false);
+        this.f_78594099 = entity.rayTrace(20.0, 0.0F, true);
         this.drawGameInfo();
         this.drawSystemInfo();
         GlStateManager.popMatrix();
@@ -286,13 +286,13 @@ public class DebugOverlay extends GuiElement {
             list.add("Shader: " + this.minecraft.gameRenderer.getShader().getName());
         }
 
-        if (this.f_85392259 != null && this.f_85392259.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos2 = this.f_85392259.getPos();
+        if (this.f_85392259.getType() == HitResult.Type.BLOCK) {
+            BlockPos blockPos2 = ((BlockHitResult)this.f_85392259).getPos();
             list.add(String.format("Looking at block: %d %d %d", blockPos2.getX(), blockPos2.getY(), blockPos2.getZ()));
         }
 
-        if (this.f_78594099 != null && this.f_78594099.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos3 = this.f_78594099.getPos();
+        if (this.f_78594099.getType() == HitResult.Type.BLOCK) {
+            BlockPos blockPos3 = ((BlockHitResult)this.f_78594099).getPos();
             list.add(String.format("Looking at liquid: %d %d %d", blockPos3.getX(), blockPos3.getY(), blockPos3.getZ()));
         }
 
@@ -353,8 +353,8 @@ public class DebugOverlay extends GuiElement {
             return list;
         }
 
-        if (this.f_85392259 != null && this.f_85392259.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos = this.f_85392259.getPos();
+        if (this.f_85392259.getType() == HitResult.Type.BLOCK) {
+            BlockPos blockPos = ((BlockHitResult)this.f_85392259).getPos();
             BlockState blockState = this.minecraft.world.getBlockState(blockPos);
             list.add("");
             list.add(Formatting.UNDERLINE + "Targeted Block");
@@ -369,8 +369,8 @@ public class DebugOverlay extends GuiElement {
             }
         }
 
-        if (this.f_78594099 != null && this.f_78594099.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos2 = this.f_78594099.getPos();
+        if (this.f_78594099.getType() == HitResult.Type.BLOCK) {
+            BlockPos blockPos2 = ((BlockHitResult)this.f_78594099).getPos();
             FluidState fluidState = this.minecraft.world.getFluidState(blockPos2);
             list.add("");
             list.add(Formatting.UNDERLINE + "Targeted Fluid");

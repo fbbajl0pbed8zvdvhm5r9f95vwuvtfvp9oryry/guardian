@@ -41,9 +41,8 @@ public class DrownedModel<T extends ZombieEntity> extends ZombieModel<T> {
         super.prepare(zombieEntity, f, g, h);
     }
 
-    @Override
     public void setup(T zombieEntity, float f, float g, float h, float i, float j, float k) {
-        super.setup(zombieEntity, f, g, h, i, j, k);
+        super.m_52026070(zombieEntity, f, g, h, i, j, k);
         if (this.leftArmPose == HumanoidModel.ArmPose.THROW_SPEAR) {
             this.leftArm.rotationX = this.leftArm.rotationX * 0.5F - (float) Math.PI;
             this.leftArm.rotationY = 0.0F;

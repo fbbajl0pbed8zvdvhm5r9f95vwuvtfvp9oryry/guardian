@@ -29,6 +29,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = Animated.class))
 public class ChestBlockEntity extends LootInventoryBlockEntity implements Animated, Tickable {
@@ -92,29 +93,15 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
         int j = this.pos.getY();
         int k = this.pos.getZ();
         this.ticks++;
-        if (!this.world.isClient && this.viewerCount != 0 && (this.ticks + i + j + k) % 200 == 0) {
-            this.viewerCount = 0;
-            float f = 5.0F;
-
-            for (PlayerEntity playerEntity : this.world
-                .getEntities(PlayerEntity.class, new Box(i - 5.0F, j - 5.0F, k - 5.0F, i + 1 + 5.0F, j + 1 + 5.0F, k + 1 + 5.0F))) {
-                if (playerEntity.menu instanceof ChestMenu) {
-                    Inventory inventory = ((ChestMenu)playerEntity.menu).getChest();
-                    if (inventory == this || inventory instanceof DoubleInventory && ((DoubleInventory)inventory).contains(this)) {
-                        this.viewerCount++;
-                    }
-                }
-            }
-        }
-
+        this.viewerCount = m_78216156(this.world, this, this.ticks, i, j, k, this.viewerCount);
         this.lastAnimationProgress = this.animationProgress;
-        float g = 0.1F;
+        float f = 0.1F;
         if (this.viewerCount > 0 && this.animationProgress == 0.0F) {
             this.playSound(SoundEvents.BLOCK_CHEST_OPEN);
         }
 
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
-            float h = this.animationProgress;
+            float g = this.animationProgress;
             if (this.viewerCount > 0) {
                 this.animationProgress += 0.1F;
             } else {
@@ -125,8 +112,8 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
                 this.animationProgress = 1.0F;
             }
 
-            float l = 0.5F;
-            if (this.animationProgress < 0.5F && h >= 0.5F) {
+            float h = 0.5F;
+            if (this.animationProgress < 0.5F && g >= 0.5F) {
                 this.playSound(SoundEvents.BLOCK_CHEST_CLOSE);
             }
 
@@ -134,6 +121,27 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
                 this.animationProgress = 0.0F;
             }
         }
+    }
+
+    public static int m_78216156(World world, InventoryBlockEntity inventoryBlockEntity, int i, int j, int k, int l, int m) {
+        if (!world.isClient && m != 0 && (i + j + k + l) % 200 == 0) {
+            m = 0;
+            float f = 5.0F;
+
+            for (PlayerEntity playerEntity : world.getEntities(
+                PlayerEntity.class, new Box(j - 5.0F, k - 5.0F, l - 5.0F, j + 1 + 5.0F, k + 1 + 5.0F, l + 1 + 5.0F)
+            )) {
+                if (playerEntity.menu instanceof ChestMenu) {
+                    Inventory inventory = ((ChestMenu)playerEntity.menu).getChest();
+                    if (inventory == inventoryBlockEntity
+                        || inventory instanceof DoubleInventory && ((DoubleInventory)inventory).contains(inventoryBlockEntity)) {
+                        m++;
+                    }
+                }
+            }
+        }
+
+        return m;
     }
 
     private void playSound(SoundEvent soundEvent) {

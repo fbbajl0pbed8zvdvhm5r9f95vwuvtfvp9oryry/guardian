@@ -239,9 +239,9 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
 
         if (this.target != null) {
             Vec3d vec3d3 = new Vec3d(this.target.x, this.target.y + this.target.getEyeHeight(), this.target.z);
-            float j = (-0.5F + random.nextFloat()) * (3.0F + this.target.width);
-            float k = -1.0F + random.nextFloat() * this.target.height;
-            float l = (-0.5F + random.nextFloat()) * (3.0F + this.target.width);
+            float j = (-0.5F + random.nextFloat()) * (3.0F + this.target.m_64705399());
+            float k = -1.0F + random.nextFloat() * this.target.m_94915055();
+            float l = (-0.5F + random.nextFloat()) * (3.0F + this.target.m_64705399());
             Vec3d vec3d4 = new Vec3d(j, k, l);
             this.world.addParticle(ParticleTypes.NAUTILUS, vec3d3.x, vec3d3.y, vec3d3.z, vec3d4.x, vec3d4.y, vec3d4.z);
         }

@@ -9,7 +9,7 @@ import net.minecraft.util.DefaultedList;
 
 public class ResultInventory implements Inventory, RecipeUnlocker {
     private final DefaultedList<ItemStack> items = DefaultedList.of(1, ItemStack.EMPTY);
-    private Recipe recipe;
+    private Recipe<?> recipe;
 
     @Override
     public int getSize() {
@@ -62,13 +62,13 @@ public class ResultInventory implements Inventory, RecipeUnlocker {
     }
 
     @Override
-    public void setRecipe(@Nullable Recipe recipe) {
+    public void setRecipe(@Nullable Recipe<?> recipe) {
         this.recipe = recipe;
     }
 
     @Nullable
     @Override
-    public Recipe getRecipe() {
+    public Recipe<?> getRecipe() {
         return this.recipe;
     }
 }

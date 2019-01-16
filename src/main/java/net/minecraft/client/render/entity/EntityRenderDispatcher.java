@@ -442,7 +442,7 @@ public class EntityRenderDispatcher {
         GlStateManager.disableLighting();
         GlStateManager.disableCull();
         GlStateManager.disableBlend();
-        float i = entity.width / 2.0F;
+        float i = entity.m_64705399() / 2.0F;
         Box box = entity.getShape();
         WorldRenderer.renderOutlineShape(
             box.minX - entity.x + d,

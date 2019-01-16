@@ -98,7 +98,6 @@ public class OcelotEntity extends TameableEntity {
 
     public OcelotEntity(World world) {
         super(EntityType.CAT, world);
-        this.setSize(0.6F, 0.7F);
     }
 
     public Identifier m_24382210() {
@@ -424,7 +423,7 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public float getEyeHeight() {
-        return this.height * 0.5F;
+        return this.m_94915055() * 0.5F;
     }
 
     @Override

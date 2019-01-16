@@ -37,10 +37,9 @@ public class SkyLightRenderer implements DebugRenderer.SimpleDebugRenderer {
         );
         GlStateManager.disableBoundTexture();
         BlockPos blockPos = new BlockPos(playerEntity.x, playerEntity.y, playerEntity.z);
-        Iterable<BlockPos> iterable = BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10));
         LongSet longSet = new LongOpenHashSet();
 
-        for (BlockPos blockPos2 : iterable) {
+        for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             int i = world.getLight(LightType.SKY, blockPos2);
             float h = (15 - i) / 15.0F * 0.5F + 0.16F;
             int j = MathHelper.toRgb(h, 0.9F, 0.9F);

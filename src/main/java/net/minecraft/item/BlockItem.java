@@ -41,6 +41,10 @@ public class BlockItem extends Item {
         }
 
         BlockPlaceContext blockPlaceContext2 = this.m_57179932(blockPlaceContext);
+        if (blockPlaceContext2 == null) {
+            return InteractionResult.FAIL;
+        }
+
         BlockState blockState = this.getPlacementState(blockPlaceContext2);
         if (blockState == null) {
             return InteractionResult.FAIL;
@@ -72,6 +76,7 @@ public class BlockItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
+    @Nullable
     public BlockPlaceContext m_57179932(BlockPlaceContext blockPlaceContext) {
         return blockPlaceContext;
     }

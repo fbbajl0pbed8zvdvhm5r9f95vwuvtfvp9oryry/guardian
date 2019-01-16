@@ -1383,7 +1383,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(recipesS2CPacket, this, this.minecraft);
         this.craftingManager.clear();
 
-        for (Recipe recipe : recipesS2CPacket.getRecipes()) {
+        for (Recipe<?> recipe : recipesS2CPacket.getRecipes()) {
             this.craftingManager.register(recipe);
         }
 
@@ -1439,35 +1439,25 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         switch (state) {
             case REMOVE:
                 for (Identifier identifier : recipeS2CPacket.getRecipes()) {
-                    Recipe recipe = this.craftingManager.getRecipe(identifier);
-                    if (recipe != null) {
-                        clientRecipeBook.remove(recipe);
-                    }
+                    this.craftingManager.getRecipe(identifier).ifPresent(clientRecipeBook::remove);
                 }
                 break;
             case INIT:
                 for (Identifier identifier2 : recipeS2CPacket.getRecipes()) {
-                    Recipe recipe2 = this.craftingManager.getRecipe(identifier2);
-                    if (recipe2 != null) {
-                        clientRecipeBook.add(recipe2);
-                    }
+                    this.craftingManager.getRecipe(identifier2).ifPresent(clientRecipeBook::add);
                 }
 
                 for (Identifier identifier3 : recipeS2CPacket.getHighlightedRecipes()) {
-                    Recipe recipe3 = this.craftingManager.getRecipe(identifier3);
-                    if (recipe3 != null) {
-                        clientRecipeBook.addHighlight(recipe3);
-                    }
+                    this.craftingManager.getRecipe(identifier3).ifPresent(clientRecipeBook::addHighlight);
                 }
                 break;
             case ADD:
                 for (Identifier identifier4 : recipeS2CPacket.getRecipes()) {
-                    Recipe recipe4 = this.craftingManager.getRecipe(identifier4);
-                    if (recipe4 != null) {
-                        clientRecipeBook.add(recipe4);
-                        clientRecipeBook.addHighlight(recipe4);
-                        RecipeToast.addOrUpdate(this.minecraft.getToasts(), recipe4);
-                    }
+                    this.craftingManager.getRecipe(identifier4).ifPresent(recipe -> {
+                        clientRecipeBook.add((Recipe<?>)recipe);
+                        clientRecipeBook.addHighlight((Recipe<?>)recipe);
+                        RecipeToast.addOrUpdate(this.minecraft.getToasts(), (Recipe<?>)recipe);
+                    });
                 }
         }
 
@@ -2069,11 +2059,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(placeRecipeS2CPacket, this, this.minecraft);
         InventoryMenu inventoryMenu = this.minecraft.player.menu;
         if (inventoryMenu.networkId == placeRecipeS2CPacket.getInventoryId() && inventoryMenu.isSynced(this.minecraft.player)) {
-            Recipe recipe = this.craftingManager.getRecipe(placeRecipeS2CPacket.getRecipe());
-            if (recipe != null && this.minecraft.screen instanceof RecipeUpdateListener) {
-                RecipeBookGui recipeBookGui = ((RecipeUpdateListener)this.minecraft.screen).getRecipeBookGui();
-                recipeBookGui.setGhostRecipe(recipe, inventoryMenu.slots);
-            }
+            this.craftingManager.getRecipe(placeRecipeS2CPacket.getRecipe()).ifPresent(recipe -> {
+                if (this.minecraft.screen instanceof RecipeUpdateListener) {
+                    RecipeBookGui recipeBookGui = ((RecipeUpdateListener)this.minecraft.screen).getRecipeBookGui();
+                    recipeBookGui.setGhostRecipe((Recipe<?>)recipe, inventoryMenu.slots);
+                }
+            });
         }
     }
 

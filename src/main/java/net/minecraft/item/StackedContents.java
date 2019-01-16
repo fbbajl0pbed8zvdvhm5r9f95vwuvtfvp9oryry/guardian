@@ -36,11 +36,11 @@ public class StackedContents {
         return Registry.ITEM.getId(itemStack.getItem());
     }
 
-    public boolean contains(int i) {
+    private boolean contains(int i) {
         return this.contents.get(i) > 0;
     }
 
-    public int consume(int i, int j) {
+    private int consume(int i, int j) {
         int k = this.contents.get(i);
         if (k >= j) {
             this.contents.put(i, k - j);
@@ -54,19 +54,19 @@ public class StackedContents {
         this.contents.put(i, this.contents.get(i) + j);
     }
 
-    public boolean canCraft(Recipe recipe, @Nullable IntList intList) {
+    public boolean canCraft(Recipe<?> recipe, @Nullable IntList intList) {
         return this.canCraft(recipe, intList, 1);
     }
 
-    public boolean canCraft(Recipe recipe, @Nullable IntList intList, int i) {
+    public boolean canCraft(Recipe<?> recipe, @Nullable IntList intList, int i) {
         return new StackedContents.Matcher(recipe).canCraft(i, intList);
     }
 
-    public int countCrafts(Recipe recipe, @Nullable IntList intList) {
+    public int countCrafts(Recipe<?> recipe, @Nullable IntList intList) {
         return this.countCrafts(recipe, Integer.MAX_VALUE, intList);
     }
 
-    public int countCrafts(Recipe recipe, int i, @Nullable IntList intList) {
+    public int countCrafts(Recipe<?> recipe, int i, @Nullable IntList intList) {
         return new StackedContents.Matcher(recipe).countCrafts(i, intList);
     }
 
@@ -79,7 +79,7 @@ public class StackedContents {
     }
 
     class Matcher {
-        private final Recipe recipe;
+        private final Recipe<?> recipe;
         private final List<Ingredient> ingredients = Lists.newArrayList();
         private final int totalIngredients;
         private final int[] requiredItems;
@@ -87,7 +87,7 @@ public class StackedContents {
         private final BitSet requirementsMatrix;
         private final IntList ingredientItemLookup = new IntArrayList();
 
-        public Matcher(Recipe recipe) {
+        public Matcher(Recipe<?> recipe) {
             this.recipe = recipe;
             this.ingredients.addAll(recipe.getIngredients());
             this.ingredients.removeIf(Ingredient::isEmpty);

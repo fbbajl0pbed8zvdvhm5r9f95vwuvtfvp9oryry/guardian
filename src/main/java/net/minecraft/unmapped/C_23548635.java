@@ -9,31 +9,40 @@ import net.minecraft.advancement.RequirementsStrategy;
 import net.minecraft.advancement.criterion.CriterionTriggerInstance;
 import net.minecraft.advancement.criterion.RecipeUnlockedTrigger;
 import net.minecraft.crafting.recipe.Ingredient;
+import net.minecraft.crafting.recipe.RecipeSerializers;
+import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.Registry;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class C_23548635 {
-    private static final Logger f_35932192 = LogManager.getLogger();
     private final Item f_53447861;
     private final Ingredient f_79180509;
     private final float f_22360440;
     private final int f_14109611;
     private final Advancement.Builder f_05205115 = Advancement.Builder.create();
     private String f_43483338;
+    private final C_66998788<?> f_64976413;
 
-    public C_23548635(Ingredient ingredient, ItemLike itemLike, float f, int i) {
+    private C_23548635(ItemLike itemLike, Ingredient ingredient, float f, int i, C_66998788<?> c_66998788) {
         this.f_53447861 = itemLike.asItem();
         this.f_79180509 = ingredient;
         this.f_22360440 = f;
         this.f_14109611 = i;
+        this.f_64976413 = c_66998788;
+    }
+
+    public static C_23548635 m_73289977(Ingredient ingredient, ItemLike itemLike, float f, int i, C_66998788<?> c_66998788) {
+        return new C_23548635(itemLike, ingredient, f, i, c_66998788);
     }
 
     public static C_23548635 m_99865122(Ingredient ingredient, ItemLike itemLike, float f, int i) {
-        return new C_23548635(ingredient, itemLike, f, i);
+        return m_73289977(ingredient, itemLike, f, i, RecipeSerializers.BLASTING);
+    }
+
+    public static C_23548635 m_54784044(Ingredient ingredient, ItemLike itemLike, float f, int i) {
+        return m_73289977(ingredient, itemLike, f, i, RecipeSerializers.SMELTING);
     }
 
     public C_23548635 m_39716207(String string, CriterionTriggerInstance criterionTriggerInstance) {
@@ -47,11 +56,12 @@ public class C_23548635 {
 
     public void m_46466647(Consumer<C_23159014> consumer, String string) {
         Identifier identifier = Registry.ITEM.getKey(this.f_53447861);
-        if (new Identifier(string).equals(identifier)) {
-            throw new IllegalStateException("Smelting Recipe " + string + " should remove its 'save' argument");
+        Identifier identifier2 = new Identifier(string);
+        if (identifier2.equals(identifier)) {
+            throw new IllegalStateException("Recipe " + identifier2 + " should remove its 'save' argument");
         }
 
-        this.m_57209491(consumer, new Identifier(string));
+        this.m_57209491(consumer, identifier2);
     }
 
     public void m_57209491(Consumer<C_23159014> consumer, Identifier identifier) {
@@ -70,7 +80,8 @@ public class C_23548635 {
                 this.f_22360440,
                 this.f_14109611,
                 this.f_05205115,
-                new Identifier(identifier.getNamespace(), "recipes/" + this.f_53447861.getCreativeModeTab().getRecipeFolderName() + "/" + identifier.getPath())
+                new Identifier(identifier.getNamespace(), "recipes/" + this.f_53447861.getCreativeModeTab().getRecipeFolderName() + "/" + identifier.getPath()),
+                (RecipeSerializers<? extends SmeltingRecipe>)this.f_64976413
             )
         );
     }
@@ -90,9 +101,18 @@ public class C_23548635 {
         private final int f_71143053;
         private final Advancement.Builder f_17473083;
         private final Identifier f_15505372;
+        private final RecipeSerializers<? extends SmeltingRecipe> f_22074944;
 
         public C_94055973(
-            Identifier identifier, String string, Ingredient ingredient, Item item, float f, int i, Advancement.Builder builder, Identifier identifier2
+            Identifier identifier,
+            String string,
+            Ingredient ingredient,
+            Item item,
+            float f,
+            int i,
+            Advancement.Builder builder,
+            Identifier identifier2,
+            RecipeSerializers<? extends SmeltingRecipe> recipeSerializers
         ) {
             this.f_54673286 = identifier;
             this.f_93619731 = string;
@@ -102,12 +122,11 @@ public class C_23548635 {
             this.f_71143053 = i;
             this.f_17473083 = builder;
             this.f_15505372 = identifier2;
+            this.f_22074944 = recipeSerializers;
         }
 
         @Override
-        public JsonObject m_13901626() {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("type", "smelting");
+        public void m_13901626(JsonObject jsonObject) {
             if (!this.f_93619731.isEmpty()) {
                 jsonObject.addProperty("group", this.f_93619731);
             }
@@ -116,7 +135,11 @@ public class C_23548635 {
             jsonObject.addProperty("result", Registry.ITEM.getKey(this.f_50761613).toString());
             jsonObject.addProperty("experience", this.f_59036668);
             jsonObject.addProperty("cookingtime", this.f_71143053);
-            return jsonObject;
+        }
+
+        @Override
+        public RecipeSerializers<?> m_03606002() {
+            return this.f_22074944;
         }
 
         @Override

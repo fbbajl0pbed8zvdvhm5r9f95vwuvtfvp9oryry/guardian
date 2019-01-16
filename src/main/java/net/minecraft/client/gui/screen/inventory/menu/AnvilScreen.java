@@ -45,7 +45,6 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         this.renameTextField.setMaxLength(35);
         this.renameTextField.setResponder(this::m_00929504);
         this.children.add(this.renameTextField);
-        this.menu.removeListener(this);
         this.menu.addListener(this);
     }
 

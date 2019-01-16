@@ -6,9 +6,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
-import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.entity.living.mob.monster.GiantEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_15285452;
 
 @Environment(EnvType.CLIENT)
 public class GiantRenderer extends MobRenderer<GiantEntity, HumanoidModel<GiantEntity>> {
@@ -16,10 +16,10 @@ public class GiantRenderer extends MobRenderer<GiantEntity, HumanoidModel<GiantE
     private final float scale;
 
     public GiantRenderer(EntityRenderDispatcher entityRenderDispatcher, float f) {
-        super(entityRenderDispatcher, new ZombieModel<>(), 0.5F * f);
+        super(entityRenderDispatcher, new C_15285452(), 0.5F * f);
         this.scale = f;
         this.addLayer(new ItemInHandLayer<>(this));
-        this.addLayer(new ArmorLayer<>(this, new ZombieModel(0.5F, true), new ZombieModel(1.0F, true)));
+        this.addLayer(new ArmorLayer<>(this, new C_15285452(0.5F, true), new C_15285452(1.0F, true)));
     }
 
     protected void applyScale(GiantEntity giantEntity, float f) {

@@ -31,7 +31,6 @@ public abstract class DecorationEntity extends Entity {
 
     protected DecorationEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
-        this.setSize(0.5F, 0.5F);
     }
 
     protected DecorationEntity(EntityType<?> entityType, World world, BlockPos blockPos) {

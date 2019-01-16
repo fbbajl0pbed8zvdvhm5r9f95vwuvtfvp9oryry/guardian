@@ -132,7 +132,7 @@ public class OceanRuinPieces {
     ) {
         int i = blockPos.getX();
         int j = blockPos.getZ();
-        BlockPos blockPos2 = StructureTemplate.transform(new BlockPos(15, 0, 15), BlockMirror.NONE, blockRotation, new BlockPos(0, 0, 0)).add(i, 0, j);
+        BlockPos blockPos2 = StructureTemplate.transform(new BlockPos(15, 0, 15), BlockMirror.NONE, blockRotation, BlockPos.ORIGIN).add(i, 0, j);
         StructureBox structureBox = StructureBox.of(i, 0, j, blockPos2.getX(), 0, blockPos2.getZ());
         BlockPos blockPos3 = new BlockPos(Math.min(i, blockPos2.getX()), 0, Math.min(j, blockPos2.getZ()));
         List<BlockPos> list2 = allPositions(random, blockPos3.getX(), blockPos3.getZ());
@@ -145,7 +145,7 @@ public class OceanRuinPieces {
                 int n = blockPos4.getX();
                 int o = blockPos4.getZ();
                 BlockRotation blockRotation2 = BlockRotation.values()[random.nextInt(BlockRotation.values().length)];
-                BlockPos blockPos5 = StructureTemplate.transform(new BlockPos(5, 0, 6), BlockMirror.NONE, blockRotation2, new BlockPos(0, 0, 0)).add(n, 0, o);
+                BlockPos blockPos5 = StructureTemplate.transform(new BlockPos(5, 0, 6), BlockMirror.NONE, blockRotation2, BlockPos.ORIGIN).add(n, 0, o);
                 StructureBox structureBox2 = StructureBox.of(n, 0, o, blockPos5.getX(), 0, blockPos5.getZ());
                 if (!structureBox2.intersects(structureBox)) {
                     addPieces(structureManager, blockPos4, blockRotation2, list, random, oceanRuinConfiguration, false, 0.8F);
@@ -277,10 +277,7 @@ public class OceanRuinPieces {
             int i = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, this.pos.getX(), this.pos.getZ());
             this.pos = new BlockPos(this.pos.getX(), i, this.pos.getZ());
             BlockPos blockPos = StructureTemplate.transform(
-                    new BlockPos(this.template.getSize().getX() - 1, 0, this.template.getSize().getZ() - 1),
-                    BlockMirror.NONE,
-                    this.rotation,
-                    new BlockPos(0, 0, 0)
+                    new BlockPos(this.template.getSize().getX() - 1, 0, this.template.getSize().getZ() - 1), BlockMirror.NONE, this.rotation, BlockPos.ORIGIN
                 )
                 .add(this.pos);
             this.pos = new BlockPos(this.pos.getX(), this.getHeight(this.pos, worldAccess, blockPos), this.pos.getZ());

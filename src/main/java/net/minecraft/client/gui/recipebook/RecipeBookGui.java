@@ -284,7 +284,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     public boolean mouseClicked(double d, double e, int i) {
         if (this.isGuiOpen() && !this.minecraft.player.isSpectator()) {
             if (this.page.mouseClicked(d, e, i, (this.width - 147) / 2 - this.offset, (this.height - 166) / 2, 147, 166)) {
-                Recipe recipe = this.page.getLastClickedRecipe();
+                Recipe<?> recipe = this.page.getLastClickedRecipe();
                 RecipeCollection recipeCollection = this.page.getLastClickedRecipeCollection();
                 if (recipe != null && recipeCollection != null) {
                     if (!recipeCollection.isCraftable(recipe) && this.ghostRecipe.getRecipe() == recipe) {
@@ -425,13 +425,13 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     }
 
     @Override
-    public void recipesShown(List<Recipe> list) {
-        for (Recipe recipe : list) {
+    public void recipesShown(List<Recipe<?>> list) {
+        for (Recipe<?> recipe : list) {
             this.minecraft.player.onRecipeDisplayed(recipe);
         }
     }
 
-    public void setGhostRecipe(Recipe recipe, List<InventorySlot> list) {
+    public void setGhostRecipe(Recipe<?> recipe, List<InventorySlot> list) {
         ItemStack itemStack = recipe.getResult();
         this.ghostRecipe.setRecipe(recipe);
         this.ghostRecipe.addIngredient(Ingredient.of(itemStack), list.get(0).x, list.get(0).y);

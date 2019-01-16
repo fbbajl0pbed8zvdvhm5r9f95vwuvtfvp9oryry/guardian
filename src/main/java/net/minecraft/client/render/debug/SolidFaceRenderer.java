@@ -33,14 +33,6 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
         double e = MathHelper.m_23874002(f, playerEntity.prevY, playerEntity.y);
         double g = MathHelper.m_23874002(f, playerEntity.prevZ, playerEntity.z);
         BlockView blockView = this.minecraft.player.world;
-        Iterable<BlockPos> iterable = BlockPos.iterateRegion(
-            MathHelper.floor(playerEntity.x - 6.0),
-            MathHelper.floor(playerEntity.y - 6.0),
-            MathHelper.floor(playerEntity.z - 6.0),
-            MathHelper.floor(playerEntity.x + 6.0),
-            MathHelper.floor(playerEntity.y + 6.0),
-            MathHelper.floor(playerEntity.z + 6.0)
-        );
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(
             GlStateManager.SourceFactor.SRC_ALPHA,
@@ -51,14 +43,15 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
         GlStateManager.lineWidth(2.0F);
         GlStateManager.disableBoundTexture();
         GlStateManager.depthMask(false);
+        BlockPos blockPos = new BlockPos(playerEntity);
 
-        for (BlockPos blockPos : iterable) {
-            BlockState blockState = blockView.getBlockState(blockPos);
+        for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-6, -6, -6), blockPos.add(6, 6, 6))) {
+            BlockState blockState = blockView.getBlockState(blockPos2);
             if (blockState.getBlock() != Blocks.AIR) {
-                VoxelShape voxelShape = blockState.getShape(blockView, blockPos);
+                VoxelShape voxelShape = blockState.m_61086433(blockView, blockPos2);
 
                 for (Box box : voxelShape.getBoundingBoxes()) {
-                    Box box2 = box.move(blockPos).expand(0.002).moved(-d, -e, -g);
+                    Box box2 = box.move(blockPos2).expand(0.002).moved(-d, -e, -g);
                     double h = box2.minX;
                     double i = box2.minY;
                     double j = box2.minZ;
@@ -69,7 +62,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                     float p = 0.0F;
                     float q = 0.0F;
                     float r = 0.5F;
-                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.WEST)) {
+                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos2), Direction.WEST)) {
                         Tessellator tessellator = Tessellator.getInstance();
                         BufferBuilder bufferBuilder = tessellator.getBuffer();
                         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
@@ -80,7 +73,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                         tessellator.end();
                     }
 
-                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.SOUTH)) {
+                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos2), Direction.SOUTH)) {
                         Tessellator tessellator2 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder2 = tessellator2.getBuffer();
                         bufferBuilder2.begin(5, DefaultVertexFormat.POSITION_COLOR);
@@ -91,7 +84,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                         tessellator2.end();
                     }
 
-                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.EAST)) {
+                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos2), Direction.EAST)) {
                         Tessellator tessellator3 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder3 = tessellator3.getBuffer();
                         bufferBuilder3.begin(5, DefaultVertexFormat.POSITION_COLOR);
@@ -102,7 +95,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                         tessellator3.end();
                     }
 
-                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.NORTH)) {
+                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos2), Direction.NORTH)) {
                         Tessellator tessellator4 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder4 = tessellator4.getBuffer();
                         bufferBuilder4.begin(5, DefaultVertexFormat.POSITION_COLOR);
@@ -113,7 +106,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                         tessellator4.end();
                     }
 
-                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.DOWN)) {
+                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos2), Direction.DOWN)) {
                         Tessellator tessellator5 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder5 = tessellator5.getBuffer();
                         bufferBuilder5.begin(5, DefaultVertexFormat.POSITION_COLOR);
@@ -124,7 +117,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                         tessellator5.end();
                     }
 
-                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.UP)) {
+                    if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos2), Direction.UP)) {
                         Tessellator tessellator6 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder6 = tessellator6.getBuffer();
                         bufferBuilder6.begin(5, DefaultVertexFormat.POSITION_COLOR);

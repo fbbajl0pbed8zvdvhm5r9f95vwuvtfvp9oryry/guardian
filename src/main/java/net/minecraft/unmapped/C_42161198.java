@@ -1,16 +1,29 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlStateManager;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.MobRenderer;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class C_42161198 extends MobRenderer<C_93955679, C_14883622<C_93955679>> {
+    private static final Map<C_93955679.C_94508551, Identifier> f_44310648 = Utils.make(Maps.newEnumMap(C_93955679.C_94508551.class), enumMap -> {
+        enumMap.put(C_93955679.C_94508551.NORMAL, new Identifier("textures/entity/panda/panda.png"));
+        enumMap.put(C_93955679.C_94508551.LAZY, new Identifier("textures/entity/panda/lazy_panda.png"));
+        enumMap.put(C_93955679.C_94508551.WORRIED, new Identifier("textures/entity/panda/worried_panda.png"));
+        enumMap.put(C_93955679.C_94508551.PLAYFUL, new Identifier("textures/entity/panda/playful_panda.png"));
+        enumMap.put(C_93955679.C_94508551.BROWN, new Identifier("textures/entity/panda/brown_panda.png"));
+        enumMap.put(C_93955679.C_94508551.WEAK, new Identifier("textures/entity/panda/weak_panda.png"));
+        enumMap.put(C_93955679.C_94508551.AGGRESSIVE, new Identifier("textures/entity/panda/aggressive_panda.png"));
+    });
+
     public C_42161198(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new C_14883622<>(9, 0.0F), 0.5F);
         this.addLayer(new C_35403816(this));
@@ -18,7 +31,7 @@ public class C_42161198 extends MobRenderer<C_93955679, C_14883622<C_93955679>> 
 
     @Nullable
     protected Identifier m_59352981(C_93955679 c_93955679) {
-        return c_93955679.m_40030570().m_08364639();
+        return f_44310648.getOrDefault(c_93955679.m_40030570(), f_44310648.get(C_93955679.C_94508551.NORMAL));
     }
 
     protected void m_08676958(C_93955679 c_93955679, float f, float g, float h) {

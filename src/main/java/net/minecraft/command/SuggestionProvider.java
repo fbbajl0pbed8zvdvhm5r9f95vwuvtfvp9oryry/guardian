@@ -28,11 +28,17 @@ public interface SuggestionProvider {
 
     Collection<Identifier> getAvailableSounds();
 
-    Collection<Identifier> getAvailableRecipes();
+    Stream<Identifier> getAvailableRecipes();
 
     CompletableFuture<Suggestions> suggest(CommandContext<SuggestionProvider> commandContext, SuggestionsBuilder suggestionsBuilder);
 
-    Collection<SuggestionProvider.Coordinate> getCoordinates(boolean bl);
+    default Collection<SuggestionProvider.Coordinate> m_68062080() {
+        return Collections.singleton(SuggestionProvider.Coordinate.DEFAULT_GLOBAL);
+    }
+
+    default Collection<SuggestionProvider.Coordinate> m_32533891() {
+        return Collections.singleton(SuggestionProvider.Coordinate.DEFAULT_GLOBAL);
+    }
 
     boolean hasPermissions(int i);
 

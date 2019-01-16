@@ -36,7 +36,6 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
 
     public SnowGolemEntity(World world) {
         super(EntityType.SNOWMAN, world);
-        this.setSize(0.7F, 1.9F);
     }
 
     @Override

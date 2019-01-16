@@ -2,12 +2,12 @@ package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.water.DolphinEntity;
+import net.minecraft.unmapped.C_17247191;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public class WaterPathNavigation extends PathNavigation {
@@ -31,7 +31,7 @@ public class WaterPathNavigation extends PathNavigation {
 
     @Override
     protected Vec3d getTempPos() {
-        return new Vec3d(this.mob.x, this.mob.y + this.mob.height * 0.5, this.mob.z);
+        return new Vec3d(this.mob.x, this.mob.y + this.mob.m_94915055() * 0.5, this.mob.z);
     }
 
     @Override
@@ -65,7 +65,7 @@ public class WaterPathNavigation extends PathNavigation {
     protected void updatePath() {
         if (this.path != null) {
             Vec3d vec3d = this.getTempPos();
-            float f = this.mob.width > 0.75F ? this.mob.width / 2.0F : 0.75F - this.mob.width / 2.0F;
+            float f = this.mob.m_64705399() > 0.75F ? this.mob.m_64705399() / 2.0F : 0.75F - this.mob.m_64705399() / 2.0F;
             if (MathHelper.abs((float)this.mob.velocityX) > 0.2 || MathHelper.abs((float)this.mob.velocityZ) > 0.2) {
                 f *= MathHelper.sqrt(
                         this.mob.velocityX * this.mob.velocityX + this.mob.velocityY * this.mob.velocityY + this.mob.velocityZ * this.mob.velocityZ
@@ -127,9 +127,9 @@ public class WaterPathNavigation extends PathNavigation {
 
     @Override
     protected boolean canMoveDirectly(Vec3d vec3d, Vec3d vec3d2, int i, int j, int k) {
-        HitResult hitResult = this.world
-            .rayTrace(vec3d, new Vec3d(vec3d2.x, vec3d2.y + this.mob.height * 0.5, vec3d2.z), RayTraceFluidContext.NEVER, true, false);
-        return hitResult == null || hitResult.type == HitResult.Type.MISS;
+        Vec3d vec3d3 = new Vec3d(vec3d2.x, vec3d2.y + this.mob.m_94915055() * 0.5, vec3d2.z);
+        return this.world.m_67280428(new C_17247191(vec3d, vec3d3, C_17247191.C_72602206.COLLIDER, C_17247191.C_33598565.NONE, this.mob)).getType()
+            == HitResult.Type.MISS;
     }
 
     @Override

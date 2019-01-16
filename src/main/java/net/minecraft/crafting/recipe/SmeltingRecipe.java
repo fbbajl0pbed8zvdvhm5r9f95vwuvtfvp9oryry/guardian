@@ -6,8 +6,10 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
+import net.minecraft.world.World;
 
-public abstract class SmeltingRecipe implements Recipe {
+public abstract class SmeltingRecipe implements Recipe<Inventory> {
+    protected final RecipeType<?> recipeType;
     protected final Identifier location;
     protected final String group;
     protected final Ingredient ingredient;
@@ -15,13 +17,19 @@ public abstract class SmeltingRecipe implements Recipe {
     protected final float xp;
     protected final int time;
 
-    public SmeltingRecipe(Identifier identifier, String string, Ingredient ingredient, ItemStack itemStack, float f, int i) {
+    public SmeltingRecipe(RecipeType<?> recipeType, Identifier identifier, String string, Ingredient ingredient, ItemStack itemStack, float f, int i) {
+        this.recipeType = recipeType;
         this.location = identifier;
         this.group = string;
         this.ingredient = ingredient;
         this.result = itemStack;
         this.xp = f;
         this.time = i;
+    }
+
+    @Override
+    public boolean matches(Inventory inventory, World world) {
+        return this.ingredient.test(inventory.getItem(0));
     }
 
     @Override
@@ -64,6 +72,11 @@ public abstract class SmeltingRecipe implements Recipe {
     @Override
     public Identifier getId() {
         return this.location;
+    }
+
+    @Override
+    public RecipeType<?> getRecipeType() {
+        return this.recipeType;
     }
 }
 

@@ -24,6 +24,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -45,7 +46,6 @@ public class ShulkerBulletEntity extends Entity {
 
     public ShulkerBulletEntity(World world) {
         super(EntityType.SHULKER_BULLET, world);
-        this.setSize(0.3125F, 0.3125F);
         this.noClip = true;
     }
 
@@ -143,7 +143,7 @@ public class ShulkerBulletEntity extends Entity {
         if (this.target == null) {
             blockPos = new BlockPos(this).down();
         } else {
-            d = this.target.height * 0.5;
+            d = this.target.m_94915055() * 0.5;
             blockPos = new BlockPos(this.target.x, this.target.y + d, this.target.z);
         }
 
@@ -314,17 +314,18 @@ public class ShulkerBulletEntity extends Entity {
     }
 
     protected void hitTarget(HitResult hitResult) {
-        if (hitResult.entity == null) {
-            ((ServerWorld)this.world).addParticle(ParticleTypes.EXPLOSION, this.x, this.y, this.z, 2, 0.2, 0.2, 0.2, 0.0);
-            this.playSound(SoundEvents.ENTITY_SHULKER_BULLET_HIT, 1.0F, 1.0F);
-        } else {
-            boolean bl = hitResult.entity.takeDamage(DamageSource.projectile(this, this.owner).setProjectile(), 4.0F);
+        if (hitResult.getType() == HitResult.Type.ENTITY) {
+            Entity entity = ((EntityHitResult)hitResult).getEntity();
+            boolean bl = entity.takeDamage(DamageSource.projectile(this, this.owner).setProjectile(), 4.0F);
             if (bl) {
-                this.damageEntity(this.owner, hitResult.entity);
-                if (hitResult.entity instanceof LivingEntity) {
-                    ((LivingEntity)hitResult.entity).addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 200));
+                this.damageEntity(this.owner, entity);
+                if (entity instanceof LivingEntity) {
+                    ((LivingEntity)entity).addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 200));
                 }
             }
+        } else {
+            ((ServerWorld)this.world).addParticle(ParticleTypes.EXPLOSION, this.x, this.y, this.z, 2, 0.2, 0.2, 0.2, 0.0);
+            this.playSound(SoundEvents.ENTITY_SHULKER_BULLET_HIT, 1.0F, 1.0F);
         }
 
         this.remove();

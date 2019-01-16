@@ -29,7 +29,7 @@ public class BrewingStandMenu extends InventoryMenu {
     }
 
     public BrewingStandMenu(int i, PlayerInventory playerInventory, Inventory inventory, C_45135695 c_45135695) {
-        super(i);
+        super(C_43668050.f_16610469, i);
         m_81676992(inventory, 5);
         m_82975971(c_45135695, 2);
         this.inventory = inventory;
@@ -50,11 +50,6 @@ public class BrewingStandMenu extends InventoryMenu {
         for (int l = 0; l < 9; l++) {
             this.addSlot(new InventorySlot(playerInventory, l, 8 + l * 18, 142));
         }
-    }
-
-    @Override
-    public C_43668050<BrewingStandMenu> m_20734866() {
-        return C_43668050.f_16610469;
     }
 
     @Override

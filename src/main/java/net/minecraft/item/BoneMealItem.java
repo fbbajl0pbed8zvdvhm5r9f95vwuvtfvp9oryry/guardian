@@ -134,7 +134,7 @@ public class BoneMealItem extends Item {
                 worldAccess.addParticle(
                     ParticleTypes.HAPPY_VILLAGER,
                     blockPos.getX() + random.nextFloat(),
-                    blockPos.getY() + random.nextFloat() * blockState.getShape(worldAccess, blockPos).max(Direction.Axis.Y),
+                    blockPos.getY() + random.nextFloat() * blockState.m_61086433(worldAccess, blockPos).max(Direction.Axis.Y),
                     blockPos.getZ() + random.nextFloat(),
                     d,
                     e,

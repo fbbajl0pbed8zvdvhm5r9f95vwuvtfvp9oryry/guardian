@@ -8,14 +8,17 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_17247191;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -25,16 +28,15 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
 
     public LlamaSpitEntity(World world) {
         super(EntityType.LLAMA_SPIT, world);
-        this.setSize(0.25F, 0.25F);
     }
 
     public LlamaSpitEntity(World world, LlamaEntity llamaEntity) {
         this(world);
         this.llama = llamaEntity;
         this.setPosition(
-            llamaEntity.x - (llamaEntity.width + 1.0F) * 0.5 * MathHelper.sin(llamaEntity.bodyYaw * (float) (Math.PI / 180.0)),
+            llamaEntity.x - (llamaEntity.m_64705399() + 1.0F) * 0.5 * MathHelper.sin(llamaEntity.bodyYaw * (float) (Math.PI / 180.0)),
             llamaEntity.y + llamaEntity.getEyeHeight() - 0.1F,
-            llamaEntity.z + (llamaEntity.width + 1.0F) * 0.5 * MathHelper.cos(llamaEntity.bodyYaw * (float) (Math.PI / 180.0))
+            llamaEntity.z + (llamaEntity.m_64705399() + 1.0F) * 0.5 * MathHelper.cos(llamaEntity.bodyYaw * (float) (Math.PI / 180.0))
         );
     }
 
@@ -62,16 +64,14 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
 
         Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
         Vec3d vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        HitResult hitResult = this.world.rayTrace(vec3d, vec3d2);
-        vec3d = new Vec3d(this.x, this.y, this.z);
-        vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        if (hitResult != null) {
-            vec3d2 = new Vec3d(hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
+        HitResult hitResult = this.world.m_67280428(new C_17247191(vec3d, vec3d2, C_17247191.C_72602206.OUTLINE, C_17247191.C_33598565.NONE, this));
+        if (hitResult.getType() != HitResult.Type.MISS) {
+            vec3d2 = hitResult.getFacePos();
         }
 
         Entity entity = this.getEntityCollision(vec3d, vec3d2);
         if (entity != null) {
-            hitResult = new HitResult(entity);
+            hitResult = new EntityHitResult(entity);
         }
 
         if (hitResult != null) {
@@ -124,19 +124,22 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
     @Nullable
     private Entity getEntityCollision(Vec3d vec3d, Vec3d vec3d2) {
         Entity entity = null;
-        List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0));
+        List<Entity> list = this.world
+            .getEntities(
+                this,
+                this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0),
+                EntityFilter.NOT_SPECTATOR.and(entityx -> entityx != this.llama)
+            );
         double d = 0.0;
 
         for (Entity entity2 : list) {
-            if (entity2 != this.llama) {
-                Box box = entity2.getShape().expand(0.3F);
-                HitResult hitResult = box.clip(vec3d, vec3d2);
-                if (hitResult != null) {
-                    double e = vec3d.squaredDistanceTo(hitResult.facePos);
-                    if (e < d || d == 0.0) {
-                        entity = entity2;
-                        d = e;
-                    }
+            Box box = entity2.getShape().expand(0.3F);
+            Vec3d vec3d3 = box.clip(vec3d, vec3d2);
+            if (vec3d3 != null) {
+                double e = vec3d.squaredDistanceTo(vec3d3);
+                if (e < d || d == 0.0) {
+                    entity = entity2;
+                    d = e;
                 }
             }
         }
@@ -183,8 +186,8 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
     }
 
     public void onCollision(HitResult hitResult) {
-        if (hitResult.entity != null && this.llama != null) {
-            hitResult.entity.takeDamage(DamageSource.projectile(this, this.llama).setProjectile(), 1.0F);
+        if (hitResult.getType() == HitResult.Type.ENTITY && this.llama != null) {
+            ((EntityHitResult)hitResult).getEntity().takeDamage(DamageSource.projectile(this, this.llama).setProjectile(), 1.0F);
         }
 
         if (!this.world.isClient) {

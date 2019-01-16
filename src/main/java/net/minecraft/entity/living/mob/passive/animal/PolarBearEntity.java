@@ -47,7 +47,6 @@ public class PolarBearEntity extends AnimalEntity {
 
     public PolarBearEntity(World world) {
         super(EntityType.POLAR_BEAR, world);
-        this.setSize(1.3F, 1.4F);
     }
 
     @Override
@@ -179,13 +178,9 @@ public class PolarBearEntity extends AnimalEntity {
         WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
     ) {
         if (entityData instanceof PolarBearEntity.Data) {
-            if (((PolarBearEntity.Data)entityData).parent) {
-                this.setBreedingAge(-24000);
-            }
+            this.setBreedingAge(-24000);
         } else {
-            PolarBearEntity.Data data = new PolarBearEntity.Data();
-            data.parent = true;
-            entityData = data;
+            entityData = new PolarBearEntity.Data();
         }
 
         return entityData;
@@ -227,13 +222,11 @@ public class PolarBearEntity extends AnimalEntity {
 
         @Override
         protected double getReach(LivingEntity livingEntity) {
-            return 4.0F + livingEntity.width;
+            return 4.0F + livingEntity.m_64705399();
         }
     }
 
     static class Data implements EntityData {
-        public boolean parent;
-
         private Data() {
         }
     }

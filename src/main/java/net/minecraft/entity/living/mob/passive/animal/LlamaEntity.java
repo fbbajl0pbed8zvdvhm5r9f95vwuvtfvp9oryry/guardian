@@ -63,7 +63,6 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     public LlamaEntity(World world) {
         super(EntityType.LLAMA, world);
-        this.setSize(0.9F, 1.87F);
     }
 
     private void setStrength(int i) {
@@ -156,7 +155,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     @Override
     public double getMountHeight() {
-        return this.height * 0.67;
+        return this.m_94915055() * 0.67;
     }
 
     @Override
@@ -194,9 +193,9 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
             this.world
                 .addParticle(
                     ParticleTypes.HAPPY_VILLAGER,
-                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
-                    this.y + 0.5 + this.random.nextFloat() * this.height,
-                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    this.x + this.random.nextFloat() * this.m_64705399() * 2.0F - this.m_64705399(),
+                    this.y + 0.5 + this.random.nextFloat() * this.m_94915055(),
+                    this.z + this.random.nextFloat() * this.m_64705399() * 2.0F - this.m_64705399(),
                     0.0,
                     0.0,
                     0.0
@@ -381,7 +380,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     private void spit(LivingEntity livingEntity) {
         LlamaSpitEntity llamaSpitEntity = new LlamaSpitEntity(this.world, this);
         double d = livingEntity.x - this.x;
-        double e = livingEntity.getShape().minY + livingEntity.height / 3.0F - llamaSpitEntity.y;
+        double e = livingEntity.getShape().minY + livingEntity.m_94915055() / 3.0F - llamaSpitEntity.y;
         double f = livingEntity.z - this.z;
         float g = MathHelper.sqrt(d * d + f * f) * 0.2F;
         llamaSpitEntity.dispense(d, e + g, f, 1.5F, 10.0F);

@@ -19,6 +19,7 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -48,18 +49,11 @@ public class BellBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof BellBlockEntity && this.m_28958940(blockState, direction, g)) {
+        Direction direction = blockHitResult.getFace();
+        if (blockEntity instanceof BellBlockEntity && this.m_28958940(blockState, direction, blockHitResult.getFacePos().y - blockHitResult.getPos().getY())) {
             ((BellBlockEntity)blockEntity).onRing(direction);
             if (!world.isClient) {
                 this.m_16011734(world, blockPos);
@@ -71,8 +65,8 @@ public class BellBlock extends BlockWithBlockEntity {
         }
     }
 
-    private boolean m_28958940(BlockState blockState, Direction direction, float f) {
-        if (direction.getAxis() != Direction.Axis.Y && !(f > 0.8124F)) {
+    private boolean m_28958940(BlockState blockState, Direction direction, double d) {
+        if (direction.getAxis() != Direction.Axis.Y && !(d > 0.8124F)) {
             Direction direction2 = blockState.get(FACING);
             BellAttachment bellAttachment = blockState.get(ATTACHMENT);
             switch (bellAttachment) {
@@ -119,7 +113,7 @@ public class BellBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         return this.m_54009721(blockState);
     }
 

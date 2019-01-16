@@ -109,37 +109,41 @@ public abstract class MobSpawner {
                     double k = j >= 3
                         ? nbtList.getDouble(2)
                         : blockPos.getZ() + (world.random.nextDouble() - world.random.nextDouble()) * this.spawnRange + 0.5;
-                    Entity entity = AnvilChunkStorage.loadEntity(nbtCompound, world, g, h, k, false);
-                    if (entity == null) {
-                        this.delay();
-                        return;
-                    }
-
-                    int l = world.getEntities(
-                            entity.getClass(),
-                            new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
-                                .expand(this.spawnRange)
-                        )
-                        .size();
-                    if (l >= this.maxNearbyEntities) {
-                        this.delay();
-                        return;
-                    }
-
-                    MobEntity mobEntity = entity instanceof MobEntity ? (MobEntity)entity : null;
-                    entity.setPositionAndAngles(entity.x, entity.y, entity.z, world.random.nextFloat() * 360.0F, 0.0F);
-                    if (mobEntity == null || mobEntity.canSpawn(world, C_31453009.SPAWNER) && mobEntity.m_90165543()) {
-                        if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && entity instanceof MobEntity) {
-                            ((MobEntity)entity).initialize(world, world.getLocalDifficulty(new BlockPos(entity)), C_31453009.SPAWNER, null, null);
+                    if (world.hasNoCollisions(null, EntityType.m_87085783(nbtCompound).m_03147621(g, h, k))) {
+                        Entity entity = AnvilChunkStorage.loadEntity(nbtCompound, world, g, h, k, false);
+                        if (entity == null) {
+                            this.delay();
+                            return;
                         }
 
-                        AnvilChunkStorage.addEntityWithPassengers(entity, world);
-                        world.doEvent(2004, blockPos, 0);
-                        if (mobEntity != null) {
-                            mobEntity.animateSpawn();
+                        int l = world.getEntities(
+                                entity.getClass(),
+                                new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
+                                    .expand(this.spawnRange)
+                            )
+                            .size();
+                        if (l >= this.maxNearbyEntities) {
+                            this.delay();
+                            return;
                         }
 
-                        bl = true;
+                        MobEntity mobEntity = entity instanceof MobEntity ? (MobEntity)entity : null;
+                        entity.setPositionAndAngles(entity.x, entity.y, entity.z, world.random.nextFloat() * 360.0F, 0.0F);
+                        if (mobEntity == null || mobEntity.canSpawn(world, C_31453009.SPAWNER) && mobEntity.isUnobstructed(world)) {
+                            if (this.spawnEntry.getProperties().getSize() == 1
+                                && this.spawnEntry.getProperties().contains("id", 8)
+                                && entity instanceof MobEntity) {
+                                ((MobEntity)entity).initialize(world, world.getLocalDifficulty(new BlockPos(entity)), C_31453009.SPAWNER, null, null);
+                            }
+
+                            AnvilChunkStorage.addEntityWithPassengers(entity, world);
+                            world.doEvent(2004, blockPos, 0);
+                            if (mobEntity != null) {
+                                mobEntity.animateSpawn();
+                            }
+
+                            bl = true;
+                        }
                     }
                 }
 

@@ -19,7 +19,6 @@ public class PrimedTntEntity extends Entity {
         super(EntityType.TNT, world);
         this.blocksBuilding = true;
         this.immuneToFire = true;
-        this.setSize(0.98F, 0.98F);
     }
 
     public PrimedTntEntity(World world, double d, double e, double f, @Nullable LivingEntity livingEntity) {
@@ -84,7 +83,7 @@ public class PrimedTntEntity extends Entity {
 
     private void explode() {
         float f = 4.0F;
-        this.world.explode(this, this.x, this.y + this.height / 16.0F, this.z, 4.0F, true);
+        this.world.explode(this, this.x, this.y + this.m_94915055() / 16.0F, this.z, 4.0F, true);
     }
 
     @Override

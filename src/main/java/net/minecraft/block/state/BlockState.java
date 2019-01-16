@@ -42,6 +42,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.BlockBiomeView;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -193,13 +194,17 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.f_25355187 != null ? this.f_25355187.f_58348939 : this.getBlock().hasAmbientOcclusion(this);
     }
 
-    public VoxelShape getShape(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().getShape(this, blockView, blockPos);
+    public VoxelShape m_61086433(BlockView blockView, BlockPos blockPos) {
+        return this.getShape(blockView, blockPos, C_76113457.m_79502571());
     }
 
     @Environment(EnvType.CLIENT)
     public boolean shouldNotRender(BlockState blockState, Direction direction) {
         return this.getBlock().shouldNotRender(this, blockState, direction);
+    }
+
+    public VoxelShape getShape(BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
+        return this.getBlock().getShape(this, blockView, blockPos, c_76113457);
     }
 
     public VoxelShape getCollisionShape(BlockView blockView, BlockPos blockPos) {
@@ -270,10 +275,8 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().getDropItems(this, builder);
     }
 
-    public boolean use(
-        World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, Direction direction, float f, float g, float h
-    ) {
-        return this.getBlock().use(this, world, blockPos, playerEntity, interactionHand, direction, f, g, h);
+    public boolean use(World world, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+        return this.getBlock().use(this, world, blockHitResult.getPos(), playerEntity, interactionHand, blockHitResult);
     }
 
     public void startMining(World world, BlockPos blockPos, PlayerEntity playerEntity) {
@@ -321,13 +324,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().ticksRandomly(this);
     }
 
-    public BlockSounds m_40112543() {
-        return this.getBlock().getSounds(this);
-    }
-
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockPos blockPos) {
         return this.getBlock().getSeed(this, blockPos);
+    }
+
+    public BlockSounds m_40112543() {
+        return this.getBlock().getSounds(this);
     }
 
     public static <T> Dynamic<T> m_12177257(DynamicOps<T> dynamicOps, BlockState blockState) {

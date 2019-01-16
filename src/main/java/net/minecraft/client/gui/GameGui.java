@@ -62,6 +62,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -395,10 +397,12 @@ public class GameGui extends GuiElement {
     }
 
     private boolean m_28912825(HitResult hitResult) {
-        if (hitResult.type == HitResult.Type.ENTITY) {
-            return hitResult.entity instanceof NamedMenuProvider;
-        } else if (hitResult.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos = hitResult.getPos();
+        if (hitResult == null) {
+            return false;
+        } else if (hitResult.getType() == HitResult.Type.ENTITY) {
+            return ((EntityHitResult)hitResult).getEntity() instanceof NamedMenuProvider;
+        } else if (hitResult.getType() == HitResult.Type.BLOCK) {
+            BlockPos blockPos = ((BlockHitResult)hitResult).getPos();
             World world = this.minecraft.world;
             return world.getBlockState(blockPos).m_35083504(world, blockPos) != null;
         } else {

@@ -5,6 +5,7 @@ import com.google.common.math.DoubleMath;
 import com.google.common.math.IntMath;
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -95,6 +96,10 @@ public final class VoxelShapes {
 
     public static VoxelShape or(VoxelShape voxelShape, VoxelShape voxelShape2) {
         return join(voxelShape, voxelShape2, BooleanOp.OR);
+    }
+
+    public static VoxelShape m_19519917(VoxelShape voxelShape, VoxelShape... voxelShapes) {
+        return Arrays.stream(voxelShapes).reduce(voxelShape, VoxelShapes::or);
     }
 
     public static VoxelShape join(VoxelShape voxelShape, VoxelShape voxelShape2, BooleanOp booleanOp) {

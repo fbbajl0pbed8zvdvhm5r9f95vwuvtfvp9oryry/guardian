@@ -4,37 +4,41 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.World;
 
 public class ItemUseContext {
     protected final PlayerEntity player;
-    protected final float faceX;
-    protected final float faceY;
-    protected final float faceZ;
-    protected final Direction face;
+    protected final BlockHitResult f_45692984;
     protected final World world;
     protected final ItemStack item;
-    protected final BlockPos pos;
 
-    public ItemUseContext(PlayerEntity playerEntity, ItemStack itemStack, BlockPos blockPos, Direction direction, float f, float g, float h) {
-        this(playerEntity.world, playerEntity, itemStack, blockPos, direction, f, g, h);
+    public ItemUseContext(PlayerEntity playerEntity, ItemStack itemStack, BlockHitResult blockHitResult) {
+        this(playerEntity.world, playerEntity, itemStack, blockHitResult);
     }
 
-    protected ItemUseContext(
-        World world, @Nullable PlayerEntity playerEntity, ItemStack itemStack, BlockPos blockPos, Direction direction, float f, float g, float h
-    ) {
+    protected ItemUseContext(World world, @Nullable PlayerEntity playerEntity, ItemStack itemStack, BlockHitResult blockHitResult) {
         this.player = playerEntity;
-        this.face = direction;
-        this.faceX = f;
-        this.faceY = g;
-        this.faceZ = h;
-        this.pos = blockPos;
+        this.f_45692984 = blockHitResult;
         this.item = itemStack;
         this.world = world;
     }
 
     public BlockPos getPos() {
-        return this.pos;
+        return this.f_45692984.getPos();
+    }
+
+    public Direction getFace() {
+        return this.f_45692984.getFace();
+    }
+
+    public Vec3d m_97766456() {
+        return this.f_45692984.getFacePos();
+    }
+
+    public boolean m_56223526() {
+        return this.f_45692984.isInside();
     }
 
     public ItemStack getItem() {
@@ -48,22 +52,6 @@ public class ItemUseContext {
 
     public World getWorld() {
         return this.world;
-    }
-
-    public Direction getFace() {
-        return this.face;
-    }
-
-    public float getFaceX() {
-        return this.faceX;
-    }
-
-    public float getFaceY() {
-        return this.faceY;
-    }
-
-    public float getFaceZ() {
-        return this.faceZ;
     }
 
     public Direction getFacing() {

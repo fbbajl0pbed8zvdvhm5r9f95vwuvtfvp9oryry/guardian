@@ -26,7 +26,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
 
     @Override
     public PathNode getTarget(double d, double e, double f) {
-        return super.getNode(MathHelper.floor(d - this.mob.width / 2.0F), MathHelper.floor(e + 0.5), MathHelper.floor(f - this.mob.width / 2.0F));
+        return super.getNode(MathHelper.floor(d - this.mob.m_64705399() / 2.0F), MathHelper.floor(e + 0.5), MathHelper.floor(f - this.mob.m_64705399() / 2.0F));
     }
 
     @Override

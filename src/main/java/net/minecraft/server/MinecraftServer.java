@@ -208,6 +208,8 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     private boolean forceUpgrade;
     private float averageTickTime;
     private final ExecutorService f_24082877;
+    @Nullable
+    private String f_95582995;
 
     public MinecraftServer(
         @Nullable File file,
@@ -868,7 +870,8 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         OptionSpec<String> optionSpec8 = optionParser.accepts("universe").withRequiredArg().defaultsTo(".");
         OptionSpec<String> optionSpec9 = optionParser.accepts("world").withRequiredArg();
         OptionSpec<Integer> optionSpec10 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(-1);
-        OptionSpec<String> optionSpec11 = optionParser.nonOptions();
+        OptionSpec<String> optionSpec11 = optionParser.accepts("serverId").withRequiredArg();
+        OptionSpec<String> optionSpec12 = optionParser.nonOptions();
 
         try {
             OptionSet optionSet = optionParser.parse(strings);
@@ -915,7 +918,8 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
             dedicatedServer.setDemo(optionSet.has(optionSpec3));
             dedicatedServer.enableBonusChest(optionSet.has(optionSpec4));
             dedicatedServer.setForceUpgrade(optionSet.has(optionSpec5));
-            boolean bl = !optionSet.has(optionSpec) && !optionSet.valuesOf(optionSpec11).contains("nogui");
+            dedicatedServer.m_56797786(optionSet.valueOf(optionSpec11));
+            boolean bl = !optionSet.has(optionSpec) && !optionSet.valuesOf(optionSpec12).contains("nogui");
             if (bl && !GraphicsEnvironment.isHeadless()) {
                 dedicatedServer.createGui();
             }
@@ -934,6 +938,10 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         }
     }
 
+    protected void m_56797786(String string) {
+        this.f_95582995 = string;
+    }
+
     protected void setForceUpgrade(boolean bl) {
         this.forceUpgrade = bl;
     }
@@ -942,13 +950,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.thread.start();
     }
 
+    public File getFile(String string) {
+        return new File(this.getRunDir(), string);
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean m_40208563() {
         return !this.thread.isAlive();
-    }
-
-    public File getFile(String string) {
-        return new File(this.getRunDir(), string);
     }
 
     public void info(String string) {
@@ -1023,6 +1031,10 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
 
             return stringBuilder.toString();
         });
+        if (this.f_95582995 != null) {
+            crashReport.getSystemDetails().add("Server Id", () -> this.f_95582995);
+        }
+
         return crashReport;
     }
 
@@ -1067,6 +1079,10 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.worldSaveName = string;
     }
 
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setWorldName(String string) {
         this.worldName = string;
@@ -1075,10 +1091,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
-    }
-
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty) {
@@ -1258,13 +1270,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         return this.connection;
     }
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract boolean publish(GameMode gameMode, boolean bl, int i);
@@ -1277,13 +1289,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.profiling = true;
     }
 
+    public int getSpawnProtectionRadius() {
+        return 16;
+    }
+
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
-    }
-
-    public int getSpawnProtectionRadius() {
-        return 16;
     }
 
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
@@ -1485,11 +1497,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.enforceWhitelist = bl;
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getAverageTickTime() {
-        return this.averageTickTime;
-    }
-
     public int getPermissions(GameProfile gameProfile) {
         if (this.getPlayerManager().isOp(gameProfile)) {
             OpEntry opEntry = this.getPlayerManager().getOps().get(gameProfile);
@@ -1511,13 +1518,18 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         }
     }
 
-    public C_78821150 m_87981447() {
-        return this.profiler;
+    @Environment(EnvType.CLIENT)
+    public float getAverageTickTime() {
+        return this.averageTickTime;
     }
 
     @Environment(EnvType.CLIENT)
     public FrameTimeLogger m_14131051() {
         return this.f_18532875;
+    }
+
+    public C_78821150 m_87981447() {
+        return this.profiler;
     }
 }
 

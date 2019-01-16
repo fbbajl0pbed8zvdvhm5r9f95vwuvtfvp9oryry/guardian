@@ -24,7 +24,6 @@ import net.minecraft.world.WorldAccess;
 public class WitherSkeletonEntity extends AbstractSkeletonEntity {
     public WitherSkeletonEntity(World world) {
         super(EntityType.WITHER_SKELETON, world);
-        this.setSize(0.7F, 2.4F);
         this.immuneToFire = true;
     }
 

@@ -93,7 +93,7 @@ public class IcebergFeature extends Feature<IcebergConfiguration> {
             o = p = random.nextInt(Math.max(k - 5, 1));
         }
 
-        BlockPos blockPos2 = new BlockPos(0, 0, 0).add(m * o, 0, n * p);
+        BlockPos blockPos2 = new BlockPos(m * o, 0, n * p);
         double e = bl ? d + (Math.PI / 2) : random.nextDouble() * 2.0 * Math.PI;
 
         for (int q = 0; q < j - 3; q++) {
@@ -152,16 +152,15 @@ public class IcebergFeature extends Feature<IcebergConfiguration> {
         boolean bl2,
         BlockState blockState
     ) {
-        BlockPos blockPos2 = new BlockPos(0, 0, 0);
-        double e = bl ? this.m_88528642(j, l, blockPos2, n, this.m_11771196(k, i, o), d) : this.m_74915663(j, l, blockPos2, m, random);
+        double e = bl ? this.m_88528642(j, l, BlockPos.ORIGIN, n, this.m_11771196(k, i, o), d) : this.m_74915663(j, l, BlockPos.ORIGIN, m, random);
         if (e < 0.0) {
-            BlockPos blockPos3 = blockPos.add(j, k, l);
+            BlockPos blockPos2 = blockPos.add(j, k, l);
             double f = bl ? -0.5 : -6 - random.nextInt(3);
             if (e > f && random.nextDouble() > 0.9) {
                 return;
             }
 
-            this.m_65500811(blockPos3, worldAccess, random, i - k, i, bl, bl2, blockState);
+            this.m_65500811(blockPos2, worldAccess, random, i - k, i, bl, bl2, blockState);
         }
     }
 

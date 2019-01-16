@@ -10,17 +10,17 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public interface Recipe {
-    boolean matches(Inventory inventory, World world);
+public interface Recipe<C extends Inventory> {
+    boolean matches(C inventory, World world);
 
-    ItemStack getResult(Inventory inventory);
+    ItemStack getResult(C inventory);
 
     @Environment(EnvType.CLIENT)
     boolean fits(int i, int j);
 
     ItemStack getResult();
 
-    default DefaultedList<ItemStack> getRemainder(Inventory inventory) {
+    default DefaultedList<ItemStack> getRemainder(C inventory) {
         DefaultedList<ItemStack> defaultedList = DefaultedList.of(inventory.getSize(), ItemStack.EMPTY);
 
         for (int i = 0; i < defaultedList.size(); i++) {
@@ -53,6 +53,8 @@ public interface Recipe {
 
     Identifier getId();
 
-    RecipeSerializer<?> getSerializer();
+    RecipeSerializers<?> getSerializer();
+
+    RecipeType<?> getRecipeType();
 }
 

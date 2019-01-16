@@ -7,6 +7,7 @@ import net.minecraft.block.state.property.RailShape;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.state.property.Property;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -35,7 +36,7 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         RailShape railShape = blockState.getBlock() == this ? blockState.get(this.getShapeProperty()) : null;
         return railShape != null && railShape.isAscending() ? ASCENDING_SHAPE : FLAT_SHAPE;
     }

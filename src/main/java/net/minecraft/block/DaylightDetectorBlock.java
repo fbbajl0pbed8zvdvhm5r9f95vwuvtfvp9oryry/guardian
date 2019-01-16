@@ -9,9 +9,11 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntegerProperty;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LightType;
@@ -28,7 +30,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         return SHAPE;
     }
 
@@ -59,15 +61,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (playerEntity.canModifyWorld()) {
             if (world.isClient) {
@@ -79,7 +73,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
             updateOutputState(blockState2, world, blockPos);
             return true;
         } else {
-            return super.use(blockState, world, blockPos, playerEntity, interactionHand, direction, f, g, h);
+            return super.use(blockState, world, blockPos, playerEntity, interactionHand, blockHitResult);
         }
     }
 

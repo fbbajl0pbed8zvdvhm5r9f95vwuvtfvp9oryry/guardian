@@ -18,7 +18,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class GhostRecipe {
-    private Recipe recipe;
+    private Recipe<?> recipe;
     private final List<GhostRecipe.GhostIngredient> ingredients = Lists.newArrayList();
     private float time;
 
@@ -41,11 +41,11 @@ public class GhostRecipe {
     }
 
     @Nullable
-    public Recipe getRecipe() {
+    public Recipe<?> getRecipe() {
         return this.recipe;
     }
 
-    public void setRecipe(Recipe recipe) {
+    public void setRecipe(Recipe<?> recipe) {
         this.recipe = recipe;
     }
 

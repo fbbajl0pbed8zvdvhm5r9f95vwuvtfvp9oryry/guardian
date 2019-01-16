@@ -70,7 +70,6 @@ public class TurtleEntity extends AnimalEntity {
 
     public TurtleEntity(World world) {
         super(EntityType.TURTLE, world);
-        this.setSize(1.2F, 0.4F);
         this.movementControl = new TurtleEntity.TurtleMoveControl(this);
         this.spawnableBlock = Blocks.SAND;
         this.stepHeight = 1.0F;
@@ -167,7 +166,7 @@ public class TurtleEntity extends AnimalEntity {
     public EntityData initialize(
         WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
     ) {
-        this.setHomePos(new BlockPos(this.x, this.y, this.z));
+        this.setHomePos(new BlockPos(this));
         this.setTravelPos(BlockPos.ORIGIN);
         return super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
     }

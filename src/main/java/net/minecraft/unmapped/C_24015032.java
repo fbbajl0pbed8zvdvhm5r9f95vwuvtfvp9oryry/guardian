@@ -7,23 +7,25 @@ import net.minecraft.crafting.recipe.RecipeSerializers;
 import net.minecraft.resource.Identifier;
 
 public class C_24015032 {
-    private final RecipeSerializers.SimpleSerializer<?> f_38978988;
+    private final C_72018056<?> f_38978988;
 
-    public C_24015032(RecipeSerializers.SimpleSerializer<?> simpleSerializer) {
-        this.f_38978988 = simpleSerializer;
+    public C_24015032(C_72018056<?> c_72018056) {
+        this.f_38978988 = c_72018056;
     }
 
-    public static C_24015032 m_58159006(RecipeSerializers.SimpleSerializer<?> simpleSerializer) {
-        return new C_24015032(simpleSerializer);
+    public static C_24015032 m_58159006(C_72018056<?> c_72018056) {
+        return new C_24015032(c_72018056);
     }
 
     public void m_49424474(Consumer<C_23159014> consumer, final String string) {
         consumer.accept(new C_23159014() {
             @Override
-            public JsonObject m_13901626() {
-                JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("type", C_24015032.this.f_38978988.getName());
-                return jsonObject;
+            public void m_13901626(JsonObject jsonObject) {
+            }
+
+            @Override
+            public RecipeSerializers<?> m_03606002() {
+                return C_24015032.this.f_38978988;
             }
 
             @Override
@@ -37,7 +39,6 @@ public class C_24015032 {
                 return null;
             }
 
-            @Nullable
             @Override
             public Identifier m_66233363() {
                 return new Identifier("");

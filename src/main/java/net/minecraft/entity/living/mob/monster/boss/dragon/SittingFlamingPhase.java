@@ -25,7 +25,7 @@ public class SittingFlamingPhase extends SittingPhase {
             Vec3d vec3d = this.dragon.getRotationVectorFromPhase(1.0F).normalize();
             vec3d.rotateY((float) (-Math.PI / 4));
             double d = this.dragon.head.x;
-            double e = this.dragon.head.y + this.dragon.head.height / 2.0F;
+            double e = this.dragon.head.y + this.dragon.head.m_94915055() / 2.0F;
             double f = this.dragon.head.z;
 
             for (int i = 0; i < 8; i++) {
@@ -56,7 +56,7 @@ public class SittingFlamingPhase extends SittingPhase {
             float f = 5.0F;
             double d = this.dragon.head.x + vec3d.x * 5.0 / 2.0;
             double e = this.dragon.head.z + vec3d.z * 5.0 / 2.0;
-            double g = this.dragon.head.y + this.dragon.head.height / 2.0F;
+            double g = this.dragon.head.y + this.dragon.head.m_94915055() / 2.0F;
             BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(d), MathHelper.floor(g), MathHelper.floor(e));
 
             while (this.dragon.world.isAir(mutable)) {

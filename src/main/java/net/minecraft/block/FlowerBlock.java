@@ -3,6 +3,7 @@ package net.minecraft.block;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
@@ -19,7 +20,7 @@ public class FlowerBlock extends PlantBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         Vec3d vec3d = blockState.getOffset(blockView, blockPos);
         return SHAPE.move(vec3d.x, vec3d.y, vec3d.z);
     }

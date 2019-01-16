@@ -3,7 +3,6 @@ package net.minecraft.crafting.recipe;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -20,17 +19,12 @@ public class FireworksRecipe extends CustomRecipe {
         super(identifier);
     }
 
-    @Override
-    public boolean matches(Inventory inventory, World world) {
-        if (!(inventory instanceof CraftingInventory)) {
-            return false;
-        }
-
+    public boolean matches(CraftingInventory craftingInventory, World world) {
         boolean bl = false;
         int i = 0;
 
-        for (int j = 0; j < inventory.getSize(); j++) {
-            ItemStack itemStack = inventory.getItem(j);
+        for (int j = 0; j < craftingInventory.getSize(); j++) {
+            ItemStack itemStack = craftingInventory.getItem(j);
             if (!itemStack.isEmpty()) {
                 if (PAPER.test(itemStack)) {
                     if (bl) {
@@ -51,15 +45,14 @@ public class FireworksRecipe extends CustomRecipe {
         return bl && i >= 1;
     }
 
-    @Override
-    public ItemStack getResult(Inventory inventory) {
+    public ItemStack getResult(CraftingInventory craftingInventory) {
         ItemStack itemStack = new ItemStack(Items.FIREWORKS, 3);
         NbtCompound nbtCompound = itemStack.getOrCreateNbt("Fireworks");
         NbtList nbtList = new NbtList();
         int i = 0;
 
-        for (int j = 0; j < inventory.getSize(); j++) {
-            ItemStack itemStack2 = inventory.getItem(j);
+        for (int j = 0; j < craftingInventory.getSize(); j++) {
+            ItemStack itemStack2 = craftingInventory.getItem(j);
             if (!itemStack2.isEmpty()) {
                 if (GUNPOWDER.test(itemStack2)) {
                     i++;
@@ -92,7 +85,7 @@ public class FireworksRecipe extends CustomRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializers<?> getSerializer() {
         return RecipeSerializers.FIREWORKS;
     }
 }

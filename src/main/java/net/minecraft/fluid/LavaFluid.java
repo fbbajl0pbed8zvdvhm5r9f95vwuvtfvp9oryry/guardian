@@ -19,6 +19,7 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -162,8 +163,8 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     @Override
-    public boolean canBeReplaced(FluidState fluidState, Fluid fluid, Direction direction) {
-        return fluidState.getHeight() >= 0.44444445F && fluid.is(FluidTags.WATER);
+    public boolean canBeReplaced(FluidState fluidState, BlockView blockView, BlockPos blockPos, Fluid fluid, Direction direction) {
+        return fluidState.getHeight(blockView, blockPos) >= 0.44444445F && fluid.is(FluidTags.WATER);
     }
 
     @Override
@@ -172,13 +173,13 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     @Override
-    public int getSpreadDelay(World world, FluidState fluidState, FluidState fluidState2) {
+    public int getSpreadDelay(World world, BlockPos blockPos, FluidState fluidState, FluidState fluidState2) {
         int i = this.getTickRate(world);
         if (!fluidState.isEmpty()
             && !fluidState2.isEmpty()
             && !fluidState.get(FALLING)
             && !fluidState2.get(FALLING)
-            && fluidState2.getHeight() > fluidState.getHeight()
+            && fluidState2.getHeight(world, blockPos) > fluidState.getHeight(world, blockPos)
             && world.getRandom().nextInt(4) != 0) {
             i *= 4;
         }

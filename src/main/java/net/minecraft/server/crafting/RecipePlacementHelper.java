@@ -8,6 +8,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.inventory.menu.CraftingTableMenu;
 import net.minecraft.inventory.menu.PlayerMenu;
@@ -20,16 +21,19 @@ import net.minecraft.unmapped.C_60019681;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class RecipePlacementHelper implements C_60019681<Integer> {
+public class RecipePlacementHelper<C extends Inventory> implements C_60019681<Integer> {
     protected static final Logger logger = LogManager.getLogger();
     protected final StackedContents contents = new StackedContents();
     protected PlayerInventory inventory;
-    protected AbstractRecipeMenu<?> recipeMenu;
+    protected AbstractRecipeMenu<C> recipeMenu;
 
-    public void clickRecipe(ServerPlayerEntity serverPlayerEntity, @Nullable Recipe recipe, boolean bl) {
+    public RecipePlacementHelper(AbstractRecipeMenu<C> abstractRecipeMenu) {
+        this.recipeMenu = abstractRecipeMenu;
+    }
+
+    public void clickRecipe(ServerPlayerEntity serverPlayerEntity, @Nullable Recipe<C> recipe, boolean bl) {
         if (recipe != null && serverPlayerEntity.getRecipeBook().contains(recipe)) {
             this.inventory = serverPlayerEntity.inventory;
-            this.recipeMenu = (AbstractRecipeMenu<?>)serverPlayerEntity.menu;
             if (this.canTakeBackIngredients() || serverPlayerEntity.isCreative()) {
                 this.contents.clear();
                 serverPlayerEntity.inventory.fill(this.contents);
@@ -75,7 +79,7 @@ public class RecipePlacementHelper implements C_60019681<Integer> {
         }
     }
 
-    protected void clickRecipe(Recipe recipe, boolean bl) {
+    protected void clickRecipe(Recipe<C> recipe, boolean bl) {
         boolean bl2 = this.recipeMenu.matches(recipe);
         int i = this.contents.countCrafts(recipe, null);
         if (bl2) {

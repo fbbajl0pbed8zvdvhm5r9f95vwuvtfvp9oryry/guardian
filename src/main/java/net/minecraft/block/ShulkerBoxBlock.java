@@ -30,10 +30,12 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -75,15 +77,7 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (world.isClient) {
             return true;
@@ -95,15 +89,15 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
 
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof ShulkerBoxBlockEntity) {
-            Direction direction2 = blockState.get(FACING);
+            Direction direction = blockState.get(FACING);
             ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
             boolean bl;
             if (shulkerBoxBlockEntity.getAnimationStage() == ShulkerBoxBlockEntity.AnimationStage.CLOSED) {
                 Box box = VoxelShapes.block()
                     .bounds()
-                    .expanded(0.5F * direction2.getOffsetX(), 0.5F * direction2.getOffsetY(), 0.5F * direction2.getOffsetZ())
-                    .shrink(direction2.getOffsetX(), direction2.getOffsetY(), direction2.getOffsetZ());
-                bl = world.hasNoCollisions(null, box.move(blockPos.offset(direction2)));
+                    .expanded(0.5F * direction.getOffsetX(), 0.5F * direction.getOffsetY(), 0.5F * direction.getOffsetZ())
+                    .shrink(direction.getOffsetX(), direction.getOffsetY(), direction.getOffsetZ());
+                bl = world.hasNoCollisions(null, box.move(blockPos.offset(direction)));
             } else {
                 bl = true;
             }
@@ -217,7 +211,7 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         BlockEntity blockEntity = blockView.getBlockEntity(blockPos);
         return blockEntity instanceof ShulkerBoxBlockEntity
             ? VoxelShapes.block(((ShulkerBoxBlockEntity)blockEntity).getShape(blockState))

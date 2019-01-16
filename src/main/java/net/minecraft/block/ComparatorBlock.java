@@ -17,6 +17,7 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -98,23 +99,15 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (!playerEntity.abilities.canModifyWorld) {
             return false;
         }
 
         blockState = blockState.m_70434050(MODE);
-        float i = blockState.get(MODE) == ComparatorMode.SUBTRACT ? 0.55F : 0.5F;
-        world.playSound(playerEntity, blockPos, SoundEvents.BLOCK_COMPARATOR_CLICK, SoundCategory.BLOCKS, 0.3F, i);
+        float f = blockState.get(MODE) == ComparatorMode.SUBTRACT ? 0.55F : 0.5F;
+        world.playSound(playerEntity, blockPos, SoundEvents.BLOCK_COMPARATOR_CLICK, SoundCategory.BLOCKS, 0.3F, f);
         world.setBlockState(blockPos, blockState, 2);
         this.updateOutputState(world, blockPos, blockState);
         return true;

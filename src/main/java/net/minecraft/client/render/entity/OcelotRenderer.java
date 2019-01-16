@@ -11,6 +11,7 @@ import net.minecraft.unmapped.C_27243214;
 import net.minecraft.unmapped.C_92856905;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class OcelotRenderer extends MobRenderer<OcelotEntity, C_92856905<OcelotEntity>> {
@@ -34,7 +35,7 @@ public class OcelotRenderer extends MobRenderer<OcelotEntity, C_92856905<OcelotE
         float i = ocelotEntity.m_06523084(h);
         if (i > 0.0F) {
             GlStateManager.translate(0.4F * i, 0.15F * i, 0.1F * i);
-            GlStateManager.rotate(this.getRotatedAngle(0.0F, 90.0F, i), 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotate(MathHelper.m_41989395(i, 0.0F, 90.0F), 0.0F, 0.0F, 1.0F);
             BlockPos blockPos = new BlockPos(ocelotEntity);
 
             for (PlayerEntity playerEntity : ocelotEntity.world.getEntities(PlayerEntity.class, new Box(blockPos).grown(2.0, 2.0, 2.0))) {

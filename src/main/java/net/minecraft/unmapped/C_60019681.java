@@ -6,7 +6,7 @@ import net.minecraft.crafting.recipe.ShapedRecipe;
 import net.minecraft.util.math.MathHelper;
 
 public interface C_60019681<T> {
-    default void m_13659771(int i, int j, int k, Recipe recipe, Iterator<T> iterator, int l) {
+    default void m_13659771(int i, int j, int k, Recipe<?> recipe, Iterator<T> iterator, int l) {
         int m = i;
         int n = j;
         if (recipe instanceof ShapedRecipe) {

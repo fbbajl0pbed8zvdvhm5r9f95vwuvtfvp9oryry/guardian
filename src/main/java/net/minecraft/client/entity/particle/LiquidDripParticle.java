@@ -9,7 +9,6 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -95,11 +94,8 @@ public class LiquidDripParticle extends Particle {
 
         BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
         FluidState fluidState = this.world.getFluidState(blockPos);
-        if (fluidState.getFluid() == this.f_38385369) {
-            double d = MathHelper.floor(this.y) + fluidState.getHeight();
-            if (this.y < d) {
-                this.remove();
-            }
+        if (fluidState.getFluid() == this.f_38385369 && this.y < blockPos.getY() + fluidState.getHeight(this.world, blockPos)) {
+            this.remove();
         }
     }
 

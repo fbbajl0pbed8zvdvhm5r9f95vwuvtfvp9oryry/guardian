@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.resource.Identifier;
 
@@ -15,7 +16,7 @@ public class ElderGuardianRenderer extends GuardianRenderer {
     }
 
     protected void applyScale(GuardianEntity guardianEntity, float f) {
-        GlStateManager.scale(2.35F, 2.35F, 2.35F);
+        GlStateManager.scale(ElderGuardianEntity.f_71597251, ElderGuardianEntity.f_71597251, ElderGuardianEntity.f_71597251);
     }
 
     @Override

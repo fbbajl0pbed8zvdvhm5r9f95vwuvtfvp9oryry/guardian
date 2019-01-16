@@ -3,7 +3,7 @@ package net.minecraft.unmapped;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.SmokerBlockEntity;
+import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.item.Item;
 
 @Environment(EnvType.CLIENT)
@@ -35,7 +35,7 @@ public class C_08988566 extends C_17844470 {
 
     @Override
     protected Set<Item> m_43324387() {
-        return SmokerBlockEntity.getFuelTimes().keySet();
+        return FurnaceBlockEntity.getFuelTimes().keySet();
     }
 }
 

@@ -25,6 +25,8 @@ import net.minecraft.world.WorldView;
 public class ScaffoldingBlock extends Block implements C_95330409 {
     private static final VoxelShape f_05599460;
     private static final VoxelShape f_49917177;
+    private static final VoxelShape f_01064122 = Block.block(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
+    private static final VoxelShape f_17622498 = VoxelShapes.block().move(0.0, -1.0, 0.0);
     public static final IntegerProperty DISTANCE = net.minecraft.state.property.Properties.DISTANCE_SCAFFOLD;
     public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
     public static final BooleanProperty BOTTOM = net.minecraft.state.property.Properties.BOTTOM;
@@ -40,8 +42,17 @@ public class ScaffoldingBlock extends Block implements C_95330409 {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.get(BOTTOM) ? f_49917177 : f_05599460;
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
+        if (!c_76113457.m_55214857(blockState.getBlock().asItem())) {
+            return blockState.get(BOTTOM) ? f_49917177 : f_05599460;
+        } else {
+            return VoxelShapes.block();
+        }
+    }
+
+    @Override
+    public VoxelShape getInteractionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return VoxelShapes.block();
     }
 
     @Override
@@ -51,7 +62,7 @@ public class ScaffoldingBlock extends Block implements C_95330409 {
 
     @Override
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        return blockPlaceContext.getFace().getAxis() == Direction.Axis.Y && blockPlaceContext.getItem().getItem() == this.asItem();
+        return blockPlaceContext.getItem().getItem() == this.asItem();
     }
 
     @Override
@@ -118,9 +129,13 @@ public class ScaffoldingBlock extends Block implements C_95330409 {
 
     @Override
     public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
-        return c_76113457.m_99764769(VoxelShapes.block(), blockPos) && (!c_76113457.m_88543284() || blockState.get(DISTANCE) != 0 && blockState.get(BOTTOM))
-            ? VoxelShapes.block()
-            : VoxelShapes.empty();
+        if (c_76113457.m_99764769(VoxelShapes.block(), blockPos, true) && !c_76113457.m_88543284()) {
+            return VoxelShapes.block();
+        } else {
+            return blockState.get(DISTANCE) != 0 && blockState.get(BOTTOM) && c_76113457.m_99764769(f_17622498, blockPos, true)
+                ? f_01064122
+                : VoxelShapes.empty();
+        }
     }
 
     @Override
@@ -176,12 +191,12 @@ public class ScaffoldingBlock extends Block implements C_95330409 {
         VoxelShape voxelShape3 = Block.block(14.0, 0.0, 0.0, 16.0, 16.0, 2.0);
         VoxelShape voxelShape4 = Block.block(0.0, 0.0, 14.0, 2.0, 16.0, 16.0);
         VoxelShape voxelShape5 = Block.block(14.0, 0.0, 14.0, 16.0, 16.0, 16.0);
-        f_05599460 = VoxelShapes.or(voxelShape, VoxelShapes.or(voxelShape2, VoxelShapes.or(voxelShape3, VoxelShapes.or(voxelShape4, voxelShape5))));
+        f_05599460 = VoxelShapes.m_19519917(voxelShape, voxelShape2, voxelShape3, voxelShape4, voxelShape5);
         VoxelShape voxelShape6 = Block.block(0.0, 0.0, 0.0, 2.0, 2.0, 16.0);
         VoxelShape voxelShape7 = Block.block(14.0, 0.0, 0.0, 16.0, 2.0, 16.0);
         VoxelShape voxelShape8 = Block.block(0.0, 0.0, 14.0, 16.0, 2.0, 16.0);
         VoxelShape voxelShape9 = Block.block(0.0, 0.0, 0.0, 16.0, 2.0, 2.0);
-        f_49917177 = VoxelShapes.or(f_05599460, VoxelShapes.or(voxelShape7, VoxelShapes.or(voxelShape6, VoxelShapes.or(voxelShape9, voxelShape8))));
+        f_49917177 = VoxelShapes.m_19519917(ScaffoldingBlock.f_01064122, f_05599460, voxelShape7, voxelShape6, voxelShape9, voxelShape8);
     }
 }
 

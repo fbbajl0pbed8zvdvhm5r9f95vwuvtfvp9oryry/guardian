@@ -17,9 +17,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class ElderGuardianEntity extends GuardianEntity {
+    public static final float f_71597251 = EntityType.ELDER_GUARDIAN.m_20079164() / EntityType.GUARDIAN.m_20079164();
+
     public ElderGuardianEntity(World world) {
         super(EntityType.ELDER_GUARDIAN, world);
-        this.setSize(this.width * 2.35F, this.height * 2.35F);
         this.setPersistent();
         if (this.wanderGoal != null) {
             this.wanderGoal.setInterval(400);

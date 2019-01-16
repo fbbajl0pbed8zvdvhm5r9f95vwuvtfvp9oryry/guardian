@@ -134,7 +134,7 @@ public class C_51272023 {
             }
 
             for (BlockRotation blockRotation : BlockRotation.m_46158861(random)) {
-                for (StructureTemplate.StructureBlock structureBlock2 : c_639840962.m_60532257(structureManager, new BlockPos(0, 0, 0), blockRotation, random)) {
+                for (StructureTemplate.StructureBlock structureBlock2 : c_639840962.m_60532257(structureManager, BlockPos.ORIGIN, blockRotation, random)) {
                     if (JigsawBlock.m_65461835(structureBlock, structureBlock2)) {
                         BlockPos blockPos2 = new BlockPos(
                             blockPos.getX() - structureBlock2.pos.getX(),

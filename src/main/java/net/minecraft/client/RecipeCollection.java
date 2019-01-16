@@ -13,10 +13,10 @@ import net.minecraft.item.StackedContents;
 
 @Environment(EnvType.CLIENT)
 public class RecipeCollection {
-    private final List<Recipe> recipes = Lists.newArrayList();
-    private final Set<Recipe> craftable = Sets.newHashSet();
-    private final Set<Recipe> fitting = Sets.newHashSet();
-    private final Set<Recipe> known = Sets.newHashSet();
+    private final List<Recipe<?>> recipes = Lists.newArrayList();
+    private final Set<Recipe<?>> craftable = Sets.newHashSet();
+    private final Set<Recipe<?>> fitting = Sets.newHashSet();
+    private final Set<Recipe<?>> known = Sets.newHashSet();
     private boolean singleResultItem = true;
 
     public boolean hasKnownRecipes() {
@@ -24,7 +24,7 @@ public class RecipeCollection {
     }
 
     public void updateKnownRecipes(RecipeBook recipeBook) {
-        for (Recipe recipe : this.recipes) {
+        for (Recipe<?> recipe : this.recipes) {
             if (recipeBook.contains(recipe)) {
                 this.known.add(recipe);
             }
@@ -33,7 +33,7 @@ public class RecipeCollection {
 
     public void updateCraftableAndFittingRecipes(StackedContents stackedContents, int i, int j, RecipeBook recipeBook) {
         for (int k = 0; k < this.recipes.size(); k++) {
-            Recipe recipe = this.recipes.get(k);
+            Recipe<?> recipe = this.recipes.get(k);
             boolean bl = recipe.fits(i, j) && recipeBook.contains(recipe);
             if (bl) {
                 this.fitting.add(recipe);
@@ -49,7 +49,7 @@ public class RecipeCollection {
         }
     }
 
-    public boolean isCraftable(Recipe recipe) {
+    public boolean isCraftable(Recipe<?> recipe) {
         return this.craftable.contains(recipe);
     }
 
@@ -61,15 +61,15 @@ public class RecipeCollection {
         return !this.fitting.isEmpty();
     }
 
-    public List<Recipe> getRecipes() {
+    public List<Recipe<?>> getRecipes() {
         return this.recipes;
     }
 
-    public List<Recipe> getRecipes(boolean bl) {
-        List<Recipe> list = Lists.newArrayList();
-        Set<Recipe> set = bl ? this.craftable : this.fitting;
+    public List<Recipe<?>> getRecipes(boolean bl) {
+        List<Recipe<?>> list = Lists.newArrayList();
+        Set<Recipe<?>> set = bl ? this.craftable : this.fitting;
 
-        for (Recipe recipe : this.recipes) {
+        for (Recipe<?> recipe : this.recipes) {
             if (set.contains(recipe)) {
                 list.add(recipe);
             }
@@ -78,10 +78,10 @@ public class RecipeCollection {
         return list;
     }
 
-    public List<Recipe> getDisplayRecipes(boolean bl) {
-        List<Recipe> list = Lists.newArrayList();
+    public List<Recipe<?>> getDisplayRecipes(boolean bl) {
+        List<Recipe<?>> list = Lists.newArrayList();
 
-        for (Recipe recipe : this.recipes) {
+        for (Recipe<?> recipe : this.recipes) {
             if (this.fitting.contains(recipe) && this.craftable.contains(recipe) == bl) {
                 list.add(recipe);
             }
@@ -90,7 +90,7 @@ public class RecipeCollection {
         return list;
     }
 
-    public void add(Recipe recipe) {
+    public void add(Recipe<?> recipe) {
         this.recipes.add(recipe);
         if (this.singleResultItem) {
             ItemStack itemStack = this.recipes.get(0).getResult();

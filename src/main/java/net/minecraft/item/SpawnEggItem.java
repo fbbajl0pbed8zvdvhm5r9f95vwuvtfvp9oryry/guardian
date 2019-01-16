@@ -18,9 +18,11 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.Stats;
+import net.minecraft.unmapped.C_17247191;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -101,30 +103,31 @@ public class SpawnEggItem extends Item {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
-        HitResult hitResult = this.getUseTarget(world, playerEntity, true);
-        if (hitResult != null && hitResult.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos = hitResult.getPos();
-            if (!(world.getBlockState(blockPos).getBlock() instanceof LiquidBlock)) {
+        HitResult hitResult = getUseTarget(world, playerEntity, C_17247191.C_33598565.SOURCE_ONLY);
+        if (hitResult.getType() != HitResult.Type.BLOCK) {
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
+        }
+
+        BlockHitResult blockHitResult = (BlockHitResult)hitResult;
+        BlockPos blockPos = blockHitResult.getPos();
+        if (!(world.getBlockState(blockPos).getBlock() instanceof LiquidBlock)) {
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
+        }
+
+        if (world.canModify(playerEntity, blockPos) && playerEntity.canUseItemOn(blockPos, blockHitResult.getFace(), itemStack)) {
+            EntityType<?> entityType = this.getType(itemStack.getNbt());
+            if (entityType != null && entityType.spawn(world, itemStack, playerEntity, blockPos, C_31453009.SPAWN_EGG, false, false) != null) {
+                if (!playerEntity.abilities.creativeMode) {
+                    itemStack.decrease(1);
+                }
+
+                playerEntity.incrementStat(Stats.USED.get(this));
+                return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+            } else {
                 return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
             }
-
-            if (world.canModify(playerEntity, blockPos) && playerEntity.canUseItemOn(blockPos, hitResult.face, itemStack)) {
-                EntityType<?> entityType = this.getType(itemStack.getNbt());
-                if (entityType != null && entityType.spawn(world, itemStack, playerEntity, blockPos, C_31453009.SPAWN_EGG, false, false) != null) {
-                    if (!playerEntity.abilities.creativeMode) {
-                        itemStack.decrease(1);
-                    }
-
-                    playerEntity.incrementStat(Stats.USED.get(this));
-                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
-                } else {
-                    return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
-                }
-            } else {
-                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-            }
         } else {
-            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
+            return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
         }
     }
 

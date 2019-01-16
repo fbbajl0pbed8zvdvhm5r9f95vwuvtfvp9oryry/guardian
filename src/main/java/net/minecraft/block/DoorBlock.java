@@ -20,9 +20,12 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -48,7 +51,7 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         Direction direction = blockState.get(FACING);
         boolean bl = !blockState.get(OPEN);
         boolean bl2 = blockState.get(HINGE) == DoorHinge.RIGHT;
@@ -179,11 +182,10 @@ public class DoorBlock extends Block {
             if ((!bl2 || bl) && i >= 0) {
                 int j = direction.getOffsetX();
                 int k = direction.getOffsetZ();
-                float f = blockPlaceContext.getFaceX();
-                float g = blockPlaceContext.getFaceZ();
-                return (j >= 0 || !(g < 0.5F)) && (j <= 0 || !(g > 0.5F)) && (k >= 0 || !(f > 0.5F)) && (k <= 0 || !(f < 0.5F))
-                    ? DoorHinge.LEFT
-                    : DoorHinge.RIGHT;
+                Vec3d vec3d = blockPlaceContext.m_97766456();
+                double d = vec3d.x - blockPos.getX();
+                double e = vec3d.z - blockPos.getZ();
+                return (j >= 0 || !(e < 0.5)) && (j <= 0 || !(e > 0.5)) && (k >= 0 || !(d > 0.5)) && (k <= 0 || !(d < 0.5)) ? DoorHinge.LEFT : DoorHinge.RIGHT;
             } else {
                 return DoorHinge.LEFT;
             }
@@ -194,15 +196,7 @@ public class DoorBlock extends Block {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (this.material == Material.IRON) {
             return false;

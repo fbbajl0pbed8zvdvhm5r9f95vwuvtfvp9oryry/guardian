@@ -112,9 +112,9 @@ public class AnimalBreedGoal extends Goal {
             double d = random.nextGaussian() * 0.02;
             double e = random.nextGaussian() * 0.02;
             double f = random.nextGaussian() * 0.02;
-            double g = random.nextDouble() * this.animal.width * 2.0 - this.animal.width;
-            double h = 0.5 + random.nextDouble() * this.animal.height;
-            double j = random.nextDouble() * this.animal.width * 2.0 - this.animal.width;
+            double g = random.nextDouble() * this.animal.m_64705399() * 2.0 - this.animal.m_64705399();
+            double h = 0.5 + random.nextDouble() * this.animal.m_94915055();
+            double j = random.nextDouble() * this.animal.m_64705399() * 2.0 - this.animal.m_64705399();
             this.world.addParticle(ParticleTypes.HEART, this.animal.x + g, this.animal.y + h, this.animal.z + j, d, e, f);
         }
     }

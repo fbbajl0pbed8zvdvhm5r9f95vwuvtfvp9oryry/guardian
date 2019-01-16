@@ -41,7 +41,7 @@ public class BeaconMenu extends InventoryMenu {
     }
 
     public BeaconMenu(int i, Inventory inventory, C_45135695 c_45135695, C_69568211 c_69568211) {
-        super(i);
+        super(C_43668050.f_41582328, i);
         m_82975971(c_45135695, 3);
         this.f_01716484 = c_45135695;
         this.f_86995625 = c_69568211;
@@ -63,11 +63,6 @@ public class BeaconMenu extends InventoryMenu {
     }
 
     @Override
-    public C_43668050<BeaconMenu> m_20734866() {
-        return C_43668050.f_41582328;
-    }
-
-    @Override
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
         if (!playerEntity.world.isClient) {
@@ -80,13 +75,7 @@ public class BeaconMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
-        return this.f_86995625
-            .m_16477879(
-                (world, blockPos) -> world.getBlockState(blockPos).getBlock() != Blocks.BEACON
-                    ? false
-                    : playerEntity.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
-                true
-            );
+        return m_14973128(this.f_86995625, playerEntity, Blocks.BEACON);
     }
 
     @Override

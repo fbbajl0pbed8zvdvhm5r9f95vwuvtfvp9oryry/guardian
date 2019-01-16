@@ -37,7 +37,7 @@ public class FlyingWaterAvoidingWanderAroundGoal extends WaterAvoidingWanderArou
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         BlockPos.Mutable mutable2 = new BlockPos.Mutable();
 
-        for (BlockPos blockPos2 : BlockPos.Mutable.iterateRegionMutable(
+        for (BlockPos blockPos2 : BlockPos.iterateRegion(
             MathHelper.floor(this.entity.x - 3.0),
             MathHelper.floor(this.entity.y - 6.0),
             MathHelper.floor(this.entity.z - 3.0),

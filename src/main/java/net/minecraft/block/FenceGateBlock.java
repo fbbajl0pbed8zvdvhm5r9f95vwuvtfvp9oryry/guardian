@@ -12,6 +12,7 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -46,7 +47,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         if (blockState.get(IN_WALL)) {
             return blockState.get(FACING).getAxis() == Direction.Axis.X ? IN_WALL_SHAPE_X : IN_WALL_SHAPE_Z;
         } else {
@@ -117,23 +118,15 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (blockState.get(OPEN)) {
             blockState = blockState.set(OPEN, false);
             world.setBlockState(blockPos, blockState, 10);
         } else {
-            Direction direction2 = playerEntity.getHorizontalFacing();
-            if (blockState.get(FACING) == direction2.getOpposite()) {
-                blockState = blockState.set(FACING, direction2);
+            Direction direction = playerEntity.getHorizontalFacing();
+            if (blockState.get(FACING) == direction.getOpposite()) {
+                blockState = blockState.set(FACING, direction);
             }
 
             blockState = blockState.set(OPEN, true);

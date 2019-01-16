@@ -50,7 +50,7 @@ public class MobAppearanceParticle extends Particle {
         if (this.mob != null) {
             EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
             entityRenderDispatcher.setCameraPos(Particle.lerpCameraX, Particle.lerpCameraY, Particle.lerpCameraZ);
-            float l = 0.42553192F;
+            float l = 1.0F / ElderGuardianEntity.f_71597251;
             float m = (this.age + f) / this.lifetime;
             GlStateManager.depthMask(true);
             GlStateManager.enableBlend();
@@ -65,7 +65,7 @@ public class MobAppearanceParticle extends Particle {
             GlStateManager.rotate(180.0F - entity.yaw, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotate(60.0F - 150.0F * m - entity.pitch, 1.0F, 0.0F, 0.0F);
             GlStateManager.translate(0.0F, -0.4F, -1.5F);
-            GlStateManager.scale(0.42553192F, 0.42553192F, 0.42553192F);
+            GlStateManager.scale(l, l, l);
             this.mob.yaw = 0.0F;
             this.mob.headYaw = 0.0F;
             this.mob.lastYaw = 0.0F;

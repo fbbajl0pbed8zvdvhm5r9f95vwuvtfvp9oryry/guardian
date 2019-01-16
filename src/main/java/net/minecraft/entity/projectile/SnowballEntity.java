@@ -2,6 +2,7 @@ package net.minecraft.entity.projectile;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
@@ -13,6 +14,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.unmapped.C_17999321;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -54,13 +56,10 @@ public class SnowballEntity extends C_17999321 {
 
     @Override
     protected void onCollision(HitResult hitResult) {
-        if (hitResult.entity != null) {
-            int i = 0;
-            if (hitResult.entity instanceof BlazeEntity) {
-                i = 3;
-            }
-
-            hitResult.entity.takeDamage(DamageSource.thrown(this, this.getThrower()), i);
+        if (hitResult.getType() == HitResult.Type.ENTITY) {
+            Entity entity = ((EntityHitResult)hitResult).getEntity();
+            int i = entity instanceof BlazeEntity ? 3 : 0;
+            entity.takeDamage(DamageSource.thrown(this, this.getThrower()), i);
         }
 
         if (!this.world.isClient) {

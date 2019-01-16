@@ -133,55 +133,53 @@ public interface WorldView extends BlockBiomeView {
         boolean bl2 = worldBorder.getMinX() < i && j < worldBorder.getMaxX() && worldBorder.getMinZ() < m && n < worldBorder.getMaxZ();
         VoxelSet voxelSet = new BitSetVoxelSet(j - i, l - k, n - m);
         Predicate<VoxelShape> predicate = voxelShape2x -> !voxelShape2x.isEmpty() && VoxelShapes.overlap(voxelShape, voxelShape2x, BooleanOp.AND);
-        C_76113457 c_76113457 = C_76113457.m_90894710(entity);
+        C_76113457 c_76113457 = entity == null ? C_76113457.m_79502571() : C_76113457.m_90894710(entity);
         AtomicReference<ChunkPos> atomicReference = new AtomicReference<>(new ChunkPos(i >> 4, m >> 4));
         AtomicReference<ChunkAccess> atomicReference2 = new AtomicReference<>(this.m_62555072(i >> 4, m >> 4, ChunkStatus.EMPTY, false));
-        Stream<VoxelShape> stream = StreamSupport.stream(BlockPos.Mutable.iterateRegionMutable(i, k, m, j - 1, l - 1, n - 1).spliterator(), false)
-            .map(mutable -> {
-                int o = mutable.getX();
-                int p = mutable.getY();
-                int q = mutable.getZ();
-                if (World.m_24420795(p)) {
-                    return VoxelShapes.empty();
-                }
+        Stream<VoxelShape> stream = StreamSupport.stream(BlockPos.iterateRegion(i, k, m, j - 1, l - 1, n - 1).spliterator(), false).map(blockPos -> {
+            int o = blockPos.getX();
+            int p = blockPos.getY();
+            int q = blockPos.getZ();
+            if (World.m_24420795(p)) {
+                return VoxelShapes.empty();
+            }
 
-                boolean bl3 = o == i || o == j - 1;
-                boolean bl4 = p == k || p == l - 1;
-                boolean bl5 = q == m || q == n - 1;
-                ChunkPos chunkPos = atomicReference.get();
-                int r = o >> 4;
-                int s = q >> 4;
-                ChunkAccess chunkAccess2;
-                if (chunkPos.x == r && chunkPos.z == s) {
-                    chunkAccess2 = atomicReference2.get();
+            boolean bl3 = o == i || o == j - 1;
+            boolean bl4 = p == k || p == l - 1;
+            boolean bl5 = q == m || q == n - 1;
+            ChunkPos chunkPos = atomicReference.get();
+            int r = o >> 4;
+            int s = q >> 4;
+            ChunkAccess chunkAccess2;
+            if (chunkPos.x == r && chunkPos.z == s) {
+                chunkAccess2 = atomicReference2.get();
+            } else {
+                chunkAccess2 = this.m_62555072(r, s, ChunkStatus.EMPTY, false);
+                atomicReference.set(new ChunkPos(r, s));
+                atomicReference2.set(chunkAccess2);
+            }
+
+            if ((!bl3 || !bl4) && (!bl4 || !bl5) && (!bl5 || !bl3) && chunkAccess2 != null) {
+                VoxelShape voxelShape3;
+                if (bl && !bl2 && !worldBorder.contains(blockPos)) {
+                    voxelShape3 = VoxelShapes.block();
                 } else {
-                    chunkAccess2 = this.m_62555072(r, s, ChunkStatus.EMPTY, false);
-                    atomicReference.set(new ChunkPos(r, s));
-                    atomicReference2.set(chunkAccess2);
+                    voxelShape3 = chunkAccess2.getBlockState(blockPos).m_97764628(this, blockPos, c_76113457);
                 }
 
-                if ((!bl3 || !bl4) && (!bl4 || !bl5) && (!bl5 || !bl3) && chunkAccess2 != null) {
-                    VoxelShape voxelShape3;
-                    if (bl && !bl2 && !worldBorder.contains(mutable)) {
-                        voxelShape3 = VoxelShapes.block();
-                    } else {
-                        voxelShape3 = chunkAccess2.getBlockState(mutable).m_97764628(this, mutable, c_76113457);
-                    }
-
-                    VoxelShape voxelShape4 = voxelShape2.move(-o, -p, -q);
-                    if (VoxelShapes.overlap(voxelShape4, voxelShape3, BooleanOp.AND)) {
-                        return VoxelShapes.empty();
-                    } else if (voxelShape3 == VoxelShapes.block()) {
-                        voxelSet.set(o - i, p - k, q - m, true, true);
-                        return VoxelShapes.empty();
-                    } else {
-                        return voxelShape3.move(o, p, q);
-                    }
-                } else {
+                VoxelShape voxelShape4 = voxelShape2.move(-o, -p, -q);
+                if (VoxelShapes.overlap(voxelShape4, voxelShape3, BooleanOp.AND)) {
                     return VoxelShapes.empty();
+                } else if (voxelShape3 == VoxelShapes.block()) {
+                    voxelSet.set(o - i, p - k, q - m, true, true);
+                    return VoxelShapes.empty();
+                } else {
+                    return voxelShape3.move(o, p, q);
                 }
-            })
-            .filter(predicate);
+            } else {
+                return VoxelShapes.empty();
+            }
+        }).filter(predicate);
         return Stream.concat(stream, Stream.<VoxelShape>generate(() -> new IntVoxelShape(voxelSet, i, k, m)).limit(1L).filter(predicate));
     }
 

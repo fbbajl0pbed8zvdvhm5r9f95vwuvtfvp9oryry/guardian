@@ -10,7 +10,10 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FurnaceBlock;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.RecipeInputProvider;
+import net.minecraft.crafting.recipe.RecipeType;
 import net.minecraft.crafting.recipe.RecipeUnlocker;
+import net.minecraft.crafting.recipe.SmeltingRecipe;
+import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.inventory.SidedInventory;
@@ -21,7 +24,6 @@ import net.minecraft.item.Items;
 import net.minecraft.item.StackedContents;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.unmapped.C_45135695;
@@ -29,7 +31,6 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
 
 public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInventory, RecipeUnlocker, RecipeInputProvider, Tickable {
     private static final int[] INVENTORY_SLOTS_TOP = new int[]{0};
@@ -80,9 +81,11 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
         }
     };
     private final Map<Identifier, Integer> usedRecipes = Maps.newHashMap();
+    protected final RecipeType<? extends SmeltingRecipe> f_93720341;
 
-    protected FurnaceBlockEntity(BlockEntityType<?> blockEntityType) {
+    protected FurnaceBlockEntity(BlockEntityType<?> blockEntityType, RecipeType<? extends SmeltingRecipe> recipeType) {
         super(blockEntityType);
+        this.f_93720341 = recipeType;
     }
 
     public static Map<Item, Integer> getFuelTimes() {
@@ -146,6 +149,7 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
         setFuelTime(map, Blocks.CARTOGRAPHY_TABLE, 300);
         setFuelTime(map, Blocks.FLETCHING_TABLE, 300);
         setFuelTime(map, Blocks.SMITHING_TABLE, 300);
+        setFuelTime(map, Blocks.COMPOSTER, 300);
         return map;
     }
 
@@ -211,7 +215,7 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
         if (!this.world.isClient) {
             ItemStack itemStack = this.inventory.get(1);
             if (this.hasFuel() || !itemStack.isEmpty() && !this.inventory.get(0).isEmpty()) {
-                Recipe recipe = this.world.getCraftingManager().findRecipe(this, this.world);
+                Recipe<?> recipe = (Recipe<?>)this.world.getCraftingManager().findRecipe(this.f_93720341, this, this.world).orElse(null);
                 if (!this.hasFuel() && this.canCook(recipe)) {
                     this.fuelTime = this.getFuelTime(itemStack);
                     this.totalFuelTime = this.fuelTime;
@@ -254,7 +258,7 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
         }
     }
 
-    protected boolean canCook(@Nullable Recipe recipe) {
+    protected boolean canCook(@Nullable Recipe<?> recipe) {
         if (!this.inventory.get(0).isEmpty() && recipe != null) {
             ItemStack itemStack = recipe.getResult();
             if (itemStack.isEmpty()) {
@@ -276,7 +280,7 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
         }
     }
 
-    private void finishCooking(@Nullable Recipe recipe) {
+    private void finishCooking(@Nullable Recipe<?> recipe) {
         if (recipe != null && this.canCook(recipe)) {
             ItemStack itemStack = this.inventory.get(0);
             ItemStack itemStack2 = recipe.getResult();
@@ -288,7 +292,7 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
             }
 
             if (!this.world.isClient) {
-                this.shouldCraftRecipe(this.world, null, recipe);
+                this.setRecipe(recipe);
             }
 
             if (itemStack.getItem() == Blocks.WET_SPONGE.asItem() && !this.inventory.get(1).isEmpty() && this.inventory.get(1).getItem() == Items.BUCKET) {
@@ -309,7 +313,7 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
     }
 
     protected int m_50025340() {
-        return 200;
+        return this.world.getCraftingManager().findRecipe(this.f_93720341, this, this.world).map(SmeltingRecipe::getTime).orElse(200);
     }
 
     public static boolean isFuel(ItemStack itemStack) {
@@ -391,7 +395,9 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
 
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
-        return playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) <= 64.0;
+        return this.world.getBlockEntity(this.pos) != this
+            ? false
+            : playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) <= 64.0;
     }
 
     @Override
@@ -414,50 +420,56 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
     }
 
     @Override
-    public void setRecipe(@Nullable Recipe recipe) {
-        if (this.usedRecipes.containsKey(recipe.getId())) {
-            this.usedRecipes.put(recipe.getId(), this.usedRecipes.get(recipe.getId()) + 1);
-        } else {
-            this.usedRecipes.put(recipe.getId(), 1);
-        }
-    }
-
-    @Override
-    public boolean shouldCraftRecipe(World world, ServerPlayerEntity serverPlayerEntity, @Nullable Recipe recipe) {
+    public void setRecipe(@Nullable Recipe<?> recipe) {
         if (recipe != null) {
-            this.setRecipe(recipe);
-            return true;
-        } else {
-            return false;
+            this.usedRecipes.compute(recipe.getId(), (identifier, integer) -> 1 + (integer == null ? 0 : integer));
         }
     }
 
     @Nullable
     @Override
-    public Recipe getRecipe() {
+    public Recipe<?> getRecipe() {
         return null;
-    }
-
-    public Map<Identifier, Integer> getUsedRecipes() {
-        return this.usedRecipes;
     }
 
     @Override
     public void unlockLastRecipe(PlayerEntity playerEntity) {
-        if (!this.world.getGameRules().getBoolean("doLimitedCrafting")) {
-            List<Recipe> list = Lists.newArrayList();
+    }
 
-            for (Identifier identifier : this.usedRecipes.keySet()) {
-                Recipe recipe = playerEntity.world.getCraftingManager().getRecipe(identifier);
-                if (recipe != null) {
-                    list.add(recipe);
-                }
+    public void m_39632670(PlayerEntity playerEntity) {
+        if (!this.world.getGameRules().getBoolean("doLimitedCrafting")) {
+            List<Recipe<?>> list = Lists.newArrayList();
+
+            for (Entry<Identifier, Integer> entry : this.usedRecipes.entrySet()) {
+                playerEntity.world.getCraftingManager().getRecipe(entry.getKey()).ifPresent(recipe -> {
+                    list.add((Recipe<?>)recipe);
+                    m_07865989(playerEntity, entry.getValue(), ((SmeltingRecipe)recipe).getXp());
+                });
             }
 
             playerEntity.unlockRecipes(list);
         }
 
         this.usedRecipes.clear();
+    }
+
+    private static void m_07865989(PlayerEntity playerEntity, int i, float f) {
+        if (f == 0.0F) {
+            i = 0;
+        } else if (f < 1.0F) {
+            int j = MathHelper.floor(i * f);
+            if (j < MathHelper.ceil(i * f) && Math.random() < i * f - j) {
+                j++;
+            }
+
+            i = j;
+        }
+
+        while (i > 0) {
+            int k = ExperienceOrbEntity.roundSize(i);
+            i -= k;
+            playerEntity.world.addEntity(new ExperienceOrbEntity(playerEntity.world, playerEntity.x, playerEntity.y + 0.5, playerEntity.z + 0.5, k));
+        }
     }
 
     @Override

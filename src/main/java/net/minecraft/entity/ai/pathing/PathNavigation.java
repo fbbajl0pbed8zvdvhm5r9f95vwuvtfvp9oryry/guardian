@@ -209,7 +209,7 @@ public abstract class PathNavigation {
             }
         }
 
-        this.maxDistanceToWaypoint = this.mob.width > 0.75F ? this.mob.width / 2.0F : 0.75F - this.mob.width / 2.0F;
+        this.maxDistanceToWaypoint = this.mob.m_64705399() > 0.75F ? this.mob.m_64705399() / 2.0F : 0.75F - this.mob.m_64705399() / 2.0F;
         Vec3d vec3d2 = this.path.getCurrentPos();
         if (MathHelper.abs((float)(this.mob.x - (vec3d2.x + 0.5))) < this.maxDistanceToWaypoint
             && MathHelper.abs((float)(this.mob.z - (vec3d2.z + 0.5))) < this.maxDistanceToWaypoint
@@ -217,8 +217,8 @@ public abstract class PathNavigation {
             this.path.setCurrentIndex(this.path.getCurrentIndex() + 1);
         }
 
-        int k = MathHelper.ceil(this.mob.width);
-        int l = MathHelper.ceil(this.mob.height);
+        int k = MathHelper.ceil(this.mob.m_64705399());
+        int l = MathHelper.ceil(this.mob.m_94915055());
         int m = k;
 
         for (int n = i - 1; n >= this.path.getCurrentIndex(); n--) {

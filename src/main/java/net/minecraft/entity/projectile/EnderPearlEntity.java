@@ -18,6 +18,8 @@ import net.minecraft.item.Items;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.unmapped.C_17999321;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
@@ -47,16 +49,17 @@ public class EnderPearlEntity extends C_17999321 {
     @Override
     protected void onCollision(HitResult hitResult) {
         LivingEntity livingEntity = this.getThrower();
-        if (hitResult.entity != null) {
-            if (hitResult.entity == this.owner) {
+        if (hitResult.getType() == HitResult.Type.ENTITY) {
+            Entity entity = ((EntityHitResult)hitResult).getEntity();
+            if (entity == this.owner) {
                 return;
             }
 
-            hitResult.entity.takeDamage(DamageSource.thrown(this, livingEntity), 0.0F);
+            entity.takeDamage(DamageSource.thrown(this, livingEntity), 0.0F);
         }
 
-        if (hitResult.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos = hitResult.getPos();
+        if (hitResult.getType() == HitResult.Type.BLOCK) {
+            BlockPos blockPos = ((BlockHitResult)hitResult).getPos();
             BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
             if (blockEntity instanceof EndGatewayBlockEntity) {
                 EndGatewayBlockEntity endGatewayBlockEntity = (EndGatewayBlockEntity)blockEntity;

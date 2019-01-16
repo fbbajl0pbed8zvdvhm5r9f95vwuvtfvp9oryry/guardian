@@ -191,6 +191,10 @@ public class BlockPos extends Vec3i {
         );
     }
 
+    public BlockPos immutable() {
+        return this;
+    }
+
     public static Iterable<BlockPos> iterateRegion(BlockPos blockPos, BlockPos blockPos2) {
         return iterateRegion(
             Math.min(blockPos.getX(), blockPos2.getX()),
@@ -204,81 +208,30 @@ public class BlockPos extends Vec3i {
 
     public static Iterable<BlockPos> iterateRegion(int i, int j, int k, int l, int m, int n) {
         return () -> new AbstractIterator<BlockPos>() {
-            private boolean first = true;
-            private int currX;
-            private int currY;
-            private int currZ;
+            private BlockPos.Mutable f_04411795;
 
             protected BlockPos computeNext() {
-                if (this.first) {
-                    this.first = false;
-                    this.currX = i;
-                    this.currY = j;
-                    this.currZ = k;
-                    return new BlockPos(i, j, k);
+                if (this.f_04411795 == null) {
+                    this.f_04411795 = new BlockPos.Mutable(i, j, k);
+                    return this.f_04411795;
                 }
 
-                if (this.currX == l && this.currY == m && this.currZ == n) {
+                if (this.f_04411795.posX == l && this.f_04411795.posY == m && this.f_04411795.posZ == n) {
                     return this.endOfData();
                 }
 
-                if (this.currX < l) {
-                    this.currX++;
-                } else if (this.currY < m) {
-                    this.currX = i;
-                    this.currY++;
-                } else if (this.currZ < n) {
-                    this.currX = i;
-                    this.currY = j;
-                    this.currZ++;
+                if (this.f_04411795.posX < l) {
+                    this.f_04411795.posX++;
+                } else if (this.f_04411795.posY < m) {
+                    this.f_04411795.posX = i;
+                    this.f_04411795.posY++;
+                } else if (this.f_04411795.posZ < n) {
+                    this.f_04411795.posX = i;
+                    this.f_04411795.posY = j;
+                    this.f_04411795.posZ++;
                 }
 
-                return new BlockPos(this.currX, this.currY, this.currZ);
-            }
-        };
-    }
-
-    public BlockPos immutable() {
-        return this;
-    }
-
-    public static Iterable<BlockPos.Mutable> iterateRegionMutable(BlockPos blockPos, BlockPos blockPos2) {
-        return iterateRegionMutable(
-            Math.min(blockPos.getX(), blockPos2.getX()),
-            Math.min(blockPos.getY(), blockPos2.getY()),
-            Math.min(blockPos.getZ(), blockPos2.getZ()),
-            Math.max(blockPos.getX(), blockPos2.getX()),
-            Math.max(blockPos.getY(), blockPos2.getY()),
-            Math.max(blockPos.getZ(), blockPos2.getZ())
-        );
-    }
-
-    public static Iterable<BlockPos.Mutable> iterateRegionMutable(int i, int j, int k, int l, int m, int n) {
-        return () -> new AbstractIterator<BlockPos.Mutable>() {
-            private BlockPos.Mutable curr;
-
-            protected BlockPos.Mutable computeNext() {
-                if (this.curr == null) {
-                    this.curr = new BlockPos.Mutable(i, j, k);
-                    return this.curr;
-                }
-
-                if (this.curr.posX == l && this.curr.posY == m && this.curr.posZ == n) {
-                    return this.endOfData();
-                }
-
-                if (this.curr.posX < l) {
-                    this.curr.posX++;
-                } else if (this.curr.posY < m) {
-                    this.curr.posX = i;
-                    this.curr.posY++;
-                } else if (this.curr.posZ < n) {
-                    this.curr.posX = i;
-                    this.curr.posY = j;
-                    this.curr.posZ++;
-                }
-
-                return this.curr;
+                return this.f_04411795;
             }
         };
     }

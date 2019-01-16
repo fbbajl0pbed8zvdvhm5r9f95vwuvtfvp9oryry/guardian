@@ -180,7 +180,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -1095,11 +1097,15 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         }
 
         if (this.attackCooldown <= 0 && !this.player.isUsingItem()) {
-            if (bl && this.crosshairTarget != null && this.crosshairTarget.type == HitResult.Type.BLOCK) {
-                BlockPos blockPos = this.crosshairTarget.getPos();
-                if (!this.world.getBlockState(blockPos).isAir() && this.interactionManager.tickBlockMining(blockPos, this.crosshairTarget.face)) {
-                    this.particleManager.addBlockMiningParticles(blockPos, this.crosshairTarget.face);
-                    this.player.swingArm(InteractionHand.MAIN_HAND);
+            if (bl && this.crosshairTarget != null && this.crosshairTarget.getType() == HitResult.Type.BLOCK) {
+                BlockHitResult blockHitResult = (BlockHitResult)this.crosshairTarget;
+                BlockPos blockPos = blockHitResult.getPos();
+                if (!this.world.getBlockState(blockPos).isAir()) {
+                    Direction direction = blockHitResult.getFace();
+                    if (this.interactionManager.tickBlockMining(blockPos, direction)) {
+                        this.particleManager.addBlockMiningParticles(blockPos, direction);
+                        this.player.swingArm(InteractionHand.MAIN_HAND);
+                    }
                 }
             } else {
                 this.interactionManager.stopMiningBlock();
@@ -1115,14 +1121,15 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
                     this.attackCooldown = 10;
                 }
             } else if (!this.player.isRowing()) {
-                switch (this.crosshairTarget.type) {
+                switch (this.crosshairTarget.getType()) {
                     case ENTITY:
-                        this.interactionManager.attackEntity(this.player, this.crosshairTarget.entity);
+                        this.interactionManager.attackEntity(this.player, ((EntityHitResult)this.crosshairTarget).getEntity());
                         break;
                     case BLOCK:
-                        BlockPos blockPos = this.crosshairTarget.getPos();
+                        BlockHitResult blockHitResult = (BlockHitResult)this.crosshairTarget;
+                        BlockPos blockPos = blockHitResult.getPos();
                         if (!this.world.getBlockState(blockPos).isAir()) {
-                            this.interactionManager.startMiningBlock(blockPos, this.crosshairTarget.face);
+                            this.interactionManager.startMiningBlock(blockPos, blockHitResult.getFace());
                             break;
                         }
                     case MISS:
@@ -1149,36 +1156,35 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
                 for (InteractionHand interactionHand : InteractionHand.values()) {
                     ItemStack itemStack = this.player.getItemInHand(interactionHand);
                     if (this.crosshairTarget != null) {
-                        switch (this.crosshairTarget.type) {
+                        switch (this.crosshairTarget.getType()) {
                             case ENTITY:
-                                if (this.interactionManager.interactEntityAt(this.player, this.crosshairTarget.entity, this.crosshairTarget, interactionHand)
+                                EntityHitResult entityHitResult = (EntityHitResult)this.crosshairTarget;
+                                Entity entity = entityHitResult.getEntity();
+                                if (this.interactionManager.interactEntityAt(this.player, entity, entityHitResult, interactionHand)
                                     == InteractionResult.SUCCESS) {
                                     return;
                                 }
 
-                                if (this.interactionManager.interactEntity(this.player, this.crosshairTarget.entity, interactionHand)
-                                    == InteractionResult.SUCCESS) {
+                                if (this.interactionManager.interactEntity(this.player, entity, interactionHand) == InteractionResult.SUCCESS) {
                                     return;
                                 }
                                 break;
                             case BLOCK:
-                                BlockPos blockPos = this.crosshairTarget.getPos();
-                                if (!this.world.getBlockState(blockPos).isAir()) {
-                                    int i = itemStack.getSize();
-                                    InteractionResult interactionResult = this.interactionManager
-                                        .useBlock(this.player, this.world, blockPos, this.crosshairTarget.face, this.crosshairTarget.facePos, interactionHand);
-                                    if (interactionResult == InteractionResult.SUCCESS) {
-                                        this.player.swingArm(interactionHand);
-                                        if (!itemStack.isEmpty() && (itemStack.getSize() != i || this.interactionManager.hasCreativeInventory())) {
-                                            this.gameRenderer.itemInHandRenderer.onItemUsed(interactionHand);
-                                        }
-
-                                        return;
+                                BlockHitResult blockHitResult = (BlockHitResult)this.crosshairTarget;
+                                int i = itemStack.getSize();
+                                InteractionResult interactionResult = this.interactionManager
+                                    .useBlock(this.player, this.world, interactionHand, blockHitResult);
+                                if (interactionResult == InteractionResult.SUCCESS) {
+                                    this.player.swingArm(interactionHand);
+                                    if (!itemStack.isEmpty() && (itemStack.getSize() != i || this.interactionManager.hasCreativeInventory())) {
+                                        this.gameRenderer.itemInHandRenderer.onItemUsed(interactionHand);
                                     }
 
-                                    if (interactionResult == InteractionResult.FAIL) {
-                                        return;
-                                    }
+                                    return;
+                                }
+
+                                if (interactionResult == InteractionResult.FAIL) {
+                                    return;
                                 }
                         }
                     }
@@ -1646,12 +1652,13 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     }
 
     private void doPick() {
-        if (this.crosshairTarget != null && this.crosshairTarget.type != HitResult.Type.MISS) {
+        if (this.crosshairTarget != null && this.crosshairTarget.getType() != HitResult.Type.MISS) {
             boolean bl = this.player.abilities.creativeMode;
             BlockEntity blockEntity = null;
+            HitResult.Type type = this.crosshairTarget.getType();
             ItemStack itemStack;
-            if (this.crosshairTarget.type == HitResult.Type.BLOCK) {
-                BlockPos blockPos = this.crosshairTarget.getPos();
+            if (type == HitResult.Type.BLOCK) {
+                BlockPos blockPos = ((BlockHitResult)this.crosshairTarget).getPos();
                 BlockState blockState = this.world.getBlockState(blockPos);
                 Block block = blockState.getBlock();
                 if (blockState.isAir()) {
@@ -1667,24 +1674,25 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
                     blockEntity = this.world.getBlockEntity(blockPos);
                 }
             } else {
-                if (this.crosshairTarget.type != HitResult.Type.ENTITY || this.crosshairTarget.entity == null || !bl) {
+                if (type != HitResult.Type.ENTITY || !bl) {
                     return;
                 }
 
-                if (this.crosshairTarget.entity instanceof PaintingEntity) {
+                Entity entity = ((EntityHitResult)this.crosshairTarget).getEntity();
+                if (entity instanceof PaintingEntity) {
                     itemStack = new ItemStack(Items.PAINTING);
-                } else if (this.crosshairTarget.entity instanceof LeadKnotEntity) {
+                } else if (entity instanceof LeadKnotEntity) {
                     itemStack = new ItemStack(Items.LEAD);
-                } else if (this.crosshairTarget.entity instanceof ItemFrameEntity) {
-                    ItemFrameEntity itemFrameEntity = (ItemFrameEntity)this.crosshairTarget.entity;
+                } else if (entity instanceof ItemFrameEntity) {
+                    ItemFrameEntity itemFrameEntity = (ItemFrameEntity)entity;
                     ItemStack itemStack4 = itemFrameEntity.getDisplayItem();
                     if (itemStack4.isEmpty()) {
                         itemStack = new ItemStack(Items.ITEM_FRAME);
                     } else {
                         itemStack = itemStack4.copy();
                     }
-                } else if (this.crosshairTarget.entity instanceof MinecartEntity) {
-                    MinecartEntity minecartEntity = (MinecartEntity)this.crosshairTarget.entity;
+                } else if (entity instanceof MinecartEntity) {
+                    MinecartEntity minecartEntity = (MinecartEntity)entity;
                     Item item;
                     switch (minecartEntity.getMinecartType()) {
                         case FURNACE:
@@ -1707,14 +1715,14 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
                     }
 
                     itemStack = new ItemStack(item);
-                } else if (this.crosshairTarget.entity instanceof BoatEntity) {
-                    itemStack = new ItemStack(((BoatEntity)this.crosshairTarget.entity).asItem());
-                } else if (this.crosshairTarget.entity instanceof ArmorStandEntity) {
+                } else if (entity instanceof BoatEntity) {
+                    itemStack = new ItemStack(((BoatEntity)entity).asItem());
+                } else if (entity instanceof ArmorStandEntity) {
                     itemStack = new ItemStack(Items.ARMOR_STAND);
-                } else if (this.crosshairTarget.entity instanceof EnderCrystalEntity) {
+                } else if (entity instanceof EnderCrystalEntity) {
                     itemStack = new ItemStack(Items.END_CRYSTAL);
                 } else {
-                    SpawnEggItem spawnEggItem = SpawnEggItem.byType(this.crosshairTarget.entity.getType());
+                    SpawnEggItem spawnEggItem = SpawnEggItem.byType(entity.getType());
                     if (spawnEggItem == null) {
                         return;
                     }
@@ -1725,13 +1733,13 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
 
             if (itemStack.isEmpty()) {
                 String string = "";
-                if (this.crosshairTarget.type == HitResult.Type.BLOCK) {
-                    string = Registry.BLOCK.getKey(this.world.getBlockState(this.crosshairTarget.getPos()).getBlock()).toString();
-                } else if (this.crosshairTarget.type == HitResult.Type.ENTITY) {
-                    string = Registry.ENTITY_TYPE.getKey(this.crosshairTarget.entity.getType()).toString();
+                if (type == HitResult.Type.BLOCK) {
+                    string = Registry.BLOCK.getKey(this.world.getBlockState(((BlockHitResult)this.crosshairTarget).getPos()).getBlock()).toString();
+                } else if (type == HitResult.Type.ENTITY) {
+                    string = Registry.ENTITY_TYPE.getKey(((EntityHitResult)this.crosshairTarget).getEntity().getType()).toString();
                 }
 
-                LOGGER.warn("Picking on: [{}] {} gave null item", this.crosshairTarget.type, string);
+                LOGGER.warn("Picking on: [{}] {} gave null item", type, string);
             } else {
                 PlayerInventory playerInventory = this.player.inventory;
                 if (blockEntity != null) {

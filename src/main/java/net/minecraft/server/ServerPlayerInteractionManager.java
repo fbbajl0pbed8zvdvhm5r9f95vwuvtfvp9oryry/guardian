@@ -17,6 +17,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -274,16 +275,9 @@ public class ServerPlayerInteractionManager {
     }
 
     public InteractionResult useBlock(
-        PlayerEntity playerEntity,
-        World world,
-        ItemStack itemStack,
-        InteractionHand interactionHand,
-        BlockPos blockPos,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, ItemStack itemStack, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
+        BlockPos blockPos = blockHitResult.getPos();
         BlockState blockState = world.getBlockState(blockPos);
         if (this.gameMode == GameMode.SPECTATOR) {
             NamedMenuProvider namedMenuProvider = blockState.m_35083504(world, blockPos);
@@ -296,12 +290,12 @@ public class ServerPlayerInteractionManager {
         } else {
             boolean bl = !playerEntity.getItemInMainHand().isEmpty() || !playerEntity.getItemInOffHand().isEmpty();
             boolean bl2 = playerEntity.isSneaking() && bl;
-            if (!bl2 && blockState.use(world, blockPos, playerEntity, interactionHand, direction, f, g, h)) {
+            if (!bl2 && blockState.use(world, playerEntity, interactionHand, blockHitResult)) {
                 return InteractionResult.SUCCESS;
             }
 
             if (!itemStack.isEmpty() && !playerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
-                ItemUseContext itemUseContext = new ItemUseContext(playerEntity, playerEntity.getItemInHand(interactionHand), blockPos, direction, f, g, h);
+                ItemUseContext itemUseContext = new ItemUseContext(playerEntity, playerEntity.getItemInHand(interactionHand), blockHitResult);
                 if (this.isCreative()) {
                     int i = itemStack.getSize();
                     InteractionResult interactionResult = itemStack.useOn(itemUseContext);

@@ -37,8 +37,14 @@ public class ChunkStatus {
                 chunkMap.m_60985086(i, j, true);
             }
 
-            if (!chunkAccess.getStatus().isAtLeast(chunkStatus) && world.getData().allowStructures()) {
-                abstractChunkGenerator.m_49110382(chunkAccess, abstractChunkGenerator, world.getStorage().getStructureManager());
+            if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+                if (world.getData().allowStructures()) {
+                    abstractChunkGenerator.m_49110382(chunkAccess, abstractChunkGenerator, world.getStorage().getStructureManager());
+                }
+
+                if (chunkAccess instanceof ProtoChunk) {
+                    ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
+                }
             }
 
             return CompletableFuture.completedFuture(chunkAccess);
@@ -251,11 +257,7 @@ public class ChunkStatus {
         List<ChunkAccess> list
     ) {
         ChunkAccess chunkAccess = list.get(list.size() / 2);
-        CompletableFuture<ChunkAccess> completableFuture = this.task.m_78823569(this, world, abstractChunkGenerator, chunkMap, function, list, chunkAccess);
-        return this.chunkType == ChunkStatus.ChunkType.PROTO_CHUNK ? completableFuture.thenApply(chunkAccessx -> {
-            ((ProtoChunk)chunkAccessx).setStatus(this);
-            return chunkAccessx;
-        }) : completableFuture;
+        return this.task.m_78823569(this, world, abstractChunkGenerator, chunkMap, function, list, chunkAccess);
     }
 
     public int getRange() {
@@ -296,6 +298,9 @@ public class ChunkStatus {
         ) {
             if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
                 this.m_13668506(world, abstractChunkGenerator, list, chunkAccess);
+                if (chunkAccess instanceof ProtoChunk) {
+                    ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
+                }
             }
 
             return CompletableFuture.completedFuture(chunkAccess);

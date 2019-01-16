@@ -20,9 +20,11 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.unmapped.C_95330409;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -99,7 +101,7 @@ public class StairsBlock extends Block implements C_95330409 {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         return (blockState.get(HALF) == StairHalf.TOP ? TOP_SHAPES : BOTTOM_SHAPES)[SHAPE_INDICES[this.getShapeIndex(blockState)]];
     }
 
@@ -139,16 +141,6 @@ public class StairsBlock extends Block implements C_95330409 {
     }
 
     @Override
-    public boolean canRayTrace() {
-        return this.baseBlock.canRayTrace();
-    }
-
-    @Override
-    public boolean canRayTrace(BlockState blockState) {
-        return this.baseBlock.canRayTrace(blockState);
-    }
-
-    @Override
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
         if (blockState.getBlock() != blockState.getBlock()) {
             this.baseState.neighborChanged(world, blockPos, Blocks.AIR, blockPos);
@@ -175,17 +167,9 @@ public class StairsBlock extends Block implements C_95330409 {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
-        return this.baseState.use(world, blockPos, playerEntity, interactionHand, Direction.DOWN, 0.0F, 0.0F, 0.0F);
+        return this.baseState.use(world, playerEntity, interactionHand, blockHitResult);
     }
 
     @Override
@@ -201,12 +185,18 @@ public class StairsBlock extends Block implements C_95330409 {
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         Direction direction = blockPlaceContext.getFace();
-        FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
+        BlockPos blockPos = blockPlaceContext.getPos();
+        FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPos);
         BlockState blockState = this.defaultState()
             .set(FACING, blockPlaceContext.getFacing())
-            .set(HALF, direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.getFaceY() > 0.5)) ? StairHalf.BOTTOM : StairHalf.TOP)
+            .set(
+                HALF,
+                direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.m_97766456().y - blockPos.getY() > 0.5))
+                    ? StairHalf.BOTTOM
+                    : StairHalf.TOP
+            )
             .set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
-        return blockState.set(SHAPE, getStairShape(blockState, blockPlaceContext.getWorld(), blockPlaceContext.getPos()));
+        return blockState.set(SHAPE, getStairShape(blockState, blockPlaceContext.getWorld(), blockPos));
     }
 
     @Override

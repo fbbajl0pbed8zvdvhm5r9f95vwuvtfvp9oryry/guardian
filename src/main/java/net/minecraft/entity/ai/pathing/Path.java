@@ -58,9 +58,9 @@ public class Path {
     }
 
     public Vec3d getPos(Entity entity, int i) {
-        double d = this.nodes[i].x + (int)(entity.width + 1.0F) * 0.5;
+        double d = this.nodes[i].x + (int)(entity.m_64705399() + 1.0F) * 0.5;
         double e = this.nodes[i].y;
-        double f = this.nodes[i].z + (int)(entity.width + 1.0F) * 0.5;
+        double f = this.nodes[i].z + (int)(entity.m_64705399() + 1.0F) * 0.5;
         return new Vec3d(d, e, f);
     }
 

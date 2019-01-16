@@ -139,7 +139,7 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
             this.world, i, j, k, this.mob, this.entityWidth, this.entityHeight, this.entityDepth, false, false
         );
         float f = this.mob.getPathfindingPenalty(pathBlockingType);
-        double g = this.mob.width / 2.0;
+        double g = this.mob.m_64705399() / 2.0;
         if (f >= 0.0F) {
             pathNode = this.getNode(i, j, k);
             pathNode.type = pathBlockingType;
@@ -152,7 +152,7 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
             }
 
             if (pathBlockingType == PathBlockingType.OPEN) {
-                Box box = new Box(i - g + 0.5, j + 0.001, k - g + 0.5, i + g + 0.5, j + this.mob.height, k + g + 0.5);
+                Box box = new Box(i - g + 0.5, j + 0.001, k - g + 0.5, i + g + 0.5, j + this.mob.m_94915055(), k + g + 0.5);
                 if (!this.mob.world.hasNoCollisions(null, box)) {
                     return null;
                 }

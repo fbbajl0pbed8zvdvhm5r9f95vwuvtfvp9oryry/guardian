@@ -75,7 +75,6 @@ public class TropicalFishEntity extends SchoolingFishEntity {
 
     public TropicalFishEntity(World world) {
         super(EntityType.TROPICAL_FISH, world);
-        this.setSize(0.5F, 0.4F);
     }
 
     @Environment(EnvType.CLIENT)

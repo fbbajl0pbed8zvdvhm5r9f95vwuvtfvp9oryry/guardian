@@ -3,7 +3,7 @@ package net.minecraft.util.math;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.world.HitResult;
+import net.minecraft.world.BlockHitResult;
 
 public class Box {
     public final double minX;
@@ -234,28 +234,23 @@ public class Box {
     }
 
     @Nullable
-    public HitResult clip(Vec3d vec3d, Vec3d vec3d2) {
-        return this.clip(vec3d, vec3d2, null);
-    }
-
-    @Nullable
-    public HitResult clip(Vec3d vec3d, Vec3d vec3d2, @Nullable BlockPos blockPos) {
+    public Vec3d clip(Vec3d vec3d, Vec3d vec3d2) {
         double[] ds = new double[]{1.0};
         Direction direction = null;
         double d = vec3d2.x - vec3d.x;
         double e = vec3d2.y - vec3d.y;
         double f = vec3d2.z - vec3d.z;
-        direction = m_41809968(blockPos == null ? this : this.move(blockPos), vec3d, ds, direction, d, e, f);
+        direction = m_41809968(this, vec3d, ds, direction, d, e, f);
         if (direction == null) {
             return null;
         }
 
         double g = ds[0];
-        return new HitResult(vec3d.add(g * d, g * e, g * f), direction, blockPos == null ? BlockPos.ORIGIN : blockPos);
+        return new BlockHitResult(vec3d.add(g * d, g * e, g * f), direction, BlockPos.ORIGIN, false).getFacePos();
     }
 
     @Nullable
-    public static HitResult clip(Iterable<Box> iterable, Vec3d vec3d, Vec3d vec3d2, BlockPos blockPos) {
+    public static BlockHitResult clip(Iterable<Box> iterable, Vec3d vec3d, Vec3d vec3d2, BlockPos blockPos) {
         double[] ds = new double[]{1.0};
         Direction direction = null;
         double d = vec3d2.x - vec3d.x;
@@ -271,7 +266,7 @@ public class Box {
         }
 
         double g = ds[0];
-        return new HitResult(vec3d.add(g * d, g * e, g * f), direction, blockPos);
+        return new BlockHitResult(vec3d.add(g * d, g * e, g * f), direction, blockPos, false);
     }
 
     @Nullable
@@ -330,6 +325,14 @@ public class Box {
         return "box[" + this.minX + ", " + this.minY + ", " + this.minZ + " -> " + this.maxX + ", " + this.maxY + ", " + this.maxZ + "]";
     }
 
+    public Vec3d center() {
+        return new Vec3d(
+            MathHelper.m_23874002(0.5, this.minX, this.maxX),
+            MathHelper.m_23874002(0.5, this.minY, this.maxY),
+            MathHelper.m_23874002(0.5, this.minZ, this.maxZ)
+        );
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isInvalid() {
         return Double.isNaN(this.minX)
@@ -338,14 +341,6 @@ public class Box {
             || Double.isNaN(this.maxX)
             || Double.isNaN(this.maxY)
             || Double.isNaN(this.maxZ);
-    }
-
-    public Vec3d center() {
-        return new Vec3d(
-            MathHelper.m_23874002(0.5, this.minX, this.maxX),
-            MathHelper.m_23874002(0.5, this.minY, this.maxY),
-            MathHelper.m_23874002(0.5, this.minZ, this.maxZ)
-        );
     }
 }
 

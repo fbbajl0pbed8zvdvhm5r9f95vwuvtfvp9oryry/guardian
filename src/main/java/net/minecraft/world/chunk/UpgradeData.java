@@ -94,25 +94,23 @@ public class UpgradeData {
             Direction[] directions = Direction.values();
             BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-            for (BlockPos.Mutable mutable2 : BlockPos.iterateRegionMutable(k, 0, m, l, world.getHeight() - 1, n)) {
-                BlockState blockState = world.getBlockState(mutable2);
+            for (BlockPos blockPos : BlockPos.iterateRegion(k, 0, m, l, world.getHeight() - 1, n)) {
+                BlockState blockState = world.getBlockState(blockPos);
                 BlockState blockState2 = blockState;
 
                 for (Direction direction : directions) {
-                    mutable.set(mutable2).move(direction);
-                    blockState2 = upgradeBlock(blockState2, direction, world, mutable2, mutable);
+                    mutable.set(blockPos).move(direction);
+                    blockState2 = upgradeBlock(blockState2, direction, world, blockPos, mutable);
                 }
 
-                Block.updateOrBreak(blockState, blockState2, world, mutable2, 18);
+                Block.updateOrBreak(blockState, blockState2, world, blockPos, 18);
             }
         }
     }
 
-    private static BlockState upgradeBlock(
-        BlockState blockState, Direction direction, WorldAccess worldAccess, BlockPos.Mutable mutable, BlockPos.Mutable mutable2
-    ) {
+    private static BlockState upgradeBlock(BlockState blockState, Direction direction, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2) {
         return FIXERS_BY_BLOCK.getOrDefault(blockState.getBlock(), UpgradeData.BuiltInBlockFixers.DEFAULT)
-            .updateShape(blockState, direction, worldAccess.getBlockState(mutable2), worldAccess, mutable, mutable2);
+            .updateShape(blockState, direction, worldAccess.getBlockState(blockPos2), worldAccess, blockPos, blockPos2);
     }
 
     private void upgradeInside(WorldChunk worldChunk) {

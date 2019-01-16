@@ -13,7 +13,9 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.unmapped.C_17247191;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -74,8 +76,8 @@ public class EnderEyeItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        HitResult hitResult = this.getUseTarget(world, playerEntity, false);
-        if (hitResult != null && hitResult.type == HitResult.Type.BLOCK && world.getBlockState(hitResult.getPos()).getBlock() == Blocks.END_PORTAL_FRAME) {
+        HitResult hitResult = getUseTarget(world, playerEntity, C_17247191.C_33598565.NONE);
+        if (hitResult.getType() == HitResult.Type.BLOCK && world.getBlockState(((BlockHitResult)hitResult).getPos()).getBlock() == Blocks.END_PORTAL_FRAME) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
@@ -83,7 +85,7 @@ public class EnderEyeItem extends Item {
         if (!world.isClient) {
             BlockPos blockPos = world.getChunkSource().getGenerator().m_03677617(world, "Stronghold", new BlockPos(playerEntity), 100, false);
             if (blockPos != null) {
-                EnderEyeEntity enderEyeEntity = new EnderEyeEntity(world, playerEntity.x, playerEntity.y + playerEntity.height / 2.0F, playerEntity.z);
+                EnderEyeEntity enderEyeEntity = new EnderEyeEntity(world, playerEntity.x, playerEntity.y + playerEntity.m_94915055() / 2.0F, playerEntity.z);
                 enderEyeEntity.m_85121498(itemStack);
                 enderEyeEntity.setTarget(blockPos);
                 world.addEntity(enderEyeEntity);

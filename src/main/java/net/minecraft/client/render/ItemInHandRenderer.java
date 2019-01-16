@@ -475,9 +475,9 @@ public class ItemInHandRenderer {
             PlayerEntity playerEntity = this.minecraft.player;
 
             for (int i = 0; i < 8; i++) {
-                double d = playerEntity.x + ((i >> 0) % 2 - 0.5F) * playerEntity.width * 0.8F;
+                double d = playerEntity.x + ((i >> 0) % 2 - 0.5F) * playerEntity.m_64705399() * 0.8F;
                 double e = playerEntity.y + ((i >> 1) % 2 - 0.5F) * 0.1F;
-                double g = playerEntity.z + ((i >> 2) % 2 - 0.5F) * playerEntity.width * 0.8F;
+                double g = playerEntity.z + ((i >> 2) % 2 - 0.5F) * playerEntity.m_64705399() * 0.8F;
                 BlockPos blockPos = new BlockPos(d, e + playerEntity.getEyeHeight(), g);
                 BlockState blockState2 = this.minecraft.world.getBlockState(blockPos);
                 if (blockState2.isViewBlocking(this.minecraft.world, blockPos)) {

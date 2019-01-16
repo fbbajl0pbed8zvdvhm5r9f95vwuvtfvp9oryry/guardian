@@ -58,7 +58,7 @@ public class ColumnPosArgument implements ArgumentType<Coordinates> {
         if (!string.isEmpty() && string.charAt(0) == '^') {
             collection = Collections.singleton(SuggestionProvider.Coordinate.DEFAULT_LOCAL);
         } else {
-            collection = ((SuggestionProvider)commandContext.getSource()).getCoordinates(false);
+            collection = ((SuggestionProvider)commandContext.getSource()).m_68062080();
         }
 
         return SuggestionProvider.suggestHorizontalCoordinates(string, collection, suggestionsBuilder, CommandManager.validator(this::parse));

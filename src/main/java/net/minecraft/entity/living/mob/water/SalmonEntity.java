@@ -11,7 +11,6 @@ import net.minecraft.world.World;
 public class SalmonEntity extends SchoolingFishEntity {
     public SalmonEntity(World world) {
         super(EntityType.SALMON, world);
-        this.setSize(0.7F, 0.4F);
     }
 
     @Override

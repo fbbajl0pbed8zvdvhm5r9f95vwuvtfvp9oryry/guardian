@@ -1,23 +1,23 @@
 package net.minecraft.item;
 
 import java.util.List;
-import net.minecraft.block.Block;
+import java.util.function.Predicate;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.stat.Stats;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.unmapped.C_17247191;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public class BoatItem extends Item {
+    private static final Predicate<Entity> f_63298309 = EntityFilter.NOT_SPECTATOR.and(Entity::hasCollision);
     private final BoatEntity.Type type;
 
     public BoatItem(BoatEntity.Type type, Item.Properties properties) {
@@ -28,49 +28,29 @@ public class BoatItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        float f = 1.0F;
-        float g = MathHelper.m_59757993(1.0F, playerEntity.lastPitch, playerEntity.pitch);
-        float h = MathHelper.m_59757993(1.0F, playerEntity.lastYaw, playerEntity.yaw);
-        double d = MathHelper.m_23874002(1.0, playerEntity.lastX, playerEntity.x);
-        double e = MathHelper.m_23874002(1.0, playerEntity.lastY, playerEntity.y) + playerEntity.getEyeHeight();
-        double i = MathHelper.m_23874002(1.0, playerEntity.lastZ, playerEntity.z);
-        Vec3d vec3d = new Vec3d(d, e, i);
-        float j = MathHelper.cos(-h * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float k = MathHelper.sin(-h * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float l = -MathHelper.cos(-g * (float) (Math.PI / 180.0));
-        float m = MathHelper.sin(-g * (float) (Math.PI / 180.0));
-        float n = k * l;
-        float o = m;
-        float p = j * l;
-        double q = 5.0;
-        Vec3d vec3d2 = vec3d.add(n * 5.0, o * 5.0, p * 5.0);
-        HitResult hitResult = world.rayTrace(vec3d, vec3d2, RayTraceFluidContext.ALWAYS);
-        if (hitResult == null) {
+        HitResult hitResult = getUseTarget(world, playerEntity, C_17247191.C_33598565.ANY);
+        if (hitResult.getType() == HitResult.Type.MISS) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
-        Vec3d vec3d3 = playerEntity.getRotationVec(1.0F);
-        boolean bl = false;
-        List<Entity> list = world.getEntities(playerEntity, playerEntity.getShape().expanded(vec3d3.x * 5.0, vec3d3.y * 5.0, vec3d3.z * 5.0).expand(1.0));
+        Vec3d vec3d = playerEntity.getRotationVec(1.0F);
+        double d = 5.0;
+        List<Entity> list = world.getEntities(
+            playerEntity, playerEntity.getShape().expanded(vec3d.x * 5.0, vec3d.y * 5.0, vec3d.z * 5.0).expand(1.0), f_63298309
+        );
+        if (!list.isEmpty()) {
+            Vec3d vec3d2 = playerEntity.getEyePosition(1.0F);
 
-        for (int r = 0; r < list.size(); r++) {
-            Entity entity = list.get(r);
-            if (entity.hasCollision()) {
+            for (Entity entity : list) {
                 Box box = entity.getShape().expand(entity.getPickRadius());
-                if (box.contains(vec3d)) {
-                    bl = true;
+                if (box.contains(vec3d2)) {
+                    return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
                 }
             }
         }
 
-        if (bl) {
-            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
-        }
-
-        if (hitResult.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos = hitResult.getPos();
-            Block block = world.getBlockState(blockPos).getBlock();
-            BoatEntity boatEntity = new BoatEntity(world, hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
+        if (hitResult.getType() == HitResult.Type.BLOCK) {
+            BoatEntity boatEntity = new BoatEntity(world, hitResult.getFacePos().x, hitResult.getFacePos().y, hitResult.getFacePos().z);
             boatEntity.setType(this.type);
             boatEntity.yaw = playerEntity.yaw;
             if (!world.hasNoCollisions(boatEntity, boatEntity.getShape().expand(-0.1))) {

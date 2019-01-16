@@ -78,6 +78,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_40247566;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
@@ -90,6 +91,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vector3d;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -863,9 +865,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         BlockPos blockPos2 = new BlockPos(blockPos.getX() >> 4 << 4, blockPos.getY() >> 4 << 4, blockPos.getZ() >> 4 << 4);
         WorldChunk worldChunk = this.world.getChunk(blockPos2);
 
-        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos2, blockPos2.add(15, 15, 15))) {
-            if (worldChunk.getBlockState(mutable).isSolidRender(this.world, mutable)) {
-                chunkOcclusionGraph.close(mutable);
+        for (BlockPos blockPos3 : BlockPos.iterateRegion(blockPos2, blockPos2.add(15, 15, 15))) {
+            if (worldChunk.getBlockState(blockPos3).isSolidRender(this.world, blockPos3)) {
+                chunkOcclusionGraph.close(blockPos3);
             }
         }
 
@@ -1727,9 +1729,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         }
     }
 
-    public void renderBlockOutline(PlayerEntity playerEntity, HitResult hitResult, int i, float f) {
-        if (i == 0 && hitResult.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos = hitResult.getPos();
+    public void renderBlockOutline(Entity entity, HitResult hitResult, int i, float f) {
+        if (i == 0 && hitResult.getType() == HitResult.Type.BLOCK) {
+            BlockPos blockPos = ((BlockHitResult)hitResult).getPos();
             BlockState blockState = this.world.getBlockState(blockPos);
             if (!blockState.isAir() && this.world.getWorldBorder().contains(blockPos)) {
                 GlStateManager.enableBlend();
@@ -1745,10 +1747,19 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 GlStateManager.matrixMode(5889);
                 GlStateManager.pushMatrix();
                 GlStateManager.scale(1.0F, 1.0F, 0.999F);
-                double d = MathHelper.m_23874002(f, playerEntity.prevX, playerEntity.x);
-                double e = MathHelper.m_23874002(f, playerEntity.prevY, playerEntity.y);
-                double g = MathHelper.m_23874002(f, playerEntity.prevZ, playerEntity.z);
-                m_27126209(blockState.getShape(this.world, blockPos), blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g, 0.0F, 0.0F, 0.0F, 0.4F);
+                double d = MathHelper.m_23874002(f, entity.prevX, entity.x);
+                double e = MathHelper.m_23874002(f, entity.prevY, entity.y);
+                double g = MathHelper.m_23874002(f, entity.prevZ, entity.z);
+                m_27126209(
+                    blockState.getShape(this.world, blockPos, C_76113457.m_90894710(entity)),
+                    blockPos.getX() - d,
+                    blockPos.getY() - e,
+                    blockPos.getZ() - g,
+                    0.0F,
+                    0.0F,
+                    0.0F,
+                    0.4F
+                );
                 GlStateManager.popMatrix();
                 GlStateManager.matrixMode(5888);
                 GlStateManager.depthMask(true);

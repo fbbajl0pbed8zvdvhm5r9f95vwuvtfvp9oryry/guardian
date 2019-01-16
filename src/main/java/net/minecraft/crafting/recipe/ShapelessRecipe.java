@@ -6,7 +6,6 @@ import com.google.gson.JsonParseException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
 import net.minecraft.network.PacketByteBuf;
@@ -15,7 +14,7 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.World;
 
-public class ShapelessRecipe implements Recipe {
+public class ShapelessRecipe implements CraftingRecipe {
     private final Identifier location;
     private final String group;
     private final ItemStack result;
@@ -34,7 +33,7 @@ public class ShapelessRecipe implements Recipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializers<?> getSerializer() {
         return RecipeSerializers.SHAPELESS_RECIPE;
     }
 
@@ -54,31 +53,22 @@ public class ShapelessRecipe implements Recipe {
         return this.ingredients;
     }
 
-    @Override
-    public boolean matches(Inventory inventory, World world) {
-        if (!(inventory instanceof CraftingInventory)) {
-            return false;
-        }
-
-        CraftingInventory craftingInventory = (CraftingInventory)inventory;
+    public boolean matches(CraftingInventory craftingInventory, World world) {
         StackedContents stackedContents = new StackedContents();
         int i = 0;
 
-        for (int j = 0; j < craftingInventory.m_67861874(); j++) {
-            for (int k = 0; k < craftingInventory.m_20993384(); k++) {
-                ItemStack itemStack = inventory.getItem(k + j * craftingInventory.m_20993384());
-                if (!itemStack.isEmpty()) {
-                    i++;
-                    stackedContents.addInput(new ItemStack(itemStack.getItem()));
-                }
+        for (int j = 0; j < craftingInventory.getSize(); j++) {
+            ItemStack itemStack = craftingInventory.getItem(j);
+            if (!itemStack.isEmpty()) {
+                i++;
+                stackedContents.addInput(itemStack);
             }
         }
 
         return i == this.ingredients.size() && stackedContents.canCraft(this, null);
     }
 
-    @Override
-    public ItemStack getResult(Inventory inventory) {
+    public ItemStack getResult(CraftingInventory craftingInventory) {
         return this.result.copy();
     }
 
@@ -88,8 +78,8 @@ public class ShapelessRecipe implements Recipe {
         return i * j >= this.ingredients.size();
     }
 
-    public static class Serializer implements RecipeSerializer<ShapelessRecipe> {
-        public ShapelessRecipe fromJson(Identifier identifier, JsonObject jsonObject) {
+    public static class Serializer implements RecipeSerializers<ShapelessRecipe> {
+        public ShapelessRecipe m_25437233(Identifier identifier, JsonObject jsonObject) {
             String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
             DefaultedList<Ingredient> defaultedList = ingredientsFromJson(JsonUtils.getJsonArray(jsonObject, "ingredients"));
             if (defaultedList.isEmpty()) {
@@ -117,12 +107,7 @@ public class ShapelessRecipe implements Recipe {
             return defaultedList;
         }
 
-        @Override
-        public String getName() {
-            return "crafting_shapeless";
-        }
-
-        public ShapelessRecipe deserialize(Identifier identifier, PacketByteBuf packetByteBuf) {
+        public ShapelessRecipe m_41325740(Identifier identifier, PacketByteBuf packetByteBuf) {
             String string = packetByteBuf.readString(32767);
             int i = packetByteBuf.readVarInt();
             DefaultedList<Ingredient> defaultedList = DefaultedList.of(i, Ingredient.EMPTY);
@@ -135,7 +120,7 @@ public class ShapelessRecipe implements Recipe {
             return new ShapelessRecipe(identifier, string, itemStack, defaultedList);
         }
 
-        public void serialize(PacketByteBuf packetByteBuf, ShapelessRecipe shapelessRecipe) {
+        public void m_83687248(PacketByteBuf packetByteBuf, ShapelessRecipe shapelessRecipe) {
             packetByteBuf.writeString(shapelessRecipe.group);
             packetByteBuf.writeVarInt(shapelessRecipe.ingredients.size());
 

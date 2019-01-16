@@ -66,12 +66,20 @@ public class C_41700772 extends Screen {
         this.f_25924130 = -1;
     }
 
-    public void m_81929277(int i) {
-        if (i != this.f_81702001) {
-            this.f_81702001 = MathHelper.clamp(i, 0, this.f_63151065.m_51779022());
+    public boolean m_81929277(int i) {
+        int j = MathHelper.clamp(i, 0, this.f_63151065.m_51779022() - 1);
+        if (j != this.f_81702001) {
+            this.f_81702001 = j;
             this.m_92245032();
             this.f_25924130 = -1;
+            return true;
+        } else {
+            return false;
         }
+    }
+
+    protected boolean m_70739960(int i) {
+        return this.m_81929277(i);
     }
 
     @Override
@@ -219,15 +227,10 @@ public class C_41700772 extends Screen {
 
             try {
                 int i = Integer.parseInt(string) - 1;
-                if (i >= 0 && i < this.m_37317148() && i != this.f_81702001) {
-                    this.f_81702001 = i;
-                    this.m_92245032();
-                    return true;
-                }
+                return this.m_70739960(i);
             } catch (Exception var5) {
+                return false;
             }
-
-            return false;
         } else {
             boolean bl = super.handleClickEvent(text);
             if (bl && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
@@ -245,7 +248,7 @@ public class C_41700772 extends Screen {
         }
 
         int i = MathHelper.floor(d - (this.width - 192) / 2 - 36.0);
-        int j = MathHelper.floor(e - 2.0 - 16.0 - 16.0);
+        int j = MathHelper.floor(e - 2.0 - 30.0);
         if (i >= 0 && j >= 0) {
             int k = Math.min(128 / 9, this.f_96244814.size());
             if (i <= 114 && j < 9 * k + k) {

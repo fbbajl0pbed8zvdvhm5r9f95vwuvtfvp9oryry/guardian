@@ -22,7 +22,7 @@ public class MobSpawnerRenderer extends BlockEntityRenderer<MobSpawnerBlockEntit
         Entity entity = mobSpawner.getDisplayEntity();
         if (entity != null) {
             float h = 0.53125F;
-            float i = Math.max(entity.width, entity.height);
+            float i = Math.max(entity.m_64705399(), entity.m_94915055());
             if (i > 1.0) {
                 h /= i;
             }

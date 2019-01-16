@@ -22,13 +22,14 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.ItemTags;
+import net.minecraft.unmapped.C_17247191;
 import net.minecraft.unmapped.C_70034155;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.loot.LootContext;
@@ -71,7 +72,6 @@ public class FishingBobberEntity extends Entity {
     }
 
     private void setOwner(PlayerEntity playerEntity) {
-        this.setSize(0.25F, 0.25F);
         this.ignoreCameraFrustum = true;
         this.owner = playerEntity;
         this.owner.fishingBobber = this;
@@ -143,7 +143,7 @@ public class FishingBobberEntity extends Entity {
             BlockPos blockPos = new BlockPos(this);
             FluidState fluidState = this.world.getFluidState(blockPos);
             if (fluidState.is(FluidTags.WATER)) {
-                f = fluidState.getHeight();
+                f = fluidState.getHeight(this.world, blockPos);
             }
 
             if (this.hookState == FishingBobberEntity.HookState.FLYING) {
@@ -183,8 +183,7 @@ public class FishingBobberEntity extends Entity {
                             this.hookState = FishingBobberEntity.HookState.FLYING;
                         } else {
                             this.x = this.hookedEntity.x;
-                            double var10002 = this.hookedEntity.height;
-                            this.y = this.hookedEntity.getShape().minY + var10002 * 0.8;
+                            this.y = this.hookedEntity.getShape().minY + this.hookedEntity.m_94915055() * 0.8;
                             this.z = this.hookedEntity.z;
                             this.setPosition(this.x, this.y, this.z);
                         }
@@ -275,11 +274,11 @@ public class FishingBobberEntity extends Entity {
     private void checkCollision() {
         Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
         Vec3d vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        HitResult hitResult = this.world.rayTrace(vec3d, vec3d2, RayTraceFluidContext.NEVER, true, false);
+        HitResult hitResult = this.world.m_67280428(new C_17247191(vec3d, vec3d2, C_17247191.C_72602206.COLLIDER, C_17247191.C_33598565.NONE, this));
         vec3d = new Vec3d(this.x, this.y, this.z);
         vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        if (hitResult != null) {
-            vec3d2 = new Vec3d(hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
+        if (hitResult.getType() != HitResult.Type.MISS) {
+            vec3d2 = hitResult.getFacePos();
         }
 
         Entity entity = null;
@@ -289,9 +288,9 @@ public class FishingBobberEntity extends Entity {
         for (Entity entity2 : list) {
             if (this.canHitEntity(entity2) && (entity2 != this.owner || this.inAirTicks >= 5)) {
                 Box box = entity2.getShape().expand(0.3F);
-                HitResult hitResult2 = box.clip(vec3d, vec3d2);
-                if (hitResult2 != null) {
-                    double e = vec3d.squaredDistanceTo(hitResult2.facePos);
+                Vec3d vec3d3 = box.clip(vec3d, vec3d2);
+                if (vec3d3 != null) {
+                    double e = vec3d.squaredDistanceTo(vec3d3);
                     if (e < d || d == 0.0) {
                         entity = entity2;
                         d = e;
@@ -301,12 +300,12 @@ public class FishingBobberEntity extends Entity {
         }
 
         if (entity != null) {
-            hitResult = new HitResult(entity);
+            hitResult = new EntityHitResult(entity);
         }
 
-        if (hitResult != null && hitResult.type != HitResult.Type.MISS) {
-            if (hitResult.type == HitResult.Type.ENTITY) {
-                this.hookedEntity = hitResult.entity;
+        if (hitResult.getType() != HitResult.Type.MISS) {
+            if (hitResult.getType() == HitResult.Type.ENTITY) {
+                this.hookedEntity = ((EntityHitResult)hitResult).getEntity();
                 this.setHookedEntity();
             } else {
                 this.inGround = true;
@@ -363,8 +362,12 @@ public class FishingBobberEntity extends Entity {
                 this.velocityY = -0.4F * MathHelper.nextFloat(this.random, 0.6F, 1.0F);
                 this.playSound(SoundEvents.ENTITY_BOBBER_SPLASH, 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                 double m = this.getShape().minY + 0.5;
-                serverWorld.addParticle(ParticleTypes.BUBBLE, this.x, m, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F);
-                serverWorld.addParticle(ParticleTypes.FISHING, this.x, m, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F);
+                serverWorld.addParticle(
+                    ParticleTypes.BUBBLE, this.x, m, this.z, (int)(1.0F + this.m_64705399() * 20.0F), this.m_64705399(), 0.0, this.m_64705399(), 0.2F
+                );
+                serverWorld.addParticle(
+                    ParticleTypes.FISHING, this.x, m, this.z, (int)(1.0F + this.m_64705399() * 20.0F), this.m_64705399(), 0.0, this.m_64705399(), 0.2F
+                );
                 this.selfHitTimer = MathHelper.nextInt(this.random, 20, 40);
             }
         } else if (this.catchTimer > 0) {

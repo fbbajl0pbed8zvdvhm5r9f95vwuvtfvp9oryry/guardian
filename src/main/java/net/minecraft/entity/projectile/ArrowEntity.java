@@ -114,9 +114,9 @@ public class ArrowEntity extends AbstractArrowEntity {
                 this.world
                     .addParticle(
                         ParticleTypes.ENTITY_EFFECT,
-                        this.x + (this.random.nextDouble() - 0.5) * this.width,
-                        this.y + this.random.nextDouble() * this.height,
-                        this.z + (this.random.nextDouble() - 0.5) * this.width,
+                        this.x + (this.random.nextDouble() - 0.5) * this.m_64705399(),
+                        this.y + this.random.nextDouble() * this.m_94915055(),
+                        this.z + (this.random.nextDouble() - 0.5) * this.m_64705399(),
                         d,
                         e,
                         f
@@ -227,9 +227,9 @@ public class ArrowEntity extends AbstractArrowEntity {
                     this.world
                         .addParticle(
                             ParticleTypes.ENTITY_EFFECT,
-                            this.x + (this.random.nextDouble() - 0.5) * this.width,
-                            this.y + this.random.nextDouble() * this.height,
-                            this.z + (this.random.nextDouble() - 0.5) * this.width,
+                            this.x + (this.random.nextDouble() - 0.5) * this.m_64705399(),
+                            this.y + this.random.nextDouble() * this.m_94915055(),
+                            this.z + (this.random.nextDouble() - 0.5) * this.m_64705399(),
                             d,
                             e,
                             f

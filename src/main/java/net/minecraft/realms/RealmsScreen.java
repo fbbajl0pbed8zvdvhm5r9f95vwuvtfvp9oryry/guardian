@@ -3,7 +3,6 @@ package net.minecraft.realms;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.util.UUIDTypeAdapter;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -128,10 +127,6 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
 
     public int getHeight() {
         return this.proxy.height;
-    }
-
-    public CompletableFuture<Object> m_15035535(RealmsScreen realmsScreen) {
-        return this.f_17113912.submitAsync(() -> Realms.setScreen(realmsScreen));
     }
 
     public int getFontHeight() {

@@ -14,6 +14,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.HitResult;
 
@@ -89,8 +90,8 @@ public class FindTreeTutorialStep implements TutorialStep {
 
     @Override
     public void onLookAt(ClientWorld clientWorld, HitResult hitResult) {
-        if (hitResult.type == HitResult.Type.BLOCK && hitResult.getPos() != null) {
-            BlockState blockState = clientWorld.getBlockState(hitResult.getPos());
+        if (hitResult.getType() == HitResult.Type.BLOCK) {
+            BlockState blockState = clientWorld.getBlockState(((BlockHitResult)hitResult).getPos());
             if (TREE_BLOCKS.contains(blockState.getBlock())) {
                 this.tutorial.setStep(TutorialSteps.PUNCH_TREE);
             }

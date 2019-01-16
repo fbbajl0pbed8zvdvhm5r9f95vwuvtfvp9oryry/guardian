@@ -15,7 +15,7 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -30,15 +30,9 @@ public class FireworksItem extends Item {
     public InteractionResult useOn(ItemUseContext itemUseContext) {
         World world = itemUseContext.getWorld();
         if (!world.isClient) {
-            BlockPos blockPos = itemUseContext.getPos();
             ItemStack itemStack = itemUseContext.getItem();
-            FireworksEntity fireworksEntity = new FireworksEntity(
-                world,
-                blockPos.getX() + itemUseContext.getFaceX(),
-                blockPos.getY() + itemUseContext.getFaceY(),
-                blockPos.getZ() + itemUseContext.getFaceZ(),
-                itemStack
-            );
+            Vec3d vec3d = itemUseContext.m_97766456();
+            FireworksEntity fireworksEntity = new FireworksEntity(world, vec3d.x, vec3d.y, vec3d.z, itemStack);
             world.addEntity(fireworksEntity);
             itemStack.decrease(1);
         }

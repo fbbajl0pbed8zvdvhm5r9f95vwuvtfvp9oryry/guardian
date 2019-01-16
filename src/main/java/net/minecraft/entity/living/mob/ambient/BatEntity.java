@@ -26,7 +26,6 @@ public class BatEntity extends AmbientMobEntity {
 
     public BatEntity(World world) {
         super(EntityType.BAT, world);
-        this.setSize(0.5F, 0.9F);
         this.setRoosting(true);
     }
 
@@ -101,7 +100,7 @@ public class BatEntity extends AmbientMobEntity {
             this.velocityX = 0.0;
             this.velocityY = 0.0;
             this.velocityZ = 0.0;
-            this.y = MathHelper.floor(this.y) + 1.0 - this.height;
+            this.y = MathHelper.floor(this.y) + 1.0 - this.m_94915055();
         } else {
             this.velocityY *= 0.6F;
         }
@@ -225,7 +224,7 @@ public class BatEntity extends AmbientMobEntity {
 
     @Override
     public float getEyeHeight() {
-        return this.height / 2.0F;
+        return this.m_94915055() / 2.0F;
     }
 }
 

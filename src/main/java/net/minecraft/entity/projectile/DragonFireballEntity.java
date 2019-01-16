@@ -12,26 +12,27 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class DragonFireballEntity extends ProjectileEntity {
     public DragonFireballEntity(World world) {
-        super(EntityType.DRAGON_FIREBALL, world, 1.0F, 1.0F);
+        super(EntityType.DRAGON_FIREBALL, world);
     }
 
     @Environment(EnvType.CLIENT)
     public DragonFireballEntity(World world, double d, double e, double f, double g, double h, double i) {
-        super(EntityType.DRAGON_FIREBALL, d, e, f, g, h, i, world, 1.0F, 1.0F);
+        super(EntityType.DRAGON_FIREBALL, d, e, f, g, h, i, world);
     }
 
     public DragonFireballEntity(World world, LivingEntity livingEntity, double d, double e, double f) {
-        super(EntityType.DRAGON_FIREBALL, livingEntity, d, e, f, world, 1.0F, 1.0F);
+        super(EntityType.DRAGON_FIREBALL, livingEntity, d, e, f, world);
     }
 
     @Override
     protected void onHit(HitResult hitResult) {
-        if (hitResult.entity == null || !hitResult.entity.is(this.shooter)) {
+        if (hitResult.getType() != HitResult.Type.ENTITY || !((EntityHitResult)hitResult).getEntity().is(this.shooter)) {
             if (!this.world.isClient) {
                 List<LivingEntity> list = this.world.getEntities(LivingEntity.class, this.getShape().grown(4.0, 2.0, 4.0));
                 AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.world, this.x, this.y, this.z);

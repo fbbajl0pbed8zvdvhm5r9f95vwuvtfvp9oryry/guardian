@@ -16,7 +16,7 @@ public class PlaceRecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
     public PlaceRecipeS2CPacket() {
     }
 
-    public PlaceRecipeS2CPacket(int i, Recipe recipe) {
+    public PlaceRecipeS2CPacket(int i, Recipe<?> recipe) {
         this.inventoryId = i;
         this.recipe = recipe.getId();
     }

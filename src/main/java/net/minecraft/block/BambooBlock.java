@@ -52,7 +52,7 @@ public class BambooBlock extends Block implements Fertilizable {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
         VoxelShape voxelShape = blockState.get(LEAVES) == BambooLeaves.LARGE ? f_48388690 : f_26860082;
         Vec3d vec3d = blockState.getOffset(blockView, blockPos);
         return voxelShape.move(vec3d.x, vec3d.y, vec3d.z);

@@ -69,7 +69,6 @@ public class ArmorStandEntity extends LivingEntity {
     public ArmorStandEntity(World world) {
         super(EntityType.ARMOR_STAND, world);
         this.noClip = this.isNoGravity();
-        this.setSize(0.5F, 1.975F);
         this.stepHeight = 0.0F;
     }
 
@@ -479,12 +478,12 @@ public class ArmorStandEntity extends LivingEntity {
                 .addParticle(
                     new BlockParticleOptions(ParticleTypes.BLOCK, Blocks.OAK_PLANKS.defaultState()),
                     this.x,
-                    this.y + this.height / 1.5,
+                    this.y + this.m_94915055() / 1.5,
                     this.z,
                     10,
-                    this.width / 4.0F,
-                    this.height / 4.0F,
-                    this.width / 4.0F,
+                    this.m_64705399() / 4.0F,
+                    this.m_94915055() / 4.0F,
+                    this.m_64705399() / 4.0F,
                     0.05
                 );
         }
@@ -540,7 +539,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Override
     public float getEyeHeight() {
-        return this.isBaby() ? this.height * 0.5F : this.height * 0.9F;
+        return this.isBaby() ? this.m_94915055() * 0.5F : this.m_94915055() * 0.9F;
     }
 
     @Override
@@ -612,7 +611,7 @@ public class ArmorStandEntity extends LivingEntity {
         if (bl) {
             this.setSize(0.0F, 0.0F);
         } else {
-            this.setSize(0.5F, 1.975F);
+            this.setSize(this.getType().m_20079164(), this.getType().m_39357292());
         }
     }
 
@@ -649,7 +648,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     private void setSmall(boolean bl) {
         this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 1, bl));
-        this.setSize(0.5F, 1.975F);
+        this.setSize(this.getType().m_20079164(), this.getType().m_39357292());
     }
 
     public boolean isSmall() {
@@ -674,7 +673,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     private void setMarker(boolean bl) {
         this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 16, bl));
-        this.setSize(0.5F, 1.975F);
+        this.setSize(this.getType().m_20079164(), this.getType().m_39357292());
     }
 
     public boolean isMarker() {
@@ -788,7 +787,7 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         if (SHARED_FLAGS.equals(dataAttribute)) {
-            this.setSize(0.5F, 1.975F);
+            this.setSize(this.getType().m_20079164(), this.getType().m_39357292());
         }
 
         super.onDataValueChanged(dataAttribute);

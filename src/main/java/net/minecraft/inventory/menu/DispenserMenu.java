@@ -16,7 +16,7 @@ public class DispenserMenu extends InventoryMenu {
     }
 
     public DispenserMenu(int i, PlayerInventory playerInventory, Inventory inventory) {
-        super(i);
+        super(C_43668050.f_18762741, i);
         m_81676992(inventory, 9);
         this.inventory = inventory;
         inventory.onOpen(playerInventory.player);
@@ -36,11 +36,6 @@ public class DispenserMenu extends InventoryMenu {
         for (int n = 0; n < 9; n++) {
             this.addSlot(new InventorySlot(playerInventory, n, 8 + n * 18, 142));
         }
-    }
-
-    @Override
-    public C_43668050<DispenserMenu> m_20734866() {
-        return C_43668050.f_18762741;
     }
 
     @Override

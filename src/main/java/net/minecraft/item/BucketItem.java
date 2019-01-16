@@ -17,7 +17,9 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_17247191;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -36,14 +38,15 @@ public class BucketItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        HitResult hitResult = this.getUseTarget(world, playerEntity, this.liquid == Fluids.EMPTY);
-        if (hitResult == null) {
+        HitResult hitResult = getUseTarget(world, playerEntity, this.liquid == Fluids.EMPTY ? C_17247191.C_33598565.SOURCE_ONLY : C_17247191.C_33598565.NONE);
+        if (hitResult.getType() == HitResult.Type.MISS) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
-        if (hitResult.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos = hitResult.getPos();
-            if (!world.canModify(playerEntity, blockPos) || !playerEntity.canUseItemOn(blockPos, hitResult.face, itemStack)) {
+        if (hitResult.getType() == HitResult.Type.BLOCK) {
+            BlockHitResult blockHitResult = (BlockHitResult)hitResult;
+            BlockPos blockPos = blockHitResult.getPos();
+            if (!world.canModify(playerEntity, blockPos) || !playerEntity.canUseItemOn(blockPos, blockHitResult.getFace(), itemStack)) {
                 return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
             }
 
@@ -66,8 +69,10 @@ public class BucketItem extends Item {
                 return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
             } else {
                 BlockState blockState2 = world.getBlockState(blockPos);
-                BlockPos blockPos2 = this.getTargetPos(blockState2, blockPos, hitResult);
-                if (this.place(playerEntity, world, blockPos2, hitResult)) {
+                BlockPos blockPos2 = blockState2.getBlock() instanceof LiquidBlockContainer
+                    ? blockPos
+                    : blockHitResult.getPos().offset(blockHitResult.getFace());
+                if (this.place(playerEntity, world, blockPos2, blockHitResult)) {
                     this.afterPlacement(world, itemStack, blockPos2);
                     if (playerEntity instanceof ServerPlayerEntity) {
                         CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos2, itemStack);
@@ -82,10 +87,6 @@ public class BucketItem extends Item {
         } else {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
-    }
-
-    private BlockPos getTargetPos(BlockState blockState, BlockPos blockPos, HitResult hitResult) {
-        return blockState.getBlock() instanceof LiquidBlockContainer ? blockPos : hitResult.getPos().offset(hitResult.face);
     }
 
     protected ItemStack getItemAfterPlacement(ItemStack itemStack, PlayerEntity playerEntity) {
@@ -112,7 +113,7 @@ public class BucketItem extends Item {
         return itemStack;
     }
 
-    public boolean place(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos, @Nullable HitResult hitResult) {
+    public boolean place(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos, @Nullable BlockHitResult blockHitResult) {
         if (!(this.liquid instanceof FlowingFluid)) {
             return false;
         }
@@ -157,7 +158,7 @@ public class BucketItem extends Item {
 
             return true;
         } else {
-            return hitResult == null ? false : this.place(playerEntity, world, hitResult.getPos().offset(hitResult.face), null);
+            return blockHitResult == null ? false : this.place(playerEntity, world, blockHitResult.getPos().offset(blockHitResult.getFace()), null);
         }
     }
 

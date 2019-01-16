@@ -24,7 +24,6 @@ public class EvokerFangsEntity extends Entity {
 
     public EvokerFangsEntity(World world) {
         super(EntityType.EVOCATION_FANGS, world);
-        this.setSize(0.5F, 0.8F);
     }
 
     public EvokerFangsEntity(World world, double d, double e, double f, float g, int i, LivingEntity livingEntity) {
@@ -80,9 +79,9 @@ public class EvokerFangsEntity extends Entity {
                 this.despawnTicks--;
                 if (this.despawnTicks == 14) {
                     for (int i = 0; i < 12; i++) {
-                        double d = this.x + (this.random.nextDouble() * 2.0 - 1.0) * this.width * 0.5;
+                        double d = this.x + (this.random.nextDouble() * 2.0 - 1.0) * this.m_64705399() * 0.5;
                         double e = this.y + 0.05 + this.random.nextDouble();
-                        double f = this.z + (this.random.nextDouble() * 2.0 - 1.0) * this.width * 0.5;
+                        double f = this.z + (this.random.nextDouble() * 2.0 - 1.0) * this.m_64705399() * 0.5;
                         double g = (this.random.nextDouble() * 2.0 - 1.0) * 0.3;
                         double h = 0.3 + this.random.nextDouble() * 0.3;
                         double j = (this.random.nextDouble() * 2.0 - 1.0) * 0.3;

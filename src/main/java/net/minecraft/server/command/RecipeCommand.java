@@ -83,7 +83,7 @@ public class RecipeCommand {
         );
     }
 
-    private static int give(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, Collection<Recipe> collection2) throws CommandSyntaxException {
+    private static int give(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, Collection<Recipe<?>> collection2) throws CommandSyntaxException {
         int i = 0;
 
         for (ServerPlayerEntity serverPlayerEntity : collection) {
@@ -105,7 +105,7 @@ public class RecipeCommand {
         return i;
     }
 
-    private static int take(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, Collection<Recipe> collection2) throws CommandSyntaxException {
+    private static int take(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, Collection<Recipe<?>> collection2) throws CommandSyntaxException {
         int i = 0;
 
         for (ServerPlayerEntity serverPlayerEntity : collection) {

@@ -2,11 +2,13 @@ package net.minecraft.entity.projectile;
 
 import java.util.List;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.AreaEffectCloudEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -27,6 +29,8 @@ import net.minecraft.unmapped.C_18206840;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
@@ -85,12 +89,14 @@ public class PotionEntity extends ThrownEntity implements C_18206840 {
             Potion potion = PotionUtils.getPotion(itemStack);
             List<StatusEffectInstance> list = PotionUtils.getPotionEffects(itemStack);
             boolean bl = potion == Potions.WATER && list.isEmpty();
-            if (hitResult.type == HitResult.Type.BLOCK && bl) {
-                BlockPos blockPos = hitResult.getPos().offset(hitResult.face);
-                this.extinguishFire(blockPos, hitResult.face);
+            if (hitResult.getType() == HitResult.Type.BLOCK && bl) {
+                BlockHitResult blockHitResult = (BlockHitResult)hitResult;
+                Direction direction = blockHitResult.getFace();
+                BlockPos blockPos = blockHitResult.getPos().offset(direction);
+                this.extinguishFire(blockPos, direction);
 
-                for (Direction direction : Direction.Plane.HORIZONTAL) {
-                    this.extinguishFire(blockPos.offset(direction), direction);
+                for (Direction direction2 : Direction.Plane.HORIZONTAL) {
+                    this.extinguishFire(blockPos.offset(direction2), direction2);
                 }
             }
 
@@ -100,7 +106,7 @@ public class PotionEntity extends ThrownEntity implements C_18206840 {
                 if (this.isLingering()) {
                     this.applyLingeringPotion(itemStack, potion);
                 } else {
-                    this.applySplashPotion(hitResult, list);
+                    this.applySplashPotion(list, hitResult.getType() == HitResult.Type.ENTITY ? ((EntityHitResult)hitResult).getEntity() : null);
                 }
             }
 
@@ -123,7 +129,7 @@ public class PotionEntity extends ThrownEntity implements C_18206840 {
         }
     }
 
-    private void applySplashPotion(HitResult hitResult, List<StatusEffectInstance> list) {
+    private void applySplashPotion(List<StatusEffectInstance> list, @Nullable Entity entity) {
         Box box = this.getShape().grown(4.0, 2.0, 4.0);
         List<LivingEntity> list2 = this.world.getEntities(LivingEntity.class, box);
         if (!list2.isEmpty()) {
@@ -132,7 +138,7 @@ public class PotionEntity extends ThrownEntity implements C_18206840 {
                     double d = this.squaredDistanceTo(livingEntity);
                     if (d < 16.0) {
                         double e = 1.0 - Math.sqrt(d) / 4.0;
-                        if (livingEntity == hitResult.entity) {
+                        if (livingEntity == entity) {
                             e = 1.0;
                         }
 

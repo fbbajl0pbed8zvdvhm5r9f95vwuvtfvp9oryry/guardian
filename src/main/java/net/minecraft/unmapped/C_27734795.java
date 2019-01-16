@@ -36,7 +36,7 @@ public class C_27734795 extends C_63984096 {
     }
 
     public BlockPos m_49703991(StructureManager structureManager, BlockRotation blockRotation) {
-        return new BlockPos(0, 0, 0);
+        return BlockPos.ORIGIN;
     }
 
     @Override

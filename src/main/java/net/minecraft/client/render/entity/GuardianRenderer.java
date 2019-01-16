@@ -33,7 +33,7 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity, GuardianModel>
         if (guardianEntity.hasBeamTarget()) {
             LivingEntity livingEntity = guardianEntity.getLaserTarget();
             if (livingEntity != null) {
-                Vec3d vec3d = this.getLerpedPos(livingEntity, livingEntity.height * 0.5, 1.0F);
+                Vec3d vec3d = this.getLerpedPos(livingEntity, livingEntity.m_94915055() * 0.5, 1.0F);
                 Vec3d vec3d2 = this.getLerpedPos(guardianEntity, guardianEntity.getEyeHeight(), 1.0F);
                 if (culler.isVisible(new Box(vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y, vec3d.z))) {
                     return true;
@@ -75,7 +75,7 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity, GuardianModel>
             float m = guardianEntity.getEyeHeight();
             GlStateManager.pushMatrix();
             GlStateManager.translate((float)d, (float)e + m, (float)f);
-            Vec3d vec3d = this.getLerpedPos(livingEntity, livingEntity.height * 0.5, h);
+            Vec3d vec3d = this.getLerpedPos(livingEntity, livingEntity.m_94915055() * 0.5, h);
             Vec3d vec3d2 = this.getLerpedPos(guardianEntity, m, h);
             Vec3d vec3d3 = vec3d.subtract(vec3d2);
             double n = vec3d3.length() + 1.0;

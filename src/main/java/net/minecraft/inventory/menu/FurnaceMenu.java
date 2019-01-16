@@ -2,8 +2,11 @@ package net.minecraft.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.RecipeInputProvider;
+import net.minecraft.crafting.recipe.RecipeType;
+import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -14,20 +17,30 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
 import net.minecraft.unmapped.C_14823103;
+import net.minecraft.unmapped.C_43668050;
 import net.minecraft.unmapped.C_45135695;
 import net.minecraft.world.World;
 
-public abstract class FurnaceMenu<T extends FurnaceMenu<T>> extends AbstractRecipeMenu<T> {
+public abstract class FurnaceMenu extends AbstractRecipeMenu<Inventory> {
     private final Inventory inventory;
     private final C_45135695 f_15606730;
     protected final World world;
+    private final RecipeType<? extends SmeltingRecipe> f_56017849;
 
-    protected FurnaceMenu(int i, PlayerInventory playerInventory) {
-        this(i, playerInventory, new SimpleInventory(3), new C_14823103(4));
+    protected FurnaceMenu(C_43668050<?> c_43668050, RecipeType<? extends SmeltingRecipe> recipeType, int i, PlayerInventory playerInventory) {
+        this(c_43668050, recipeType, i, playerInventory, new SimpleInventory(3), new C_14823103(4));
     }
 
-    protected FurnaceMenu(int i, PlayerInventory playerInventory, Inventory inventory, C_45135695 c_45135695) {
-        super(i);
+    protected FurnaceMenu(
+        C_43668050<?> c_43668050,
+        RecipeType<? extends SmeltingRecipe> recipeType,
+        int i,
+        PlayerInventory playerInventory,
+        Inventory inventory,
+        C_45135695 c_45135695
+    ) {
+        super(c_43668050, i);
+        this.f_56017849 = recipeType;
         m_81676992(inventory, 3);
         m_82975971(c_45135695, 4);
         this.inventory = inventory;
@@ -63,7 +76,7 @@ public abstract class FurnaceMenu<T extends FurnaceMenu<T>> extends AbstractReci
     }
 
     @Override
-    public boolean matches(Recipe recipe) {
+    public boolean matches(Recipe<? super Inventory> recipe) {
         return recipe.matches(this.inventory, this.world);
     }
 
@@ -142,9 +155,13 @@ public abstract class FurnaceMenu<T extends FurnaceMenu<T>> extends AbstractReci
         return itemStack;
     }
 
-    protected abstract boolean isSmeltable(ItemStack itemStack);
+    protected boolean isSmeltable(ItemStack itemStack) {
+        return this.world.getCraftingManager().findRecipe(this.f_56017849, new SimpleInventory(itemStack), this.world).isPresent();
+    }
 
-    protected abstract boolean m_50080364(ItemStack itemStack);
+    protected boolean m_50080364(ItemStack itemStack) {
+        return FurnaceBlockEntity.isFuel(itemStack);
+    }
 
     @Environment(EnvType.CLIENT)
     public int m_75077146() {
