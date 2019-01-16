@@ -17,7 +17,7 @@ public class BlockPointer {
 
     public BlockPointer(WorldView worldView, BlockPos blockPos, boolean bl) {
         this.world = worldView;
-        this.pos = blockPos;
+        this.pos = blockPos.immutable();
         this.loadChunks = bl;
     }
 

@@ -14,9 +14,12 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -33,7 +36,6 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
     protected ThrownEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
-        this.setSize(0.25F, 0.25F);
     }
 
     protected ThrownEntity(EntityType<?> entityType, double d, double e, double f, World world) {
@@ -127,11 +129,11 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
         Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
         Vec3d vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        HitResult hitResult = this.world.rayTrace(vec3d, vec3d2);
+        HitResult hitResult = this.world.m_0211792(new C_8075157(vec3d, vec3d2, C_8075157.C_9353126.f_6257370, C_8075157.C_2235948.f_9620361, this));
         vec3d = new Vec3d(this.x, this.y, this.z);
         vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        if (hitResult != null) {
-            vec3d2 = new Vec3d(hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
+        if (hitResult.getType() != HitResult.Type.MISS) {
+            vec3d2 = hitResult.getFacePos();
         }
 
         Entity entity = null;
@@ -150,9 +152,9 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
                 } else {
                     bl = false;
                     Box box = entity2.getShape().expand(0.3F);
-                    HitResult hitResult2 = box.clip(vec3d, vec3d2);
-                    if (hitResult2 != null) {
-                        double e = vec3d.squaredDistanceTo(hitResult2.facePos);
+                    Vec3d vec3d3 = box.clip(vec3d, vec3d2);
+                    if (vec3d3 != null) {
+                        double e = vec3d.squaredDistanceTo(vec3d3);
                         if (e < d || d == 0.0) {
                             entity = entity2;
                             d = e;
@@ -171,12 +173,13 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         }
 
         if (entity != null) {
-            hitResult = new HitResult(entity);
+            hitResult = new EntityHitResult(entity);
         }
 
-        if (hitResult != null) {
-            if (hitResult.type == HitResult.Type.BLOCK && this.world.getBlockState(hitResult.getPos()).getBlock() == Blocks.NETHER_PORTAL) {
-                this.onPortalCollision(hitResult.getPos());
+        if (hitResult.getType() != HitResult.Type.MISS) {
+            if (hitResult.getType() == HitResult.Type.BLOCK
+                && this.world.getBlockState(((BlockHitResult)hitResult).getPos()).getBlock() == Blocks.NETHER_PORTAL) {
+                this.onPortalCollision(((BlockHitResult)hitResult).getPos());
             } else {
                 this.onCollision(hitResult);
             }

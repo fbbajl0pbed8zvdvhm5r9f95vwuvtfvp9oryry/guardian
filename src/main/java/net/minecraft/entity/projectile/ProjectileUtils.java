@@ -5,13 +5,15 @@ import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
+import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public final class ProjectileUtils {
@@ -25,14 +27,14 @@ public final class ProjectileUtils {
         World world = entity.world;
         Vec3d vec3d = new Vec3d(d, e, f);
         if (!world.hasNoCollisions(entity, entity.getShape(), !bl2 && entity2 != null ? asSet(entity2) : ImmutableSet.of())) {
-            return new HitResult(HitResult.Type.BLOCK, vec3d, Direction.getNearest(g, h, i), new BlockPos(entity));
+            return new BlockHitResult(vec3d, Direction.getNearest(g, h, i), new BlockPos(entity), false);
         }
 
         Vec3d vec3d2 = new Vec3d(d + g, e + h, f + i);
-        HitResult hitResult = world.rayTrace(vec3d, vec3d2, RayTraceFluidContext.NEVER, true, false);
+        HitResult hitResult = world.m_0211792(new C_8075157(vec3d, vec3d2, C_8075157.C_9353126.f_6681734, C_8075157.C_2235948.f_9620361, entity));
         if (bl) {
-            if (hitResult != null) {
-                vec3d2 = new Vec3d(hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
+            if (hitResult.getType() != HitResult.Type.MISS) {
+                vec3d2 = hitResult.getFacePos();
             }
 
             Entity entity3 = null;
@@ -43,9 +45,9 @@ public final class ProjectileUtils {
                 Entity entity4 = list.get(k);
                 if (entity4.hasCollision() && (bl2 || !entity4.is(entity2)) && !entity4.noClip) {
                     Box box = entity4.getShape().expand(0.3F);
-                    HitResult hitResult2 = box.clip(vec3d, vec3d2);
-                    if (hitResult2 != null) {
-                        double l = vec3d.squaredDistanceTo(hitResult2.facePos);
+                    Vec3d vec3d3 = box.clip(vec3d, vec3d2);
+                    if (vec3d3 != null) {
+                        double l = vec3d.squaredDistanceTo(vec3d3);
                         if (l < j || j == 0.0) {
                             entity3 = entity4;
                             j = l;
@@ -55,7 +57,7 @@ public final class ProjectileUtils {
             }
 
             if (entity3 != null) {
-                hitResult = new HitResult(entity3);
+                hitResult = new EntityHitResult(entity3);
             }
         }
 

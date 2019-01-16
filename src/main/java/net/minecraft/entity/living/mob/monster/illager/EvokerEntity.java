@@ -37,7 +37,6 @@ public class EvokerEntity extends IllagerSpellcaster {
 
     public EvokerEntity(World world) {
         super(EntityType.EVOCATION_ILLAGER, world);
-        this.setSize(0.6F, 1.95F);
         this.xpDrop = 10;
     }
 

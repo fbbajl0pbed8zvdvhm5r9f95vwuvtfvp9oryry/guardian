@@ -43,7 +43,6 @@ public class PigEntity extends AnimalEntity {
 
     public PigEntity(World world) {
         super(EntityType.PIG, world);
-        this.setSize(0.9F, 0.9F);
     }
 
     @Override

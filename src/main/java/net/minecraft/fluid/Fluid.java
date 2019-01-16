@@ -4,6 +4,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleOptions;
@@ -62,7 +63,7 @@ public abstract class Fluid {
     protected void randomTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
     }
 
-    protected abstract boolean canBeReplaced(FluidState fluidState, Fluid fluid, Direction direction);
+    protected abstract boolean canBeReplaced(FluidState fluidState, BlockView blockView, BlockPos blockPos, Fluid fluid, Direction direction);
 
     @Nullable
     @Environment(EnvType.CLIENT)
@@ -84,7 +85,7 @@ public abstract class Fluid {
 
     protected abstract float getBlastResistance();
 
-    public abstract float getHeight(FluidState fluidState);
+    public abstract float getHeight(FluidState fluidState, BlockView blockView, BlockPos blockPos);
 
     protected abstract BlockState getLegacyBlockState(FluidState fluidState);
 
@@ -99,5 +100,7 @@ public abstract class Fluid {
     public boolean is(Tag<Fluid> tag) {
         return tag.contains(this);
     }
+
+    public abstract VoxelShape m_8082778(FluidState fluidState, BlockView blockView, BlockPos blockPos);
 }
 

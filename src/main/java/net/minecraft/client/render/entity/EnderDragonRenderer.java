@@ -61,7 +61,7 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity, EnderDra
             GlStateManager.depthFunc(514);
             GlStateManager.disableTexture();
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             GlStateManager.color4f(1.0F, 0.0F, 0.0F, 0.5F);
             this.model.render(enderDragonEntity, f, g, h, i, j, k);
             GlStateManager.enableTexture();

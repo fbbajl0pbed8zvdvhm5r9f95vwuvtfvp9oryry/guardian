@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.BannerItem;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
@@ -18,18 +17,13 @@ public class BannerDuplicateRecipe extends CustomRecipe {
         super(identifier);
     }
 
-    @Override
-    public boolean matches(Inventory inventory, World world) {
-        if (!(inventory instanceof CraftingInventory)) {
-            return false;
-        }
-
+    public boolean matches(CraftingInventory craftingInventory, World world) {
         DyeColor dyeColor = null;
         ItemStack itemStack = null;
         ItemStack itemStack2 = null;
 
-        for (int i = 0; i < inventory.getSize(); i++) {
-            ItemStack itemStack3 = inventory.getItem(i);
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack3 = craftingInventory.getItem(i);
             Item item = itemStack3.getItem();
             if (item instanceof BannerItem) {
                 BannerItem bannerItem = (BannerItem)item;
@@ -59,10 +53,9 @@ public class BannerDuplicateRecipe extends CustomRecipe {
         return itemStack != null && itemStack2 != null;
     }
 
-    @Override
-    public ItemStack getResult(Inventory inventory) {
-        for (int i = 0; i < inventory.getSize(); i++) {
-            ItemStack itemStack = inventory.getItem(i);
+    public ItemStack getResult(CraftingInventory craftingInventory) {
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack = craftingInventory.getItem(i);
             if (!itemStack.isEmpty() && BannerBlockEntity.getPatternCount(itemStack) > 0) {
                 ItemStack itemStack2 = itemStack.copy();
                 itemStack2.setSize(1);
@@ -73,12 +66,11 @@ public class BannerDuplicateRecipe extends CustomRecipe {
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public DefaultedList<ItemStack> getRemainder(Inventory inventory) {
-        DefaultedList<ItemStack> defaultedList = DefaultedList.of(inventory.getSize(), ItemStack.EMPTY);
+    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
+        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
 
         for (int i = 0; i < defaultedList.size(); i++) {
-            ItemStack itemStack = inventory.getItem(i);
+            ItemStack itemStack = craftingInventory.getItem(i);
             if (!itemStack.isEmpty()) {
                 if (itemStack.getItem().hasRecipeRemainder()) {
                     defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
@@ -94,7 +86,7 @@ public class BannerDuplicateRecipe extends CustomRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializers<?> getSerializer() {
         return RecipeSerializers.BANNER_DUPLICATE;
     }
 

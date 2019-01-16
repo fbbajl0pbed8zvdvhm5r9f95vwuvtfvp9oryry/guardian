@@ -622,7 +622,7 @@ public class BookEditScreen extends Screen {
         GlStateManager.color4f(0.0F, 0.0F, 255.0F, 255.0F);
         GlStateManager.disableTexture();
         GlStateManager.enableColorLogicOp();
-        GlStateManager.logicOp(GlStateManager.o.OR_REVERSE);
+        GlStateManager.logicOp(GlStateManager.n.OR_REVERSE);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
         bufferBuilder.vertex(c_89407953.f_3562750, c_89407954.f_8043674, 0.0).nextVertex();
         bufferBuilder.vertex(c_89407954.f_3562750, c_89407954.f_8043674, 0.0).nextVertex();

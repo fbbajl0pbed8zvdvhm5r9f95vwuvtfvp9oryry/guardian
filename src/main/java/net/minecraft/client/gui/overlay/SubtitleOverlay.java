@@ -37,7 +37,12 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
         if (this.listening && !this.subtitles.isEmpty()) {
             GlStateManager.pushMatrix();
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
             Vec3d vec3d = new Vec3d(this.minecraft.player.x, this.minecraft.player.y + this.minecraft.player.getEyeHeight(), this.minecraft.player.z);
             Vec3d vec3d2 = new Vec3d(0.0, 0.0, -1.0)
                 .rotateX(-this.minecraft.player.pitch * (float) (Math.PI / 180.0))

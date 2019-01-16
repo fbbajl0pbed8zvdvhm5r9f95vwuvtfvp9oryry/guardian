@@ -3,7 +3,7 @@ package net.minecraft.crafting.recipe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 
-public abstract class CustomRecipe implements Recipe {
+public abstract class CustomRecipe implements CraftingRecipe {
     private final Identifier location;
 
     public CustomRecipe(Identifier identifier) {

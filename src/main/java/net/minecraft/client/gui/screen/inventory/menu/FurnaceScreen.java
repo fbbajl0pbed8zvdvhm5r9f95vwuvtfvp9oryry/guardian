@@ -15,7 +15,7 @@ import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_7095320;
 
 @Environment(EnvType.CLIENT)
-public abstract class FurnaceScreen<T extends FurnaceMenu<T>> extends InventoryMenuScreen<T> implements RecipeUpdateListener {
+public abstract class FurnaceScreen<T extends FurnaceMenu> extends InventoryMenuScreen<T> implements RecipeUpdateListener {
     private static final Identifier f_2178339 = new Identifier("textures/gui/recipe_button.png");
     public final C_7095320 f_6026182;
     private boolean f_3292899;

@@ -12,10 +12,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.RecipeCollection;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.RecipeBook;
-import net.minecraft.crafting.recipe.BlastFurnaceRecipe;
-import net.minecraft.crafting.recipe.FurnaceRecipe;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.crafting.recipe.SmokerRecipe;
+import net.minecraft.crafting.recipe.RecipeType;
 import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.inventory.menu.CraftingTableMenu;
 import net.minecraft.inventory.menu.PlayerMenu;
@@ -42,7 +40,7 @@ public class ClientRecipeBook extends RecipeBook {
         this.COLLECTIONS_BY_TAB.clear();
         Table<RecipeBookGroup, String, RecipeCollection> table = HashBasedTable.create();
 
-        for (Recipe recipe : this.manager.getRecipes()) {
+        for (Recipe<?> recipe : this.manager.getRecipes()) {
             if (!recipe.isSpecial()) {
                 RecipeBookGroup recipeBookGroup = getTab(recipe);
                 String string = recipe.getGroup();
@@ -81,16 +79,17 @@ public class ClientRecipeBook extends RecipeBook {
         return recipeCollection;
     }
 
-    private static RecipeBookGroup getTab(Recipe recipe) {
-        if (recipe instanceof FurnaceRecipe) {
+    private static RecipeBookGroup getTab(Recipe<?> recipe) {
+        RecipeType<?> recipeType = recipe.getRecipeType();
+        if (recipeType == RecipeType.SMELTING) {
             if (recipe.getResult().getItem() instanceof FoodItem) {
                 return RecipeBookGroup.FURNACE_FOOD;
             } else {
                 return recipe.getResult().getItem() instanceof BlockItem ? RecipeBookGroup.FURNACE_BLOCKS : RecipeBookGroup.FURNACE_MISC;
             }
-        } else if (recipe instanceof BlastFurnaceRecipe) {
+        } else if (recipeType == RecipeType.BLASTING) {
             return recipe.getResult().getItem() instanceof BlockItem ? RecipeBookGroup.f_1399794 : RecipeBookGroup.f_8326630;
-        } else if (recipe instanceof SmokerRecipe) {
+        } else if (recipeType == RecipeType.SMOKING) {
             return RecipeBookGroup.f_7171159;
         } else {
             ItemStack itemStack = recipe.getResult();

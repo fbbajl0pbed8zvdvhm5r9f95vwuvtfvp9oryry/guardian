@@ -75,7 +75,6 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     public WitherEntity(World world) {
         super(EntityType.WITCHER, world);
         this.setHealth(this.getMaxHealth());
-        this.setSize(0.9F, 3.5F);
         this.immuneToFire = true;
         ((GroundPathNavigation)this.getNavigation()).setCanFloat(true);
         this.xpDrop = 50;

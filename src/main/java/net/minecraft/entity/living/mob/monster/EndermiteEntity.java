@@ -29,7 +29,6 @@ public class EndermiteEntity extends MonsterEntity {
     public EndermiteEntity(World world) {
         super(EntityType.ENDERMITE, world);
         this.xpDrop = 3;
-        this.setSize(0.4F, 0.3F);
     }
 
     @Override
@@ -128,9 +127,9 @@ public class EndermiteEntity extends MonsterEntity {
                 this.world
                     .addParticle(
                         ParticleTypes.PORTAL,
-                        this.x + (this.random.nextDouble() - 0.5) * this.width,
-                        this.y + this.random.nextDouble() * this.height,
-                        this.z + (this.random.nextDouble() - 0.5) * this.width,
+                        this.x + (this.random.nextDouble() - 0.5) * this.m_2698934(),
+                        this.y + this.random.nextDouble() * this.m_1368493(),
+                        this.z + (this.random.nextDouble() - 0.5) * this.m_2698934(),
                         (this.random.nextDouble() - 0.5) * 2.0,
                         -this.random.nextDouble(),
                         (this.random.nextDouble() - 0.5) * 2.0

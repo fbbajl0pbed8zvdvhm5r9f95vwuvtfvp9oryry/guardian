@@ -316,10 +316,10 @@ public class StructureBlockEntity extends BlockEntity {
     private List<StructureBlockEntity> findCorners(BlockPos blockPos, BlockPos blockPos2) {
         List<StructureBlockEntity> list = Lists.newArrayList();
 
-        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos, blockPos2)) {
-            BlockState blockState = this.world.getBlockState(mutable);
+        for (BlockPos blockPos3 : BlockPos.iterateRegion(blockPos, blockPos2)) {
+            BlockState blockState = this.world.getBlockState(blockPos3);
             if (blockState.getBlock() == Blocks.STRUCTURE_BLOCK) {
-                BlockEntity blockEntity = this.world.getBlockEntity(mutable);
+                BlockEntity blockEntity = this.world.getBlockEntity(blockPos3);
                 if (blockEntity != null && blockEntity instanceof StructureBlockEntity) {
                     list.add((StructureBlockEntity)blockEntity);
                 }

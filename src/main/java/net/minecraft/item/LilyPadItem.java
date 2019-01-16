@@ -12,7 +12,10 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,14 +35,16 @@ public class LilyPadItem extends BlockItem {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        HitResult hitResult = this.getUseTarget(world, playerEntity, true);
-        if (hitResult == null) {
+        HitResult hitResult = getUseTarget(world, playerEntity, C_8075157.C_2235948.f_5848911);
+        if (hitResult.getType() == HitResult.Type.MISS) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
-        if (hitResult.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos = hitResult.getPos();
-            if (!world.canModify(playerEntity, blockPos) || !playerEntity.canUseItemOn(blockPos.offset(hitResult.face), hitResult.face, itemStack)) {
+        if (hitResult.getType() == HitResult.Type.BLOCK) {
+            BlockHitResult blockHitResult = (BlockHitResult)hitResult;
+            BlockPos blockPos = blockHitResult.getPos();
+            Direction direction = blockHitResult.getFace();
+            if (!world.canModify(playerEntity, blockPos) || !playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
                 return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
             }
 

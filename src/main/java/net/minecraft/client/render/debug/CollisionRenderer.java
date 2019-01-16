@@ -36,7 +36,12 @@ public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
         double g = MathHelper.m_4848186(f, playerEntity.prevY, playerEntity.y);
         double h = MathHelper.m_4848186(f, playerEntity.prevZ, playerEntity.z);
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.lineWidth(2.0F);
         GlStateManager.disableTexture();
         GlStateManager.depthMask(false);

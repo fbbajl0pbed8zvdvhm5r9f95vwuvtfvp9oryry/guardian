@@ -84,7 +84,6 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     protected HorseBaseEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
-        this.setSize(1.3964844F, 1.6F);
         this.stepHeight = 1.0F;
         this.updateInventory();
     }
@@ -473,9 +472,9 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             this.world
                 .addParticle(
                     ParticleTypes.HAPPY_VILLAGER,
-                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
-                    this.y + 0.5 + this.random.nextFloat() * this.height,
-                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    this.x + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934(),
+                    this.y + 0.5 + this.random.nextFloat() * this.m_1368493(),
+                    this.z + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934(),
                     0.0,
                     0.0,
                     0.0
@@ -939,9 +938,9 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             this.world
                 .addParticle(
                     particleOptions,
-                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
-                    this.y + 0.5 + this.random.nextFloat() * this.height,
-                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    this.x + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934(),
+                    this.y + 0.5 + this.random.nextFloat() * this.m_1368493(),
+                    this.z + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934(),
                     d,
                     e,
                     f
@@ -980,7 +979,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     @Override
     public float getEyeHeight() {
-        return this.height;
+        return this.m_1368493();
     }
 
     public boolean hasArmorSlot() {

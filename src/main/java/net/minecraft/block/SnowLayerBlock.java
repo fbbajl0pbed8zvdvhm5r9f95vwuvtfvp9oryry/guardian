@@ -53,7 +53,7 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         return SHAPES[blockState.get(LAYERS)];
     }
 

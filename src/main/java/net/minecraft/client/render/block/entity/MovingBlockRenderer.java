@@ -32,7 +32,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
             BufferBuilder bufferBuilder = tessellator.getBuffer();
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             Lighting.turnOff();
-            GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             GlStateManager.enableBlend();
             GlStateManager.disableCull();
             if (Minecraft.isAmbientOcclusionEnabled()) {

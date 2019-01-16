@@ -101,7 +101,7 @@ public abstract class AbstractArmorLayer<T extends LivingEntity, M extends Model
 
         for (int o = 0; o < 2; o++) {
             GlStateManager.disableLighting();
-            GlStateManager.blendFunc(GlStateManager.r.f_0594138, GlStateManager.l.f_4318298);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE);
             float p = 0.76F;
             GlStateManager.color4f(0.38F, 0.19F, 0.608F, 1.0F);
             GlStateManager.matrixMode(5890);
@@ -112,7 +112,7 @@ public abstract class AbstractArmorLayer<T extends LivingEntity, M extends Model
             GlStateManager.translatef(0.0F, m * (0.001F + o * 0.003F) * 20.0F, 0.0F);
             GlStateManager.matrixMode(5888);
             model.render(entity, f, g, i, j, k, l);
-            GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         }
 
         GlStateManager.matrixMode(5890);

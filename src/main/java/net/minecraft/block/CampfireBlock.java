@@ -29,36 +29,32 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.unmapped.C_1435238;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class CampfireBlock extends BlockWithBlockEntity implements C_1435238 {
-    protected static final VoxelShape SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 5.0, 16.0);
+    protected static final VoxelShape SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 7.0, 16.0);
     public static final BooleanProperty LIT = net.minecraft.state.property.Properties.LIT;
     public static final BooleanProperty FIRE_SIGNAL = net.minecraft.state.property.Properties.FIRE_SIGNAL_CAMPFIRE;
     public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
+    public static final DirectionProperty FACING = net.minecraft.state.property.Properties.HORIZONTAL_FACING;
 
     public CampfireBlock(Block.Properties properties) {
         super(properties);
-        this.setDefaultState(this.stateDefinition.any().set(LIT, true).set(FIRE_SIGNAL, false).set(WATERLOGGED, false));
+        this.setDefaultState(this.stateDefinition.any().set(LIT, true).set(FIRE_SIGNAL, false).set(WATERLOGGED, false).set(FACING, Direction.NORTH));
     }
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (blockState.get(LIT)) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
@@ -83,7 +79,7 @@ public class CampfireBlock extends BlockWithBlockEntity implements C_1435238 {
     @Override
     public void onSteppedOn(World world, BlockPos blockPos, Entity entity) {
         if (!entity.isImmuneToFire() && entity instanceof LivingEntity && !EnchantmentHelper.getFrostWalkerLevel((LivingEntity)entity)) {
-            entity.takeDamage(DamageSource.HOT_FLOOR, 1.0F);
+            entity.takeDamage(DamageSource.FIRE, 1.0F);
         }
 
         super.onSteppedOn(world, blockPos, entity);
@@ -110,7 +106,8 @@ public class CampfireBlock extends BlockWithBlockEntity implements C_1435238 {
         return this.defaultState()
             .set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER)
             .set(FIRE_SIGNAL, this.isBelowBlockHayBale(worldAccess.getBlockState(blockPos.down())))
-            .set(LIT, fluidState.isEmpty());
+            .set(LIT, fluidState.isEmpty())
+            .set(FACING, blockPlaceContext.getFacing());
     }
 
     @Override
@@ -136,7 +133,7 @@ public class CampfireBlock extends BlockWithBlockEntity implements C_1435238 {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         return SHAPE;
     }
 
@@ -165,6 +162,20 @@ public class CampfireBlock extends BlockWithBlockEntity implements C_1435238 {
                     random.nextFloat() * 0.7F + 0.6F,
                     false
                 );
+            }
+
+            if (random.nextInt(5) == 0) {
+                for (int i = 0; i < random.nextInt(1) + 1; i++) {
+                    world.addParticle(
+                        ParticleTypes.LAVA,
+                        blockPos.getX() + 0.5F,
+                        blockPos.getY() + 0.5F,
+                        blockPos.getZ() + 0.5F,
+                        random.nextFloat() / 2.0F,
+                        5.0E-5,
+                        random.nextFloat() / 2.0F
+                    );
+                }
             }
         }
     }
@@ -228,8 +239,18 @@ public class CampfireBlock extends BlockWithBlockEntity implements C_1435238 {
     }
 
     @Override
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
+    }
+
+    @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LIT, FIRE_SIGNAL, WATERLOGGED);
+        builder.add(LIT, FIRE_SIGNAL, WATERLOGGED, FACING);
     }
 
     @Override

@@ -290,11 +290,12 @@ public class LiquidRenderer {
 
             FluidState fluidState = blockView.getFluidState(blockPos2);
             if (fluidState.getFluid().is(fluid)) {
-                if (fluidState.getHeight() >= 0.8F) {
-                    f += fluidState.getHeight() * 10.0F;
+                float g = fluidState.getHeight(blockView, blockPos2);
+                if (g >= 0.8F) {
+                    f += g * 10.0F;
                     i += 10;
                 } else {
-                    f += fluidState.getHeight();
+                    f += g;
                     i++;
                 }
             } else if (!blockView.getBlockState(blockPos2).getMaterial().isSolid()) {

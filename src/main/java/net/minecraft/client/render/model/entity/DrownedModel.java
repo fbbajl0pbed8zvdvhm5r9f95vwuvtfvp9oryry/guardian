@@ -41,7 +41,6 @@ public class DrownedModel<T extends ZombieEntity> extends ZombieModel<T> {
         super.prepare(zombieEntity, f, g, h);
     }
 
-    @Override
     public void setup(T zombieEntity, float f, float g, float h, float i, float j, float k) {
         super.setup(zombieEntity, f, g, h, i, j, k);
         if (this.leftArmPose == HumanoidModel.ArmPose.THROW_SPEAR) {

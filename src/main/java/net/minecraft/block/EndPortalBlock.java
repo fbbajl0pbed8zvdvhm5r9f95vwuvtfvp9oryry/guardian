@@ -12,6 +12,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -30,7 +31,7 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         return SHAPE;
     }
 
@@ -42,7 +43,7 @@ public class EndPortalBlock extends BlockWithBlockEntity {
             && entity.canUsePortals()
             && VoxelShapes.overlap(
                 VoxelShapes.block(entity.getShape().moved(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ())),
-                blockState.getShape(world, blockPos),
+                blockState.m_7006476(world, blockPos),
                 BooleanOp.AND
             )) {
             entity.changeDimension(DimensionType.THE_END);

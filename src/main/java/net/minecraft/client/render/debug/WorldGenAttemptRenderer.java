@@ -47,7 +47,12 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
         double g = MathHelper.m_4848186(f, playerEntity.prevZ, playerEntity.z);
         GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.disableTexture();
         new BlockPos(playerEntity.x, 0.0, playerEntity.z);
         Tessellator tessellator = Tessellator.getInstance();

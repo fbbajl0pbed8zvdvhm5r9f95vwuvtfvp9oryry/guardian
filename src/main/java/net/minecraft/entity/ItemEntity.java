@@ -35,7 +35,6 @@ public class ItemEntity extends Entity {
 
     public ItemEntity(World world) {
         super(EntityType.ITEM, world);
-        this.setSize(0.25F, 0.25F);
     }
 
     public ItemEntity(World world, double d, double e, double f) {

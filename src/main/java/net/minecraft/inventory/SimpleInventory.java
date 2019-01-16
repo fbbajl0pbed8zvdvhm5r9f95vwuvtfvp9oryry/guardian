@@ -18,6 +18,11 @@ public class SimpleInventory implements Inventory, RecipeInputProvider {
         this.items = DefaultedList.of(i, ItemStack.EMPTY);
     }
 
+    public SimpleInventory(ItemStack... itemStacks) {
+        this.size = itemStacks.length;
+        this.items = DefaultedList.of(ItemStack.EMPTY, itemStacks);
+    }
+
     public void addListener(InventoryListener inventoryListener) {
         if (this.listeners == null) {
             this.listeners = Lists.newArrayList();

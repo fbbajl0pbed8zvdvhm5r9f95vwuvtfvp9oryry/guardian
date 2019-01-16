@@ -12,6 +12,7 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
@@ -34,7 +35,7 @@ public class WitherFlowerBlock extends FlowerBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        VoxelShape voxelShape = this.getShape(blockState, world, blockPos);
+        VoxelShape voxelShape = this.getShape(blockState, world, blockPos, C_2273071.m_3265165());
         Vec3d vec3d = voxelShape.bounds().center();
         double d = blockPos.getX() + vec3d.x;
         double e = blockPos.getZ() + vec3d.z;

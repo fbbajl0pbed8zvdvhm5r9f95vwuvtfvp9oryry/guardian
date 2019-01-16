@@ -47,7 +47,9 @@ public class C_1106722 {
         return (C_1106722.C_1917221<T, ?>)f_5484667.get(c_1533903);
     }
 
-    private static <T extends InventoryMenu, U extends Screen & C_0984390<T>> void m_0095097(C_1533903<T> c_1533903, C_1106722.C_1917221<T, U> c_1917221) {
+    private static <M extends InventoryMenu, U extends Screen & C_0984390<M>> void m_0095097(
+        C_1533903<? extends M> c_1533903, C_1106722.C_1917221<M, U> c_1917221
+    ) {
         C_1106722.C_1917221<?, ?> c_19172212 = f_5484667.put(c_1533903, c_1917221);
         if (c_19172212 != null) {
             throw new IllegalStateException("Duplicate registration for " + Registry.f_8491293.getKey(c_1533903));

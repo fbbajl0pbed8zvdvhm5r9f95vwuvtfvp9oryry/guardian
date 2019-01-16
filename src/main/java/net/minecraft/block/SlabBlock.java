@@ -15,6 +15,7 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_1435238;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -42,7 +43,7 @@ public class SlabBlock extends Block implements C_1435238 {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         SlabType slabType = blockState.get(HALF);
         switch (slabType) {
             case DOUBLE:
@@ -62,15 +63,16 @@ public class SlabBlock extends Block implements C_1435238 {
     @Nullable
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos());
+        BlockPos blockPos = blockPlaceContext.getPos();
+        BlockState blockState = blockPlaceContext.getWorld().getBlockState(blockPos);
         if (blockState.getBlock() == this) {
             return blockState.set(HALF, SlabType.DOUBLE).set(WATERLOGGED, false);
         }
 
-        FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
+        FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPos);
         BlockState blockState2 = this.defaultState().set(HALF, SlabType.BOTTOM).set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
         Direction direction = blockPlaceContext.getFace();
-        return direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.getFaceY() > 0.5))
+        return direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.m_2227420().y - blockPos.getY() > 0.5))
             ? blockState2
             : blockState2.set(HALF, SlabType.TOP);
     }
@@ -82,7 +84,7 @@ public class SlabBlock extends Block implements C_1435238 {
         if (slabType == SlabType.DOUBLE || itemStack.getItem() != this.asItem()) {
             return false;
         } else if (blockPlaceContext.canReplace()) {
-            boolean bl = blockPlaceContext.getFaceY() > 0.5;
+            boolean bl = blockPlaceContext.m_2227420().y - blockPlaceContext.getPos().getY() > 0.5;
             Direction direction = blockPlaceContext.getFace();
             return slabType == SlabType.BOTTOM
                 ? direction == Direction.UP || bl && direction.getAxis().isHorizontal()

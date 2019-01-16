@@ -34,7 +34,6 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
     public GhastEntity(World world) {
         super(EntityType.GHAST, world);
-        this.setSize(4.0F, 4.0F);
         this.immuneToFire = true;
         this.xpDrop = 5;
         this.movementControl = new GhastEntity.MovementControl(this);
@@ -301,13 +300,13 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
                     double e = 4.0;
                     Vec3d vec3d = this.ghast.getRotationVec(1.0F);
                     double f = livingEntity.x - (this.ghast.x + vec3d.x * 4.0);
-                    double g = livingEntity.getShape().minY + livingEntity.height / 2.0F - (0.5 + this.ghast.y + this.ghast.height / 2.0F);
+                    double g = livingEntity.getShape().minY + livingEntity.m_1368493() / 2.0F - (0.5 + this.ghast.y + this.ghast.m_1368493() / 2.0F);
                     double h = livingEntity.z - (this.ghast.z + vec3d.z * 4.0);
                     world.doEvent(null, 1016, new BlockPos(this.ghast), 0);
                     FireballEntity fireballEntity = new FireballEntity(world, this.ghast, f, g, h);
                     fireballEntity.explosionPower = this.ghast.getFireballStrength();
                     fireballEntity.x = this.ghast.x + vec3d.x * 4.0;
-                    fireballEntity.y = this.ghast.y + this.ghast.height / 2.0F + 0.5;
+                    fireballEntity.y = this.ghast.y + this.ghast.m_1368493() / 2.0F + 0.5;
                     fireballEntity.z = this.ghast.z + vec3d.z * 4.0;
                     world.addEntity(fireballEntity);
                     this.chargeTicks = -40;

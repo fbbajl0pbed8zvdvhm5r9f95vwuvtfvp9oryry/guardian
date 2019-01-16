@@ -5,15 +5,20 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonSyntaxException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Map;
-import javax.annotation.Nullable;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.RecipeSerializers;
+import net.minecraft.crafting.recipe.RecipeType;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -22,6 +27,8 @@ import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.Utils;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -31,14 +38,14 @@ public class CraftingManager implements ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final int PATH_PREFIX_LENGTH = "recipes/".length();
     public static final int PATH_SUFFIX_LENGTH = ".json".length();
-    private final Map<Identifier, Recipe> recipes = Maps.newHashMap();
+    private final Map<RecipeType<?>, Map<Identifier, Recipe<?>>> recipes = Utils.make(Maps.newHashMap(), CraftingManager::m_2228078);
     private boolean loaded;
 
     @Override
     public void reload(ResourceManager resourceManager) {
         Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
         this.loaded = false;
-        this.recipes.clear();
+        m_2228078(this.recipes);
 
         for (Identifier identifier : resourceManager.listResources("recipes", stringx -> stringx.endsWith(".json"))) {
             String string = identifier.getPath();
@@ -49,7 +56,7 @@ public class CraftingManager implements ResourceReloadListener {
                 if (jsonObject == null) {
                     LOGGER.error("Couldn't load recipe {} as it's null or empty", identifier2);
                 } else {
-                    this.register(RecipeSerializers.fromJson(identifier2, jsonObject));
+                    this.register(m_0341589(identifier2, jsonObject));
                 }
             } catch (JsonParseException | IllegalArgumentException runtimeException) {
                 LOGGER.error("Parsing error loading recipe {}", identifier2, runtimeException);
@@ -63,40 +70,31 @@ public class CraftingManager implements ResourceReloadListener {
         LOGGER.info("Loaded {} recipes", this.recipes.size());
     }
 
-    public void register(Recipe recipe) {
-        if (this.recipes.containsKey(recipe.getId())) {
+    public void register(Recipe<?> recipe) {
+        Map<Identifier, Recipe<?>> map = this.recipes.get(recipe.getRecipeType());
+        if (map.containsKey(recipe.getId())) {
             throw new IllegalStateException("Duplicate recipe ignored with ID " + recipe.getId());
         }
 
-        this.recipes.put(recipe.getId(), recipe);
+        map.put(recipe.getId(), recipe);
     }
 
-    public ItemStack getResult(Inventory inventory, World world) {
-        for (Recipe recipe : this.recipes.values()) {
-            if (recipe.matches(inventory, world)) {
-                return recipe.getResult(inventory);
-            }
-        }
-
-        return ItemStack.EMPTY;
+    public <C extends Inventory, T extends Recipe<C>> Optional<T> findRecipe(RecipeType<T> recipeType, C inventory, World world) {
+        return this.m_9130399(recipeType)
+            .values()
+            .stream()
+            .flatMap(recipe -> Utils.m_5133138(recipeType.m_4670834((Recipe<C>)recipe, world, inventory)))
+            .findFirst();
     }
 
-    @Nullable
-    public Recipe findRecipe(Inventory inventory, World world) {
-        for (Recipe recipe : this.recipes.values()) {
-            if (recipe.matches(inventory, world)) {
-                return recipe;
-            }
-        }
-
-        return null;
+    private <C extends Inventory, T extends Recipe<C>> Map<Identifier, Recipe<C>> m_9130399(RecipeType<T> recipeType) {
+        return (Map<Identifier, Recipe<C>>)this.recipes.getOrDefault(recipeType, Maps.newHashMap());
     }
 
-    public DefaultedList<ItemStack> getRemainder(Inventory inventory, World world) {
-        for (Recipe recipe : this.recipes.values()) {
-            if (recipe.matches(inventory, world)) {
-                return recipe.getRemainder(inventory);
-            }
+    public <C extends Inventory, T extends Recipe<C>> DefaultedList<ItemStack> getRemainder(RecipeType<T> recipeType, C inventory, World world) {
+        Optional<T> optional = this.findRecipe(recipeType, inventory, world);
+        if (optional.isPresent()) {
+            return optional.get().getRemainder(inventory);
         }
 
         DefaultedList<ItemStack> defaultedList = DefaultedList.of(inventory.getSize(), ItemStack.EMPTY);
@@ -108,22 +106,39 @@ public class CraftingManager implements ResourceReloadListener {
         return defaultedList;
     }
 
-    @Nullable
-    public Recipe getRecipe(Identifier identifier) {
-        return this.recipes.get(identifier);
+    public Optional<? extends Recipe<?>> getRecipe(Identifier identifier) {
+        return this.recipes.values().stream().map(map -> map.get(identifier)).filter(Objects::nonNull).findFirst();
     }
 
-    public Collection<Recipe> getRecipes() {
-        return this.recipes.values();
+    public Collection<Recipe<?>> getRecipes() {
+        return this.recipes.values().stream().flatMap(map -> map.values().stream()).collect(Collectors.toSet());
     }
 
-    public Collection<Identifier> getLocations() {
-        return this.recipes.keySet();
+    public Stream<Identifier> getLocations() {
+        return this.recipes.values().stream().flatMap(map -> map.keySet().stream());
     }
 
     @Environment(EnvType.CLIENT)
     public void clear() {
-        this.recipes.clear();
+        m_2228078(this.recipes);
+    }
+
+    public static Recipe<?> m_0341589(Identifier identifier, JsonObject jsonObject) {
+        String string = JsonUtils.getString(jsonObject, "type");
+        RecipeSerializers<?> recipeSerializers = Registry.RECIPE_SERIALIZER.getOrDefault(new Identifier(string));
+        if (recipeSerializers == null) {
+            throw new JsonSyntaxException("Invalid or unsupported recipe type '" + string + "'");
+        } else {
+            return recipeSerializers.m_8812232(identifier, jsonObject);
+        }
+    }
+
+    private static void m_2228078(Map<RecipeType<?>, Map<Identifier, Recipe<?>>> map) {
+        map.clear();
+
+        for (RecipeType<?> recipeType : Registry.RECIPE_TYPE) {
+            map.put(recipeType, Maps.newHashMap());
+        }
     }
 }
 

@@ -69,7 +69,6 @@ public class WolfEntity extends TameableEntity {
 
     public WolfEntity(World world) {
         super(EntityType.WOLF, world);
-        this.setSize(0.6F, 0.85F);
         this.setTamed(false);
     }
 
@@ -233,8 +232,8 @@ public class WolfEntity extends TameableEntity {
                 int i = (int)(MathHelper.sin((this.shakeProgress - 0.4F) * (float) Math.PI) * 7.0F);
 
                 for (int j = 0; j < i; j++) {
-                    float g = (this.random.nextFloat() * 2.0F - 1.0F) * this.width * 0.5F;
-                    float h = (this.random.nextFloat() * 2.0F - 1.0F) * this.width * 0.5F;
+                    float g = (this.random.nextFloat() * 2.0F - 1.0F) * this.m_2698934() * 0.5F;
+                    float h = (this.random.nextFloat() * 2.0F - 1.0F) * this.m_2698934() * 0.5F;
                     this.world.addParticle(ParticleTypes.SPLASH, this.x + g, f + 0.8F, this.z + h, this.velocityX, this.velocityY, this.velocityZ);
                 }
             }
@@ -270,7 +269,7 @@ public class WolfEntity extends TameableEntity {
 
     @Override
     public float getEyeHeight() {
-        return this.height * 0.8F;
+        return this.m_1368493() * 0.8F;
     }
 
     @Override

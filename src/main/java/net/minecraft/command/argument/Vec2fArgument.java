@@ -64,7 +64,7 @@ public class Vec2fArgument implements ArgumentType<Coordinates> {
         if (!string.isEmpty() && string.charAt(0) == '^') {
             collection = Collections.singleton(SuggestionProvider.Coordinate.DEFAULT_LOCAL);
         } else {
-            collection = ((SuggestionProvider)commandContext.getSource()).getCoordinates(true);
+            collection = ((SuggestionProvider)commandContext.getSource()).m_7783244();
         }
 
         return SuggestionProvider.suggestHorizontalCoordinates(string, collection, suggestionsBuilder, CommandManager.validator(this::parse));

@@ -4,25 +4,23 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.banner.BannerPattern;
-import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.inventory.menu.AbstractRecipeMenu;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.BannerItem;
 import net.minecraft.item.BannerPatternItem;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.StackedContents;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 
-public class C_3067825 extends AbstractRecipeMenu<C_3067825> {
+public class C_3067825 extends InventoryMenu {
     private final C_3672670 f_1657408;
     private final C_3324779 f_7075633 = C_3324779.m_3730360();
     private Runnable f_4446977 = () -> {};
@@ -51,7 +49,7 @@ public class C_3067825 extends AbstractRecipeMenu<C_3067825> {
     }
 
     public C_3067825(int i, PlayerInventory playerInventory, final C_3672670 c_3672670) {
-        super(i);
+        super(C_1533903.f_4257902, i);
         this.f_1657408 = c_3672670;
         this.f_0165735 = this.addSlot(new InventorySlot(this.f_8052203, 0, 13, 26) {
             @Override
@@ -100,61 +98,14 @@ public class C_3067825 extends AbstractRecipeMenu<C_3067825> {
         this.m_8033608(this.f_7075633);
     }
 
-    @Override
-    public C_1533903<C_3067825> m_1934261() {
-        return C_1533903.f_4257902;
-    }
-
-    @Override
-    public int getCraftingResultSlotIndex() {
-        return this.f_4324140.index;
-    }
-
-    @Override
-    public int getCraftingWidth() {
-        return 1;
-    }
-
-    @Override
-    public int getCraftingHeight() {
-        return 1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getCraftingSlotCount() {
-        return 3;
-    }
-
-    @Override
-    public void populateRecipeFinder(StackedContents stackedContents) {
-    }
-
-    @Override
-    public boolean isValid(PlayerEntity playerEntity) {
-        return this.f_1657408
-            .m_5677294(
-                (world, blockPos) -> world.getBlockState(blockPos).getBlock() != Blocks.LOOM
-                    ? false
-                    : playerEntity.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
-                true
-            );
-    }
-
     @Environment(EnvType.CLIENT)
     public int m_5289932() {
         return this.f_7075633.m_9095741();
     }
 
     @Override
-    public void clearCraftingSlots() {
-        this.f_8052203.clear();
-        this.f_9416980.clear();
-    }
-
-    @Override
-    public boolean matches(Recipe recipe) {
-        return false;
+    public boolean isValid(PlayerEntity playerEntity) {
+        return m_6513207(this.f_1657408, playerEntity, Blocks.LOOM);
     }
 
     @Override
@@ -191,11 +142,6 @@ public class C_3067825 extends AbstractRecipeMenu<C_3067825> {
 
         this.m_8956193();
         this.updateListeners();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void m_6198663(Runnable runnable) {
-        this.f_4446977 = runnable;
     }
 
     @Override
@@ -249,6 +195,11 @@ public class C_3067825 extends AbstractRecipeMenu<C_3067825> {
         }
 
         return itemStack;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void m_6198663(Runnable runnable) {
+        this.f_4446977 = runnable;
     }
 
     @Override

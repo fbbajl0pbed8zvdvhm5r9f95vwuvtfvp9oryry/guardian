@@ -12,6 +12,7 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.Items;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -48,7 +49,7 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         return blockState.get(ATTACHED) ? ATTACHED_SHAPE : FREE_SHAPE;
     }
 
@@ -141,7 +142,7 @@ public class TripwireBlock extends Block {
         BlockState blockState = world.getBlockState(blockPos);
         boolean bl = blockState.get(POWERED);
         boolean bl2 = false;
-        List<? extends Entity> list = world.getEntities(null, blockState.getShape(world, blockPos).bounds().move(blockPos));
+        List<? extends Entity> list = world.getEntities(null, blockState.m_7006476(world, blockPos).bounds().move(blockPos));
         if (!list.isEmpty()) {
             for (Entity entity : list) {
                 if (!entity.canAvoidTraps()) {

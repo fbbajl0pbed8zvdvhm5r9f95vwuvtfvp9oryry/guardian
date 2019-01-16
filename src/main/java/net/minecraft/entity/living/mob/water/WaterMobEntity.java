@@ -26,7 +26,7 @@ public abstract class WaterMobEntity extends PathFinderMobEntity implements Spaw
 
     @Override
     public boolean isUnobstructed(WorldView worldView) {
-        return worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape());
+        return worldView.isUnobstructed(this, this.getShape());
     }
 
     @Override

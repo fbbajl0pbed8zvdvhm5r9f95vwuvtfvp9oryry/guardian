@@ -9,7 +9,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -23,12 +22,14 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_5517963;
+import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = C_5517963.class))
@@ -43,7 +44,6 @@ public class FireworksEntity extends Entity implements C_5517963 {
 
     public FireworksEntity(World world) {
         super(EntityType.FIREWORKS_ROCKET, world);
-        this.setSize(0.25F, 0.25F);
     }
 
     @Override
@@ -68,7 +68,6 @@ public class FireworksEntity extends Entity implements C_5517963 {
     public FireworksEntity(World world, double d, double e, double f, ItemStack itemStack) {
         super(EntityType.FIREWORKS_ROCKET, world);
         this.age = 0;
-        this.setSize(0.25F, 0.25F);
         this.setPosition(d, e, f);
         int i = 1;
         if (!itemStack.isEmpty() && itemStack.hasNbt()) {
@@ -175,16 +174,16 @@ public class FireworksEntity extends Entity implements C_5517963 {
 
         Vec3d vec3d2 = new Vec3d(this.x, this.y, this.z);
         Vec3d vec3d3 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        HitResult hitResult = this.world.rayTrace(vec3d2, vec3d3, RayTraceFluidContext.NEVER, true, false);
+        HitResult hitResult = this.world.m_0211792(new C_8075157(vec3d2, vec3d3, C_8075157.C_9353126.f_6681734, C_8075157.C_2235948.f_9620361, this));
         vec3d2 = new Vec3d(this.x, this.y, this.z);
         vec3d3 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        if (hitResult != null) {
-            vec3d3 = new Vec3d(hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
+        if (hitResult.getType() != HitResult.Type.MISS) {
+            vec3d3 = hitResult.getFacePos();
         }
 
         Entity entity2 = this.m_6495782(vec3d2, vec3d3);
         if (entity2 != null) {
-            hitResult = new HitResult(entity2);
+            hitResult = new EntityHitResult(entity2);
         }
 
         if (!this.noClip) {
@@ -243,22 +242,18 @@ public class FireworksEntity extends Entity implements C_5517963 {
         this.remove();
     }
 
-    protected void m_2140751(@Nullable HitResult hitResult) {
-        if (hitResult != null && hitResult.entity != null && !this.world.isClient) {
+    protected void m_2140751(HitResult hitResult) {
+        if (hitResult.getType() == HitResult.Type.ENTITY && !this.world.isClient) {
             this.m_7240504();
         } else if (this.colliding) {
             BlockPos blockPos;
-            if (hitResult != null) {
-                blockPos = hitResult.getPos();
+            if (hitResult.getType() == HitResult.Type.BLOCK) {
+                blockPos = new BlockPos(((BlockHitResult)hitResult).getPos());
             } else {
-                blockPos = new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.y) + 0.2F, MathHelper.floor(this.z));
+                blockPos = new BlockPos(this);
             }
 
-            BlockState blockState = this.world.getBlockState(blockPos);
-            if (!blockState.isAir()) {
-                blockState.onEntityCollision(this.world, blockPos, this);
-            }
-
+            this.world.getBlockState(blockPos).onEntityCollision(this.world, blockPos, this);
             this.m_7240504();
         }
     }
@@ -271,9 +266,9 @@ public class FireworksEntity extends Entity implements C_5517963 {
 
         for (Entity entity2 : list) {
             Box box = entity2.getShape().expand(0.3F);
-            HitResult hitResult = box.clip(vec3d, vec3d2);
-            if (hitResult != null) {
-                double e = vec3d.squaredDistanceTo(hitResult.facePos);
+            Vec3d vec3d3 = box.clip(vec3d, vec3d2);
+            if (vec3d3 != null) {
+                double e = vec3d.squaredDistanceTo(vec3d3);
                 if (e < d || d == 0.0) {
                     entity = entity2;
                     d = e;
@@ -306,15 +301,10 @@ public class FireworksEntity extends Entity implements C_5517963 {
                     boolean bl = false;
 
                     for (int i = 0; i < 2; i++) {
+                        Vec3d vec3d2 = new Vec3d(livingEntity.x, livingEntity.y + livingEntity.m_1368493() * 0.5 * i, livingEntity.z);
                         HitResult hitResult = this.world
-                            .rayTrace(
-                                vec3d,
-                                new Vec3d(livingEntity.x, livingEntity.y + livingEntity.height * 0.5 * i, livingEntity.z),
-                                RayTraceFluidContext.NEVER,
-                                true,
-                                false
-                            );
-                        if (hitResult == null || hitResult.type == HitResult.Type.MISS) {
+                            .m_0211792(new C_8075157(vec3d, vec3d2, C_8075157.C_9353126.f_6681734, C_8075157.C_2235948.f_9620361, this));
+                        if (hitResult.getType() == HitResult.Type.MISS) {
                             bl = true;
                             break;
                         }

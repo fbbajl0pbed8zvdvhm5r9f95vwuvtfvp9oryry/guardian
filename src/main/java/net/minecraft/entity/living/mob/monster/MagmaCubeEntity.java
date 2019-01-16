@@ -39,7 +39,7 @@ public class MagmaCubeEntity extends SlimeEntity {
 
     @Override
     public boolean isUnobstructed(WorldView worldView) {
-        return worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && !worldView.containsFluid(this.getShape());
+        return worldView.isUnobstructed(this, this.getShape()) && !worldView.containsFluid(this.getShape());
     }
 
     @Override

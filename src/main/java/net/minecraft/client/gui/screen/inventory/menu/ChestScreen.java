@@ -10,11 +10,11 @@ import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_0984390;
 
 @Environment(EnvType.CLIENT)
-public class ChestScreen<T extends ChestMenu<T>> extends InventoryMenuScreen<T> implements C_0984390<T> {
+public class ChestScreen extends InventoryMenuScreen<ChestMenu> implements C_0984390<ChestMenu> {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/generic_54.png");
     private final int rows;
 
-    public ChestScreen(T chestMenu, PlayerInventory playerInventory, Text text) {
+    public ChestScreen(ChestMenu chestMenu, PlayerInventory playerInventory, Text text) {
         super(chestMenu, playerInventory, text);
         this.passEvents = false;
         int i = 222;

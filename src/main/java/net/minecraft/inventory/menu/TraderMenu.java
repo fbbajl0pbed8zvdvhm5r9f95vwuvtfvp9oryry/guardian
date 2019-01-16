@@ -23,7 +23,7 @@ public class TraderMenu extends InventoryMenu {
     }
 
     public TraderMenu(int i, PlayerInventory playerInventory, Trader trader) {
-        super(i);
+        super(C_1533903.f_5196998, i);
         this.trader = trader;
         this.inventory = new TraderInventory(trader);
         this.addSlot(new InventorySlot(this.inventory, 0, 36, 53));
@@ -39,11 +39,6 @@ public class TraderMenu extends InventoryMenu {
         for (int l = 0; l < 9; l++) {
             this.addSlot(new InventorySlot(playerInventory, l, 8 + l * 18, 142));
         }
-    }
-
-    @Override
-    public C_1533903<TraderMenu> m_1934261() {
-        return C_1533903.f_5196998;
     }
 
     @Override

@@ -48,7 +48,6 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
 
     public IllusionerEntity(World world) {
         super(EntityType.ILLUSION_ILLAGER, world);
-        this.setSize(0.6F, 1.95F);
         this.xpDrop = 5;
         this.mirrorCopyOffsets = new Vec3d[2][4];
 
@@ -127,9 +126,9 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
                     this.world
                         .addParticle(
                             ParticleTypes.CLOUD,
-                            this.x + (this.random.nextDouble() - 0.5) * this.width,
-                            this.y + this.random.nextDouble() * this.height,
-                            this.z + (this.random.nextDouble() - 0.5) * this.width,
+                            this.x + (this.random.nextDouble() - 0.5) * this.m_2698934(),
+                            this.y + this.random.nextDouble() * this.m_1368493(),
+                            this.z + (this.random.nextDouble() - 0.5) * this.m_2698934(),
                             0.0,
                             0.0,
                             0.0
@@ -204,7 +203,7 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
     public void doRangedAttack(LivingEntity livingEntity, float f) {
         AbstractArrowEntity abstractArrowEntity = this.createArrowProjectile(f);
         double d = livingEntity.x - this.x;
-        double e = livingEntity.getShape().minY + livingEntity.height / 3.0F - abstractArrowEntity.y;
+        double e = livingEntity.getShape().minY + livingEntity.m_1368493() / 3.0F - abstractArrowEntity.y;
         double g = livingEntity.z - this.z;
         double h = MathHelper.sqrt(d * d + g * g);
         abstractArrowEntity.dispense(d, e + h * 0.2F, g, 1.6F, 14 - this.world.getDifficulty().getId() * 4);

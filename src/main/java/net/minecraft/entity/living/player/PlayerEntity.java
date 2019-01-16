@@ -359,7 +359,7 @@ public abstract class PlayerEntity extends LivingEntity {
             g = 1.8F;
         }
 
-        if (f != this.width || g != this.height) {
+        if (f != this.m_2698934() || g != this.m_1368493()) {
             Box box = this.getShape();
             box = new Box(box.minX, box.minY, box.minZ, box.minX + f, box.minY + g, box.minZ + f);
             if (this.world.hasNoCollisions(null, box)) {
@@ -436,9 +436,9 @@ public abstract class PlayerEntity extends LivingEntity {
             this.world
                 .addParticle(
                     particleOptions,
-                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
-                    this.y + 1.0 + this.random.nextFloat() * this.height,
-                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    this.x + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934(),
+                    this.y + 1.0 + this.random.nextFloat() * this.m_1368493(),
+                    this.z + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934(),
                     d,
                     e,
                     f
@@ -642,8 +642,10 @@ public abstract class PlayerEntity extends LivingEntity {
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         if (damageSource == DamageSource.ON_FIRE) {
             return SoundEvents.ENTITY_PLAYER_HURT_ON_FIRE;
+        } else if (damageSource == DamageSource.DROWN) {
+            return SoundEvents.ENTITY_PLAYER_HURT_DROWN;
         } else {
-            return damageSource == DamageSource.DROWN ? SoundEvents.ENTITY_PLAYER_HURT_DROWN : SoundEvents.ENTITY_PLAYER_HURT;
+            return damageSource == DamageSource.f_4511272 ? SoundEvents.f_9018001 : SoundEvents.ENTITY_PLAYER_HURT;
         }
     }
 
@@ -1199,7 +1201,9 @@ public abstract class PlayerEntity extends LivingEntity {
                             if (this.world instanceof ServerWorld && p > 2.0F) {
                                 int q = (int)(p * 0.5);
                                 ((ServerWorld)this.world)
-                                    .addParticle(ParticleTypes.DAMAGE_INDICATOR, entity.x, entity.y + entity.height * 0.5F, entity.z, q, 0.1, 0.0, 0.1, 0.2);
+                                    .addParticle(
+                                        ParticleTypes.DAMAGE_INDICATOR, entity.x, entity.y + entity.m_1368493() * 0.5F, entity.z, q, 0.1, 0.0, 0.1, 0.2
+                                    );
                             }
                         }
 
@@ -1243,7 +1247,7 @@ public abstract class PlayerEntity extends LivingEntity {
         double d = -MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
         double e = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
         if (this.world instanceof ServerWorld) {
-            ((ServerWorld)this.world).addParticle(ParticleTypes.SWEEP_ATTACK, this.x + d, this.y + this.height * 0.5, this.z + e, 0, d, 0.0, e, 0.0);
+            ((ServerWorld)this.world).addParticle(ParticleTypes.SWEEP_ATTACK, this.x + d, this.y + this.m_1368493() * 0.5, this.z + e, 0, d, 0.0, e, 0.0);
         }
     }
 
@@ -1472,14 +1476,14 @@ public abstract class PlayerEntity extends LivingEntity {
     public void clearStat(Stat<?> stat) {
     }
 
-    public int unlockRecipes(Collection<Recipe> collection) {
+    public int unlockRecipes(Collection<Recipe<?>> collection) {
         return 0;
     }
 
     public void unlockRecipes(Identifier[] identifiers) {
     }
 
-    public int lockRecipes(Collection<Recipe> collection) {
+    public int lockRecipes(Collection<Recipe<?>> collection) {
         return 0;
     }
 
@@ -1921,9 +1925,9 @@ public abstract class PlayerEntity extends LivingEntity {
         float f = 1.62F;
         if (this.isSleeping()) {
             f = 0.2F;
-        } else if (this.isSwimming() || this.isFallFlying() || this.height == 0.6F) {
+        } else if (this.isSwimming() || this.isFallFlying() || this.m_1368493() == 0.6F) {
             f = 0.4F;
-        } else if (this.isSneaking() || this.height == 1.65F) {
+        } else if (this.isSneaking() || this.m_1368493() == 1.65F) {
             f -= 0.08F;
         }
 

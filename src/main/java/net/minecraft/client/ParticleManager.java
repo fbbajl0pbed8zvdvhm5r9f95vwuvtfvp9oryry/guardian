@@ -283,7 +283,7 @@ public class ParticleManager {
         Particle.lerpCameraZ = MathHelper.m_4848186(f, entity.prevZ, entity.z);
         Particle.cameraPos = entity.getRotationVec(f);
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         GlStateManager.alphaFunc(516, 0.003921569F);
 
         for (int l = 0; l < 3; l++) {
@@ -380,7 +380,7 @@ public class ParticleManager {
 
     public void addBlockMiningParticles(BlockPos blockPos, BlockState blockState) {
         if (!blockState.isAir()) {
-            VoxelShape voxelShape = blockState.getShape(this.world, blockPos);
+            VoxelShape voxelShape = blockState.m_7006476(this.world, blockPos);
             double d = 0.25;
             voxelShape.forEachBox(
                 (dx, e, f, g, h, i) -> {
@@ -421,7 +421,7 @@ public class ParticleManager {
             int j = blockPos.getY();
             int k = blockPos.getZ();
             float f = 0.1F;
-            Box box = blockState.getShape(this.world, blockPos).bounds();
+            Box box = blockState.m_7006476(this.world, blockPos).bounds();
             double d = i + this.random.nextDouble() * (box.maxX - box.minX - 0.2F) + 0.1F + box.minX;
             double e = j + this.random.nextDouble() * (box.maxY - box.minY - 0.2F) + 0.1F + box.minY;
             double g = k + this.random.nextDouble() * (box.maxZ - box.minZ - 0.2F) + 0.1F + box.minZ;

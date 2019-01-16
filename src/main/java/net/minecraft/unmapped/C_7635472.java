@@ -18,7 +18,7 @@ public class C_7635472 extends InventoryMenu {
     }
 
     public C_7635472(int i, Inventory inventory, C_3432227 c_3432227) {
-        super(i);
+        super(C_1533903.f_9995608, i);
         m_0878875(inventory, 1);
         m_3168897(c_3432227, 1);
         this.f_3699939 = inventory;
@@ -34,20 +34,21 @@ public class C_7635472 extends InventoryMenu {
     }
 
     @Override
-    public C_1533903<C_7635472> m_1934261() {
-        return C_1533903.f_9995608;
-    }
-
-    @Override
     public boolean onButtonClick(PlayerEntity playerEntity, int i) {
+        if (i >= 100) {
+            int j = i - 100;
+            this.setData(0, j);
+            return true;
+        }
+
         switch (i) {
             case 1:
-                int k = this.f_2787311.m_9543627(0);
-                this.setData(0, k - 1);
+                int l = this.f_2787311.m_9543627(0);
+                this.setData(0, l - 1);
                 return true;
             case 2:
-                int j = this.f_2787311.m_9543627(0);
-                this.setData(0, j + 1);
+                int k = this.f_2787311.m_9543627(0);
+                this.setData(0, k + 1);
                 return true;
             case 3:
                 if (!playerEntity.canModifyWorld()) {

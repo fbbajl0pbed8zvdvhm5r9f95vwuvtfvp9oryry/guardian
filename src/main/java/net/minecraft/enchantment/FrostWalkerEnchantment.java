@@ -34,20 +34,21 @@ public class FrostWalkerEnchantment extends Enchantment {
         if (livingEntity.onGround) {
             BlockState blockState = Blocks.FROSTED_ICE.defaultState();
             float f = Math.min(16, 2 + i);
-            BlockPos.Mutable mutable = new BlockPos.Mutable(0, 0, 0);
+            BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-            for (BlockPos.Mutable mutable2 : BlockPos.iterateRegionMutable(blockPos.add(-f, -1.0, -f), blockPos.add(f, -1.0, f))) {
-                if (mutable2.squaredDistanceToCenter(livingEntity.x, livingEntity.y, livingEntity.z) <= f * f) {
-                    mutable.set(mutable2.getX(), mutable2.getY() + 1, mutable2.getZ());
+            for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-f, -1.0, -f), blockPos.add(f, -1.0, f))) {
+                if (blockPos2.squaredDistanceToCenter(livingEntity.x, livingEntity.y, livingEntity.z) <= f * f) {
+                    mutable.set(blockPos2.getX(), blockPos2.getY() + 1, blockPos2.getZ());
                     BlockState blockState2 = world.getBlockState(mutable);
                     if (blockState2.isAir()) {
-                        BlockState blockState3 = world.getBlockState(mutable2);
+                        BlockState blockState3 = world.getBlockState(blockPos2);
                         if (blockState3.getMaterial() == Material.WATER
                             && blockState3.get(LiquidBlock.LEVEL) == 0
-                            && blockState.canSurvive(world, mutable2)
-                            && world.canBuildIn(blockState, mutable2)) {
-                            world.setBlockState(mutable2, blockState);
-                            world.getBlockTicks().scheduleTick(mutable2.immutable(), Blocks.FROSTED_ICE, MathHelper.nextInt(livingEntity.getRandom(), 60, 120));
+                            && blockState.canSurvive(world, blockPos2)
+                            && world.canBuildIn(blockState, blockPos2)) {
+                            world.setBlockState(blockPos2, blockState);
+                            world.getBlockTicks()
+                                .scheduleTick(blockPos2.immutable(), Blocks.FROSTED_ICE, MathHelper.nextInt(livingEntity.getRandom(), 60, 120));
                         }
                     }
                 }

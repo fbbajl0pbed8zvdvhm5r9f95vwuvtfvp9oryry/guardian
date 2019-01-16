@@ -30,7 +30,6 @@ public class SilverfishEntity extends MonsterEntity {
 
     public SilverfishEntity(World world) {
         super(EntityType.SILVERFISH, world);
-        this.setSize(0.4F, 0.3F);
     }
 
     @Override

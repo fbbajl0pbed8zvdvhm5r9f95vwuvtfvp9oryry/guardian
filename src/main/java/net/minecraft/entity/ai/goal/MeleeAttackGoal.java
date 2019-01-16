@@ -117,7 +117,7 @@ public class MeleeAttackGoal extends Goal {
     }
 
     protected double getReach(LivingEntity livingEntity) {
-        return this.entity.width * 2.0F * (this.entity.width * 2.0F) + livingEntity.width;
+        return this.entity.m_2698934() * 2.0F * (this.entity.m_2698934() * 2.0F) + livingEntity.m_2698934();
     }
 }
 

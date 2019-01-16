@@ -16,6 +16,7 @@ public class ItemTags {
     public static final Tag<Item> WOODEN_DOORS = register("wooden_doors");
     public static final Tag<Item> WOODEN_STAIRS = register("wooden_stairs");
     public static final Tag<Item> WOODEN_SLABS = register("wooden_slabs");
+    public static final Tag<Item> f_8353655 = register("wooden_fences");
     public static final Tag<Item> WOODEN_PRESSURE_PLATES = register("wooden_pressure_plates");
     public static final Tag<Item> WOODEN_TRAPDOORS = register("wooden_trapdoors");
     public static final Tag<Item> DOORS = register("doors");

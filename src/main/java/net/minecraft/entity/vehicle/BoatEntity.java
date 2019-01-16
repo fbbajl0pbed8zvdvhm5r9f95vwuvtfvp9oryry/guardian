@@ -77,7 +77,6 @@ public class BoatEntity extends Entity {
     public BoatEntity(World world) {
         super(EntityType.BOAT, world);
         this.blocksBuilding = true;
-        this.setSize(1.375F, 0.5625F);
     }
 
     public BoatEntity(World world, double d, double e, double f) {
@@ -312,7 +311,7 @@ public class BoatEntity extends Entity {
                     if (bl
                         && this.getPassengers().size() < 2
                         && !entity.isRiding()
-                        && entity.width < this.width
+                        && entity.m_2698934() < this.m_2698934()
                         && entity instanceof LivingEntity
                         && !(entity instanceof WaterMobEntity)
                         && !(entity instanceof PlayerEntity)) {
@@ -437,7 +436,7 @@ public class BoatEntity extends Entity {
                         pooledMutable.set(p, o, q);
                         FluidState fluidState = this.world.getFluidState(pooledMutable);
                         if (fluidState.is(FluidTags.WATER)) {
-                            f = Math.max(f, o + fluidState.getHeight());
+                            f = Math.max(f, fluidState.getHeight(this.world, pooledMutable));
                         }
 
                         if (f >= 1.0F) {
@@ -510,7 +509,7 @@ public class BoatEntity extends Entity {
                         pooledMutable.set(o, p, q);
                         FluidState fluidState = this.world.getFluidState(pooledMutable);
                         if (fluidState.is(FluidTags.WATER)) {
-                            float f = p + fluidState.getHeight();
+                            float f = p + fluidState.getHeight(this.world, pooledMutable);
                             this.waterLevel = Math.max(f, this.waterLevel);
                             bl |= box.minY < f;
                         }
@@ -540,7 +539,7 @@ public class BoatEntity extends Entity {
                     for (int q = m; q < n; q++) {
                         pooledMutable.set(o, p, q);
                         FluidState fluidState = this.world.getFluidState(pooledMutable);
-                        if (fluidState.is(FluidTags.WATER) && d < pooledMutable.getY() + fluidState.getHeight()) {
+                        if (fluidState.is(FluidTags.WATER) && d < pooledMutable.getY() + fluidState.getHeight(this.world, pooledMutable)) {
                             if (!fluidState.isSource()) {
                                 return BoatEntity.Status.UNDER_FLOWING_WATER;
                             }
@@ -561,14 +560,14 @@ public class BoatEntity extends Entity {
         double f = 0.0;
         this.velocityDecay = 0.05F;
         if (this.lastLocation == BoatEntity.Status.IN_AIR && this.location != BoatEntity.Status.IN_AIR && this.location != BoatEntity.Status.ON_LAND) {
-            this.waterLevel = this.getShape().minY + this.height;
-            this.setPosition(this.x, this.getWaterHeightBelow() - this.height + 0.101, this.z);
+            this.waterLevel = this.getShape().minY + this.m_1368493();
+            this.setPosition(this.x, this.getWaterHeightBelow() - this.m_1368493() + 0.101, this.z);
             this.velocityY = 0.0;
             this.fallVelocity = 0.0;
             this.location = BoatEntity.Status.IN_WATER;
         } else {
             if (this.location == BoatEntity.Status.IN_WATER) {
-                f = (this.waterLevel - this.getShape().minY) / this.height;
+                f = (this.waterLevel - this.getShape().minY) / this.m_1368493();
                 this.velocityDecay = 0.9F;
             } else if (this.location == BoatEntity.Status.UNDER_FLOWING_WATER) {
                 e = -7.0E-4;

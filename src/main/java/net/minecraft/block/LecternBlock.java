@@ -22,6 +22,7 @@ import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -33,23 +34,31 @@ public class LecternBlock extends BlockWithBlockEntity {
     public static final VoxelShape f_1432649 = Block.block(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
     public static final VoxelShape f_3448513 = Block.block(4.0, 2.0, 4.0, 12.0, 14.0, 12.0);
     public static final VoxelShape f_4354320 = VoxelShapes.or(f_1432649, f_3448513);
-    public static final VoxelShape f_0795721 = Block.block(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
+    public static final VoxelShape f_0795721 = Block.block(0.0, 15.0, 0.0, 16.0, 15.0, 16.0);
     public static final VoxelShape f_7316637 = VoxelShapes.or(f_4354320, f_0795721);
-    public static final VoxelShape f_9006831 = VoxelShapes.or(
-        VoxelShapes.or(Block.block(1.0, 10.0, 0.0, 5.333333, 14.0, 16.0), Block.block(5.333333, 12.0, 0.0, 9.666667, 16.0, 16.0)),
-        VoxelShapes.or(Block.block(9.666667, 14.0, 0.0, 14.0, 18.0, 16.0), f_4354320)
+    public static final VoxelShape f_9006831 = VoxelShapes.m_9082431(
+        Block.block(1.0, 10.0, 0.0, 5.333333, 14.0, 16.0),
+        Block.block(5.333333, 12.0, 0.0, 9.666667, 16.0, 16.0),
+        Block.block(9.666667, 14.0, 0.0, 14.0, 18.0, 16.0),
+        f_4354320
     );
-    public static final VoxelShape f_1718394 = VoxelShapes.or(
-        VoxelShapes.or(Block.block(0.0, 10.0, 1.0, 16.0, 14.0, 5.333333), Block.block(0.0, 12.0, 5.333333, 16.0, 16.0, 9.666667)),
-        VoxelShapes.or(Block.block(0.0, 14.0, 9.666667, 16.0, 18.0, 14.0), f_4354320)
+    public static final VoxelShape f_1718394 = VoxelShapes.m_9082431(
+        Block.block(0.0, 10.0, 1.0, 16.0, 14.0, 5.333333),
+        Block.block(0.0, 12.0, 5.333333, 16.0, 16.0, 9.666667),
+        Block.block(0.0, 14.0, 9.666667, 16.0, 18.0, 14.0),
+        f_4354320
     );
-    public static final VoxelShape f_7783328 = VoxelShapes.or(
-        VoxelShapes.or(Block.block(15.0, 10.0, 0.0, 10.666667, 14.0, 16.0), Block.block(10.666667, 12.0, 0.0, 6.333333, 16.0, 16.0)),
-        VoxelShapes.or(Block.block(6.333333, 14.0, 0.0, 2.0, 18.0, 16.0), f_4354320)
+    public static final VoxelShape f_7783328 = VoxelShapes.m_9082431(
+        Block.block(15.0, 10.0, 0.0, 10.666667, 14.0, 16.0),
+        Block.block(10.666667, 12.0, 0.0, 6.333333, 16.0, 16.0),
+        Block.block(6.333333, 14.0, 0.0, 2.0, 18.0, 16.0),
+        f_4354320
     );
-    public static final VoxelShape f_2732318 = VoxelShapes.or(
-        VoxelShapes.or(Block.block(0.0, 10.0, 15.0, 16.0, 14.0, 10.666667), Block.block(0.0, 12.0, 10.666667, 16.0, 16.0, 6.333333)),
-        VoxelShapes.or(Block.block(0.0, 14.0, 6.333333, 16.0, 18.0, 2.0), f_4354320)
+    public static final VoxelShape f_2732318 = VoxelShapes.m_9082431(
+        Block.block(0.0, 10.0, 15.0, 16.0, 14.0, 10.666667),
+        Block.block(0.0, 12.0, 10.666667, 16.0, 16.0, 6.333333),
+        Block.block(0.0, 14.0, 6.333333, 16.0, 18.0, 2.0),
+        f_4354320
     );
 
     protected LecternBlock(Block.Properties properties) {
@@ -73,7 +82,7 @@ public class LecternBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         switch ((Direction)blockState.get(FACING)) {
             case NORTH:
                 return f_1718394;
@@ -222,15 +231,7 @@ public class LecternBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (blockState.get(HAS_BOOK)) {
             if (!world.isClient) {

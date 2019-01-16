@@ -847,26 +847,23 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public int unlockRecipes(Collection<Recipe> collection) {
+    public int unlockRecipes(Collection<Recipe<?>> collection) {
         return this.recipeBook.addRecipes(collection, this);
     }
 
     @Override
     public void unlockRecipes(Identifier[] identifiers) {
-        List<Recipe> list = Lists.newArrayList();
+        List<Recipe<?>> list = Lists.newArrayList();
 
         for (Identifier identifier : identifiers) {
-            Recipe recipe = this.server.getCraftingManager().getRecipe(identifier);
-            if (recipe != null) {
-                list.add(recipe);
-            }
+            this.server.getCraftingManager().getRecipe(identifier).ifPresent(list::add);
         }
 
         this.unlockRecipes(list);
     }
 
     @Override
-    public int lockRecipes(Collection<Recipe> collection) {
+    public int lockRecipes(Collection<Recipe<?>> collection) {
         return this.recipeBook.removeRecipes(collection, this);
     }
 

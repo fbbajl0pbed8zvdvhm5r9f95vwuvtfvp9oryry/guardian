@@ -122,23 +122,44 @@ public class NbtLongArray extends NbtCollection<NbtLong> {
         return this.value.length;
     }
 
-    public NbtLong getUnchecked(int i) {
+    public NbtLong get(int i) {
         return new NbtLong(this.value[i]);
     }
 
-    @Override
-    public void setUnchecked(int i, NbtElement nbtElement) {
-        this.value[i] = ((NbtNumber)nbtElement).getLong();
+    public NbtLong set(int i, NbtLong nbtLong) {
+        long l = this.value[i];
+        this.value[i] = nbtLong.getLong();
+        return new NbtLong(l);
+    }
+
+    public void add(int i, NbtLong nbtLong) {
+        this.value = ArrayUtils.add(this.value, i, nbtLong.getLong());
     }
 
     @Override
-    public void addUnchecked(int i, NbtElement nbtElement) {
-        this.value = ArrayUtils.add(this.value, i, ((NbtNumber)nbtElement).getLong());
+    public boolean setUnchecked(int i, NbtElement nbtElement) {
+        if (nbtElement instanceof NbtNumber) {
+            this.value[i] = ((NbtNumber)nbtElement).getLong();
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Override
-    public void removeUnchecked(int i) {
+    public boolean addUnchecked(int i, NbtElement nbtElement) {
+        if (nbtElement instanceof NbtNumber) {
+            this.value = ArrayUtils.add(this.value, i, ((NbtNumber)nbtElement).getLong());
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public NbtLong remove(int i) {
+        long l = this.value[i];
         this.value = ArrayUtils.remove(this.value, i);
+        return new NbtLong(l);
     }
 
     @Override

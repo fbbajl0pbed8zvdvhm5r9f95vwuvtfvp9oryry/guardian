@@ -44,7 +44,7 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
                 this.bindTexture(END_SKY_LOCATION);
                 m = 0.15F;
                 GlStateManager.enableBlend();
-                GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
+                GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             }
 
             if (l >= 1) {
@@ -55,18 +55,18 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
 
             if (l == 1) {
                 GlStateManager.enableBlend();
-                GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_4318298);
+                GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
             }
 
-            GlStateManager.texGenMode(GlStateManager.u.S, 9216);
-            GlStateManager.texGenMode(GlStateManager.u.T, 9216);
-            GlStateManager.texGenMode(GlStateManager.u.R, 9216);
-            GlStateManager.texGenParam(GlStateManager.u.S, 9474, this.getBuffer(1.0F, 0.0F, 0.0F, 0.0F));
-            GlStateManager.texGenParam(GlStateManager.u.T, 9474, this.getBuffer(0.0F, 1.0F, 0.0F, 0.0F));
-            GlStateManager.texGenParam(GlStateManager.u.R, 9474, this.getBuffer(0.0F, 0.0F, 1.0F, 0.0F));
-            GlStateManager.enableTexGen(GlStateManager.u.S);
-            GlStateManager.enableTexGen(GlStateManager.u.T);
-            GlStateManager.enableTexGen(GlStateManager.u.R);
+            GlStateManager.texGenMode(GlStateManager.s.S, 9216);
+            GlStateManager.texGenMode(GlStateManager.s.T, 9216);
+            GlStateManager.texGenMode(GlStateManager.s.R, 9216);
+            GlStateManager.texGenParam(GlStateManager.s.S, 9474, this.getBuffer(1.0F, 0.0F, 0.0F, 0.0F));
+            GlStateManager.texGenParam(GlStateManager.s.T, 9474, this.getBuffer(0.0F, 1.0F, 0.0F, 0.0F));
+            GlStateManager.texGenParam(GlStateManager.s.R, 9474, this.getBuffer(0.0F, 0.0F, 1.0F, 0.0F));
+            GlStateManager.enableTexGen(GlStateManager.s.S);
+            GlStateManager.enableTexGen(GlStateManager.s.T);
+            GlStateManager.enableTexGen(GlStateManager.s.R);
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5890);
             GlStateManager.pushMatrix();
@@ -134,9 +134,9 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
         }
 
         GlStateManager.disableBlend();
-        GlStateManager.disableTexGen(GlStateManager.u.S);
-        GlStateManager.disableTexGen(GlStateManager.u.T);
-        GlStateManager.disableTexGen(GlStateManager.u.R);
+        GlStateManager.disableTexGen(GlStateManager.s.S);
+        GlStateManager.disableTexGen(GlStateManager.s.T);
+        GlStateManager.disableTexGen(GlStateManager.s.R);
         GlStateManager.enableLighting();
         if (bl) {
             gameRenderer.resetFogColor(false);

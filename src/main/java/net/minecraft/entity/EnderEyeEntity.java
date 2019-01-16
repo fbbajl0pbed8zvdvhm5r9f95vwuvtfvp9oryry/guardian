@@ -29,7 +29,6 @@ public class EnderEyeEntity extends Entity implements C_5517963 {
 
     public EnderEyeEntity(World world) {
         super(EntityType.EYE_OF_ENDER_SIGNAL, world);
-        this.setSize(0.25F, 0.25F);
     }
 
     public EnderEyeEntity(World world, double d, double e, double f) {

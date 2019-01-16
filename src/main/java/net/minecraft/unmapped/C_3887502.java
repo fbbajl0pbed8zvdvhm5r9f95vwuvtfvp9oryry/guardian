@@ -90,6 +90,16 @@ public class C_3887502 extends C_0729582 implements C_0984390<C_7635472> {
     }
 
     @Override
+    protected boolean m_7651182(int i) {
+        if (i != this.f_5241769.m_1958722()) {
+            this.m_6529492(100 + i);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
     protected void m_2467892() {
     }
 

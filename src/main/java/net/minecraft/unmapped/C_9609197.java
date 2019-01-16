@@ -48,7 +48,6 @@ public class C_9609197 extends C_3095931 {
 
     public C_9609197(World world) {
         super(EntityType.f_1709052, world);
-        this.setSize(1.95F, 2.2F);
         this.stepHeight = 1.0F;
         this.xpDrop = 20;
     }
@@ -135,7 +134,7 @@ public class C_9609197 extends C_3095931 {
             boolean bl = false;
             Box box = this.getShape().expand(0.2);
 
-            for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
+            for (BlockPos blockPos : BlockPos.iterateRegion(
                 MathHelper.floor(box.minX),
                 MathHelper.floor(box.minY),
                 MathHelper.floor(box.minZ),
@@ -143,10 +142,10 @@ public class C_9609197 extends C_3095931 {
                 MathHelper.floor(box.maxY),
                 MathHelper.floor(box.maxZ)
             )) {
-                BlockState blockState = this.world.getBlockState(mutable);
+                BlockState blockState = this.world.getBlockState(blockPos);
                 Block block = blockState.getBlock();
                 if (block instanceof LeavesBlock) {
-                    bl = this.world.breakBlock(mutable, true) || bl;
+                    bl = this.world.breakBlock(blockPos, true) || bl;
                 }
             }
 
@@ -178,9 +177,9 @@ public class C_9609197 extends C_3095931 {
 
     private void m_7676891() {
         if (this.random.nextInt(6) == 0) {
-            double d = this.x - this.width * Math.sin(this.bodyYaw * (float) (Math.PI / 180.0)) + (this.random.nextDouble() * 0.6 - 0.3);
-            double e = this.y + this.height - 0.3;
-            double f = this.z + this.width * Math.cos(this.bodyYaw * (float) (Math.PI / 180.0)) + (this.random.nextDouble() * 0.6 - 0.3);
+            double d = this.x - this.m_2698934() * Math.sin(this.bodyYaw * (float) (Math.PI / 180.0)) + (this.random.nextDouble() * 0.6 - 0.3);
+            double e = this.y + this.m_1368493() - 0.3;
+            double f = this.z + this.m_2698934() * Math.cos(this.bodyYaw * (float) (Math.PI / 180.0)) + (this.random.nextDouble() * 0.6 - 0.3);
             this.world.addParticle(ParticleTypes.ENTITY_EFFECT, d, e, f, 0.4980392156862745, 0.5137254901960784, 0.5725490196078431);
         }
     }
@@ -298,7 +297,7 @@ public class C_9609197 extends C_3095931 {
 
     @Override
     public boolean isUnobstructed(WorldView worldView) {
-        return !worldView.containsFluid(this.getShape()) && worldView.hasNoCollisions(this, this.getShape());
+        return !worldView.containsFluid(this.getShape());
     }
 
     @Override
@@ -329,8 +328,8 @@ public class C_9609197 extends C_3095931 {
 
         @Override
         protected double getReach(LivingEntity livingEntity) {
-            float f = C_9609197.this.width - 0.1F;
-            return f * 2.0F * (f * 2.0F) + livingEntity.width;
+            float f = C_9609197.this.m_2698934() - 0.1F;
+            return f * 2.0F * (f * 2.0F) + livingEntity.m_2698934();
         }
     }
 

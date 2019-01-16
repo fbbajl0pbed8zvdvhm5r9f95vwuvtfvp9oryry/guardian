@@ -44,6 +44,7 @@ public abstract class FlowingFluid extends Fluid {
         object2ByteLinkedOpenHashMap.defaultReturnValue((byte)127);
         return object2ByteLinkedOpenHashMap;
     });
+    private final Map<FluidState, VoxelShape> f_9581374 = Maps.newIdentityHashMap();
 
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
@@ -60,20 +61,21 @@ public abstract class FlowingFluid extends Fluid {
                 pooledMutable.set(blockPos).move(direction);
                 FluidState fluidState2 = blockView.getFluidState(pooledMutable);
                 if (this.canFlowInto(fluidState2)) {
-                    float f = fluidState2.getHeight();
+                    float f = fluidState2.getHeight(blockView, pooledMutable);
                     float g = 0.0F;
                     if (f == 0.0F) {
                         if (!blockView.getBlockState(pooledMutable).getMaterial().blocksMovement()) {
-                            FluidState fluidState3 = blockView.getFluidState(pooledMutable.down());
+                            BlockPos blockPos2 = pooledMutable.down();
+                            FluidState fluidState3 = blockView.getFluidState(blockPos2);
                             if (this.canFlowInto(fluidState3)) {
-                                f = fluidState3.getHeight();
+                                f = fluidState3.getHeight(blockView, blockPos2);
                                 if (f > 0.0F) {
-                                    g = fluidState.getHeight() - (f - 0.8888889F);
+                                    g = fluidState.getHeight(blockView, blockPos) - (f - 0.8888889F);
                                 }
                             }
                         }
                     } else if (f > 0.0F) {
-                        g = fluidState.getHeight() - f;
+                        g = fluidState.getHeight(blockView, blockPos) - f;
                     }
 
                     if (g != 0.0F) {
@@ -433,14 +435,14 @@ public abstract class FlowingFluid extends Fluid {
         FluidState fluidState,
         Fluid fluid
     ) {
-        return fluidState.canBeReplaced(fluid, direction)
+        return fluidState.canBeReplaced(blockView, blockPos2, fluid, direction)
             && this.canFlowInto(direction, blockView, blockPos, blockState, blockPos2, blockState2)
             && this.canHoldFluid(blockView, blockPos2, blockState2, fluid);
     }
 
     protected abstract int getLevelDrop(WorldView worldView);
 
-    protected int getSpreadDelay(World world, FluidState fluidState, FluidState fluidState2) {
+    protected int getSpreadDelay(World world, BlockPos blockPos, FluidState fluidState, FluidState fluidState2) {
         return this.getTickRate(world);
     }
 
@@ -448,7 +450,7 @@ public abstract class FlowingFluid extends Fluid {
     public void tick(World world, BlockPos blockPos, FluidState fluidState) {
         if (!fluidState.isSource()) {
             FluidState fluidState2 = this.getSpreadFluid(world, blockPos, world.getBlockState(blockPos));
-            int i = this.getSpreadDelay(world, fluidState, fluidState2);
+            int i = this.getSpreadDelay(world, blockPos, fluidState, fluidState2);
             if (fluidState2.isEmpty()) {
                 fluidState = fluidState2;
                 world.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
@@ -468,9 +470,20 @@ public abstract class FlowingFluid extends Fluid {
         return fluidState.isSource() ? 0 : 8 - Math.min(fluidState.getLevel(), 8) + (fluidState.get(FALLING) ? 8 : 0);
     }
 
+    private static boolean m_1980693(FluidState fluidState, BlockView blockView, BlockPos blockPos) {
+        return fluidState.getFluid().is(blockView.getFluidState(blockPos.up()).getFluid());
+    }
+
     @Override
-    public float getHeight(FluidState fluidState) {
-        return fluidState.getLevel() / 9.0F;
+    public float getHeight(FluidState fluidState, BlockView blockView, BlockPos blockPos) {
+        return m_1980693(fluidState, blockView, blockPos) ? 1.0F : fluidState.getLevel() / 9.0F;
+    }
+
+    @Override
+    public VoxelShape m_8082778(FluidState fluidState, BlockView blockView, BlockPos blockPos) {
+        return fluidState.getLevel() == 9 && m_1980693(fluidState, blockView, blockPos)
+            ? VoxelShapes.block()
+            : this.f_9581374.computeIfAbsent(fluidState, fluidStatex -> VoxelShapes.block(0.0, 0.0, 0.0, 1.0, fluidStatex.getHeight(blockView, blockPos), 1.0));
     }
 }
 

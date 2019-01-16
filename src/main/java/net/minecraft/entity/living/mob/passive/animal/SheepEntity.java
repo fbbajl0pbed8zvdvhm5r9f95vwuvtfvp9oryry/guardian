@@ -11,6 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.recipe.Ingredient;
+import net.minecraft.crafting.recipe.RecipeType;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
@@ -34,7 +35,6 @@ import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.DyeItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -55,17 +55,6 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SheepEntity extends AnimalEntity {
     private static final DataAttribute<Byte> COLOR = SyncedData.registerSerializer(SheepEntity.class, DataSerializers.BYTE);
-    private final CraftingInventory inventory = new CraftingInventory(new InventoryMenu(-1) {
-        @Override
-        public boolean isValid(PlayerEntity playerEntity) {
-            return false;
-        }
-
-        @Override
-        public C_1533903<?> m_1934261() {
-            throw new UnsupportedOperationException("This menu can't be created in normal way");
-        }
-    }, 2, 1);
     private static final Map<DyeColor, ItemLike> DROPS = Utils.make(Maps.newEnumMap(DyeColor.class), enumMap -> {
         enumMap.put(DyeColor.WHITE, Blocks.WHITE_WOOL);
         enumMap.put(DyeColor.ORANGE, Blocks.ORANGE_WOOL);
@@ -107,7 +96,6 @@ public class SheepEntity extends AnimalEntity {
 
     public SheepEntity(World world) {
         super(EntityType.SHEEP, world);
-        this.setSize(0.9F, 1.3F);
     }
 
     @Override
@@ -354,23 +342,33 @@ public class SheepEntity extends AnimalEntity {
     private DyeColor getColorForOffspring(AnimalEntity animalEntity, AnimalEntity animalEntity2) {
         DyeColor dyeColor = ((SheepEntity)animalEntity).getColor();
         DyeColor dyeColor2 = ((SheepEntity)animalEntity2).getColor();
-        this.inventory.setItem(0, new ItemStack(DyeItem.byColor(dyeColor)));
-        this.inventory.setItem(1, new ItemStack(DyeItem.byColor(dyeColor2)));
-        ItemStack itemStack = animalEntity.world.getCraftingManager().getResult(this.inventory, ((SheepEntity)animalEntity).world);
-        Item item = itemStack.getItem();
-        DyeColor dyeColor3;
-        if (item instanceof DyeItem) {
-            dyeColor3 = ((DyeItem)item).getColor();
-        } else {
-            dyeColor3 = this.world.random.nextBoolean() ? dyeColor : dyeColor2;
-        }
+        CraftingInventory craftingInventory = m_1072813(dyeColor, dyeColor2);
+        return this.world
+            .getCraftingManager()
+            .findRecipe(RecipeType.CRAFTING, craftingInventory, this.world)
+            .map(craftingRecipe -> craftingRecipe.getResult(craftingInventory))
+            .map(ItemStack::getItem)
+            .filter(DyeItem.class::isInstance)
+            .map(DyeItem.class::cast)
+            .map(DyeItem::getColor)
+            .orElseGet(() -> this.world.random.nextBoolean() ? dyeColor : dyeColor2);
+    }
 
-        return dyeColor3;
+    private static CraftingInventory m_1072813(DyeColor dyeColor, DyeColor dyeColor2) {
+        CraftingInventory craftingInventory = new CraftingInventory(new InventoryMenu(null, -1) {
+            @Override
+            public boolean isValid(PlayerEntity playerEntity) {
+                return false;
+            }
+        }, 2, 1);
+        craftingInventory.setItem(0, new ItemStack(DyeItem.byColor(dyeColor)));
+        craftingInventory.setItem(1, new ItemStack(DyeItem.byColor(dyeColor2)));
+        return craftingInventory;
     }
 
     @Override
     public float getEyeHeight() {
-        return 0.95F * this.height;
+        return 0.95F * this.m_1368493();
     }
 }
 

@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -20,6 +21,8 @@ import net.minecraft.network.packet.c2s.play.CommandSuggestionsC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 
 @Environment(EnvType.CLIENT)
@@ -47,8 +50,8 @@ public class ClientSuggestionProvider implements SuggestionProvider {
 
     @Override
     public Collection<String> getSelectedEntities() {
-        return this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult.Type.ENTITY
-            ? Collections.singleton(this.minecraft.crosshairTarget.entity.getUuidString())
+        return this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.getType() == HitResult.Type.ENTITY
+            ? Collections.singleton(((EntityHitResult)this.minecraft.crosshairTarget).getEntity().getUuidString())
             : Collections.emptyList();
     }
 
@@ -63,7 +66,7 @@ public class ClientSuggestionProvider implements SuggestionProvider {
     }
 
     @Override
-    public Collection<Identifier> getAvailableRecipes() {
+    public Stream<Identifier> getAvailableRecipes() {
         return this.networkHandler.getCraftingManager().getLocations();
     }
 
@@ -94,15 +97,24 @@ public class ClientSuggestionProvider implements SuggestionProvider {
     }
 
     @Override
-    public Collection<SuggestionProvider.Coordinate> getCoordinates(boolean bl) {
-        if (this.minecraft.crosshairTarget == null || this.minecraft.crosshairTarget.type != HitResult.Type.BLOCK) {
-            return Collections.singleton(SuggestionProvider.Coordinate.DEFAULT_GLOBAL);
-        } else if (bl) {
-            Vec3d vec3d = this.minecraft.crosshairTarget.facePos;
+    public Collection<SuggestionProvider.Coordinate> m_8868677() {
+        HitResult hitResult = this.minecraft.crosshairTarget;
+        if (hitResult != null && hitResult.getType() == HitResult.Type.BLOCK) {
+            BlockPos blockPos = ((BlockHitResult)hitResult).getPos();
+            return Collections.singleton(new SuggestionProvider.Coordinate(formatInt(blockPos.getX()), formatInt(blockPos.getY()), formatInt(blockPos.getZ())));
+        } else {
+            return SuggestionProvider.super.m_8868677();
+        }
+    }
+
+    @Override
+    public Collection<SuggestionProvider.Coordinate> m_7783244() {
+        HitResult hitResult = this.minecraft.crosshairTarget;
+        if (hitResult != null && hitResult.getType() == HitResult.Type.BLOCK) {
+            Vec3d vec3d = hitResult.getFacePos();
             return Collections.singleton(new SuggestionProvider.Coordinate(formatDouble(vec3d.x), formatDouble(vec3d.y), formatDouble(vec3d.z)));
         } else {
-            BlockPos blockPos = this.minecraft.crosshairTarget.getPos();
-            return Collections.singleton(new SuggestionProvider.Coordinate(formatInt(blockPos.getX()), formatInt(blockPos.getY()), formatInt(blockPos.getZ())));
+            return SuggestionProvider.super.m_7783244();
         }
     }
 

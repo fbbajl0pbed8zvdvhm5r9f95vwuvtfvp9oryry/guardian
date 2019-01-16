@@ -21,7 +21,7 @@ public class SlimeOuterLayer<T extends Entity> extends EntityRenderLayer<T, Slim
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableNormalize();
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             this.getModel().m_4059110(this.model);
             this.model.render(entity, f, g, i, j, k, l);
             GlStateManager.disableBlend();

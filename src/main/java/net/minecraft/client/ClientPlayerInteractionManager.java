@@ -38,8 +38,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -296,39 +297,31 @@ public class ClientPlayerInteractionManager {
     }
 
     public InteractionResult useBlock(
-        LocalClientPlayerEntity localClientPlayerEntity,
-        ClientWorld clientWorld,
-        BlockPos blockPos,
-        Direction direction,
-        Vec3d vec3d,
-        InteractionHand interactionHand
+        LocalClientPlayerEntity localClientPlayerEntity, ClientWorld clientWorld, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         this.updateSelectedHotbarSlot();
+        BlockPos blockPos = blockHitResult.getPos();
+        Vec3d vec3d = blockHitResult.getFacePos();
         if (!this.minecraft.world.getWorldBorder().contains(blockPos)) {
             return InteractionResult.FAIL;
         }
 
         ItemStack itemStack = localClientPlayerEntity.getItemInHand(interactionHand);
-        float f = (float)(vec3d.x - blockPos.getX());
-        float g = (float)(vec3d.y - blockPos.getY());
-        float h = (float)(vec3d.z - blockPos.getZ());
         if (this.gameMode == GameMode.SPECTATOR) {
-            this.networkHandler.sendPacket(new PlayerUseBlockC2SPacket(blockPos, direction, interactionHand, f, g, h));
+            this.networkHandler.sendPacket(new PlayerUseBlockC2SPacket(interactionHand, blockHitResult));
             return InteractionResult.SUCCESS;
         }
 
         boolean bl = !localClientPlayerEntity.getItemInMainHand().isEmpty() || !localClientPlayerEntity.getItemInOffHand().isEmpty();
         boolean bl2 = localClientPlayerEntity.isSneaking() && bl;
-        if (!bl2 && clientWorld.getBlockState(blockPos).use(clientWorld, blockPos, localClientPlayerEntity, interactionHand, direction, f, g, h)) {
-            this.networkHandler.sendPacket(new PlayerUseBlockC2SPacket(blockPos, direction, interactionHand, f, g, h));
+        if (!bl2 && clientWorld.getBlockState(blockPos).use(clientWorld, localClientPlayerEntity, interactionHand, blockHitResult)) {
+            this.networkHandler.sendPacket(new PlayerUseBlockC2SPacket(interactionHand, blockHitResult));
             return InteractionResult.SUCCESS;
         }
 
-        this.networkHandler.sendPacket(new PlayerUseBlockC2SPacket(blockPos, direction, interactionHand, f, g, h));
+        this.networkHandler.sendPacket(new PlayerUseBlockC2SPacket(interactionHand, blockHitResult));
         if (!itemStack.isEmpty() && !localClientPlayerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
-            ItemUseContext itemUseContext = new ItemUseContext(
-                localClientPlayerEntity, localClientPlayerEntity.getItemInHand(interactionHand), blockPos, direction, f, g, h
-            );
+            ItemUseContext itemUseContext = new ItemUseContext(localClientPlayerEntity, localClientPlayerEntity.getItemInHand(interactionHand), blockHitResult);
             InteractionResult interactionResult;
             if (this.gameMode.isCreative()) {
                 int i = itemStack.getSize();
@@ -385,9 +378,9 @@ public class ClientPlayerInteractionManager {
         return this.gameMode == GameMode.SPECTATOR ? InteractionResult.PASS : playerEntity.interact(entity, interactionHand);
     }
 
-    public InteractionResult interactEntityAt(PlayerEntity playerEntity, Entity entity, HitResult hitResult, InteractionHand interactionHand) {
+    public InteractionResult interactEntityAt(PlayerEntity playerEntity, Entity entity, EntityHitResult entityHitResult, InteractionHand interactionHand) {
         this.updateSelectedHotbarSlot();
-        Vec3d vec3d = new Vec3d(hitResult.facePos.x - entity.x, hitResult.facePos.y - entity.y, hitResult.facePos.z - entity.z);
+        Vec3d vec3d = entityHitResult.getFacePos().subtract(entity.x, entity.y, entity.z);
         this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(entity, interactionHand, vec3d));
         return this.gameMode == GameMode.SPECTATOR ? InteractionResult.PASS : entity.interactAt(playerEntity, vec3d, interactionHand);
     }
@@ -399,7 +392,7 @@ public class ClientPlayerInteractionManager {
         return itemStack;
     }
 
-    public void placeRecipe(int i, Recipe recipe, boolean bl) {
+    public void placeRecipe(int i, Recipe<?> recipe, boolean bl) {
         this.networkHandler.sendPacket(new PlaceRecipeC2SPacket(i, recipe, bl));
     }
 

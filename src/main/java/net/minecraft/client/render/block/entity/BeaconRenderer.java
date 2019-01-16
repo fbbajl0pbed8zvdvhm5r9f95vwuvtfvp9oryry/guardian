@@ -48,7 +48,9 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         GlStateManager.disableCull();
         GlStateManager.disableBlend();
         GlStateManager.depthMask(true);
-        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_4318298, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.pushMatrix();
         GlStateManager.translated(d + 0.5, e, f + 0.5);
         Tessellator tessellator = Tessellator.getInstance();
@@ -93,7 +95,12 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         tessellator.end();
         GlStateManager.popMatrix();
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.depthMask(false);
         u = -m;
         v = -m;

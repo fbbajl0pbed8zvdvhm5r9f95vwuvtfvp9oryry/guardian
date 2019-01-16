@@ -30,7 +30,7 @@ public class RecipeBook {
         this.highlight.addAll(recipeBook.highlight);
     }
 
-    public void add(Recipe recipe) {
+    public void add(Recipe<?> recipe) {
         if (!recipe.isSpecial()) {
             this.add(recipe.getId());
         }
@@ -40,12 +40,12 @@ public class RecipeBook {
         this.recipes.add(identifier);
     }
 
-    public boolean contains(@Nullable Recipe recipe) {
+    public boolean contains(@Nullable Recipe<?> recipe) {
         return recipe == null ? false : this.recipes.contains(recipe.getId());
     }
 
     @Environment(EnvType.CLIENT)
-    public void remove(Recipe recipe) {
+    public void remove(Recipe<?> recipe) {
         this.remove(recipe.getId());
     }
 
@@ -54,16 +54,16 @@ public class RecipeBook {
         this.highlight.remove(identifier);
     }
 
-    public void removeHighlight(Recipe recipe) {
+    public void removeHighlight(Recipe<?> recipe) {
         this.highlight.remove(recipe.getId());
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean willHighlight(Recipe recipe) {
+    public boolean willHighlight(Recipe<?> recipe) {
         return this.highlight.contains(recipe.getId());
     }
 
-    public void addHighlight(Recipe recipe) {
+    public void addHighlight(Recipe<?> recipe) {
         this.addHighlight(recipe.getId());
     }
 

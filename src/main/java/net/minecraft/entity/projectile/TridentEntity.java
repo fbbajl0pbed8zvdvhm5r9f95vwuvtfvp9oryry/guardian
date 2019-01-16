@@ -21,7 +21,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.HitResult;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.World;
 
 public class TridentEntity extends AbstractArrowEntity {
@@ -107,8 +107,8 @@ public class TridentEntity extends AbstractArrowEntity {
     }
 
     @Override
-    protected void onEntityHit(HitResult hitResult) {
-        Entity entity = hitResult.entity;
+    protected void onEntityHit(EntityHitResult entityHitResult) {
+        Entity entity = entityHitResult.getEntity();
         float f = 8.0F;
         if (entity instanceof LivingEntity) {
             LivingEntity livingEntity = (LivingEntity)entity;

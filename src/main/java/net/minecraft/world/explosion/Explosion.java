@@ -26,10 +26,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootContextParameters;
@@ -69,6 +71,42 @@ public class Explosion {
         this.createFire = bl;
         this.destructive = bl2;
         this.damageSource = DamageSource.explosion(this);
+    }
+
+    public static float m_7531994(Vec3d vec3d, Entity entity) {
+        Box box = entity.getShape();
+        double d = 1.0 / ((box.maxX - box.minX) * 2.0 + 1.0);
+        double e = 1.0 / ((box.maxY - box.minY) * 2.0 + 1.0);
+        double f = 1.0 / ((box.maxZ - box.minZ) * 2.0 + 1.0);
+        double g = (1.0 - Math.floor(1.0 / d) * d) / 2.0;
+        double h = (1.0 - Math.floor(1.0 / f) * f) / 2.0;
+        if (!(d < 0.0) && !(e < 0.0) && !(f < 0.0)) {
+            int i = 0;
+            int j = 0;
+
+            for (float k = 0.0F; k <= 1.0F; k = (float)(k + d)) {
+                for (float l = 0.0F; l <= 1.0F; l = (float)(l + e)) {
+                    for (float m = 0.0F; m <= 1.0F; m = (float)(m + f)) {
+                        double n = MathHelper.m_4848186(k, box.minX, box.maxX);
+                        double o = MathHelper.m_4848186(l, box.minY, box.maxY);
+                        double p = MathHelper.m_4848186(m, box.minZ, box.maxZ);
+                        Vec3d vec3d2 = new Vec3d(n + g, o, p + h);
+                        if (entity.world
+                                .m_0211792(new C_8075157(vec3d2, vec3d, C_8075157.C_9353126.f_6257370, C_8075157.C_2235948.f_9620361, entity))
+                                .getType()
+                            == HitResult.Type.MISS) {
+                            i++;
+                        }
+
+                        j++;
+                    }
+                }
+            }
+
+            return (float)i / j;
+        } else {
+            return 0.0F;
+        }
     }
 
     public void damageEntities() {
@@ -143,7 +181,7 @@ public class Explosion {
                         ab /= db;
                         bb /= db;
                         cb /= db;
-                        double eb = this.world.getBlockDensity(vec3d, entity.getShape());
+                        double eb = m_7531994(vec3d, entity);
                         double fb = (1.0 - z) * eb;
                         entity.takeDamage(this.getDamageSource(), (int)((fb * fb + fb) / 2.0 * 7.0 * r + 1.0));
                         double gb = fb;

@@ -73,13 +73,13 @@ public class C_8446601 implements BlockBiomeView {
         this.f_6180912 = new BlockState[this.f_9632401 * this.f_3006941 * this.f_2261756];
         this.f_4788757 = new FluidState[this.f_9632401 * this.f_3006941 * this.f_2261756];
 
-        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos, blockPos2)) {
-            int k = (mutable.getX() >> 4) - i;
-            int l = (mutable.getZ() >> 4) - j;
+        for (BlockPos blockPos3 : BlockPos.iterateRegion(blockPos, blockPos2)) {
+            int k = (blockPos3.getX() >> 4) - i;
+            int l = (blockPos3.getZ() >> 4) - j;
             WorldChunk worldChunk = worldChunks[k][l];
-            int m = this.m_0884136(mutable);
-            this.f_6180912[m] = worldChunk.getBlockState(mutable);
-            this.f_4788757[m] = worldChunk.getFluidState(mutable);
+            int m = this.m_0884136(blockPos3);
+            this.f_6180912[m] = worldChunk.getBlockState(blockPos3);
+            this.f_4788757[m] = worldChunk.getFluidState(blockPos3);
         }
     }
 

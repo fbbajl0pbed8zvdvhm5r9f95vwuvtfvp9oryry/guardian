@@ -27,7 +27,7 @@ public class ElytraLayer<T extends LivingEntity, M extends Model<T>> extends Ent
         if (itemStack.getItem() == Items.ELYTRA) {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
             if (livingEntity instanceof ClientPlayerEntity) {
                 ClientPlayerEntity clientPlayerEntity = (ClientPlayerEntity)livingEntity;
                 if (clientPlayerEntity.canRenderElytraTexture() && clientPlayerEntity.getElytraTexture() != null) {

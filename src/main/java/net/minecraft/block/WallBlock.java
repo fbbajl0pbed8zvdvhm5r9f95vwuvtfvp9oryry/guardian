@@ -31,8 +31,8 @@ public class WallBlock extends PaneBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.get(UP) ? this.SHAPES[this.getShapeIndex(blockState)] : super.getShape(blockState, blockView, blockPos);
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
+        return blockState.get(UP) ? this.SHAPES[this.getShapeIndex(blockState)] : super.getShape(blockState, blockView, blockPos, c_2273071);
     }
 
     @Override

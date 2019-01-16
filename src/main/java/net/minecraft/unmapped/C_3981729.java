@@ -53,7 +53,6 @@ public class C_3981729 extends AnimalEntity {
 
     public C_3981729(World world) {
         super(EntityType.OCELOT, world);
-        this.setSize(0.6F, 0.7F);
         this.m_8598478();
     }
 
@@ -215,9 +214,9 @@ public class C_3981729 extends AnimalEntity {
             this.world
                 .addParticle(
                     particleOptions,
-                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
-                    this.y + 0.5 + this.random.nextFloat() * this.height,
-                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    this.x + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934(),
+                    this.y + 0.5 + this.random.nextFloat() * this.m_1368493(),
+                    this.z + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934(),
                     d,
                     e,
                     f
@@ -252,7 +251,7 @@ public class C_3981729 extends AnimalEntity {
 
     @Override
     public boolean isUnobstructed(WorldView worldView) {
-        if (worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && !worldView.containsFluid(this.getShape())) {
+        if (worldView.isUnobstructed(this, this.getShape()) && !worldView.containsFluid(this.getShape())) {
             BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
             if (blockPos.getY() < worldView.getSeaLevel()) {
                 return false;

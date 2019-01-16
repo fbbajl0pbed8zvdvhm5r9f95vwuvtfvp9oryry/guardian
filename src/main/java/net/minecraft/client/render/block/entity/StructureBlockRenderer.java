@@ -85,7 +85,10 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
                     GlStateManager.disableTexture();
                     GlStateManager.enableBlend();
                     GlStateManager.blendFuncSeparate(
-                        GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294
+                        GlStateManager.SourceFactor.SRC_ALPHA,
+                        GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                        GlStateManager.SourceFactor.ONE,
+                        GlStateManager.DestFactor.ZERO
                     );
                     this.glTexture(true);
                     if (structureBlockEntity.getMode() == StructureBlockMode.SAVE || structureBlockEntity.showBoundingBox()) {

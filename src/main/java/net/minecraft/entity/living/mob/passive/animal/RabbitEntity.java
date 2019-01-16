@@ -63,7 +63,6 @@ public class RabbitEntity extends AnimalEntity {
 
     public RabbitEntity(World world) {
         super(EntityType.RABBIT, world);
-        this.setSize(0.4F, 0.5F);
         this.jumpControl = new RabbitEntity.JumpControl(this);
         this.movementControl = new RabbitEntity.MovementControl(this);
         this.setSpeed(0.0);
@@ -415,7 +414,7 @@ public class RabbitEntity extends AnimalEntity {
 
         @Override
         protected double getReach(LivingEntity livingEntity) {
-            return 4.0F + livingEntity.width;
+            return 4.0F + livingEntity.m_2698934();
         }
     }
 

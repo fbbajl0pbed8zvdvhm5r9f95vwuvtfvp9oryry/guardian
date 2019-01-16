@@ -27,7 +27,7 @@ public class RecipeBookPage {
     private int pageCount;
     private int currentPage;
     private RecipeBook recipeBook;
-    private Recipe lastClickedRecipe;
+    private Recipe<?> lastClickedRecipe;
     private RecipeCollection lastClickedRecipeCollection;
 
     public RecipeBookPage() {
@@ -116,7 +116,7 @@ public class RecipeBookPage {
     }
 
     @Nullable
-    public Recipe getLastClickedRecipe() {
+    public Recipe<?> getLastClickedRecipe() {
         return this.lastClickedRecipe;
     }
 
@@ -172,7 +172,7 @@ public class RecipeBookPage {
         }
     }
 
-    public void recipesShown(List<Recipe> list) {
+    public void recipesShown(List<Recipe<?>> list) {
         for (RecipeShownListener recipeShownListener : this.listeners) {
             recipeShownListener.recipesShown(list);
         }

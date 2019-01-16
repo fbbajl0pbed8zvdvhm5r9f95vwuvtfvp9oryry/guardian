@@ -3,10 +3,12 @@ package net.minecraft.block.entity;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.HopperBlock;
+import net.minecraft.block.InventoryMaker;
 import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -176,85 +178,31 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         return false;
     }
 
+    private static IntStream m_6849628(Inventory inventory, Direction direction) {
+        return inventory instanceof SidedInventory ? IntStream.of(((SidedInventory)inventory).getSlots(direction)) : IntStream.range(0, inventory.getSize());
+    }
+
     private boolean isFullInventory(Inventory inventory, Direction direction) {
-        if (inventory instanceof SidedInventory) {
-            SidedInventory sidedInventory = (SidedInventory)inventory;
-            int[] is = sidedInventory.getSlots(direction);
-
-            for (int i : is) {
-                ItemStack itemStack = sidedInventory.getItem(i);
-                if (itemStack.isEmpty() || itemStack.getSize() != itemStack.getMaxSize()) {
-                    return false;
-                }
-            }
-        } else {
-            int j = inventory.getSize();
-
-            for (int k = 0; k < j; k++) {
-                ItemStack itemStack2 = inventory.getItem(k);
-                if (itemStack2.isEmpty() || itemStack2.getSize() != itemStack2.getMaxSize()) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
+        return m_6849628(inventory, direction).allMatch(i -> {
+            ItemStack itemStack = inventory.getItem(i);
+            return itemStack.getSize() >= itemStack.getMaxSize();
+        });
     }
 
     private static boolean isEmptyInventory(Inventory inventory, Direction direction) {
-        if (inventory instanceof SidedInventory) {
-            SidedInventory sidedInventory = (SidedInventory)inventory;
-            int[] is = sidedInventory.getSlots(direction);
-
-            for (int i : is) {
-                if (!sidedInventory.getItem(i).isEmpty()) {
-                    return false;
-                }
-            }
-        } else {
-            int j = inventory.getSize();
-
-            for (int k = 0; k < j; k++) {
-                if (!inventory.getItem(k).isEmpty()) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
+        return m_6849628(inventory, direction).allMatch(i -> inventory.getItem(i).isEmpty());
     }
 
     public static boolean pullItem(Hopper hopper) {
         Inventory inventory = getInventoryAbove(hopper);
         if (inventory != null) {
             Direction direction = Direction.DOWN;
-            if (isEmptyInventory(inventory, direction)) {
-                return false;
-            }
+            return isEmptyInventory(inventory, direction) ? false : m_6849628(inventory, direction).anyMatch(i -> pullItems(hopper, inventory, i, direction));
+        }
 
-            if (inventory instanceof SidedInventory) {
-                SidedInventory sidedInventory = (SidedInventory)inventory;
-                int[] is = sidedInventory.getSlots(direction);
-
-                for (int i : is) {
-                    if (pullItems(hopper, inventory, i, direction)) {
-                        return true;
-                    }
-                }
-            } else {
-                int j = inventory.getSize();
-
-                for (int k = 0; k < j; k++) {
-                    if (pullItems(hopper, inventory, k, direction)) {
-                        return true;
-                    }
-                }
-            }
-        } else {
-            for (ItemEntity itemEntity : getItem(hopper)) {
-                if (pickUpItem(hopper, itemEntity)) {
-                    return true;
-                }
+        for (ItemEntity itemEntity : getItem(hopper)) {
+            if (pickUpItem(hopper, itemEntity)) {
+                return true;
             }
         }
 
@@ -394,7 +342,9 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         BlockPos blockPos = new BlockPos(d, e, f);
         BlockState blockState = world.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        if (block.hasBlockEntity()) {
+        if (block instanceof InventoryMaker) {
+            inventory = ((InventoryMaker)block).makeInventory(blockState, world, blockPos);
+        } else if (block.hasBlockEntity()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof Inventory) {
                 inventory = (Inventory)blockEntity;

@@ -10,7 +10,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_3067825;
 import net.minecraft.unmapped.C_3672670;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
@@ -23,15 +23,7 @@ public class LoomBlock extends HorizontalFacingBlock {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (world.isClient) {
             return true;
@@ -43,9 +35,7 @@ public class LoomBlock extends HorizontalFacingBlock {
 
     @Override
     public NamedMenuProvider m_3798062(BlockState blockState, World world, BlockPos blockPos) {
-        return new EmptyMenuProvider(
-            (i, playerInventory, playerEntity) -> new C_3067825(i, playerInventory, C_3672670.m_4648850(world, blockPos.add(0.5, 0.0, 0.5))), f_9688196
-        );
+        return new EmptyMenuProvider((i, playerInventory, playerEntity) -> new C_3067825(i, playerInventory, C_3672670.m_4648850(world, blockPos)), f_9688196);
     }
 
     @Override

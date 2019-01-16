@@ -11,6 +11,7 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.unmapped.C_8015702;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -50,8 +51,8 @@ public class EggEntity extends C_8015702 {
 
     @Override
     protected void onCollision(HitResult hitResult) {
-        if (hitResult.entity != null) {
-            hitResult.entity.takeDamage(DamageSource.thrown(this, this.getThrower()), 0.0F);
+        if (hitResult.getType() == HitResult.Type.ENTITY) {
+            ((EntityHitResult)hitResult).getEntity().takeDamage(DamageSource.thrown(this, this.getThrower()), 0.0F);
         }
 
         if (!this.world.isClient) {

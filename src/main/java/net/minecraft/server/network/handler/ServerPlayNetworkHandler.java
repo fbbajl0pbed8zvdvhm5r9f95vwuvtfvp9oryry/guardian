@@ -35,6 +35,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -104,7 +105,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.command.source.CommandSourceStack;
-import net.minecraft.server.crafting.RecipePlacementHelper;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Formatting;
@@ -114,8 +114,6 @@ import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_8588874;
-import net.minecraft.unmapped.C_8654054;
-import net.minecraft.unmapped.C_9208451;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
@@ -126,6 +124,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.dimension.DimensionType;
@@ -388,10 +387,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void handleRecipeBookUpdate(RecipeBookUpdateC2SPacket recipeBookUpdateC2SPacket) {
         PacketUtils.m_8824082(recipeBookUpdateC2SPacket, this, this.player.getServerWorld());
         if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.Purpose.SHOWN) {
-            Recipe recipe = this.server.getCraftingManager().getRecipe(recipeBookUpdateC2SPacket.getRecipe());
-            if (recipe != null) {
-                this.player.getRecipeBook().removeHighlight(recipe);
-            }
+            this.server.getCraftingManager().getRecipe(recipeBookUpdateC2SPacket.getRecipe()).ifPresent(this.player.getRecipeBook()::removeHighlight);
         } else if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.Purpose.SETTINGS) {
             this.player.getRecipeBook().setGuiOpen(recipeBookUpdateC2SPacket.isGuiOpen());
             this.player.getRecipeBook().setFilteringCraftable(recipeBookUpdateC2SPacket.isFilteringCraftable());
@@ -936,27 +932,16 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
         InteractionHand interactionHand = playerUseBlockC2SPacket.getHand();
         ItemStack itemStack = this.player.getItemInHand(interactionHand);
-        BlockPos blockPos = playerUseBlockC2SPacket.getPos();
-        Direction direction = playerUseBlockC2SPacket.getFace();
+        BlockHitResult blockHitResult = playerUseBlockC2SPacket.getFaceY();
+        BlockPos blockPos = blockHitResult.getPos();
+        Direction direction = blockHitResult.getFace();
         this.player.updateLastActionTime();
         if (blockPos.getY() < this.server.getWorldHeight() - 1 || direction != Direction.UP && blockPos.getY() < this.server.getWorldHeight()) {
             if (this.requestedTeleportPosition == null
                 && this.player.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) < 64.0
                 && !this.server.isSpawnProtected(serverWorld, blockPos, this.player)
                 && serverWorld.getWorldBorder().contains(blockPos)) {
-                this.player
-                    .interactionManager
-                    .useBlock(
-                        this.player,
-                        serverWorld,
-                        itemStack,
-                        interactionHand,
-                        blockPos,
-                        direction,
-                        playerUseBlockC2SPacket.getFaceX(),
-                        playerUseBlockC2SPacket.getFaceY(),
-                        playerUseBlockC2SPacket.getFaceZ()
-                    );
+                this.player.interactionManager.useBlock(this.player, serverWorld, itemStack, interactionHand, blockHitResult);
             }
         } else {
             Text text = new TranslatableText("build.tooHigh", this.server.getWorldHeight()).setFormatting(Formatting.RED);
@@ -1290,13 +1275,14 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void handlePlaceRecipe(PlaceRecipeC2SPacket placeRecipeC2SPacket) {
         PacketUtils.m_8824082(placeRecipeC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
-        if (!this.player.isSpectator() && this.player.menu.networkId == placeRecipeC2SPacket.getMenuId() && this.player.menu.isSynced(this.player)) {
-            Recipe recipe = this.server.getCraftingManager().getRecipe(placeRecipeC2SPacket.getRecipe());
-            if (this.player.menu instanceof C_9208451) {
-                new C_8654054().clickRecipe(this.player, recipe, placeRecipeC2SPacket.hasShiftDown());
-            } else {
-                new RecipePlacementHelper().clickRecipe(this.player, recipe, placeRecipeC2SPacket.hasShiftDown());
-            }
+        if (!this.player.isSpectator()
+            && this.player.menu.networkId == placeRecipeC2SPacket.getMenuId()
+            && this.player.menu.isSynced(this.player)
+            && this.player.menu instanceof AbstractRecipeMenu) {
+            this.server
+                .getCraftingManager()
+                .getRecipe(placeRecipeC2SPacket.getRecipe())
+                .ifPresent(recipe -> ((AbstractRecipeMenu)this.player.menu).m_9409339(placeRecipeC2SPacket.hasShiftDown(), (Recipe<?>)recipe, this.player));
         }
     }
 

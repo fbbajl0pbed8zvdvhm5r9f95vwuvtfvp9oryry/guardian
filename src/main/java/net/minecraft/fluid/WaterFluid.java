@@ -21,6 +21,7 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -120,7 +121,7 @@ public abstract class WaterFluid extends FlowingFluid {
     }
 
     @Override
-    public boolean canBeReplaced(FluidState fluidState, Fluid fluid, Direction direction) {
+    public boolean canBeReplaced(FluidState fluidState, BlockView blockView, BlockPos blockPos, Fluid fluid, Direction direction) {
         return direction == Direction.DOWN && !fluid.is(FluidTags.WATER);
     }
 

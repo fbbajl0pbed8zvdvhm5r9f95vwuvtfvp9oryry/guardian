@@ -453,178 +453,6 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         return this.ambientDarkness < 4;
     }
 
-    @Nullable
-    public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2) {
-        return this.rayTrace(vec3d, vec3d2, RayTraceFluidContext.NEVER, false, false);
-    }
-
-    @Nullable
-    public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2, RayTraceFluidContext rayTraceFluidContext) {
-        return this.rayTrace(vec3d, vec3d2, rayTraceFluidContext, false, false);
-    }
-
-    @Nullable
-    public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2, RayTraceFluidContext rayTraceFluidContext, boolean bl, boolean bl2) {
-        double d = vec3d.x;
-        double e = vec3d.y;
-        double f = vec3d.z;
-        if (Double.isNaN(d) || Double.isNaN(e) || Double.isNaN(f)) {
-            return null;
-        }
-
-        if (!Double.isNaN(vec3d2.x) && !Double.isNaN(vec3d2.y) && !Double.isNaN(vec3d2.z)) {
-            int i = MathHelper.floor(vec3d2.x);
-            int j = MathHelper.floor(vec3d2.y);
-            int k = MathHelper.floor(vec3d2.z);
-            int l = MathHelper.floor(d);
-            int m = MathHelper.floor(e);
-            int n = MathHelper.floor(f);
-            BlockPos blockPos = new BlockPos(l, m, n);
-            BlockState blockState = this.getBlockState(blockPos);
-            FluidState fluidState = this.getFluidState(blockPos);
-            if (!bl || !blockState.getCollisionShape(this, blockPos).isEmpty()) {
-                boolean bl3 = blockState.getBlock().canRayTrace(blockState);
-                boolean bl4 = rayTraceFluidContext.predicate.test(fluidState);
-                if (bl3 || bl4) {
-                    HitResult hitResult = null;
-                    if (bl3) {
-                        hitResult = Block.rayTrace(blockState, this, blockPos, vec3d, vec3d2);
-                    }
-
-                    if (hitResult == null && bl4) {
-                        hitResult = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, fluidState.getHeight(), 1.0).raycast(vec3d, vec3d2, blockPos);
-                    }
-
-                    if (hitResult != null) {
-                        return hitResult;
-                    }
-                }
-            }
-
-            HitResult hitResult2 = null;
-            int o = 200;
-
-            while (o-- >= 0) {
-                if (Double.isNaN(d) || Double.isNaN(e) || Double.isNaN(f)) {
-                    return null;
-                }
-
-                if (l == i && m == j && n == k) {
-                    return bl2 ? hitResult2 : null;
-                }
-
-                boolean bl5 = true;
-                boolean bl6 = true;
-                boolean bl7 = true;
-                double g = 999.0;
-                double h = 999.0;
-                double p = 999.0;
-                if (i > l) {
-                    g = l + 1.0;
-                } else if (i < l) {
-                    g = l + 0.0;
-                } else {
-                    bl5 = false;
-                }
-
-                if (j > m) {
-                    h = m + 1.0;
-                } else if (j < m) {
-                    h = m + 0.0;
-                } else {
-                    bl6 = false;
-                }
-
-                if (k > n) {
-                    p = n + 1.0;
-                } else if (k < n) {
-                    p = n + 0.0;
-                } else {
-                    bl7 = false;
-                }
-
-                double q = 999.0;
-                double r = 999.0;
-                double s = 999.0;
-                double t = vec3d2.x - d;
-                double u = vec3d2.y - e;
-                double v = vec3d2.z - f;
-                if (bl5) {
-                    q = (g - d) / t;
-                }
-
-                if (bl6) {
-                    r = (h - e) / u;
-                }
-
-                if (bl7) {
-                    s = (p - f) / v;
-                }
-
-                if (q == -0.0) {
-                    q = -1.0E-4;
-                }
-
-                if (r == -0.0) {
-                    r = -1.0E-4;
-                }
-
-                if (s == -0.0) {
-                    s = -1.0E-4;
-                }
-
-                Direction direction;
-                if (q < r && q < s) {
-                    direction = i > l ? Direction.WEST : Direction.EAST;
-                    d = g;
-                    e += u * q;
-                    f += v * q;
-                } else if (r < s) {
-                    direction = j > m ? Direction.DOWN : Direction.UP;
-                    d += t * r;
-                    e = h;
-                    f += v * r;
-                } else {
-                    direction = k > n ? Direction.NORTH : Direction.SOUTH;
-                    d += t * s;
-                    e += u * s;
-                    f = p;
-                }
-
-                l = MathHelper.floor(d) - (direction == Direction.EAST ? 1 : 0);
-                m = MathHelper.floor(e) - (direction == Direction.UP ? 1 : 0);
-                n = MathHelper.floor(f) - (direction == Direction.SOUTH ? 1 : 0);
-                blockPos = new BlockPos(l, m, n);
-                BlockState blockState2 = this.getBlockState(blockPos);
-                FluidState fluidState2 = this.getFluidState(blockPos);
-                if (!bl || blockState2.getMaterial() == Material.PORTAL || !blockState2.getCollisionShape(this, blockPos).isEmpty()) {
-                    boolean bl8 = blockState2.getBlock().canRayTrace(blockState2);
-                    boolean bl9 = rayTraceFluidContext.predicate.test(fluidState2);
-                    if (!bl8 && !bl9) {
-                        hitResult2 = new HitResult(HitResult.Type.MISS, new Vec3d(d, e, f), direction, blockPos);
-                    } else {
-                        HitResult hitResult3 = null;
-                        if (bl8) {
-                            hitResult3 = Block.rayTrace(blockState2, this, blockPos, vec3d, vec3d2);
-                        }
-
-                        if (hitResult3 == null && bl9) {
-                            hitResult3 = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, fluidState2.getHeight(), 1.0).raycast(vec3d, vec3d2, blockPos);
-                        }
-
-                        if (hitResult3 != null) {
-                            return hitResult3;
-                        }
-                    }
-                }
-            }
-
-            return bl2 ? hitResult2 : null;
-        } else {
-            return null;
-        }
-    }
-
     @Override
     public void playSound(@Nullable PlayerEntity playerEntity, BlockPos blockPos, SoundEvent soundEvent, SoundCategory soundCategory, float f, float g) {
         this.playSound(playerEntity, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, soundEvent, soundCategory, f, g);
@@ -660,16 +488,16 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         }
     }
 
+    public void addGlobalParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
+        for (int j = 0; j < this.eventListeners.size(); j++) {
+            this.eventListeners.get(j).addParticle(particleOptions, false, true, d, e, f, g, h, i);
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
         for (int j = 0; j < this.eventListeners.size(); j++) {
             this.eventListeners.get(j).addParticle(particleOptions, particleOptions.getType().ignoreDistance() || bl, d, e, f, g, h, i);
-        }
-    }
-
-    public void addGlobalParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
-        for (int j = 0; j < this.eventListeners.size(); j++) {
-            this.eventListeners.get(j).addParticle(particleOptions, false, true, d, e, f, g, h, i);
         }
     }
 
@@ -760,6 +588,11 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         this.eventListeners.add(worldEventListener);
     }
 
+    @Environment(EnvType.CLIENT)
+    public void removeEventListener(WorldEventListener worldEventListener) {
+        this.eventListeners.remove(worldEventListener);
+    }
+
     public int calculateAmbientDarkness(float f) {
         float g = this.getTimeOfDay(f);
         float h = 1.0F - (MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F);
@@ -771,9 +604,9 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         return (int)(h * 11.0F);
     }
 
-    @Environment(EnvType.CLIENT)
-    public void removeEventListener(WorldEventListener worldEventListener) {
-        this.eventListeners.remove(worldEventListener);
+    public float getSunAngle(float f) {
+        float g = this.getTimeOfDay(f);
+        return g * (float) (Math.PI * 2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -838,9 +671,50 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         return new Vec3d(n, o, p);
     }
 
-    public float getSunAngle(float f) {
+    @Environment(EnvType.CLIENT)
+    public Vec3d getCloudColor(float f) {
         float g = this.getTimeOfDay(f);
-        return g * (float) (Math.PI * 2);
+        float h = MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
+        h = MathHelper.clamp(h, 0.0F, 1.0F);
+        float i = 1.0F;
+        float j = 1.0F;
+        float k = 1.0F;
+        float l = this.getRain(f);
+        if (l > 0.0F) {
+            float m = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.6F;
+            float n = 1.0F - l * 0.95F;
+            i = i * n + m * (1.0F - n);
+            j = j * n + m * (1.0F - n);
+            k = k * n + m * (1.0F - n);
+        }
+
+        i *= h * 0.9F + 0.1F;
+        j *= h * 0.9F + 0.1F;
+        k *= h * 0.85F + 0.15F;
+        float o = this.getThunder(f);
+        if (o > 0.0F) {
+            float p = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.2F;
+            float q = 1.0F - o * 0.95F;
+            i = i * q + p * (1.0F - q);
+            j = j * q + p * (1.0F - q);
+            k = k * q + p * (1.0F - q);
+        }
+
+        return new Vec3d(i, j, k);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d getFogColor(float f) {
+        float g = this.getTimeOfDay(f);
+        return this.dimension.getFogColor(g, f);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getStarBrightness(float f) {
+        float g = this.getTimeOfDay(f);
+        float h = 1.0F - (MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.25F);
+        h = MathHelper.clamp(h, 0.0F, 1.0F);
+        return h * h * 0.5F;
     }
 
     public void tickEntities() {
@@ -990,52 +864,6 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
 
         this.profiler.pop();
         this.profiler.pop();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d getCloudColor(float f) {
-        float g = this.getTimeOfDay(f);
-        float h = MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        h = MathHelper.clamp(h, 0.0F, 1.0F);
-        float i = 1.0F;
-        float j = 1.0F;
-        float k = 1.0F;
-        float l = this.getRain(f);
-        if (l > 0.0F) {
-            float m = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.6F;
-            float n = 1.0F - l * 0.95F;
-            i = i * n + m * (1.0F - n);
-            j = j * n + m * (1.0F - n);
-            k = k * n + m * (1.0F - n);
-        }
-
-        i *= h * 0.9F + 0.1F;
-        j *= h * 0.9F + 0.1F;
-        k *= h * 0.85F + 0.15F;
-        float o = this.getThunder(f);
-        if (o > 0.0F) {
-            float p = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.2F;
-            float q = 1.0F - o * 0.95F;
-            i = i * q + p * (1.0F - q);
-            j = j * q + p * (1.0F - q);
-            k = k * q + p * (1.0F - q);
-        }
-
-        return new Vec3d(i, j, k);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d getFogColor(float f) {
-        float g = this.getTimeOfDay(f);
-        return this.dimension.getFogColor(g, f);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getStarBrightness(float f) {
-        float g = this.getTimeOfDay(f);
-        float h = 1.0F - (MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.25F);
-        h = MathHelper.clamp(h, 0.0F, 1.0F);
-        return h * h * 0.5F;
     }
 
     protected void tickPlayers() {
@@ -1274,37 +1102,6 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         explosion.damageEntities();
         explosion.damageBlocks(true);
         return explosion;
-    }
-
-    public float getBlockDensity(Vec3d vec3d, Box box) {
-        double d = 1.0 / ((box.maxX - box.minX) * 2.0 + 1.0);
-        double e = 1.0 / ((box.maxY - box.minY) * 2.0 + 1.0);
-        double f = 1.0 / ((box.maxZ - box.minZ) * 2.0 + 1.0);
-        double g = (1.0 - Math.floor(1.0 / d) * d) / 2.0;
-        double h = (1.0 - Math.floor(1.0 / f) * f) / 2.0;
-        if (!(d < 0.0) && !(e < 0.0) && !(f < 0.0)) {
-            int i = 0;
-            int j = 0;
-
-            for (float k = 0.0F; k <= 1.0F; k = (float)(k + d)) {
-                for (float l = 0.0F; l <= 1.0F; l = (float)(l + e)) {
-                    for (float m = 0.0F; m <= 1.0F; m = (float)(m + f)) {
-                        double n = MathHelper.m_4848186(k, box.minX, box.maxX);
-                        double o = MathHelper.m_4848186(l, box.minY, box.maxY);
-                        double p = MathHelper.m_4848186(m, box.minZ, box.maxZ);
-                        if (this.rayTrace(new Vec3d(n + g, o, p + h), vec3d) == null) {
-                            i++;
-                        }
-
-                        j++;
-                    }
-                }
-            }
-
-            return (float)i / j;
-        } else {
-            return 0.0F;
-        }
     }
 
     public boolean extinguishFire(@Nullable PlayerEntity playerEntity, BlockPos blockPos, Direction direction) {

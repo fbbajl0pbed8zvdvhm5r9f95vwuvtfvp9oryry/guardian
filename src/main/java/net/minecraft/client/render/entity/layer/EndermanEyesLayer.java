@@ -22,7 +22,7 @@ public class EndermanEyesLayer<T extends LivingEntity> extends EntityRenderLayer
         this.bindTexture(ENDERMAN_EYES_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
-        GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_4318298);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
         GlStateManager.disableLighting();
         GlStateManager.depthMask(!livingEntity.isInvisible());
         int m = 61680;

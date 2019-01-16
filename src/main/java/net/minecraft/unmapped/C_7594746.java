@@ -64,7 +64,7 @@ public interface C_7594746 {
     });
 
     static C_7594746 m_4398680(final String string) {
-        return Registry.f_0855735.m_8185171(new Identifier(string), new C_7594746() {
+        return Registry.register(Registry.f_0855735, new Identifier(string), new C_7594746() {
             @Override
             public String toString() {
                 return string;

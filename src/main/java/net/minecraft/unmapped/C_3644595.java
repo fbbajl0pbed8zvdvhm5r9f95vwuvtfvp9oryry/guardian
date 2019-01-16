@@ -33,7 +33,7 @@ public class C_3644595 extends InventoryMenu {
     }
 
     public C_3644595(int i, final PlayerInventory playerInventory, final C_3672670 c_3672670) {
-        super(i);
+        super(C_1533903.f_9211856, i);
         this.f_5420677 = c_3672670;
         this.addSlot(new InventorySlot(this.f_6105688, 0, 15, 15) {
             @Override
@@ -88,13 +88,7 @@ public class C_3644595 extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
-        return this.f_5420677
-            .m_5677294(
-                (world, blockPos) -> world.getBlockState(blockPos).getBlock() != Blocks.CARTOGRAPHY_TABLE
-                    ? false
-                    : playerEntity.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
-                true
-            );
+        return m_6513207(this.f_5420677, playerEntity, Blocks.CARTOGRAPHY_TABLE);
     }
 
     @Override
@@ -147,11 +141,6 @@ public class C_3644595 extends InventoryMenu {
                 }
             }
         });
-    }
-
-    @Override
-    public C_1533903<?> m_1934261() {
-        return C_1533903.f_9211856;
     }
 
     @Override

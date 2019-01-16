@@ -52,7 +52,6 @@ public class WitchEntity extends C_3095931 implements RangedAttackMob {
 
     public WitchEntity(World world) {
         super(EntityType.WITCH, world);
-        this.setSize(0.6F, 1.95F);
     }
 
     @Override

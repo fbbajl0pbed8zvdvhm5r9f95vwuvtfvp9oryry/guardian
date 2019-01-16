@@ -102,7 +102,7 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
         if (type == FloorSkullBlock.Types.PLAYER) {
-            GlStateManager.setProfile(GlStateManager.q.PLAYER_SKIN);
+            GlStateManager.setProfile(GlStateManager.p.PLAYER_SKIN);
         }
 
         skullModel.m_6142526(k, 0.0F, 0.0F, i, 0.0F, 0.0625F);

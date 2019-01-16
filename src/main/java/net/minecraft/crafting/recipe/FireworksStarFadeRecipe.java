@@ -5,7 +5,6 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -20,17 +19,12 @@ public class FireworksStarFadeRecipe extends CustomRecipe {
         super(identifier);
     }
 
-    @Override
-    public boolean matches(Inventory inventory, World world) {
-        if (!(inventory instanceof CraftingInventory)) {
-            return false;
-        }
-
+    public boolean matches(CraftingInventory craftingInventory, World world) {
         boolean bl = false;
         boolean bl2 = false;
 
-        for (int i = 0; i < inventory.getSize(); i++) {
-            ItemStack itemStack = inventory.getItem(i);
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack = craftingInventory.getItem(i);
             if (!itemStack.isEmpty()) {
                 if (itemStack.getItem() instanceof DyeItem) {
                     bl = true;
@@ -51,13 +45,12 @@ public class FireworksStarFadeRecipe extends CustomRecipe {
         return bl2 && bl;
     }
 
-    @Override
-    public ItemStack getResult(Inventory inventory) {
+    public ItemStack getResult(CraftingInventory craftingInventory) {
         List<Integer> list = Lists.newArrayList();
         ItemStack itemStack = null;
 
-        for (int i = 0; i < inventory.getSize(); i++) {
-            ItemStack itemStack2 = inventory.getItem(i);
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack2 = craftingInventory.getItem(i);
             Item item = itemStack2.getItem();
             if (item instanceof DyeItem) {
                 list.add(((DyeItem)item).getColor().getFireworkColor());
@@ -82,7 +75,7 @@ public class FireworksStarFadeRecipe extends CustomRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializers<?> getSerializer() {
         return RecipeSerializers.FIREWORKS_STAR_FADE;
     }
 }

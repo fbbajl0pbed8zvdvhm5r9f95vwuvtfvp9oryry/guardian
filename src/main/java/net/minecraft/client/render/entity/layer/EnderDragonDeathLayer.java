@@ -32,7 +32,7 @@ public class EnderDragonDeathLayer extends EntityRenderLayer<EnderDragonEntity, 
             GlStateManager.disableTexture();
             GlStateManager.shadeModel(7425);
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_4318298);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             GlStateManager.disableAlphaTest();
             GlStateManager.enableCull();
             GlStateManager.depthMask(false);

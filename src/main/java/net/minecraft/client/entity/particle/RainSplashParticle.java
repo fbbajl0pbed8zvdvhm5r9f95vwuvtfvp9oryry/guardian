@@ -2,13 +2,9 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.SimpleParticleType;
-import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -51,22 +47,15 @@ public class RainSplashParticle extends Particle {
         }
 
         BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
-        BlockState blockState = this.world.getBlockState(blockPos);
-        Material material = blockState.getMaterial();
-        FluidState fluidState = this.world.getFluidState(blockPos);
-        if (!fluidState.isEmpty() || material.isSolid()) {
-            double d;
-            if (fluidState.getHeight() > 0.0F) {
-                d = fluidState.getHeight();
-            } else {
-                d = blockState.getCollisionShape(this.world, blockPos)
-                    .getEndingCoord(Direction.Axis.Y, this.x - Math.floor(this.x), this.z - Math.floor(this.z));
-            }
-
-            double f = MathHelper.floor(this.y) + d;
-            if (this.y < f) {
-                this.remove();
-            }
+        double d = Math.max(
+            this.world
+                .getBlockState(blockPos)
+                .getCollisionShape(this.world, blockPos)
+                .getEndingCoord(Direction.Axis.Y, this.x - blockPos.getX(), this.z - blockPos.getZ()),
+            this.world.getFluidState(blockPos).getHeight(this.world, blockPos)
+        );
+        if (d > 0.0 && this.y < blockPos.getY() + d) {
+            this.remove();
         }
     }
 

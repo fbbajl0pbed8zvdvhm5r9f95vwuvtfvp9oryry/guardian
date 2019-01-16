@@ -50,7 +50,12 @@ public class C_1908227 implements DebugRenderer.SimpleDebugRenderer {
         if (this.f_1189129 != null) {
             GlStateManager.disableFog();
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
             GlStateManager.lineWidth(2.0F);
             GlStateManager.disableTexture();
             GlStateManager.depthMask(false);

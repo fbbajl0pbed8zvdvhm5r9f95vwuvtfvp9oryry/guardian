@@ -31,15 +31,19 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
         double g = MathHelper.m_4848186(f, playerEntity.prevZ, playerEntity.z);
         GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.disableTexture();
         BlockPos blockPos = new BlockPos(playerEntity.x, 0.0, playerEntity.z);
-        Iterable<BlockPos> iterable = BlockPos.iterateRegion(blockPos.add(-40, 0, -40), blockPos.add(40, 0, 40));
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
-        for (BlockPos blockPos2 : iterable) {
+        for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-40, 0, -40), blockPos.add(40, 0, 40))) {
             int i = worldAccess.getHeight(HeightMap.Type.WORLD_SURFACE_WORLDGEN, blockPos2.getX(), blockPos2.getZ());
             if (worldAccess.getBlockState(blockPos2.add(0, i, 0).down()).isAir()) {
                 WorldRenderer.addVerticesForShape(

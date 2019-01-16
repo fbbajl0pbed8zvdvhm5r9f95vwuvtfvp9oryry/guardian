@@ -1,5 +1,6 @@
 package net.minecraft.inventory.slot;
 
+import net.minecraft.crafting.recipe.RecipeType;
 import net.minecraft.crafting.recipe.RecipeUnlocker;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.CraftingInventory;
@@ -49,14 +50,19 @@ public class CraftingResultSlot extends InventorySlot {
             itemStack.onResult(this.player.world, this.player, this.removeAmount);
         }
 
-        ((RecipeUnlocker)this.inventory).unlockLastRecipe(this.player);
+        if (this.inventory instanceof RecipeUnlocker) {
+            ((RecipeUnlocker)this.inventory).unlockLastRecipe(this.player);
+        }
+
         this.removeAmount = 0;
     }
 
     @Override
     public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
         this.checkAchievements(itemStack);
-        DefaultedList<ItemStack> defaultedList = playerEntity.world.getCraftingManager().getRemainder(this.craftingInventory, playerEntity.world);
+        DefaultedList<ItemStack> defaultedList = playerEntity.world
+            .getCraftingManager()
+            .getRemainder(RecipeType.CRAFTING, this.craftingInventory, playerEntity.world);
 
         for (int i = 0; i < defaultedList.size(); i++) {
             ItemStack itemStack2 = this.craftingInventory.getItem(i);

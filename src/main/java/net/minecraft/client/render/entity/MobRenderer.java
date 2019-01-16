@@ -44,7 +44,7 @@ public abstract class MobRenderer<T extends MobEntity, M extends Model<T>> exten
     protected void renderRiders(T mobEntity, double d, double e, double f, float g, float h) {
         Entity entity = mobEntity.getLeashHolder();
         if (entity != null) {
-            e -= (1.6 - mobEntity.height) * 0.5;
+            e -= (1.6 - mobEntity.m_1368493()) * 0.5;
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder bufferBuilder = tessellator.getBuffer();
             double i = MathHelper.m_0266501(h * 0.5F, entity.yaw, entity.lastYaw) * (float) (Math.PI / 180.0);
@@ -63,8 +63,8 @@ public abstract class MobRenderer<T extends MobEntity, M extends Model<T>> exten
             double p = MathHelper.m_4848186(h, entity.lastY + entity.getEyeHeight() * 0.7, entity.y + entity.getEyeHeight() * 0.7) - m * 0.5 - 0.25;
             double q = MathHelper.m_4848186(h, entity.lastZ, entity.z) - l * 0.7 + k * 0.5 * n;
             double r = MathHelper.m_0266501(h, mobEntity.bodyYaw, mobEntity.lastBodyYaw) * (float) (Math.PI / 180.0) + (Math.PI / 2);
-            k = Math.cos(r) * mobEntity.width * 0.4;
-            l = Math.sin(r) * mobEntity.width * 0.4;
+            k = Math.cos(r) * mobEntity.m_2698934() * 0.4;
+            l = Math.sin(r) * mobEntity.m_2698934() * 0.4;
             double s = MathHelper.m_4848186(h, mobEntity.lastX, mobEntity.x) + k;
             double t = MathHelper.m_4848186(h, mobEntity.lastY, mobEntity.y);
             double u = MathHelper.m_4848186(h, mobEntity.lastZ, mobEntity.z) + l;

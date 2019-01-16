@@ -41,7 +41,6 @@ public class PufferfishEntity extends FishEntity {
 
     public PufferfishEntity(World world) {
         super(EntityType.PUFFERFISH, world);
-        this.setSize(0.7F, 0.7F);
     }
 
     @Override

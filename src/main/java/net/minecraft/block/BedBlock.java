@@ -27,9 +27,11 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -44,10 +46,10 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     protected static final VoxelShape f_3401283 = Block.block(0.0, 0.0, 13.0, 3.0, 3.0, 16.0);
     protected static final VoxelShape f_3400154 = Block.block(13.0, 0.0, 0.0, 16.0, 3.0, 3.0);
     protected static final VoxelShape f_7640616 = Block.block(13.0, 0.0, 13.0, 16.0, 3.0, 16.0);
-    protected static final VoxelShape f_1244322 = VoxelShapes.or(f_7745032, VoxelShapes.or(f_4660930, f_3400154));
-    protected static final VoxelShape f_4956712 = VoxelShapes.or(f_7745032, VoxelShapes.or(f_3401283, f_7640616));
-    protected static final VoxelShape f_2827933 = VoxelShapes.or(f_7745032, VoxelShapes.or(f_4660930, f_3401283));
-    protected static final VoxelShape f_0858784 = VoxelShapes.or(f_7745032, VoxelShapes.or(f_3400154, f_7640616));
+    protected static final VoxelShape f_1244322 = VoxelShapes.m_9082431(f_7745032, f_4660930, f_3400154);
+    protected static final VoxelShape f_4956712 = VoxelShapes.m_9082431(f_7745032, f_3401283, f_7640616);
+    protected static final VoxelShape f_2827933 = VoxelShapes.m_9082431(f_7745032, f_4660930, f_3401283);
+    protected static final VoxelShape f_0858784 = VoxelShapes.m_9082431(f_7745032, f_3400154, f_7640616);
     private final DyeColor color;
 
     public BedBlock(DyeColor dyeColor, Block.Properties properties) {
@@ -63,15 +65,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (world.isClient) {
             return true;
@@ -215,7 +209,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         Direction direction = blockState.get(FACING);
         Direction direction2 = blockState.get(PART) == BedPart.HEAD ? direction : direction.getOpposite();
         switch (direction2) {

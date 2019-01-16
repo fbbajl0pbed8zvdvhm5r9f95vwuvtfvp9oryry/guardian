@@ -9,7 +9,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BannerBlock;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -256,9 +255,9 @@ public abstract class MobEntity extends LivingEntity {
                 this.world
                     .addParticle(
                         ParticleTypes.POOF,
-                        this.x + this.random.nextFloat() * this.width * 2.0F - this.width - d * 10.0,
-                        this.y + this.random.nextFloat() * this.height - e * 10.0,
-                        this.z + this.random.nextFloat() * this.width * 2.0F - this.width - f * 10.0,
+                        this.x + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934() - d * 10.0,
+                        this.y + this.random.nextFloat() * this.m_1368493() - e * 10.0,
+                        this.z + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934() - f * 10.0,
                         d,
                         e,
                         f
@@ -656,25 +655,20 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        BlockState blockState = worldAccess.getBlockState(new BlockPos(this).down());
-        return blockState.canSpawn(this);
-    }
-
-    public final boolean m_5110928() {
-        return this.isUnobstructed(this.world);
+        return worldAccess.getBlockState(new BlockPos(this).down()).canSpawn(this);
     }
 
     public boolean isUnobstructed(WorldView worldView) {
-        return !worldView.containsFluid(this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && worldView.isUnobstructed(this, this.getShape());
-    }
-
-    public int getLimitPerChunk() {
-        return 4;
+        return !worldView.containsFluid(this.getShape()) && worldView.isUnobstructed(this, this.getShape());
     }
 
     @Environment(EnvType.CLIENT)
     public float getShadowScale() {
         return 1.0F;
+    }
+
+    public int getLimitPerChunk() {
+        return 4;
     }
 
     public boolean m_9030885(int i) {

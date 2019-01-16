@@ -23,7 +23,7 @@ public class SpiderEyesLayer<T extends Entity, M extends SpiderModel<T>> extends
         this.bindTexture(SPIDER_EYES_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
-        GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_4318298);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
         if (entity.isInvisible()) {
             GlStateManager.depthMask(false);
         } else {

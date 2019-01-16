@@ -67,13 +67,13 @@ public class EndIslandDecorator extends Feature<C_2799107> {
     private void m_6288810(WorldAccess worldAccess, Random random, BlockPos blockPos, C_2799107 c_2799107, EndIslandDecorator.C_2547748 c_2547748) {
         int i = c_2547748.m_0138107();
 
-        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
+        for (BlockPos blockPos2 : BlockPos.iterateRegion(
             new BlockPos(blockPos.getX() - i, 0, blockPos.getZ() - i), new BlockPos(blockPos.getX() + i, c_2547748.m_1248177() + 10, blockPos.getZ() + i)
         )) {
-            if (mutable.squaredDistanceTo(blockPos.getX(), mutable.getY(), blockPos.getZ()) <= i * i + 1 && mutable.getY() < c_2547748.m_1248177()) {
-                this.setBlockState(worldAccess, mutable, Blocks.OBSIDIAN.defaultState());
-            } else if (mutable.getY() > 65) {
-                this.setBlockState(worldAccess, mutable, Blocks.AIR.defaultState());
+            if (blockPos2.squaredDistanceTo(blockPos.getX(), blockPos2.getY(), blockPos.getZ()) <= i * i + 1 && blockPos2.getY() < c_2547748.m_1248177()) {
+                this.setBlockState(worldAccess, blockPos2, Blocks.OBSIDIAN.defaultState());
+            } else if (blockPos2.getY() > 65) {
+                this.setBlockState(worldAccess, blockPos2, Blocks.AIR.defaultState());
             }
         }
 
@@ -81,7 +81,7 @@ public class EndIslandDecorator extends Feature<C_2799107> {
             int j = -2;
             int k = 2;
             int l = 3;
-            BlockPos.Mutable mutable2 = new BlockPos.Mutable();
+            BlockPos.Mutable mutable = new BlockPos.Mutable();
 
             for (int m = -2; m <= 2; m++) {
                 for (int n = -2; n <= 2; n++) {
@@ -98,7 +98,7 @@ public class EndIslandDecorator extends Feature<C_2799107> {
                                 .set(IronBarsBlock.SOUTH, bl4 && n != 2)
                                 .set(IronBarsBlock.WEST, bl5 && m != -2)
                                 .set(IronBarsBlock.EAST, bl5 && m != 2);
-                            this.setBlockState(worldAccess, mutable2.set(blockPos.getX() + m, c_2547748.m_1248177() + o, blockPos.getZ() + n), blockState);
+                            this.setBlockState(worldAccess, mutable.set(blockPos.getX() + m, c_2547748.m_1248177() + o, blockPos.getZ() + n), blockState);
                         }
                     }
                 }

@@ -56,7 +56,7 @@ public class RecipeUnlockedTrigger implements CriterionTrigger<RecipeUnlockedTri
         return new RecipeUnlockedTrigger.Instance(identifier);
     }
 
-    public void run(ServerPlayerEntity serverPlayerEntity, Recipe recipe) {
+    public void run(ServerPlayerEntity serverPlayerEntity, Recipe<?> recipe) {
         RecipeUnlockedTrigger.PlayerListeners playerListeners = this.players.get(serverPlayerEntity.getAdvancements());
         if (playerListeners != null) {
             playerListeners.run(recipe);
@@ -78,7 +78,7 @@ public class RecipeUnlockedTrigger implements CriterionTrigger<RecipeUnlockedTri
             return jsonObject;
         }
 
-        public boolean run(Recipe recipe) {
+        public boolean run(Recipe<?> recipe) {
             return this.recipe.equals(recipe.getId());
         }
     }
@@ -103,7 +103,7 @@ public class RecipeUnlockedTrigger implements CriterionTrigger<RecipeUnlockedTri
             this.listeners.remove(listener);
         }
 
-        public void run(Recipe recipe) {
+        public void run(Recipe<?> recipe) {
             List<CriterionTrigger.Listener<RecipeUnlockedTrigger.Instance>> list = null;
 
             for (CriterionTrigger.Listener<RecipeUnlockedTrigger.Instance> listener : this.listeners) {

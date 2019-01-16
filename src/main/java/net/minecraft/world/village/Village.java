@@ -82,7 +82,12 @@ public class Village {
         for (int i = 0; i < 10; i++) {
             BlockPos blockPos2 = blockPos.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);
             if (this.contains(blockPos2)) {
-                IronGolemEntity ironGolemEntity = EntityType.IRON_GOLEM.m_9068353(this.world, null, null, null, blockPos2, C_6558498.f_9632671, false, false);
+                EntityType<IronGolemEntity> entityType = EntityType.IRON_GOLEM;
+                if (!this.world.hasNoCollisions(null, entityType.m_5261786(blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5))) {
+                    return null;
+                }
+
+                IronGolemEntity ironGolemEntity = entityType.m_9068353(this.world, null, null, null, blockPos2, C_6558498.f_9632671, false, false);
                 if (ironGolemEntity != null) {
                     if (ironGolemEntity.canSpawn(this.world, C_6558498.f_9632671) && ironGolemEntity.isUnobstructed(this.world)) {
                         this.world.addEntity(ironGolemEntity);

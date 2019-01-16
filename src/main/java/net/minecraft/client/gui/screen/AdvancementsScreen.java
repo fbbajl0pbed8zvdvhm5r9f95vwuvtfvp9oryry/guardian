@@ -136,7 +136,12 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             }
 
             GlStateManager.enableRescaleNormal();
-            GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
             Lighting.turnOnGui();
 
             for (AdvancementsTab advancementsTab2 : this.tabs.values()) {

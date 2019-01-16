@@ -8,9 +8,9 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BinaryOperator;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.AnchorArgument;
@@ -398,18 +398,13 @@ public class CommandSourceStack implements SuggestionProvider {
     }
 
     @Override
-    public Collection<Identifier> getAvailableRecipes() {
+    public Stream<Identifier> getAvailableRecipes() {
         return this.server.getCraftingManager().getLocations();
     }
 
     @Override
     public CompletableFuture<Suggestions> suggest(CommandContext<SuggestionProvider> commandContext, SuggestionsBuilder suggestionsBuilder) {
         return null;
-    }
-
-    @Override
-    public Collection<SuggestionProvider.Coordinate> getCoordinates(boolean bl) {
-        return Collections.singleton(SuggestionProvider.Coordinate.DEFAULT_GLOBAL);
     }
 }
 

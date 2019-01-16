@@ -63,7 +63,6 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
     public ShulkerEntity(World world) {
         super(EntityType.SHULKER, world);
-        this.setSize(1.0F, 1.0F);
         this.lastBodyYaw = 180.0F;
         this.bodyYaw = 180.0F;
         this.immuneToFire = true;

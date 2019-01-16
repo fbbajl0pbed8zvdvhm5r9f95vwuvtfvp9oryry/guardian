@@ -12,6 +12,8 @@ import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.crafting.recipe.RecipeSerializers;
+import net.minecraft.crafting.recipe.RecipeType;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityType;
@@ -66,7 +68,7 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
     public static final Registry<StatusEffect> STATUS_EFFECT = m_5840002("mob_effect", new IdRegistry<>(), () -> StatusEffects.LUCK);
     public static final DefaultedIdRegistry<Block> BLOCK = m_5840002("block", new DefaultedIdRegistry<>("air"), () -> Blocks.AIR);
     public static final Registry<Enchantment> ENCHANTMENT = m_5840002("enchantment", new IdRegistry<>(), () -> Enchantments.FORTUNE);
-    public static final Registry<EntityType<?>> ENTITY_TYPE = m_5840002("entity_type", new IdRegistry<>(), () -> EntityType.CREEPER);
+    public static final DefaultedIdRegistry<EntityType<?>> ENTITY_TYPE = m_5840002("entity_type", new DefaultedIdRegistry<>("pig"), () -> EntityType.PIG);
     public static final DefaultedIdRegistry<Item> ITEM = m_5840002("item", new DefaultedIdRegistry<>("air"), () -> Items.AIR);
     public static final Registry<Potion> POTION = m_5840002("potion", new DefaultedIdRegistry<>("empty"), () -> Potions.EMPTY);
     public static final Registry<AbstractWorldCarver<?>> f_2837960 = m_5840002("carver", new IdRegistry<>(), () -> AbstractWorldCarver.f_6096565);
@@ -94,6 +96,10 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
     public static final Registry<C_8763705> f_2367048 = m_5840002("structure_processor", new IdRegistry<>(), () -> C_8763705.f_4867946);
     public static final Registry<C_3914457> f_4129840 = m_5840002("structure_pool_element", new IdRegistry<>(), () -> C_3914457.f_3634746);
     public static final Registry<C_1533903<?>> f_8491293 = m_5840002("menu", new IdRegistry<>(), () -> C_1533903.f_6242683);
+    public static final Registry<RecipeType<?>> RECIPE_TYPE = m_5840002("recipe_type", new IdRegistry<>(), () -> RecipeType.CRAFTING);
+    public static final Registry<RecipeSerializers<?>> RECIPE_SERIALIZER = m_5840002(
+        "recipe_serializer", new IdRegistry<>(), () -> RecipeSerializers.SHAPELESS_RECIPE
+    );
     public static final Registry<StatType<?>> STAT = register("stat_type", new IdRegistry<>());
     public static final DefaultedIdRegistry<C_7594746> f_0855735 = m_5840002("villager_type", new DefaultedIdRegistry<>("plains"), () -> C_7594746.f_6284939);
     public static final DefaultedIdRegistry<C_2686800> f_6709405 = m_5840002(

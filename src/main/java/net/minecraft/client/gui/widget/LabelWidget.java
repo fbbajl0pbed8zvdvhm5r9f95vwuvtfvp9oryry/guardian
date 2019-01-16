@@ -28,7 +28,12 @@ public class LabelWidget extends GuiElement implements GuiEventListener {
     public void render(int i, int j, float f) {
         if (this.visible) {
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
             this.renderBorder(i, j, f);
             int k = this.y + this.height / 2 + this.offset / 2;
             int l = k - this.text.size() * 10 / 2;

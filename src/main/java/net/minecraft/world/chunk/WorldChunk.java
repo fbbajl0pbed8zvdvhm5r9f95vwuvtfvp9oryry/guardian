@@ -661,9 +661,7 @@ public class WorldChunk implements ChunkAccess {
     @Override
     public Stream<BlockPos> getLights() {
         return StreamSupport.stream(
-                BlockPos.Mutable.iterateRegion(
-                        this.pos.getMinBlockPosX(), 0, this.pos.getMinBlockPosZ(), this.pos.getMaxBlockPosX(), 255, this.pos.getMaxBlockPosZ()
-                    )
+                BlockPos.iterateRegion(this.pos.getMinBlockPosX(), 0, this.pos.getMinBlockPosZ(), this.pos.getMaxBlockPosX(), 255, this.pos.getMaxBlockPosZ())
                     .spliterator(),
                 false
             )

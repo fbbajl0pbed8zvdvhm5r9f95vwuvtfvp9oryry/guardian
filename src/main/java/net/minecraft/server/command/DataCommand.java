@@ -173,27 +173,32 @@ public class DataCommand {
 
     public static int m_3293149(int i, NbtCompound nbtCompound, NbtPathArgument.NbtPath nbtPath, List<NbtElement> list) throws CommandSyntaxException {
         Collection<NbtElement> collection = nbtPath.m_7147142(nbtCompound, NbtList::new);
+        int j = 0;
 
         for (NbtElement nbtElement : collection) {
             if (!(nbtElement instanceof NbtCollection)) {
                 throw f_5703306.create(nbtElement);
             }
 
+            boolean bl = false;
             NbtCollection<?> nbtCollection = (NbtCollection<?>)nbtElement;
-            int j = i < 0 ? nbtCollection.size() + i + 1 : i;
+            int k = i < 0 ? nbtCollection.size() + i + 1 : i;
 
             for (NbtElement nbtElement2 : list) {
                 try {
-                    nbtCollection.addUnchecked(j, nbtElement2.copy());
+                    if (nbtCollection.addUnchecked(k, nbtElement2.copy())) {
+                        k++;
+                        bl = true;
+                    }
                 } catch (IndexOutOfBoundsException indexOutOfBoundsException) {
-                    throw f_4687382.create(j);
+                    throw f_4687382.create(k);
                 }
-
-                j++;
             }
+
+            j += bl ? 1 : 0;
         }
 
-        return collection.size();
+        return j;
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> m_5522434(BiConsumer<ArgumentBuilder<CommandSourceStack, ?>, DataCommand.C_4872891> biConsumer) {
@@ -242,22 +247,20 @@ public class DataCommand {
         DataAccess dataAccess = dataSource.get(commandContext);
         NbtPathArgument.NbtPath nbtPath = NbtPathArgument.getNbtPath(commandContext, "targetPath");
         NbtCompound nbtCompound = dataAccess.getData();
-        NbtCompound nbtCompound2 = nbtCompound.copy();
-        int i = c_4147388.modify(commandContext, nbtCompound2, nbtPath, list);
-        if (nbtCompound.equals(nbtCompound2)) {
+        int i = c_4147388.modify(commandContext, nbtCompound, nbtPath, list);
+        if (i == 0) {
             throw DATA_MERGE_FAILED_EXCEPTION.create();
         }
 
-        dataAccess.setData(nbtCompound2);
+        dataAccess.setData(nbtCompound);
         commandContext.getSource().sendSuccess(dataAccess.getSuccessForModified(), true);
         return i;
     }
 
     private static int remove(CommandSourceStack commandSourceStack, DataAccess dataAccess, NbtPathArgument.NbtPath nbtPath) throws CommandSyntaxException {
         NbtCompound nbtCompound = dataAccess.getData();
-        NbtCompound nbtCompound2 = nbtCompound.copy();
         int i = nbtPath.remove(nbtCompound);
-        if (nbtCompound2.equals(nbtCompound)) {
+        if (i == 0) {
             throw DATA_MERGE_FAILED_EXCEPTION.create();
         }
 

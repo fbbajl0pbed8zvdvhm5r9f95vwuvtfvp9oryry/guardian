@@ -33,7 +33,7 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity, GuardianModel>
         if (guardianEntity.hasBeamTarget()) {
             LivingEntity livingEntity = guardianEntity.getLaserTarget();
             if (livingEntity != null) {
-                Vec3d vec3d = this.getLerpedPos(livingEntity, livingEntity.height * 0.5, 1.0F);
+                Vec3d vec3d = this.getLerpedPos(livingEntity, livingEntity.m_1368493() * 0.5, 1.0F);
                 Vec3d vec3d2 = this.getLerpedPos(guardianEntity, guardianEntity.getEyeHeight(), 1.0F);
                 if (culler.isVisible(new Box(vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y, vec3d.z))) {
                     return true;
@@ -67,13 +67,15 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity, GuardianModel>
             GlStateManager.depthMask(true);
             float j = 240.0F;
             GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, 240.0F, 240.0F);
-            GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_4318298, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
+            );
             float k = (float)guardianEntity.world.getTime() + h;
             float l = k * 0.5F % 1.0F;
             float m = guardianEntity.getEyeHeight();
             GlStateManager.pushMatrix();
             GlStateManager.translatef((float)d, (float)e + m, (float)f);
-            Vec3d vec3d = this.getLerpedPos(livingEntity, livingEntity.height * 0.5, h);
+            Vec3d vec3d = this.getLerpedPos(livingEntity, livingEntity.m_1368493() * 0.5, h);
             Vec3d vec3d2 = this.getLerpedPos(guardianEntity, m, h);
             Vec3d vec3d3 = vec3d.subtract(vec3d2);
             double n = vec3d3.length() + 1.0;

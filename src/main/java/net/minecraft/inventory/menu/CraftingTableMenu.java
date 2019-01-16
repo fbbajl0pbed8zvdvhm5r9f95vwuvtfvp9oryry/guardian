@@ -1,9 +1,12 @@
 package net.minecraft.inventory.menu;
 
+import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.crafting.recipe.CraftingRecipe;
 import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.crafting.recipe.RecipeType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.CraftingInventory;
@@ -13,10 +16,13 @@ import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
+import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.unmapped.C_1533903;
 import net.minecraft.unmapped.C_3672670;
+import net.minecraft.world.World;
 
-public class CraftingTableMenu extends AbstractRecipeMenu<CraftingTableMenu> {
+public class CraftingTableMenu extends AbstractRecipeMenu<CraftingInventory> {
     private final CraftingInventory inventory = new CraftingInventory(this, 3, 3);
     private final ResultInventory resultInventory = new ResultInventory();
     private final C_3672670 world;
@@ -27,7 +33,7 @@ public class CraftingTableMenu extends AbstractRecipeMenu<CraftingTableMenu> {
     }
 
     public CraftingTableMenu(int i, PlayerInventory playerInventory, C_3672670 c_3672670) {
-        super(i);
+        super(C_1533903.f_9034094, i);
         this.world = c_3672670;
         this.player = playerInventory.player;
         this.addSlot(new CraftingResultSlot(playerInventory.player, this.inventory, this.resultInventory, 0, 124, 35));
@@ -49,14 +55,26 @@ public class CraftingTableMenu extends AbstractRecipeMenu<CraftingTableMenu> {
         }
     }
 
-    @Override
-    public C_1533903<CraftingTableMenu> m_1934261() {
-        return C_1533903.f_9034094;
+    protected static void m_1309317(int i, World world, PlayerEntity playerEntity, CraftingInventory craftingInventory, ResultInventory resultInventory) {
+        if (!world.isClient) {
+            ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)playerEntity;
+            ItemStack itemStack = ItemStack.EMPTY;
+            Optional<CraftingRecipe> optional = world.getServer().getCraftingManager().findRecipe(RecipeType.CRAFTING, craftingInventory, world);
+            if (optional.isPresent()) {
+                CraftingRecipe craftingRecipe = optional.get();
+                if (resultInventory.shouldCraftRecipe(world, serverPlayerEntity, craftingRecipe)) {
+                    itemStack = craftingRecipe.getResult(craftingInventory);
+                }
+            }
+
+            resultInventory.setItem(0, itemStack);
+            serverPlayerEntity.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(i, 0, itemStack));
+        }
     }
 
     @Override
     public void onContentsChanged(Inventory inventory) {
-        this.world.m_1622027((world, blockPos) -> this.updateCraftingMenuSlot(world, this.player, this.inventory, this.resultInventory));
+        this.world.m_1622027((world, blockPos) -> m_1309317(this.networkId, world, this.player, this.inventory, this.resultInventory));
     }
 
     @Override
@@ -71,7 +89,7 @@ public class CraftingTableMenu extends AbstractRecipeMenu<CraftingTableMenu> {
     }
 
     @Override
-    public boolean matches(Recipe recipe) {
+    public boolean matches(Recipe<? super CraftingInventory> recipe) {
         return recipe.matches(this.inventory, this.player.world);
     }
 
@@ -83,13 +101,7 @@ public class CraftingTableMenu extends AbstractRecipeMenu<CraftingTableMenu> {
 
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
-        return this.world
-            .m_5677294(
-                (world, blockPos) -> world.getBlockState(blockPos).getBlock() != Blocks.CRAFTING_TABLE
-                    ? false
-                    : playerEntity.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
-                true
-            );
+        return m_6513207(this.world, playerEntity, Blocks.CRAFTING_TABLE);
     }
 
     @Override

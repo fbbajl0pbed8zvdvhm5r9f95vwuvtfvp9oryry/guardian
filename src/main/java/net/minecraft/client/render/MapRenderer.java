@@ -11,7 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GameGui;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.resource.Identifier;
@@ -106,7 +106,9 @@ public class MapRenderer implements AutoCloseable {
             float f = 0.0F;
             MapRenderer.this.textureManager.bind(this.currentTexture);
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(GlStateManager.r.f_3216457, GlStateManager.l.f_9515699, GlStateManager.r.f_8999057, GlStateManager.l.f_4318298);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE
+            );
             GlStateManager.disableAlphaTest();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
             bufferBuilder.vertex(0.0, 128.0, -0.01F).texture(0.0, 1.0).nextVertex();
@@ -150,7 +152,7 @@ public class MapRenderer implements AutoCloseable {
                             0.0F + mapDecoration.getX() / 2.0F + 64.0F - o * p / 2.0F, 0.0F + mapDecoration.getY() / 2.0F + 64.0F + 4.0F, -0.025F
                         );
                         GlStateManager.scalef(p, p, 1.0F);
-                        GameGui.fill(-1, -1, (int)o, 9 - 1, Integer.MIN_VALUE);
+                        GuiElement.fill(-1, -1, (int)o, 9 - 1, Integer.MIN_VALUE);
                         GlStateManager.translatef(0.0F, 0.0F, -0.1F);
                         textRenderer.draw(string, 0.0F, 0.0F, -1);
                         GlStateManager.popMatrix();

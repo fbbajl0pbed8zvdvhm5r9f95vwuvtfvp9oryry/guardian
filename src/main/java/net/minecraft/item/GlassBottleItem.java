@@ -10,7 +10,9 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -39,13 +41,13 @@ public class GlassBottleItem extends Item {
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, new ItemStack(Items.DRAGON_BREATH)));
         }
 
-        HitResult hitResult = this.getUseTarget(world, playerEntity, true);
-        if (hitResult == null) {
+        HitResult hitResult = getUseTarget(world, playerEntity, C_8075157.C_2235948.f_5848911);
+        if (hitResult.getType() == HitResult.Type.MISS) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
-        if (hitResult.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos = hitResult.getPos();
+        if (hitResult.getType() == HitResult.Type.BLOCK) {
+            BlockPos blockPos = ((BlockHitResult)hitResult).getPos();
             if (!world.canModify(playerEntity, blockPos)) {
                 return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
             }

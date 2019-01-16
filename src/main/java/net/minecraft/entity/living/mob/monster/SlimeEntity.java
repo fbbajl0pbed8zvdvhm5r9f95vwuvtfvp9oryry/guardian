@@ -71,7 +71,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     protected void setSize(int i, boolean bl) {
         this.syncedData.set(SIZE, i);
-        this.setSize(0.51000005F * i, 0.51000005F * i);
+        this.setSize(0.51F * i, 0.51F * i);
         this.setPosition(this.x, this.y, this.z);
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(i * i);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.2F + 0.1F * i);
@@ -229,7 +229,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     public float getEyeHeight() {
-        return 0.625F * this.height;
+        return 0.625F * this.m_1368493();
     }
 
     protected boolean isBig() {

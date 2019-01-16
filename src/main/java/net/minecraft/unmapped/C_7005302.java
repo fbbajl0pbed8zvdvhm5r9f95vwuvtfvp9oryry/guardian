@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.BlockItem;
@@ -14,25 +15,46 @@ public class C_7005302 extends BlockItem {
         super(block, properties);
     }
 
+    @Nullable
     @Override
     public BlockPlaceContext m_0016982(BlockPlaceContext blockPlaceContext) {
         BlockPos blockPos = blockPlaceContext.getPos();
         World world = blockPlaceContext.getWorld();
         BlockState blockState = world.getBlockState(blockPos);
-        if (blockState.getBlock() == this.getBlock() && blockPlaceContext.getFace().getAxis() == Direction.Axis.Y) {
-            BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos).move(Direction.UP);
+        Block block = this.getBlock();
+        if (blockState.getBlock() != block) {
+            return blockPlaceContext;
+        }
 
-            while (blockState.getBlock() == this.getBlock() && !World.isOutsideWorldHeight(mutable)) {
-                blockState = world.getBlockState(mutable);
-                if (blockState.isAir()) {
-                    return BlockPlaceContext.m_7193696(blockPlaceContext, mutable, Direction.UP);
+        Direction direction;
+        if (blockPlaceContext.isSneaking()) {
+            direction = blockPlaceContext.m_6146395() ? blockPlaceContext.getFace().getOpposite() : blockPlaceContext.getFace();
+        } else {
+            direction = blockPlaceContext.getFace() == Direction.UP ? blockPlaceContext.getFacing() : Direction.UP;
+        }
+
+        int i = 0;
+        BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos).move(direction);
+
+        while (i < 7 && World.contains(mutable)) {
+            blockState = world.getBlockState(mutable);
+            if (blockState.getBlock() != this.getBlock()) {
+                if (blockState.canBeReplaced(blockPlaceContext)) {
+                    return BlockPlaceContext.m_7193696(blockPlaceContext, mutable, direction);
                 }
 
-                mutable.move(Direction.UP);
+                return BlockPlaceContext.m_7193696(
+                    blockPlaceContext, blockPlaceContext.getPos().offset(blockPlaceContext.getFace()), blockPlaceContext.getFace()
+                );
+            }
+
+            mutable.move(direction);
+            if (direction.getAxis().isHorizontal()) {
+                i++;
             }
         }
 
-        return blockPlaceContext;
+        return null;
     }
 }
 

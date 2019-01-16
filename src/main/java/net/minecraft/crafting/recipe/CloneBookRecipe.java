@@ -3,7 +3,6 @@ package net.minecraft.crafting.recipe;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.WrittenBookItem;
@@ -17,17 +16,12 @@ public class CloneBookRecipe extends CustomRecipe {
         super(identifier);
     }
 
-    @Override
-    public boolean matches(Inventory inventory, World world) {
-        if (!(inventory instanceof CraftingInventory)) {
-            return false;
-        }
-
+    public boolean matches(CraftingInventory craftingInventory, World world) {
         int i = 0;
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int j = 0; j < inventory.getSize(); j++) {
-            ItemStack itemStack2 = inventory.getItem(j);
+        for (int j = 0; j < craftingInventory.getSize(); j++) {
+            ItemStack itemStack2 = craftingInventory.getItem(j);
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.getItem() == Items.WRITTEN_BOOK) {
                     if (!itemStack.isEmpty()) {
@@ -48,13 +42,12 @@ public class CloneBookRecipe extends CustomRecipe {
         return !itemStack.isEmpty() && itemStack.hasNbt() && i > 0;
     }
 
-    @Override
-    public ItemStack getResult(Inventory inventory) {
+    public ItemStack getResult(CraftingInventory craftingInventory) {
         int i = 0;
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int j = 0; j < inventory.getSize(); j++) {
-            ItemStack itemStack2 = inventory.getItem(j);
+        for (int j = 0; j < craftingInventory.getSize(); j++) {
+            ItemStack itemStack2 = craftingInventory.getItem(j);
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.getItem() == Items.WRITTEN_BOOK) {
                     if (!itemStack.isEmpty()) {
@@ -83,12 +76,11 @@ public class CloneBookRecipe extends CustomRecipe {
         }
     }
 
-    @Override
-    public DefaultedList<ItemStack> getRemainder(Inventory inventory) {
-        DefaultedList<ItemStack> defaultedList = DefaultedList.of(inventory.getSize(), ItemStack.EMPTY);
+    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
+        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
 
         for (int i = 0; i < defaultedList.size(); i++) {
-            ItemStack itemStack = inventory.getItem(i);
+            ItemStack itemStack = craftingInventory.getItem(i);
             if (itemStack.getItem().hasRecipeRemainder()) {
                 defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
             } else if (itemStack.getItem() instanceof WrittenBookItem) {
@@ -103,7 +95,7 @@ public class CloneBookRecipe extends CustomRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializers<?> getSerializer() {
         return RecipeSerializers.CLONE_BOOK;
     }
 

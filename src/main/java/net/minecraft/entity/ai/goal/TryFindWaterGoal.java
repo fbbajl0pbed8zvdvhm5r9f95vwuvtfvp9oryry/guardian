@@ -21,7 +21,7 @@ public class TryFindWaterGoal extends Goal {
     public void start() {
         BlockPos blockPos = null;
 
-        for (BlockPos blockPos2 : BlockPos.Mutable.iterateRegionMutable(
+        for (BlockPos blockPos2 : BlockPos.iterateRegion(
             MathHelper.floor(this.mob.x - 2.0),
             MathHelper.floor(this.mob.y - 2.0),
             MathHelper.floor(this.mob.z - 2.0),

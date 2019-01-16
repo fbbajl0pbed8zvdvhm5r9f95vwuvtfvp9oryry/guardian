@@ -84,6 +84,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
 
             this.onTextChanged(this.id, string);
             this.setCursorToEnd();
+            this.setSelectionEnd(this.selectionStart);
         }
     }
 
@@ -451,7 +452,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
         GlStateManager.color4f(0.0F, 0.0F, 255.0F, 255.0F);
         GlStateManager.disableTexture();
         GlStateManager.enableColorLogicOp();
-        GlStateManager.logicOp(GlStateManager.o.OR_REVERSE);
+        GlStateManager.logicOp(GlStateManager.n.OR_REVERSE);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
         bufferBuilder.vertex(i, l, 0.0).nextVertex();
         bufferBuilder.vertex(k, l, 0.0).nextVertex();

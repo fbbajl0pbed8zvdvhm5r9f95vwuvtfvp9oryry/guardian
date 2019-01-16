@@ -5,8 +5,9 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.crafting.recipe.CampfireRecipe;
-import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.crafting.recipe.RecipeType;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.SimpleInventory;
@@ -57,12 +58,14 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
             if (!itemStack.isEmpty()) {
                 this.cookingTime[i]++;
                 if (this.cookingTime[i] >= this.cookingTotalTime[i]) {
-                    CampfireBlockEntity.EmptyInventory emptyInventory = new CampfireBlockEntity.EmptyInventory(itemStack);
-                    Recipe recipe = this.world.getCraftingManager().findRecipe(emptyInventory, this.world);
+                    Inventory inventory = new SimpleInventory(itemStack);
+                    ItemStack itemStack2 = this.world
+                        .getCraftingManager()
+                        .findRecipe(RecipeType.CAMPFIRE, inventory, this.world)
+                        .map(campfireRecipe -> campfireRecipe.getResult(inventory))
+                        .orElse(itemStack);
                     BlockPos blockPos = this.getPos();
-                    InventoryUtils.dropItem(
-                        this.world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), recipe == null ? itemStack : recipe.getResult(emptyInventory)
-                    );
+                    InventoryUtils.dropItem(this.world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
                     this.inventory.set(i, ItemStack.EMPTY);
                     this.m_3808300();
                 }
@@ -81,15 +84,18 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
                 }
             }
 
-            for (int j = 0; j < this.inventory.size(); j++) {
-                double d = blockPos.getX() + 0.5;
-                double e = blockPos.getZ() + 0.5;
-                if (!this.inventory.get(j).isEmpty() && random.nextFloat() < 0.2F) {
-                    for (int k = 0; k < 5; k++) {
-                        Direction direction = Direction.byIdHorizontal(k);
-                        world.addParticle(
-                            ParticleTypes.SMOKE, d + 0.2 * direction.getOffsetX(), blockPos.getY(), e + 0.2 * direction.getOffsetZ(), 0.0, 5.0E-4, 0.0
-                        );
+            int j = this.getBlockState().get(CampfireBlock.FACING).getIdHorizontal();
+
+            for (int k = 0; k < this.inventory.size(); k++) {
+                if (!this.inventory.get(k).isEmpty() && random.nextFloat() < 0.2F) {
+                    Direction direction = Direction.byIdHorizontal(Math.floorMod(k + j, 4));
+                    float f = 0.3125F;
+                    double d = blockPos.getX() + 0.5 - direction.getOffsetX() * 0.3125F + direction.clockwiseY().getOffsetX() * 0.3125F;
+                    double e = blockPos.getY() + 0.5;
+                    double g = blockPos.getZ() + 0.5 - direction.getOffsetZ() * 0.3125F + direction.clockwiseY().getOffsetZ() * 0.3125F;
+
+                    for (int l = 0; l < 4; l++) {
+                        world.addParticle(ParticleTypes.SMOKE, d, e, g, 0.0, 5.0E-4, 0.0);
                     }
                 }
             }
@@ -144,14 +150,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
     public Optional<CampfireRecipe> m_4171118(ItemStack itemStack) {
         return this.inventory.stream().noneMatch(ItemStack::isEmpty)
             ? Optional.empty()
-            : this.world
-                .getCraftingManager()
-                .getRecipes()
-                .stream()
-                .filter(CampfireRecipe.class::isInstance)
-                .map(CampfireRecipe.class::cast)
-                .filter(campfireRecipe -> campfireRecipe.getIngredients().get(0).test(itemStack))
-                .findFirst();
+            : this.world.getCraftingManager().findRecipe(RecipeType.CAMPFIRE, new SimpleInventory(itemStack), this.world);
     }
 
     public boolean m_6734208(ItemStack itemStack, int i) {
@@ -182,13 +181,6 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
     public void m_7773542() {
         InventoryUtils.m_0306494(this.getWorld(), this.getPos(), this.m_5026398());
         this.m_3808300();
-    }
-
-    public static class EmptyInventory extends SimpleInventory {
-        public EmptyInventory(ItemStack itemStack) {
-            super(1);
-            this.setItem(0, itemStack);
-        }
     }
 }
 

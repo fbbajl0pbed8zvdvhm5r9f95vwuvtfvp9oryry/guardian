@@ -14,9 +14,11 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.unmapped.C_3672670;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -30,8 +32,8 @@ public class AnvilBlock extends FallingBlock {
     private static final VoxelShape LEG_1_SHAPE_Z = Block.block(4.0, 4.0, 3.0, 12.0, 5.0, 13.0);
     private static final VoxelShape LEG_2_SHAPE_Z = Block.block(6.0, 5.0, 4.0, 10.0, 10.0, 12.0);
     private static final VoxelShape TOP_SHAPE_Z = Block.block(3.0, 10.0, 0.0, 13.0, 16.0, 16.0);
-    private static final VoxelShape SHAPE_Z = VoxelShapes.or(BASE_SHAPE, VoxelShapes.or(LEG_1_SHAPE_X, VoxelShapes.or(LEG_2_SHAPE_X, TOP_SHAPE_X)));
-    private static final VoxelShape SHAPE_X = VoxelShapes.or(BASE_SHAPE, VoxelShapes.or(LEG_1_SHAPE_Z, VoxelShapes.or(LEG_2_SHAPE_Z, TOP_SHAPE_Z)));
+    private static final VoxelShape SHAPE_Z = VoxelShapes.m_9082431(BASE_SHAPE, LEG_1_SHAPE_X, LEG_2_SHAPE_X, TOP_SHAPE_X);
+    private static final VoxelShape SHAPE_X = VoxelShapes.m_9082431(BASE_SHAPE, LEG_1_SHAPE_Z, LEG_2_SHAPE_Z, TOP_SHAPE_Z);
     private static final TranslatableText f_1744735 = new TranslatableText("container.repair");
 
     public AnvilBlock(Block.Properties properties) {
@@ -46,15 +48,7 @@ public class AnvilBlock extends FallingBlock {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         playerEntity.m_4386806(blockState.m_6834596(world, blockPos));
         return true;
@@ -67,7 +61,7 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         Direction direction = blockState.get(FACING);
         return direction.getAxis() == Direction.Axis.X ? SHAPE_Z : SHAPE_X;
     }

@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleOptions;
@@ -38,8 +39,8 @@ public interface FluidState extends State<FluidState> {
         return this.getFluid().isEmpty();
     }
 
-    default float getHeight() {
-        return this.getFluid().getHeight(this);
+    default float getHeight(BlockView blockView, BlockPos blockPos) {
+        return this.getFluid().getHeight(this, blockView, blockPos);
     }
 
     default int getLevel() {
@@ -105,8 +106,8 @@ public interface FluidState extends State<FluidState> {
         return this.getFluid().getBlastResistance();
     }
 
-    default boolean canBeReplaced(Fluid fluid, Direction direction) {
-        return this.getFluid().canBeReplaced(this, fluid, direction);
+    default boolean canBeReplaced(BlockView blockView, BlockPos blockPos, Fluid fluid, Direction direction) {
+        return this.getFluid().canBeReplaced(this, blockView, blockPos, fluid, direction);
     }
 
     static <T> Dynamic<T> m_7590702(DynamicOps<T> dynamicOps, FluidState fluidState) {
@@ -156,6 +157,10 @@ public interface FluidState extends State<FluidState> {
         }
 
         return fluidState;
+    }
+
+    default VoxelShape m_3332739(BlockView blockView, BlockPos blockPos) {
+        return this.getFluid().m_8082778(this, blockView, blockPos);
     }
 }
 

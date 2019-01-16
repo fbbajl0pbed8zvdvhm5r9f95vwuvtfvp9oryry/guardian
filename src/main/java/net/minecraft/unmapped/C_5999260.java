@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -48,7 +49,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -85,7 +85,6 @@ public class C_5999260 extends AnimalEntity {
 
     public C_5999260(World world) {
         super(EntityType.f_2876185, world);
-        this.setSize(1.3F, 1.25F);
         this.movementControl = new C_5999260.C_7221784(this);
         if (!this.isBaby()) {
             this.setCanPickupLoot(true);
@@ -157,7 +156,7 @@ public class C_5999260 extends AnimalEntity {
 
     public void m_3568564(C_5999260.C_1414314 c_1414314) {
         if (c_1414314.m_8101395() > 6) {
-            c_1414314 = this.m_9075451();
+            c_1414314 = C_5999260.C_1414314.m_5766328(this.random);
         }
 
         this.syncedData.set(f_8721103, (byte)c_1414314.m_8101395());
@@ -169,7 +168,7 @@ public class C_5999260 extends AnimalEntity {
 
     public void m_8230535(C_5999260.C_1414314 c_1414314) {
         if (c_1414314.m_8101395() > 6) {
-            c_1414314 = this.m_9075451();
+            c_1414314 = C_5999260.C_1414314.m_5766328(this.random);
         }
 
         this.syncedData.set(f_1984654, (byte)c_1414314.m_8101395());
@@ -282,23 +281,6 @@ public class C_5999260 extends AnimalEntity {
 
     public boolean m_5066737() {
         return this.m_6212121() == C_5999260.C_1414314.f_7432946;
-    }
-
-    private C_5999260.C_1414314 m_9075451() {
-        int i = this.random.nextInt(16);
-        if (i == 0) {
-            return C_5999260.C_1414314.f_7688754;
-        } else if (i == 1) {
-            return C_5999260.C_1414314.f_2325089;
-        } else if (i == 2) {
-            return C_5999260.C_1414314.f_6950223;
-        } else if (i == 4) {
-            return C_5999260.C_1414314.f_7432946;
-        } else if (i < 9) {
-            return C_5999260.C_1414314.f_7710437;
-        } else {
-            return i < 11 ? C_5999260.C_1414314.f_9417182 : C_5999260.C_1414314.f_8824659;
-        }
     }
 
     @Override
@@ -504,9 +486,9 @@ public class C_5999260 extends AnimalEntity {
         this.world
             .addParticle(
                 ParticleTypes.f_6323916,
-                this.x - (this.width + 1.0F) * 0.5 * MathHelper.sin(this.bodyYaw * (float) (Math.PI / 180.0)),
+                this.x - (this.m_2698934() + 1.0F) * 0.5 * MathHelper.sin(this.bodyYaw * (float) (Math.PI / 180.0)),
                 this.y + this.getEyeHeight() - 0.1F,
-                this.z + (this.width + 1.0F) * 0.5 * MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0)),
+                this.z + (this.m_2698934() + 1.0F) * 0.5 * MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0)),
                 this.velocityX,
                 0.0,
                 this.velocityZ
@@ -574,8 +556,8 @@ public class C_5999260 extends AnimalEntity {
     public EntityData initialize(
         WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
     ) {
-        this.m_3568564(this.m_9075451());
-        this.m_8230535(this.m_9075451());
+        this.m_3568564(C_5999260.C_1414314.m_5766328(this.random));
+        this.m_8230535(C_5999260.C_1414314.m_5766328(this.random));
         this.m_5525076();
         return super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
     }
@@ -584,9 +566,9 @@ public class C_5999260 extends AnimalEntity {
         if (c_59992602 == null) {
             if (this.random.nextBoolean()) {
                 this.m_3568564(c_5999260.m_1222775());
-                this.m_8230535(this.m_9075451());
+                this.m_8230535(C_5999260.C_1414314.m_5766328(this.random));
             } else {
-                this.m_3568564(this.m_9075451());
+                this.m_3568564(C_5999260.C_1414314.m_5766328(this.random));
                 this.m_8230535(c_5999260.m_1222775());
             }
         } else if (this.random.nextBoolean()) {
@@ -598,11 +580,11 @@ public class C_5999260 extends AnimalEntity {
         }
 
         if (this.random.nextInt(32) == 0) {
-            this.m_3568564(this.m_9075451());
+            this.m_3568564(C_5999260.C_1414314.m_5766328(this.random));
         }
 
         if (this.random.nextInt(32) == 0) {
-            this.m_8230535(this.m_9075451());
+            this.m_8230535(C_5999260.C_1414314.m_5766328(this.random));
         }
     }
 
@@ -758,13 +740,13 @@ public class C_5999260 extends AnimalEntity {
     }
 
     public enum C_1414314 {
-        f_8824659(0, "normal", false, "textures/entity/panda/panda.png"),
-        f_7688754(1, "lazy", false, "textures/entity/panda/lazy_panda.png"),
-        f_2325089(2, "worried", false, "textures/entity/panda/worried_panda.png"),
-        f_6950223(3, "playful", false, "textures/entity/panda/playful_panda.png"),
-        f_9417182(4, "brown", true, "textures/entity/panda/brown_panda.png"),
-        f_7710437(5, "weak", true, "textures/entity/panda/weak_panda.png"),
-        f_7432946(6, "aggressive", false, "textures/entity/panda/aggressive_panda.png");
+        f_8824659(0, "normal", false),
+        f_7688754(1, "lazy", false),
+        f_2325089(2, "worried", false),
+        f_6950223(3, "playful", false),
+        f_9417182(4, "brown", true),
+        f_7710437(5, "weak", true),
+        f_7432946(6, "aggressive", false);
 
         private static final C_5999260.C_1414314[] f_2292055 = Arrays.stream(values())
             .sorted(Comparator.comparingInt(C_5999260.C_1414314::m_8101395))
@@ -772,13 +754,11 @@ public class C_5999260 extends AnimalEntity {
         private final int f_1006675;
         private final String f_3320651;
         private final boolean f_7456178;
-        private final Identifier f_7860902;
 
-        C_1414314(int i, String string, boolean bl, String string2) {
+        C_1414314(int i, String string, boolean bl) {
             this.f_1006675 = i;
             this.f_3320651 = string;
             this.f_7456178 = bl;
-            this.f_7860902 = new Identifier(string2);
         }
 
         public int m_8101395() {
@@ -801,11 +781,6 @@ public class C_5999260 extends AnimalEntity {
             }
         }
 
-        @Environment(EnvType.CLIENT)
-        public Identifier m_6156236() {
-            return this.f_7860902;
-        }
-
         public static C_5999260.C_1414314 m_2075095(int i) {
             if (i < 0 || i >= f_2292055.length) {
                 i = 0;
@@ -822,6 +797,23 @@ public class C_5999260 extends AnimalEntity {
             }
 
             return f_8824659;
+        }
+
+        public static C_5999260.C_1414314 m_5766328(Random random) {
+            int i = random.nextInt(16);
+            if (i == 0) {
+                return f_7688754;
+            } else if (i == 1) {
+                return f_2325089;
+            } else if (i == 2) {
+                return f_6950223;
+            } else if (i == 4) {
+                return f_7432946;
+            } else if (i < 9) {
+                return f_7710437;
+            } else {
+                return i < 11 ? f_9417182 : f_8824659;
+            }
         }
     }
 

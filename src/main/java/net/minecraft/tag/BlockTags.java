@@ -16,6 +16,7 @@ public class BlockTags {
     public static final Tag<Block> WOODEN_DOORS = register("wooden_doors");
     public static final Tag<Block> WOODEN_STAIRS = register("wooden_stairs");
     public static final Tag<Block> WOODEN_SLABS = register("wooden_slabs");
+    public static final Tag<Block> f_4833841 = register("wooden_fences");
     public static final Tag<Block> WOODEN_PRESSURE_PLATES = register("wooden_pressure_plates");
     public static final Tag<Block> WOODEN_TRAPDOORS = register("wooden_trapdoors");
     public static final Tag<Block> DOORS = register("doors");

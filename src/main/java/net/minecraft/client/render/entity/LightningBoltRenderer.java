@@ -23,7 +23,7 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBoltEntity> {
         GlStateManager.disableTexture();
         GlStateManager.disableLighting();
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_4318298);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         double[] ds = new double[8];
         double[] es = new double[8];
         double i = 0.0;

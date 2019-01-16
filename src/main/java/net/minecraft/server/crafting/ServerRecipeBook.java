@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.RecipeBook;
@@ -25,11 +26,11 @@ public class ServerRecipeBook extends RecipeBook {
         this.craftingManager = craftingManager;
     }
 
-    public int addRecipes(Collection<Recipe> collection, ServerPlayerEntity serverPlayerEntity) {
+    public int addRecipes(Collection<Recipe<?>> collection, ServerPlayerEntity serverPlayerEntity) {
         List<Identifier> list = Lists.newArrayList();
         int i = 0;
 
-        for (Recipe recipe : collection) {
+        for (Recipe<?> recipe : collection) {
             Identifier identifier = recipe.getId();
             if (!this.recipes.contains(identifier) && !recipe.isSpecial()) {
                 this.add(identifier);
@@ -44,11 +45,11 @@ public class ServerRecipeBook extends RecipeBook {
         return i;
     }
 
-    public int removeRecipes(Collection<Recipe> collection, ServerPlayerEntity serverPlayerEntity) {
+    public int removeRecipes(Collection<Recipe<?>> collection, ServerPlayerEntity serverPlayerEntity) {
         List<Identifier> list = Lists.newArrayList();
         int i = 0;
 
-        for (Recipe recipe : collection) {
+        for (Recipe<?> recipe : collection) {
             Identifier identifier = recipe.getId();
             if (this.recipes.contains(identifier)) {
                 this.remove(identifier);
@@ -102,11 +103,11 @@ public class ServerRecipeBook extends RecipeBook {
 
         for (int i = 0; i < nbtList.size(); i++) {
             Identifier identifier = new Identifier(nbtList.getString(i));
-            Recipe recipe = this.craftingManager.getRecipe(identifier);
-            if (recipe == null) {
+            Optional<? extends Recipe<?>> optional = this.craftingManager.getRecipe(identifier);
+            if (!optional.isPresent()) {
                 LOGGER.error("Tried to load unrecognized recipe: {} removed now.", identifier);
             } else {
-                this.add(recipe);
+                this.add((Recipe<?>)optional.get());
             }
         }
 
@@ -114,11 +115,11 @@ public class ServerRecipeBook extends RecipeBook {
 
         for (int j = 0; j < nbtList2.size(); j++) {
             Identifier identifier2 = new Identifier(nbtList2.getString(j));
-            Recipe recipe2 = this.craftingManager.getRecipe(identifier2);
-            if (recipe2 == null) {
+            Optional<? extends Recipe<?>> optional2 = this.craftingManager.getRecipe(identifier2);
+            if (!optional2.isPresent()) {
                 LOGGER.error("Tried to load unrecognized recipe: {} removed now.", identifier2);
             } else {
-                this.addHighlight(recipe2);
+                this.addHighlight((Recipe<?>)optional2.get());
             }
         }
     }

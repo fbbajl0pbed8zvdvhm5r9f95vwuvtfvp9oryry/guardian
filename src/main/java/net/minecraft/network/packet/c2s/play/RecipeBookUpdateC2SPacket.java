@@ -24,7 +24,7 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
     public RecipeBookUpdateC2SPacket() {
     }
 
-    public RecipeBookUpdateC2SPacket(Recipe recipe) {
+    public RecipeBookUpdateC2SPacket(Recipe<?> recipe) {
         this.purpose = RecipeBookUpdateC2SPacket.Purpose.SHOWN;
         this.recipe = recipe.getId();
     }

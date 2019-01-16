@@ -34,7 +34,12 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         BlockPos blockPos = this.minecraft.player.getSourceBlockPos();
         WorldView worldView = this.minecraft.player.world;
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.color4f(0.0F, 1.0F, 0.0F, 0.75F);
         GlStateManager.disableTexture();
         GlStateManager.lineWidth(6.0F);
@@ -42,7 +47,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             FluidState fluidState = worldView.getFluidState(blockPos2);
             if (fluidState.is(FluidTags.WATER)) {
-                double d = blockPos2.getY() + fluidState.getHeight();
+                double d = blockPos2.getY() + fluidState.getHeight(worldView, blockPos2);
                 WorldRenderer.renderShape(
                     new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, d, blockPos2.getZ() + 0.99F)
                         .moved(-this.x, -this.y, -this.z),
@@ -60,7 +65,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
                 DebugRenderer.m_5314584(
                     String.valueOf(fluidState2.getLevel()),
                     blockPos3.getX() + 0.5,
-                    blockPos3.getY() + fluidState2.getHeight(),
+                    blockPos3.getY() + fluidState2.getHeight(worldView, blockPos3),
                     blockPos3.getZ() + 0.5,
                     f,
                     -16777216

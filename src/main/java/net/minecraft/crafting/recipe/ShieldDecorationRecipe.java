@@ -3,7 +3,6 @@ package net.minecraft.crafting.recipe;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.BannerItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -16,17 +15,12 @@ public class ShieldDecorationRecipe extends CustomRecipe {
         super(identifier);
     }
 
-    @Override
-    public boolean matches(Inventory inventory, World world) {
-        if (!(inventory instanceof CraftingInventory)) {
-            return false;
-        }
-
+    public boolean matches(CraftingInventory craftingInventory, World world) {
         ItemStack itemStack = ItemStack.EMPTY;
         ItemStack itemStack2 = ItemStack.EMPTY;
 
-        for (int i = 0; i < inventory.getSize(); i++) {
-            ItemStack itemStack3 = inventory.getItem(i);
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack3 = craftingInventory.getItem(i);
             if (!itemStack3.isEmpty()) {
                 if (itemStack3.getItem() instanceof BannerItem) {
                     if (!itemStack2.isEmpty()) {
@@ -55,13 +49,12 @@ public class ShieldDecorationRecipe extends CustomRecipe {
         return !itemStack.isEmpty() && !itemStack2.isEmpty();
     }
 
-    @Override
-    public ItemStack getResult(Inventory inventory) {
+    public ItemStack getResult(CraftingInventory craftingInventory) {
         ItemStack itemStack = ItemStack.EMPTY;
         ItemStack itemStack2 = ItemStack.EMPTY;
 
-        for (int i = 0; i < inventory.getSize(); i++) {
-            ItemStack itemStack3 = inventory.getItem(i);
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack3 = craftingInventory.getItem(i);
             if (!itemStack3.isEmpty()) {
                 if (itemStack3.getItem() instanceof BannerItem) {
                     itemStack = itemStack3;
@@ -89,7 +82,7 @@ public class ShieldDecorationRecipe extends CustomRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializers<?> getSerializer() {
         return RecipeSerializers.SHIELD_DECORATION;
     }
 }

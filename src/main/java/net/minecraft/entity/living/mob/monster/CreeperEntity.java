@@ -46,7 +46,6 @@ public class CreeperEntity extends MonsterEntity {
 
     public CreeperEntity(World world) {
         super(EntityType.CREEPER, world);
-        this.setSize(0.6F, 1.7F);
     }
 
     @Override

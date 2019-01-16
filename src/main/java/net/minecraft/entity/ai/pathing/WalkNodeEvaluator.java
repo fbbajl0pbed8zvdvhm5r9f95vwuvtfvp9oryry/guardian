@@ -169,7 +169,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
         PathBlockingType pathBlockingType = this.getBlockingType(this.mob, i, j, k);
         float f = this.mob.getPathfindingPenalty(pathBlockingType);
-        double g = this.mob.width / 2.0;
+        double g = this.mob.m_2698934() / 2.0;
         if (f >= 0.0F) {
             pathNode = this.getNode(i, j, k);
             pathNode.type = pathBlockingType;
@@ -182,10 +182,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
         if (pathNode == null && l > 0 && pathBlockingType != PathBlockingType.FENCE && pathBlockingType != PathBlockingType.TRAPDOOR) {
             pathNode = this.getValidNode(i, j + 1, k, l - 1, d, direction);
-            if (pathNode != null && (pathNode.type == PathBlockingType.OPEN || pathNode.type == PathBlockingType.WALKABLE) && this.mob.width < 1.0F) {
+            if (pathNode != null && (pathNode.type == PathBlockingType.OPEN || pathNode.type == PathBlockingType.WALKABLE) && this.mob.m_2698934() < 1.0F) {
                 double h = i - direction.getOffsetX() + 0.5;
                 double m = k - direction.getOffsetZ() + 0.5;
-                Box box = new Box(h - g, j + 0.001, m - g, h + g, this.mob.height + m_9668633(this.world, blockPos.up()) - 0.002, m + g);
+                Box box = new Box(h - g, j + 0.001, m - g, h + g, this.mob.m_1368493() + m_9668633(this.world, blockPos.up()) - 0.002, m + g);
                 if (!this.mob.world.hasNoCollisions(null, box)) {
                     pathNode = null;
                 }
@@ -210,12 +210,12 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
 
         if (pathBlockingType == PathBlockingType.OPEN) {
-            Box box2 = new Box(i - g + 0.5, j + 0.001, k - g + 0.5, i + g + 0.5, j + this.mob.height, k + g + 0.5);
+            Box box2 = new Box(i - g + 0.5, j + 0.001, k - g + 0.5, i + g + 0.5, j + this.mob.m_1368493(), k + g + 0.5);
             if (!this.mob.world.hasNoCollisions(null, box2)) {
                 return null;
             }
 
-            if (this.mob.width >= 1.0F) {
+            if (this.mob.m_2698934() >= 1.0F) {
                 PathBlockingType pathBlockingType2 = this.getBlockingType(this.mob, i, j - 1, k);
                 if (pathBlockingType2 == PathBlockingType.BLOCKED) {
                     pathNode = this.getNode(i, j, k);
@@ -261,7 +261,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     public PathBlockingType getBlockingType(BlockView blockView, int i, int j, int k, MobEntity mobEntity, int l, int m, int n, boolean bl, boolean bl2) {
         EnumSet<PathBlockingType> enumSet = EnumSet.noneOf(PathBlockingType.class);
         PathBlockingType pathBlockingType = PathBlockingType.BLOCKED;
-        double d = mobEntity.width / 2.0;
+        double d = mobEntity.m_2698934() / 2.0;
         BlockPos blockPos = new BlockPos(mobEntity);
         pathBlockingType = this.m_2935662(blockView, i, j, k, l, m, n, bl, bl2, enumSet, pathBlockingType, blockPos);
         if (enumSet.contains(PathBlockingType.FENCE)) {

@@ -2,6 +2,8 @@ package net.minecraft.item;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -33,17 +35,18 @@ public class KnowledgeBookItem extends Item {
         if (nbtCompound != null && nbtCompound.contains("Recipes", 9)) {
             if (!world.isClient) {
                 NbtList nbtList = nbtCompound.getList("Recipes", 8);
-                List<Recipe> list = Lists.newArrayList();
+                List<Recipe<?>> list = Lists.newArrayList();
+                CraftingManager craftingManager = world.getServer().getCraftingManager();
 
                 for (int i = 0; i < nbtList.size(); i++) {
                     String string = nbtList.getString(i);
-                    Recipe recipe = world.getServer().getCraftingManager().getRecipe(new Identifier(string));
-                    if (recipe == null) {
+                    Optional<? extends Recipe<?>> optional = craftingManager.getRecipe(new Identifier(string));
+                    if (!optional.isPresent()) {
                         LOGGER.error("Invalid recipe: {}", string);
                         return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
                     }
 
-                    list.add(recipe);
+                    list.add((Recipe<?>)optional.get());
                 }
 
                 playerEntity.unlockRecipes(list);

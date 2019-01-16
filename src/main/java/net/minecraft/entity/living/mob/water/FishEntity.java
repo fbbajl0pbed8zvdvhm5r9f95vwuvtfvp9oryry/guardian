@@ -41,7 +41,7 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
 
     @Override
     public float getEyeHeight() {
-        return this.height * 0.65F;
+        return this.m_1368493() * 0.65F;
     }
 
     @Override

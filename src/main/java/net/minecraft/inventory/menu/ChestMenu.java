@@ -10,23 +10,23 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.unmapped.C_1533903;
 
-public abstract class ChestMenu<T extends ChestMenu<T>> extends InventoryMenu {
-    private final Inventory inventory;
-    private final int rows;
+public abstract class ChestMenu extends InventoryMenu {
+    private final Inventory f_1127305;
+    private final int f_9972523;
 
-    public ChestMenu(int i, PlayerInventory playerInventory, int j) {
-        this(i, playerInventory, new SimpleInventory(9 * j), j);
+    public ChestMenu(C_1533903<?> c_1533903, int i, PlayerInventory playerInventory, int j) {
+        this(c_1533903, i, playerInventory, new SimpleInventory(9 * j), j);
     }
 
-    public ChestMenu(int i, PlayerInventory playerInventory, Inventory inventory, int j) {
-        super(i);
+    public ChestMenu(C_1533903<?> c_1533903, int i, PlayerInventory playerInventory, Inventory inventory, int j) {
+        super(c_1533903, i);
         m_0878875(inventory, j * 9);
-        this.inventory = inventory;
-        this.rows = j;
+        this.f_1127305 = inventory;
+        this.f_9972523 = j;
         inventory.onOpen(playerInventory.player);
-        int k = (this.rows - 4) * 18;
+        int k = (this.f_9972523 - 4) * 18;
 
-        for (int l = 0; l < this.rows; l++) {
+        for (int l = 0; l < this.f_9972523; l++) {
             for (int m = 0; m < 9; m++) {
                 this.addSlot(new InventorySlot(inventory, m + l * 9, 8 + m * 18, 18 + l * 18));
             }
@@ -45,7 +45,7 @@ public abstract class ChestMenu<T extends ChestMenu<T>> extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
-        return this.inventory.isValid(playerEntity);
+        return this.f_1127305.isValid(playerEntity);
     }
 
     @Override
@@ -55,11 +55,11 @@ public abstract class ChestMenu<T extends ChestMenu<T>> extends InventoryMenu {
         if (inventorySlot != null && inventorySlot.hasItem()) {
             ItemStack itemStack2 = inventorySlot.getItem();
             itemStack = itemStack2.copy();
-            if (i < this.rows * 9) {
-                if (!this.moveItem(itemStack2, this.rows * 9, this.slots.size(), true)) {
+            if (i < this.f_9972523 * 9) {
+                if (!this.moveItem(itemStack2, this.f_9972523 * 9, this.slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItem(itemStack2, 0, this.rows * 9, false)) {
+            } else if (!this.moveItem(itemStack2, 0, this.f_9972523 * 9, false)) {
                 return ItemStack.EMPTY;
             }
 
@@ -76,45 +76,35 @@ public abstract class ChestMenu<T extends ChestMenu<T>> extends InventoryMenu {
     @Override
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
-        this.inventory.onClose(playerEntity);
+        this.f_1127305.onClose(playerEntity);
     }
 
     public Inventory getChest() {
-        return this.inventory;
+        return this.f_1127305;
     }
 
     @Environment(EnvType.CLIENT)
     public int m_9097764() {
-        return this.rows;
+        return this.f_9972523;
     }
 
-    public static class C_3500085 extends ChestMenu<ChestMenu.C_3500085> {
+    public static class C_3500085 extends ChestMenu {
         public C_3500085(int i, PlayerInventory playerInventory) {
-            super(i, playerInventory, 3);
+            super(C_1533903.f_9971792, i, playerInventory, 3);
         }
 
         public C_3500085(int i, PlayerInventory playerInventory, Inventory inventory) {
-            super(i, playerInventory, inventory, 3);
-        }
-
-        @Override
-        public C_1533903<ChestMenu.C_3500085> m_1934261() {
-            return C_1533903.f_9971792;
+            super(C_1533903.f_9971792, i, playerInventory, inventory, 3);
         }
     }
 
-    public static class C_9808423 extends ChestMenu<ChestMenu.C_9808423> {
+    public static class C_9808423 extends ChestMenu {
         public C_9808423(int i, PlayerInventory playerInventory) {
-            super(i, playerInventory, 6);
+            super(C_1533903.f_4307313, i, playerInventory, 6);
         }
 
         public C_9808423(int i, PlayerInventory playerInventory, Inventory inventory) {
-            super(i, playerInventory, inventory, 6);
-        }
-
-        @Override
-        public C_1533903<ChestMenu.C_9808423> m_1934261() {
-            return C_1533903.f_4307313;
+            super(C_1533903.f_4307313, i, playerInventory, inventory, 6);
         }
     }
 }

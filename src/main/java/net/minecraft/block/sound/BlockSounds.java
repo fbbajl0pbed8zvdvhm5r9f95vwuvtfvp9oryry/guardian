@@ -159,6 +159,33 @@ public class BlockSounds {
         SoundEvents.BLOCK_SCAFFOLDING_HIT,
         SoundEvents.BLOCK_SCAFFOLDING_FALL
     );
+    public static final BlockSounds BERRY_BUSH = new BlockSounds(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_SWEET_BERRY_BUSH_BREAK,
+        SoundEvents.BLOCK_GRASS_STEP,
+        SoundEvents.BLOCK_SWEET_BERRY_BUSH_PLACE,
+        SoundEvents.BLOCK_GRASS_HIT,
+        SoundEvents.BLOCK_GRASS_FALL
+    );
+    public static final BlockSounds CROP = new BlockSounds(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_CROP_BREAK,
+        SoundEvents.BLOCK_GRASS_STEP,
+        SoundEvents.ITEM_CROP_PLANT,
+        SoundEvents.BLOCK_GRASS_HIT,
+        SoundEvents.BLOCK_GRASS_FALL
+    );
+    public static final BlockSounds NETHER_WART = new BlockSounds(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_NETHER_WART_BREAK,
+        SoundEvents.BLOCK_STONE_STEP,
+        SoundEvents.ITEM_NETHER_WART_PLANT,
+        SoundEvents.BLOCK_STONE_HIT,
+        SoundEvents.BLOCK_STONE_FALL
+    );
     public final float volume;
     public final float pitch;
     private final SoundEvent breaking;

@@ -110,7 +110,6 @@ public class VillagerEntity extends PassiveEntity implements C_3677393, Npc, C_5
 
     public VillagerEntity(World world, C_7594746 c_7594746) {
         super(EntityType.VILLAGER, world);
-        this.setSize(0.6F, 1.95F);
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
         this.setCanPickupLoot(true);
         this.setProfession(this.m_4252004().m_7252422(Registry.f_6709405.pick(this.random)));
@@ -592,9 +591,9 @@ public class VillagerEntity extends PassiveEntity implements C_3677393, Npc, C_5
             this.world
                 .addParticle(
                     particleOptions,
-                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
-                    this.y + 1.0 + this.random.nextFloat() * this.height,
-                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    this.x + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934(),
+                    this.y + 1.0 + this.random.nextFloat() * this.m_1368493(),
+                    this.z + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934(),
                     d,
                     e,
                     f

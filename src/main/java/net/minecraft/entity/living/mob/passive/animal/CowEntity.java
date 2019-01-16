@@ -26,7 +26,6 @@ import net.minecraft.world.World;
 public class CowEntity extends AnimalEntity {
     protected CowEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
-        this.setSize(0.9F, 1.4F);
     }
 
     public CowEntity(World world) {
@@ -101,7 +100,7 @@ public class CowEntity extends AnimalEntity {
 
     @Override
     public float getEyeHeight() {
-        return this.isBaby() ? this.height : 1.3F;
+        return this.isBaby() ? this.m_1368493() : 1.3F;
     }
 }
 

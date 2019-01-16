@@ -33,7 +33,7 @@ public class TntMinecartRenderer extends MinecartRenderer<TntMinecartEntity> {
             GlStateManager.disableTexture();
             GlStateManager.disableLighting();
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_0237758);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.DST_ALPHA);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, (1.0F - (i - f + 1.0F) / 100.0F) * 0.8F);
             GlStateManager.pushMatrix();
             blockRenderDispatcher.renderAsItem(Blocks.TNT.defaultState(), 1.0F);

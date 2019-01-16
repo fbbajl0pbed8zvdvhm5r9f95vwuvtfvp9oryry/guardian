@@ -1,16 +1,29 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlStateManager;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.MobRenderer;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class C_1534221 extends MobRenderer<C_5999260, C_7387076<C_5999260>> {
+    private static final Map<C_5999260.C_1414314, Identifier> f_0393216 = Utils.make(Maps.newEnumMap(C_5999260.C_1414314.class), enumMap -> {
+        enumMap.put(C_5999260.C_1414314.f_8824659, new Identifier("textures/entity/panda/panda.png"));
+        enumMap.put(C_5999260.C_1414314.f_7688754, new Identifier("textures/entity/panda/lazy_panda.png"));
+        enumMap.put(C_5999260.C_1414314.f_2325089, new Identifier("textures/entity/panda/worried_panda.png"));
+        enumMap.put(C_5999260.C_1414314.f_6950223, new Identifier("textures/entity/panda/playful_panda.png"));
+        enumMap.put(C_5999260.C_1414314.f_9417182, new Identifier("textures/entity/panda/brown_panda.png"));
+        enumMap.put(C_5999260.C_1414314.f_7710437, new Identifier("textures/entity/panda/weak_panda.png"));
+        enumMap.put(C_5999260.C_1414314.f_7432946, new Identifier("textures/entity/panda/aggressive_panda.png"));
+    });
+
     public C_1534221(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new C_7387076<>(9, 0.0F), 0.5F);
         this.addLayer(new C_0153810(this));
@@ -18,7 +31,7 @@ public class C_1534221 extends MobRenderer<C_5999260, C_7387076<C_5999260>> {
 
     @Nullable
     protected Identifier getTextureLocation(C_5999260 c_5999260) {
-        return c_5999260.m_6212121().m_6156236();
+        return f_0393216.getOrDefault(c_5999260.m_6212121(), f_0393216.get(C_5999260.C_1414314.f_8824659));
     }
 
     protected void applyRotation(C_5999260 c_5999260, float f, float g, float h) {

@@ -116,23 +116,44 @@ public class NbtIntArray extends NbtCollection<NbtInt> {
         return this.value.length;
     }
 
-    public NbtInt getUnchecked(int i) {
+    public NbtInt get(int i) {
         return new NbtInt(this.value[i]);
     }
 
-    @Override
-    public void addUnchecked(int i, NbtElement nbtElement) {
-        this.value = ArrayUtils.add(this.value, i, ((NbtNumber)nbtElement).getInt());
+    public NbtInt set(int i, NbtInt nbtInt) {
+        int j = this.value[i];
+        this.value[i] = nbtInt.getInt();
+        return new NbtInt(j);
+    }
+
+    public void add(int i, NbtInt nbtInt) {
+        this.value = ArrayUtils.add(this.value, i, nbtInt.getInt());
     }
 
     @Override
-    public void setUnchecked(int i, NbtElement nbtElement) {
-        this.value[i] = ((NbtNumber)nbtElement).getInt();
+    public boolean setUnchecked(int i, NbtElement nbtElement) {
+        if (nbtElement instanceof NbtNumber) {
+            this.value[i] = ((NbtNumber)nbtElement).getInt();
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Override
-    public void removeUnchecked(int i) {
+    public boolean addUnchecked(int i, NbtElement nbtElement) {
+        if (nbtElement instanceof NbtNumber) {
+            this.value = ArrayUtils.add(this.value, i, ((NbtNumber)nbtElement).getInt());
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public NbtInt remove(int i) {
+        int j = this.value[i];
         this.value = ArrayUtils.remove(this.value, i);
+        return new NbtInt(j);
     }
 
     @Override

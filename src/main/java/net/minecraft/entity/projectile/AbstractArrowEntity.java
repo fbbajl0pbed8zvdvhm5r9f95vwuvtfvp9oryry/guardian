@@ -36,13 +36,15 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public abstract class AbstractArrowEntity extends Entity implements Dispensable {
@@ -64,14 +66,12 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     private int inAirTicks;
     private double damage = 2.0;
     private int punchLevel;
-    private SoundEvent f_4276843;
+    private SoundEvent f_4276843 = SoundEvents.ENTITY_ARROW_HIT;
     private IntOpenHashSet f_6257753;
     private List<Entity> f_1852222;
 
     protected AbstractArrowEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
-        this.setSize(0.5F, 0.5F);
-        this.f_4276843 = SoundEvents.ENTITY_ARROW_HIT;
     }
 
     protected AbstractArrowEntity(EntityType<?> entityType, double d, double e, double f, World world) {
@@ -197,23 +197,23 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.inAirTicks++;
             Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
             Vec3d vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-            HitResult hitResult = this.world.rayTrace(vec3d, vec3d2, RayTraceFluidContext.NEVER, true, false);
+            HitResult hitResult = this.world.m_0211792(new C_8075157(vec3d, vec3d2, C_8075157.C_9353126.f_6681734, C_8075157.C_2235948.f_9620361, this));
             vec3d = new Vec3d(this.x, this.y, this.z);
             vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-            if (hitResult != null) {
-                vec3d2 = new Vec3d(hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
+            if (hitResult.getType() != HitResult.Type.MISS) {
+                vec3d2 = hitResult.getFacePos();
             }
 
             while (!this.removed) {
                 Entity entity = this.getEntityCollision(vec3d, vec3d2);
                 if (entity != null) {
-                    hitResult = new HitResult(entity);
+                    hitResult = new EntityHitResult(entity);
                 }
 
-                if (hitResult != null && hitResult.entity instanceof PlayerEntity) {
-                    PlayerEntity playerEntity = (PlayerEntity)hitResult.entity;
-                    Entity entity2 = this.getEntity();
-                    if (entity2 instanceof PlayerEntity && !((PlayerEntity)entity2).canAttack(playerEntity)) {
+                if (hitResult != null && hitResult.getType() == HitResult.Type.ENTITY) {
+                    Entity entity2 = ((EntityHitResult)hitResult).getEntity();
+                    Entity entity3 = this.getEntity();
+                    if (entity2 instanceof PlayerEntity && entity3 instanceof PlayerEntity && !((PlayerEntity)entity3).canAttack((PlayerEntity)entity2)) {
                         hitResult = null;
                     }
                 }
@@ -339,18 +339,20 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     }
 
     protected void onCollision(HitResult hitResult) {
-        if (hitResult.entity != null) {
-            this.onEntityHit(hitResult);
+        if (hitResult.getType() == HitResult.Type.ENTITY) {
+            this.onEntityHit((EntityHitResult)hitResult);
         } else {
-            BlockPos blockPos = hitResult.getPos();
+            BlockHitResult blockHitResult = (BlockHitResult)hitResult;
+            BlockPos blockPos = blockHitResult.getPos();
             this.blockX = blockPos.getX();
             this.blockY = blockPos.getY();
             this.blockZ = blockPos.getZ();
             BlockState blockState = this.world.getBlockState(blockPos);
             this.block = blockState;
-            this.velocityX = (float)(hitResult.facePos.x - this.x);
-            this.velocityY = (float)(hitResult.facePos.y - this.y);
-            this.velocityZ = (float)(hitResult.facePos.z - this.z);
+            Vec3d vec3d = blockHitResult.getFacePos();
+            this.velocityX = (float)(vec3d.x - this.x);
+            this.velocityY = (float)(vec3d.y - this.y);
+            this.velocityZ = (float)(vec3d.z - this.z);
             float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ) * 20.0F;
             this.x = this.x - this.velocityX / f;
             this.y = this.y - this.velocityY / f;
@@ -379,8 +381,8 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
     }
 
-    protected void onEntityHit(HitResult hitResult) {
-        Entity entity = hitResult.entity;
+    protected void onEntityHit(EntityHitResult entityHitResult) {
+        Entity entity = entityHitResult.getEntity();
         float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
         int i = MathHelper.ceil(f * this.damage);
         if (this.m_2949724() > 0) {
@@ -499,9 +501,9 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             Entity entity2 = list.get(i);
             if ((entity2 != this.getEntity() || this.inAirTicks >= 5) && (this.f_6257753 == null || !this.f_6257753.contains(entity2.getNetworkId()))) {
                 Box box = entity2.getShape().expand(0.3F);
-                HitResult hitResult = box.clip(vec3d, vec3d2);
-                if (hitResult != null) {
-                    double e = vec3d.squaredDistanceTo(hitResult.facePos);
+                Vec3d vec3d3 = box.clip(vec3d, vec3d2);
+                if (vec3d3 != null) {
+                    double e = vec3d.squaredDistanceTo(vec3d3);
                     if (e < d || d == 0.0) {
                         entity = entity2;
                         d = e;

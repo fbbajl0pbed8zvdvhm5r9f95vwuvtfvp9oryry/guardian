@@ -1,6 +1,6 @@
 package net.minecraft.crafting.recipe;
 
-import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -34,15 +34,15 @@ public class UpscaleMapRecipe extends ShapedRecipe {
     }
 
     @Override
-    public boolean matches(Inventory inventory, World world) {
-        if (!super.matches(inventory, world)) {
+    public boolean matches(CraftingInventory craftingInventory, World world) {
+        if (!super.matches(craftingInventory, world)) {
             return false;
         }
 
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int i = 0; i < inventory.getSize() && itemStack.isEmpty(); i++) {
-            ItemStack itemStack2 = inventory.getItem(i);
+        for (int i = 0; i < craftingInventory.getSize() && itemStack.isEmpty(); i++) {
+            ItemStack itemStack2 = craftingInventory.getItem(i);
             if (itemStack2.getItem() == Items.FILLED_MAP) {
                 itemStack = itemStack2;
             }
@@ -73,11 +73,11 @@ public class UpscaleMapRecipe extends ShapedRecipe {
     }
 
     @Override
-    public ItemStack getResult(Inventory inventory) {
+    public ItemStack getResult(CraftingInventory craftingInventory) {
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int i = 0; i < inventory.getSize() && itemStack.isEmpty(); i++) {
-            ItemStack itemStack2 = inventory.getItem(i);
+        for (int i = 0; i < craftingInventory.getSize() && itemStack.isEmpty(); i++) {
+            ItemStack itemStack2 = craftingInventory.getItem(i);
             if (itemStack2.getItem() == Items.FILLED_MAP) {
                 itemStack = itemStack2;
             }
@@ -95,7 +95,7 @@ public class UpscaleMapRecipe extends ShapedRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializers<?> getSerializer() {
         return RecipeSerializers.UPSCALE_MAP;
     }
 }

@@ -29,13 +29,17 @@ public class SkyLightRenderer implements DebugRenderer.SimpleDebugRenderer {
         double g = MathHelper.m_4848186(f, playerEntity.prevZ, playerEntity.z);
         GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.disableTexture();
         BlockPos blockPos = new BlockPos(playerEntity.x, playerEntity.y, playerEntity.z);
-        Iterable<BlockPos> iterable = BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10));
         LongSet longSet = new LongOpenHashSet();
 
-        for (BlockPos blockPos2 : iterable) {
+        for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             int i = world.getLight(LightType.SKY, blockPos2);
             float h = (15 - i) / 15.0F * 0.5F + 0.16F;
             int j = MathHelper.toRgb(h, 0.9F, 0.9F);

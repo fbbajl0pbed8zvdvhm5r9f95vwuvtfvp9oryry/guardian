@@ -33,12 +33,7 @@ public class IglooPiece {
         IGLOO_STRUCTURE_LOCATION, new BlockPos(3, 5, 5), LADDER_STRUCTURE_LOCATION, new BlockPos(1, 3, 1), LABORATORY_STRUCTURE_LOCATION, new BlockPos(3, 6, 7)
     );
     private static final Map<Identifier, BlockPos> OFFSETS = ImmutableMap.of(
-        IGLOO_STRUCTURE_LOCATION,
-        new BlockPos(0, 0, 0),
-        LADDER_STRUCTURE_LOCATION,
-        new BlockPos(2, -3, 4),
-        LABORATORY_STRUCTURE_LOCATION,
-        new BlockPos(0, -3, -2)
+        IGLOO_STRUCTURE_LOCATION, BlockPos.ORIGIN, LADDER_STRUCTURE_LOCATION, new BlockPos(2, -3, 4), LABORATORY_STRUCTURE_LOCATION, new BlockPos(0, -3, -2)
     );
 
     public static void add(

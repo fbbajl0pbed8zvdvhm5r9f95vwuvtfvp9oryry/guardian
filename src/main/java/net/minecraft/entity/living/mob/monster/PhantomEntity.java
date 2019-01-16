@@ -48,7 +48,6 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     public PhantomEntity(World world) {
         super(EntityType.PHANTOM, world);
         this.xpDrop = 5;
-        this.setSize(0.9F, 0.5F);
         this.movementControl = new PhantomEntity.PhantomMoveControl(this);
         this.lookControl = new PhantomEntity.PhantomLookControl(this);
     }
@@ -79,19 +78,16 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     }
 
     public void setPhantomSize(int i) {
-        if (i < 0) {
-            i = 0;
-        } else if (i > 64) {
-            i = 64;
-        }
-
-        this.syncedData.set(SIZE, i);
+        this.syncedData.set(SIZE, MathHelper.clamp(i, 0, 64));
         this.onSizeChanged();
     }
 
     public void onSizeChanged() {
         int i = this.syncedData.get(SIZE);
-        this.setSize(0.9F + 0.2F * i, 0.5F + 0.1F * i);
+        EntityType<?> entityType = this.getType();
+        float f = entityType.m_2657486();
+        float g = f + 0.2F * i;
+        this.setSize(g, g / f * entityType.m_7219569());
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(6 + i);
     }
 
@@ -101,7 +97,7 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
 
     @Override
     public float getEyeHeight() {
-        return this.height * 0.35F;
+        return this.m_1368493() * 0.35F;
     }
 
     @Override
@@ -520,7 +516,7 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
         @Override
         public void tick() {
             LivingEntity livingEntity = PhantomEntity.this.getAttackTarget();
-            PhantomEntity.this.targetPosition = new Vec3d(livingEntity.x, livingEntity.y + livingEntity.height * 0.5, livingEntity.z);
+            PhantomEntity.this.targetPosition = new Vec3d(livingEntity.x, livingEntity.y + livingEntity.m_1368493() * 0.5, livingEntity.z);
             if (PhantomEntity.this.getShape().expand(0.2F).intersects(livingEntity.getShape())) {
                 PhantomEntity.this.tryDamage(livingEntity);
                 PhantomEntity.this.movementType = PhantomEntity.PhantomMovementType.CIRCLE;

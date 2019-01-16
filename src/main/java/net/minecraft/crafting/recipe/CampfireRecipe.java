@@ -1,74 +1,25 @@
 package net.minecraft.crafting.recipe;
 
-import com.google.gson.JsonObject;
-import net.minecraft.block.entity.CampfireBlockEntity;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.JsonUtils;
-import net.minecraft.util.registry.Registry;
-import net.minecraft.world.World;
 
 public class CampfireRecipe extends SmeltingRecipe {
     public CampfireRecipe(Identifier identifier, String string, Ingredient ingredient, ItemStack itemStack, float f, int i) {
-        super(identifier, string, ingredient, itemStack, f, i);
+        super(RecipeType.CAMPFIRE, identifier, string, ingredient, itemStack, f, i);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public ItemStack getRecipeBlock() {
+        return new ItemStack(Blocks.CAMPFIRE);
     }
 
     @Override
-    public boolean matches(Inventory inventory, World world) {
-        return inventory instanceof CampfireBlockEntity.EmptyInventory && this.ingredient.test(inventory.getItem(0));
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializers<?> getSerializer() {
         return RecipeSerializers.CAMPFIRE;
-    }
-
-    public static class C_1709533 implements RecipeSerializer<CampfireRecipe> {
-        public CampfireRecipe fromJson(Identifier identifier, JsonObject jsonObject) {
-            String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
-            Ingredient ingredient;
-            if (JsonUtils.hasJsonArray(jsonObject, "ingredient")) {
-                ingredient = Ingredient.fromJson(JsonUtils.getJsonArray(jsonObject, "ingredient"));
-            } else {
-                ingredient = Ingredient.fromJson(JsonUtils.getJsonObject(jsonObject, "ingredient"));
-            }
-
-            String string2 = JsonUtils.getString(jsonObject, "result");
-            Item item = Registry.ITEM.getOrDefault(new Identifier(string2));
-            if (item != null) {
-                ItemStack itemStack = new ItemStack(item);
-                float f = JsonUtils.getFloatOrDefault(jsonObject, "experience", 0.0F);
-                int i = JsonUtils.getIntegerOrDefault(jsonObject, "cookingtime", 100);
-                return new CampfireRecipe(identifier, string, ingredient, itemStack, f, i);
-            } else {
-                throw new IllegalStateException(string2 + " did not exist");
-            }
-        }
-
-        public CampfireRecipe deserialize(Identifier identifier, PacketByteBuf packetByteBuf) {
-            String string = packetByteBuf.readString(32767);
-            Ingredient ingredient = Ingredient.deserialize(packetByteBuf);
-            ItemStack itemStack = packetByteBuf.readItem();
-            float f = packetByteBuf.readFloat();
-            int i = packetByteBuf.readVarInt();
-            return new CampfireRecipe(identifier, string, ingredient, itemStack, f, i);
-        }
-
-        public void serialize(PacketByteBuf packetByteBuf, CampfireRecipe campfireRecipe) {
-            packetByteBuf.writeString(campfireRecipe.group);
-            campfireRecipe.ingredient.serialize(packetByteBuf);
-            packetByteBuf.writeItem(campfireRecipe.result);
-            packetByteBuf.writeFloat(campfireRecipe.xp);
-            packetByteBuf.writeVarInt(campfireRecipe.time);
-        }
-
-        @Override
-        public String getName() {
-            return "campfire";
-        }
     }
 }
 

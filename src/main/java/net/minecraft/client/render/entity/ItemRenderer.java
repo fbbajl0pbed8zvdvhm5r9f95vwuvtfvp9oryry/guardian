@@ -115,7 +115,7 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.depthMask(false);
         GlStateManager.depthFunc(514);
         GlStateManager.disableLighting();
-        GlStateManager.blendFunc(GlStateManager.r.f_0594138, GlStateManager.l.f_4318298);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE);
         textureManager.bind(ENCHANTMENT_GLINT_LOCATION);
         GlStateManager.matrixMode(5890);
         GlStateManager.pushMatrix();
@@ -133,7 +133,7 @@ public class ItemRenderer implements ResourceReloadListener {
         runnable.run();
         GlStateManager.popMatrix();
         GlStateManager.matrixMode(5888);
-        GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         GlStateManager.enableLighting();
         GlStateManager.depthFunc(515);
         GlStateManager.depthMask(true);
@@ -221,7 +221,12 @@ public class ItemRenderer implements ResourceReloadListener {
             GlStateManager.enableRescaleNormal();
             GlStateManager.alphaFunc(516, 0.1F);
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
             GlStateManager.pushMatrix();
             ModelTransformations modelTransformations = bakedModel.getTransformations();
             ModelTransformations.apply(modelTransformations.get(type), bl);
@@ -255,7 +260,7 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.enableAlphaTest();
         GlStateManager.alphaFunc(516, 0.1F);
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.prepareGuiItemRender(i, j, bakedModel.isGui3d());
         bakedModel.getTransformations().apply(ModelTransformations.Type.GUI);

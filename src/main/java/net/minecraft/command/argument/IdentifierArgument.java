@@ -8,6 +8,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.advancement.Advancement;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -39,14 +40,10 @@ public class IdentifierArgument implements ArgumentType<Identifier> {
         }
     }
 
-    public static Recipe getRecipe(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+    public static Recipe<?> getRecipe(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        CraftingManager craftingManager = commandContext.getSource().getServer().getCraftingManager();
         Identifier identifier = commandContext.getArgument(string, Identifier.class);
-        Recipe recipe = commandContext.getSource().getServer().getCraftingManager().getRecipe(identifier);
-        if (recipe == null) {
-            throw UNKNOWN_RECIPE_EXCEPTION.create(identifier);
-        } else {
-            return recipe;
-        }
+        return (Recipe<?>)craftingManager.getRecipe(identifier).orElseThrow(() -> UNKNOWN_RECIPE_EXCEPTION.create(identifier));
     }
 
     public static Identifier getId(CommandContext<CommandSourceStack> commandContext, String string) {

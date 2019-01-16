@@ -172,7 +172,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
 
     @Override
     public boolean isUnobstructed(WorldView worldView) {
-        return worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape());
+        return worldView.isUnobstructed(this, this.getShape());
     }
 
     public boolean canAttackTarget(@Nullable LivingEntity livingEntity) {
@@ -238,7 +238,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     public void doRangedAttack(LivingEntity livingEntity, float f) {
         TridentEntity tridentEntity = new TridentEntity(this.world, this, new ItemStack(Items.TRIDENT));
         double d = livingEntity.x - this.x;
-        double e = livingEntity.getShape().minY + livingEntity.height / 3.0F - tridentEntity.y;
+        double e = livingEntity.getShape().minY + livingEntity.m_1368493() / 3.0F - tridentEntity.y;
         double g = livingEntity.z - this.z;
         double h = MathHelper.sqrt(d * d + g * g);
         tridentEntity.dispense(d, e + h * 0.2F, g, 1.6F, 14 - this.world.getDifficulty().getId() * 4);

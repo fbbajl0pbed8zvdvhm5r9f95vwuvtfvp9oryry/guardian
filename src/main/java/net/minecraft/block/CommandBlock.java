@@ -16,6 +16,7 @@ import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
@@ -111,15 +112,7 @@ public class CommandBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof CommandBlockBlockEntity && playerEntity.canUseMasterBlocks()) {

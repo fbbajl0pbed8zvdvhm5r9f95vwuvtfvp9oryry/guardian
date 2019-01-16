@@ -76,38 +76,36 @@ public final class NaturalSpawner {
                                         q = spawnEntry.minGroupSize + world.random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
                                     }
 
-                                    EntityType<?> entityType = spawnEntry.type;
-                                    if (entityType.isSummonable() && m_5998513(abstractChunkGenerator, mobCategory, spawnEntry, mutable)) {
-                                        SpawnPlacement.SpawnEnvironment spawnEnvironment = SpawnPlacement.getEnvironment(entityType);
-                                        if (spawnEnvironment != null && isValidSpawnPos(spawnEnvironment, world, mutable, entityType)) {
-                                            Entity entity;
-                                            try {
-                                                entity = entityType.create(world);
-                                                if (entity == null) {
-                                                    throw new NullPointerException(Registry.ENTITY_TYPE.getKey(entityType) + " is unable to create an instance");
+                                    if (MobEntity.class.isAssignableFrom(spawnEntry.type.getType())) {
+                                        EntityType<? extends MobEntity> entityType = (EntityType<? extends MobEntity>)spawnEntry.type;
+                                        if (entityType.isSummonable() && m_5998513(abstractChunkGenerator, mobCategory, spawnEntry, mutable)) {
+                                            SpawnPlacement.SpawnEnvironment spawnEnvironment = SpawnPlacement.getEnvironment(entityType);
+                                            if (spawnEnvironment != null
+                                                && isValidSpawnPos(spawnEnvironment, world, mutable, entityType)
+                                                && world.hasNoCollisions(null, entityType.m_5261786(f, k, g))) {
+                                                MobEntity mobEntity;
+                                                try {
+                                                    mobEntity = entityType.create(world);
+                                                    if (mobEntity == null) {
+                                                        throw new NullPointerException(
+                                                            Registry.ENTITY_TYPE.getKey(entityType) + " is unable to create an instance"
+                                                        );
+                                                    }
+                                                } catch (Exception exception) {
+                                                    LOGGER.warn("Failed to create mob", exception);
+                                                    return;
                                                 }
-                                            } catch (Exception exception) {
-                                                LOGGER.warn("Failed to create mob", exception);
-                                                return;
-                                            }
 
-                                            entity.setPositionAndAngles(f, k, g, world.random.nextFloat() * 360.0F, 0.0F);
-                                            if (entity instanceof MobEntity) {
-                                                MobEntity mobEntity = (MobEntity)entity;
-                                                if ((d <= 16384.0 || !mobEntity.canDespawn(d))
+                                                mobEntity.setPositionAndAngles(f, k, g, world.random.nextFloat() * 360.0F, 0.0F);
+                                                if ((!(d > 16384.0) || !mobEntity.canDespawn(d))
                                                     && mobEntity.canSpawn(world, C_6558498.f_4203633)
                                                     && mobEntity.isUnobstructed(world)) {
                                                     entityData = mobEntity.initialize(
                                                         world, world.getLocalDifficulty(new BlockPos(mobEntity)), C_6558498.f_4203633, entityData, null
                                                     );
-                                                    if (mobEntity.isUnobstructed(world)) {
-                                                        i++;
-                                                        r++;
-                                                        world.addEntity(mobEntity);
-                                                    } else {
-                                                        mobEntity.remove();
-                                                    }
-
+                                                    i++;
+                                                    r++;
+                                                    world.addEntity(mobEntity);
                                                     if (i >= mobEntity.getLimitPerChunk()) {
                                                         return;
                                                     }
@@ -211,6 +209,13 @@ public final class NaturalSpawner {
                         BlockPos blockPos = getSpawnPos(worldAccess, spawnEntry.type, n, o);
                         if (spawnEntry.type.isSummonable()
                             && isValidSpawnPos(SpawnPlacement.SpawnEnvironment.ON_GROUND, worldAccess, blockPos, spawnEntry.type)) {
+                            float f = spawnEntry.type.m_2657486();
+                            double d = MathHelper.clamp(n, (double)k + f, k + 16.0 - f);
+                            double e = MathHelper.clamp(o, (double)l + f, l + 16.0 - f);
+                            if (!worldAccess.hasNoCollisions(null, spawnEntry.type.m_5261786(d, blockPos.getY(), e))) {
+                                continue;
+                            }
+
                             Entity entity;
                             try {
                                 entity = spawnEntry.type.create(worldAccess.getWorld());
@@ -219,8 +224,6 @@ public final class NaturalSpawner {
                                 continue;
                             }
 
-                            double d = MathHelper.clamp(n, (double)k + entity.width, k + 16.0 - entity.width);
-                            double e = MathHelper.clamp(o, (double)l + entity.width, l + 16.0 - entity.width);
                             entity.setPositionAndAngles(d, blockPos.getY(), e, random.nextFloat() * 360.0F, 0.0F);
                             if (entity instanceof MobEntity) {
                                 MobEntity mobEntity = (MobEntity)entity;

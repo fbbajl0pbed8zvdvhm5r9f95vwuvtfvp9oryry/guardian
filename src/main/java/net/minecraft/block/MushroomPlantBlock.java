@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -22,7 +23,7 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         return SHAPE;
     }
 
@@ -32,7 +33,7 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
             int i = 5;
             int j = 4;
 
-            for (BlockPos blockPos2 : BlockPos.iterateRegionMutable(blockPos.add(-4, -1, -4), blockPos.add(4, 1, 4))) {
+            for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-4, -1, -4), blockPos.add(4, 1, 4))) {
                 if (world.getBlockState(blockPos2).getBlock() == this && --i <= 0) {
                     return;
                 }

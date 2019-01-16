@@ -60,7 +60,7 @@ public class BlockPosArgument implements ArgumentType<Coordinates> {
         if (!string.isEmpty() && string.charAt(0) == '^') {
             collection = Collections.singleton(SuggestionProvider.Coordinate.DEFAULT_LOCAL);
         } else {
-            collection = ((SuggestionProvider)commandContext.getSource()).getCoordinates(false);
+            collection = ((SuggestionProvider)commandContext.getSource()).m_8868677();
         }
 
         return SuggestionProvider.suggestCoordinates(string, collection, suggestionsBuilder, CommandManager.validator(this::parse));

@@ -32,7 +32,7 @@ public class CreeperChargeLayer extends EntityRenderLayer<CreeperEntity, Creeper
             float n = 0.5F;
             GlStateManager.color4f(0.5F, 0.5F, 0.5F, 1.0F);
             GlStateManager.disableLighting();
-            GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_4318298);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
             this.getModel().m_4059110(this.model);
             GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
             gameRenderer.resetFogColor(true);

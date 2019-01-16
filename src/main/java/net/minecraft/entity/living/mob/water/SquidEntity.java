@@ -41,7 +41,6 @@ public class SquidEntity extends WaterMobEntity {
 
     public SquidEntity(World world) {
         super(EntityType.SQUID, world);
-        this.setSize(0.8F, 0.8F);
         this.random.setSeed(1 + this.getNetworkId());
         this.tentacleSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
     }
@@ -60,7 +59,7 @@ public class SquidEntity extends WaterMobEntity {
 
     @Override
     public float getEyeHeight() {
-        return this.height * 0.5F;
+        return this.m_1368493() * 0.5F;
     }
 
     @Override

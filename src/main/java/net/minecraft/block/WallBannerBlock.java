@@ -9,6 +9,7 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.DyeColor;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.unmapped.C_4305217;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -56,7 +57,7 @@ public class WallBannerBlock extends C_4305217 {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         return SHAPES.get(blockState.get(FACING));
     }
 

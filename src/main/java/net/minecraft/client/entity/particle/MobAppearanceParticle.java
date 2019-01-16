@@ -50,12 +50,12 @@ public class MobAppearanceParticle extends Particle {
         if (this.mob != null) {
             EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
             entityRenderDispatcher.setCameraPos(Particle.lerpCameraX, Particle.lerpCameraY, Particle.lerpCameraZ);
-            float l = 0.42553192F;
+            float l = 1.0F / ElderGuardianEntity.f_6065828;
             float m = (this.age + f) / this.lifetime;
             GlStateManager.depthMask(true);
             GlStateManager.enableBlend();
             GlStateManager.enableDepthTest();
-            GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             float n = 240.0F;
             GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, 240.0F, 240.0F);
             GlStateManager.pushMatrix();
@@ -65,7 +65,7 @@ public class MobAppearanceParticle extends Particle {
             GlStateManager.rotatef(180.0F - entity.yaw, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotatef(60.0F - 150.0F * m - entity.pitch, 1.0F, 0.0F, 0.0F);
             GlStateManager.translatef(0.0F, -0.4F, -1.5F);
-            GlStateManager.scalef(0.42553192F, 0.42553192F, 0.42553192F);
+            GlStateManager.scalef(l, l, l);
             this.mob.yaw = 0.0F;
             this.mob.headYaw = 0.0F;
             this.mob.lastYaw = 0.0F;

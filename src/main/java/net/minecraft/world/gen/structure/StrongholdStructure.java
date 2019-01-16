@@ -87,7 +87,7 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
         }
 
         BlockPos blockPos2 = null;
-        BlockPos.Mutable mutable = new BlockPos.Mutable(0, 0, 0);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
         double d = Double.MAX_VALUE;
 
         for (ChunkPos chunkPos : this.positions) {

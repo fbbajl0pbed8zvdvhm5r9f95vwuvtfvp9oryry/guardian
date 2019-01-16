@@ -118,9 +118,9 @@ public class BlazeEntity extends MonsterEntity {
                 this.world
                     .addParticle(
                         ParticleTypes.LARGE_SMOKE,
-                        this.x + (this.random.nextDouble() - 0.5) * this.width,
-                        this.y + this.random.nextDouble() * this.height,
-                        this.z + (this.random.nextDouble() - 0.5) * this.width,
+                        this.x + (this.random.nextDouble() - 0.5) * this.m_2698934(),
+                        this.y + this.random.nextDouble() * this.m_1368493(),
+                        this.z + (this.random.nextDouble() - 0.5) * this.m_2698934(),
                         0.0,
                         0.0,
                         0.0
@@ -221,7 +221,7 @@ public class BlazeEntity extends MonsterEntity {
                 this.blaze.getMovementControl().update(livingEntity.x, livingEntity.y, livingEntity.z, 1.0);
             } else if (d < this.getFollowRange() * this.getFollowRange()) {
                 double e = livingEntity.x - this.blaze.x;
-                double f = livingEntity.getShape().minY + livingEntity.height / 2.0F - (this.blaze.y + this.blaze.height / 2.0F);
+                double f = livingEntity.getShape().minY + livingEntity.m_1368493() / 2.0F - (this.blaze.y + this.blaze.m_1368493() / 2.0F);
                 double g = livingEntity.z - this.blaze.z;
                 if (this.ticks <= 0) {
                     this.step++;
@@ -244,7 +244,7 @@ public class BlazeEntity extends MonsterEntity {
                             SmallFireballEntity smallFireballEntity = new SmallFireballEntity(
                                 this.blaze.world, this.blaze, e + this.blaze.getRandom().nextGaussian() * h, f, g + this.blaze.getRandom().nextGaussian() * h
                             );
-                            smallFireballEntity.y = this.blaze.y + this.blaze.height / 2.0F + 0.5;
+                            smallFireballEntity.y = this.blaze.y + this.blaze.m_1368493() / 2.0F + 0.5;
                             this.blaze.world.addEntity(smallFireballEntity);
                         }
                     }

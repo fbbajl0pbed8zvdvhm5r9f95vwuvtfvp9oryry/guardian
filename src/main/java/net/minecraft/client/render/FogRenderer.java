@@ -7,7 +7,6 @@ import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.entity.Entity;
@@ -49,7 +48,6 @@ public class FogRenderer {
     public void setupClearColor(float f) {
         World world = this.minecraft.world;
         Entity entity = this.minecraft.getCamera();
-        BlockState blockState = Camera.getBlockInside(this.minecraft.world, entity, f);
         FluidState fluidState = Camera.getFluidInside(this.minecraft.world, entity, f);
         if (fluidState.is(FluidTags.WATER)) {
             this.updateColorForWater(entity, world, f);
@@ -222,7 +220,7 @@ public class FogRenderer {
                 g = MathHelper.m_0266501(1.0F - j / 20.0F, 5.0F, this.gameRenderer.getRenderDistance());
             }
 
-            GlStateManager.fogMode(GlStateManager.m.LINEAR);
+            GlStateManager.fogMode(GlStateManager.l.LINEAR);
             if (i == -1) {
                 GlStateManager.fogStart(0.0F);
                 GlStateManager.fogEnd(g * 0.8F);
@@ -233,7 +231,7 @@ public class FogRenderer {
 
             GLX.setupNvFogDistance();
         } else if (fluidState.is(FluidTags.WATER)) {
-            GlStateManager.fogMode(GlStateManager.m.EXP2);
+            GlStateManager.fogMode(GlStateManager.l.EXP2);
             if (entity instanceof LivingEntity) {
                 if (entity instanceof LocalClientPlayerEntity) {
                     LocalClientPlayerEntity localClientPlayerEntity = (LocalClientPlayerEntity)entity;
@@ -251,11 +249,11 @@ public class FogRenderer {
                 GlStateManager.fogDensity(0.1F);
             }
         } else if (fluidState.is(FluidTags.LAVA)) {
-            GlStateManager.fogMode(GlStateManager.m.EXP);
+            GlStateManager.fogMode(GlStateManager.l.EXP);
             GlStateManager.fogDensity(2.0F);
         } else {
             float k = this.gameRenderer.getRenderDistance();
-            GlStateManager.fogMode(GlStateManager.m.LINEAR);
+            GlStateManager.fogMode(GlStateManager.l.LINEAR);
             if (i == -1) {
                 GlStateManager.fogStart(0.0F);
                 GlStateManager.fogEnd(k);

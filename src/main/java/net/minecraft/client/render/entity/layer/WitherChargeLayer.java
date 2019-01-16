@@ -34,7 +34,7 @@ public class WitherChargeLayer extends EntityRenderLayer<WitherEntity, WitherMod
             float p = 0.5F;
             GlStateManager.color4f(0.5F, 0.5F, 0.5F, 1.0F);
             GlStateManager.disableLighting();
-            GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_4318298);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
             this.model.prepare(witherEntity, f, g, h);
             this.getModel().m_4059110(this.model);
             GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;

@@ -21,7 +21,7 @@ public interface C_2686800 {
     C_2686800 f_5008122 = m_2110530("weaponsmith");
 
     static C_2686800 m_2110530(final String string) {
-        return Registry.f_6709405.m_8185171(new Identifier(string), new C_2686800() {
+        return Registry.register(Registry.f_6709405, new Identifier(string), new C_2686800() {
             @Override
             public String toString() {
                 return string;

@@ -46,7 +46,7 @@ public class AnvilMenu extends InventoryMenu {
     }
 
     public AnvilMenu(int i, PlayerInventory playerInventory, final C_3672670 c_3672670) {
-        super(i);
+        super(C_1533903.f_6242683, i);
         this.world = c_3672670;
         this.player = playerInventory.player;
         this.m_8033608(this.pos);
@@ -115,11 +115,6 @@ public class AnvilMenu extends InventoryMenu {
         for (int l = 0; l < 9; l++) {
             this.addSlot(new InventorySlot(playerInventory, l, 8 + l * 18, 142));
         }
-    }
-
-    @Override
-    public C_1533903<AnvilMenu> m_1934261() {
-        return C_1533903.f_6242683;
     }
 
     @Override

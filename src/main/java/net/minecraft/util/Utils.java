@@ -2,6 +2,7 @@ package net.minecraft.util;
 
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.DataFixUtils;
 import it.unimi.dsi.fastutil.Hash.Strategy;
 import java.io.File;
 import java.io.IOException;
@@ -21,6 +22,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -186,6 +188,10 @@ public class Utils {
                     return list3;
                 })
             );
+    }
+
+    public static <T> Stream<T> m_5133138(Optional<? extends T> optional) {
+        return DataFixUtils.orElseGet(optional.map(Stream::of), Stream::empty);
     }
 
     enum IdentityStrategy implements Strategy<Object> {

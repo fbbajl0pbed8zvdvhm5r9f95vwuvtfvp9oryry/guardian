@@ -13,8 +13,10 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -53,7 +55,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         Direction direction = blockState.get(FACING);
         boolean bl = blockState.get(POWERED);
         switch ((AttachFace)blockState.get(FACE)) {
@@ -87,15 +89,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (blockState.get(POWERED)) {
             return true;
@@ -161,7 +155,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     private void updatePressed(BlockState blockState, World world, BlockPos blockPos) {
-        List<? extends Entity> list = world.getEntities(AbstractArrowEntity.class, blockState.getShape(world, blockPos).bounds().move(blockPos));
+        List<? extends Entity> list = world.getEntities(AbstractArrowEntity.class, blockState.m_7006476(world, blockPos).bounds().move(blockPos));
         boolean bl = !list.isEmpty();
         boolean bl2 = blockState.get(POWERED);
         if (bl != bl2) {

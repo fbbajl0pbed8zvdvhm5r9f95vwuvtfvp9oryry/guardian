@@ -3,7 +3,6 @@ package net.minecraft.crafting.recipe;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -16,17 +15,11 @@ public class TippedArrowRecipe extends CustomRecipe {
         super(identifier);
     }
 
-    @Override
-    public boolean matches(Inventory inventory, World world) {
-        if (!(inventory instanceof CraftingInventory)) {
-            return false;
-        }
-
-        CraftingInventory craftingInventory = (CraftingInventory)inventory;
+    public boolean matches(CraftingInventory craftingInventory, World world) {
         if (craftingInventory.m_9952933() == 3 && craftingInventory.m_9319375() == 3) {
             for (int i = 0; i < craftingInventory.m_9952933(); i++) {
                 for (int j = 0; j < craftingInventory.m_9319375(); j++) {
-                    ItemStack itemStack = inventory.getItem(i + j * craftingInventory.m_9952933());
+                    ItemStack itemStack = craftingInventory.getItem(i + j * craftingInventory.m_9952933());
                     if (itemStack.isEmpty()) {
                         return false;
                     }
@@ -48,14 +41,8 @@ public class TippedArrowRecipe extends CustomRecipe {
         }
     }
 
-    @Override
-    public ItemStack getResult(Inventory inventory) {
-        if (!(inventory instanceof CraftingInventory)) {
-            return ItemStack.EMPTY;
-        }
-
-        CraftingInventory craftingInventory = (CraftingInventory)inventory;
-        ItemStack itemStack = inventory.getItem(1 + craftingInventory.m_9952933());
+    public ItemStack getResult(CraftingInventory craftingInventory) {
+        ItemStack itemStack = craftingInventory.getItem(1 + craftingInventory.m_9952933());
         if (itemStack.getItem() != Items.LINGERING_POTION) {
             return ItemStack.EMPTY;
         }
@@ -73,7 +60,7 @@ public class TippedArrowRecipe extends CustomRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializers<?> getSerializer() {
         return RecipeSerializers.TIPPED_ARROW;
     }
 }

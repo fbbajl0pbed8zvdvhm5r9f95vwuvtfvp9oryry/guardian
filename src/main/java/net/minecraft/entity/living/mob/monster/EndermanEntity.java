@@ -35,11 +35,12 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -59,7 +60,6 @@ public class EndermanEntity extends MonsterEntity {
 
     public EndermanEntity(World world) {
         super(EntityType.ENDERMAN, world);
-        this.setSize(0.6F, 2.9F);
         this.stepHeight = 1.0F;
         this.setPathfindingPenalty(PathBlockingType.WATER, -1.0F);
     }
@@ -181,9 +181,9 @@ public class EndermanEntity extends MonsterEntity {
                 this.world
                     .addParticle(
                         ParticleTypes.PORTAL,
-                        this.x + (this.random.nextDouble() - 0.5) * this.width,
-                        this.y + this.random.nextDouble() * this.height - 0.25,
-                        this.z + (this.random.nextDouble() - 0.5) * this.width,
+                        this.x + (this.random.nextDouble() - 0.5) * this.m_2698934(),
+                        this.y + this.random.nextDouble() * this.m_1368493() - 0.25,
+                        this.z + (this.random.nextDouble() - 0.5) * this.m_2698934(),
                         (this.random.nextDouble() - 0.5) * 2.0,
                         -this.random.nextDouble(),
                         (this.random.nextDouble() - 0.5) * 2.0
@@ -220,7 +220,7 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     protected boolean teleportTo(Entity entity) {
-        Vec3d vec3d = new Vec3d(this.x - entity.x, this.getShape().minY + this.height / 2.0F - entity.y + entity.getEyeHeight(), this.z - entity.z);
+        Vec3d vec3d = new Vec3d(this.x - entity.x, this.getShape().minY + this.m_1368493() / 2.0F - entity.y + entity.getEyeHeight(), this.z - entity.z);
         vec3d = vec3d.normalize();
         double d = 16.0;
         double e = this.x + (this.random.nextDouble() - 0.5) * 8.0 - vec3d.x * 16.0;
@@ -408,14 +408,12 @@ public class EndermanEntity extends MonsterEntity {
             BlockPos blockPos = new BlockPos(i, j, k);
             BlockState blockState = world.getBlockState(blockPos);
             Block block = blockState.getBlock();
-            HitResult hitResult = world.rayTrace(
-                new Vec3d(MathHelper.floor(this.enderman.x) + 0.5F, j + 0.5F, MathHelper.floor(this.enderman.z) + 0.5F),
-                new Vec3d(i + 0.5F, j + 0.5F, k + 0.5F),
-                RayTraceFluidContext.NEVER,
-                true,
-                false
+            Vec3d vec3d = new Vec3d(MathHelper.floor(this.enderman.x) + 0.5, j + 0.5, MathHelper.floor(this.enderman.z) + 0.5);
+            Vec3d vec3d2 = new Vec3d(i + 0.5, j + 0.5, k + 0.5);
+            BlockHitResult blockHitResult = world.m_0211792(
+                new C_8075157(vec3d, vec3d2, C_8075157.C_9353126.f_6681734, C_8075157.C_2235948.f_9620361, this.enderman)
             );
-            boolean bl = hitResult != null && hitResult.getPos().equals(blockPos);
+            boolean bl = blockHitResult.getType() != HitResult.Type.MISS && blockHitResult.getPos().equals(blockPos);
             if (block.is(BlockTags.ENDERMAN_HOLDABLE) && bl) {
                 this.enderman.setCarriedBlock(blockState);
                 world.removeBlock(blockPos);

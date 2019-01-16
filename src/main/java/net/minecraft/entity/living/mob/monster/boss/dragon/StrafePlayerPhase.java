@@ -61,10 +61,10 @@ public class StrafePlayerPhase extends AbstractEnderDragonPhaseInstance {
                         double n = 1.0;
                         Vec3d vec3d3 = this.dragon.getRotationVec(1.0F);
                         double o = this.dragon.head.x - vec3d3.x * 1.0;
-                        double p = this.dragon.head.y + this.dragon.head.height / 2.0F + 0.5;
+                        double p = this.dragon.head.y + this.dragon.head.m_1368493() / 2.0F + 0.5;
                         double q = this.dragon.head.z - vec3d3.z * 1.0;
                         double r = this.attackTarget.x - o;
-                        double s = this.attackTarget.y + this.attackTarget.height / 2.0F - (p + this.dragon.head.height / 2.0F);
+                        double s = this.attackTarget.y + this.attackTarget.m_1368493() / 2.0F - (p + this.dragon.head.m_1368493() / 2.0F);
                         double t = this.attackTarget.z - q;
                         this.dragon.world.doEvent(null, 1017, new BlockPos(this.dragon), 0);
                         DragonFireballEntity dragonFireballEntity = new DragonFireballEntity(this.dragon.world, this.dragon, r, s, t);

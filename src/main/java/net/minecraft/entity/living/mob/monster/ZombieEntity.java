@@ -78,7 +78,6 @@ public class ZombieEntity extends MonsterEntity {
 
     public ZombieEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
-        this.setSize(0.6F, 1.95F);
     }
 
     public ZombieEntity(World world) {

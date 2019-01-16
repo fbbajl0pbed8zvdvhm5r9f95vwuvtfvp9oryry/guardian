@@ -20,6 +20,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.CampfireBlock;
 import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
@@ -50,6 +51,7 @@ import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -59,9 +61,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
@@ -290,7 +293,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 this.minecraft.m_2080361().push("pick");
                 this.minecraft.targetEntity = null;
                 double d = this.minecraft.interactionManager.getReach();
-                this.minecraft.crosshairTarget = entity.rayTrace(d, f, RayTraceFluidContext.NEVER);
+                this.minecraft.crosshairTarget = entity.rayTrace(d, f, false);
                 Vec3d vec3d = entity.getEyePosition(f);
                 boolean bl = false;
                 int i = 3;
@@ -307,7 +310,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 }
 
                 if (this.minecraft.crosshairTarget != null) {
-                    e = this.minecraft.crosshairTarget.facePos.distanceTo(vec3d);
+                    e = this.minecraft.crosshairTarget.getFacePos().distanceTo(vec3d);
                 }
 
                 Vec3d vec3d2 = entity.getRotationVec(1.0F);
@@ -327,24 +330,24 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 for (int j = 0; j < list.size(); j++) {
                     Entity entity2 = list.get(j);
                     Box box = entity2.getShape().expand(entity2.getPickRadius());
-                    HitResult hitResult = box.clip(vec3d, vec3d3);
+                    Vec3d vec3d5 = box.clip(vec3d, vec3d3);
                     if (box.contains(vec3d)) {
                         if (h >= 0.0) {
                             this.targetEntity = entity2;
-                            vec3d4 = hitResult == null ? vec3d : hitResult.facePos;
+                            vec3d4 = vec3d5 == null ? vec3d : vec3d5;
                             h = 0.0;
                         }
-                    } else if (hitResult != null) {
-                        double k = vec3d.distanceTo(hitResult.facePos);
+                    } else if (vec3d5 != null) {
+                        double k = vec3d.distanceTo(vec3d5);
                         if (k < h || h == 0.0) {
                             if (entity2.getVehicle() == entity.getVehicle()) {
                                 if (h == 0.0) {
                                     this.targetEntity = entity2;
-                                    vec3d4 = hitResult.facePos;
+                                    vec3d4 = vec3d5;
                                 }
                             } else {
                                 this.targetEntity = entity2;
-                                vec3d4 = hitResult.facePos;
+                                vec3d4 = vec3d5;
                                 h = k;
                             }
                         }
@@ -353,11 +356,11 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
                 if (this.targetEntity != null && bl && vec3d.distanceTo(vec3d4) > 3.0) {
                     this.targetEntity = null;
-                    this.minecraft.crosshairTarget = new HitResult(HitResult.Type.MISS, vec3d4, null, new BlockPos(vec3d4));
+                    this.minecraft.crosshairTarget = BlockHitResult.miss(vec3d4, Direction.getNearest(vec3d2.x, vec3d2.y, vec3d2.z), new BlockPos(vec3d4));
                 }
 
                 if (this.targetEntity != null && (h < e || this.minecraft.crosshairTarget == null)) {
-                    this.minecraft.crosshairTarget = new HitResult(this.targetEntity, vec3d4);
+                    this.minecraft.crosshairTarget = new EntityHitResult(this.targetEntity, vec3d4);
                     if (this.targetEntity instanceof LivingEntity || this.targetEntity instanceof ItemFrameEntity) {
                         this.minecraft.targetEntity = this.targetEntity;
                     }
@@ -489,9 +492,19 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     p *= 0.1F;
                     q *= 0.1F;
                     r *= 0.1F;
-                    HitResult hitResult = this.minecraft.world.rayTrace(new Vec3d(d + p, e + q, h + r), new Vec3d(d - l + p + r, e - n + q, h - m + r));
-                    if (hitResult != null) {
-                        double s = hitResult.facePos.distanceTo(new Vec3d(d, e, h));
+                    HitResult hitResult = this.minecraft
+                        .world
+                        .m_0211792(
+                            new C_8075157(
+                                new Vec3d(d + p, e + q, h + r),
+                                new Vec3d(d - l + p + r, e - n + q, h - m + r),
+                                C_8075157.C_9353126.f_6257370,
+                                C_8075157.C_2235948.f_9620361,
+                                entity
+                            )
+                        );
+                    if (hitResult.getType() != HitResult.Type.MISS) {
+                        double s = hitResult.getFacePos().distanceTo(new Vec3d(d, e, h));
                         if (s < i) {
                             i = s;
                         }
@@ -748,9 +761,10 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         Entity entity = this.minecraft.getCamera();
         boolean bl = entity instanceof PlayerEntity && !this.minecraft.options.hideGui;
         if (bl && !((PlayerEntity)entity).abilities.canModifyWorld) {
-            ItemStack itemStack = ((PlayerEntity)entity).getItemInMainHand();
-            if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult.Type.BLOCK) {
-                BlockPos blockPos = this.minecraft.crosshairTarget.getPos();
+            ItemStack itemStack = ((LivingEntity)entity).getItemInMainHand();
+            HitResult hitResult = this.minecraft.crosshairTarget;
+            if (hitResult != null && hitResult.getType() == HitResult.Type.BLOCK) {
+                BlockPos blockPos = ((BlockHitResult)hitResult).getPos();
                 BlockState blockState = this.minecraft.world.getBlockState(blockPos);
                 if (this.minecraft.interactionManager.getGameMode() == GameMode.SPECTATOR) {
                     bl = blockState.m_6834596(this.minecraft.world, blockPos) != null;
@@ -866,10 +880,9 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         GlStateManager.matrixMode(5888);
         GlStateManager.popMatrix();
         if (bl && this.minecraft.crosshairTarget != null) {
-            PlayerEntity playerEntity = (PlayerEntity)entity;
             GlStateManager.disableAlphaTest();
             this.minecraft.m_2080361().swap("outline");
-            worldRenderer.renderBlockOutline(playerEntity, this.minecraft.crosshairTarget, 0, f);
+            worldRenderer.renderBlockOutline(entity, this.minecraft.crosshairTarget, 0, f);
             GlStateManager.enableAlphaTest();
         }
 
@@ -879,7 +892,9 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
         this.minecraft.m_2080361().swap("destroyProgress");
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_4318298, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
+        );
         this.minecraft.getTextureManager().get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
         worldRenderer.renderMiningProgress(Tessellator.getInstance(), Tessellator.getInstance().getBuffer(), entity, f);
         this.minecraft.getTextureManager().get(TextureAtlas.BLOCKS_LOCATION).popFilter();
@@ -900,7 +915,12 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         worldRenderer.renderWorldBorder(entity, f);
         GlStateManager.disableBlend();
         GlStateManager.enableCull();
-        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.alphaFunc(516, 0.1F);
         this.fogRenderer.setupFog(0, f);
         GlStateManager.enableBlend();
@@ -996,7 +1016,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     FluidState fluidState = worldView.getFluidState(blockPos2);
                     VoxelShape voxelShape = blockState.getCollisionShape(worldView, blockPos3);
                     double n = voxelShape.getEndingCoord(Direction.Axis.Y, h, m);
-                    double o = fluidState.getHeight();
+                    double o = fluidState.getHeight(worldView, blockPos2);
                     double p;
                     double q;
                     if (n >= o) {
@@ -1008,7 +1028,9 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     }
 
                     if (p > -Double.MAX_VALUE) {
-                        if (!fluidState.is(FluidTags.LAVA) && blockState.getBlock() != Blocks.MAGMA && blockState.getBlock() != Blocks.CAMPFIRE) {
+                        if (!fluidState.is(FluidTags.LAVA)
+                            && blockState.getBlock() != Blocks.MAGMA
+                            && (blockState.getBlock() != Blocks.CAMPFIRE || !blockState.get(CampfireBlock.LIT))) {
                             if (this.random.nextInt(++j) == 0) {
                                 d = blockPos3.getX() + h;
                                 e = blockPos3.getY() + 0.1F + p - 1.0;
@@ -1052,7 +1074,12 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             GlStateManager.disableCull();
             GlStateManager.normal3f(0.0F, 1.0F, 0.0F);
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
             GlStateManager.alphaFunc(516, 0.1F);
             double d = MathHelper.m_4848186(f, entity.prevX, entity.x);
             double e = MathHelper.m_4848186(f, entity.prevY, entity.y);
@@ -1226,7 +1253,12 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         }
 
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         int l = textRenderer.getWidth(string) / 2;
         GlStateManager.disableTexture();
         Tessellator tessellator = Tessellator.getInstance();

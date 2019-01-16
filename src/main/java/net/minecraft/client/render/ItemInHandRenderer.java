@@ -475,9 +475,9 @@ public class ItemInHandRenderer {
             PlayerEntity playerEntity = this.minecraft.player;
 
             for (int i = 0; i < 8; i++) {
-                double d = playerEntity.x + ((i >> 0) % 2 - 0.5F) * playerEntity.width * 0.8F;
+                double d = playerEntity.x + ((i >> 0) % 2 - 0.5F) * playerEntity.m_2698934() * 0.8F;
                 double e = playerEntity.y + ((i >> 1) % 2 - 0.5F) * 0.1F;
-                double g = playerEntity.z + ((i >> 2) % 2 - 0.5F) * playerEntity.width * 0.8F;
+                double g = playerEntity.z + ((i >> 2) % 2 - 0.5F) * playerEntity.m_2698934() * 0.8F;
                 BlockPos blockPos = new BlockPos(d, e + playerEntity.getEyeHeight(), g);
                 BlockState blockState2 = this.minecraft.world.getBlockState(blockPos);
                 if (blockState2.isViewBlocking(this.minecraft.world, blockPos)) {
@@ -536,7 +536,12 @@ public class ItemInHandRenderer {
         float g = this.minecraft.player.getBrightness();
         GlStateManager.color4f(g, g, g, 0.1F);
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.pushMatrix();
         float h = 4.0F;
         float i = -1.0F;
@@ -564,7 +569,12 @@ public class ItemInHandRenderer {
         GlStateManager.depthFunc(519);
         GlStateManager.depthMask(false);
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         float f = 1.0F;
 
         for (int i = 0; i < 2; i++) {

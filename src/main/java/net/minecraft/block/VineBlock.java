@@ -11,6 +11,7 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -42,7 +43,7 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         VoxelShape voxelShape = VoxelShapes.empty();
         if (blockState.get(UP)) {
             voxelShape = VoxelShapes.or(voxelShape, CEILING_SHAPE);
@@ -269,7 +270,7 @@ public class VineBlock extends Block {
 
     private boolean hasConnections(BlockView blockView, BlockPos blockPos) {
         int i = 4;
-        Iterable<BlockPos.Mutable> iterable = BlockPos.Mutable.iterateRegionMutable(
+        Iterable<BlockPos> iterable = BlockPos.iterateRegion(
             blockPos.getX() - 4, blockPos.getY() - 1, blockPos.getZ() - 4, blockPos.getX() + 4, blockPos.getY() + 1, blockPos.getZ() + 4
         );
         int j = 5;

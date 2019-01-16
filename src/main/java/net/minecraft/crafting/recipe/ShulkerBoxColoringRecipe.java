@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -18,17 +17,12 @@ public class ShulkerBoxColoringRecipe extends CustomRecipe {
         super(identifier);
     }
 
-    @Override
-    public boolean matches(Inventory inventory, World world) {
-        if (!(inventory instanceof CraftingInventory)) {
-            return false;
-        }
-
+    public boolean matches(CraftingInventory craftingInventory, World world) {
         int i = 0;
         int j = 0;
 
-        for (int k = 0; k < inventory.getSize(); k++) {
-            ItemStack itemStack = inventory.getItem(k);
+        for (int k = 0; k < craftingInventory.getSize(); k++) {
+            ItemStack itemStack = craftingInventory.getItem(k);
             if (!itemStack.isEmpty()) {
                 if (Block.byItem(itemStack.getItem()) instanceof ShulkerBoxBlock) {
                     i++;
@@ -49,13 +43,12 @@ public class ShulkerBoxColoringRecipe extends CustomRecipe {
         return i == 1 && j == 1;
     }
 
-    @Override
-    public ItemStack getResult(Inventory inventory) {
+    public ItemStack getResult(CraftingInventory craftingInventory) {
         ItemStack itemStack = ItemStack.EMPTY;
         DyeItem dyeItem = (DyeItem)Items.WHITE_DYE;
 
-        for (int i = 0; i < inventory.getSize(); i++) {
-            ItemStack itemStack2 = inventory.getItem(i);
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack2 = craftingInventory.getItem(i);
             if (!itemStack2.isEmpty()) {
                 Item item = itemStack2.getItem();
                 if (Block.byItem(item) instanceof ShulkerBoxBlock) {
@@ -81,7 +74,7 @@ public class ShulkerBoxColoringRecipe extends CustomRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializers<?> getSerializer() {
         return RecipeSerializers.SHULKER_BOX_COLORING;
     }
 }

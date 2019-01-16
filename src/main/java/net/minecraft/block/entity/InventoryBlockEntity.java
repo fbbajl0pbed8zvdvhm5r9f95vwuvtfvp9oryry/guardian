@@ -12,8 +12,9 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.world.Nameable;
 
-public abstract class InventoryBlockEntity extends BlockEntity implements Inventory, NamedMenuProvider {
+public abstract class InventoryBlockEntity extends BlockEntity implements Inventory, NamedMenuProvider, Nameable {
     private InventoryLock lock = InventoryLock.NONE;
     private Text f_2274070;
 
@@ -46,8 +47,19 @@ public abstract class InventoryBlockEntity extends BlockEntity implements Invent
     }
 
     @Override
-    public Text getDisplayName() {
+    public Text getName() {
         return this.f_2274070 != null ? this.f_2274070 : this.m_2185983();
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return this.getName();
+    }
+
+    @Nullable
+    @Override
+    public Text getCustomName() {
+        return this.f_2274070;
     }
 
     protected abstract Text m_2185983();

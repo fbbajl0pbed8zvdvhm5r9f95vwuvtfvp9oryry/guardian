@@ -92,6 +92,7 @@ public class Properties {
     public static final IntegerProperty HATCH = IntegerProperty.of("hatch", 0, 2);
     public static final IntegerProperty LAYERS = IntegerProperty.of("layers", 1, 8);
     public static final IntegerProperty LEVEL_3 = IntegerProperty.of("level", 0, 3);
+    public static final IntegerProperty LEVEL_COMPOSTER = IntegerProperty.of("level", 0, 8);
     public static final IntegerProperty LEVEL_8 = IntegerProperty.of("level", 1, 8);
     public static final IntegerProperty LEVEL_15 = IntegerProperty.of("level", 0, 15);
     public static final IntegerProperty MOISTURE = IntegerProperty.of("moisture", 0, 7);

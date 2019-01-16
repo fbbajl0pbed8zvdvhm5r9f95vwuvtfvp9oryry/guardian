@@ -71,6 +71,7 @@ import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_5953599;
+import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -85,7 +86,6 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.Nameable;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.DimensionType;
@@ -130,8 +130,8 @@ public abstract class Entity implements Nameable, CommandSource {
     protected Vec3d f_8659401;
     private boolean outsideWorldBorder;
     public boolean removed;
-    public float width;
-    public float height;
+    private float width;
+    private float height;
     public float lastWalkDistance;
     public float walkDistance;
     public float distanceMoved;
@@ -205,6 +205,8 @@ public abstract class Entity implements Nameable, CommandSource {
         this.pistonMovementDelta = new double[]{0.0, 0.0, 0.0};
         this.type = entityType;
         this.world = world;
+        this.width = entityType.m_2657486();
+        this.height = entityType.m_7219569();
         this.setPosition(0.0, 0.0, 0.0);
         if (world != null) {
             this.dimension = world.dimension.getType();
@@ -218,6 +220,7 @@ public abstract class Entity implements Nameable, CommandSource {
         this.syncedData.register(SILENT, false);
         this.syncedData.register(NO_GRAVITY, false);
         this.registerSyncedData();
+        this.setSize(entityType.m_2657486(), entityType.m_7219569());
     }
 
     public EntityType<?> getType() {
@@ -1063,7 +1066,7 @@ public abstract class Entity implements Nameable, CommandSource {
         }
 
         FluidState fluidState = this.world.getFluidState(blockPos);
-        return fluidState.is(tag) && d < blockPos.getY() + (fluidState.getHeight() + 0.11111111F);
+        return fluidState.is(tag) && d < blockPos.getY() + (fluidState.getHeight(this.world, blockPos) + 0.11111111F);
     }
 
     public boolean isInLava() {
@@ -1286,13 +1289,13 @@ public abstract class Entity implements Nameable, CommandSource {
         return new Vec3d(d, e, g);
     }
 
-    @Nullable
     @Environment(EnvType.CLIENT)
-    public HitResult rayTrace(double d, float f, RayTraceFluidContext rayTraceFluidContext) {
+    public HitResult rayTrace(double d, float f, boolean bl) {
         Vec3d vec3d = this.getEyePosition(f);
         Vec3d vec3d2 = this.getRotationVec(f);
         Vec3d vec3d3 = vec3d.add(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d);
-        return this.world.rayTrace(vec3d, vec3d3, rayTraceFluidContext, false, true);
+        return this.world
+            .m_0211792(new C_8075157(vec3d, vec3d3, C_8075157.C_9353126.f_6257370, bl ? C_8075157.C_2235948.f_8837662 : C_8075157.C_2235948.f_9620361, this));
     }
 
     public boolean hasCollision() {
@@ -2571,7 +2574,7 @@ public abstract class Entity implements Nameable, CommandSource {
                         pooledMutable.set(p, q, r);
                         FluidState fluidState = this.world.getFluidState(pooledMutable);
                         if (fluidState.is(tag)) {
-                            double e = q + fluidState.getHeight();
+                            double e = q + fluidState.getHeight(this.world, pooledMutable);
                             if (e >= box.minY) {
                                 bl2 = true;
                                 d = Math.max(e - box.minY, d);
@@ -2612,6 +2615,14 @@ public abstract class Entity implements Nameable, CommandSource {
 
     public double m_7604535() {
         return this.f_6144386;
+    }
+
+    public float m_2698934() {
+        return this.width;
+    }
+
+    public float m_1368493() {
+        return this.height;
     }
 }
 

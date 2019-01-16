@@ -6,7 +6,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -20,19 +19,14 @@ public class SuspiciousStewRecipe extends CustomRecipe {
         super(identifier);
     }
 
-    @Override
-    public boolean matches(Inventory inventory, World world) {
-        if (!(inventory instanceof CraftingInventory)) {
-            return false;
-        }
-
+    public boolean matches(CraftingInventory craftingInventory, World world) {
         boolean bl = false;
         boolean bl2 = false;
         boolean bl3 = false;
         boolean bl4 = false;
 
-        for (int i = 0; i < inventory.getSize(); i++) {
-            ItemStack itemStack = inventory.getItem(i);
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack = craftingInventory.getItem(i);
             if (!itemStack.isEmpty()) {
                 if (itemStack.getItem() == Blocks.BROWN_MUSHROOM.asItem() && !bl3) {
                     bl3 = true;
@@ -53,12 +47,11 @@ public class SuspiciousStewRecipe extends CustomRecipe {
         return bl && bl3 && bl2 && bl4;
     }
 
-    @Override
-    public ItemStack getResult(Inventory inventory) {
+    public ItemStack getResult(CraftingInventory craftingInventory) {
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int i = 0; i < inventory.getSize(); i++) {
-            ItemStack itemStack2 = inventory.getItem(i);
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack2 = craftingInventory.getItem(i);
             if (!itemStack2.isEmpty() && itemStack2.getItem().is(ItemTags.f_2147526)) {
                 itemStack = itemStack2;
                 break;
@@ -82,7 +75,7 @@ public class SuspiciousStewRecipe extends CustomRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializers<?> getSerializer() {
         return RecipeSerializers.SUSPICIOUS_STEW;
     }
 }

@@ -17,7 +17,7 @@ public class ShulkerBoxMenu extends InventoryMenu {
     }
 
     public ShulkerBoxMenu(int i, PlayerInventory playerInventory, Inventory inventory) {
-        super(i);
+        super(C_1533903.f_4433999, i);
         m_0878875(inventory, 27);
         this.inventory = inventory;
         inventory.onOpen(playerInventory.player);
@@ -39,11 +39,6 @@ public class ShulkerBoxMenu extends InventoryMenu {
         for (int p = 0; p < 9; p++) {
             this.addSlot(new InventorySlot(playerInventory, p, 8 + p * 18, 142));
         }
-    }
-
-    @Override
-    public C_1533903<ShulkerBoxMenu> m_1934261() {
-        return C_1533903.f_4433999;
     }
 
     @Override

@@ -11,6 +11,7 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -57,7 +58,7 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         return SHAPE;
     }
 
@@ -85,7 +86,7 @@ public class FarmlandBlock extends Block {
             && world.random.nextFloat() < f - 0.5F
             && entity instanceof LivingEntity
             && (entity instanceof PlayerEntity || world.getGameRules().getBoolean("mobGriefing"))
-            && entity.width * entity.width * entity.height > 0.512F) {
+            && entity.m_2698934() * entity.m_2698934() * entity.m_1368493() > 0.512F) {
             setDirt(world.getBlockState(blockPos), world, blockPos);
         }
 
@@ -102,8 +103,8 @@ public class FarmlandBlock extends Block {
     }
 
     private static boolean isNearWater(WorldView worldView, BlockPos blockPos) {
-        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos.add(-4, 0, -4), blockPos.add(4, 1, 4))) {
-            if (worldView.getFluidState(mutable).is(FluidTags.WATER)) {
+        for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-4, 0, -4), blockPos.add(4, 1, 4))) {
+            if (worldView.getFluidState(blockPos2).is(FluidTags.WATER)) {
                 return true;
             }
         }

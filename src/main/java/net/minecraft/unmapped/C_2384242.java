@@ -24,7 +24,7 @@ public class C_2384242<T extends Entity> extends EntityRenderLayer<T, C_3470630<
         this.bindTexture(f_9116554);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
-        GlStateManager.blendFunc(GlStateManager.r.f_3216457, GlStateManager.l.f_4318298);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
         GlStateManager.disableLighting();
         GlStateManager.depthMask(!entity.isInvisible());
         int m = 61680;

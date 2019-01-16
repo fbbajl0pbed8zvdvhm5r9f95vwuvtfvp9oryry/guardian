@@ -9,6 +9,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
@@ -19,19 +20,12 @@ public class PumpkinBlock extends GrowableBlock {
 
     @Override
     public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (itemStack.getItem() == Items.SHEARS) {
             if (!world.isClient) {
+                Direction direction = blockHitResult.getFace();
                 Direction direction2 = direction.getAxis() == Direction.Axis.Y ? playerEntity.getHorizontalFacing().getOpposite() : direction;
                 world.playSound(null, blockPos, SoundEvents.BLOCK_PUMPKIN_CARVE, SoundCategory.BLOCKS, 1.0F, 1.0F);
                 world.setBlockState(blockPos, Blocks.CARVED_PUMPKIN.defaultState().set(CarvedPumpkinBlock.FACING, direction2), 11);
@@ -51,7 +45,7 @@ public class PumpkinBlock extends GrowableBlock {
 
             return true;
         } else {
-            return super.use(blockState, world, blockPos, playerEntity, interactionHand, direction, f, g, h);
+            return super.use(blockState, world, blockPos, playerEntity, interactionHand, blockHitResult);
         }
     }
 

@@ -44,7 +44,6 @@ public class SpiderEntity extends MonsterEntity {
 
     protected SpiderEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
-        this.setSize(1.4F, 0.9F);
     }
 
     public SpiderEntity(World world) {
@@ -66,7 +65,7 @@ public class SpiderEntity extends MonsterEntity {
 
     @Override
     public double getMountHeight() {
-        return this.height * 0.5F;
+        return this.m_1368493() * 0.5F;
     }
 
     @Override
@@ -228,7 +227,7 @@ public class SpiderEntity extends MonsterEntity {
 
         @Override
         protected double getReach(LivingEntity livingEntity) {
-            return 4.0F + livingEntity.width;
+            return 4.0F + livingEntity.m_2698934();
         }
     }
 

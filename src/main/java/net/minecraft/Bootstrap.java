@@ -11,6 +11,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Bucketable;
 import net.minecraft.block.CarvedPumpkinBlock;
+import net.minecraft.block.ComposterBlock;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.FireBlock;
 import net.minecraft.block.FloorSkullBlock;
@@ -69,7 +70,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.IPosition;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.IBlockSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
@@ -488,6 +491,7 @@ public class Bootstrap {
             }
 
             FireBlock.init();
+            ComposterBlock.init();
             if (EntityType.getKey(EntityType.PLAYER) == null) {
                 throw new IllegalStateException("Failed loading EntityTypes");
             }
@@ -625,18 +629,23 @@ public class Bootstrap {
         private final Direction facing;
 
         public ShulkerBoxPlaceContext(World world, BlockPos blockPos, Direction direction, ItemStack itemStack, Direction direction2) {
-            super(world, null, itemStack, blockPos, direction2, 0.5F, 0.0F, 0.5F);
+            super(
+                world,
+                null,
+                itemStack,
+                new BlockHitResult(new Vec3d(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5), direction2, blockPos, false)
+            );
             this.facing = direction;
         }
 
         @Override
         public BlockPos getPos() {
-            return this.pos;
+            return this.f_7153934.getPos();
         }
 
         @Override
         public boolean canPlace() {
-            return this.world.getBlockState(this.pos).canBeReplaced(this);
+            return this.world.getBlockState(this.f_7153934.getPos()).canBeReplaced(this);
         }
 
         @Override

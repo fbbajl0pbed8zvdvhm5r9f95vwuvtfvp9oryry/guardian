@@ -2,9 +2,10 @@ package net.minecraft.world.gen.loot.functions;
 
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+import java.util.Optional;
 import net.minecraft.crafting.recipe.FurnaceRecipe;
-import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.crafting.recipe.RecipeType;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.gen.loot.LootContext;
@@ -25,9 +26,11 @@ public class FurnaceSmeltFunction extends LootItemFunction {
             return itemStack;
         }
 
-        Recipe recipe = isIngredient(lootContext, itemStack);
-        if (recipe != null) {
-            ItemStack itemStack2 = recipe.getResult();
+        Optional<FurnaceRecipe> optional = lootContext.getWorld()
+            .getCraftingManager()
+            .findRecipe(RecipeType.SMELTING, new SimpleInventory(itemStack), lootContext.getWorld());
+        if (optional.isPresent()) {
+            ItemStack itemStack2 = optional.get().getResult();
             if (!itemStack2.isEmpty()) {
                 ItemStack itemStack3 = itemStack2.copy();
                 itemStack3.setSize(itemStack.getSize());
@@ -37,17 +40,6 @@ public class FurnaceSmeltFunction extends LootItemFunction {
 
         LOGGER.warn("Couldn't smelt {} because there is no smelting recipe", itemStack);
         return itemStack;
-    }
-
-    @Nullable
-    public static Recipe isIngredient(LootContext lootContext, ItemStack itemStack) {
-        for (Recipe recipe : lootContext.getWorld().getCraftingManager().getRecipes()) {
-            if (recipe instanceof FurnaceRecipe && recipe.getIngredients().get(0).test(itemStack)) {
-                return recipe;
-            }
-        }
-
-        return null;
     }
 
     public static LootItemFunction.C_0997128<?> m_0485157() {

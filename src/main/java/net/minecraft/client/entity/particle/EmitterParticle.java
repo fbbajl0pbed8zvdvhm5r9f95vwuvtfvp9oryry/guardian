@@ -19,7 +19,7 @@ public class EmitterParticle extends Particle {
     }
 
     public EmitterParticle(World world, Entity entity, ParticleOptions particleOptions, int i) {
-        super(world, entity.x, entity.getShape().minY + entity.height / 2.0F, entity.z, entity.velocityX, entity.velocityY, entity.velocityZ);
+        super(world, entity.x, entity.getShape().minY + entity.m_1368493() / 2.0F, entity.z, entity.velocityX, entity.velocityY, entity.velocityZ);
         this.target = entity;
         this.lifetime = i;
         this.options = particleOptions;
@@ -37,9 +37,9 @@ public class EmitterParticle extends Particle {
             double e = this.random.nextFloat() * 2.0F - 1.0F;
             double f = this.random.nextFloat() * 2.0F - 1.0F;
             if (!(d * d + e * e + f * f > 1.0)) {
-                double g = this.target.x + d * this.target.width / 4.0;
-                double h = this.target.getShape().minY + this.target.height / 2.0F + e * this.target.height / 4.0;
-                double j = this.target.z + f * this.target.width / 4.0;
+                double g = this.target.x + d * this.target.m_2698934() / 4.0;
+                double h = this.target.getShape().minY + this.target.m_1368493() / 2.0F + e * this.target.m_1368493() / 4.0;
+                double j = this.target.z + f * this.target.m_2698934() / 4.0;
                 this.world.addParticle(this.options, false, g, h, j, d, e + 0.2, f);
             }
         }

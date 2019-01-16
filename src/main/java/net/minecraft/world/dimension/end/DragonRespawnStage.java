@@ -55,11 +55,11 @@ public enum DragonRespawnStage {
                     } else {
                         int l = 10;
 
-                        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
+                        for (BlockPos blockPos2 : BlockPos.iterateRegion(
                             new BlockPos(c_2547748.m_9921332() - 10, c_2547748.m_1248177() - 10, c_2547748.m_7270325() - 10),
                             new BlockPos(c_2547748.m_9921332() + 10, c_2547748.m_1248177() + 10, c_2547748.m_7270325() + 10)
                         )) {
-                            serverWorld.removeBlock(mutable);
+                            serverWorld.removeBlock(blockPos2);
                         }
 
                         serverWorld.explode(null, c_2547748.m_9921332() + 0.5F, c_2547748.m_1248177(), c_2547748.m_7270325() + 0.5F, 5.0F, true);

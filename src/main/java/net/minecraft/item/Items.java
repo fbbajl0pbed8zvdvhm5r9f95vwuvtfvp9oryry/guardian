@@ -593,6 +593,7 @@ public class Items {
     public static final Item COMPARATOR = m_9633598(Blocks.COMPARATOR, CreativeModeTab.REDSTONE);
     public static final Item STRUCTURE_BLOCK = m_3648643(new ShulkerBoxItem(Blocks.STRUCTURE_BLOCK, new Item.Properties().rarity(Rarity.EPIC)));
     public static final Item JIGSAW = m_3648643(new ShulkerBoxItem(Blocks.JIGSAW, new Item.Properties().rarity(Rarity.EPIC)));
+    public static final Item COMPOSTER = m_9633598(Blocks.COMPOSTER, CreativeModeTab.MISC);
     public static final Item TURTLE_HELMET = m_9876836(
         "turtle_helmet", new ArmorItem(BuiltInArmorTiers.TURTLE, EquipmentSlot.HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
     );
@@ -997,7 +998,8 @@ public class Items {
     public static final Item GHAST_TEAR = m_9876836("ghast_tear", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
     public static final Item GOLD_NUGGET = m_9876836("gold_nugget", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     public static final Item NETHER_WART = m_9876836(
-        "nether_wart", new PlaceableItem(Blocks.NETHER_WART, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
+        "nether_wart",
+        new PlaceableItem(Blocks.NETHER_WART, SoundEvents.ITEM_NETHER_WART_PLANT, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
     );
     public static final Item POTION = m_9876836("potion", new PotionItem(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.BREWING)));
     public static final Item GLASS_BOTTLE = m_9876836("glass_bottle", new GlassBottleItem(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
@@ -1191,8 +1193,12 @@ public class Items {
     public static final Item EMERALD = m_9876836("emerald", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     public static final Item ITEM_FRAME = m_9876836("item_frame", new ItemFrameItem(new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
     public static final Item FLOWER_POT = m_9633598(Blocks.FLOWER_POT, CreativeModeTab.DECORATIONS);
-    public static final Item CARROT = m_9876836("carrot", new CropItem(3, 0.6F, Blocks.CARROTS, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
-    public static final Item POTATO = m_9876836("potato", new CropItem(1, 0.3F, Blocks.POTATOES, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+    public static final Item CARROT = m_9876836(
+        "carrot", new CropItem(3, 0.6F, Blocks.CARROTS, SoundEvents.ITEM_CROP_PLANT, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+    );
+    public static final Item POTATO = m_9876836(
+        "potato", new CropItem(1, 0.3F, Blocks.POTATOES, SoundEvents.ITEM_CROP_PLANT, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+    );
     public static final Item BAKED_POTATO = m_9876836("baked_potato", new FoodItem(5, 0.6F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
     public static final Item POISONOUS_POTATO = m_9876836(
         "poisonous_potato",
@@ -1492,7 +1498,8 @@ public class Items {
     public static final Item BELL = m_9633598(Blocks.BELL, CreativeModeTab.DECORATIONS);
     public static final Item LANTERN = m_9633598(Blocks.LANTERN, CreativeModeTab.DECORATIONS);
     public static final Item SWEET_BERRIES = m_9876836(
-        "sweet_berries", new CropItem(2, 0.1F, Blocks.SWEET_BERRY_BUSH, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        "sweet_berries",
+        new CropItem(2, 0.1F, Blocks.SWEET_BERRY_BUSH, SoundEvents.BLOCK_SWEET_BERRY_BUSH_PLACE, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
     );
     public static final Item CAMPFIRE = m_9633598(Blocks.CAMPFIRE, CreativeModeTab.DECORATIONS);
 

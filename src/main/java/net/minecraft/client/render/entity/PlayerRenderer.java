@@ -56,9 +56,9 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity, Pla
             }
 
             this.setModelStatus(clientPlayerEntity);
-            GlStateManager.setProfile(GlStateManager.q.PLAYER_SKIN);
+            GlStateManager.setProfile(GlStateManager.p.PLAYER_SKIN);
             super.render(clientPlayerEntity, d, i, f, g, h);
-            GlStateManager.unsetProfile(GlStateManager.q.PLAYER_SKIN);
+            GlStateManager.unsetProfile(GlStateManager.p.PLAYER_SKIN);
         }
     }
 

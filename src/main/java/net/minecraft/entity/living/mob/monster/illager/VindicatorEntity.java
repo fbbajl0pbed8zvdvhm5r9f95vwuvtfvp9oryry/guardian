@@ -45,7 +45,6 @@ public class VindicatorEntity extends IllagerEntity {
 
     public VindicatorEntity(World world) {
         super(EntityType.VINDICATION_ILLAGER, world);
-        this.setSize(0.6F, 1.95F);
     }
 
     @Override
@@ -215,7 +214,7 @@ public class VindicatorEntity extends IllagerEntity {
                 return false;
             }
 
-            float f = this.entity.width + 2.0F;
+            float f = this.entity.m_2698934() + 2.0F;
             return this.entity.getSquaredDistanceTo(this.villageDoor.getPos()) > f * f;
         }
     }

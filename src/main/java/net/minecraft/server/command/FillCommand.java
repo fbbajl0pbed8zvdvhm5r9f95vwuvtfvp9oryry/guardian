@@ -166,7 +166,7 @@ public class FillCommand {
         ServerWorld serverWorld = commandSourceStack.getWorld();
         int j = 0;
 
-        for (BlockPos blockPos : BlockPos.Mutable.iterateRegion(
+        for (BlockPos blockPos : BlockPos.iterateRegion(
             structureBox.minX, structureBox.minY, structureBox.minZ, structureBox.maxX, structureBox.maxY, structureBox.maxZ
         )) {
             if (predicate == null || predicate.test(new BlockPointer(serverWorld, blockPos, true))) {

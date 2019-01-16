@@ -3,6 +3,8 @@ package net.minecraft.fluid;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.fluid.state.FluidState;
@@ -27,7 +29,7 @@ public class EmptyFluid extends Fluid {
     }
 
     @Override
-    public boolean canBeReplaced(FluidState fluidState, Fluid fluid, Direction direction) {
+    public boolean canBeReplaced(FluidState fluidState, BlockView blockView, BlockPos blockPos, Fluid fluid, Direction direction) {
         return true;
     }
 
@@ -52,7 +54,7 @@ public class EmptyFluid extends Fluid {
     }
 
     @Override
-    public float getHeight(FluidState fluidState) {
+    public float getHeight(FluidState fluidState, BlockView blockView, BlockPos blockPos) {
         return 0.0F;
     }
 
@@ -69,6 +71,11 @@ public class EmptyFluid extends Fluid {
     @Override
     public int getLevel(FluidState fluidState) {
         return 0;
+    }
+
+    @Override
+    public VoxelShape m_8082778(FluidState fluidState, BlockView blockView, BlockPos blockPos) {
+        return VoxelShapes.empty();
     }
 }
 

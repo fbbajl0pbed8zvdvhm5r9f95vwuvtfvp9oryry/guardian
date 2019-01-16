@@ -30,6 +30,9 @@ import net.minecraft.nbt.NbtReadLimiter;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockHitResult;
 
 public class PacketByteBuf extends ByteBuf {
     private final ByteBuf delegate;
@@ -328,6 +331,27 @@ public class PacketByteBuf extends ByteBuf {
     public PacketByteBuf writeDate(Date date) {
         this.writeLong(date.getTime());
         return this;
+    }
+
+    public BlockHitResult readBlockHitResult() {
+        BlockPos blockPos = this.readBlockPos();
+        Direction direction = this.readEnum(Direction.class);
+        float f = this.readFloat();
+        float g = this.readFloat();
+        float h = this.readFloat();
+        boolean bl = this.readBoolean();
+        return new BlockHitResult(new Vec3d(blockPos.getX() + f, blockPos.getY() + g, blockPos.getZ() + h), direction, blockPos, bl);
+    }
+
+    public void writeBlockHitResult(BlockHitResult blockHitResult) {
+        BlockPos blockPos = blockHitResult.getPos();
+        this.writeBlockPos(blockPos);
+        this.writeEnum(blockHitResult.getFace());
+        Vec3d vec3d = blockHitResult.getFacePos();
+        this.writeFloat((float)(vec3d.x - blockPos.getX()));
+        this.writeFloat((float)(vec3d.y - blockPos.getY()));
+        this.writeFloat((float)(vec3d.z - blockPos.getZ()));
+        this.writeBoolean(blockHitResult.isInside());
     }
 
     @Override

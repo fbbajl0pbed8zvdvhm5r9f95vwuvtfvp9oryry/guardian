@@ -102,13 +102,13 @@ public abstract class EntityRenderer<T extends Entity> {
         TextureAtlasSprite textureAtlasSprite2 = textureAtlas.getSprite(ModelBakery.FIRE_1_LOCATION);
         GlStateManager.pushMatrix();
         GlStateManager.translatef((float)d, (float)e, (float)f);
-        float h = entity.width * 1.4F;
+        float h = entity.m_2698934() * 1.4F;
         GlStateManager.scalef(h, h, h);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         float i = 0.5F;
         float j = 0.0F;
-        float k = entity.height / h;
+        float k = entity.m_1368493() / h;
         float l = (float)(entity.y - entity.getShape().minY);
         GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
         GlStateManager.translatef(0.0F, 0.0F, -0.3F + (int)k * 0.02F);
@@ -148,7 +148,7 @@ public abstract class EntityRenderer<T extends Entity> {
 
     private void renderShadow(Entity entity, double d, double e, double f, float g, float h) {
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         this.dispatcher.textureManager.bind(SHADOW_LOCATION);
         WorldView worldView = this.getWorld();
         GlStateManager.depthMask(false);
@@ -177,7 +177,7 @@ public abstract class EntityRenderer<T extends Entity> {
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
 
-        for (BlockPos blockPos : BlockPos.iterateRegionMutable(new BlockPos(m, o, q), new BlockPos(n, p, r))) {
+        for (BlockPos blockPos : BlockPos.iterateRegion(new BlockPos(m, o, q), new BlockPos(n, p, r))) {
             BlockPos blockPos2 = blockPos.down();
             BlockState blockState = worldView.getBlockState(blockPos2);
             if (blockState.getRenderType() != RenderType.INVISIBLE && worldView.getRawBrightness(blockPos) > 3) {
@@ -210,7 +210,7 @@ public abstract class EntityRenderer<T extends Entity> {
         double k
     ) {
         if (blockState.isCube(worldView, blockPos)) {
-            VoxelShape voxelShape = blockState.getShape(this.getWorld(), blockPos2.down());
+            VoxelShape voxelShape = blockState.m_7006476(this.getWorld(), blockPos2.down());
             if (!voxelShape.isEmpty()) {
                 Tessellator tessellator = Tessellator.getInstance();
                 BufferBuilder bufferBuilder = tessellator.getBuffer();
@@ -302,7 +302,7 @@ public abstract class EntityRenderer<T extends Entity> {
             float h = this.dispatcher.cameraYaw;
             float j = this.dispatcher.cameraPitch;
             boolean bl2 = this.dispatcher.options.perspective == 2;
-            float k = entity.height + 0.5F - (bl ? 0.25F : 0.0F);
+            float k = entity.m_1368493() + 0.5F - (bl ? 0.25F : 0.0F);
             int l = "deadmau5".equals(string) ? -10 : 0;
             GameRenderer.renderNameTag(this.getTextRenderer(), string, (float)d, (float)e + k, (float)f, l, h, j, bl2, bl);
         }

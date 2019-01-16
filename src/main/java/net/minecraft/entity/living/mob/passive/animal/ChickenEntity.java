@@ -34,13 +34,11 @@ public class ChickenEntity extends AnimalEntity {
     public float lastFlapSpeed;
     public float lastFlapProgress;
     public float flapping = 1.0F;
-    public int layEggCooldown;
+    public int layEggCooldown = this.random.nextInt(6000) + 6000;
     public boolean hasJockey;
 
     public ChickenEntity(World world) {
         super(EntityType.CHICKEN, world);
-        this.setSize(0.4F, 0.7F);
-        this.layEggCooldown = this.random.nextInt(6000) + 6000;
         this.setPathfindingPenalty(PathBlockingType.WATER, 0.0F);
     }
 
@@ -58,7 +56,7 @@ public class ChickenEntity extends AnimalEntity {
 
     @Override
     public float getEyeHeight() {
-        return this.height;
+        return this.m_1368493();
     }
 
     @Override
@@ -158,7 +156,7 @@ public class ChickenEntity extends AnimalEntity {
         float g = MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0));
         float h = 0.1F;
         float i = 0.0F;
-        entity.setPosition(this.x + 0.1F * f, this.y + this.height * 0.5F + entity.getRideHeight() + 0.0, this.z - 0.1F * g);
+        entity.setPosition(this.x + 0.1F * f, this.y + this.m_1368493() * 0.5F + entity.getRideHeight() + 0.0, this.z - 0.1F * g);
         if (entity instanceof LivingEntity) {
             ((LivingEntity)entity).bodyYaw = this.bodyYaw;
         }

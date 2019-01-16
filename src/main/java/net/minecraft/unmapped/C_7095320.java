@@ -78,7 +78,7 @@ public abstract class C_7095320 extends RecipeBookGui {
     }
 
     @Override
-    public void setGhostRecipe(Recipe recipe, List<InventorySlot> list) {
+    public void setGhostRecipe(Recipe<?> recipe, List<InventorySlot> list) {
         ItemStack itemStack = recipe.getResult();
         this.ghostRecipe.setRecipe(recipe);
         this.ghostRecipe.addIngredient(Ingredient.of(itemStack), list.get(2).x, list.get(2).y);

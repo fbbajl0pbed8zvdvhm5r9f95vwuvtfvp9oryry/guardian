@@ -82,6 +82,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.Tag;
+import net.minecraft.unmapped.C_8075157;
 import net.minecraft.unmapped.C_8477337;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
@@ -89,8 +90,8 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.LootContext;
@@ -388,9 +389,9 @@ public abstract class LivingEntity extends Entity {
                 this.world
                     .addParticle(
                         ParticleTypes.POOF,
-                        this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
-                        this.y + this.random.nextFloat() * this.height,
-                        this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                        this.x + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934(),
+                        this.y + this.random.nextFloat() * this.m_1368493(),
+                        this.z + this.random.nextFloat() * this.m_2698934() * 2.0F - this.m_2698934(),
                         d,
                         e,
                         f
@@ -603,9 +604,9 @@ public abstract class LivingEntity extends Entity {
                 this.world
                     .addParticle(
                         bl ? ParticleTypes.AMBIENT_ENTITY_EFFECT : ParticleTypes.ENTITY_EFFECT,
-                        this.x + (this.random.nextDouble() - 0.5) * this.width,
-                        this.y + this.random.nextDouble() * this.height,
-                        this.z + (this.random.nextDouble() - 0.5) * this.width,
+                        this.x + (this.random.nextDouble() - 0.5) * this.m_2698934(),
+                        this.y + this.random.nextDouble() * this.m_1368493(),
+                        this.z + (this.random.nextDouble() - 0.5) * this.m_2698934(),
                         d,
                         e,
                         f
@@ -849,6 +850,8 @@ public abstract class LivingEntity extends Entity {
                     b = 36;
                 } else if (damageSource.isFire()) {
                     b = 37;
+                } else if (damageSource == DamageSource.f_4511272) {
+                    b = 44;
                 } else {
                     b = 2;
                 }
@@ -861,15 +864,15 @@ public abstract class LivingEntity extends Entity {
             }
 
             if (entity2 != null) {
-                double e = entity2.x - this.x;
+                double i = entity2.x - this.x;
 
-                double i;
-                for (i = entity2.z - this.z; e * e + i * i < 1.0E-4; i = (Math.random() - Math.random()) * 0.01) {
-                    e = (Math.random() - Math.random()) * 0.01;
+                double j;
+                for (j = entity2.z - this.z; i * i + j * j < 1.0E-4; j = (Math.random() - Math.random()) * 0.01) {
+                    i = (Math.random() - Math.random()) * 0.01;
                 }
 
-                this.damagedSwingDir = (float)(MathHelper.fastAtan2(i, e) * 180.0F / (float)Math.PI - this.yaw);
-                this.applyKnockback(entity2, 0.4F, e, i);
+                this.damagedSwingDir = (float)(MathHelper.fastAtan2(j, i) * 180.0F / (float)Math.PI - this.yaw);
+                this.applyKnockback(entity2, 0.4F, i, j);
             } else {
                 this.damagedSwingDir = (int)(Math.random() * 2.0) * 180;
             }
@@ -1299,7 +1302,8 @@ public abstract class LivingEntity extends Entity {
         boolean bl = b == 33;
         boolean bl2 = b == 36;
         boolean bl3 = b == 37;
-        if (b == 2 || bl || bl2 || bl3) {
+        boolean bl4 = b == 44;
+        if (b == 2 || bl || bl2 || bl3 || bl4) {
             this.walkAnimationSpeed = 1.5F;
             this.invulnerableTimer = 20;
             this.damagedTime = 10;
@@ -1314,6 +1318,8 @@ public abstract class LivingEntity extends Entity {
                 damageSource = DamageSource.ON_FIRE;
             } else if (bl2) {
                 damageSource = DamageSource.DROWN;
+            } else if (bl4) {
+                damageSource = DamageSource.f_4511272;
             } else {
                 damageSource = DamageSource.GENERIC;
             }
@@ -1444,7 +1450,7 @@ public abstract class LivingEntity extends Entity {
     public void dismountRider(Entity entity) {
         if (!(entity instanceof BoatEntity) && !(entity instanceof HorseBaseEntity)) {
             double l = entity.x;
-            double m = entity.getShape().minY + entity.height;
+            double m = entity.getShape().minY + entity.m_1368493();
             double n = entity.z;
             Direction direction = entity.getMovementDirection();
             if (direction != null) {
@@ -1454,7 +1460,9 @@ public abstract class LivingEntity extends Entity {
                 double p = Math.floor(this.z) + 0.5;
                 double q = this.getShape().maxX - this.getShape().minX;
                 double r = this.getShape().maxZ - this.getShape().minZ;
-                Box box = new Box(o - q / 2.0, entity.getShape().minY, p - r / 2.0, o + q / 2.0, Math.floor(entity.getShape().minY) + this.height, p + r / 2.0);
+                Box box = new Box(
+                    o - q / 2.0, entity.getShape().minY, p - r / 2.0, o + q / 2.0, Math.floor(entity.getShape().minY) + this.m_1368493(), p + r / 2.0
+                );
 
                 for (int[] js : is) {
                     double s = direction.getOffsetX() * js[0] + direction2.getOffsetX() * js[1];
@@ -1489,7 +1497,7 @@ public abstract class LivingEntity extends Entity {
 
             this.teleport(l, m, n);
         } else {
-            double d = this.width / 2.0F + entity.width / 2.0F + 0.4;
+            double d = this.m_2698934() / 2.0F + entity.m_2698934() / 2.0F + 0.4;
             float f;
             if (entity instanceof BoatEntity) {
                 f = 0.0F;
@@ -1502,11 +1510,11 @@ public abstract class LivingEntity extends Entity {
             double e = Math.abs(h) > Math.abs(i) ? d / Math.abs(h) : d / Math.abs(i);
             double j = this.x + h * e;
             double k = this.z + i * e;
-            this.setPosition(j, entity.y + entity.height + 0.001, k);
+            this.setPosition(j, entity.y + entity.m_1368493() + 0.001, k);
             if (!this.world.hasNoCollisions(this, this.getShape().union(entity.getShape()))) {
-                this.setPosition(j, entity.y + entity.height + 1.001, k);
+                this.setPosition(j, entity.y + entity.m_1368493() + 1.001, k);
                 if (!this.world.hasNoCollisions(this, this.getShape().union(entity.getShape()))) {
-                    this.setPosition(entity.x, entity.y + this.height + 0.001, entity.z);
+                    this.setPosition(entity.x, entity.y + this.m_1368493() + 0.001, entity.z);
                 }
             }
         }
@@ -2152,15 +2160,10 @@ public abstract class LivingEntity extends Entity {
     }
 
     public boolean canSee(Entity entity) {
-        return this.world
-                .rayTrace(
-                    new Vec3d(this.x, this.y + this.getEyeHeight(), this.z),
-                    new Vec3d(entity.x, entity.y + entity.getEyeHeight(), entity.z),
-                    RayTraceFluidContext.NEVER,
-                    true,
-                    false
-                )
-            == null;
+        Vec3d vec3d = new Vec3d(this.x, this.y + this.getEyeHeight(), this.z);
+        Vec3d vec3d2 = new Vec3d(entity.x, entity.y + entity.getEyeHeight(), entity.z);
+        return this.world.m_0211792(new C_8075157(vec3d, vec3d2, C_8075157.C_9353126.f_6681734, C_8075157.C_2235948.f_9620361, this)).getType()
+            == HitResult.Type.MISS;
     }
 
     @Override
@@ -2450,9 +2453,9 @@ public abstract class LivingEntity extends Entity {
                 float m = (random.nextFloat() - 0.5F) * 0.2F;
                 float n = (random.nextFloat() - 0.5F) * 0.2F;
                 float o = (random.nextFloat() - 0.5F) * 0.2F;
-                double p = MathHelper.m_4848186(l, g, this.x) + (random.nextDouble() - 0.5) * this.width * 2.0;
-                double q = MathHelper.m_4848186(l, h, this.y) + random.nextDouble() * this.height;
-                double r = MathHelper.m_4848186(l, i, this.z) + (random.nextDouble() - 0.5) * this.width * 2.0;
+                double p = MathHelper.m_4848186(l, g, this.x) + (random.nextDouble() - 0.5) * this.m_2698934() * 2.0;
+                double q = MathHelper.m_4848186(l, h, this.y) + random.nextDouble() * this.m_1368493();
+                double r = MathHelper.m_4848186(l, i, this.z) + (random.nextDouble() - 0.5) * this.m_2698934() * 2.0;
                 worldAccess.addParticle(ParticleTypes.PORTAL, p, q, r, m, n, o);
             }
         }

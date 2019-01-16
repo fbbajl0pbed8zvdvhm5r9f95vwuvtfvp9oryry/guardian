@@ -10,14 +10,13 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.unmapped.C_1533903;
 
 public class HorseMenu extends InventoryMenu {
     private final Inventory inventory;
     private final HorseBaseEntity horse;
 
     public HorseMenu(int i, PlayerInventory playerInventory, Inventory inventory, final HorseBaseEntity horseBaseEntity) {
-        super(i);
+        super(null, i);
         this.inventory = inventory;
         this.horse = horseBaseEntity;
         int j = 3;
@@ -71,11 +70,6 @@ public class HorseMenu extends InventoryMenu {
         for (int p = 0; p < 9; p++) {
             this.addSlot(new InventorySlot(playerInventory, p, 8 + p * 18, 142));
         }
-    }
-
-    @Override
-    public C_1533903<HorseMenu> m_1934261() {
-        throw new UnsupportedOperationException("This menu can't be created in normal way");
     }
 
     @Override

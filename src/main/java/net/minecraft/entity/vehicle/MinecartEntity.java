@@ -73,7 +73,6 @@ public abstract class MinecartEntity extends Entity {
     protected MinecartEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
         this.blocksBuilding = true;
-        this.setSize(0.98F, 0.7F);
     }
 
     protected MinecartEntity(EntityType<?> entityType, World world, double d, double e, double f) {
@@ -542,8 +541,8 @@ public abstract class MinecartEntity extends Entity {
         this.x = d;
         this.y = e;
         this.z = f;
-        float g = this.width / 2.0F;
-        float h = this.height;
+        float g = this.m_2698934() / 2.0F;
+        float h = this.m_1368493();
         this.setShape(new Box(d - g, e, f - g, d + g, e + h, f + g));
     }
 

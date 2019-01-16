@@ -38,7 +38,7 @@ public class BreatheAirGoal extends Goal {
     }
 
     private void findAir() {
-        Iterable<BlockPos.Mutable> iterable = BlockPos.Mutable.iterateRegionMutable(
+        Iterable<BlockPos> iterable = BlockPos.iterateRegion(
             MathHelper.floor(this.mob.x - 1.0),
             MathHelper.floor(this.mob.y),
             MathHelper.floor(this.mob.z - 1.0),

@@ -49,7 +49,6 @@ public class IronGolemEntity extends GolemEntity {
 
     public IronGolemEntity(World world) {
         super(EntityType.IRON_GOLEM, world);
-        this.setSize(1.4F, 2.7F);
     }
 
     @Override
@@ -142,9 +141,9 @@ public class IronGolemEntity extends GolemEntity {
                 this.world
                     .addParticle(
                         new BlockParticleOptions(ParticleTypes.BLOCK, blockState),
-                        this.x + (this.random.nextFloat() - 0.5) * this.width,
+                        this.x + (this.random.nextFloat() - 0.5) * this.m_2698934(),
                         this.getShape().minY + 0.1,
-                        this.z + (this.random.nextFloat() - 0.5) * this.width,
+                        this.z + (this.random.nextFloat() - 0.5) * this.m_2698934(),
                         4.0 * (this.random.nextFloat() - 0.5),
                         0.5,
                         (this.random.nextFloat() - 0.5) * 4.0
@@ -265,16 +264,17 @@ public class IronGolemEntity extends GolemEntity {
 
     @Override
     public boolean isUnobstructed(WorldView worldView) {
-        BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
-        BlockState blockState = worldView.getBlockState(blockPos);
+        BlockPos blockPos = new BlockPos(this);
         BlockPos blockPos2 = blockPos.down();
-        BlockState blockState2 = worldView.getBlockState(blockPos2);
+        BlockState blockState = worldView.getBlockState(blockPos2);
+        if (!blockState.isFullBlock(worldView, blockPos2)) {
+            return false;
+        }
+
         BlockPos blockPos3 = blockPos.up();
-        BlockState blockState3 = worldView.getBlockState(blockPos3);
-        return blockState2.isFullBlock(worldView, blockPos2)
-            && NaturalSpawner.canSpawnInside(worldView, blockPos3, blockState3, blockState3.getFluidState())
-            && NaturalSpawner.canSpawnInside(worldView, blockPos, blockState, Fluids.EMPTY.defaultState())
-            && worldView.hasNoCollisions(this, this.getShape())
+        BlockState blockState2 = worldView.getBlockState(blockPos3);
+        return NaturalSpawner.canSpawnInside(worldView, blockPos3, blockState2, blockState2.getFluidState())
+            && NaturalSpawner.canSpawnInside(worldView, blockPos, worldView.getBlockState(blockPos), Fluids.EMPTY.defaultState())
             && worldView.isUnobstructed(this, this.getShape());
     }
 }

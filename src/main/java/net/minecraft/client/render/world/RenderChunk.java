@@ -154,15 +154,15 @@ public class RenderChunk {
                 Random random = new Random();
                 BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
 
-                for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos, blockPos2)) {
-                    BlockState blockState = c_8446601.getBlockState(mutable);
+                for (BlockPos blockPos3 : BlockPos.iterateRegion(blockPos, blockPos2)) {
+                    BlockState blockState = c_8446601.getBlockState(blockPos3);
                     Block block = blockState.getBlock();
-                    if (blockState.isSolidRender(c_8446601, mutable)) {
-                        chunkOcclusionGraph.close(mutable);
+                    if (blockState.isSolidRender(c_8446601, blockPos3)) {
+                        chunkOcclusionGraph.close(blockPos3);
                     }
 
                     if (block.hasBlockEntity()) {
-                        BlockEntity blockEntity = c_8446601.m_7565334(mutable, WorldChunk.BlockEntityCreationType.CHECK);
+                        BlockEntity blockEntity = c_8446601.m_7565334(blockPos3, WorldChunk.BlockEntityCreationType.CHECK);
                         if (blockEntity != null) {
                             BlockEntityRenderer<BlockEntity> blockEntityRenderer = BlockEntityRenderDispatcher.INSTANCE.getRenderer(blockEntity);
                             if (blockEntityRenderer != null) {
@@ -174,7 +174,7 @@ public class RenderChunk {
                         }
                     }
 
-                    FluidState fluidState = c_8446601.getFluidState(mutable);
+                    FluidState fluidState = c_8446601.getFluidState(blockPos3);
                     if (!fluidState.isEmpty()) {
                         BlockLayer blockLayer = fluidState.getRenderLayer();
                         int j = blockLayer.ordinal();
@@ -184,7 +184,7 @@ public class RenderChunk {
                             this.beginLayer(bufferBuilder, blockPos);
                         }
 
-                        bls[j] |= blockRenderDispatcher.tesselateLiquid(mutable, c_8446601, bufferBuilder, fluidState);
+                        bls[j] |= blockRenderDispatcher.tesselateLiquid(blockPos3, c_8446601, bufferBuilder, fluidState);
                     }
 
                     if (blockState.getRenderType() != RenderType.INVISIBLE) {
@@ -196,7 +196,7 @@ public class RenderChunk {
                             this.beginLayer(bufferBuilder2, blockPos);
                         }
 
-                        bls[k] |= blockRenderDispatcher.render(blockState, mutable, c_8446601, bufferBuilder2, random);
+                        bls[k] |= blockRenderDispatcher.render(blockState, blockPos3, c_8446601, bufferBuilder2, random);
                     }
                 }
 

@@ -321,7 +321,6 @@ public class MathHelper {
         return i & 0xFF000000 | q << 16 | r << 8 | s;
     }
 
-    @Environment(EnvType.CLIENT)
     public static double fractionalPart(double d) {
         return d - Math.floor(d);
     }
@@ -407,14 +406,6 @@ public class MathHelper {
         return d * (1.5 - e * d * d);
     }
 
-    public static int idealHash(int i) {
-        i ^= i >>> 16;
-        i *= -2048144789;
-        i ^= i >>> 13;
-        i *= -1028477387;
-        return i ^ i >>> 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public static int toRgb(float f, float g, float h) {
         int i = (int)(f * 6.0F) % 6;
@@ -466,6 +457,14 @@ public class MathHelper {
         return ib << 16 | jb << 8 | kb;
     }
 
+    public static int idealHash(int i) {
+        i ^= i >>> 16;
+        i *= -2048144789;
+        i ^= i >>> 13;
+        i *= -1028477387;
+        return i ^ i >>> 16;
+    }
+
     public static int binarySearch(int i, int j, IntPredicate intPredicate) {
         int k = j - i;
 
@@ -501,6 +500,19 @@ public class MathHelper {
 
     public static double m_5700508(double d) {
         return d * d * d * (d * (d * 6.0 - 15.0) + 10.0);
+    }
+
+    public static int m_4835134(double d) {
+        if (d == 0.0) {
+            return 0;
+        } else {
+            return d > 0.0 ? 1 : -1;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static float m_4818739(float f, float g, float h) {
+        return g + f * wrapDegrees(h - g);
     }
 
     static {

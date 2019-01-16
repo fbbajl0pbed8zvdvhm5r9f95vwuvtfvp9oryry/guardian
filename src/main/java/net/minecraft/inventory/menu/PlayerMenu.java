@@ -16,9 +16,8 @@ import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
-import net.minecraft.unmapped.C_1533903;
 
-public class PlayerMenu extends AbstractRecipeMenu<PlayerMenu> {
+public class PlayerMenu extends AbstractRecipeMenu<CraftingInventory> {
     private static final String[] EQUIPMENT_SLOT_TEXTURES = new String[]{
         "item/empty_armor_slot_boots", "item/empty_armor_slot_leggings", "item/empty_armor_slot_chestplate", "item/empty_armor_slot_helmet"
     };
@@ -29,7 +28,7 @@ public class PlayerMenu extends AbstractRecipeMenu<PlayerMenu> {
     private final PlayerEntity player;
 
     public PlayerMenu(PlayerInventory playerInventory, boolean bl, PlayerEntity playerEntity) {
-        super(0);
+        super(null, 0);
         this.active = bl;
         this.player = playerEntity;
         this.addSlot(new CraftingResultSlot(playerInventory.player, this.craftingInventory, this.resultInventory, 0, 154, 28));
@@ -93,11 +92,6 @@ public class PlayerMenu extends AbstractRecipeMenu<PlayerMenu> {
     }
 
     @Override
-    public C_1533903<PlayerMenu> m_1934261() {
-        throw new UnsupportedOperationException("This menu can't be created in normal way");
-    }
-
-    @Override
     public void populateRecipeFinder(StackedContents stackedContents) {
         this.craftingInventory.fill(stackedContents);
     }
@@ -109,13 +103,13 @@ public class PlayerMenu extends AbstractRecipeMenu<PlayerMenu> {
     }
 
     @Override
-    public boolean matches(Recipe recipe) {
+    public boolean matches(Recipe<? super CraftingInventory> recipe) {
         return recipe.matches(this.craftingInventory, this.player.world);
     }
 
     @Override
     public void onContentsChanged(Inventory inventory) {
-        this.updateCraftingMenuSlot(this.player.world, this.player, this.craftingInventory, this.resultInventory);
+        CraftingTableMenu.m_1309317(this.networkId, this.player.world, this.player, this.craftingInventory, this.resultInventory);
     }
 
     @Override

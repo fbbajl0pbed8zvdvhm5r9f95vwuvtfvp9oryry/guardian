@@ -49,7 +49,12 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
             this.z = MathHelper.m_4848186(f, this.player.prevZ, this.player.z);
             GlStateManager.pushMatrix();
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(GlStateManager.r.f_1752625, GlStateManager.l.f_9515699, GlStateManager.r.f_3216457, GlStateManager.l.f_1370294);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
             GlStateManager.color4f(0.0F, 1.0F, 0.0F, 0.75F);
             GlStateManager.disableTexture();
             GlStateManager.lineWidth(6.0F);

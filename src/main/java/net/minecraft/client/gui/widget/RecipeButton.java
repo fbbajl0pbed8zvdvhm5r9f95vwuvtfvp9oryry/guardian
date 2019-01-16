@@ -35,9 +35,9 @@ public class RecipeButton extends ButtonWidget {
         this.recipes = recipeCollection;
         this.f_0637968 = (AbstractRecipeMenu<?>)recipeBookPage.m_4668828().player.menu;
         this.recipeBook = recipeBookPage.m_6648953();
-        List<Recipe> list = recipeCollection.getRecipes(this.recipeBook.isFilteringCraftable(this.f_0637968));
+        List<Recipe<?>> list = recipeCollection.getRecipes(this.recipeBook.isFilteringCraftable(this.f_0637968));
 
-        for (Recipe recipe : list) {
+        for (Recipe<?> recipe : list) {
             if (this.recipeBook.willHighlight(recipe)) {
                 recipeBookPage.recipesShown(list);
                 this.animationTime = 15.0F;
@@ -88,7 +88,7 @@ public class RecipeButton extends ButtonWidget {
             }
 
             this.drawTexture(this.x, this.y, k, l, this.width, this.height);
-            List<Recipe> list = this.getOrderedRecipes();
+            List<Recipe<?>> list = this.getOrderedRecipes();
             this.current = MathHelper.floor(this.time / 30.0F) % list.size();
             ItemStack itemStack = list.get(this.current).getResult();
             int m = 4;
@@ -107,8 +107,8 @@ public class RecipeButton extends ButtonWidget {
         }
     }
 
-    private List<Recipe> getOrderedRecipes() {
-        List<Recipe> list = this.recipes.getDisplayRecipes(true);
+    private List<Recipe<?>> getOrderedRecipes() {
+        List<Recipe<?>> list = this.recipes.getDisplayRecipes(true);
         if (!this.recipeBook.isFilteringCraftable(this.f_0637968)) {
             list.addAll(this.recipes.getDisplayRecipes(false));
         }
@@ -120,8 +120,8 @@ public class RecipeButton extends ButtonWidget {
         return this.getOrderedRecipes().size() == 1;
     }
 
-    public Recipe getRecipe() {
-        List<Recipe> list = this.getOrderedRecipes();
+    public Recipe<?> getRecipe() {
+        List<Recipe<?>> list = this.getOrderedRecipes();
         return list.get(this.current);
     }
 

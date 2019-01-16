@@ -13,7 +13,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.HitResult;
+import net.minecraft.world.BlockHitResult;
 
 public abstract class VoxelShape {
     protected final VoxelSet voxels;
@@ -147,7 +147,7 @@ public abstract class VoxelShape {
     }
 
     @Nullable
-    public HitResult raycast(Vec3d vec3d, Vec3d vec3d2, BlockPos blockPos) {
+    public BlockHitResult raycast(Vec3d vec3d, Vec3d vec3d2, BlockPos blockPos) {
         if (this.isEmpty()) {
             return null;
         }
@@ -158,9 +158,8 @@ public abstract class VoxelShape {
         }
 
         Vec3d vec3d4 = vec3d.add(vec3d3.scale(0.001));
-        Vec3d vec3d5 = vec3d.add(vec3d3.scale(0.001)).subtract(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-        return this.inBoundsAndContains(vec3d5.x, vec3d5.y, vec3d5.z)
-            ? new HitResult(vec3d4, Direction.getNearest(vec3d3.x, vec3d3.y, vec3d3.z), blockPos)
+        return this.inBoundsAndContains(vec3d4.x - blockPos.getX(), vec3d4.y - blockPos.getY(), vec3d4.z - blockPos.getZ())
+            ? new BlockHitResult(vec3d4, Direction.getNearest(vec3d3.x, vec3d3.y, vec3d3.z).getOpposite(), blockPos, true)
             : Box.clip(this.getBoundingBoxes(), vec3d, vec3d2, blockPos);
     }
 

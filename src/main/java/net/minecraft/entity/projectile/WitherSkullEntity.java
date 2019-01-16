@@ -3,6 +3,7 @@ package net.minecraft.entity.projectile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -16,6 +17,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
@@ -24,16 +26,16 @@ public class WitherSkullEntity extends ProjectileEntity {
     private static final DataAttribute<Boolean> CHARGED = SyncedData.registerSerializer(WitherSkullEntity.class, DataSerializers.BOOLEAN);
 
     public WitherSkullEntity(World world) {
-        super(EntityType.WITHER_SKULL, world, 0.3125F, 0.3125F);
+        super(EntityType.WITHER_SKULL, world);
     }
 
     public WitherSkullEntity(World world, LivingEntity livingEntity, double d, double e, double f) {
-        super(EntityType.WITHER_SKULL, livingEntity, d, e, f, world, 0.3125F, 0.3125F);
+        super(EntityType.WITHER_SKULL, livingEntity, d, e, f, world);
     }
 
     @Environment(EnvType.CLIENT)
     public WitherSkullEntity(World world, double d, double e, double f, double g, double h, double i) {
-        super(EntityType.WITHER_SKULL, d, e, f, g, h, i, world, 0.3125F, 0.3125F);
+        super(EntityType.WITHER_SKULL, d, e, f, g, h, i, world);
     }
 
     @Override
@@ -54,20 +56,21 @@ public class WitherSkullEntity extends ProjectileEntity {
     @Override
     protected void onHit(HitResult hitResult) {
         if (!this.world.isClient) {
-            if (hitResult.entity != null) {
+            if (hitResult.getType() == HitResult.Type.ENTITY) {
+                Entity entity = ((EntityHitResult)hitResult).getEntity();
                 if (this.shooter != null) {
-                    if (hitResult.entity.takeDamage(DamageSource.mob(this.shooter), 8.0F)) {
-                        if (hitResult.entity.isAlive()) {
-                            this.damageEntity(this.shooter, hitResult.entity);
+                    if (entity.takeDamage(DamageSource.mob(this.shooter), 8.0F)) {
+                        if (entity.isAlive()) {
+                            this.damageEntity(this.shooter, entity);
                         } else {
                             this.shooter.heal(5.0F);
                         }
                     }
                 } else {
-                    hitResult.entity.takeDamage(DamageSource.MAGIC, 5.0F);
+                    entity.takeDamage(DamageSource.MAGIC, 5.0F);
                 }
 
-                if (hitResult.entity instanceof LivingEntity) {
+                if (entity instanceof LivingEntity) {
                     int i = 0;
                     if (this.world.getDifficulty() == Difficulty.NORMAL) {
                         i = 10;
@@ -76,7 +79,7 @@ public class WitherSkullEntity extends ProjectileEntity {
                     }
 
                     if (i > 0) {
-                        ((LivingEntity)hitResult.entity).addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 20 * i, 1));
+                        ((LivingEntity)entity).addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 20 * i, 1));
                     }
                 }
             }

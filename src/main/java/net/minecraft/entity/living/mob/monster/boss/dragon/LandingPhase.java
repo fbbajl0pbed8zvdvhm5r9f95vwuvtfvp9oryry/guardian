@@ -20,7 +20,7 @@ public class LandingPhase extends AbstractEnderDragonPhaseInstance {
         Vec3d vec3d = this.dragon.getRotationVectorFromPhase(1.0F).normalize();
         vec3d.rotateY((float) (-Math.PI / 4));
         double d = this.dragon.head.x;
-        double e = this.dragon.head.y + this.dragon.head.height / 2.0F;
+        double e = this.dragon.head.y + this.dragon.head.m_1368493() / 2.0F;
         double f = this.dragon.head.z;
 
         for (int i = 0; i < 8; i++) {

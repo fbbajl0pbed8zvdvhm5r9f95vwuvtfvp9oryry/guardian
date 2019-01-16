@@ -11,6 +11,8 @@ import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.HitResult;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
 
@@ -31,9 +33,11 @@ public abstract class BlockEntityRenderer<T extends BlockEntity> {
     protected BlockEntityRenderDispatcher dispatcher;
 
     public void render(T blockEntity, double d, double e, double f, float g, int i) {
-        if (blockEntity instanceof Nameable && this.dispatcher.crosshairTarget != null && blockEntity.getPos().equals(this.dispatcher.crosshairTarget.getPos())
-            )
-         {
+        HitResult hitResult = this.dispatcher.crosshairTarget;
+        if (blockEntity instanceof Nameable
+            && hitResult != null
+            && hitResult.getType() == HitResult.Type.BLOCK
+            && blockEntity.getPos().equals(((BlockHitResult)hitResult).getPos())) {
             this.glTexture(true);
             this.renderNameTag(blockEntity, ((Nameable)blockEntity).getDisplayName().getFormattedString(), d, e, f, 12);
             this.glTexture(false);

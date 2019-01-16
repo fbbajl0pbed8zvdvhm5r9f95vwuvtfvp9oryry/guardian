@@ -109,7 +109,6 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
 
     public ParrotEntity(World world) {
         super(EntityType.PARROT, world);
-        this.setSize(0.5F, 0.9F);
         this.movementControl = new FlyingMovementControl(this);
     }
 
@@ -155,7 +154,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
 
     @Override
     public float getEyeHeight() {
-        return this.height * 0.6F;
+        return this.m_1368493() * 0.6F;
     }
 
     @Override

@@ -364,7 +364,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         return this.recipeBook;
     }
 
-    public void onRecipeDisplayed(Recipe recipe) {
+    public void onRecipeDisplayed(Recipe<?> recipe) {
         if (this.recipeBook.willHighlight(recipe)) {
             this.recipeBook.removeHighlight(recipe);
             this.networkHandler.sendPacket(new RecipeBookUpdateC2SPacket(recipe));
@@ -673,10 +673,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
 
         Box box = this.getShape();
-        this.pushAwayFrom(this.x - this.width * 0.35, box.minY + 0.5, this.z + this.width * 0.35);
-        this.pushAwayFrom(this.x - this.width * 0.35, box.minY + 0.5, this.z - this.width * 0.35);
-        this.pushAwayFrom(this.x + this.width * 0.35, box.minY + 0.5, this.z - this.width * 0.35);
-        this.pushAwayFrom(this.x + this.width * 0.35, box.minY + 0.5, this.z + this.width * 0.35);
+        this.pushAwayFrom(this.x - this.m_2698934() * 0.35, box.minY + 0.5, this.z + this.m_2698934() * 0.35);
+        this.pushAwayFrom(this.x - this.m_2698934() * 0.35, box.minY + 0.5, this.z - this.m_2698934() * 0.35);
+        this.pushAwayFrom(this.x + this.m_2698934() * 0.35, box.minY + 0.5, this.z - this.m_2698934() * 0.35);
+        this.pushAwayFrom(this.x + this.m_2698934() * 0.35, box.minY + 0.5, this.z + this.m_2698934() * 0.35);
         boolean bl5 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
         if ((this.onGround || this.isSubmergedInWater())
             && !bl2
@@ -880,8 +880,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                                 float r = Math.max(h * 7.0F, 1.0F / n);
                                 Vec3d vec3d6 = vec3d;
                                 Vec3d vec3d7 = vec3d2.add(vec3d4.scale(r));
-                                float s = this.width;
-                                float t = this.height;
+                                float s = this.m_2698934();
+                                float t = this.m_1368493();
                                 Box box = new Box(vec3d6, vec3d7.add(0.0, t, 0.0)).grown(s, 0.0, s);
                                 vec3d6 = vec3d6.add(0.0, 0.51F, 0.0);
                                 vec3d7 = vec3d7.add(0.0, 0.51F, 0.0);
