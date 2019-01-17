@@ -2,6 +2,7 @@ package net.minecraft.entity.projectile;
 
 import com.google.common.collect.ImmutableSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
@@ -45,9 +46,9 @@ public final class ProjectileUtils {
                 Entity entity4 = list.get(k);
                 if (entity4.hasCollision() && (bl2 || !entity4.is(entity2)) && !entity4.noClip) {
                     Box box = entity4.getShape().expand(0.3F);
-                    Vec3d vec3d3 = box.clip(vec3d, vec3d2);
-                    if (vec3d3 != null) {
-                        double l = vec3d.squaredDistanceTo(vec3d3);
+                    Optional<Vec3d> optional = box.clip(vec3d, vec3d2);
+                    if (optional.isPresent()) {
+                        double l = vec3d.squaredDistanceTo(optional.get());
                         if (l < j || j == 0.0) {
                             entity3 = entity4;
                             j = l;

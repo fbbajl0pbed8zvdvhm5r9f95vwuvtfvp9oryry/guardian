@@ -556,7 +556,7 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
     ) {
         this.registerAgeDependentGoals();
         if (c_31453009 == C_31453009.BREEDING) {
-            this.setProfession(this.m_18826860().m_68879866(C_12106340.NONE));
+            this.setProfession(this.m_18826860().m_68879866(Registry.f_54084131.pick(worldAccess.getRandom())));
         }
 
         if (c_31453009 == C_31453009.COMMAND || c_31453009 == C_31453009.SPAWN_EGG || c_31453009 == C_31453009.SPAWNER) {

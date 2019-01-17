@@ -266,9 +266,9 @@ public class FireworksEntity extends Entity implements C_18206840 {
 
         for (Entity entity2 : list) {
             Box box = entity2.getShape().expand(0.3F);
-            Vec3d vec3d3 = box.clip(vec3d, vec3d2);
-            if (vec3d3 != null) {
-                double e = vec3d.squaredDistanceTo(vec3d3);
+            Optional<Vec3d> optional = box.clip(vec3d, vec3d2);
+            if (optional.isPresent()) {
+                double e = vec3d.squaredDistanceTo(optional.get());
                 if (e < d || d == 0.0) {
                     entity = entity2;
                     d = e;

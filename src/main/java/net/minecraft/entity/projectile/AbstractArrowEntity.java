@@ -339,9 +339,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     }
 
     protected void onCollision(HitResult hitResult) {
-        if (hitResult.getType() == HitResult.Type.ENTITY) {
+        HitResult.Type type = hitResult.getType();
+        if (type == HitResult.Type.ENTITY) {
             this.onEntityHit((EntityHitResult)hitResult);
-        } else {
+        } else if (type == HitResult.Type.BLOCK) {
             BlockHitResult blockHitResult = (BlockHitResult)hitResult;
             BlockPos blockPos = blockHitResult.getPos();
             this.blockX = blockPos.getX();
@@ -501,9 +502,9 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             Entity entity2 = list.get(i);
             if ((entity2 != this.getEntity() || this.inAirTicks >= 5) && (this.f_61957492 == null || !this.f_61957492.contains(entity2.getNetworkId()))) {
                 Box box = entity2.getShape().expand(0.3F);
-                Vec3d vec3d3 = box.clip(vec3d, vec3d2);
-                if (vec3d3 != null) {
-                    double e = vec3d.squaredDistanceTo(vec3d3);
+                Optional<Vec3d> optional = box.clip(vec3d, vec3d2);
+                if (optional.isPresent()) {
+                    double e = vec3d.squaredDistanceTo(optional.get());
                     if (e < d || d == 0.0) {
                         entity = entity2;
                         d = e;

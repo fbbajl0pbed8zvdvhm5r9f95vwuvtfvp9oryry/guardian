@@ -96,7 +96,7 @@ public class HorseModel<T extends HorseBaseEntity> extends Model<T> {
 
     public void render(T horseBaseEntity, float f, float g, float h, float i, float j, float k) {
         boolean bl = horseBaseEntity.isBaby();
-        float l = horseBaseEntity.getSize();
+        float l = horseBaseEntity.m_46868282();
         boolean bl2 = horseBaseEntity.isSaddled();
         boolean bl3 = horseBaseEntity.hasPassengers();
 

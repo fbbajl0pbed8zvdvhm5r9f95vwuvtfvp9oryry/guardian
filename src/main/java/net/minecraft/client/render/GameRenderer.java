@@ -13,6 +13,7 @@ import com.mojang.math.Matrix4f;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -330,25 +331,28 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 for (int j = 0; j < list.size(); j++) {
                     Entity entity2 = list.get(j);
                     Box box = entity2.getShape().expand(entity2.getPickRadius());
-                    Vec3d vec3d5 = box.clip(vec3d, vec3d3);
                     if (box.contains(vec3d)) {
                         if (h >= 0.0) {
                             this.targetEntity = entity2;
-                            vec3d4 = vec3d5 == null ? vec3d : vec3d5;
+                            vec3d4 = box.clip(vec3d, vec3d3).orElse(vec3d);
                             h = 0.0;
                         }
-                    } else if (vec3d5 != null) {
-                        double k = vec3d.distanceTo(vec3d5);
-                        if (k < h || h == 0.0) {
-                            if (entity2.getVehicle() == entity.getVehicle()) {
-                                if (h == 0.0) {
+                    } else {
+                        Optional<Vec3d> optional = box.clip(vec3d, vec3d3);
+                        if (optional.isPresent()) {
+                            Vec3d vec3d5 = optional.get();
+                            double k = vec3d.distanceTo(vec3d5);
+                            if (k < h || h == 0.0) {
+                                if (entity2.getVehicle() == entity.getVehicle()) {
+                                    if (h == 0.0) {
+                                        this.targetEntity = entity2;
+                                        vec3d4 = vec3d5;
+                                    }
+                                } else {
                                     this.targetEntity = entity2;
                                     vec3d4 = vec3d5;
+                                    h = k;
                                 }
-                            } else {
-                                this.targetEntity = entity2;
-                                vec3d4 = vec3d5;
-                                h = k;
                             }
                         }
                     }

@@ -155,7 +155,6 @@ public abstract class EntityRenderer<T extends Entity> {
         float i = this.shadowSize;
         if (entity instanceof MobEntity) {
             MobEntity mobEntity = (MobEntity)entity;
-            i *= mobEntity.getShadowScale();
             if (mobEntity.isBaby()) {
                 i *= 0.5F;
             }

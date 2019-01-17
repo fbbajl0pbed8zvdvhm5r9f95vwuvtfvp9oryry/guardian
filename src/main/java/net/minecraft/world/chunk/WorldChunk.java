@@ -366,7 +366,9 @@ public class WorldChunk implements ChunkAccess {
         entity.chunkX = this.pos.x;
         entity.chunkY = k;
         entity.chunkZ = this.pos.z;
-        this.entities[k].add(entity);
+        if (!(entity instanceof PlayerEntity)) {
+            this.entities[k].add(entity);
+        }
     }
 
     @Override
