@@ -163,7 +163,8 @@ public class BellBlock extends BlockWithBlockEntity {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         BellAttachment bellAttachment = blockState.get(ATTACHMENT);
-        if (m_4288658(blockState).getOpposite() == direction && !blockState.canSurvive(worldAccess, blockPos) && bellAttachment != BellAttachment.f_4367352) {
+        Direction direction2 = m_4288658(blockState).getOpposite();
+        if (direction2 == direction && !blockState.canSurvive(worldAccess, blockPos) && bellAttachment != BellAttachment.f_4367352) {
             return Blocks.AIR.defaultState();
         }
 
@@ -172,7 +173,9 @@ public class BellBlock extends BlockWithBlockEntity {
                 return blockState.set(ATTACHMENT, BellAttachment.f_7572337).set(FACING, direction.getOpposite());
             }
 
-            if (bellAttachment == BellAttachment.f_7572337 && this.m_3912010(blockState2, worldAccess, blockPos2, blockState.get(FACING))) {
+            if (bellAttachment == BellAttachment.f_7572337
+                && direction2.getOpposite() == direction
+                && this.m_3912010(blockState2, worldAccess, blockPos2, blockState.get(FACING))) {
                 return blockState.set(ATTACHMENT, BellAttachment.f_4367352);
             }
         }

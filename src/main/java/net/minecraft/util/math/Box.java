@@ -1,5 +1,6 @@
 package net.minecraft.util.math;
 
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -233,20 +234,18 @@ public class Box {
         return this.expand(-d);
     }
 
-    @Nullable
-    public Vec3d clip(Vec3d vec3d, Vec3d vec3d2) {
+    public Optional<Vec3d> clip(Vec3d vec3d, Vec3d vec3d2) {
         double[] ds = new double[]{1.0};
-        Direction direction = null;
         double d = vec3d2.x - vec3d.x;
         double e = vec3d2.y - vec3d.y;
         double f = vec3d2.z - vec3d.z;
-        direction = m_3968379(this, vec3d, ds, direction, d, e, f);
+        Direction direction = m_3968379(this, vec3d, ds, null, d, e, f);
         if (direction == null) {
-            return null;
+            return Optional.empty();
         }
 
         double g = ds[0];
-        return new BlockHitResult(vec3d.add(g * d, g * e, g * f), direction, BlockPos.ORIGIN, false).getFacePos();
+        return Optional.of(vec3d.add(g * d, g * e, g * f));
     }
 
     @Nullable

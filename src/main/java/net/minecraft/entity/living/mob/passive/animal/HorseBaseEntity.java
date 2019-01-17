@@ -137,15 +137,6 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
         this.syncedData.set(OWNER, Optional.ofNullable(uUID));
     }
 
-    public float getSize() {
-        return 0.5F;
-    }
-
-    @Override
-    public void setAgeSize(boolean bl) {
-        this.resizeBounds(bl ? this.getSize() : 1.0F);
-    }
-
     public boolean isInAir() {
         return this.inAir;
     }

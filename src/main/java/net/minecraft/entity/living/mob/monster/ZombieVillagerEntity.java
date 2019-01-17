@@ -11,6 +11,7 @@ import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -35,7 +36,9 @@ import net.minecraft.unmapped.C_8673367;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.village.trade.TradeOffers;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = C_5665176.class))
@@ -256,6 +259,18 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
 
     public void m_8881185(NbtCompound nbtCompound) {
         this.f_1336985 = nbtCompound;
+    }
+
+    @Nullable
+    @Override
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        if (c_6558498 == C_6558498.f_5005073 || c_6558498 == C_6558498.f_4580564 || c_6558498 == C_6558498.f_3372839) {
+            this.setProfession(this.m_4252004().m_1177841(C_7594746.m_9411193(worldAccess.getBiome(new BlockPos(this)))));
+        }
+
+        return super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
     }
 
     public void setProfession(C_8673367 c_8673367) {

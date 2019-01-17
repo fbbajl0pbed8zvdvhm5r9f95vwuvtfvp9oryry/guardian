@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
@@ -19,7 +20,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractArmorLayer<T extends LivingEntity, M extends Model<T>, A extends Model<T>> extends EntityRenderLayer<T, M> {
+public abstract class AbstractArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>, A extends HumanoidModel<T>> extends EntityRenderLayer<T, M> {
     protected static final Identifier ENCHANTMENT_GLINT_TEXTURE = new Identifier("textures/misc/enchanted_item_glint.png");
     protected final A innerModel;
     protected final A outerModel;
@@ -30,10 +31,10 @@ public abstract class AbstractArmorLayer<T extends LivingEntity, M extends Model
     private boolean hasColor;
     private static final Map<String, Identifier> TEXTURE_CACHE = Maps.newHashMap();
 
-    protected AbstractArmorLayer(EntityRenderLayerParent<T, M> entityRenderLayerParent, A model, A model2) {
+    protected AbstractArmorLayer(EntityRenderLayerParent<T, M> entityRenderLayerParent, A humanoidModel, A humanoidModel2) {
         super(entityRenderLayerParent);
-        this.innerModel = model;
-        this.outerModel = model2;
+        this.innerModel = humanoidModel;
+        this.outerModel = humanoidModel2;
     }
 
     public void render(T livingEntity, float f, float g, float h, float i, float j, float k, float l) {
@@ -53,10 +54,10 @@ public abstract class AbstractArmorLayer<T extends LivingEntity, M extends Model
         if (itemStack.getItem() instanceof ArmorItem) {
             ArmorItem armorItem = (ArmorItem)itemStack.getItem();
             if (armorItem.getSlot() == equipmentSlot) {
-                A model = this.getModel(equipmentSlot);
-                this.getModel().m_4059110(model);
-                model.prepare(livingEntity, f, g, h);
-                this.setVisible(model, equipmentSlot);
+                A humanoidModel = this.getModel(equipmentSlot);
+                this.getModel().m_4827963(humanoidModel);
+                humanoidModel.prepare(livingEntity, f, g, h);
+                this.setVisible(humanoidModel, equipmentSlot);
                 boolean bl = this.usesInnerModel(equipmentSlot);
                 this.bindTexture(this.getArmorTexture(armorItem, bl));
                 if (armorItem instanceof DyeableArmorItem) {
@@ -65,14 +66,14 @@ public abstract class AbstractArmorLayer<T extends LivingEntity, M extends Model
                     float o = (m >> 8 & 0xFF) / 255.0F;
                     float p = (m & 0xFF) / 255.0F;
                     GlStateManager.color4f(this.red * n, this.green * o, this.blue * p, this.alpha);
-                    model.render(livingEntity, f, g, i, j, k, l);
+                    humanoidModel.render(livingEntity, f, g, i, j, k, l);
                     this.bindTexture(this.getArmorTexture(armorItem, bl, "overlay"));
                 }
 
                 GlStateManager.color4f(this.red, this.green, this.blue, this.alpha);
-                model.render(livingEntity, f, g, i, j, k, l);
+                humanoidModel.render(livingEntity, f, g, i, j, k, l);
                 if (!this.hasColor && itemStack.hasEnchantments()) {
-                    renderEnchantmentGlint(this::bindTexture, livingEntity, model, f, g, h, i, j, k, l);
+                    renderEnchantmentGlint(this::bindTexture, livingEntity, humanoidModel, f, g, h, i, j, k, l);
                 }
             }
         }
@@ -134,6 +135,8 @@ public abstract class AbstractArmorLayer<T extends LivingEntity, M extends Model
         return TEXTURE_CACHE.computeIfAbsent(string2, Identifier::new);
     }
 
-    protected abstract void setVisible(A model, EquipmentSlot equipmentSlot);
+    protected abstract void setVisible(A humanoidModel, EquipmentSlot equipmentSlot);
+
+    protected abstract void m_6350176(A humanoidModel);
 }
 

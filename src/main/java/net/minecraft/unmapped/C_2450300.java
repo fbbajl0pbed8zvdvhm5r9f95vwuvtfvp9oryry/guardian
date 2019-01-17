@@ -43,23 +43,25 @@ public class C_2450300<T extends LivingEntity & C_5665176, M extends Model<T> & 
     }
 
     public void render(T livingEntity, float f, float g, float h, float i, float j, float k, float l) {
-        C_8673367 c_8673367 = livingEntity.m_4252004();
-        C_7594746 c_7594746 = c_8673367.m_8333445();
-        C_2686800 c_2686800 = c_8673367.m_9965113();
-        C_0056430.C_7345109 c_7345109 = this.m_7365203(this.f_3959749, "type", Registry.f_0855735, c_7594746);
-        C_0056430.C_7345109 c_73451092 = this.m_7365203(this.f_0081384, "profession", Registry.f_6709405, c_2686800);
-        M model = this.getModel();
-        this.bindTexture(this.m_7148933("type", Registry.f_0855735.getKey(c_7594746)));
-        model.m_2385927(
-            c_73451092 == C_0056430.C_7345109.f_6566469 || c_73451092 == C_0056430.C_7345109.f_4140663 && c_7345109 != C_0056430.C_7345109.f_9037146
-        );
-        model.render(livingEntity, f, g, i, j, k, l);
-        model.m_2385927(true);
-        if (c_2686800 != C_2686800.f_1799754 && !livingEntity.isBaby()) {
-            this.bindTexture(this.m_7148933("profession", Registry.f_6709405.getKey(c_2686800)));
+        if (!livingEntity.isInvisible()) {
+            C_8673367 c_8673367 = livingEntity.m_4252004();
+            C_7594746 c_7594746 = c_8673367.m_8333445();
+            C_2686800 c_2686800 = c_8673367.m_9965113();
+            C_0056430.C_7345109 c_7345109 = this.m_7365203(this.f_3959749, "type", Registry.f_0855735, c_7594746);
+            C_0056430.C_7345109 c_73451092 = this.m_7365203(this.f_0081384, "profession", Registry.f_6709405, c_2686800);
+            M model = this.getModel();
+            this.bindTexture(this.m_7148933("type", Registry.f_0855735.getKey(c_7594746)));
+            model.m_2385927(
+                c_73451092 == C_0056430.C_7345109.f_6566469 || c_73451092 == C_0056430.C_7345109.f_4140663 && c_7345109 != C_0056430.C_7345109.f_9037146
+            );
             model.render(livingEntity, f, g, i, j, k, l);
-            this.bindTexture(this.m_7148933("profession_level", f_5768561.get(MathHelper.clamp(c_8673367.m_2418892(), 1, f_5768561.size()))));
-            model.render(livingEntity, f, g, i, j, k, l);
+            model.m_2385927(true);
+            if (c_2686800 != C_2686800.f_1799754 && !livingEntity.isBaby()) {
+                this.bindTexture(this.m_7148933("profession", Registry.f_6709405.getKey(c_2686800)));
+                model.render(livingEntity, f, g, i, j, k, l);
+                this.bindTexture(this.m_7148933("profession_level", f_5768561.get(MathHelper.clamp(c_8673367.m_2418892(), 1, f_5768561.size()))));
+                model.render(livingEntity, f, g, i, j, k, l);
+            }
         }
     }
 

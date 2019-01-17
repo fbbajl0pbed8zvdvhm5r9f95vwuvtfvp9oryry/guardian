@@ -662,11 +662,6 @@ public abstract class MobEntity extends LivingEntity {
         return !worldView.containsFluid(this.getShape()) && worldView.isUnobstructed(this, this.getShape());
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getShadowScale() {
-        return 1.0F;
-    }
-
     public int getLimitPerChunk() {
         return 4;
     }

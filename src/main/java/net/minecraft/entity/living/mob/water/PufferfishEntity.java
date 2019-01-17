@@ -36,8 +36,6 @@ public class PufferfishEntity extends FishEntity {
                 : false;
         }
     };
-    private float width = -1.0F;
-    private float height;
 
     public PufferfishEntity(World world) {
         super(EntityType.PUFFERFISH, world);
@@ -66,21 +64,8 @@ public class PufferfishEntity extends FishEntity {
             f = 0.5F;
         }
 
-        this.m_6251084(f);
-    }
-
-    @Override
-    protected final void setSize(float f, float g) {
-        boolean bl = this.width > 0.0F;
-        this.width = f;
-        this.height = g;
-        if (!bl) {
-            this.m_6251084(1.0F);
-        }
-    }
-
-    private void m_6251084(float f) {
-        super.setSize(this.width * f, this.height * f);
+        EntityType<?> entityType = this.getType();
+        this.setSize(entityType.m_2657486() * f, entityType.m_7219569() * f);
     }
 
     @Override

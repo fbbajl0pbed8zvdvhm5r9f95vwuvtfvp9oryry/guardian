@@ -262,8 +262,8 @@ public class TurtleEntity extends AnimalEntity {
     }
 
     @Override
-    public void setAgeSize(boolean bl) {
-        this.resizeBounds(bl ? 0.3F : 1.0F);
+    public float m_3297178() {
+        return this.isBaby() ? 0.3F : 1.0F;
     }
 
     @Override

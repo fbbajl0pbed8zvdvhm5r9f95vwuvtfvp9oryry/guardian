@@ -73,8 +73,6 @@ public class ZombieEntity extends MonsterEntity {
     private boolean canBreakDoors;
     private int inWaterTime;
     private int ticksUntilWaterConversion;
-    private float zombieWidth = -1.0F;
-    private float zombieHeight;
 
     public ZombieEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
@@ -537,21 +535,9 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     public void updateDimensions(boolean bl) {
-        this.setDimensions(bl ? 0.5F : 1.0F);
-    }
-
-    @Override
-    protected final void setSize(float f, float g) {
-        boolean bl = this.zombieWidth > 0.0F && this.zombieHeight > 0.0F;
-        this.zombieWidth = f;
-        this.zombieHeight = g;
-        if (!bl) {
-            this.setDimensions(1.0F);
-        }
-    }
-
-    protected final void setDimensions(float f) {
-        super.setSize(this.zombieWidth * f, this.zombieHeight * f);
+        float f = bl ? 0.5F : 1.0F;
+        EntityType<?> entityType = this.getType();
+        this.setSize(entityType.m_2657486() * f, entityType.m_7219569() * f);
     }
 
     @Override

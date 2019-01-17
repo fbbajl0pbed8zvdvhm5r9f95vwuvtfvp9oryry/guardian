@@ -4,7 +4,6 @@ import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -111,6 +110,8 @@ public class ComposterBlock extends Block implements InventoryMaker {
         addCompostable(0.5F, Items.PEONY);
         addCompostable(0.5F, Items.LARGE_FERN);
         addCompostable(0.8F, Items.HAY);
+        addCompostable(0.8F, Items.BROWN_MUSHROOM_BLOCK);
+        addCompostable(0.8F, Items.RED_MUSHROOM_BLOCK);
         addCompostable(0.8F, Items.BREAD);
         addCompostable(0.8F, Items.BAKED_POTATO);
         addCompostable(0.8F, Items.COOKIE);
@@ -235,11 +236,6 @@ public class ComposterBlock extends Block implements InventoryMaker {
         } else {
             return i < 7 ? new ComposterBlock.InputInventory(blockState, worldAccess, blockPos) : new ComposterBlock.EmptyInventory();
         }
-    }
-
-    @Override
-    public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
-        return PistonMoveBehavior.BLOCK;
     }
 
     static class EmptyInventory extends SimpleInventory implements SidedInventory {
