@@ -256,7 +256,7 @@ public class ShulkerBulletEntity extends Entity {
                 }
 
                 HitResult hitResult = ProjectileUtils.getHitResult(this, true, false, this.owner);
-                if (hitResult != null) {
+                if (hitResult.getType() != HitResult.Type.MISS) {
                     this.hitTarget(hitResult);
                 }
             }

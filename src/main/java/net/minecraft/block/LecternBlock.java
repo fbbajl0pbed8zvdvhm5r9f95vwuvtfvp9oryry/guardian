@@ -72,6 +72,11 @@ public class LecternBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public VoxelShape getOcclusionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return f_4354320;
+    }
+
+    @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         return this.defaultState().set(FACING, blockPlaceContext.getFacing().getOpposite());
     }

@@ -312,8 +312,8 @@ public abstract class PlayerManager {
             serverPlayerEntity.networkHandler.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.ADD_PLAYER, this.players.get(i)));
         }
 
-        serverWorld.addEntity(serverPlayerEntity);
         this.onChangedDimension(serverPlayerEntity, null);
+        serverWorld.addEntity(serverPlayerEntity);
         this.server.getCustomBossEvents().onPlayerConnect(serverPlayerEntity);
     }
 
