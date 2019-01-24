@@ -78,8 +78,9 @@ public class C_12705784 extends C_63984096 {
     }
 
     @Override
-    public boolean m_61149808(WorldAccess worldAccess, BlockPos blockPos, BlockRotation blockRotation, StructureBox structureBox, Random random) {
-        StructureManager structureManager = worldAccess.getStorage().getStructureManager();
+    public boolean m_61149808(
+        StructureManager structureManager, WorldAccess worldAccess, BlockPos blockPos, BlockRotation blockRotation, StructureBox structureBox, Random random
+    ) {
         StructureTemplate structureTemplate = structureManager.getOrCreate(this.f_07842949);
         StructurePlaceSettings structurePlaceSettings = this.m_22439257(blockRotation, structureBox);
         if (!structureTemplate.place(worldAccess, blockPos, structurePlaceSettings, 18)) {

@@ -55,12 +55,10 @@ public class RecipesS2CPacket implements Packet<ClientPlayPacketHandler> {
     public static Recipe<?> m_99963744(PacketByteBuf packetByteBuf) {
         Identifier identifier = packetByteBuf.readIdentifier();
         Identifier identifier2 = packetByteBuf.readIdentifier();
-        RecipeSerializers<?> recipeSerializers = Registry.RECIPE_SERIALIZER.getOrDefault(identifier);
-        if (recipeSerializers == null) {
-            throw new IllegalArgumentException("Unknown recipe serializer " + identifier);
-        } else {
-            return recipeSerializers.m_94750532(identifier2, packetByteBuf);
-        }
+        return Registry.RECIPE_SERIALIZER
+            .m_45772998(identifier)
+            .orElseThrow(() -> new IllegalArgumentException("Unknown recipe serializer " + identifier))
+            .m_94750532(identifier2, packetByteBuf);
     }
 
     public static <T extends Recipe<?>> void m_83203524(T recipe, PacketByteBuf packetByteBuf) {

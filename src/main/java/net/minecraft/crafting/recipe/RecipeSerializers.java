@@ -5,6 +5,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_66998788;
 import net.minecraft.unmapped.C_72018056;
+import net.minecraft.unmapped.C_81964429;
 import net.minecraft.util.registry.Registry;
 
 public interface RecipeSerializers<T extends Recipe<?>> {
@@ -28,6 +29,7 @@ public interface RecipeSerializers<T extends Recipe<?>> {
     C_66998788<BlastFurnaceRecipe> BLASTING = m_88464048("blasting", new C_66998788<>(BlastFurnaceRecipe::new, 100));
     C_66998788<SmokerRecipe> SMOKING = m_88464048("smoking", new C_66998788<>(SmokerRecipe::new, 100));
     C_66998788<CampfireRecipe> CAMPFIRE = m_88464048("campfire_cooking", new C_66998788<>(CampfireRecipe::new, 100));
+    RecipeSerializers<StonecutterRecipe> STONECUTTER = m_88464048("stonecutting", new C_81964429.C_82334052<>(StonecutterRecipe::new));
 
     T m_25437233(Identifier identifier, JsonObject jsonObject);
 

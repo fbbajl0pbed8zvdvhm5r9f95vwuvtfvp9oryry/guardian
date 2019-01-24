@@ -39,15 +39,7 @@ public class EnchantedBookItem extends Item {
     @Override
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
         super.addHoverText(itemStack, world, list, tooltipFlag);
-        NbtList nbtList = getStoredEnchantments(itemStack);
-
-        for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound = nbtList.getCompound(i);
-            Enchantment enchantment = Registry.ENCHANTMENT.getOrDefault(Identifier.parse(nbtCompound.getString("id")));
-            if (enchantment != null) {
-                list.add(enchantment.getName(nbtCompound.getInt("lvl")));
-            }
-        }
+        ItemStack.m_98533522(list, getStoredEnchantments(itemStack));
     }
 
     public static void addEnchantment(ItemStack itemStack, EnchantmentEntry enchantmentEntry) {

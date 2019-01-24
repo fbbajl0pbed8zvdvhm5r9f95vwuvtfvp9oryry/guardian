@@ -205,7 +205,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
     }
 
     interface C_73480600 {
-        boolean m_22192813(NbtList nbtList, int i);
+        boolean m_22192813(NbtList nbtList, int i, NbtElement nbtElement);
     }
 
     static class C_81669996 implements NbtPathArgument.C_15993481 {
@@ -243,22 +243,33 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public int m_66693193(NbtElement nbtElement, Supplier<NbtElement> supplier) {
-            if (nbtElement instanceof NbtCollection) {
-                NbtCollection<?> nbtCollection = (NbtCollection<?>)nbtElement;
-                int i = Math.max(1, nbtCollection.size());
-                nbtCollection.clear();
-                int j = 0;
-
-                for (int k = 0; k < i; k++) {
-                    if (nbtCollection.addUnchecked(k, supplier.get())) {
-                        j++;
-                    }
-                }
-
-                return j;
-            } else {
+            if (!(nbtElement instanceof NbtCollection)) {
                 return 0;
             }
+
+            NbtCollection<?> nbtCollection = (NbtCollection<?>)nbtElement;
+            int i = nbtCollection.size();
+            if (i == 0) {
+                nbtCollection.addUnchecked(0, supplier.get());
+                return 1;
+            }
+
+            NbtElement nbtElement2 = supplier.get();
+            int j = i - (int)nbtCollection.stream().filter(nbtElement2::equals).count();
+            if (j == 0) {
+                return 0;
+            }
+
+            nbtCollection.clear();
+            if (!nbtCollection.addUnchecked(0, nbtElement2)) {
+                return 0;
+            }
+
+            for (int k = 1; k < i; k++) {
+                nbtCollection.addUnchecked(k, supplier.get());
+            }
+
+            return j;
         }
 
         @Override
@@ -321,7 +332,8 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
                 NbtList nbtList = (NbtList)nbtElement;
 
                 for (int j = nbtList.size() - 1; j >= 0; j--) {
-                    if (this.f_12237527.test(nbtList.get(j)) && c_73480600.m_22192813(nbtList, j)) {
+                    NbtElement nbtElement2 = nbtList.get(j);
+                    if (this.f_12237527.test(nbtElement2) && c_73480600.m_22192813(nbtList, j, nbtElement2)) {
                         i++;
                     }
                 }
@@ -332,12 +344,15 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public int m_66693193(NbtElement nbtElement, Supplier<NbtElement> supplier) {
-            return this.m_10082851(nbtElement, (nbtList, i) -> nbtList.setUnchecked(i, supplier.get()));
+            return this.m_10082851(nbtElement, (nbtList, i, nbtElementx) -> {
+                NbtElement nbtElement2 = supplier.get();
+                return !nbtElement2.equals(nbtElementx) && nbtList.setUnchecked(i, nbtElement2);
+            });
         }
 
         @Override
         public int m_76113753(NbtElement nbtElement) {
-            return this.m_10082851(nbtElement, (nbtList, i) -> {
+            return this.m_10082851(nbtElement, (nbtList, i, nbtElementx) -> {
                 nbtList.remove(i);
                 return true;
             });
@@ -391,8 +406,11 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
                 NbtCompound nbtCompound = (NbtCompound)nbtElement;
                 NbtElement nbtElement2 = nbtCompound.get(this.f_84190526);
                 if (this.f_78617294.test(nbtElement2)) {
-                    nbtCompound.put(this.f_84190526, supplier.get());
-                    return 1;
+                    NbtElement nbtElement3 = supplier.get();
+                    if (!nbtElement3.equals(nbtElement2)) {
+                        nbtCompound.put(this.f_84190526, nbtElement3);
+                        return 1;
+                    }
                 }
             }
 
@@ -449,8 +467,12 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
                 NbtCollection<?> nbtCollection = (NbtCollection<?>)nbtElement;
                 int i = nbtCollection.size();
                 int j = this.index < 0 ? i + this.index : this.index;
-                if (0 <= j && j < i && nbtCollection.setUnchecked(j, supplier.get())) {
-                    return 1;
+                if (0 <= j && j < i) {
+                    NbtElement nbtElement2 = nbtCollection.get(j);
+                    NbtElement nbtElement3 = supplier.get();
+                    if (!nbtElement3.equals(nbtElement2) && nbtCollection.setUnchecked(j, nbtElement3)) {
+                        return 1;
+                    }
                 }
             }
 
@@ -515,11 +537,14 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         public int m_66693193(NbtElement nbtElement, Supplier<NbtElement> supplier) {
             if (nbtElement instanceof NbtCompound) {
                 NbtCompound nbtCompound = (NbtCompound)nbtElement;
-                nbtCompound.put(this.name, supplier.get());
-                return 1;
-            } else {
-                return 0;
+                NbtElement nbtElement2 = supplier.get();
+                NbtElement nbtElement3 = nbtCompound.put(this.name, nbtElement2);
+                if (!nbtElement2.equals(nbtElement3)) {
+                    return 1;
+                }
             }
+
+            return 0;
         }
 
         @Override

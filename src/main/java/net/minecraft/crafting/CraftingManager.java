@@ -9,6 +9,8 @@ import com.google.gson.JsonSyntaxException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -17,7 +19,6 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.crafting.recipe.RecipeSerializers;
 import net.minecraft.crafting.recipe.RecipeType;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -87,6 +88,15 @@ public class CraftingManager implements ResourceReloadListener {
             .findFirst();
     }
 
+    public <C extends Inventory, T extends Recipe<C>> List<T> m_61163827(RecipeType<T> recipeType, C inventory, World world) {
+        return this.m_02707392(recipeType)
+            .values()
+            .stream()
+            .flatMap(recipe -> Utils.m_96782896(recipeType.m_29061376((Recipe<C>)recipe, world, inventory)))
+            .sorted(Comparator.comparing(recipe -> recipe.getResult().getTranslationKey()))
+            .collect(Collectors.toList());
+    }
+
     private <C extends Inventory, T extends Recipe<C>> Map<Identifier, Recipe<C>> m_02707392(RecipeType<T> recipeType) {
         return (Map<Identifier, Recipe<C>>)this.recipes.getOrDefault(recipeType, Maps.newHashMap());
     }
@@ -125,12 +135,10 @@ public class CraftingManager implements ResourceReloadListener {
 
     public static Recipe<?> m_18715979(Identifier identifier, JsonObject jsonObject) {
         String string = JsonUtils.getString(jsonObject, "type");
-        RecipeSerializers<?> recipeSerializers = Registry.RECIPE_SERIALIZER.getOrDefault(new Identifier(string));
-        if (recipeSerializers == null) {
-            throw new JsonSyntaxException("Invalid or unsupported recipe type '" + string + "'");
-        } else {
-            return recipeSerializers.m_25437233(identifier, jsonObject);
-        }
+        return Registry.RECIPE_SERIALIZER
+            .m_45772998(new Identifier(string))
+            .orElseThrow(() -> new JsonSyntaxException("Invalid or unsupported recipe type '" + string + "'"))
+            .m_25437233(identifier, jsonObject);
     }
 
     private static void m_76800808(Map<RecipeType<?>, Map<Identifier, Recipe<?>>> map) {

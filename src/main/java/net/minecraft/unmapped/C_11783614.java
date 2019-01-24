@@ -22,9 +22,11 @@ public abstract class C_11783614 extends StructurePiece {
     private final int f_92228016;
     protected final BlockRotation f_38996438;
     private final List<C_68695494> f_77081851 = Lists.newArrayList();
+    private final StructureManager f_67116701;
 
     public C_11783614(C_16447690 c_16447690, StructureManager structureManager, C_63984096 c_63984096, BlockPos blockPos, int i, BlockRotation blockRotation) {
         super(c_16447690, 0);
+        this.f_67116701 = structureManager;
         this.f_80070690 = c_63984096;
         this.f_37914176 = blockPos;
         this.f_92228016 = i;
@@ -34,6 +36,7 @@ public abstract class C_11783614 extends StructurePiece {
 
     public C_11783614(StructureManager structureManager, NbtCompound nbtCompound, C_16447690 c_16447690) {
         super(c_16447690, nbtCompound);
+        this.f_67116701 = structureManager;
         this.f_37914176 = new BlockPos(nbtCompound.getInt("PosX"), nbtCompound.getInt("PosY"), nbtCompound.getInt("PosZ"));
         this.f_92228016 = nbtCompound.getInt("ground_level_delta");
         this.f_80070690 = C_70705804.m_66802779(
@@ -65,7 +68,7 @@ public abstract class C_11783614 extends StructurePiece {
 
     @Override
     public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-        return this.f_80070690.m_61149808(worldAccess, this.f_37914176, this.f_38996438, structureBox, random);
+        return this.f_80070690.m_61149808(this.f_67116701, worldAccess, this.f_37914176, this.f_38996438, structureBox, random);
     }
 
     @Override

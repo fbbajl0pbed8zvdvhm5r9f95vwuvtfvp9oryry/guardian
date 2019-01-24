@@ -98,7 +98,7 @@ public class ForceLoadCommand {
     private static int query(CommandSourceStack commandSourceStack, ColumnPosArgument.ColumnPos columnPos) throws CommandSyntaxException {
         ChunkPos chunkPos = new ChunkPos(columnPos.x >> 4, columnPos.z >> 4);
         DimensionType dimensionType = commandSourceStack.getWorld().getDimension().getType();
-        boolean bl = commandSourceStack.getServer().getWorld(dimensionType).isChunkForced(chunkPos.x, chunkPos.z);
+        boolean bl = commandSourceStack.getServer().getWorld(dimensionType).m_52868788().contains(chunkPos.toLong());
         if (bl) {
             commandSourceStack.sendSuccess(new TranslatableText("commands.forceload.query.success", chunkPos, dimensionType), false);
             return 1;
@@ -109,7 +109,7 @@ public class ForceLoadCommand {
 
     private static int list(CommandSourceStack commandSourceStack) {
         DimensionType dimensionType = commandSourceStack.getWorld().getDimension().getType();
-        LongSet longSet = commandSourceStack.getServer().getWorld(dimensionType).getForcedChunks();
+        LongSet longSet = commandSourceStack.getServer().getWorld(dimensionType).m_52868788();
         int i = longSet.size();
         if (i > 0) {
             String string = Joiner.on(", ").join(longSet.stream().sorted().map(ChunkPos::new).map(ChunkPos::toString).iterator());
@@ -128,8 +128,8 @@ public class ForceLoadCommand {
     private static int removeAll(CommandSourceStack commandSourceStack) {
         DimensionType dimensionType = commandSourceStack.getWorld().getDimension().getType();
         ServerWorld serverWorld = commandSourceStack.getServer().getWorld(dimensionType);
-        LongSet longSet = serverWorld.getForcedChunks();
-        longSet.forEach(l -> serverWorld.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false));
+        LongSet longSet = serverWorld.m_52868788();
+        longSet.forEach(l -> serverWorld.m_91561475(ChunkPos.getX(l), ChunkPos.getZ(l), false));
         commandSourceStack.sendSuccess(new TranslatableText("commands.forceload.removed.all", dimensionType), true);
         return 0;
     }
@@ -156,7 +156,7 @@ public class ForceLoadCommand {
 
             for (int s = m; s <= o; s++) {
                 for (int t = n; t <= p; t++) {
-                    boolean bl2 = serverWorld.setChunkForced(s, t, bl);
+                    boolean bl2 = serverWorld.m_91561475(s, t, bl);
                     if (bl2) {
                         r++;
                         if (chunkPos == null) {

@@ -28,6 +28,7 @@ import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -345,13 +346,9 @@ public class C_41700772 extends Screen {
 
         private static List<String> m_89095664(ItemStack itemStack) {
             NbtCompound nbtCompound = itemStack.getNbt();
-            if (nbtCompound != null) {
-                return WrittenBookItem.isValid(nbtCompound)
-                    ? C_41700772.m_11104815(nbtCompound)
-                    : ImmutableList.of(Formatting.DARK_RED + "* Invalid book tag *");
-            } else {
-                return ImmutableList.of();
-            }
+            return nbtCompound != null && WrittenBookItem.isValid(nbtCompound)
+                ? C_41700772.m_11104815(nbtCompound)
+                : ImmutableList.of(new TranslatableText("book.invalid.tag").setFormatting(Formatting.DARK_RED).getFormattedString());
         }
 
         @Override

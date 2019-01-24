@@ -23,22 +23,14 @@ import net.minecraft.util.crash.CrashReportCategory;
 
 public class NbtIo {
     public static NbtCompound readCompressed(InputStream inputStream) throws IOException {
-        DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(inputStream)));
-
-        try {
+        try (DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(inputStream)))) {
             return read(dataInputStream, NbtReadLimiter.UNLIMITED);
-        } finally {
-            dataInputStream.close();
         }
     }
 
     public static void writeCompressed(NbtCompound nbtCompound, OutputStream outputStream) throws IOException {
-        DataOutputStream dataOutputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(outputStream)));
-
-        try {
+        try (DataOutputStream dataOutputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(outputStream)))) {
             write(nbtCompound, dataOutputStream);
-        } finally {
-            dataOutputStream.close();
         }
     }
 

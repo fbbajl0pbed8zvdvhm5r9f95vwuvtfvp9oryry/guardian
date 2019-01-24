@@ -16,6 +16,8 @@ import net.minecraft.inventory.slot.FurnaceResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.unmapped.C_05353703;
 import net.minecraft.unmapped.C_14823103;
 import net.minecraft.unmapped.C_43668050;
 import net.minecraft.unmapped.C_45135695;
@@ -73,6 +75,11 @@ public abstract class FurnaceMenu extends AbstractRecipeMenu<Inventory> {
     @Override
     public void clearCraftingSlots() {
         this.inventory.clear();
+    }
+
+    @Override
+    public void m_69974222(boolean bl, Recipe<?> recipe, ServerPlayerEntity serverPlayerEntity) {
+        new C_05353703<>(this).clickRecipe(serverPlayerEntity, (Recipe<Inventory>)recipe, bl);
     }
 
     @Override

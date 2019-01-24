@@ -315,12 +315,10 @@ public class EntitySelectorOptions {
                     entitySelectorParser.addPredicate(entity -> tag.contains(entity.getType()) != bl);
                 } else {
                     Identifier identifier2 = Identifier.parse(entitySelectorParser.getReader());
-                    EntityType<? extends Entity> entityType = (EntityType<? extends Entity>)Registry.ENTITY_TYPE.getOrDefault(identifier2);
-                    if (entityType == null) {
+                    EntityType<? extends Entity> entityType = (EntityType<? extends Entity>)Registry.ENTITY_TYPE.m_45772998(identifier2).orElseThrow(() -> {
                         entitySelectorParser.getReader().setCursor(i);
-                        throw INVALID_ENTITY_TYPE_EXCEPTION.createWithContext(entitySelectorParser.getReader(), identifier2.toString());
-                    }
-
+                        return INVALID_ENTITY_TYPE_EXCEPTION.createWithContext(entitySelectorParser.getReader(), identifier2.toString());
+                    });
                     if (Objects.equals(EntityType.PLAYER, entityType) && !bl) {
                         entitySelectorParser.setAllowNonPlayers(false);
                     }

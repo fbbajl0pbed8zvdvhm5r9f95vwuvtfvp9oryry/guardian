@@ -70,10 +70,9 @@ public class EnchantmentPredicate {
             Enchantment enchantment = null;
             if (jsonObject.has("enchantment")) {
                 Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "enchantment"));
-                enchantment = Registry.ENCHANTMENT.getOrDefault(identifier);
-                if (enchantment == null) {
-                    throw new JsonSyntaxException("Unknown enchantment '" + identifier + "'");
-                }
+                enchantment = Registry.ENCHANTMENT
+                    .m_45772998(identifier)
+                    .orElseThrow(() -> new JsonSyntaxException("Unknown enchantment '" + identifier + "'"));
             }
 
             NumberPredicate.Ints ints = NumberPredicate.Ints.fromJson(jsonObject.get("levels"));

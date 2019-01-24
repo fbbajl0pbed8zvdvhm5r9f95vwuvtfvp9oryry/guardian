@@ -16,9 +16,9 @@ import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -30,6 +30,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.StatType;
+import net.minecraft.util.Utils;
 import net.minecraft.util.registry.Registry;
 import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
@@ -92,27 +93,30 @@ public class ServerPlayerStats extends PlayerStats {
 
                     for (String string2 : nbtCompound2.getKeys()) {
                         if (nbtCompound2.contains(string2, 10)) {
-                            StatType<?> statType = Registry.STAT.getOrDefault(new Identifier(string2));
-                            if (statType == null) {
-                                LOGGER.warn("Invalid statistic type in {}: Don't know what {} is", this.file, string2);
-                            } else {
-                                NbtCompound nbtCompound3 = nbtCompound2.getCompound(string2);
+                            Utils.m_03198809(
+                                Registry.STAT.m_45772998(new Identifier(string2)),
+                                statType -> {
+                                    NbtCompound nbtCompound2x = nbtCompound2.getCompound(string2);
 
-                                for (String string3 : nbtCompound3.getKeys()) {
-                                    if (nbtCompound3.contains(string3, 99)) {
-                                        Stat<?> stat = this.createStat(statType, string3);
-                                        if (stat == null) {
-                                            LOGGER.warn("Invalid statistic in {}: Don't know what {} is", this.file, string3);
+                                    for (String string2x : nbtCompound2x.getKeys()) {
+                                        if (nbtCompound2x.contains(string2x, 99)) {
+                                            Utils.m_03198809(
+                                                this.createStat(statType, string2x),
+                                                stat -> this.stats.put(stat, nbtCompound2x.getInt(string2x)),
+                                                () -> LOGGER.warn("Invalid statistic in {}: Don't know what {} is", this.file, string2x)
+                                            );
                                         } else {
-                                            this.stats.put(stat, nbtCompound3.getInt(string3));
+                                            LOGGER.warn(
+                                                "Invalid statistic value in {}: Don't know what {} is for key {}",
+                                                this.file,
+                                                nbtCompound2x.get(string2x),
+                                                string2x
+                                            );
                                         }
-                                    } else {
-                                        LOGGER.warn(
-                                            "Invalid statistic value in {}: Don't know what {} is for key {}", this.file, nbtCompound3.get(string3), string3
-                                        );
                                     }
-                                }
-                            }
+                                },
+                                () -> LOGGER.warn("Invalid statistic type in {}: Don't know what {} is", this.file, string2)
+                            );
                         }
                     }
                 }
@@ -124,15 +128,8 @@ public class ServerPlayerStats extends PlayerStats {
         }
     }
 
-    @Nullable
-    private <T> Stat<T> createStat(StatType<T> statType, String string) {
-        Identifier identifier = Identifier.parse(string);
-        if (identifier == null) {
-            return null;
-        }
-
-        T object = statType.getRegistry().getOrDefault(identifier);
-        return object == null ? null : statType.get(object);
+    private <T> Optional<Stat<T>> createStat(StatType<T> statType, String string) {
+        return Optional.ofNullable(Identifier.parse(string)).flatMap(statType.getRegistry()::m_45772998).map(statType::get);
     }
 
     private static NbtCompound jsonToCompound(JsonObject jsonObject) {

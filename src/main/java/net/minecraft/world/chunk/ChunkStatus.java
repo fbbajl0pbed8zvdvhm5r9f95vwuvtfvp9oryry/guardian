@@ -18,6 +18,7 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.WorldGenRegion;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class ChunkStatus {
     public static final ChunkStatus EMPTY = m_87302881(
@@ -29,7 +30,7 @@ public class ChunkStatus {
         0,
         false,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (chunkStatus, world, abstractChunkGenerator, chunkMap, function, list, chunkAccess) -> {
+        (chunkStatus, world, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
             if (!chunkAccess.getStatus().isAtLeast(m_90616811()) || !chunkAccess.updatesHeightMaps()) {
                 ChunkPos chunkPos = chunkAccess.getPos();
                 int i = chunkPos.x;
@@ -39,7 +40,7 @@ public class ChunkStatus {
 
             if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
                 if (world.getData().allowStructures()) {
-                    abstractChunkGenerator.m_49110382(chunkAccess, abstractChunkGenerator, world.getStorage().getStructureManager());
+                    abstractChunkGenerator.m_49110382(chunkAccess, abstractChunkGenerator, structureManager);
                 }
 
                 if (chunkAccess instanceof ProtoChunk) {
@@ -118,7 +119,7 @@ public class ChunkStatus {
         1,
         true,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (chunkStatus, world, abstractChunkGenerator, chunkMap, function, list, chunkAccess) -> {
+        (chunkStatus, world, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
             chunkAccess.m_29946706(chunkMap);
             ChunkPos chunkPos = chunkAccess.getPos();
             int i = chunkPos.x;
@@ -148,7 +149,7 @@ public class ChunkStatus {
         0,
         true,
         ChunkStatus.ChunkType.WORLD_CHUNK,
-        (chunkStatus, world, abstractChunkGenerator, chunkMap, function, list, chunkAccess) -> (CompletableFuture)function.apply(chunkAccess)
+        (chunkStatus, world, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> (CompletableFuture)function.apply(chunkAccess)
     );
     private static final List<ChunkStatus> f_11662116 = ImmutableList.of(
         FULL_CHUNK,
@@ -252,12 +253,12 @@ public class ChunkStatus {
     public CompletableFuture<ChunkAccess> run(
         World world,
         AbstractChunkGenerator<?> abstractChunkGenerator,
+        StructureManager structureManager,
         ChunkMap chunkMap,
         Function<ChunkAccess, CompletableFuture<ChunkAccess>> function,
         List<ChunkAccess> list
     ) {
-        ChunkAccess chunkAccess = list.get(list.size() / 2);
-        return this.task.m_78823569(this, world, abstractChunkGenerator, chunkMap, function, list, chunkAccess);
+        return this.task.m_78823569(this, world, abstractChunkGenerator, structureManager, chunkMap, function, list, list.get(list.size() / 2));
     }
 
     public int getRange() {
@@ -291,6 +292,7 @@ public class ChunkStatus {
             ChunkStatus chunkStatus,
             World world,
             AbstractChunkGenerator<?> abstractChunkGenerator,
+            StructureManager structureManager,
             ChunkMap chunkMap,
             Function<ChunkAccess, CompletableFuture<ChunkAccess>> function,
             List<ChunkAccess> list,
@@ -314,6 +316,7 @@ public class ChunkStatus {
             ChunkStatus chunkStatus,
             World world,
             AbstractChunkGenerator<?> abstractChunkGenerator,
+            StructureManager structureManager,
             ChunkMap chunkMap,
             Function<ChunkAccess, CompletableFuture<ChunkAccess>> function,
             List<ChunkAccess> list,

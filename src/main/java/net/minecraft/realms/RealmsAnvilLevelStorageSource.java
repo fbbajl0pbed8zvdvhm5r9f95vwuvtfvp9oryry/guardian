@@ -26,11 +26,11 @@ public class RealmsAnvilLevelStorageSource {
     }
 
     public boolean m_12707602(String string, ProgressListener progressListener) {
-        return this.storageSource.convert(string, progressListener);
+        return this.storageSource.m_42636472(string, progressListener);
     }
 
     public boolean m_57292192(String string) {
-        return this.storageSource.needsConversion(string);
+        return this.storageSource.isConvertible(string);
     }
 
     public boolean m_58047813(String string) {
@@ -41,16 +41,8 @@ public class RealmsAnvilLevelStorageSource {
         return this.storageSource.delete(string);
     }
 
-    public boolean m_79159622(String string) {
-        return this.storageSource.isConvertible(string);
-    }
-
     public void m_08281079(String string, String string2) {
         this.storageSource.rename(string, string2);
-    }
-
-    public void m_81344524() {
-        this.storageSource.flush();
     }
 
     public List<RealmsLevelSummary> m_27842058() throws WorldStorageException {

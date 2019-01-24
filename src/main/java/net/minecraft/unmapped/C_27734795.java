@@ -60,7 +60,9 @@ public class C_27734795 extends C_63984096 {
     }
 
     @Override
-    public boolean m_61149808(WorldAccess worldAccess, BlockPos blockPos, BlockRotation blockRotation, StructureBox structureBox, Random random) {
+    public boolean m_61149808(
+        StructureManager structureManager, WorldAccess worldAccess, BlockPos blockPos, BlockRotation blockRotation, StructureBox structureBox, Random random
+    ) {
         AbstractChunkGenerator<?> abstractChunkGenerator = worldAccess.getChunkSource().getGenerator();
         return this.f_55672445.m_81244591(worldAccess, (AbstractChunkGenerator<? extends BaseChunkGeneratorSettings>)abstractChunkGenerator, random, blockPos);
     }

@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import java.io.IOException;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -37,7 +38,7 @@ public abstract class ChunkSource implements C_23010493, AutoCloseable {
     public abstract AbstractChunkGenerator<?> getGenerator();
 
     @Override
-    public void close() {
+    public void close() throws IOException {
     }
 
     public abstract C_04050123 m_42492483();

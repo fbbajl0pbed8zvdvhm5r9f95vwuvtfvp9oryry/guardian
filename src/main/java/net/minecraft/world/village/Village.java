@@ -31,7 +31,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class Village {
-    private World world;
+    private final World world;
     private final List<VillageDoor> doors = Lists.newArrayList();
     private BlockPos combinedDoorPositions = BlockPos.ORIGIN;
     private BlockPos center = BlockPos.ORIGIN;
@@ -45,14 +45,7 @@ public class Village {
     private final List<Village.Attacker> attackers = Lists.newArrayList();
     private int golems;
 
-    public Village() {
-    }
-
     public Village(World world) {
-        this.world = world;
-    }
-
-    public void setWorld(World world) {
         this.world = world;
     }
 

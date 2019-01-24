@@ -192,8 +192,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.NetherDimension;
 import net.minecraft.world.dimension.TheEndDimension;
-import net.minecraft.world.storage.AnvilWorldStorageSource;
-import net.minecraft.world.storage.WorldStorage;
+import net.minecraft.world.storage.AlphaWorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -441,7 +440,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.openScreen(new C_43624480());
         this.m_37524083();
         this.skinManager = new SkinManager(this.textureManager, new File(this.assetsDir, "skins"), this.sessionService);
-        this.worldStorageSource = new AnvilWorldStorageSource(this.gameDir.toPath().resolve("saves"), this.gameDir.toPath().resolve("backups"), this.dfu);
+        this.worldStorageSource = new WorldStorageSource(this.gameDir.toPath().resolve("saves"), this.gameDir.toPath().resolve("backups"), this.dfu);
         this.soundManager = new SoundManager(this.resourceManager, this.options);
         this.resourceManager.addListener(this.soundManager);
         this.musicManager = new MusicManager(this);
@@ -1439,11 +1438,11 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     public void startGame(String string, String string2, @Nullable WorldSettings worldSettings) {
         this.setWorld(null);
         System.gc();
-        WorldStorage worldStorage = this.worldStorageSource.get(string, null);
-        WorldData worldData = worldStorage.loadData();
+        AlphaWorldStorage alphaWorldStorage = this.worldStorageSource.get(string, null);
+        WorldData worldData = alphaWorldStorage.m_16306786();
         if (worldData == null && worldSettings != null) {
             worldData = new WorldData(worldSettings, string);
-            worldStorage.saveData(worldData);
+            alphaWorldStorage.m_22438379(worldData);
         }
 
         if (worldSettings == null) {

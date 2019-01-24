@@ -5,6 +5,8 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.datafixers.DataFixUtils;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.longs.LongSets;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -41,7 +43,6 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
-import net.minecraft.world.chunk.SavedForcedChunkData;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
 
@@ -182,7 +183,6 @@ public class DebugOverlay extends GuiElement {
                 string3 = "Invalid";
         }
 
-        DimensionType dimensionType = this.minecraft.world.dimension.getType();
         ChunkPos chunkPos = new ChunkPos(blockPos);
         if (!Objects.equals(this.f_99616116, chunkPos)) {
             this.f_99616116 = chunkPos;
@@ -190,7 +190,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         World world = this.m_26087298();
-        SavedForcedChunkData savedForcedChunkData = world.loadSavedData(dimensionType, SavedForcedChunkData::new, "chunks");
+        LongSet longSet = world instanceof ServerWorld ? ((ServerWorld)world).m_52868788() : LongSets.EMPTY_SET;
         List<String> list = Lists.newArrayList(
             "Minecraft "
                 + SharedConstants.m_66841122().getName()
@@ -206,9 +206,7 @@ public class DebugOverlay extends GuiElement {
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
             this.minecraft.world.getChunkSourceDebugInfo(),
-            DimensionType.getKey(dimensionType).toString()
-                + " FC: "
-                + (savedForcedChunkData == null ? "n/a" : Integer.toString(savedForcedChunkData.getForcedChunks().size())),
+            DimensionType.getKey(this.minecraft.world.dimension.getType()).toString() + " FC: " + Integer.toString(longSet.size()),
             "",
             String.format(
                 Locale.ROOT, "XYZ: %.3f / %.5f / %.3f", this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z

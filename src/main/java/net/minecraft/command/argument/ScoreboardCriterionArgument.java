@@ -45,13 +45,10 @@ public class ScoreboardCriterionArgument implements ArgumentType<ScoreboardCrite
         }
 
         String string = stringReader.getString().substring(i, stringReader.getCursor());
-        ScoreboardCriterion scoreboardCriterion = ScoreboardCriterion.byName(string);
-        if (scoreboardCriterion == null) {
+        return ScoreboardCriterion.byName(string).orElseThrow(() -> {
             stringReader.setCursor(i);
-            throw INVALID_CRITERION_EXCEPTION.create(string);
-        } else {
-            return scoreboardCriterion;
-        }
+            return INVALID_CRITERION_EXCEPTION.create(string);
+        });
     }
 
     @Override

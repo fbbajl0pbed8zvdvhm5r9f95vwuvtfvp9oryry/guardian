@@ -19,7 +19,6 @@ import net.minecraft.server.GameProfileCache;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.unmapped.C_27121018;
@@ -31,8 +30,7 @@ import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
-import net.minecraft.world.storage.DimensionDataStorage;
-import net.minecraft.world.storage.WorldStorage;
+import net.minecraft.world.storage.AlphaWorldStorage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -66,40 +64,39 @@ public class IntegratedServer extends MinecraftServer {
             minecraftSessionService,
             gameProfileRepository,
             gameProfileCache,
-            c_88680675
+            c_88680675,
+            string
         );
         this.setUsername(minecraft.getSession().getUsername());
-        this.setWorldSaveName(string);
         this.setWorldName(string2);
         this.setDemo(minecraft.isDemo());
         this.enableBonusChest(worldSettings.generateBonusChest());
         this.setWorldHeight(256);
         this.setPlayerManager(new IntegratedPlayerManager(this));
         this.minecraft = minecraft;
-        this.settings = this.isDemo() ? DemoServerWorld.SETTINGS : worldSettings;
+        this.settings = this.isDemo() ? MinecraftServer.f_99517375 : worldSettings;
     }
 
     @Override
     public void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, JsonElement jsonElement) {
         this.convertWorld(string);
-        WorldStorage worldStorage = this.getWorldStorageSource().get(string, this);
-        this.findResourcePack(this.getWorldSaveName(), worldStorage);
-        WorldData worldData = worldStorage.loadData();
+        AlphaWorldStorage alphaWorldStorage = this.getWorldStorageSource().get(string, this);
+        this.findResourcePack(this.getWorldSaveName(), alphaWorldStorage);
+        WorldData worldData = alphaWorldStorage.m_16306786();
         if (worldData == null) {
             worldData = new WorldData(this.settings, string2);
         } else {
             worldData.setName(string2);
         }
 
-        this.loadDataPacks(worldStorage.getDirectory(), worldData);
-        DimensionDataStorage dimensionDataStorage = new DimensionDataStorage(worldStorage);
+        this.loadDataPacks(alphaWorldStorage.m_52081685(), worldData);
         C_27121018 c_27121018 = this.f_52740393.m_23126523(11);
-        this.initWorlds(worldStorage, dimensionDataStorage, worldData, this.settings, c_27121018);
+        this.initWorlds(alphaWorldStorage, worldData, this.settings, c_27121018);
         if (this.getWorld(DimensionType.OVERWORLD).getData().getDifficulty() == null) {
             this.setDifficulty(this.minecraft.options.difficulty);
         }
 
-        this.prepareWorlds(dimensionDataStorage, c_27121018);
+        this.prepareWorlds(c_27121018);
     }
 
     @Override
@@ -126,7 +123,7 @@ public class IntegratedServer extends MinecraftServer {
         if (!bl && this.paused) {
             LOGGER.info("Saving and pausing game...");
             this.getPlayerManager().saveAll();
-            this.saveWorlds(false, true);
+            this.saveWorlds(false, true, false);
         }
 
         if (!this.paused) {

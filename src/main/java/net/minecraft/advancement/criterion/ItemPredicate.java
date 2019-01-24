@@ -118,10 +118,7 @@ public class ItemPredicate {
             Item item = null;
             if (jsonObject.has("item")) {
                 Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "item"));
-                item = Registry.ITEM.getOrDefault(identifier);
-                if (item == null) {
-                    throw new JsonSyntaxException("Unknown item id '" + identifier + "'");
-                }
+                item = Registry.ITEM.m_45772998(identifier).orElseThrow(() -> new JsonSyntaxException("Unknown item id '" + identifier + "'"));
             }
 
             Tag<Item> tag = null;
@@ -137,11 +134,7 @@ public class ItemPredicate {
             Potion potion = null;
             if (jsonObject.has("potion")) {
                 Identifier identifier3 = new Identifier(JsonUtils.getString(jsonObject, "potion"));
-                if (!Registry.POTION.containsKey(identifier3)) {
-                    throw new JsonSyntaxException("Unknown potion '" + identifier3 + "'");
-                }
-
-                potion = Registry.POTION.getOrDefault(identifier3);
+                potion = Registry.POTION.m_45772998(identifier3).orElseThrow(() -> new JsonSyntaxException("Unknown potion '" + identifier3 + "'"));
             }
 
             return new ItemPredicate(tag, item, ints, ints2, enchantmentPredicates, potion, nbtPredicate);

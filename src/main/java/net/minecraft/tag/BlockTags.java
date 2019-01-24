@@ -1,11 +1,12 @@
 package net.minecraft.tag;
 
 import java.util.Collection;
+import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.resource.Identifier;
 
 public class BlockTags {
-    private static TagCollection<Block> all = new TagCollection<>(identifier -> false, identifier -> null, "", false, "");
+    private static TagCollection<Block> all = new TagCollection<>(identifier -> Optional.empty(), "", false, "");
     private static int resetCount;
     public static final Tag<Block> WOOL = register("wool");
     public static final Tag<Block> PLANKS = register("planks");

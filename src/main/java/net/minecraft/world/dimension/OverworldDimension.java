@@ -103,8 +103,7 @@ public class OverworldDimension extends Dimension {
                 biomes = jsonArray.size() > 0 ? new Biome[jsonArray.size()] : new Biome[]{Biomes.OCEAN};
 
                 for (int i = 0; i < jsonArray.size(); i++) {
-                    Biome biome = Registry.BIOME.getOrDefault(new Identifier(jsonArray.get(i).getAsString()));
-                    biomes[i] = biome != null ? biome : Biomes.OCEAN;
+                    biomes[i] = Registry.BIOME.m_45772998(new Identifier(jsonArray.get(i).getAsString())).orElse(Biomes.OCEAN);
                 }
             }
 

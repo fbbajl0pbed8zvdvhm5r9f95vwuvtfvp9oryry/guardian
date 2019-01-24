@@ -103,11 +103,9 @@ public class EnchantRandomlyFunction extends LootItemFunction {
             if (jsonObject.has("enchantments")) {
                 for (JsonElement jsonElement : JsonUtils.getJsonArray(jsonObject, "enchantments")) {
                     String string = JsonUtils.asString(jsonElement, "enchantment");
-                    Enchantment enchantment = Registry.ENCHANTMENT.getOrDefault(new Identifier(string));
-                    if (enchantment == null) {
-                        throw new JsonSyntaxException("Unknown enchantment '" + string + "'");
-                    }
-
+                    Enchantment enchantment = Registry.ENCHANTMENT
+                        .m_45772998(new Identifier(string))
+                        .orElseThrow(() -> new JsonSyntaxException("Unknown enchantment '" + string + "'"));
                     list.add(enchantment);
                 }
             }

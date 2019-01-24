@@ -60,12 +60,9 @@ public class SpawnEggItem extends Item {
             if (blockEntity instanceof MobSpawnerBlockEntity) {
                 MobSpawner mobSpawner = ((MobSpawnerBlockEntity)blockEntity).getSpawner();
                 EntityType<?> entityType = this.getType(itemStack.getNbt());
-                if (entityType != null) {
-                    mobSpawner.setEntityId(entityType);
-                    blockEntity.markDirty();
-                    world.notifyBlockChanged(blockPos, blockState, blockState, 3);
-                }
-
+                mobSpawner.setEntityId(entityType);
+                blockEntity.markDirty();
+                world.notifyBlockChanged(blockPos, blockState, blockState, 3);
                 itemStack.decrease(1);
                 return InteractionResult.SUCCESS;
             }
@@ -79,17 +76,16 @@ public class SpawnEggItem extends Item {
         }
 
         EntityType<?> entityType2 = this.getType(itemStack.getNbt());
-        if (entityType2 == null
-            || entityType2.spawn(
-                    world,
-                    itemStack,
-                    itemUseContext.getPlayer(),
-                    blockPos2,
-                    C_31453009.SPAWN_EGG,
-                    true,
-                    !Objects.equals(blockPos, blockPos2) && direction == Direction.UP
-                )
-                != null) {
+        if (entityType2.spawn(
+                world,
+                itemStack,
+                itemUseContext.getPlayer(),
+                blockPos2,
+                C_31453009.SPAWN_EGG,
+                true,
+                !Objects.equals(blockPos, blockPos2) && direction == Direction.UP
+            )
+            != null) {
             itemStack.decrease(1);
         }
 
@@ -116,16 +112,16 @@ public class SpawnEggItem extends Item {
 
         if (world.canModify(playerEntity, blockPos) && playerEntity.canUseItemOn(blockPos, blockHitResult.getFace(), itemStack)) {
             EntityType<?> entityType = this.getType(itemStack.getNbt());
-            if (entityType != null && entityType.spawn(world, itemStack, playerEntity, blockPos, C_31453009.SPAWN_EGG, false, false) != null) {
-                if (!playerEntity.abilities.creativeMode) {
-                    itemStack.decrease(1);
-                }
-
-                playerEntity.incrementStat(Stats.USED.get(this));
-                return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
-            } else {
+            if (entityType.spawn(world, itemStack, playerEntity, blockPos, C_31453009.SPAWN_EGG, false, false) == null) {
                 return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
             }
+
+            if (!playerEntity.abilities.creativeMode) {
+                itemStack.decrease(1);
+            }
+
+            playerEntity.incrementStat(Stats.USED.get(this));
+            return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         } else {
             return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
         }
@@ -149,12 +145,11 @@ public class SpawnEggItem extends Item {
         return Iterables.unmodifiableIterable(BY_TYPE.values());
     }
 
-    @Nullable
     public EntityType<?> getType(@Nullable NbtCompound nbtCompound) {
         if (nbtCompound != null && nbtCompound.contains("EntityTag", 10)) {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("EntityTag");
             if (nbtCompound2.contains("id", 8)) {
-                return EntityType.getType(nbtCompound2.getString("id"));
+                return EntityType.getType(nbtCompound2.getString("id")).orElse(this.type);
             }
         }
 

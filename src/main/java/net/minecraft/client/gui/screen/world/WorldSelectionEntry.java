@@ -30,9 +30,8 @@ import net.minecraft.unmapped.C_16027341;
 import net.minecraft.unmapped.C_52910124;
 import net.minecraft.util.Utils;
 import net.minecraft.world.WorldData;
-import net.minecraft.world.chunk.storage.RegionIo;
+import net.minecraft.world.storage.AlphaWorldStorage;
 import net.minecraft.world.storage.WorldSaveInfo;
-import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
@@ -234,7 +233,6 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                         if (bl) {
                             this.minecraft.openScreen(new ProgressScreen());
                             WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
-                            worldStorageSource.flush();
                             worldStorageSource.delete(this.info.getSaveName());
                             this.list.load(() -> this.screen.f_33034138.getText(), true);
                         }
@@ -264,9 +262,8 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
         try {
             this.minecraft.openScreen(new ProgressScreen());
             CreateWorldScreen createWorldScreen = new CreateWorldScreen(this.screen);
-            WorldStorage worldStorage = this.minecraft.getWorldStorageSource().get(this.info.getSaveName(), null);
-            WorldData worldData = worldStorage.loadData();
-            RegionIo.flush();
+            AlphaWorldStorage alphaWorldStorage = this.minecraft.getWorldStorageSource().get(this.info.getSaveName(), null);
+            WorldData worldData = alphaWorldStorage.m_16306786();
             if (worldData != null) {
                 createWorldScreen.copyWorld(worldData);
                 if (this.info.isOldCustomizedWorld()) {

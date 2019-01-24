@@ -1,6 +1,8 @@
 package net.minecraft.client.world;
 
+import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
@@ -17,7 +19,6 @@ import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.sound.instance.EmptyMinecartSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.world.chunk.ClientChunkCache;
-import net.minecraft.client.world.storage.ClientSavedDataStorage;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -51,7 +52,7 @@ import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
-import net.minecraft.world.storage.EmptyWorldStorage;
+import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.tick.EmptyTickList;
 import net.minecraft.world.tick.TickList;
 
@@ -65,6 +66,7 @@ public class ClientWorld extends World {
     private int f_74260179;
     private int ambientSoundDelay = this.random.nextInt(12000);
     private Scoreboard scoreboard = new Scoreboard();
+    private final Map<String, SavedMapData> maps = Maps.newHashMap();
 
     public ClientWorld(
         ClientPlayNetworkHandler clientPlayNetworkHandler,
@@ -73,15 +75,7 @@ public class ClientWorld extends World {
         Difficulty difficulty,
         C_74621486 c_74621486
     ) {
-        super(
-            new EmptyWorldStorage(),
-            new ClientSavedDataStorage(),
-            new WorldData(worldSettings, "MpServer"),
-            dimensionType,
-            (world, dimension) -> new ClientChunkCache(world),
-            c_74621486,
-            true
-        );
+        super(new WorldData(worldSettings, "MpServer"), dimensionType, (world, dimension) -> new ClientChunkCache(world), c_74621486, true);
         this.networkHandler = clientPlayNetworkHandler;
         this.getData().setDifficulty(difficulty);
         this.setSpawnPoint(new BlockPos(8, 64, 8));
@@ -456,6 +450,22 @@ public class ClientWorld extends World {
         return (ClientChunkCache)super.getChunkSource();
     }
 
+    @Nullable
+    @Override
+    public SavedMapData m_60370760(String string) {
+        return this.maps.get(string);
+    }
+
+    @Override
+    public void m_83496163(SavedMapData savedMapData) {
+        this.maps.put(savedMapData.getId(), savedMapData);
+    }
+
+    @Override
+    public int m_16217915() {
+        return 0;
+    }
+
     @Override
     public Scoreboard getScoreboard() {
         return this.scoreboard;
@@ -464,6 +474,10 @@ public class ClientWorld extends World {
     @Override
     public TagManager getTagManager() {
         return this.networkHandler.getTags();
+    }
+
+    @Override
+    public void checkSessionLock() {
     }
 }
 

@@ -21,7 +21,9 @@ public abstract class C_63984096 {
 
     public abstract StructureBox m_66276247(StructureManager structureManager, BlockPos blockPos, BlockRotation blockRotation);
 
-    public abstract boolean m_61149808(WorldAccess worldAccess, BlockPos blockPos, BlockRotation blockRotation, StructureBox structureBox, Random random);
+    public abstract boolean m_61149808(
+        StructureManager structureManager, WorldAccess worldAccess, BlockPos blockPos, BlockRotation blockRotation, StructureBox structureBox, Random random
+    );
 
     public abstract C_83888515 m_88585108();
 

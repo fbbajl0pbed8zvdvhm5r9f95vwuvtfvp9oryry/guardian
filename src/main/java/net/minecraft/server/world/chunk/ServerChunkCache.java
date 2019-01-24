@@ -1,10 +1,13 @@
 package net.minecraft.server.world.chunk;
 
 import com.google.common.collect.Queues;
+import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.ObjectBidirectionalIterator;
+import java.io.File;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
@@ -12,6 +15,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -40,8 +44,9 @@ import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
-import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.gen.structure.template.StructureManager;
+import net.minecraft.world.storage.SavedDataStorage;
 
 public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003952 {
     private static final int f_61101671 = (int)Math.pow(17.0, 2.0);
@@ -55,18 +60,32 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
     private final Queue<Runnable> f_19995933 = Queues.newConcurrentLinkedQueue();
     private final C_71214466 f_41747219 = new C_71214466();
     private final C_60332046 f_66201429;
+    private final SavedDataStorage f_66959253;
     private int f_26066649;
     private long f_86752768;
     private boolean f_83678066 = true;
     private boolean f_11324694 = true;
 
     public ServerChunkCache(
-        World world, ChunkStorage chunkStorage, Executor executor, AbstractChunkGenerator<?> abstractChunkGenerator, int i, C_27121018 c_27121018
+        World world,
+        File file,
+        DataFixer dataFixer,
+        StructureManager structureManager,
+        Executor executor,
+        AbstractChunkGenerator<?> abstractChunkGenerator,
+        int i,
+        C_27121018 c_27121018,
+        Supplier<SavedDataStorage> supplier
     ) {
         this.world = world;
         this.generator = abstractChunkGenerator;
         this.f_50264301 = Thread.currentThread();
-        this.f_66201429 = new C_60332046(executor, this, this.f_19995933::add, chunkStorage, this, this.m_75338665(), this.getGenerator(), c_27121018);
+        File file2 = new File(world.getDimension().getType().getDir(file), "data");
+        file2.mkdirs();
+        this.f_66959253 = new SavedDataStorage(file2, dataFixer);
+        this.f_66201429 = new C_60332046(
+            world, file, dataFixer, structureManager, executor, this, this.f_19995933::add, this, this.getGenerator(), c_27121018, supplier
+        );
         this.f_30559579 = this.f_66201429.m_77331163();
         this.f_68956462 = this.f_66201429.m_64107165();
         this.m_12981703(i);
@@ -257,7 +276,7 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
     }
 
     @Override
-    public void close() {
+    public void close() throws IOException {
         this.f_30559579.close();
         this.f_66201429.close();
     }
@@ -273,9 +292,6 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
         this.m_24692602();
         this.world.m_29372137().swap("unload");
         this.f_66201429.m_28798491(booleanSupplier);
-        this.world.m_29372137().swap("promote_chunks");
-        this.world.m_29372137().swap("storage");
-        this.f_66201429.m_30536556(booleanSupplier);
         this.world.m_29372137().pop();
     }
 
@@ -502,6 +518,10 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
     @Environment(EnvType.CLIENT)
     public String m_96423619(ChunkPos chunkPos) {
         return this.f_66201429.m_25963090(chunkPos);
+    }
+
+    public SavedDataStorage m_09238577() {
+        return this.f_66959253;
     }
 }
 

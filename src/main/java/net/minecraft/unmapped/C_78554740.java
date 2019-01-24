@@ -57,7 +57,10 @@ public class C_78554740 extends InventoryMenu {
 
                 ItemStack itemStack = this.f_35817288.removeItemQuietly(0);
                 this.f_35817288.markDirty();
-                playerEntity.inventory.addItem(itemStack);
+                if (!playerEntity.inventory.addItem(itemStack)) {
+                    playerEntity.dropItem(itemStack, false);
+                }
+
                 return true;
             default:
                 return false;

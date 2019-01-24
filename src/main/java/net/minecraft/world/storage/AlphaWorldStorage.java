@@ -16,15 +16,12 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Utils;
 import net.minecraft.world.WorldData;
-import net.minecraft.world.chunk.storage.ChunkStorage;
-import net.minecraft.world.dimension.Dimension;
-import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.storage.exception.SessionLockException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
+public class AlphaWorldStorage implements PlayerDataStorage {
     private static final Logger LOGGER = LogManager.getLogger();
     private final File dir;
     private final File playerDataDir;
@@ -49,67 +46,8 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         this.writeSessionLock();
     }
 
-    private void writeSessionLock() {
-        try {
-            File file = new File(this.dir, "session.lock");
-            DataOutputStream dataOutputStream = new DataOutputStream(new FileOutputStream(file));
-
-            try {
-                dataOutputStream.writeLong(this.startTime);
-            } finally {
-                dataOutputStream.close();
-            }
-        } catch (IOException iOException) {
-            iOException.printStackTrace();
-            throw new RuntimeException("Failed to check session lock, aborting");
-        }
-    }
-
-    @Override
-    public File getDirectory() {
-        return this.dir;
-    }
-
-    @Override
-    public void checkSessionLock() throws SessionLockException {
-        try {
-            File file = new File(this.dir, "session.lock");
-            DataInputStream dataInputStream = new DataInputStream(new FileInputStream(file));
-
-            try {
-                if (dataInputStream.readLong() != this.startTime) {
-                    throw new SessionLockException("The save is being accessed from another location, aborting");
-                }
-            } finally {
-                dataInputStream.close();
-            }
-        } catch (IOException iOException) {
-            throw new SessionLockException("Failed to check session lock, aborting");
-        }
-    }
-
-    @Override
-    public ChunkStorage getChunkStorage(Dimension dimension) {
-        throw new RuntimeException("Old Chunk Storage is no longer supported.");
-    }
-
-    @Nullable
-    @Override
-    public WorldData loadData() {
-        File file = new File(this.dir, "level.dat");
-        if (file.exists()) {
-            WorldData worldData = AlphaWorldStorageSource.readData(file, this.datafixer);
-            if (worldData != null) {
-                return worldData;
-            }
-        }
-
-        file = new File(this.dir, "level.dat_old");
-        return file.exists() ? AlphaWorldStorageSource.readData(file, this.datafixer) : null;
-    }
-
-    @Override
-    public void saveData(WorldData worldData, @Nullable NbtCompound nbtCompound) {
+    public void m_92317641(WorldData worldData, @Nullable NbtCompound nbtCompound) {
+        worldData.setVersion(19133);
         NbtCompound nbtCompound2 = worldData.toNbt(nbtCompound);
         NbtCompound nbtCompound3 = new NbtCompound();
         nbtCompound3.put("Data", nbtCompound2);
@@ -137,9 +75,59 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         }
     }
 
-    @Override
-    public void saveData(WorldData worldData) {
-        this.saveData(worldData, null);
+    private void writeSessionLock() {
+        try {
+            File file = new File(this.dir, "session.lock");
+            DataOutputStream dataOutputStream = new DataOutputStream(new FileOutputStream(file));
+
+            try {
+                dataOutputStream.writeLong(this.startTime);
+            } finally {
+                dataOutputStream.close();
+            }
+        } catch (IOException iOException) {
+            iOException.printStackTrace();
+            throw new RuntimeException("Failed to check session lock, aborting");
+        }
+    }
+
+    public File m_52081685() {
+        return this.dir;
+    }
+
+    public void m_34534721() throws SessionLockException {
+        try {
+            File file = new File(this.dir, "session.lock");
+            DataInputStream dataInputStream = new DataInputStream(new FileInputStream(file));
+
+            try {
+                if (dataInputStream.readLong() != this.startTime) {
+                    throw new SessionLockException("The save is being accessed from another location, aborting");
+                }
+            } finally {
+                dataInputStream.close();
+            }
+        } catch (IOException iOException) {
+            throw new SessionLockException("Failed to check session lock, aborting");
+        }
+    }
+
+    @Nullable
+    public WorldData m_16306786() {
+        File file = new File(this.dir, "level.dat");
+        if (file.exists()) {
+            WorldData worldData = WorldStorageSource.m_08031801(file, this.datafixer);
+            if (worldData != null) {
+                return worldData;
+            }
+        }
+
+        file = new File(this.dir, "level.dat_old");
+        return file.exists() ? WorldStorageSource.m_08031801(file, this.datafixer) : null;
+    }
+
+    public void m_22438379(WorldData worldData) {
+        this.m_92317641(worldData, null);
     }
 
     @Override
@@ -181,13 +169,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         return nbtCompound;
     }
 
-    @Override
-    public PlayerDataStorage getPlayerDataStorage() {
-        return this;
-    }
-
-    @Override
-    public String[] getSavedPlayerIds() {
+    public String[] m_96794794() {
         String[] strings = this.playerDataDir.list();
         if (strings == null) {
             strings = new String[0];
@@ -202,20 +184,11 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         return strings;
     }
 
-    @Override
-    public File getDataFile(DimensionType dimensionType, String string) {
-        File file = new File(dimensionType.getDir(this.dir), "data");
-        file.mkdirs();
-        return new File(file, string + ".dat");
-    }
-
-    @Override
-    public StructureManager getStructureManager() {
+    public StructureManager m_86365275() {
         return this.structureManager;
     }
 
-    @Override
-    public DataFixer getDataFixer() {
+    public DataFixer m_09353902() {
         return this.datafixer;
     }
 }

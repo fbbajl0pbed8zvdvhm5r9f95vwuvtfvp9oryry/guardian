@@ -2,10 +2,9 @@ package net.minecraft.world;
 
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
-import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.longs.LongSets;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.io.IOException;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -55,6 +54,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.tag.TagManager;
 import net.minecraft.unmapped.C_21270082;
 import net.minecraft.unmapped.C_74621486;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
@@ -75,15 +75,13 @@ import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.chunk.SavedForcedChunkData;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.WorldGeneratorType;
-import net.minecraft.world.storage.DimensionDataStorage;
-import net.minecraft.world.storage.WorldStorage;
+import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.storage.exception.SessionLockException;
 import net.minecraft.world.village.SavedVillageData;
 import org.apache.logging.log4j.LogManager;
@@ -116,10 +114,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     protected final PathNavigationListener navigationListener = new PathNavigationListener();
     protected final List<WorldEventListener> eventListeners = Lists.newArrayList(this.navigationListener);
     protected final ChunkSource chunkSource;
-    protected final WorldStorage storage;
     protected final WorldData data;
-    @Nullable
-    private final DimensionDataStorage dimensionDataStorage;
     protected SavedVillageData villages;
     protected C_21270082 f_85613996;
     private final C_74621486 profiler;
@@ -127,17 +122,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     private boolean isTickingBlockEntities;
     private final WorldBorder worldBorder;
 
-    protected World(
-        WorldStorage worldStorage,
-        @Nullable DimensionDataStorage dimensionDataStorage,
-        WorldData worldData,
-        DimensionType dimensionType,
-        BiFunction<World, Dimension, ChunkSource> biFunction,
-        C_74621486 c_74621486,
-        boolean bl
-    ) {
-        this.storage = worldStorage;
-        this.dimensionDataStorage = dimensionDataStorage;
+    protected World(WorldData worldData, DimensionType dimensionType, BiFunction<World, Dimension, ChunkSource> biFunction, C_74621486 c_74621486, boolean bl) {
         this.profiler = c_74621486;
         this.data = worldData;
         this.dimension = dimensionType.create(this);
@@ -157,10 +142,6 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
 
         AbstractChunkGenerator<?> abstractChunkGenerator = this.getChunkSource().getGenerator();
         return abstractChunkGenerator == null ? Biomes.PLAINS : abstractChunkGenerator.getBiomeSource().getBiome(blockPos);
-    }
-
-    public void init(WorldSettings worldSettings) {
-        this.data.setInitialized(true);
     }
 
     @Override
@@ -1332,7 +1313,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     }
 
     @Override
-    public void close() {
+    public void close() throws IOException {
         this.chunkSource.close();
     }
 
@@ -1398,9 +1379,14 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     }
 
     @Override
-    public Stream<VoxelShape> getCollisions(@Nullable Entity entity, VoxelShape voxelShape, VoxelShape voxelShape2, Set<Entity> set) {
-        Stream<VoxelShape> stream = WorldAccess.super.getCollisions(entity, voxelShape, voxelShape2, set);
-        return entity == null ? stream : Stream.concat(stream, this.getEntityCollisions(entity, voxelShape, set));
+    public Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, VoxelShape voxelShape, Set<Entity> set) {
+        return EntityView.super.getEntityCollisions(entity, voxelShape, set);
+    }
+
+    @Override
+    public Stream<VoxelShape> getCollisions(@Nullable Entity entity, VoxelShape voxelShape, VoxelShape voxelShape2, Set<Entity> set, C_76113457 c_76113457) {
+        Stream<VoxelShape> stream = WorldAccess.super.getCollisions(entity, voxelShape, voxelShape2, set, c_76113457);
+        return Stream.concat(stream, entity == null ? Stream.empty() : this.getEntityCollisions(entity, voxelShape, set));
     }
 
     @Override
@@ -1496,15 +1482,15 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         return this.entities.stream().filter(entity -> entity.getUuid().equals(uUID)).findAny().orElse(null);
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getEntityCount() {
+        return this.entities.size();
+    }
+
     public void notifyBlockEntityChanged(BlockPos blockPos, BlockEntity blockEntity) {
         if (this.isChunkLoaded(blockPos)) {
             this.getChunk(blockPos).markDirty();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getEntityCount() {
-        return this.entities.size();
     }
 
     public Object2IntMap<MobCategory> m_71550204() {
@@ -1763,13 +1749,11 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         return null;
     }
 
-    public void checkSessionLock() throws SessionLockException {
-        this.storage.checkSessionLock();
-    }
-
     @Environment(EnvType.CLIENT)
     public void disconnect() {
     }
+
+    public abstract void checkSessionLock() throws SessionLockException;
 
     public void setTime(long l) {
         this.data.setTime(l);
@@ -1813,6 +1797,10 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         this.data.setSpawnPoint(blockPos);
     }
 
+    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public void addEntityAlways(Entity entity) {
         int i = MathHelper.floor(entity.x / 16.0);
@@ -1830,10 +1818,6 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         }
     }
 
-    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
-        return true;
-    }
-
     public void doEntityEvent(Entity entity, byte b) {
     }
 
@@ -1844,11 +1828,6 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
 
     public void addBlockEvent(BlockPos blockPos, Block block, int i, int j) {
         this.getBlockState(blockPos).doEvent(this, blockPos, i, j);
-    }
-
-    @Override
-    public WorldStorage getStorage() {
-        return this.storage;
     }
 
     @Override
@@ -1909,10 +1888,11 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     }
 
     @Nullable
-    @Override
-    public DimensionDataStorage getDimensionDataStorage() {
-        return this.dimensionDataStorage;
-    }
+    public abstract SavedMapData m_60370760(String string);
+
+    public abstract void m_83496163(SavedMapData savedMapData);
+
+    public abstract int m_16217915();
 
     public void doGlobalEvent(int i, BlockPos blockPos, int j) {
         for (int k = 0; k < this.eventListeners.size(); k++) {
@@ -2036,49 +2016,6 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     @Override
     public WorldBorder getWorldBorder() {
         return this.worldBorder;
-    }
-
-    public LongSet getForcedChunks() {
-        SavedForcedChunkData savedForcedChunkData = this.loadSavedData(this.dimension.getType(), SavedForcedChunkData::new, "chunks");
-        return savedForcedChunkData != null ? LongSets.unmodifiable(savedForcedChunkData.getForcedChunks()) : LongSets.EMPTY_SET;
-    }
-
-    public boolean m_04591487() {
-        SavedForcedChunkData savedForcedChunkData = this.loadSavedData(this.dimension.getType(), SavedForcedChunkData::new, "chunks");
-        return savedForcedChunkData != null && !savedForcedChunkData.getForcedChunks().isEmpty();
-    }
-
-    public boolean isChunkForced(int i, int j) {
-        SavedForcedChunkData savedForcedChunkData = this.loadSavedData(this.dimension.getType(), SavedForcedChunkData::new, "chunks");
-        return savedForcedChunkData != null && savedForcedChunkData.getForcedChunks().contains(ChunkPos.toLong(i, j));
-    }
-
-    public boolean setChunkForced(int i, int j, boolean bl) {
-        String string = "chunks";
-        SavedForcedChunkData savedForcedChunkData = this.loadSavedData(this.dimension.getType(), SavedForcedChunkData::new, "chunks");
-        if (savedForcedChunkData == null) {
-            savedForcedChunkData = new SavedForcedChunkData("chunks");
-            this.setSavedData(this.dimension.getType(), "chunks", savedForcedChunkData);
-        }
-
-        ChunkPos chunkPos = new ChunkPos(i, j);
-        long l = chunkPos.toLong();
-        boolean bl2;
-        if (bl) {
-            bl2 = savedForcedChunkData.getForcedChunks().add(l);
-            if (bl2) {
-                this.m_27928573(i, j);
-            }
-        } else {
-            bl2 = savedForcedChunkData.getForcedChunks().remove(l);
-        }
-
-        savedForcedChunkData.setDirty(bl2);
-        if (bl2) {
-            this.getChunkSource().m_51642709(chunkPos, bl);
-        }
-
-        return bl2;
     }
 
     public void sendPacketToServer(Packet<?> packet) {

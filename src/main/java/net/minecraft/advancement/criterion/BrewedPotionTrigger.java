@@ -58,11 +58,7 @@ public class BrewedPotionTrigger implements CriterionTrigger<BrewedPotionTrigger
         Potion potion = null;
         if (jsonObject.has("potion")) {
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "potion"));
-            if (!Registry.POTION.containsKey(identifier)) {
-                throw new JsonSyntaxException("Unknown potion '" + identifier + "'");
-            }
-
-            potion = Registry.POTION.getOrDefault(identifier);
+            potion = Registry.POTION.m_45772998(identifier).orElseThrow(() -> new JsonSyntaxException("Unknown potion '" + identifier + "'"));
         }
 
         return new BrewedPotionTrigger.Instance(potion);

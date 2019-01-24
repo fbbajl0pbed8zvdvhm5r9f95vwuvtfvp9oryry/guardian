@@ -65,27 +65,26 @@ public abstract class BlockEntity {
 
     @Nullable
     public static BlockEntity fromNbt(NbtCompound nbtCompound) {
-        BlockEntity blockEntity = null;
         String string = nbtCompound.getString("id");
-
-        try {
-            blockEntity = BlockEntityType.create(string);
-        } catch (Throwable throwable) {
-            LOGGER.error("Failed to create block entity {}", string, throwable);
-        }
-
-        if (blockEntity != null) {
+        return Registry.BLOCK_ENTITY_TYPE.m_45772998(new Identifier(string)).map(blockEntityType -> {
+            try {
+                return blockEntityType.create();
+            } catch (Throwable throwable) {
+                LOGGER.error("Failed to create block entity {}", string, throwable);
+                return null;
+            }
+        }).map(blockEntity -> {
             try {
                 blockEntity.readNbt(nbtCompound);
-            } catch (Throwable throwable2) {
-                LOGGER.error("Failed to load data for block entity {}", string, throwable2);
-                blockEntity = null;
+                return (BlockEntity)blockEntity;
+            } catch (Throwable throwable) {
+                LOGGER.error("Failed to load data for block entity {}", string, throwable);
+                return null;
             }
-        } else {
+        }).orElseGet(() -> {
             LOGGER.warn("Skipping BlockEntity with id {}", string);
-        }
-
-        return blockEntity;
+            return null;
+        });
     }
 
     public void markDirty() {

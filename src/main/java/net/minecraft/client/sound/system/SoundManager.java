@@ -104,7 +104,7 @@ public class SoundManager implements Tickable, ResourceReloadListener {
         }
 
         for (Identifier identifier2 : this.registry.keySet()) {
-            if (Registry.SOUND_EVENT.getOrDefault(identifier2) == null) {
+            if (!Registry.SOUND_EVENT.containsKey(identifier2)) {
                 LOGGER.debug("Not having sound event for: {}", identifier2);
             }
         }

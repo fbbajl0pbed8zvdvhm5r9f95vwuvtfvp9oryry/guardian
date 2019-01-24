@@ -1,0 +1,25 @@
+{
+    size: [4, 2, 3],
+    data: [
+        {pos: [0, 0, 0], state: "minecraft:smooth_sandstone"},
+        {pos: [1, 0, 0], state: "minecraft:smooth_sandstone"},
+        {pos: [2, 0, 0], state: "minecraft:smooth_sandstone"},
+        {pos: [3, 0, 0], state: "minecraft:smooth_sandstone"},
+        {pos: [0, 0, 1], state: "minecraft:smooth_sandstone"},
+        {pos: [1, 0, 1], state: "minecraft:smooth_sandstone"},
+        {pos: [2, 0, 1], state: "minecraft:smooth_sandstone"},
+        {pos: [3, 0, 1], state: "minecraft:smooth_sandstone"},
+        {pos: [0, 0, 2], state: "minecraft:smooth_sandstone"},
+        {pos: [1, 0, 2], state: "minecraft:smooth_sandstone"},
+        {pos: [2, 0, 2], state: "minecraft:smooth_sandstone"},
+        {pos: [3, 0, 2], state: "minecraft:smooth_sandstone"},
+        {pos: [0, 1, 1], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/streets"}},
+        {pos: [3, 1, 1], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/streets"}}
+    ],
+    entities: [],
+    palette: [
+        "minecraft:smooth_sandstone",
+        "minecraft:jigsaw{facing:west}",
+        "minecraft:jigsaw{facing:east}"
+    ]
+}

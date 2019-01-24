@@ -6,6 +6,7 @@ import java.util.function.Function;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_53712645;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -56,7 +57,7 @@ public class FossilFeature extends Feature<FlowerConfiguration> {
         BlockRotation[] blockRotations = BlockRotation.values();
         BlockRotation blockRotation = blockRotations[random2.nextInt(blockRotations.length)];
         int i = random2.nextInt(FOSSILS.length);
-        StructureManager structureManager = worldAccess.getStorage().getStructureManager();
+        StructureManager structureManager = ((ServerWorld)worldAccess.getWorld()).m_73575718().m_86365275();
         StructureTemplate structureTemplate = structureManager.getOrCreate(FOSSILS[i]);
         StructureTemplate structureTemplate2 = structureManager.getOrCreate(COAL_FOSSILS[i]);
         ChunkPos chunkPos = new ChunkPos(blockPos);

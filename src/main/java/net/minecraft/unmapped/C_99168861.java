@@ -62,6 +62,14 @@ public class C_99168861 {
                     C_79288707.C_47227365.TERRAIN_MATCHING
                 )
             );
+        ImmutableList<StructureProcessor> immutableList2 = ImmutableList.of(
+            new C_13235141(
+                ImmutableList.of(
+                    new C_81010548(new C_50275489(Blocks.WHEAT, 0.1F), C_54292313.f_35333305, Blocks.CARROTS.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.WHEAT, 0.8F), C_54292313.f_35333305, Blocks.POTATOES.defaultState())
+                )
+            )
+        );
         C_51272023.f_79681339
             .m_22534828(
                 new C_79288707(
@@ -94,8 +102,8 @@ public class C_99168861 {
                         new Pair<>(new C_12705784("village/snowy/houses/snowy_masons_house_2"), 2),
                         new Pair<>(new C_12705784("village/snowy/houses/snowy_weapon_smith_1"), 2),
                         new Pair<>(new C_12705784("village/snowy/houses/snowy_temple_1"), 2),
-                        new Pair<>(new C_12705784("village/snowy/houses/snowy_farm_1"), 3),
-                        new Pair<>(new C_12705784("village/snowy/houses/snowy_farm_2"), 3),
+                        new Pair<>(new C_12705784("village/snowy/houses/snowy_farm_1", immutableList2), 3),
+                        new Pair<>(new C_12705784("village/snowy/houses/snowy_farm_2", immutableList2), 3),
                         new Pair<>(new C_12705784("village/snowy/houses/snowy_animal_pen_1"), 2),
                         new Pair<>(new C_12705784("village/snowy/houses/snowy_animal_pen_2"), 2),
                         Pair.of(C_81259507.f_31301275, 6)

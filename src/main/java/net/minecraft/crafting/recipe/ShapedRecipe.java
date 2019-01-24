@@ -251,11 +251,7 @@ public class ShapedRecipe implements CraftingRecipe {
 
     public static ItemStack stackFromJson(JsonObject jsonObject) {
         String string = JsonUtils.getString(jsonObject, "item");
-        Item item = Registry.ITEM.getOrDefault(new Identifier(string));
-        if (item == null) {
-            throw new JsonSyntaxException("Unknown item '" + string + "'");
-        }
-
+        Item item = Registry.ITEM.m_45772998(new Identifier(string)).orElseThrow(() -> new JsonSyntaxException("Unknown item '" + string + "'"));
         if (jsonObject.has("data")) {
             throw new JsonParseException("Disallowed data tag found");
         }

@@ -11,20 +11,35 @@ import java.util.Objects;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.AxisCycle;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.WorldView;
+import net.minecraft.world.chunk.ChunkAccess;
 
 public final class VoxelShapes {
-    private static final VoxelShape EMPTY = new ArrayVoxelShape(
-        new BitSetVoxelSet(0, 0, 0), new DoubleArrayList(new double[]{0.0}), new DoubleArrayList(new double[]{0.0}), new DoubleArrayList(new double[]{0.0})
-    );
     private static final VoxelShape BLOCK = Utils.make(() -> {
         VoxelSet voxelSet = new BitSetVoxelSet(1, 1, 1);
         voxelSet.set(0, 0, 0, true, true);
         return new CubeVoxelShape(voxelSet);
     });
+    public static final VoxelShape f_12305759 = block(
+        Double.NEGATIVE_INFINITY,
+        Double.NEGATIVE_INFINITY,
+        Double.NEGATIVE_INFINITY,
+        Double.POSITIVE_INFINITY,
+        Double.POSITIVE_INFINITY,
+        Double.POSITIVE_INFINITY
+    );
+    private static final VoxelShape EMPTY = new ArrayVoxelShape(
+        new BitSetVoxelSet(0, 0, 0), new DoubleArrayList(new double[]{0.0}), new DoubleArrayList(new double[]{0.0}), new DoubleArrayList(new double[]{0.0})
+    );
 
     public static VoxelShape empty() {
         return EMPTY;
@@ -210,6 +225,88 @@ public final class VoxelShapes {
         }
 
         return d;
+    }
+
+    public static double m_10425781(Direction.Axis axis, Box box, WorldView worldView, double d, C_76113457 c_76113457, Stream<VoxelShape> stream) {
+        return m_84822986(box, worldView, d, c_76113457, AxisCycle.of(axis, Direction.Axis.Z), stream);
+    }
+
+    private static double m_84822986(Box box, WorldView worldView, double d, C_76113457 c_76113457, AxisCycle axisCycle, Stream<VoxelShape> stream) {
+        if (box.m_16966081() < 1.0E-6 || box.m_82308849() < 1.0E-6 || box.m_57527758() < 1.0E-6) {
+            return d;
+        }
+
+        if (Math.abs(d) < 1.0E-7) {
+            return 0.0;
+        }
+
+        AxisCycle axisCycle2 = axisCycle.inverse();
+        Direction.Axis axis = axisCycle2.cycle(Direction.Axis.X);
+        Direction.Axis axis2 = axisCycle2.cycle(Direction.Axis.Y);
+        Direction.Axis axis3 = axisCycle2.cycle(Direction.Axis.Z);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        int i = MathHelper.floor(box.min(axis) - 1.0E-7) - 1;
+        int j = MathHelper.floor(box.max(axis) + 1.0E-7) + 1;
+        int k = MathHelper.floor(box.min(axis2) - 1.0E-7) - 1;
+        int l = MathHelper.floor(box.max(axis2) + 1.0E-7) + 1;
+        double e = box.min(axis3) - 1.0E-7;
+        double f = box.max(axis3) + 1.0E-7;
+        boolean bl = d > 0.0;
+        int m = bl ? MathHelper.floor(box.max(axis3) - 1.0E-7) - 1 : MathHelper.floor(box.min(axis3) + 1.0E-7) + 1;
+        int n = m_54268787(d, e, f);
+        int o = bl ? 1 : -1;
+        int p = Integer.MAX_VALUE;
+        int q = Integer.MAX_VALUE;
+        ChunkAccess chunkAccess = null;
+
+        for (int r = m; bl ? r <= n : r >= n; r += o) {
+            for (int s = i; s <= j; s++) {
+                for (int t = k; t <= l; t++) {
+                    int u = 0;
+                    if (s == i || s == j) {
+                        u++;
+                    }
+
+                    if (t == k || t == l) {
+                        u++;
+                    }
+
+                    if (r == m || r == n) {
+                        u++;
+                    }
+
+                    if (u < 3) {
+                        mutable.cycle(axisCycle2, s, t, r);
+                        int v = mutable.getX() >> 4;
+                        int w = mutable.getZ() >> 4;
+                        if (v != p || w != q) {
+                            chunkAccess = worldView.m_94964779(v, w);
+                            p = v;
+                            q = w;
+                        }
+
+                        BlockState blockState = chunkAccess.getBlockState(mutable);
+                        if ((u != 1 || blockState.m_21740404()) && (u != 2 || blockState.getBlock() == Blocks.MOVING_BLOCK)) {
+                            d = blockState.m_97764628(worldView, mutable, c_76113457)
+                                .calculateMaxDistance(axis3, box.moved(-mutable.getX(), -mutable.getY(), -mutable.getZ()), d);
+                            if (Math.abs(d) < 1.0E-7) {
+                                return 0.0;
+                            }
+
+                            n = m_54268787(d, e, f);
+                        }
+                    }
+                }
+            }
+        }
+
+        double[] ds = new double[]{d};
+        stream.forEach(voxelShape -> ds[0] = voxelShape.calculateMaxDistance(axis3, box, ds[0]));
+        return ds[0];
+    }
+
+    private static int m_54268787(double d, double e, double f) {
+        return d > 0.0 ? MathHelper.floor(f + d) + 1 : MathHelper.floor(e + d) - 1;
     }
 
     @Environment(EnvType.CLIENT)

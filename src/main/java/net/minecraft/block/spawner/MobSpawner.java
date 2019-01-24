@@ -2,6 +2,7 @@ package net.minecraft.block.spawner;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,7 +21,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
-import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -99,6 +99,12 @@ public abstract class MobSpawner {
 
                 for (int i = 0; i < this.spawnCount; i++) {
                     NbtCompound nbtCompound = this.spawnEntry.getProperties();
+                    Optional<EntityType<?>> optional = EntityType.m_87085783(nbtCompound);
+                    if (!optional.isPresent()) {
+                        this.delay();
+                        return;
+                    }
+
                     NbtList nbtList = nbtCompound.getList("Pos", 6);
                     World world = this.getWorld();
                     int j = nbtList.size();
@@ -109,8 +115,8 @@ public abstract class MobSpawner {
                     double k = j >= 3
                         ? nbtList.getDouble(2)
                         : blockPos.getZ() + (world.random.nextDouble() - world.random.nextDouble()) * this.spawnRange + 0.5;
-                    if (world.hasNoCollisions(null, EntityType.m_87085783(nbtCompound).m_03147621(g, h, k))) {
-                        Entity entity = AnvilChunkStorage.loadEntity(nbtCompound, world, g, h, k, false);
+                    if (world.hasNoCollisions(null, optional.get().m_03147621(g, h, k))) {
+                        Entity entity = EntityType.m_58299011(nbtCompound, world, g, h, k, false);
                         if (entity == null) {
                             this.delay();
                             return;
@@ -136,7 +142,7 @@ public abstract class MobSpawner {
                                 ((MobEntity)entity).initialize(world, world.getLocalDifficulty(new BlockPos(entity)), C_31453009.SPAWNER, null, null);
                             }
 
-                            AnvilChunkStorage.addEntityWithPassengers(entity, world);
+                            EntityType.m_57757184(entity, world);
                             world.doEvent(2004, blockPos, 0);
                             if (mobEntity != null) {
                                 mobEntity.animateSpawn();
@@ -235,7 +241,7 @@ public abstract class MobSpawner {
     @Environment(EnvType.CLIENT)
     public Entity getDisplayEntity() {
         if (this.displayEntity == null) {
-            this.displayEntity = AnvilChunkStorage.loadEntity(this.spawnEntry.getProperties(), this.getWorld(), false);
+            this.displayEntity = EntityType.m_14712097(this.spawnEntry.getProperties(), this.getWorld(), false);
             if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && this.displayEntity instanceof MobEntity) {
                 ((MobEntity)this.displayEntity)
                     .initialize(this.getWorld(), this.getWorld().getLocalDifficulty(new BlockPos(this.displayEntity)), C_31453009.SPAWNER, null, null);

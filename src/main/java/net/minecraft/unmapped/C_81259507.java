@@ -29,7 +29,9 @@ public class C_81259507 extends C_63984096 {
     }
 
     @Override
-    public boolean m_61149808(WorldAccess worldAccess, BlockPos blockPos, BlockRotation blockRotation, StructureBox structureBox, Random random) {
+    public boolean m_61149808(
+        StructureManager structureManager, WorldAccess worldAccess, BlockPos blockPos, BlockRotation blockRotation, StructureBox structureBox, Random random
+    ) {
         return true;
     }
 

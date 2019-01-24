@@ -37,8 +37,6 @@ import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
-import net.minecraft.world.storage.DimensionDataStorage;
-import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.tick.DelegatedTickList;
 import net.minecraft.world.tick.TickList;
 import org.apache.logging.log4j.LogManager;
@@ -308,20 +306,9 @@ public class WorldGenRegion implements WorldAccess {
         }
     }
 
-    @Nullable
-    @Override
-    public DimensionDataStorage getDimensionDataStorage() {
-        return this.world.getDimensionDataStorage();
-    }
-
     @Override
     public ChunkSource getChunkSource() {
         return this.world.getChunkSource();
-    }
-
-    @Override
-    public WorldStorage getStorage() {
-        return this.world.getStorage();
     }
 
     @Override

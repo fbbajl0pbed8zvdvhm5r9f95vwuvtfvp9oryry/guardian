@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
 import com.mojang.datafixers.util.Pair;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -95,6 +96,10 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
             : VoxelShapes.m_92916116(this.getOcclusionShape(blockView, blockPos), direction);
     }
 
+    public boolean m_21740404() {
+        return this.f_25355187 == null || this.f_25355187.f_89861740;
+    }
+
     public boolean m_10025167() {
         return this.f_44773951;
     }
@@ -127,17 +132,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().blocksAmbientLight(this, blockView, blockPos);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasCustomMiningProgress() {
-        return this.getBlock().hasCustomMiningProgress(this);
-    }
-
     public RenderType getRenderType() {
         return this.getBlock().getRenderType(this);
     }
 
-    public boolean blocksAmbientLight(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().m_18288584(this, blockView, blockPos);
+    @Environment(EnvType.CLIENT)
+    public boolean hasCustomMiningProgress() {
+        return this.getBlock().hasCustomMiningProgress(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -148,6 +149,10 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getAmbientOcclusionLightLevel(this, blockView, blockPos);
+    }
+
+    public boolean blocksAmbientLight(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().m_18288584(this, blockView, blockPos);
     }
 
     public boolean isSolid(BlockView blockView, BlockPos blockPos) {
@@ -194,13 +199,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.f_25355187 != null ? this.f_25355187.f_58348939 : this.getBlock().hasAmbientOcclusion(this);
     }
 
-    public VoxelShape m_61086433(BlockView blockView, BlockPos blockPos) {
-        return this.getShape(blockView, blockPos, C_76113457.m_79502571());
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldNotRender(BlockState blockState, Direction direction) {
         return this.getBlock().shouldNotRender(this, blockState, direction);
+    }
+
+    public VoxelShape m_61086433(BlockView blockView, BlockPos blockPos) {
+        return this.getShape(blockView, blockPos, C_76113457.m_79502571());
     }
 
     public VoxelShape getShape(BlockView blockView, BlockPos blockPos, C_76113457 c_76113457) {
@@ -324,13 +329,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().ticksRandomly(this);
     }
 
+    public BlockSounds m_40112543() {
+        return this.getBlock().getSounds(this);
+    }
+
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockPos blockPos) {
         return this.getBlock().getSeed(this, blockPos);
-    }
-
-    public BlockSounds m_40112543() {
-        return this.getBlock().getSounds(this);
     }
 
     public static <T> Dynamic<T> m_12177257(DynamicOps<T> dynamicOps, BlockState blockState) {
@@ -388,6 +393,7 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         private final boolean f_34329535;
         private final int f_88849139;
         private final VoxelShape[] f_34311136;
+        private final boolean f_89861740;
 
         private C_12358297(BlockState blockState) {
             Block block = blockState.getBlock();
@@ -405,6 +411,9 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
                     this.f_34311136[direction.ordinal()] = VoxelShapes.m_92916116(voxelShape, direction);
                 }
             }
+
+            VoxelShape voxelShape2 = block.getCollisionShape(blockState, C_84658683.INSTANCE, BlockPos.ORIGIN, C_76113457.m_79502571());
+            this.f_89861740 = Arrays.stream(Direction.Axis.values()).anyMatch(axis -> voxelShape2.min(axis) < 0.0 || voxelShape2.max(axis) > 1.0);
         }
     }
 }

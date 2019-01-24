@@ -169,11 +169,9 @@ public class C_89068746 extends LootItemFunction {
 
         public C_89068746 m_25858444(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootEntityProperty[] lootEntityPropertys) {
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "enchantment"));
-            Enchantment enchantment = Registry.ENCHANTMENT.getOrDefault(identifier);
-            if (enchantment == null) {
-                throw new JsonParseException("Invalid enchantment id: " + identifier);
-            }
-
+            Enchantment enchantment = Registry.ENCHANTMENT
+                .m_45772998(identifier)
+                .orElseThrow(() -> new JsonParseException("Invalid enchantment id: " + identifier));
             Identifier identifier2 = new Identifier(JsonUtils.getString(jsonObject, "formula"));
             C_89068746.C_10872793 c_10872793 = C_89068746.f_88217837.get(identifier2);
             if (c_10872793 == null) {

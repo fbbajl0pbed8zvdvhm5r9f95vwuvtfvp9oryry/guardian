@@ -15,6 +15,7 @@ import net.minecraft.unmapped.C_04050123;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
@@ -23,8 +24,8 @@ import net.minecraft.world.biome.Biomes;
 public class EmptyChunk extends WorldChunk {
     private static final Biome[] BIOMES = Utils.make(new Biome[256], biomes -> Arrays.fill(biomes, Biomes.PLAINS));
 
-    public EmptyChunk(World world, int i, int j) {
-        super(world, i, j, BIOMES);
+    public EmptyChunk(World world, ChunkPos chunkPos) {
+        super(world, chunkPos, BIOMES);
     }
 
     @Override

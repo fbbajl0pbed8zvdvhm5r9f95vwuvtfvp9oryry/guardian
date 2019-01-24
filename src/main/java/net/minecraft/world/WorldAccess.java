@@ -19,10 +19,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.dimension.Dimension;
-import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.tick.TickList;
 
-public interface WorldAccess extends WorldView, C_97772630, SavedDataAccess {
+public interface WorldAccess extends WorldView, C_97772630 {
     long getSeed();
 
     default float getMoonSize() {
@@ -64,8 +63,6 @@ public interface WorldAccess extends WorldView, C_97772630, SavedDataAccess {
     default boolean isChunkLoaded(int i, int j) {
         return this.getChunkSource().m_78010890(i, j);
     }
-
-    WorldStorage getStorage();
 
     Random getRandom();
 

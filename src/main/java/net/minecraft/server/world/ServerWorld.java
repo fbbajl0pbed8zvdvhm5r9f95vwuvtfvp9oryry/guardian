@@ -1,7 +1,10 @@
 package net.minecraft.server.world;
 
 import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.longs.LongSets;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -36,7 +39,6 @@ import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
-import net.minecraft.scoreboard.SavedScoreboardData;
 import net.minecraft.server.EntityMap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -47,9 +49,12 @@ import net.minecraft.server.world.tick.ServerTickList;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_06180052;
 import net.minecraft.unmapped.C_21270082;
 import net.minecraft.unmapped.C_27121018;
+import net.minecraft.unmapped.C_61669465;
 import net.minecraft.unmapped.C_74621486;
+import net.minecraft.unmapped.C_75765617;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -58,7 +63,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
@@ -67,6 +71,7 @@ import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.chunk.SavedForcedChunkData;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
@@ -76,9 +81,9 @@ import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.BonusChestFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.template.StructureManager;
-import net.minecraft.world.saveddata.SavedDataDirtyMarker;
-import net.minecraft.world.storage.DimensionDataStorage;
-import net.minecraft.world.storage.WorldStorage;
+import net.minecraft.world.map.SavedMapData;
+import net.minecraft.world.storage.AlphaWorldStorage;
+import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.exception.SessionLockException;
 import net.minecraft.world.village.SavedVillageData;
 import net.minecraft.world.village.VillageSiege;
@@ -88,6 +93,7 @@ import org.apache.logging.log4j.Logger;
 public class ServerWorld extends World {
     private static final Logger LOGGER = LogManager.getLogger();
     private final MinecraftServer server;
+    private final AlphaWorldStorage f_63102719;
     private final EntityMap entityMap;
     private final Map<UUID, Entity> entitiesByUuid = Maps.newHashMap();
     public boolean savingDisabled;
@@ -107,79 +113,45 @@ public class ServerWorld extends World {
     public ServerWorld(
         MinecraftServer minecraftServer,
         Executor executor,
-        WorldStorage worldStorage,
-        DimensionDataStorage dimensionDataStorage,
+        AlphaWorldStorage alphaWorldStorage,
         WorldData worldData,
         DimensionType dimensionType,
         C_74621486 c_74621486,
         C_27121018 c_27121018
     ) {
         super(
-            worldStorage,
-            dimensionDataStorage,
             worldData,
             dimensionType,
             (world, dimension) -> new ServerChunkCache(
                 world,
-                worldStorage.getChunkStorage(dimension),
+                alphaWorldStorage.m_52081685(),
+                alphaWorldStorage.m_09353902(),
+                alphaWorldStorage.m_86365275(),
                 executor,
                 dimension.createChunkGenerator(),
                 minecraftServer.getPlayerManager().getChunkViewDistance(),
-                c_27121018
+                c_27121018,
+                () -> minecraftServer.getWorld(DimensionType.OVERWORLD).m_56962503()
             ),
             c_74621486,
             false
         );
+        this.f_63102719 = alphaWorldStorage;
         this.server = minecraftServer;
         this.entityMap = new EntityMap(this);
         this.portalForcer = new PortalForcer(this);
         this.initAmbientDarkness();
         this.initWeather();
         this.getWorldBorder().setMaxSize(minecraftServer.getMaxWorldSize());
-    }
-
-    public ServerWorld init() {
-        String string = C_21270082.m_77643061(this.dimension);
-        C_21270082 c_21270082 = this.loadSavedData(this.dimension.getType(), C_21270082::new, string);
-        if (c_21270082 == null) {
-            this.f_85613996 = new C_21270082(this);
-            this.setSavedData(this.dimension.getType(), string, this.f_85613996);
-        } else {
-            this.f_85613996 = c_21270082;
-            this.f_85613996.m_38999557(this);
-        }
-
-        String string2 = SavedVillageData.getId(this.dimension);
-        SavedVillageData savedVillageData = this.loadSavedData(DimensionType.OVERWORLD, SavedVillageData::new, string2);
-        if (savedVillageData == null) {
-            this.villages = new SavedVillageData(this);
-            this.setSavedData(DimensionType.OVERWORLD, string2, this.villages);
-        } else {
-            this.villages = savedVillageData;
-            this.villages.setWorld(this);
-        }
-
+        this.f_85613996 = this.m_56962503().m_34885892(() -> new C_21270082(this), C_21270082.m_77643061(this.dimension));
+        SavedDataStorage savedDataStorage = (this.dimension.getType() == DimensionType.OVERWORLD ? this : this.getServer().getWorld(DimensionType.OVERWORLD))
+            .m_56962503();
+        this.villages = savedDataStorage.m_34885892(() -> new SavedVillageData(this), SavedVillageData.getId(this.dimension));
         this.villages.m_39980271();
-        SavedScoreboardData savedScoreboardData = this.loadSavedData(DimensionType.OVERWORLD, SavedScoreboardData::new, "scoreboard");
-        if (savedScoreboardData == null) {
-            savedScoreboardData = new SavedScoreboardData();
-            this.setSavedData(DimensionType.OVERWORLD, "scoreboard", savedScoreboardData);
+        this.addEventListener(new ServerWorldEventListener(minecraftServer, this));
+        if (!minecraftServer.isSingleplayer()) {
+            this.getData().setDefaultGameMode(minecraftServer.getDefaultGameMode());
         }
-
-        savedScoreboardData.setScoreboard(this.server.getScoreboard());
-        this.server.getScoreboard().addDirtyListener(new SavedDataDirtyMarker(savedScoreboardData));
-        this.getWorldBorder().setCenter(this.data.getBorderCenterX(), this.data.getBorderCenterZ());
-        this.getWorldBorder().setDamagePerBlock(this.data.getBorderDamagePerBlock());
-        this.getWorldBorder().setSafeZone(this.data.getBorderSafeZone());
-        this.getWorldBorder().setWarningDistance(this.data.getBorderWarningBlocks());
-        this.getWorldBorder().setWarningTime(this.data.getBorderWarningTime());
-        if (this.data.getBorderSizeLerpTime() > 0L) {
-            this.getWorldBorder().setSize(this.data.getBorderSize(), this.data.getBorderSizeLerpTarget(), this.data.getBorderSizeLerpTime());
-        } else {
-            this.getWorldBorder().setSize(this.data.getBorderSize());
-        }
-
-        return this;
     }
 
     @Override
@@ -306,7 +278,7 @@ public class ServerWorld extends World {
 
     @Override
     public void tickEntities() {
-        if (this.players.isEmpty() && !this.m_04591487()) {
+        if (this.players.isEmpty() && this.m_52868788().isEmpty()) {
             if (this.idleTimeout++ >= 300) {
                 return;
             }
@@ -414,46 +386,7 @@ public class ServerWorld extends World {
         return !this.server.isSpawnProtected(this, blockPos, playerEntity) && this.getWorldBorder().contains(blockPos);
     }
 
-    @Override
-    public void init(WorldSettings worldSettings) {
-        if (!this.data.isInitialized()) {
-            try {
-                this.initSpawnPoint(worldSettings);
-                if (this.data.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-                    this.initDebugWorld();
-                }
-
-                super.init(worldSettings);
-            } catch (Throwable throwable) {
-                CrashReport crashReport = CrashReport.of(throwable, "Exception initializing level");
-
-                try {
-                    this.populateCrashReport(crashReport);
-                } catch (Throwable var5) {
-                }
-
-                throw new CrashException(crashReport);
-            }
-
-            this.data.setInitialized(true);
-        }
-    }
-
-    private void initDebugWorld() {
-        this.data.setAllowStructures(false);
-        this.data.setAllowCommands(true);
-        this.data.setRaining(false);
-        this.data.setThundering(false);
-        this.data.setClearWeatherTime(1000000000);
-        this.data.setTimeOfDay(6000L);
-        this.data.setDefaultGameMode(GameMode.SPECTATOR);
-        this.data.setHardcore(false);
-        this.data.setDifficulty(Difficulty.PEACEFUL);
-        this.data.setDifficultyLocked(true);
-        this.getGameRules().set("doDaylightCycle", "false", this.server);
-    }
-
-    private void initSpawnPoint(WorldSettings worldSettings) {
+    public void m_94503539(WorldSettings worldSettings) {
         if (!this.dimension.hasSpawnPoint()) {
             this.data.setSpawnPoint(BlockPos.ORIGIN.up(this.chunkSource.getGenerator().m_91293047()));
         } else if (this.data.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
@@ -529,9 +462,9 @@ public class ServerWorld extends World {
         return this.dimension.getForcedSpawnPoint();
     }
 
-    public void save(@Nullable ProgressListener progressListener, boolean bl) throws SessionLockException {
+    public void save(@Nullable ProgressListener progressListener, boolean bl, boolean bl2) throws SessionLockException {
         ServerChunkCache serverChunkCache = this.getChunkSource();
-        if (!this.savingDisabled) {
+        if (!bl2) {
             if (progressListener != null) {
                 progressListener.progressStartNoAbort(new TranslatableText("menu.savingLevel"));
             }
@@ -547,25 +480,8 @@ public class ServerWorld extends World {
 
     protected void saveData() throws SessionLockException {
         this.checkSessionLock();
-
-        for (ServerWorld serverWorld : this.server.getWorlds()) {
-            if (serverWorld instanceof ReadOnlyServerWorld) {
-                ((ReadOnlyServerWorld)serverWorld).saveDimensionData();
-            }
-        }
-
-        this.data.setBorderSize(this.getWorldBorder().getLerpSize());
-        this.data.setBorderCenterX(this.getWorldBorder().getCenterX());
-        this.data.setBorderCenterZ(this.getWorldBorder().getCenterZ());
-        this.data.setBorderSafeZone(this.getWorldBorder().getSafeZone());
-        this.data.setBorderDamagePerBlock(this.getWorldBorder().getDamagePerBlock());
-        this.data.setBorderWarningBlocks(this.getWorldBorder().getWarningDistance());
-        this.data.setBorderWarningTime(this.getWorldBorder().getWarningTime());
-        this.data.setBorderSizeLerpTarget(this.getWorldBorder().getSizeLerpTarget());
-        this.data.setBorderSizeLerpTime(this.getWorldBorder().getLerpTime());
-        this.data.setCustomBossEvents(this.server.getCustomBossEvents().toNbt());
-        this.storage.saveData(this.data, this.server.getPlayerManager().getSingleplayerData());
-        this.getDimensionDataStorage().save();
+        this.dimension.saveData();
+        this.getChunkSource().m_09238577().save();
     }
 
     @Override
@@ -719,7 +635,7 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public void close() {
+    public void close() throws IOException {
         this.chunkSource.close();
         super.close();
     }
@@ -771,7 +687,7 @@ public class ServerWorld extends World {
     }
 
     public StructureManager getStructureManager() {
-        return this.storage.getStructureManager();
+        return this.f_63102719.m_86365275();
     }
 
     public <T extends ParticleOptions> int addParticle(T particleOptions, double d, double e, double f, int i, double g, double h, double j, double k) {
@@ -843,6 +759,70 @@ public class ServerWorld extends World {
     @Override
     public boolean m_20316284() {
         return this.savingDisabled;
+    }
+
+    @Override
+    public void checkSessionLock() throws SessionLockException {
+        this.f_63102719.m_34534721();
+    }
+
+    public AlphaWorldStorage m_73575718() {
+        return this.f_63102719;
+    }
+
+    public SavedDataStorage m_56962503() {
+        return this.getChunkSource().m_09238577();
+    }
+
+    @Nullable
+    @Override
+    public SavedMapData m_60370760(String string) {
+        return this.getServer().getWorld(DimensionType.OVERWORLD).m_56962503().load(() -> new SavedMapData(string), string);
+    }
+
+    @Override
+    public void m_83496163(SavedMapData savedMapData) {
+        this.getServer().getWorld(DimensionType.OVERWORLD).m_56962503().set(savedMapData);
+    }
+
+    @Override
+    public int m_16217915() {
+        return this.getServer().getWorld(DimensionType.OVERWORLD).m_56962503().m_34885892(C_06180052::new, "idcounts").m_81332412();
+    }
+
+    @Override
+    public void setSpawnPoint(BlockPos blockPos) {
+        ChunkPos chunkPos = new ChunkPos(new BlockPos(this.data.getSpawnX(), 0, this.data.getSpawnZ()));
+        super.setSpawnPoint(blockPos);
+        this.getChunkSource().m_81147796(C_61669465.START, chunkPos, 11, C_75765617.INSTANCE);
+        this.getChunkSource().m_94955033(C_61669465.START, new ChunkPos(blockPos), 11, C_75765617.INSTANCE);
+    }
+
+    public LongSet m_52868788() {
+        SavedForcedChunkData savedForcedChunkData = this.m_56962503().load(SavedForcedChunkData::new, "chunks");
+        return savedForcedChunkData != null ? LongSets.unmodifiable(savedForcedChunkData.getForcedChunks()) : LongSets.EMPTY_SET;
+    }
+
+    public boolean m_91561475(int i, int j, boolean bl) {
+        SavedForcedChunkData savedForcedChunkData = this.m_56962503().m_34885892(SavedForcedChunkData::new, "chunks");
+        ChunkPos chunkPos = new ChunkPos(i, j);
+        long l = chunkPos.toLong();
+        boolean bl2;
+        if (bl) {
+            bl2 = savedForcedChunkData.getForcedChunks().add(l);
+            if (bl2) {
+                this.m_27928573(i, j);
+            }
+        } else {
+            bl2 = savedForcedChunkData.getForcedChunks().remove(l);
+        }
+
+        savedForcedChunkData.setDirty(bl2);
+        if (bl2) {
+            this.getChunkSource().m_51642709(chunkPos, bl);
+        }
+
+        return bl2;
     }
 }
 

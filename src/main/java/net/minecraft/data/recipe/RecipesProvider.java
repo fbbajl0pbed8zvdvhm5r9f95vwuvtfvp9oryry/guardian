@@ -36,6 +36,7 @@ import net.minecraft.unmapped.C_23548635;
 import net.minecraft.unmapped.C_23676216;
 import net.minecraft.unmapped.C_24015032;
 import net.minecraft.unmapped.C_66998788;
+import net.minecraft.unmapped.C_93758058;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -4129,6 +4130,13 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("##")
             .m_16651950("has_string", this.m_04657628(Items.STRING))
             .m_41812560(consumer);
+        C_16925493.m_82278975(Blocks.STONECUTTER)
+            .m_43077635('I', Items.IRON_INGOT)
+            .m_43077635('#', Blocks.STONE)
+            .m_40798787(" I ")
+            .m_40798787("###")
+            .m_16651950("has_stone", this.m_04657628(Blocks.STONE))
+            .m_41812560(consumer);
         C_24015032.m_58159006(RecipeSerializers.DYE_ARMOR).m_49424474(consumer, "armor_dye");
         C_24015032.m_58159006(RecipeSerializers.BANNER_DUPLICATE).m_49424474(consumer, "banner_duplicate");
         C_24015032.m_58159006(RecipeSerializers.CLONE_BOOK).m_49424474(consumer, "book_cloning");
@@ -4437,6 +4445,255 @@ public class RecipesProvider implements DataProvider {
             .m_46466647(consumer, "iron_nugget_from_blasting");
         this.m_41257398(consumer, "smoking", RecipeSerializers.SMOKING, 100);
         this.m_41257398(consumer, "campfire_cooking", RecipeSerializers.CAMPFIRE, 600);
+        C_93758058.m_21186597(Ingredient.of(Blocks.STONE), Blocks.STONE_SLAB, 2)
+            .m_47554903("has_stone", this.m_04657628(Blocks.STONE))
+            .m_93021517(consumer, "stone_slab_from_stone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.STONE), Blocks.STONE_STAIRS)
+            .m_47554903("has_stone", this.m_04657628(Blocks.STONE))
+            .m_93021517(consumer, "stone_stairs_from_stone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.STONE), Blocks.STONE_BRICKS)
+            .m_47554903("has_stone", this.m_04657628(Blocks.STONE))
+            .m_93021517(consumer, "stone_bricks_from_stone_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.STONE), Blocks.STONE_BRICK_SLAB, 2)
+            .m_47554903("has_stone", this.m_04657628(Blocks.STONE))
+            .m_93021517(consumer, "stone_brick_slab_from_stone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.STONE), Blocks.STONE_BRICK_STAIRS)
+            .m_47554903("has_stone", this.m_04657628(Blocks.STONE))
+            .m_93021517(consumer, "stone_brick_stairs_from_stone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.STONE), Blocks.CHISELED_STONE_BRICKS)
+            .m_47554903("has_stone", this.m_04657628(Blocks.STONE))
+            .m_93021517(consumer, "chiseled_stone_bricks_stone_from_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.STONE), Blocks.STONE_BRICK_WALL)
+            .m_47554903("has_stone", this.m_04657628(Blocks.STONE))
+            .m_93021517(consumer, "stone_brick_walls_from_stone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.SANDSTONE), Blocks.CUT_SANDSTONE)
+            .m_47554903("has_sandstone", this.m_04657628(Blocks.SANDSTONE))
+            .m_93021517(consumer, "cut_sandstone_from_sandstone_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.SANDSTONE), Blocks.SANDSTONE_SLAB, 2)
+            .m_47554903("has_sandstone", this.m_04657628(Blocks.SANDSTONE))
+            .m_93021517(consumer, "sandstone_slab_from_sandstone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.SANDSTONE), Blocks.SANDSTONE_STAIRS)
+            .m_47554903("has_sandstone", this.m_04657628(Blocks.SANDSTONE))
+            .m_93021517(consumer, "sandstone_stairs_from_sandstone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.SANDSTONE), Blocks.SANDSTONE_WALL)
+            .m_47554903("has_sandstone", this.m_04657628(Blocks.SANDSTONE))
+            .m_93021517(consumer, "sandstone_wall_from_sandstone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.SANDSTONE), Blocks.CHISELED_SANDSTONE)
+            .m_47554903("has_sandstone", this.m_04657628(Blocks.SANDSTONE))
+            .m_93021517(consumer, "chiseled_sandstone_from_sandstone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.RED_SANDSTONE), Blocks.CUT_RED_SANDSTONE)
+            .m_47554903("has_red_sandstone", this.m_04657628(Blocks.RED_SANDSTONE))
+            .m_93021517(consumer, "cut_red_sandstone_from_red_sandstone_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.RED_SANDSTONE), Blocks.RED_SANDSTONE_SLAB, 2)
+            .m_47554903("has_red_sandstone", this.m_04657628(Blocks.RED_SANDSTONE))
+            .m_93021517(consumer, "red_sandstone_slab_from_red_sandstone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.RED_SANDSTONE), Blocks.RED_SANDSTONE_STAIRS)
+            .m_47554903("has_red_sandstone", this.m_04657628(Blocks.RED_SANDSTONE))
+            .m_93021517(consumer, "red_sandstone_stairs_from_red_sandstone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.RED_SANDSTONE), Blocks.RED_SANDSTONE_WALL)
+            .m_47554903("has_red_sandstone", this.m_04657628(Blocks.RED_SANDSTONE))
+            .m_93021517(consumer, "red_sandstone_wall_from_red_sandstone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.RED_SANDSTONE), Blocks.CHISELED_RED_SANDSTONE)
+            .m_47554903("has_red_sandstone", this.m_04657628(Blocks.RED_SANDSTONE))
+            .m_93021517(consumer, "chiseled_red_sandstone_from_red_sandstone_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.QUARTZ_BLOCK), Blocks.QUARTZ_SLAB, 2)
+            .m_47554903("has_quartz_block", this.m_04657628(Blocks.QUARTZ_BLOCK))
+            .m_93021517(consumer, "quartz_slab_from_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.QUARTZ_BLOCK), Blocks.QUARTZ_STAIRS)
+            .m_47554903("has_quartz_block", this.m_04657628(Blocks.QUARTZ_BLOCK))
+            .m_93021517(consumer, "quartz_stairs_from_quartz_block_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.QUARTZ_BLOCK), Blocks.QUARTZ_PILLAR)
+            .m_47554903("has_quartz_block", this.m_04657628(Blocks.QUARTZ_BLOCK))
+            .m_93021517(consumer, "quartz_pillar_from_quartz_block_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.QUARTZ_BLOCK), Blocks.CHISELED_QUARTZ_BLOCK)
+            .m_47554903("has_quartz_block", this.m_04657628(Blocks.QUARTZ_BLOCK))
+            .m_93021517(consumer, "chiseled_quartz_block_from_quartz_block_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.COBBLESTONE), Blocks.COBBLESTONE_STAIRS)
+            .m_47554903("has_cobblestone", this.m_04657628(Blocks.COBBLESTONE))
+            .m_93021517(consumer, "cobblestone_stairs_from_cobblestone_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.COBBLESTONE), Blocks.COBBLESTONE_SLAB, 2)
+            .m_47554903("has_cobblestone", this.m_04657628(Blocks.COBBLESTONE))
+            .m_93021517(consumer, "cobblestone_slab_from_cobblestone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.COBBLESTONE), Blocks.COBBLESTONE_WALL)
+            .m_47554903("has_cobblestone", this.m_04657628(Blocks.COBBLESTONE))
+            .m_93021517(consumer, "cobblestone_wall_from_cobblestone_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.STONE_BRICKS), Blocks.STONE_BRICK_SLAB, 2)
+            .m_47554903("has_stone_bricks", this.m_04657628(Blocks.STONE_BRICKS))
+            .m_93021517(consumer, "stone_brick_slab_from_stone_bricks_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.STONE_BRICKS), Blocks.STONE_BRICK_STAIRS)
+            .m_47554903("has_stone_bricks", this.m_04657628(Blocks.STONE_BRICKS))
+            .m_93021517(consumer, "stone_brick_stairs_from_stone_bricks_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.STONE_BRICKS), Blocks.STONE_BRICK_WALL)
+            .m_47554903("has_stone_bricks", this.m_04657628(Blocks.STONE_BRICKS))
+            .m_93021517(consumer, "stone_brick_wall_from_stone_bricks_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.BRICKS), Blocks.BRICK_SLAB, 2)
+            .m_47554903("has_bricks", this.m_04657628(Blocks.BRICKS))
+            .m_93021517(consumer, "brick_slab_from_bricks_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.BRICKS), Blocks.BRICK_STAIRS)
+            .m_47554903("has_bricks", this.m_04657628(Blocks.BRICKS))
+            .m_93021517(consumer, "brick_stairs_from_bricks_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.BRICKS), Blocks.BRICK_WALL)
+            .m_47554903("has_bricks", this.m_04657628(Blocks.BRICKS))
+            .m_93021517(consumer, "brick_wall_from_bricks_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.NETHER_BRICKS), Blocks.NETHER_BRICK_SLAB, 2)
+            .m_47554903("has_nether_bricks", this.m_04657628(Blocks.NETHER_BRICKS))
+            .m_93021517(consumer, "nether_brick_slab_from_nether_bricks_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.NETHER_BRICKS), Blocks.NETHER_BRICK_STAIRS)
+            .m_47554903("has_nether_bricks", this.m_04657628(Blocks.NETHER_BRICKS))
+            .m_93021517(consumer, "nether_brick_stairs_from_nether_bricks_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.NETHER_BRICKS), Blocks.NETHER_BRICK_WALL)
+            .m_47554903("has_nether_bricks", this.m_04657628(Blocks.NETHER_BRICKS))
+            .m_93021517(consumer, "nether_brick_wall_from_nether_bricks_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.RED_NETHER_BRICK), Blocks.RED_NETHER_BRICK_SLAB, 2)
+            .m_47554903("has_nether_bricks", this.m_04657628(Blocks.RED_NETHER_BRICK))
+            .m_93021517(consumer, "red_nether_brick_slab_from_red_nether_bricks_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.RED_NETHER_BRICK), Blocks.RED_NETHER_BRICK_STAIRS)
+            .m_47554903("has_nether_bricks", this.m_04657628(Blocks.RED_NETHER_BRICK))
+            .m_93021517(consumer, "red_nether_brick_stairs_from_red_nether_bricks_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.RED_NETHER_BRICK), Blocks.RED_NETHER_BRICK_WALL)
+            .m_47554903("has_nether_bricks", this.m_04657628(Blocks.RED_NETHER_BRICK))
+            .m_93021517(consumer, "red_nether_brick_wall_from_red_nether_bricks_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.PURPUR_BLOCK), Blocks.PURPUR_SLAB, 2)
+            .m_47554903("has_purpur_block", this.m_04657628(Blocks.PURPUR_BLOCK))
+            .m_93021517(consumer, "purpur_slab_from_purpur_block_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.PURPUR_BLOCK), Blocks.PURPUR_STAIRS)
+            .m_47554903("has_purpur_block", this.m_04657628(Blocks.PURPUR_BLOCK))
+            .m_93021517(consumer, "purpur_stairs_from_purpur_block_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.PURPUR_BLOCK), Blocks.PURPUR_PILLAR)
+            .m_47554903("has_purpur_block", this.m_04657628(Blocks.PURPUR_BLOCK))
+            .m_93021517(consumer, "purpur_pillar_from_purpur_block_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.PRISMARINE), Blocks.PRISMARINE_SLAB, 2)
+            .m_47554903("has_prismarine", this.m_04657628(Blocks.PRISMARINE))
+            .m_93021517(consumer, "prismarine_slab_from_prismarine_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.PRISMARINE), Blocks.PRISMARINE_STAIRS)
+            .m_47554903("has_prismarine", this.m_04657628(Blocks.PRISMARINE))
+            .m_93021517(consumer, "prismarine_stairs_from_prismarine_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.PRISMARINE), Blocks.PRISMARINE_WALL)
+            .m_47554903("has_prismarine", this.m_04657628(Blocks.PRISMARINE))
+            .m_93021517(consumer, "prismarine_wall_from_prismarine_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.PRISMARINE_BRICKS), Blocks.PRISMARINE_BRICK_SLAB, 2)
+            .m_47554903("has_prismarine_brick", this.m_04657628(Blocks.PRISMARINE_BRICKS))
+            .m_93021517(consumer, "prismarine_brick_slab_from_prismarine_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.PRISMARINE_BRICKS), Blocks.PRISMARINE_BRICK_STAIRS)
+            .m_47554903("has_prismarine_brick", this.m_04657628(Blocks.PRISMARINE_BRICKS))
+            .m_93021517(consumer, "prismarine_brick_stairs_from_prismarine_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.DARK_PRISMARINE), Blocks.DARK_PRISMARINE_SLAB, 2)
+            .m_47554903("has_dark_prismarine", this.m_04657628(Blocks.DARK_PRISMARINE))
+            .m_93021517(consumer, "dark_prismarine_slab_from_dark_prismarine_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.DARK_PRISMARINE), Blocks.DARK_PRISMARINE_STAIRS)
+            .m_47554903("has_dark_prismarine", this.m_04657628(Blocks.DARK_PRISMARINE))
+            .m_93021517(consumer, "dark_prismarine_stairs_from_dark_prismarine_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.ANDESITE), Blocks.ANDESITE_SLAB, 2)
+            .m_47554903("has_andesite", this.m_04657628(Blocks.ANDESITE))
+            .m_93021517(consumer, "andesite_slab_from_andesite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.ANDESITE), Blocks.ANDESITE_STAIRS)
+            .m_47554903("has_andesite", this.m_04657628(Blocks.ANDESITE))
+            .m_93021517(consumer, "andesite_stairs_from_andesite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.ANDESITE), Blocks.ANDESITE_WALL)
+            .m_47554903("has_andesite", this.m_04657628(Blocks.ANDESITE))
+            .m_93021517(consumer, "andesite_wall_from_andesite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.ANDESITE), Blocks.POLISHED_ANDESITE)
+            .m_47554903("has_andesite", this.m_04657628(Blocks.ANDESITE))
+            .m_93021517(consumer, "polished_andesite_from_andesite_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.POLISHED_ANDESITE), Blocks.POLISHED_ANDESITE_SLAB, 2)
+            .m_47554903("has_polished_andesite", this.m_04657628(Blocks.ANDESITE))
+            .m_93021517(consumer, "polished_andesite_slab_from_polished_andesite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.POLISHED_ANDESITE), Blocks.POLISHED_ANDESITE_STAIRS)
+            .m_47554903("has_polished_andesite", this.m_04657628(Blocks.ANDESITE))
+            .m_93021517(consumer, "polished_andesite_stairs_from_polished_andesite_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.GRANITE), Blocks.GRANITE_SLAB, 2)
+            .m_47554903("has_granite", this.m_04657628(Blocks.GRANITE))
+            .m_93021517(consumer, "granite_slab_from_granite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.GRANITE), Blocks.GRANITE_STAIRS)
+            .m_47554903("has_granite", this.m_04657628(Blocks.GRANITE))
+            .m_93021517(consumer, "granite_stairs_from_granite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.GRANITE), Blocks.GRANITE_WALL)
+            .m_47554903("has_granite", this.m_04657628(Blocks.GRANITE))
+            .m_93021517(consumer, "granite_wall_from_granite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.GRANITE), Blocks.POLISHED_GRANITE)
+            .m_47554903("has_granite", this.m_04657628(Blocks.GRANITE))
+            .m_93021517(consumer, "polished_granite_from_granite_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.POLISHED_GRANITE), Blocks.POLISHED_GRANITE_SLAB, 2)
+            .m_47554903("has_polished_granite", this.m_04657628(Blocks.POLISHED_GRANITE))
+            .m_93021517(consumer, "polished_granite_slab_from_polished_granite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.POLISHED_GRANITE), Blocks.POLISHED_GRANITE_STAIRS)
+            .m_47554903("has_polished_granite", this.m_04657628(Blocks.POLISHED_GRANITE))
+            .m_93021517(consumer, "polished_granite_stairs_from_polished_granite_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.DIORITE), Blocks.DIORITE_SLAB, 2)
+            .m_47554903("has_diorite", this.m_04657628(Blocks.DIORITE))
+            .m_93021517(consumer, "diorite_slab_from_diorite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.DIORITE), Blocks.DIORITE_STAIRS)
+            .m_47554903("has_diorite", this.m_04657628(Blocks.DIORITE))
+            .m_93021517(consumer, "diorite_stairs_from_diorite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.DIORITE), Blocks.DIORITE_WALL)
+            .m_47554903("has_diorite", this.m_04657628(Blocks.DIORITE))
+            .m_93021517(consumer, "diorite_wall_from_diorite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.DIORITE), Blocks.POLISHED_DIORITE)
+            .m_47554903("has_diorite", this.m_04657628(Blocks.DIORITE))
+            .m_93021517(consumer, "polished_diorite_from_diorite_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.POLISHED_DIORITE), Blocks.POLISHED_DIORITE_SLAB, 2)
+            .m_47554903("has_polished_diorite", this.m_04657628(Blocks.POLISHED_DIORITE))
+            .m_93021517(consumer, "polished_diorite_slab_from_polished_diorite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.POLISHED_DIORITE), Blocks.POLISHED_DIORITE_STAIRS)
+            .m_47554903("has_polished_diorite", this.m_04657628(Blocks.POLISHED_DIORITE))
+            .m_93021517(consumer, "polished_diorite_stairs_from_polished_diorite_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.MOSSY_STONE_BRICKS), Blocks.MOSSY_STONE_BRICK_SLAB, 2)
+            .m_47554903("has_mossy_stone_bricks", this.m_04657628(Blocks.MOSSY_STONE_BRICKS))
+            .m_93021517(consumer, "mossy_stone_brick_slab_from_mossy_stone_brick_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.MOSSY_STONE_BRICKS), Blocks.MOSSY_STONE_BRICK_STAIRS)
+            .m_47554903("has_mossy_stone_bricks", this.m_04657628(Blocks.MOSSY_STONE_BRICKS))
+            .m_93021517(consumer, "mossy_stone_brick_stairs_from_mossy_stone_brick_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.MOSSY_STONE_BRICKS), Blocks.MOSSY_STONE_BRICK_WALL)
+            .m_47554903("has_mossy_stone_bricks", this.m_04657628(Blocks.MOSSY_STONE_BRICKS))
+            .m_93021517(consumer, "mossy_stone_brick_wall_from_mossy_stone_brick_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.MOSSY_COBBLESTONE), Blocks.MOSSY_COBBLESTONE_SLAB, 2)
+            .m_47554903("has_mossy_cobblestone", this.m_04657628(Blocks.MOSSY_COBBLESTONE))
+            .m_93021517(consumer, "mossy_cobblestone_slab_from_mossy_cobblestone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.MOSSY_COBBLESTONE), Blocks.MOSSY_COBBLESTONE_STAIRS)
+            .m_47554903("has_mossy_cobblestone", this.m_04657628(Blocks.MOSSY_COBBLESTONE))
+            .m_93021517(consumer, "mossy_cobblestone_stairs_from_mossy_cobblestone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.MOSSY_COBBLESTONE), Blocks.MOSSY_COBBLESTONE_WALL)
+            .m_47554903("has_mossy_cobblestone", this.m_04657628(Blocks.MOSSY_COBBLESTONE))
+            .m_93021517(consumer, "mossy_cobblestone_wall_from_mossy_cobblestone_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.SMOOTH_SANDSTONE), Blocks.SMOOTH_SANDSTONE_SLAB, 2)
+            .m_47554903("has_smooth_sandstone", this.m_04657628(Blocks.SMOOTH_SANDSTONE))
+            .m_93021517(consumer, "smooth_sandstone_slab_from_smooth_sandstone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.SMOOTH_SANDSTONE), Blocks.SMOOTH_SANDSTONE_STAIRS)
+            .m_47554903("has_mossy_cobblestone", this.m_04657628(Blocks.SMOOTH_SANDSTONE))
+            .m_93021517(consumer, "smooth_sandstone_stairs_from_smooth_sandstone_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.SMOOTH_RED_SANDSTONE), Blocks.SMOOTH_RED_SANDSTONE_SLAB, 2)
+            .m_47554903("has_smooth_red_sandstone", this.m_04657628(Blocks.SMOOTH_RED_SANDSTONE))
+            .m_93021517(consumer, "smooth_red_sandstone_slab_from_smooth_red_sandstone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.SMOOTH_RED_SANDSTONE), Blocks.SMOOTH_RED_SANDSTONE_STAIRS)
+            .m_47554903("has_smooth_red_sandstone", this.m_04657628(Blocks.SMOOTH_RED_SANDSTONE))
+            .m_93021517(consumer, "smooth_red_sandstone_stairs_from_smooth_red_sandstone_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.SMOOTH_QUARTZ), Blocks.SMOOTH_QUARTZ_SLAB, 2)
+            .m_47554903("has_smooth_quartz", this.m_04657628(Blocks.SMOOTH_QUARTZ))
+            .m_93021517(consumer, "smooth_quartz_slab_from_smooth_quartz_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.SMOOTH_QUARTZ), Blocks.SMOOTH_QUARTZ_STAIRS)
+            .m_47554903("has_smooth_quartz", this.m_04657628(Blocks.SMOOTH_QUARTZ))
+            .m_93021517(consumer, "smooth_quartz_stairs_from_smooth_quartz_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.END_BRICKS), Blocks.END_STONE_BRICK_SLAB, 2)
+            .m_47554903("has_end_stone_brick", this.m_04657628(Blocks.END_BRICKS))
+            .m_93021517(consumer, "end_stone_brick_slab_from_end_stone_brick_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.END_BRICKS), Blocks.END_STONE_BRICK_STAIRS)
+            .m_47554903("has_end_stone_brick", this.m_04657628(Blocks.END_BRICKS))
+            .m_93021517(consumer, "end_stone_brick_stairs_from_end_stone_brick_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.END_BRICKS), Blocks.END_STONE_BRICK_WALL)
+            .m_47554903("has_end_stone_brick", this.m_04657628(Blocks.END_BRICKS))
+            .m_93021517(consumer, "end_stone_brick_wall_from_end_stone_brick_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.END_STONE), Blocks.END_BRICKS)
+            .m_47554903("has_end_stone", this.m_04657628(Blocks.END_STONE))
+            .m_93021517(consumer, "end_stone_bricks_from_end_stone_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.END_STONE), Blocks.END_STONE_BRICK_SLAB, 2)
+            .m_47554903("has_end_stone", this.m_04657628(Blocks.END_STONE))
+            .m_93021517(consumer, "end_stone_brick_slab_from_end_stone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.END_STONE), Blocks.END_STONE_BRICK_STAIRS)
+            .m_47554903("has_end_stone", this.m_04657628(Blocks.END_STONE))
+            .m_93021517(consumer, "end_stone_brick_stairs_from_end_stone_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.END_STONE), Blocks.END_STONE_BRICK_WALL)
+            .m_47554903("has_end_stone", this.m_04657628(Blocks.END_STONE))
+            .m_93021517(consumer, "end_stone_brick_wall_from_end_stone_stonecutting");
     }
 
     private void m_41257398(Consumer<C_23159014> consumer, String string, C_66998788<?> c_66998788, int i) {

@@ -64,11 +64,7 @@ public class EnterBlockTrigger implements CriterionTrigger<EnterBlockTrigger.Ins
         Block block = null;
         if (jsonObject.has("block")) {
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "block"));
-            if (!Registry.BLOCK.containsKey(identifier)) {
-                throw new JsonSyntaxException("Unknown block type '" + identifier + "'");
-            }
-
-            block = Registry.BLOCK.getOrDefault(identifier);
+            block = Registry.BLOCK.m_45772998(identifier).orElseThrow(() -> new JsonSyntaxException("Unknown block type '" + identifier + "'"));
         }
 
         Map<Property<?>, Object> map = null;

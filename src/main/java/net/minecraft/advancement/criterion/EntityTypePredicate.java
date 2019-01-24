@@ -40,14 +40,14 @@ public abstract class EntityTypePredicate {
                 return new EntityTypePredicate.C_95171994(tag);
             } else {
                 Identifier identifier2 = new Identifier(string);
-                EntityType<?> entityType = Registry.ENTITY_TYPE.getOrDefault(identifier2);
-                if (entityType == null) {
-                    throw new JsonSyntaxException(
-                        "Unknown entity type '" + identifier2 + "', valid types are: " + COMMA_JOINER.join(Registry.ENTITY_TYPE.keySet())
+                EntityType<?> entityType = Registry.ENTITY_TYPE
+                    .m_45772998(identifier2)
+                    .orElseThrow(
+                        () -> new JsonSyntaxException(
+                            "Unknown entity type '" + identifier2 + "', valid types are: " + COMMA_JOINER.join(Registry.ENTITY_TYPE.keySet())
+                        )
                     );
-                } else {
-                    return new EntityTypePredicate.C_78508330(entityType);
-                }
+                return new EntityTypePredicate.C_78508330(entityType);
             }
         } else {
             return ANY;

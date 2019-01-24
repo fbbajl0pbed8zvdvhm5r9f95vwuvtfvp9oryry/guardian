@@ -48,7 +48,8 @@ public class CommandSyntaxReport implements DataProvider {
             minecraftSessionService,
             gameProfileRepository,
             gameProfileCache,
-            C_19746946::new
+            C_19746946::new,
+            c_74804493.m_90750633().f_22832516
         );
         Path path = this.generator.getOutput().resolve("reports/commands.json");
         CommandDispatcher<CommandSourceStack> commandDispatcher = minecraftServer.getCommandHandler().getDispatcher();

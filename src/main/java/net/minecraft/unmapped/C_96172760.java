@@ -110,6 +110,15 @@ public class C_96172760 {
                     C_79288707.C_47227365.TERRAIN_MATCHING
                 )
             );
+        ImmutableList<StructureProcessor> immutableList3 = ImmutableList.of(
+            new C_13235141(
+                ImmutableList.of(
+                    new C_81010548(new C_50275489(Blocks.WHEAT, 0.3F), C_54292313.f_35333305, Blocks.CARROTS.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.WHEAT, 0.2F), C_54292313.f_35333305, Blocks.POTATOES.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.WHEAT, 0.1F), C_54292313.f_35333305, Blocks.BEETROOTS.defaultState())
+                )
+            )
+        );
         C_51272023.f_79681339
             .m_22534828(
                 new C_79288707(
@@ -144,8 +153,8 @@ public class C_96172760 {
                         new Pair<>(new C_12705784("village/plains/houses/plains_temple_4", immutableList), 2),
                         new Pair<>(new C_12705784("village/plains/houses/plains_stable_1", immutableList), 2),
                         new Pair<>(new C_12705784("village/plains/houses/plains_stable_2"), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_large_farm_1"), 4),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_small_farm_1"), 4),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_large_farm_1", immutableList3), 4),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_small_farm_1", immutableList3), 4),
                         new Pair<>(new C_12705784("village/plains/houses/plains_animal_pen_1"), 1),
                         new Pair<>(new C_12705784("village/plains/houses/plains_animal_pen_2"), 1),
                         new Pair<>(new C_12705784("village/plains/houses/plains_animal_pen_3"), 5),

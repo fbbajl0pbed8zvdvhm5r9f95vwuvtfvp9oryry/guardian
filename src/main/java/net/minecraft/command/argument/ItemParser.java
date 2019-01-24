@@ -60,12 +60,10 @@ public class ItemParser {
     public void parseItem() throws CommandSyntaxException {
         int i = this.reader.getCursor();
         Identifier identifier = Identifier.parse(this.reader);
-        if (Registry.ITEM.containsKey(identifier)) {
-            this.item = Registry.ITEM.getOrDefault(identifier);
-        } else {
+        this.item = Registry.ITEM.m_45772998(identifier).orElseThrow(() -> {
             this.reader.setCursor(i);
-            throw INVALID_ID_EXCEPTION.createWithContext(this.reader, identifier.toString());
-        }
+            return INVALID_ID_EXCEPTION.createWithContext(this.reader, identifier.toString());
+        });
     }
 
     public void parseTag() throws CommandSyntaxException {

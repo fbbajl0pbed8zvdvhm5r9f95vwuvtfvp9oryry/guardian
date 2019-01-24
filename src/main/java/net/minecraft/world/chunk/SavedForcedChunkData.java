@@ -8,8 +8,8 @@ import net.minecraft.world.saveddata.SavedData;
 public class SavedForcedChunkData extends SavedData {
     private LongSet forced = new LongOpenHashSet();
 
-    public SavedForcedChunkData(String string) {
-        super(string);
+    public SavedForcedChunkData() {
+        super("chunks");
     }
 
     @Override

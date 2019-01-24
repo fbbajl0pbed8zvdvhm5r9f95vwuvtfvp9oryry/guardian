@@ -61,12 +61,11 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
     }
 
     private static CommandFunction getFunction(CommandContext<CommandSourceStack> commandContext, Identifier identifier) throws CommandSyntaxException {
-        CommandFunction commandFunction = commandContext.getSource().getServer().getFunctions().get(identifier);
-        if (commandFunction == null) {
-            throw UNKNOWN_FUNCTION_EXCEPTION.create(identifier.toString());
-        } else {
-            return commandFunction;
-        }
+        return commandContext.getSource()
+            .getServer()
+            .getFunctions()
+            .get(identifier)
+            .orElseThrow(() -> UNKNOWN_FUNCTION_EXCEPTION.create(identifier.toString()));
     }
 
     private static Tag<CommandFunction> getFunctionTag(CommandContext<CommandSourceStack> commandContext, Identifier identifier) throws CommandSyntaxException {

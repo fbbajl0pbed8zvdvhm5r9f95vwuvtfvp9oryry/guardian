@@ -145,6 +145,7 @@ public class DataCommand {
                             )
                             .then(CommandManager.literal("merge").then(c_96001417.m_79633592((commandContext, nbtCompound, nbtPath, list) -> {
                                 Collection<NbtElement> collection = nbtPath.m_37868442(nbtCompound, NbtCompound::new);
+                                int i = 0;
 
                                 for (NbtElement nbtElement : collection) {
                                     if (!(nbtElement instanceof NbtCompound)) {
@@ -152,6 +153,7 @@ public class DataCommand {
                                     }
 
                                     NbtCompound nbtCompound2 = (NbtCompound)nbtElement;
+                                    NbtCompound nbtCompound3 = nbtCompound2.copy();
 
                                     for (NbtElement nbtElement2 : list) {
                                         if (!(nbtElement2 instanceof NbtCompound)) {
@@ -160,9 +162,11 @@ public class DataCommand {
 
                                         nbtCompound2.merge((NbtCompound)nbtElement2);
                                     }
+
+                                    i += nbtCompound3.equals(nbtCompound2) ? 0 : 1;
                                 }
 
-                                return collection.size();
+                                return i;
                             })))
                     )
                 );
@@ -171,7 +175,7 @@ public class DataCommand {
         commandDispatcher.register(literalArgumentBuilder);
     }
 
-    public static int m_42833277(int i, NbtCompound nbtCompound, NbtPathArgument.NbtPath nbtPath, List<NbtElement> list) throws CommandSyntaxException {
+    private static int m_42833277(int i, NbtCompound nbtCompound, NbtPathArgument.NbtPath nbtPath, List<NbtElement> list) throws CommandSyntaxException {
         Collection<NbtElement> collection = nbtPath.m_37868442(nbtCompound, NbtList::new);
         int j = 0;
 

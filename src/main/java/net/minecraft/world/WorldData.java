@@ -383,11 +383,6 @@ public class WorldData {
         return this.timeOfDay;
     }
 
-    @Environment(EnvType.CLIENT)
-    public long getSizeOnDisk() {
-        return this.sizeOnDisk;
-    }
-
     private void upgradePlayerData() {
         if (!this.upgradedPlayerData && this.playerData != null) {
             if (this.playerDataVersion < SharedConstants.m_66841122().getWorldVersion()) {

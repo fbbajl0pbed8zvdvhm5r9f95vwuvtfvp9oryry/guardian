@@ -24,6 +24,7 @@ import net.minecraft.unmapped.C_07048070;
 import net.minecraft.unmapped.C_07284136;
 import net.minecraft.unmapped.C_07669841;
 import net.minecraft.unmapped.C_08277653;
+import net.minecraft.unmapped.C_08875158;
 import net.minecraft.unmapped.C_10261311;
 import net.minecraft.unmapped.C_11045438;
 import net.minecraft.unmapped.C_12380576;
@@ -488,6 +489,8 @@ public class DataFixes {
         Schema schema86 = dataFixerBuilder.addSchema(1920, C_04729657::new);
         dataFixerBuilder.addFixer(new C_26920927(schema86, false));
         dataFixerBuilder.addFixer(new C_08277653(schema86, "Add campfire", TypeReferences.BLOCK_ENTITY));
+        Schema schema87 = dataFixerBuilder.addSchema(1925, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_08875158(schema87, false));
     }
 }
 

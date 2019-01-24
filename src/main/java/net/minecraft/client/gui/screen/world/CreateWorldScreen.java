@@ -271,7 +271,7 @@ public class CreateWorldScreen extends Screen {
             }
         }
 
-        while (worldStorageSource.getData(string) != null) {
+        while (worldStorageSource.needsConversion(string) != null) {
             string = string + "-";
         }
 

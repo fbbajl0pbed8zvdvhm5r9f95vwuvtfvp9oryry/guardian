@@ -1,61 +1,71 @@
 package net.minecraft.world.chunk.storage;
 
-import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.util.Map;
 import javax.annotation.Nullable;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.util.math.ChunkPos;
 
-public class RegionIo {
-    private static final Map<File, RegionFile> REGION_FILES = Maps.newHashMap();
+public abstract class RegionIo implements AutoCloseable {
+    protected final Long2ObjectLinkedOpenHashMap<RegionFile> f_62782856 = new Long2ObjectLinkedOpenHashMap<>();
 
-    public static synchronized RegionFile getRegionFile(File file, int i, int j) {
-        File file2 = new File(file, "region");
-        File file3 = new File(file2, "r." + (i >> 5) + "." + (j >> 5) + ".mca");
-        RegionFile regionFile = REGION_FILES.get(file3);
+    private RegionFile getRegionFile(ChunkPos chunkPos) throws IOException {
+        long l = ChunkPos.toLong(chunkPos.getRegionX(), chunkPos.getRegionZ());
+        RegionFile regionFile = this.f_62782856.getAndMoveToFirst(l);
         if (regionFile != null) {
             return regionFile;
         }
 
-        if (!file2.exists()) {
-            file2.mkdirs();
+        if (this.f_62782856.size() >= 256) {
+            this.f_62782856.removeLast();
         }
 
-        if (REGION_FILES.size() >= 256) {
-            flush();
+        File file = this.m_26301975();
+        if (!file.exists()) {
+            file.mkdirs();
         }
 
-        RegionFile regionFile2 = new RegionFile(file3);
-        REGION_FILES.put(file3, regionFile2);
+        File file2 = new File(file, "r." + chunkPos.getRegionX() + "." + chunkPos.getRegionZ() + ".mca");
+        RegionFile regionFile2 = new RegionFile(file2);
+        this.f_62782856.putAndMoveToFirst(l, regionFile2);
         return regionFile2;
     }
 
-    public static synchronized void flush() {
-        for (RegionFile regionFile : REGION_FILES.values()) {
-            try {
-                if (regionFile != null) {
-                    regionFile.close();
-                }
-            } catch (IOException iOException) {
-                iOException.printStackTrace();
+    @Nullable
+    public NbtCompound m_46246189(ChunkPos chunkPos) throws IOException {
+        RegionFile regionFile = this.getRegionFile(chunkPos);
+
+        NbtCompound nbtCompound;
+        try (DataInputStream dataInputStream = regionFile.getChunkInputStream(chunkPos)) {
+            if (dataInputStream == null) {
+                return null;
             }
+
+            nbtCompound = NbtIo.read(dataInputStream);
         }
 
-        REGION_FILES.clear();
+        return nbtCompound;
     }
 
-    @Nullable
-    public static DataInputStream getChunkInputStream(File file, int i, int j) {
-        RegionFile regionFile = getRegionFile(file, i, j);
-        return regionFile.getChunkInputStream(i & 31, j & 31);
+    protected void m_69077461(ChunkPos chunkPos, NbtCompound nbtCompound) throws IOException {
+        RegionFile regionFile = this.getRegionFile(chunkPos);
+
+        try (DataOutputStream dataOutputStream = regionFile.getChunkOutputStream(chunkPos)) {
+            NbtIo.write(nbtCompound, dataOutputStream);
+        }
     }
 
-    @Nullable
-    public static DataOutputStream getChunkOutputStream(File file, int i, int j) {
-        RegionFile regionFile = getRegionFile(file, i, j);
-        return regionFile.getChunkOutputStream(i & 31, j & 31);
+    @Override
+    public void close() throws IOException {
+        for (RegionFile regionFile : this.f_62782856.values()) {
+            regionFile.close();
+        }
     }
+
+    protected abstract File m_26301975();
 }
 

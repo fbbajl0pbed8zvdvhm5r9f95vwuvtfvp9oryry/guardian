@@ -3,6 +3,10 @@ package net.minecraft.util.math;
 import com.google.common.collect.AbstractIterator;
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Spliterators.AbstractSpliterator;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 import javax.annotation.concurrent.Immutable;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.entity.Entity;
@@ -206,34 +210,73 @@ public class BlockPos extends Vec3i {
         );
     }
 
+    public static Stream<BlockPos> m_48143730(final int i, final int j, final int k, final int l, final int m, final int n) {
+        return StreamSupport.stream(new AbstractSpliterator<BlockPos>((l - i + 1) * (m - j + 1) * (n - k + 1), 64) {
+            final BlockPos.C_29205863 f_64187961 = new BlockPos.C_29205863(i, j, k, l, m, n);
+
+            @Override
+            public boolean tryAdvance(Consumer<? super BlockPos> consumer) {
+                if (this.f_64187961.m_97468855()) {
+                    consumer.accept(this.f_64187961.f_26688439);
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+        }, false);
+    }
+
     public static Iterable<BlockPos> iterateRegion(int i, int j, int k, int l, int m, int n) {
         return () -> new AbstractIterator<BlockPos>() {
-            private BlockPos.Mutable f_04411795;
+            final BlockPos.C_29205863 f_04411795 = new BlockPos.C_29205863(i, j, k, l, m, n);
 
             protected BlockPos computeNext() {
-                if (this.f_04411795 == null) {
-                    this.f_04411795 = new BlockPos.Mutable(i, j, k);
-                    return this.f_04411795;
-                }
-
-                if (this.f_04411795.posX == l && this.f_04411795.posY == m && this.f_04411795.posZ == n) {
-                    return this.endOfData();
-                }
-
-                if (this.f_04411795.posX < l) {
-                    this.f_04411795.posX++;
-                } else if (this.f_04411795.posY < m) {
-                    this.f_04411795.posX = i;
-                    this.f_04411795.posY++;
-                } else if (this.f_04411795.posZ < n) {
-                    this.f_04411795.posX = i;
-                    this.f_04411795.posY = j;
-                    this.f_04411795.posZ++;
-                }
-
-                return this.f_04411795;
+                return this.f_04411795.m_97468855() ? this.f_04411795.f_26688439 : this.endOfData();
             }
         };
+    }
+
+    static class C_29205863 {
+        private final int f_36756632;
+        private final int f_37800407;
+        private final int f_53492809;
+        private final int f_24212769;
+        private final int f_50221177;
+        private final int f_40847008;
+        private BlockPos.Mutable f_26688439;
+
+        public C_29205863(int i, int j, int k, int l, int m, int n) {
+            this.f_36756632 = i;
+            this.f_37800407 = j;
+            this.f_53492809 = k;
+            this.f_24212769 = l;
+            this.f_50221177 = m;
+            this.f_40847008 = n;
+        }
+
+        public boolean m_97468855() {
+            if (this.f_26688439 == null) {
+                this.f_26688439 = new BlockPos.Mutable(this.f_36756632, this.f_37800407, this.f_53492809);
+                return true;
+            }
+
+            if (this.f_26688439.posX == this.f_24212769 && this.f_26688439.posY == this.f_50221177 && this.f_26688439.posZ == this.f_40847008) {
+                return false;
+            }
+
+            if (this.f_26688439.posX < this.f_24212769) {
+                this.f_26688439.posX++;
+            } else if (this.f_26688439.posY < this.f_50221177) {
+                this.f_26688439.posX = this.f_36756632;
+                this.f_26688439.posY++;
+            } else if (this.f_26688439.posZ < this.f_40847008) {
+                this.f_26688439.posX = this.f_36756632;
+                this.f_26688439.posY = this.f_37800407;
+                this.f_26688439.posZ++;
+            }
+
+            return true;
+        }
     }
 
     public static class Mutable extends BlockPos {
@@ -312,6 +355,10 @@ public class BlockPos extends Vec3i {
 
         public BlockPos.Mutable set(long l) {
             return this.set(parseX(l), parseY(l), parseZ(l));
+        }
+
+        public BlockPos.Mutable cycle(AxisCycle axisCycle, int i, int j, int k) {
+            return this.set(axisCycle.cycle(i, j, k, Direction.Axis.X), axisCycle.cycle(i, j, k, Direction.Axis.Y), axisCycle.cycle(i, j, k, Direction.Axis.Z));
         }
 
         public BlockPos.Mutable move(Direction direction) {

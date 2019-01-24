@@ -18,11 +18,7 @@ public class SavedScoreboardData extends SavedData {
     private NbtCompound nbt;
 
     public SavedScoreboardData() {
-        this("scoreboard");
-    }
-
-    public SavedScoreboardData(String string) {
-        super(string);
+        super("scoreboard");
     }
 
     public void setScoreboard(Scoreboard scoreboard) {
@@ -133,8 +129,7 @@ public class SavedScoreboardData extends SavedData {
     protected void readObjectivesFromNbt(NbtList nbtList) {
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
-            ScoreboardCriterion scoreboardCriterion = ScoreboardCriterion.byName(nbtCompound.getString("CriteriaName"));
-            if (scoreboardCriterion != null) {
+            ScoreboardCriterion.byName(nbtCompound.getString("CriteriaName")).ifPresent(scoreboardCriterion -> {
                 String string = nbtCompound.getString("Name");
                 if (string.length() > 16) {
                     string = string.substring(0, 16);
@@ -143,7 +138,7 @@ public class SavedScoreboardData extends SavedData {
                 Text text = Text.Serializer.fromJson(nbtCompound.getString("DisplayName"));
                 ScoreboardCriterion.RenderType renderType = ScoreboardCriterion.RenderType.byKey(nbtCompound.getString("RenderType"));
                 this.scoreboard.createObjective(string, scoreboardCriterion, text, renderType);
-            }
+            });
         }
     }
 

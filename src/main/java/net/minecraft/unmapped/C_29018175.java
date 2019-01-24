@@ -50,7 +50,7 @@ public class C_29018175 extends InventoryMenuScreen<C_78630328> {
         boolean bl4 = false;
         SavedMapData savedMapData;
         if (itemStack.getItem() == Items.FILLED_MAP) {
-            savedMapData = FilledMapItem.m_43897352(itemStack, this.minecraft.world);
+            savedMapData = FilledMapItem.loadMapData(itemStack, this.minecraft.world);
             if (savedMapData != null) {
                 if (savedMapData.f_40964241) {
                     bl4 = true;

@@ -8,10 +8,12 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,6 +27,7 @@ import net.minecraft.block.PortalBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.piston.PistonMoveBehavior;
+import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.sound.BlockSounds;
@@ -72,6 +75,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_17247191;
 import net.minecraft.unmapped.C_70593968;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -87,6 +91,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
@@ -128,7 +133,6 @@ public abstract class Entity implements Nameable, CommandSource {
     public boolean damaged;
     protected boolean inCobweb;
     protected Vec3d f_74350999;
-    private boolean outsideWorldBorder;
     public boolean removed;
     private float width;
     private float height;
@@ -192,8 +196,6 @@ public abstract class Entity implements Nameable, CommandSource {
         this.networkId = nextNetworkId++;
         this.passengers = Lists.newArrayList();
         this.shape = INITIAL_SHAPE;
-        this.width = 0.6F;
-        this.height = 1.8F;
         this.blocksWalkedOn = 1.0F;
         this.distanceBeforeNextFlap = 1.0F;
         this.random = new Random();
@@ -539,11 +541,8 @@ public abstract class Entity implements Nameable, CommandSource {
                 this.velocityZ = 0.0;
             }
 
-            double q = d;
-            double r = e;
-            double s = f;
             if ((moverType == MoverType.SELF || moverType == MoverType.PLAYER) && this.onGround && this.isSneaking() && this instanceof PlayerEntity) {
-                double t = 0.05;
+                double q = 0.05;
 
                 while (d != 0.0 && this.world.hasNoCollisions(this, this.getShape().moved(d, -this.stepHeight, 0.0))) {
                     if (d < 0.05 && d >= -0.05) {
@@ -553,11 +552,9 @@ public abstract class Entity implements Nameable, CommandSource {
                     } else {
                         d += 0.05;
                     }
-
-                    q = d;
                 }
 
-                for (; f != 0.0 && this.world.hasNoCollisions(this, this.getShape().moved(0.0, -this.stepHeight, f)); s = f) {
+                while (f != 0.0 && this.world.hasNoCollisions(this, this.getShape().moved(0.0, -this.stepHeight, f))) {
                     if (f < 0.05 && f >= -0.05) {
                         f = 0.0;
                     } else if (f > 0.0) {
@@ -567,7 +564,7 @@ public abstract class Entity implements Nameable, CommandSource {
                     }
                 }
 
-                for (; d != 0.0 && f != 0.0 && this.world.hasNoCollisions(this, this.getShape().moved(d, -this.stepHeight, f)); s = f) {
+                while (d != 0.0 && f != 0.0 && this.world.hasNoCollisions(this, this.getShape().moved(d, -this.stepHeight, f))) {
                     if (d < 0.05 && d >= -0.05) {
                         d = 0.0;
                     } else if (d > 0.0) {
@@ -576,7 +573,6 @@ public abstract class Entity implements Nameable, CommandSource {
                         d += 0.05;
                     }
 
-                    q = d;
                     if (f < 0.05 && f >= -0.05) {
                         f = 0.0;
                     } else if (f > 0.0) {
@@ -587,113 +583,23 @@ public abstract class Entity implements Nameable, CommandSource {
                 }
             }
 
-            Box box = this.getShape();
-            if (d != 0.0 || e != 0.0 || f != 0.0) {
-                C_70593968<VoxelShape> c_70593968 = new C_70593968<>(this.world.getCollisions(this, this.getShape(), d, e, f));
-                if (e != 0.0) {
-                    e = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, this.getShape(), c_70593968.m_11038035(), e);
-                    this.setShape(this.getShape().moved(0.0, e, 0.0));
-                }
-
-                if (d != 0.0) {
-                    d = VoxelShapes.calculateMaxOffset(Direction.Axis.X, this.getShape(), c_70593968.m_11038035(), d);
-                    if (d != 0.0) {
-                        this.setShape(this.getShape().moved(d, 0.0, 0.0));
-                    }
-                }
-
-                if (f != 0.0) {
-                    f = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, this.getShape(), c_70593968.m_11038035(), f);
-                    if (f != 0.0) {
-                        this.setShape(this.getShape().moved(0.0, 0.0, f));
-                    }
-                }
-            }
-
-            boolean bl = this.onGround || r != e && r < 0.0;
-            if (this.stepHeight > 0.0F && bl && (q != d || s != f)) {
-                double u = d;
-                double v = e;
-                double w = f;
-                Box box2 = this.getShape();
-                this.setShape(box);
-                d = q;
-                e = this.stepHeight;
-                f = s;
-                if (d != 0.0 || e != 0.0 || f != 0.0) {
-                    C_70593968<VoxelShape> c_705939682 = new C_70593968<>(this.world.getCollisions(this, this.getShape(), d, e, f));
-                    Box box3 = this.getShape();
-                    Box box4 = box3.expanded(d, 0.0, f);
-                    double x = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, box4, c_705939682.m_11038035(), e);
-                    if (x != 0.0) {
-                        box3 = box3.moved(0.0, x, 0.0);
-                    }
-
-                    double y = VoxelShapes.calculateMaxOffset(Direction.Axis.X, box3, c_705939682.m_11038035(), d);
-                    if (y != 0.0) {
-                        box3 = box3.moved(y, 0.0, 0.0);
-                    }
-
-                    double z = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, box3, c_705939682.m_11038035(), f);
-                    if (z != 0.0) {
-                        box3 = box3.moved(0.0, 0.0, z);
-                    }
-
-                    Box box5 = this.getShape();
-                    double ab = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, box5, c_705939682.m_11038035(), e);
-                    if (ab != 0.0) {
-                        box5 = box5.moved(0.0, ab, 0.0);
-                    }
-
-                    double bb = VoxelShapes.calculateMaxOffset(Direction.Axis.X, box5, c_705939682.m_11038035(), d);
-                    if (bb != 0.0) {
-                        box5 = box5.moved(bb, 0.0, 0.0);
-                    }
-
-                    double cb = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, box5, c_705939682.m_11038035(), f);
-                    if (cb != 0.0) {
-                        box5 = box5.moved(0.0, 0.0, cb);
-                    }
-
-                    double db = y * y + z * z;
-                    double eb = bb * bb + cb * cb;
-                    if (db > eb) {
-                        d = y;
-                        f = z;
-                        e = -x;
-                        this.setShape(box3);
-                    } else {
-                        d = bb;
-                        f = cb;
-                        e = -ab;
-                        this.setShape(box5);
-                    }
-
-                    e = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, this.getShape(), c_705939682.m_11038035(), e);
-                    if (e != 0.0) {
-                        this.setShape(this.getShape().moved(0.0, e, 0.0));
-                    }
-                }
-
-                if (u * u + w * w >= d * d + f * f) {
-                    d = u;
-                    e = v;
-                    f = w;
-                    this.setShape(box2);
-                }
+            Vec3d vec3d = new Vec3d(d, e, f);
+            Vec3d vec3d2 = this.m_72373519(vec3d);
+            if (vec3d2.squaredDistanceToOrigin() != 0.0) {
+                this.setShape(this.getShape().move(vec3d2));
             }
 
             this.world.m_29372137().pop();
             this.world.m_29372137().push("rest");
             this.setPositionFromShape();
-            this.collidingHorizontally = q != d || s != f;
-            this.collidingVertically = r != e;
-            this.onGround = this.collidingVertically && r < 0.0;
+            this.collidingHorizontally = vec3d.x != vec3d2.x || vec3d.z != vec3d2.z;
+            this.collidingVertically = vec3d.y != vec3d2.y;
+            this.onGround = this.collidingVertically && vec3d.y < 0.0;
             this.colliding = this.collidingHorizontally || this.collidingVertically;
-            int fb = MathHelper.floor(this.x);
-            int gb = MathHelper.floor(this.y - 0.2F);
-            int hb = MathHelper.floor(this.z);
-            BlockPos blockPos = new BlockPos(fb, gb, hb);
+            int r = MathHelper.floor(this.x);
+            int s = MathHelper.floor(this.y - 0.2F);
+            int t = MathHelper.floor(this.z);
+            BlockPos blockPos = new BlockPos(r, s, t);
             BlockState blockState = this.world.getBlockState(blockPos);
             if (blockState.isAir()) {
                 BlockPos blockPos2 = blockPos.down();
@@ -705,48 +611,48 @@ public abstract class Entity implements Nameable, CommandSource {
                 }
             }
 
-            this.checkFallDamage(e, this.onGround, blockState, blockPos);
-            if (q != d) {
+            this.checkFallDamage(vec3d2.y, this.onGround, blockState, blockPos);
+            if (vec3d.x != vec3d2.x) {
                 this.velocityX = 0.0;
             }
 
-            if (s != f) {
+            if (vec3d.z != vec3d2.z) {
                 this.velocityZ = 0.0;
             }
 
             Block block2 = blockState.getBlock();
-            if (r != e) {
+            if (vec3d.y != vec3d2.y) {
                 block2.beforeCollision(this.world, this);
             }
 
             if (this.makesSteps() && (!this.onGround || !this.isSneaking() || !(this instanceof PlayerEntity)) && !this.isRiding()) {
-                double ib = this.x - n;
-                double jb = this.y - o;
-                double kb = this.z - p;
+                double u = this.x - n;
+                double v = this.y - o;
+                double w = this.z - p;
                 if (block2 != Blocks.LADDER && block2 != Blocks.SCAFFOLDING) {
-                    jb = 0.0;
+                    v = 0.0;
                 }
 
                 if (block2 != null && this.onGround) {
                     block2.onSteppedOn(this.world, blockPos, this);
                 }
 
-                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(ib * ib + kb * kb) * 0.6);
-                this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(ib * ib + jb * jb + kb * kb) * 0.6);
+                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(u * u + w * w) * 0.6);
+                this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(u * u + v * v + w * w) * 0.6);
                 if (this.distanceMoved > this.blocksWalkedOn && !blockState.isAir()) {
                     this.blocksWalkedOn = this.calculateNextStepSoundDistance();
                     if (this.isInWater()) {
                         Entity entity = this.hasPassengers() && this.getControllingPassenger() != null ? this.getControllingPassenger() : this;
-                        float lb = entity == this ? 0.35F : 0.4F;
-                        float mb = MathHelper.sqrt(
+                        float x = entity == this ? 0.35F : 0.4F;
+                        float y = MathHelper.sqrt(
                                 entity.velocityX * entity.velocityX * 0.2F + entity.velocityY * entity.velocityY + entity.velocityZ * entity.velocityZ * 0.2F
                             )
-                            * lb;
-                        if (mb > 1.0F) {
-                            mb = 1.0F;
+                            * x;
+                        if (y > 1.0F) {
+                            y = 1.0F;
                         }
 
-                        this.playSwimSound(mb);
+                        this.playSwimSound(y);
                     } else {
                         this.playStepSound(blockPos, blockState);
                     }
@@ -764,9 +670,9 @@ public abstract class Entity implements Nameable, CommandSource {
                 throw new CrashException(crashReport);
             }
 
-            boolean bl2 = this.isWetOrInBubbleColumn();
+            boolean bl = this.isWetOrInBubbleColumn();
             if (this.world.containsFireSource(this.getShape().contract(0.001))) {
-                if (!bl2) {
+                if (!bl) {
                     this.onFireTimer++;
                     if (this.onFireTimer == 0) {
                         this.setOnFireFor(8);
@@ -778,13 +684,71 @@ public abstract class Entity implements Nameable, CommandSource {
                 this.onFireTimer = -this.getImmuneToFireTime();
             }
 
-            if (bl2 && this.isOnFire()) {
+            if (bl && this.isOnFire()) {
                 this.playSound(SoundEvents.ENTITY_GENERIC_EXTINGUISH_FIRE, 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                 this.onFireTimer = -this.getImmuneToFireTime();
             }
 
             this.world.m_29372137().pop();
         }
+    }
+
+    private Vec3d m_72373519(Vec3d vec3d) {
+        Box box = this.getShape();
+        C_76113457 c_76113457 = C_76113457.m_90894710(this);
+        VoxelShape voxelShape = this.world.getWorldBorder().m_91823398();
+        Stream<VoxelShape> stream = VoxelShapes.overlap(voxelShape, VoxelShapes.block(box.contract(1.0E-7)), BooleanOp.AND)
+            ? Stream.empty()
+            : Stream.of(voxelShape);
+        Stream<VoxelShape> stream2 = this.world
+            .getEntities(this, box.expand(0.25))
+            .stream()
+            .filter(entity -> !this.hasSameVehicle(entity))
+            .flatMap(entity -> Stream.of(entity.getCollisionShape(), this.getCollisionAgainstShape(entity)))
+            .filter(Objects::nonNull)
+            .filter(box::intersects)
+            .map(VoxelShapes::block);
+        C_70593968<VoxelShape> c_70593968 = new C_70593968<>(Stream.concat(stream2, stream));
+        Vec3d vec3d2 = vec3d.squaredDistanceToOrigin() == 0.0 ? vec3d : m_73670363(vec3d, box, this.world, c_76113457, c_70593968);
+        boolean bl = this.onGround || vec3d.y != vec3d2.y && vec3d.y < 0.0;
+        if (this.stepHeight > 0.0F && bl && (vec3d.x != vec3d2.x || vec3d.z != vec3d2.z)) {
+            Vec3d vec3d3 = m_73670363(new Vec3d(0.0, this.stepHeight, 0.0), box.expanded(vec3d.x, 0.0, vec3d.z), this.world, c_76113457, c_70593968);
+            Vec3d vec3d4 = m_73670363(new Vec3d(vec3d.x, 0.0, vec3d.z), box.move(vec3d3), this.world, c_76113457, c_70593968).add(vec3d3);
+            Vec3d vec3d5 = m_73670363(new Vec3d(vec3d.x, this.stepHeight, vec3d.z), box, this.world, c_76113457, c_70593968);
+            double d = vec3d4.x * vec3d4.x + vec3d4.z * vec3d4.z;
+            double e = vec3d5.x * vec3d5.x + vec3d5.z * vec3d5.z;
+            Vec3d vec3d6 = d > e ? vec3d4 : vec3d5;
+            Box box2 = box.move(vec3d6);
+            Vec3d vec3d7 = m_73670363(new Vec3d(0.0, -this.stepHeight, 0.0), box2, this.world, c_76113457, c_70593968);
+            return vec3d6.add(vec3d7);
+        } else {
+            return vec3d2;
+        }
+    }
+
+    public static Vec3d m_73670363(Vec3d vec3d, Box box, WorldView worldView, C_76113457 c_76113457, C_70593968<VoxelShape> c_70593968) {
+        double d = vec3d.x;
+        double e = vec3d.y;
+        double f = vec3d.z;
+        if (e != 0.0) {
+            e = VoxelShapes.m_10425781(Direction.Axis.Y, box, worldView, e, c_76113457, c_70593968.m_11038035());
+            if (e != 0.0) {
+                box = box.moved(0.0, e, 0.0);
+            }
+        }
+
+        if (d != 0.0) {
+            d = VoxelShapes.m_10425781(Direction.Axis.X, box, worldView, d, c_76113457, c_70593968.m_11038035());
+            if (d != 0.0) {
+                box = box.moved(d, 0.0, 0.0);
+            }
+        }
+
+        if (f != 0.0) {
+            f = VoxelShapes.m_10425781(Direction.Axis.Z, box, worldView, f, c_76113457, c_70593968.m_11038035());
+        }
+
+        return new Vec3d(d, e, f);
     }
 
     protected float calculateNextStepSoundDistance() {
@@ -2300,14 +2264,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
     public float getEyeHeight() {
         return this.height * 0.85F;
-    }
-
-    public boolean isOutsideWorldBorder() {
-        return this.outsideWorldBorder;
-    }
-
-    public void setOutsideWorldBorder(boolean bl) {
-        this.outsideWorldBorder = bl;
     }
 
     public boolean replaceItem(int i, ItemStack itemStack) {

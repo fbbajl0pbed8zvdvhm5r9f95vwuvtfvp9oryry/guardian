@@ -27,13 +27,9 @@ public class EntitySummonArgument implements ArgumentType<Identifier> {
         return verifyCanSummon(commandContext.getArgument(string, Identifier.class));
     }
 
-    private static final Identifier verifyCanSummon(Identifier identifier) throws CommandSyntaxException {
-        EntityType<?> entityType = Registry.ENTITY_TYPE.getOrDefault(identifier);
-        if (entityType != null && entityType.isSummonable()) {
-            return identifier;
-        } else {
-            throw UNKNOWN_ENTITY_EXCEPTION.create(identifier);
-        }
+    private static Identifier verifyCanSummon(Identifier identifier) throws CommandSyntaxException {
+        Registry.ENTITY_TYPE.m_45772998(identifier).filter(EntityType::isSummonable).orElseThrow(() -> UNKNOWN_ENTITY_EXCEPTION.create(identifier));
+        return identifier;
     }
 
     public Identifier parse(StringReader stringReader) throws CommandSyntaxException {

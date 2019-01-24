@@ -61,31 +61,34 @@ public class ProtoChunk implements ChunkAccess {
     private final Map<GenerationStep.Carving, BitSet> carvingMasks = Maps.newHashMap();
     private volatile boolean updateHeightMaps;
 
-    public ProtoChunk(
-        int i, int j, UpgradeData upgradeData, WorldChunkSection[] worldChunkSections, ProtoTickList<Block> protoTickList, ProtoTickList<Fluid> protoTickList2
-    ) {
-        this(new ChunkPos(i, j), upgradeData, protoTickList, protoTickList2);
-        if (this.sections.length != worldChunkSections.length) {
-            LOGGER.warn("Could not set level chunk sections, array length is {} instead of {}", worldChunkSections.length, this.sections.length);
-        } else {
-            System.arraycopy(worldChunkSections, 0, this.sections, 0, this.sections.length);
-        }
-    }
-
     public ProtoChunk(ChunkPos chunkPos, UpgradeData upgradeData) {
         this(
             chunkPos,
             upgradeData,
+            null,
             new ProtoTickList<>(block -> block == null || block.defaultState().isAir(), Registry.BLOCK::getKey, Registry.BLOCK::getOrDefault, chunkPos),
             new ProtoTickList<>(fluid -> fluid == null || fluid == Fluids.EMPTY, Registry.FLUID::getKey, Registry.FLUID::getOrDefault, chunkPos)
         );
     }
 
-    public ProtoChunk(ChunkPos chunkPos, UpgradeData upgradeData, ProtoTickList<Block> protoTickList, ProtoTickList<Fluid> protoTickList2) {
+    public ProtoChunk(
+        ChunkPos chunkPos,
+        UpgradeData upgradeData,
+        @Nullable WorldChunkSection[] worldChunkSections,
+        ProtoTickList<Block> protoTickList,
+        ProtoTickList<Fluid> protoTickList2
+    ) {
         this.pos = chunkPos;
         this.upgradeData = upgradeData;
         this.blockTicks = protoTickList;
         this.fluidTicks = protoTickList2;
+        if (worldChunkSections != null) {
+            if (this.sections.length == worldChunkSections.length) {
+                System.arraycopy(worldChunkSections, 0, this.sections, 0, this.sections.length);
+            } else {
+                LOGGER.warn("Could not set level chunk sections, array length is {} instead of {}", worldChunkSections.length, this.sections.length);
+            }
+        }
     }
 
     @Override

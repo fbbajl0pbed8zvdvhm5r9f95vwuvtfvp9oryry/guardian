@@ -32,6 +32,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -60,6 +61,7 @@ import net.minecraft.resource.pack.PackType;
 import net.minecraft.resource.pack.repository.DirectoryRepositorySource;
 import net.minecraft.resource.pack.repository.PackRepository;
 import net.minecraft.resource.pack.repository.UnopenedPack;
+import net.minecraft.scoreboard.SavedScoreboardData;
 import net.minecraft.server.boss.CustomBossEvents;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSource;
@@ -69,10 +71,8 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.network.ConnectionListener;
 import net.minecraft.server.resource.pack.DataPacks;
 import net.minecraft.server.scoreboard.ServerScoreboard;
-import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ReadOnlyServerWorld;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.server.world.ServerWorldEventListener;
 import net.minecraft.server.world.chunk.ServerChunkCache;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
@@ -113,9 +113,9 @@ import net.minecraft.world.chunk.SavedForcedChunkData;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.loot.LootTables;
-import net.minecraft.world.storage.AnvilWorldStorageSource;
-import net.minecraft.world.storage.DimensionDataStorage;
-import net.minecraft.world.storage.WorldStorage;
+import net.minecraft.world.saveddata.SavedDataDirtyMarker;
+import net.minecraft.world.storage.AlphaWorldStorage;
+import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.WorldStorageSource;
 import net.minecraft.world.storage.exception.SessionLockException;
 import org.apache.commons.lang3.Validate;
@@ -125,15 +125,14 @@ import org.apache.logging.log4j.Logger;
 public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> implements SnooperPopulator, CommandSource, AutoCloseable, Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final File USER_CACHE_FILE = new File("usercache.json");
+    public static final WorldSettings f_99517375 = new WorldSettings("North Carolina".hashCode(), GameMode.SURVIVAL, true, false, WorldGeneratorType.DEFAULT)
+        .enableBonusChest();
     private final AtomicInteger f_74635933 = new AtomicInteger(1);
-    @Nullable
     private final WorldStorageSource worldStorageSource;
     private final Snooper snooper = new Snooper("server", this, Utils.getTimeMillis());
-    @Nullable
     private final File gameDirectory;
     private final List<Tickable> tickables = Lists.newArrayList();
     private final C_78821150 profiler = new C_78821150(this::getTicks);
-    @Nullable
     private final ConnectionListener connection;
     protected final C_88680675 f_52740393;
     private final ServerStatus status = new ServerStatus();
@@ -163,8 +162,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     private KeyPair keyPair;
     @Nullable
     private String username;
-    @Nullable
-    private String worldSaveName;
+    private final String worldSaveName;
     @Nullable
     @Environment(EnvType.CLIENT)
     private String worldName;
@@ -203,7 +201,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     private final AdvancementManager advancements = new AdvancementManager();
     private final FunctionManager functions = new FunctionManager(this);
     private final FrameTimeLogger f_18532875 = new FrameTimeLogger();
-    private final long f_27232185 = Utils.getTimeNanos();
     private boolean enforceWhitelist;
     private boolean forceUpgrade;
     private float averageTickTime;
@@ -212,7 +209,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     private String f_95582995;
 
     public MinecraftServer(
-        @Nullable File file,
+        File file,
         Proxy proxy,
         DataFixer dataFixer,
         CommandManager commandManager,
@@ -220,7 +217,8 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         MinecraftSessionService minecraftSessionService,
         GameProfileRepository gameProfileRepository,
         GameProfileCache gameProfileCache,
-        C_88680675 c_88680675
+        C_88680675 c_88680675,
+        String string
     ) {
         this.proxy = proxy;
         this.commandHandler = commandManager;
@@ -229,9 +227,9 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.gameProfileRepository = gameProfileRepository;
         this.gameProfileCache = gameProfileCache;
         this.gameDirectory = file;
-        this.connection = file == null ? null : new ConnectionListener(this);
+        this.connection = new ConnectionListener(this);
         this.f_52740393 = c_88680675;
-        this.worldStorageSource = file == null ? null : new AnvilWorldStorageSource(file.toPath(), file.toPath().resolve("../backups"), dataFixer);
+        this.worldStorageSource = new WorldStorageSource(file.toPath(), file.toPath().resolve("../backups"), dataFixer);
         this.dfu = dataFixer;
         this.resourceManager.addListener(this.tags);
         this.resourceManager.addListener(this.craftingManager);
@@ -239,6 +237,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.resourceManager.addListener(this.functions);
         this.resourceManager.addListener(this.advancements);
         this.f_24082877 = this.m_83603477(MathHelper.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, 7));
+        this.worldSaveName = string;
+    }
+
+    private void m_28314401(SavedDataStorage savedDataStorage) {
+        SavedScoreboardData savedScoreboardData = savedDataStorage.m_34885892(SavedScoreboardData::new, "scoreboard");
+        savedScoreboardData.setScoreboard(this.getScoreboard());
+        this.getScoreboard().addDirtyListener(new SavedDataDirtyMarker(savedScoreboardData));
     }
 
     private ExecutorService m_83603477(int i) {
@@ -259,10 +264,10 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     protected abstract boolean init() throws IOException;
 
     protected void convertWorld(String string) {
-        if (this.getWorldStorageSource().needsConversion(string)) {
+        if (this.getWorldStorageSource().isConvertible(string)) {
             LOGGER.info("Converting map!");
             this.setLoadingStage(new TranslatableText("menu.convertingLevel"));
-            this.getWorldStorageSource().convert(string, new ProgressListener() {
+            this.getWorldStorageSource().m_42636472(string, new ProgressListener() {
                 private long lastLogTime = Utils.getTimeMillis();
 
                 @Override
@@ -295,7 +300,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
 
         if (this.forceUpgrade) {
             LOGGER.info("Forcing world upgrade!");
-            WorldData worldData = this.getWorldStorageSource().getData(this.getWorldSaveName());
+            WorldData worldData = this.getWorldStorageSource().needsConversion(this.getWorldSaveName());
             if (worldData != null) {
                 C_63795010 c_63795010 = new C_63795010(this.getWorldSaveName(), this.getWorldStorageSource(), worldData);
                 Text text = null;
@@ -333,13 +338,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     protected void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, JsonElement jsonElement) {
         this.convertWorld(string);
         this.setLoadingStage(new TranslatableText("menu.loadingLevel"));
-        WorldStorage worldStorage = this.getWorldStorageSource().get(string, this);
-        this.findResourcePack(this.getWorldSaveName(), worldStorage);
-        WorldData worldData = worldStorage.loadData();
+        AlphaWorldStorage alphaWorldStorage = this.getWorldStorageSource().get(string, this);
+        this.findResourcePack(this.getWorldSaveName(), alphaWorldStorage);
+        WorldData worldData = alphaWorldStorage.m_16306786();
         WorldSettings worldSettings;
         if (worldData == null) {
             if (this.isDemo()) {
-                worldSettings = DemoServerWorld.SETTINGS;
+                worldSettings = f_99517375;
             } else {
                 worldSettings = new WorldSettings(l, this.getDefaultGameMode(), this.shouldGenerateStructures(), this.isHardcore(), worldGeneratorType);
                 worldSettings.setGeneratorOptions(jsonElement);
@@ -354,66 +359,73 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
             worldSettings = new WorldSettings(worldData);
         }
 
-        this.loadDataPacks(worldStorage.getDirectory(), worldData);
-        DimensionDataStorage dimensionDataStorage = new DimensionDataStorage(worldStorage);
+        this.loadDataPacks(alphaWorldStorage.m_52081685(), worldData);
         C_27121018 c_27121018 = this.f_52740393.m_23126523(11);
-        this.initWorlds(worldStorage, dimensionDataStorage, worldData, worldSettings, c_27121018);
+        this.initWorlds(alphaWorldStorage, worldData, worldSettings, c_27121018);
         this.setDifficulty(this.getDefaultDifficulty());
-        this.prepareWorlds(dimensionDataStorage, c_27121018);
+        this.prepareWorlds(c_27121018);
     }
 
-    protected void initWorlds(
-        WorldStorage worldStorage, DimensionDataStorage dimensionDataStorage, WorldData worldData, WorldSettings worldSettings, C_27121018 c_27121018
-    ) {
+    protected void initWorlds(AlphaWorldStorage alphaWorldStorage, WorldData worldData, WorldSettings worldSettings, C_27121018 c_27121018) {
         if (this.isDemo()) {
-            this.worlds
-                .put(
-                    DimensionType.OVERWORLD,
-                    new DemoServerWorld(
-                            this, this.f_24082877, worldStorage, dimensionDataStorage, worldData, DimensionType.OVERWORLD, this.profiler, c_27121018
-                        )
-                        .init()
-                );
-        } else {
-            this.worlds
-                .put(
-                    DimensionType.OVERWORLD,
-                    new ServerWorld(this, this.f_24082877, worldStorage, dimensionDataStorage, worldData, DimensionType.OVERWORLD, this.profiler, c_27121018)
-                        .init()
-                );
+            worldData.setSettings(f_99517375);
         }
 
-        ServerWorld serverWorld = this.getWorld(DimensionType.OVERWORLD);
-        serverWorld.init(worldSettings);
-        serverWorld.addEventListener(new ServerWorldEventListener(this, serverWorld));
-        if (!this.isSingleplayer()) {
-            serverWorld.getData().setDefaultGameMode(this.getDefaultGameMode());
+        ServerWorld serverWorld = new ServerWorld(this, this.f_24082877, alphaWorldStorage, worldData, DimensionType.OVERWORLD, this.profiler, c_27121018);
+        this.worlds.put(DimensionType.OVERWORLD, serverWorld);
+        this.m_28314401(serverWorld.m_56962503());
+        serverWorld.getWorldBorder().m_59500507(worldData);
+        ServerWorld serverWorld2 = this.getWorld(DimensionType.OVERWORLD);
+        if (!worldData.isInitialized()) {
+            try {
+                serverWorld2.m_94503539(worldSettings);
+                if (worldData.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
+                    this.m_89241358(worldData);
+                }
+
+                worldData.setInitialized(true);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Exception initializing level");
+
+                try {
+                    serverWorld2.populateCrashReport(crashReport);
+                } catch (Throwable var10) {
+                }
+
+                throw new CrashException(crashReport);
+            }
+
+            worldData.setInitialized(true);
         }
 
-        ReadOnlyServerWorld readOnlyServerWorld = new ReadOnlyServerWorld(
-                this, this.f_24082877, worldStorage, DimensionType.NETHER, serverWorld, this.profiler, c_27121018
-            )
-            .init();
-        this.worlds.put(DimensionType.NETHER, readOnlyServerWorld);
-        readOnlyServerWorld.addEventListener(new ServerWorldEventListener(this, readOnlyServerWorld));
-        if (!this.isSingleplayer()) {
-            readOnlyServerWorld.getData().setDefaultGameMode(this.getDefaultGameMode());
-        }
-
-        ReadOnlyServerWorld readOnlyServerWorld2 = new ReadOnlyServerWorld(
-                this, this.f_24082877, worldStorage, DimensionType.THE_END, serverWorld, this.profiler, c_27121018
-            )
-            .init();
-        this.worlds.put(DimensionType.THE_END, readOnlyServerWorld2);
-        readOnlyServerWorld2.addEventListener(new ServerWorldEventListener(this, readOnlyServerWorld2));
-        if (!this.isSingleplayer()) {
-            readOnlyServerWorld2.getData().setDefaultGameMode(this.getDefaultGameMode());
-        }
-
-        this.getPlayerManager().setWorld(serverWorld);
+        this.getPlayerManager().setWorld(serverWorld2);
         if (worldData.getCustomBossEvents() != null) {
             this.getCustomBossEvents().readNbt(worldData.getCustomBossEvents());
         }
+
+        for (DimensionType dimensionType : DimensionType.getAll()) {
+            if (dimensionType != DimensionType.OVERWORLD) {
+                this.worlds
+                    .put(
+                        dimensionType,
+                        new ReadOnlyServerWorld(serverWorld2, this, this.f_24082877, alphaWorldStorage, dimensionType, this.profiler, c_27121018)
+                    );
+            }
+        }
+    }
+
+    private void m_89241358(WorldData worldData) {
+        worldData.setAllowStructures(false);
+        worldData.setAllowCommands(true);
+        worldData.setRaining(false);
+        worldData.setThundering(false);
+        worldData.setClearWeatherTime(1000000000);
+        worldData.setTimeOfDay(6000L);
+        worldData.setDefaultGameMode(GameMode.SPECTATOR);
+        worldData.setHardcore(false);
+        worldData.setDifficulty(Difficulty.PEACEFUL);
+        worldData.setDifficultyLocked(true);
+        worldData.getGameRules().set("doDaylightCycle", "false", this);
     }
 
     protected void loadDataPacks(File file, WorldData worldData) {
@@ -436,7 +448,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.reloadDataPacks(worldData);
     }
 
-    protected void prepareWorlds(DimensionDataStorage dimensionDataStorage, C_27121018 c_27121018) {
+    protected void prepareWorlds(C_27121018 c_27121018) {
         this.setLoadingStage(new TranslatableText("menu.generatingTerrain"));
         ServerWorld serverWorld = this.getWorld(DimensionType.OVERWORLD);
         LOGGER.info("Preparing start region for dimension " + DimensionType.getKey(serverWorld.dimension.getType()));
@@ -458,7 +470,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.m_83688254();
 
         for (DimensionType dimensionType : DimensionType.getAll()) {
-            SavedForcedChunkData savedForcedChunkData = dimensionDataStorage.load(dimensionType, SavedForcedChunkData::new, "chunks");
+            SavedForcedChunkData savedForcedChunkData = this.getWorld(dimensionType).m_56962503().load(SavedForcedChunkData::new, "chunks");
             if (savedForcedChunkData != null) {
                 ServerWorld serverWorld2 = this.getWorld(dimensionType);
                 LongIterator longIterator = savedForcedChunkData.getForcedChunks().iterator();
@@ -478,8 +490,8 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         serverChunkCache.m_01002137().m_53375474(5);
     }
 
-    protected void findResourcePack(String string, WorldStorage worldStorage) {
-        File file = new File(worldStorage.getDirectory(), "resources.zip");
+    protected void findResourcePack(String string, AlphaWorldStorage alphaWorldStorage) {
+        File file = new File(alphaWorldStorage.m_52081685(), "resources.zip");
         if (file.isFile()) {
             try {
                 this.setResourcePack("level://" + URLEncoder.encode(string, StandardCharsets.UTF_8.toString()) + "/" + "resources.zip", "");
@@ -501,20 +513,29 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
 
     public abstract boolean broadcastRconToOps();
 
-    protected void saveWorlds(boolean bl, boolean bl2) {
-        for (ServerWorld serverWorld : this.getWorlds()) {
-            if (serverWorld != null) {
-                if (!bl) {
-                    LOGGER.info("Saving chunks for level '{}'/{}", serverWorld.getData().getName(), DimensionType.getKey(serverWorld.dimension.getType()));
-                }
+    public boolean saveWorlds(boolean bl, boolean bl2, boolean bl3) {
+        boolean bl4 = false;
 
-                try {
-                    serverWorld.save(null, bl2);
-                } catch (SessionLockException sessionLockException) {
-                    LOGGER.warn(sessionLockException.getMessage());
-                }
+        for (ServerWorld serverWorld : this.getWorlds()) {
+            if (!bl) {
+                LOGGER.info("Saving chunks for level '{}'/{}", serverWorld.getData().getName(), DimensionType.getKey(serverWorld.dimension.getType()));
             }
+
+            try {
+                serverWorld.save(null, bl2, serverWorld.savingDisabled && !bl3);
+            } catch (SessionLockException sessionLockException) {
+                LOGGER.warn(sessionLockException.getMessage());
+            }
+
+            bl4 = true;
         }
+
+        ServerWorld serverWorld2 = this.getWorld(DimensionType.OVERWORLD);
+        WorldData worldData = serverWorld2.getData();
+        serverWorld2.getWorldBorder().m_06498337(worldData);
+        worldData.setCustomBossEvents(this.getCustomBossEvents().toNbt());
+        serverWorld2.m_73575718().m_92317641(worldData, this.getPlayerManager().getSingleplayerData());
+        return bl4;
     }
 
     @Override
@@ -542,11 +563,15 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
             }
         }
 
-        this.saveWorlds(false, true);
+        this.saveWorlds(false, true, false);
 
         for (ServerWorld serverWorld2 : this.getWorlds()) {
             if (serverWorld2 != null) {
-                serverWorld2.close();
+                try {
+                    serverWorld2.close();
+                } catch (IOException iOException) {
+                    LOGGER.error("Exception closing the level", iOException);
+                }
             }
         }
 
@@ -766,7 +791,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         if (this.ticks % 900 == 0) {
             this.profiler.push("save");
             this.playerManager.saveAll();
-            this.saveWorlds(true, false);
+            this.saveWorlds(true, false, false);
             this.profiler.pop();
         }
 
@@ -902,6 +927,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
             MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
             GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
             GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(string, USER_CACHE_FILE.getName()));
+            String string2 = Optional.ofNullable(optionSet.valueOf(optionSpec9)).orElse(c_74804493.m_90750633().f_22832516);
             final DedicatedServer dedicatedServer = new DedicatedServer(
                 new File(string),
                 c_74804493,
@@ -910,10 +936,10 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
                 minecraftSessionService,
                 gameProfileRepository,
                 gameProfileCache,
-                C_19746946::new
+                C_19746946::new,
+                string2
             );
             dedicatedServer.setUsername(optionSet.valueOf(optionSpec7));
-            dedicatedServer.setWorldSaveName(optionSet.valueOf(optionSpec9));
             dedicatedServer.setServerPort(optionSet.valueOf(optionSpec10));
             dedicatedServer.setDemo(optionSet.has(optionSpec3));
             dedicatedServer.enableBonusChest(optionSet.has(optionSpec4));
@@ -1075,14 +1101,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         return this.worldSaveName;
     }
 
-    public void setWorldSaveName(String string) {
-        this.worldSaveName = string;
-    }
-
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setWorldName(String string) {
         this.worldName = string;
@@ -1091,6 +1109,10 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
+    }
+
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty) {
@@ -1148,7 +1170,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         if (this.playerManager != null) {
             snooper.putDynamic("players_current", this.getPlayerCount());
             snooper.putDynamic("players_max", this.getMaxPlayerCount());
-            snooper.putDynamic("players_seen", this.playerManager.getSavedIds().length);
+            snooper.putDynamic("players_seen", this.getWorld(DimensionType.OVERWORLD).m_73575718().m_96794794().length);
         }
 
         snooper.putDynamic("uses_auth", this.onlineMode);
@@ -1270,13 +1292,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         return this.connection;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract boolean publish(GameMode gameMode, boolean bl, int i);
@@ -1289,13 +1311,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.profiling = true;
     }
 
-    public int getSpawnProtectionRadius() {
-        return 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    public int getSpawnProtectionRadius() {
+        return 16;
     }
 
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
@@ -1497,6 +1519,11 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.enforceWhitelist = bl;
     }
 
+    @Environment(EnvType.CLIENT)
+    public float getAverageTickTime() {
+        return this.averageTickTime;
+    }
+
     public int getPermissions(GameProfile gameProfile) {
         if (this.getPlayerManager().isOp(gameProfile)) {
             OpEntry opEntry = this.getPlayerManager().getOps().get(gameProfile);
@@ -1518,18 +1545,13 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getAverageTickTime() {
-        return this.averageTickTime;
+    public C_78821150 m_87981447() {
+        return this.profiler;
     }
 
     @Environment(EnvType.CLIENT)
     public FrameTimeLogger m_14131051() {
         return this.f_18532875;
-    }
-
-    public C_78821150 m_87981447() {
-        return this.profiler;
     }
 }
 
