@@ -29,7 +29,7 @@ public class OptimizeWorldScreen extends Screen {
 
     public OptimizeWorldScreen(ConfirmationListener confirmationListener, String string, WorldStorageSource worldStorageSource) {
         this.f_9606486 = confirmationListener;
-        this.f_5102854 = new C_7124129(string, worldStorageSource, worldStorageSource.getData(string));
+        this.f_5102854 = new C_7124129(string, worldStorageSource, worldStorageSource.needsConversion(string));
     }
 
     @Override

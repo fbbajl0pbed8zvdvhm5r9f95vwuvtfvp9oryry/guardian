@@ -122,11 +122,7 @@ public class C_6865611 implements LootEntityProperty {
 
         public C_6865611 m_6542729(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "block"));
-            Block block = Registry.BLOCK.getOrDefault(identifier);
-            if (block == null) {
-                throw new IllegalArgumentException("Can't find block " + identifier);
-            }
-
+            Block block = Registry.BLOCK.m_6375686(identifier).orElseThrow(() -> new IllegalArgumentException("Can't find block " + identifier));
             StateDefinition<Block, BlockState> stateDefinition = block.stateDefinition();
             Map<Property<?>, Object> map = Maps.newHashMap();
             if (jsonObject.has("properties")) {

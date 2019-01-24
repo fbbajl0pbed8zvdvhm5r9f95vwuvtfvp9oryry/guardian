@@ -33,12 +33,7 @@ public class StatusEffectArgument implements ArgumentType<StatusEffect> {
 
     public StatusEffect parse(StringReader stringReader) throws CommandSyntaxException {
         Identifier identifier = Identifier.parse(stringReader);
-        StatusEffect statusEffect = Registry.STATUS_EFFECT.getOrDefault(identifier);
-        if (statusEffect == null) {
-            throw UNKNOWN_STATUS_EFFECT_EXCEPTION.create(identifier);
-        } else {
-            return statusEffect;
-        }
+        return Registry.STATUS_EFFECT.m_6375686(identifier).orElseThrow(() -> UNKNOWN_STATUS_EFFECT_EXCEPTION.create(identifier));
     }
 
     @Override

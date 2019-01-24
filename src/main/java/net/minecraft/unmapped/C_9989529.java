@@ -54,11 +54,9 @@ public class C_9989529 implements LootEntityProperty {
 
         public C_9989529 m_6542729(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "enchantment"));
-            Enchantment enchantment = Registry.ENCHANTMENT.getOrDefault(identifier);
-            if (enchantment == null) {
-                throw new JsonParseException("Invalid enchantment id: " + identifier);
-            }
-
+            Enchantment enchantment = Registry.ENCHANTMENT
+                .m_6375686(identifier)
+                .orElseThrow(() -> new JsonParseException("Invalid enchantment id: " + identifier));
             float[] fs = JsonUtils.deserialize(jsonObject, "chances", jsonDeserializationContext, float[].class);
             return new C_9989529(enchantment, fs);
         }

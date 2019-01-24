@@ -309,14 +309,12 @@ public class BlockStateParser {
     public void parseBlock() throws CommandSyntaxException {
         int i = this.reader.getCursor();
         this.id = Identifier.parse(this.reader);
-        if (Registry.BLOCK.containsKey(this.id)) {
-            Block block = Registry.BLOCK.getOrDefault(this.id);
-            this.definition = block.stateDefinition();
-            this.state = block.defaultState();
-        } else {
+        Block block = Registry.BLOCK.m_6375686(this.id).orElseThrow(() -> {
             this.reader.setCursor(i);
-            throw INVALID_ID_EXCEPTION.createWithContext(this.reader, this.id.toString());
-        }
+            return INVALID_ID_EXCEPTION.createWithContext(this.reader, this.id.toString());
+        });
+        this.definition = block.stateDefinition();
+        this.state = block.defaultState();
     }
 
     public void parseTag() throws CommandSyntaxException {

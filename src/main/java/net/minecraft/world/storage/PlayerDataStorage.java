@@ -9,7 +9,5 @@ public interface PlayerDataStorage {
 
     @Nullable
     NbtCompound loadPlayerData(PlayerEntity playerEntity);
-
-    String[] getSavedPlayerIds();
 }
 

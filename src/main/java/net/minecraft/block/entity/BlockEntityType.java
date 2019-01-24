@@ -97,12 +97,6 @@ public class BlockEntityType<T extends BlockEntity> {
         return (T)this.factory.get();
     }
 
-    @Nullable
-    static BlockEntity create(String string) {
-        BlockEntityType<?> blockEntityType = Registry.BLOCK_ENTITY_TYPE.getOrDefault(new Identifier(string));
-        return blockEntityType == null ? null : blockEntityType.create();
-    }
-
     public static final class Builder<T extends BlockEntity> {
         private final Supplier<? extends T> factory;
 

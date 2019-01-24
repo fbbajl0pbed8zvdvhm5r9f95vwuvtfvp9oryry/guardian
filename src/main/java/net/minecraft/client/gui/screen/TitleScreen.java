@@ -27,7 +27,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.realms.RealmsBridge;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
-import net.minecraft.server.world.DemoServerWorld;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.StringUtils;
 import net.minecraft.unmapped.C_7960165;
@@ -214,7 +214,7 @@ public class TitleScreen extends Screen {
         this.addButton(new ButtonWidget(11, this.width / 2 - 100, i, I18n.translate("menu.playdemo")) {
             @Override
             public void click(double d, double e) {
-                TitleScreen.this.minecraft.startGame("Demo_World", "Demo_World", DemoServerWorld.SETTINGS);
+                TitleScreen.this.minecraft.startGame("Demo_World", "Demo_World", MinecraftServer.f_5739802);
             }
         });
         this.buttonResetDemo = this.addButton(
@@ -222,7 +222,7 @@ public class TitleScreen extends Screen {
                 @Override
                 public void click(double d, double e) {
                     WorldStorageSource worldStorageSource = TitleScreen.this.minecraft.getWorldStorageSource();
-                    WorldData worldData = worldStorageSource.getData("Demo_World");
+                    WorldData worldData = worldStorageSource.needsConversion("Demo_World");
                     if (worldData != null) {
                         TitleScreen.this.minecraft
                             .openScreen(
@@ -240,7 +240,7 @@ public class TitleScreen extends Screen {
             }
         );
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
-        WorldData worldData = worldStorageSource.getData("Demo_World");
+        WorldData worldData = worldStorageSource.needsConversion("Demo_World");
         if (worldData == null) {
             this.buttonResetDemo.active = false;
         }
@@ -255,7 +255,6 @@ public class TitleScreen extends Screen {
     public void confirmResult(boolean bl, int i) {
         if (bl && i == 12) {
             WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
-            worldStorageSource.flush();
             worldStorageSource.delete("Demo_World");
             this.minecraft.openScreen(this);
         } else if (i == 12) {

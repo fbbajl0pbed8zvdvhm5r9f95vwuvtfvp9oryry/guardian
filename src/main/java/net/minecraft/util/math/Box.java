@@ -220,10 +220,22 @@ public class Box {
     }
 
     public double getAverageSideLength() {
-        double d = this.maxX - this.minX;
-        double e = this.maxY - this.minY;
-        double f = this.maxZ - this.minZ;
+        double d = this.m_4710569();
+        double e = this.m_9111921();
+        double f = this.m_8770932();
         return (d + e + f) / 3.0;
+    }
+
+    public double m_4710569() {
+        return this.maxX - this.minX;
+    }
+
+    public double m_9111921() {
+        return this.maxY - this.minY;
+    }
+
+    public double m_8770932() {
+        return this.maxZ - this.minZ;
     }
 
     public Box contract(double d, double e, double f) {
@@ -324,12 +336,6 @@ public class Box {
         return "box[" + this.minX + ", " + this.minY + ", " + this.minZ + " -> " + this.maxX + ", " + this.maxY + ", " + this.maxZ + "]";
     }
 
-    public Vec3d center() {
-        return new Vec3d(
-            MathHelper.m_4848186(0.5, this.minX, this.maxX), MathHelper.m_4848186(0.5, this.minY, this.maxY), MathHelper.m_4848186(0.5, this.minZ, this.maxZ)
-        );
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isInvalid() {
         return Double.isNaN(this.minX)
@@ -338,6 +344,12 @@ public class Box {
             || Double.isNaN(this.maxX)
             || Double.isNaN(this.maxY)
             || Double.isNaN(this.maxZ);
+    }
+
+    public Vec3d center() {
+        return new Vec3d(
+            MathHelper.m_4848186(0.5, this.minX, this.maxX), MathHelper.m_4848186(0.5, this.minY, this.maxY), MathHelper.m_4848186(0.5, this.minZ, this.maxZ)
+        );
     }
 }
 

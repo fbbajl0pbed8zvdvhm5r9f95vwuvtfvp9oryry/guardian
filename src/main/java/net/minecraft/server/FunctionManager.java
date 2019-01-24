@@ -9,6 +9,7 @@ import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import javax.annotation.Nullable;
@@ -35,9 +36,7 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
     private final Map<Identifier, CommandFunction> customFunctions = Maps.newHashMap();
     private final ArrayDeque<FunctionManager.QueuedCommand> queuedCommands = new ArrayDeque<>();
     private boolean isInFunction;
-    private final TagCollection<CommandFunction> tags = new TagCollection<>(
-        identifier -> this.get(identifier) != null, this::get, "tags/functions", true, "function"
-    );
+    private final TagCollection<CommandFunction> tags = new TagCollection<>(this::get, "tags/functions", true, "function");
     private final List<CommandFunction> functions = Lists.newArrayList();
     private boolean loaded;
 
@@ -45,9 +44,8 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
         this.server = minecraftServer;
     }
 
-    @Nullable
-    public CommandFunction get(Identifier identifier) {
-        return this.customFunctions.get(identifier);
+    public Optional<CommandFunction> get(Identifier identifier) {
+        return Optional.ofNullable(this.customFunctions.get(identifier));
     }
 
     public MinecraftServer getServer() {

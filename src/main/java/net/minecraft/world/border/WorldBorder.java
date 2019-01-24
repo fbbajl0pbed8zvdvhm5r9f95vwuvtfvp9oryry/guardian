@@ -4,12 +4,16 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.shape.BooleanOp;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.WorldData;
 
 public class WorldBorder {
     private final List<WorldBorderListener> listeners = Lists.newArrayList();
@@ -42,6 +46,10 @@ public class WorldBorder {
 
     public double getDistanceFrom(Entity entity) {
         return this.getDistanceFrom(entity.x, entity.z);
+    }
+
+    public VoxelShape m_5270294() {
+        return this.extent.m_7128022();
     }
 
     public double getDistanceFrom(double d, double e) {
@@ -195,6 +203,31 @@ public class WorldBorder {
         this.extent = this.extent.tick();
     }
 
+    public void m_9530823(WorldData worldData) {
+        worldData.setBorderSize(this.getLerpSize());
+        worldData.setBorderCenterX(this.getCenterX());
+        worldData.setBorderCenterZ(this.getCenterZ());
+        worldData.setBorderSafeZone(this.getSafeZone());
+        worldData.setBorderDamagePerBlock(this.getDamagePerBlock());
+        worldData.setBorderWarningBlocks(this.getWarningDistance());
+        worldData.setBorderWarningTime(this.getWarningTime());
+        worldData.setBorderSizeLerpTarget(this.getSizeLerpTarget());
+        worldData.setBorderSizeLerpTime(this.getLerpTime());
+    }
+
+    public void m_2883302(WorldData worldData) {
+        this.setCenter(worldData.getBorderCenterX(), worldData.getBorderCenterZ());
+        this.setDamagePerBlock(worldData.getBorderDamagePerBlock());
+        this.setSafeZone(worldData.getBorderSafeZone());
+        this.setWarningDistance(worldData.getBorderWarningBlocks());
+        this.setWarningTime(worldData.getBorderWarningTime());
+        if (worldData.getBorderSizeLerpTime() > 0L) {
+            this.setSize(worldData.getBorderSize(), worldData.getBorderSizeLerpTarget(), worldData.getBorderSizeLerpTime());
+        } else {
+            this.setSize(worldData.getBorderSize());
+        }
+    }
+
     class DynamicExtent implements WorldBorder.Extent {
         private final double lerpSize;
         private final double lerpSizeTarget;
@@ -270,6 +303,22 @@ public class WorldBorder {
         public WorldBorder.Extent tick() {
             return this.getLerpTime() <= 0L ? WorldBorder.this.new StaticExtent(this.lerpSizeTarget) : this;
         }
+
+        @Override
+        public VoxelShape m_7128022() {
+            return VoxelShapes.join(
+                VoxelShapes.f_3307298,
+                VoxelShapes.block(
+                    Math.floor(this.getMinX()),
+                    Double.NEGATIVE_INFINITY,
+                    Math.floor(this.getMinZ()),
+                    Math.ceil(this.getMaxX()),
+                    Double.POSITIVE_INFINITY,
+                    Math.ceil(this.getMaxZ())
+                ),
+                BooleanOp.ONLY_FIRST
+            );
+        }
     }
 
     interface Extent {
@@ -298,6 +347,8 @@ public class WorldBorder {
         void onCenterChanged();
 
         WorldBorder.Extent tick();
+
+        VoxelShape m_7128022();
     }
 
     class StaticExtent implements WorldBorder.Extent {
@@ -306,6 +357,7 @@ public class WorldBorder {
         private double minZ;
         private double maxX;
         private double maxZ;
+        private VoxelShape f_5825054;
 
         public StaticExtent(double d) {
             this.lerpSize = d;
@@ -364,6 +416,18 @@ public class WorldBorder {
             this.minZ = Math.max(WorldBorder.this.getCenterZ() - this.lerpSize / 2.0, -WorldBorder.this.maxSize);
             this.maxX = Math.min(WorldBorder.this.getCenterX() + this.lerpSize / 2.0, WorldBorder.this.maxSize);
             this.maxZ = Math.min(WorldBorder.this.getCenterZ() + this.lerpSize / 2.0, WorldBorder.this.maxSize);
+            this.f_5825054 = VoxelShapes.join(
+                VoxelShapes.f_3307298,
+                VoxelShapes.block(
+                    Math.floor(this.getMinX()),
+                    Double.NEGATIVE_INFINITY,
+                    Math.floor(this.getMinZ()),
+                    Math.ceil(this.getMaxX()),
+                    Double.POSITIVE_INFINITY,
+                    Math.ceil(this.getMaxZ())
+                ),
+                BooleanOp.ONLY_FIRST
+            );
         }
 
         @Override
@@ -379,6 +443,11 @@ public class WorldBorder {
         @Override
         public WorldBorder.Extent tick() {
             return this;
+        }
+
+        @Override
+        public VoxelShape m_7128022() {
+            return this.f_5825054;
         }
     }
 }

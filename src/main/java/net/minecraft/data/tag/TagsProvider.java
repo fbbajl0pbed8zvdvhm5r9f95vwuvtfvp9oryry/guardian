@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Map.Entry;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
@@ -39,7 +40,7 @@ public abstract class TagsProvider<T> implements DataProvider {
     public void run(HashCache hashCache) throws IOException {
         this.builders.clear();
         this.addTags();
-        TagCollection<T> tagCollection = new TagCollection<>(identifierx -> false, identifierx -> null, "", false, "generated");
+        TagCollection<T> tagCollection = new TagCollection<>(identifierx -> Optional.empty(), "", false, "generated");
 
         for (Entry<Tag<T>, Tag.Builder<T>> entry : this.builders.entrySet()) {
             Identifier identifier = entry.getKey().getId();

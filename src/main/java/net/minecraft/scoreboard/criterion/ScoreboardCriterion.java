@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
-import javax.annotation.Nullable;
+import java.util.Optional;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.StatType;
 import net.minecraft.text.Formatting;
@@ -74,25 +74,21 @@ public class ScoreboardCriterion {
         BY_NAME.put(string, this);
     }
 
-    @Nullable
-    public static ScoreboardCriterion byName(String string) {
+    public static Optional<ScoreboardCriterion> byName(String string) {
         if (BY_NAME.containsKey(string)) {
-            return BY_NAME.get(string);
+            return Optional.of(BY_NAME.get(string));
         }
 
         int i = string.indexOf(58);
-        if (i < 0) {
-            return null;
-        }
-
-        StatType<?> statType = Registry.STAT.getOrDefault(Identifier.split(string.substring(0, i), '.'));
-        return statType == null ? null : getStat(statType, Identifier.split(string.substring(i + 1), '.'));
+        return i < 0
+            ? Optional.empty()
+            : Registry.STAT
+                .m_6375686(Identifier.split(string.substring(0, i), '.'))
+                .flatMap(statType -> getStat((StatType<?>)statType, Identifier.split(string.substring(i + 1), '.')));
     }
 
-    @Nullable
-    private static <T> ScoreboardCriterion getStat(StatType<T> statType, Identifier identifier) {
-        Registry<T> registry = statType.getRegistry();
-        return registry.containsKey(identifier) ? statType.get(registry.getOrDefault(identifier)) : null;
+    private static <T> Optional<ScoreboardCriterion> getStat(StatType<T> statType, Identifier identifier) {
+        return statType.getRegistry().m_6375686(identifier).map(statType::get);
     }
 
     public String getName() {

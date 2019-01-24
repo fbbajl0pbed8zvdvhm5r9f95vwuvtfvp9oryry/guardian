@@ -20,6 +20,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.BushBlock;
 import net.minecraft.block.CarrotsBlock;
 import net.minecraft.block.CocoaBlock;
+import net.minecraft.block.ComposterBlock;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FlowerPotBlock;
 import net.minecraft.block.NetherWartBlock;
@@ -711,7 +712,6 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
         this.m_0404234(Blocks.DIORITE_WALL);
         this.m_0404234(Blocks.LOOM);
         this.m_0404234(Blocks.SCAFFOLDING);
-        this.m_0404234(Blocks.COMPOSTER);
         this.m_8782092(Blocks.FARMLAND, Blocks.DIRT);
         this.m_8782092(Blocks.TRIPWIRE, Items.STRING);
         this.m_8782092(Blocks.GRASS_PATH, Blocks.DIRT);
@@ -858,6 +858,16 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
                                     )
                             )
                         )
+                )
+        );
+        this.m_0222726(
+            Blocks.COMPOSTER,
+            blockx -> LootTable.m_5881852()
+                .m_0503544(LootPool.m_1751991().m_1067004((LootPoolEntry.C_6897528<?>)m_3229080(blockx, ItemLootEntry.m_5494999(Items.COMPOSTER))))
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1067004(ItemLootEntry.m_5494999(Items.BONE_MEAL))
+                        .m_3259801(C_6865611.m_5085280(blockx).m_8940967(ComposterBlock.LEVEL, 8))
                 )
         );
         this.m_0222726(Blocks.BEACON, C_2823217::m_0195010);

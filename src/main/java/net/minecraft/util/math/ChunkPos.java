@@ -73,6 +73,22 @@ public class ChunkPos {
         return (this.z << 4) + 15;
     }
 
+    public int getRegionX() {
+        return this.x >> 5;
+    }
+
+    public int getRegionZ() {
+        return this.z >> 5;
+    }
+
+    public int getRegionLocalX() {
+        return this.x & 31;
+    }
+
+    public int getRegionLocalZ() {
+        return this.z & 31;
+    }
+
     public BlockPos getBlockPos(int i, int j, int k) {
         return new BlockPos((this.x << 4) + i, j, (this.z << 4) + k);
     }

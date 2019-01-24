@@ -77,12 +77,12 @@ public class CampfireBlock extends BlockWithBlockEntity implements C_1435238 {
     }
 
     @Override
-    public void onSteppedOn(World world, BlockPos blockPos, Entity entity) {
-        if (!entity.isImmuneToFire() && entity instanceof LivingEntity && !EnchantmentHelper.getFrostWalkerLevel((LivingEntity)entity)) {
+    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
+        if (!entity.isImmuneToFire() && blockState.get(LIT) && entity instanceof LivingEntity && !EnchantmentHelper.getFrostWalkerLevel((LivingEntity)entity)) {
             entity.takeDamage(DamageSource.FIRE, 1.0F);
         }
 
-        super.onSteppedOn(world, blockPos, entity);
+        super.onEntityCollision(blockState, world, blockPos, entity);
     }
 
     @Override
@@ -102,11 +102,11 @@ public class CampfireBlock extends BlockWithBlockEntity implements C_1435238 {
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         WorldAccess worldAccess = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
-        FluidState fluidState = worldAccess.getFluidState(blockPos);
+        boolean bl = worldAccess.getFluidState(blockPos).getFluid() == Fluids.WATER;
         return this.defaultState()
-            .set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER)
+            .set(WATERLOGGED, bl)
             .set(FIRE_SIGNAL, this.isBelowBlockHayBale(worldAccess.getBlockState(blockPos.down())))
-            .set(LIT, fluidState.isEmpty())
+            .set(LIT, !bl)
             .set(FACING, blockPlaceContext.getFacing());
     }
 

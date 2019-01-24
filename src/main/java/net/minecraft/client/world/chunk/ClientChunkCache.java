@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.unmapped.C_5079592;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
@@ -37,7 +38,7 @@ public class ClientChunkCache extends ChunkSource {
 
     public ClientChunkCache(World world) {
         this.f_0087004 = world;
-        this.empty = new EmptyChunk(world, 0, 0);
+        this.empty = new EmptyChunk(world, new ChunkPos(0, 0));
         this.f_6983895 = new C_5079592(this, true, world.getDimension().hasSkyLight());
     }
 
@@ -77,7 +78,7 @@ public class ClientChunkCache extends ChunkSource {
             int l = this.f_7152168.m_2779511(i, j);
             WorldChunk worldChunk = this.f_7152168.f_6742984.get(l);
             if (worldChunk == null) {
-                worldChunk = new WorldChunk(world, i, j, new Biome[256]);
+                worldChunk = new WorldChunk(world, new ChunkPos(i, j), new Biome[256]);
                 this.f_7152168.f_6742984.set(l, worldChunk);
                 this.f_0919140++;
             }

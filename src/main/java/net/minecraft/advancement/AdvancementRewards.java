@@ -83,10 +83,12 @@ public class AdvancementRewards {
         }
 
         MinecraftServer minecraftServer = serverPlayerEntity.server;
-        CommandFunction commandFunction = this.function.get(minecraftServer.getFunctions());
-        if (commandFunction != null) {
-            minecraftServer.getFunctions().run(commandFunction, serverPlayerEntity.createCommandSourceStack().silent().withPermissions(2));
-        }
+        this.function
+            .get(minecraftServer.getFunctions())
+            .ifPresent(
+                commandFunction -> minecraftServer.getFunctions()
+                    .run(commandFunction, serverPlayerEntity.createCommandSourceStack().silent().withPermissions(2))
+            );
     }
 
     @Override

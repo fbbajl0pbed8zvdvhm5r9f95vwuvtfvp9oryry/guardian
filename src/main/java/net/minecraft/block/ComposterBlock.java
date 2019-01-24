@@ -144,6 +144,13 @@ public class ComposterBlock extends Block implements InventoryMaker {
     }
 
     @Override
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.get(LEVEL) == 7) {
+            world.getBlockTicks().scheduleTick(blockPos, blockState.getBlock(), 20);
+        }
+    }
+
+    @Override
     public boolean use(
         BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {

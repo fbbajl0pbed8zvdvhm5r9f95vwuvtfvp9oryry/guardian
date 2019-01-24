@@ -88,6 +88,7 @@ public class C_1106722 {
         m_0095097(C_1533903.f_4433999, ShulkerInventoryScreen::new);
         m_0095097(C_1533903.f_4014549, C_9349631::new);
         m_0095097(C_1533903.f_9211856, C_0194897::new);
+        m_0095097(C_1533903.f_1157197, C_1043478::new);
     }
 
     @Environment(EnvType.CLIENT)

@@ -145,14 +145,11 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     public static Block getBlock(String string) {
         try {
             Identifier identifier = new Identifier(string);
-            if (Registry.BLOCK.containsKey(identifier)) {
-                return Registry.BLOCK.getOrDefault(identifier);
-            }
+            return Registry.BLOCK.m_6375686(identifier).orElse(null);
         } catch (IllegalArgumentException illegalArgumentException) {
             LOGGER.warn("Invalid blockstate: {}", string, illegalArgumentException);
+            return null;
         }
-
-        return null;
     }
 
     public Biome getBiome() {

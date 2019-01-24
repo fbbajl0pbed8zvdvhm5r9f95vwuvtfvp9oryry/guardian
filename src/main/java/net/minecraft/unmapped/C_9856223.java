@@ -1,13 +1,14 @@
 package net.minecraft.unmapped;
 
 import java.util.Collection;
+import java.util.Optional;
 import net.minecraft.entity.EntityType;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.Tag;
 import net.minecraft.tag.TagCollection;
 
 public class C_9856223 {
-    private static TagCollection<EntityType<?>> f_3620348 = new TagCollection<>(identifier -> false, identifier -> null, "", false, "");
+    private static TagCollection<EntityType<?>> f_3620348 = new TagCollection<>(identifier -> Optional.empty(), "", false, "");
     private static int f_5041318;
     public static final Tag<EntityType<?>> f_8256137 = m_9467812("skeletons");
 

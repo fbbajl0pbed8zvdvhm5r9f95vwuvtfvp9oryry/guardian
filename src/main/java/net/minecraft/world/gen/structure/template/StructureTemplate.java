@@ -5,6 +5,7 @@ import com.mojang.datafixers.util.Pair;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
@@ -367,21 +368,21 @@ public class StructureTemplate {
                 nbtList.add(new NbtDouble(vec3d2.z));
                 nbtCompound.put("Pos", nbtList);
                 nbtCompound.putUuid("UUID", UUID.randomUUID());
-
-                Entity entity;
-                try {
-                    entity = EntityType.create(nbtCompound, worldAccess.getWorld());
-                } catch (Exception exception) {
-                    entity = null;
-                }
-
-                if (entity != null) {
+                m_5608384(worldAccess, nbtCompound).ifPresent(entity -> {
                     float f = entity.mirror(blockMirror);
                     f += entity.yaw - entity.rotate(blockRotation);
                     entity.setPositionAndAngles(vec3d2.x, vec3d2.y, vec3d2.z, f, entity.pitch);
                     worldAccess.addEntity(entity);
-                }
+                });
             }
+        }
+    }
+
+    private static Optional<Entity> m_5608384(WorldAccess worldAccess, NbtCompound nbtCompound) {
+        try {
+            return EntityType.create(nbtCompound, worldAccess.getWorld());
+        } catch (Exception exception) {
+            return Optional.empty();
         }
     }
 

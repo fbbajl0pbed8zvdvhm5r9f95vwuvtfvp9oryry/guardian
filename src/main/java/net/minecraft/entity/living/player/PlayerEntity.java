@@ -568,9 +568,9 @@ public abstract class PlayerEntity extends LivingEntity {
     private void playShoulderAmbientSound(@Nullable NbtCompound nbtCompound) {
         if (nbtCompound != null && !nbtCompound.contains("Silent") || !nbtCompound.getBoolean("Silent")) {
             String string = nbtCompound.getString("id");
-            if (EntityType.getType(string) == EntityType.PARROT) {
-                ParrotEntity.playAmbientSound(this.world, this);
-            }
+            EntityType.getType(string)
+                .filter(entityType -> entityType == EntityType.PARROT)
+                .ifPresent(entityType -> ParrotEntity.playAmbientSound(this.world, this));
         }
     }
 
@@ -1853,13 +1853,14 @@ public abstract class PlayerEntity extends LivingEntity {
 
     private void dropShoulderEntity(@Nullable NbtCompound nbtCompound) {
         if (!this.world.isClient && !nbtCompound.isEmpty()) {
-            Entity entity = EntityType.create(nbtCompound, this.world);
-            if (entity instanceof TameableEntity) {
-                ((TameableEntity)entity).setOwnerUuid(this.uuid);
-            }
+            EntityType.create(nbtCompound, this.world).ifPresent(entity -> {
+                if (entity instanceof TameableEntity) {
+                    ((TameableEntity)entity).setOwnerUuid(this.uuid);
+                }
 
-            entity.setPosition(this.x, this.y + 0.7F, this.z);
-            this.world.addEntity(entity);
+                entity.setPosition(this.x, this.y + 0.7F, this.z);
+                this.world.addEntity(entity);
+            });
         }
     }
 

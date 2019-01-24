@@ -1315,7 +1315,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(mapDataS2CPacket, this, this.minecraft);
         MapRenderer mapRenderer = this.minecraft.gameRenderer.getMapRenderer();
         String string = FilledMapItem.m_9435061(mapDataS2CPacket.getId());
-        SavedMapData savedMapData = FilledMapItem.loadMapData(this.minecraft.world, string);
+        SavedMapData savedMapData = this.minecraft.world.m_0073212(string);
         if (savedMapData == null) {
             savedMapData = new SavedMapData(string);
             if (mapRenderer.getTexture(string) != null) {
@@ -1325,7 +1325,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 }
             }
 
-            this.minecraft.world.setSavedData(DimensionType.OVERWORLD, string, savedMapData);
+            this.minecraft.world.m_1467403(savedMapData);
         }
 
         mapDataS2CPacket.apply(savedMapData);

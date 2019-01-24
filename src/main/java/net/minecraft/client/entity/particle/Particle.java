@@ -2,16 +2,15 @@ package net.minecraft.client.entity.particle;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import java.util.Random;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.entity.Entity;
+import net.minecraft.unmapped.C_2273071;
 import net.minecraft.unmapped.C_5953599;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -289,24 +288,18 @@ public class Particle {
         double g = d;
         double h = e;
         double i = f;
-        if (this.hasPhysics && (d != 0.0 || e != 0.0 || f != 0.0)) {
-            C_5953599<VoxelShape> c_5953599 = new C_5953599<>(this.world.getCollisions(null, this.getShape(), d, e, f));
-            e = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, this.getShape(), c_5953599.m_6651471(), e);
-            this.setShape(this.getShape().moved(0.0, e, 0.0));
-            d = VoxelShapes.calculateMaxOffset(Direction.Axis.X, this.getShape(), c_5953599.m_6651471(), d);
-            if (d != 0.0) {
-                this.setShape(this.getShape().moved(d, 0.0, 0.0));
-            }
-
-            f = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, this.getShape(), c_5953599.m_6651471(), f);
-            if (f != 0.0) {
-                this.setShape(this.getShape().moved(0.0, 0.0, f));
-            }
-        } else {
-            this.setShape(this.getShape().moved(d, e, f));
+        if (this.hasPhysics && d != 0.0 || e != 0.0 || f != 0.0) {
+            Vec3d vec3d = Entity.m_8958926(new Vec3d(d, e, f), this.getShape(), this.world, C_2273071.m_3265165(), new C_5953599<>(Stream.empty()));
+            d = vec3d.x;
+            e = vec3d.y;
+            f = vec3d.z;
         }
 
-        this.setPosFromShape();
+        if (d != 0.0 || e != 0.0 || f != 0.0) {
+            this.setShape(this.getShape().moved(d, e, f));
+            this.setPosFromShape();
+        }
+
         this.onGround = h != e && h < 0.0;
         if (g != d) {
             this.velocityX = 0.0;

@@ -102,11 +102,9 @@ public class C_5859706 extends LootItemFunction {
             if (jsonObject.has("effects")) {
                 for (JsonElement jsonElement : JsonUtils.getJsonArray(jsonObject, "effects")) {
                     String string = JsonUtils.getString(jsonElement.getAsJsonObject(), "type");
-                    StatusEffect statusEffect = Registry.STATUS_EFFECT.getOrDefault(new Identifier(string));
-                    if (statusEffect == null) {
-                        throw new JsonSyntaxException("Unknown mob effect '" + string + "'");
-                    }
-
+                    StatusEffect statusEffect = Registry.STATUS_EFFECT
+                        .m_6375686(new Identifier(string))
+                        .orElseThrow(() -> new JsonSyntaxException("Unknown mob effect '" + string + "'"));
                     RandomNumberBounds randomNumberBounds = JsonUtils.deserialize(
                         jsonElement.getAsJsonObject(), "duration", jsonDeserializationContext, RandomNumberBounds.class
                     );

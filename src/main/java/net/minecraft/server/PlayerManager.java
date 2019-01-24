@@ -18,6 +18,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -62,7 +63,6 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.border.WorldBorderListener;
-import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.storage.PlayerDataStorage;
 import org.apache.logging.log4j.LogManager;
@@ -172,7 +172,7 @@ public abstract class PlayerManager {
 
         if (nbtCompound != null && nbtCompound.contains("RootVehicle", 10)) {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("RootVehicle");
-            Entity entity = AnvilChunkStorage.loadEntity(nbtCompound2.getCompound("Entity"), serverWorld, true);
+            Entity entity = EntityType.m_6679872(nbtCompound2.getCompound("Entity"), serverWorld, true);
             if (entity != null) {
                 UUID uUID = nbtCompound2.getUuid("Attach");
                 if (entity.getUuid().equals(uUID)) {
@@ -220,7 +220,7 @@ public abstract class PlayerManager {
     }
 
     public void setWorld(ServerWorld serverWorld) {
-        this.dataStorage = serverWorld.getStorage().getPlayerDataStorage();
+        this.dataStorage = serverWorld.m_6545005();
         serverWorld.getWorldBorder().addListener(new WorldBorderListener() {
             @Override
             public void onSizeChanged(WorldBorder worldBorder, double d) {
@@ -768,10 +768,6 @@ public abstract class PlayerManager {
         return this.maxPlayerCount;
     }
 
-    public String[] getSavedIds() {
-        return this.server.getWorld(DimensionType.OVERWORLD).getStorage().getPlayerDataStorage().getSavedPlayerIds();
-    }
-
     public boolean isWhitelistEnforced() {
         return this.enforceWhitelist;
     }
@@ -844,7 +840,7 @@ public abstract class PlayerManager {
         UUID uUID = playerEntity.getUuid();
         ServerPlayerStats serverPlayerStats = uUID == null ? null : this.stats.get(uUID);
         if (serverPlayerStats == null) {
-            File file = new File(this.server.getWorld(DimensionType.OVERWORLD).getStorage().getDirectory(), "stats");
+            File file = new File(this.server.getWorld(DimensionType.OVERWORLD).m_6545005().m_5319974(), "stats");
             File file2 = new File(file, uUID + ".json");
             if (!file2.exists()) {
                 File file3 = new File(file, playerEntity.getName().getString() + ".json");
@@ -864,7 +860,7 @@ public abstract class PlayerManager {
         UUID uUID = serverPlayerEntity.getUuid();
         PlayerAdvancements playerAdvancements = this.advancements.get(uUID);
         if (playerAdvancements == null) {
-            File file = new File(this.server.getWorld(DimensionType.OVERWORLD).getStorage().getDirectory(), "advancements");
+            File file = new File(this.server.getWorld(DimensionType.OVERWORLD).m_6545005().m_5319974(), "advancements");
             File file2 = new File(file, uUID + ".json");
             playerAdvancements = new PlayerAdvancements(this.server, file2, serverPlayerEntity);
             this.advancements.put(uUID, playerAdvancements);

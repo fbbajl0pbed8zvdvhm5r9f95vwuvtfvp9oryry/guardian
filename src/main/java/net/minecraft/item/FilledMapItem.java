@@ -27,7 +27,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
@@ -46,13 +45,13 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     @Nullable
-    public static SavedMapData m_9231909(ItemStack itemStack, WorldAccess worldAccess) {
-        return loadMapData(worldAccess, m_9435061(getMapId(itemStack)));
+    public static SavedMapData loadMapData(ItemStack itemStack, World world) {
+        return world.m_0073212(m_9435061(getMapId(itemStack)));
     }
 
     @Nullable
     public static SavedMapData getSavedMapData(ItemStack itemStack, World world) {
-        SavedMapData savedMapData = m_9231909(itemStack, world);
+        SavedMapData savedMapData = loadMapData(itemStack, world);
         if (savedMapData == null && !world.isClient) {
             savedMapData = create(itemStack, world, world.getData().getSpawnX(), world.getData().getSpawnZ(), 3, false, false, world.dimension.getType());
         }
@@ -66,21 +65,16 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     private static SavedMapData create(ItemStack itemStack, World world, int i, int j, int k, boolean bl, boolean bl2, DimensionType dimensionType) {
-        int l = world.getSavedDataCount(DimensionType.OVERWORLD, "map");
+        int l = world.m_8426500();
         SavedMapData savedMapData = new SavedMapData(m_9435061(l));
         savedMapData.update(i, j, k, bl, bl2, dimensionType);
-        world.setSavedData(DimensionType.OVERWORLD, savedMapData.getId(), savedMapData);
+        world.m_1467403(savedMapData);
         itemStack.getOrCreateNbt().putInt("map", l);
         return savedMapData;
     }
 
     public static String m_9435061(int i) {
         return "map_" + i;
-    }
-
-    @Nullable
-    public static SavedMapData loadMapData(WorldAccess worldAccess, String string) {
-        return worldAccess.loadSavedData(DimensionType.OVERWORLD, SavedMapData::new, string);
     }
 
     public void update(World world, Entity entity, SavedMapData savedMapData) {

@@ -26,6 +26,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
@@ -45,7 +46,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.DebugChunkGenerator;
 import net.minecraft.world.gen.structure.StructureStart;
@@ -76,34 +76,21 @@ public class WorldChunk implements ChunkAccess {
     private long lastSaveTime;
     private boolean dirty;
     private long inhabitedTime;
+    @Nullable
     private Supplier<ChunkHolder.C_7318955> f_0564171;
+    @Nullable
     private Consumer<WorldChunk> f_7235420;
     private final ChunkPos pos;
     private volatile boolean updateHeightMaps;
 
     @Environment(EnvType.CLIENT)
-    public WorldChunk(World world, int i, int j, Biome[] biomes) {
-        this(world, i, j, biomes, UpgradeData.EMPTY, EmptyTickList.getInstance(), EmptyTickList.getInstance(), 0L, null);
+    public WorldChunk(World world, ChunkPos chunkPos, Biome[] biomes) {
+        this(world, chunkPos, biomes, UpgradeData.EMPTY, EmptyTickList.getInstance(), EmptyTickList.getInstance(), 0L, null, null);
     }
 
     public WorldChunk(
         World world,
-        int i,
-        int j,
-        Biome[] biomes,
-        UpgradeData upgradeData,
-        TickList<Block> tickList,
-        TickList<Fluid> tickList2,
-        long l,
-        @Nullable Consumer<WorldChunk> consumer
-    ) {
-        this(world, i, j, biomes, upgradeData, tickList, tickList2, l, null, consumer);
-    }
-
-    public WorldChunk(
-        World world,
-        int i,
-        int j,
+        ChunkPos chunkPos,
         Biome[] biomes,
         UpgradeData upgradeData,
         TickList<Block> tickList,
@@ -114,7 +101,7 @@ public class WorldChunk implements ChunkAccess {
     ) {
         this.entities = new TypeInstanceMultiMap[16];
         this.world = world;
-        this.pos = new ChunkPos(i, j);
+        this.pos = chunkPos;
         this.upgradeData = upgradeData;
 
         for (HeightMap.Type type : HeightMap.Type.values()) {
@@ -123,8 +110,8 @@ public class WorldChunk implements ChunkAccess {
             }
         }
 
-        for (int k = 0; k < this.entities.length; k++) {
-            this.entities[k] = new TypeInstanceMultiMap<>(Entity.class);
+        for (int i = 0; i < this.entities.length; i++) {
+            this.entities[i] = new TypeInstanceMultiMap<>(Entity.class);
         }
 
         this.biomes = biomes;
@@ -141,25 +128,21 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
-    public WorldChunk(World world, ProtoChunk protoChunk, int i, int j) {
+    public WorldChunk(World world, ProtoChunk protoChunk) {
         this(
             world,
-            i,
-            j,
+            protoChunk.getPos(),
             protoChunk.getBiomes(),
             protoChunk.getUpgradeData(),
             protoChunk.getBlockTicks(),
             protoChunk.getFluidTicks(),
             protoChunk.getInhabitedTime(),
+            protoChunk.getSections(),
             null
         );
 
-        for (int k = 0; k < this.sections.length; k++) {
-            this.sections[k] = protoChunk.getSections()[k];
-        }
-
         for (NbtCompound nbtCompound : protoChunk.getEntities()) {
-            AnvilChunkStorage.loadEntity(nbtCompound, world, this);
+            EntityType.m_7786139(nbtCompound, world, this);
         }
 
         for (BlockEntity blockEntity : protoChunk.getBlockEntities().values()) {
@@ -168,8 +151,8 @@ public class WorldChunk implements ChunkAccess {
 
         this.pendingBlockEntities.putAll(protoChunk.getPendingBlockEntities());
 
-        for (int l = 0; l < protoChunk.getPostProcessing().length; l++) {
-            this.postProcessing[l] = protoChunk.getPostProcessing()[l];
+        for (int i = 0; i < protoChunk.getPostProcessing().length; i++) {
+            this.postProcessing[i] = protoChunk.getPostProcessing()[i];
         }
 
         this.setStructures(protoChunk.getStructureStarts());
@@ -572,11 +555,6 @@ public class WorldChunk implements ChunkAccess {
         return true;
     }
 
-    @Override
-    public Biome[] getBiomes() {
-        return this.biomes;
-    }
-
     @Environment(EnvType.CLIENT)
     public void update(PacketByteBuf packetByteBuf, NbtCompound nbtCompound, int i, boolean bl) {
         if (bl) {
@@ -627,17 +605,22 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
-    public boolean isLoaded() {
-        return this.loaded;
+    @Override
+    public Biome[] getBiomes() {
+        return this.biomes;
     }
 
-    public World getWorld() {
-        return this.world;
+    public boolean isLoaded() {
+        return this.loaded;
     }
 
     @Environment(EnvType.CLIENT)
     public void setLoaded(boolean bl) {
         this.loaded = bl;
+    }
+
+    public World getWorld() {
+        return this.world;
     }
 
     @Override

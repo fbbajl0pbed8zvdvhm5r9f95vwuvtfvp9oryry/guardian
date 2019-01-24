@@ -129,10 +129,7 @@ public class LocationPredicate {
             Biome biome = null;
             if (jsonObject.has("biome")) {
                 Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "biome"));
-                biome = Registry.BIOME.getOrDefault(identifier);
-                if (biome == null) {
-                    throw new JsonSyntaxException("Unknown biome '" + identifier + "'");
-                }
+                biome = Registry.BIOME.m_6375686(identifier).orElseThrow(() -> new JsonSyntaxException("Unknown biome '" + identifier + "'"));
             }
 
             return new LocationPredicate(floats, floats2, floats3, biome, structureFeature, dimensionType);

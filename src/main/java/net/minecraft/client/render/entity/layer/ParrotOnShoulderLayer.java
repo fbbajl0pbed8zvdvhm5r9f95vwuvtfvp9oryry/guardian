@@ -28,13 +28,13 @@ public class ParrotOnShoulderLayer<T extends PlayerEntity> extends EntityRenderL
 
     private void render(T playerEntity, float f, float g, float h, float i, float j, float k, boolean bl) {
         NbtCompound nbtCompound = bl ? playerEntity.getLeftShoulderData() : playerEntity.getRightShoulderData();
-        if (EntityType.getType(nbtCompound.getString("id")) == EntityType.PARROT) {
+        EntityType.getType(nbtCompound.getString("id")).filter(entityType -> entityType == EntityType.PARROT).ifPresent(entityType -> {
             GlStateManager.pushMatrix();
             GlStateManager.translatef(bl ? 0.4F : -0.4F, playerEntity.isSneaking() ? -1.3F : -1.5F, 0.0F);
             this.bindTexture(ParrotRenderer.PARROT_LOCATIONS[nbtCompound.getInt("Variant")]);
             this.model.m_8306649(f, g, i, j, k, playerEntity.ticks);
             GlStateManager.popMatrix();
-        }
+        });
     }
 
     @Override

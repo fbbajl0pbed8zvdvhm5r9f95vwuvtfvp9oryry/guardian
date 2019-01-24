@@ -2,6 +2,7 @@ package net.minecraft.entity;
 
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.types.Type;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -102,6 +103,7 @@ import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
@@ -119,7 +121,9 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.chunk.WorldChunk;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -397,9 +401,8 @@ public class EntityType<T extends Entity> {
         return Registry.ENTITY_TYPE.getKey(entityType);
     }
 
-    @Nullable
-    public static EntityType<?> getType(String string) {
-        return Registry.ENTITY_TYPE.getOrDefault(Identifier.parse(string));
+    public static Optional<EntityType<?>> getType(String string) {
+        return Registry.ENTITY_TYPE.m_6375686(Identifier.parse(string));
     }
 
     public EntityType(
@@ -572,21 +575,12 @@ public class EntityType<T extends Entity> {
         return create(world, Registry.ENTITY_TYPE.get(i));
     }
 
-    @Nullable
-    public static Entity create(NbtCompound nbtCompound, World world) {
-        Entity entity = create(world, m_2181933(nbtCompound));
-        if (entity == null) {
-            LOGGER.warn("Skipping Entity with id {}", nbtCompound.getString("id"));
-        } else {
-            entity.readNbt(nbtCompound);
-        }
-
-        return entity;
-    }
-
-    @Nullable
-    private static Entity create(World world, @Nullable EntityType<?> entityType) {
-        return entityType == null ? null : entityType.create(world);
+    public static Optional<Entity> create(NbtCompound nbtCompound, World world) {
+        return Utils.m_1582637(
+            m_2181933(nbtCompound).map(entityType -> entityType.create(world)),
+            entity -> entity.readNbt(nbtCompound),
+            () -> LOGGER.warn("Skipping Entity with id {}", nbtCompound.getString("id"))
+        );
     }
 
     public Box m_5261786(double d, double e, double f) {
@@ -594,8 +588,70 @@ public class EntityType<T extends Entity> {
         return new Box(d - g, e, f - g, d + g, e + this.m_7219569(), f + g);
     }
 
-    public static EntityType<?> m_2181933(NbtCompound nbtCompound) {
-        return Registry.ENTITY_TYPE.getOrDefault(new Identifier(nbtCompound.getString("id")));
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    private static Entity create(World world, @Nullable EntityType<?> entityType) {
+        return entityType == null ? null : entityType.create(world);
+    }
+
+    public static Optional<EntityType<?>> m_2181933(NbtCompound nbtCompound) {
+        return Registry.ENTITY_TYPE.m_6375686(new Identifier(nbtCompound.getString("id")));
+    }
+
+    @Nullable
+    private static Entity m_9051744(NbtCompound nbtCompound, World world, Function<Entity, Entity> function) {
+        return m_3877873(nbtCompound, world).map(function).map(entity -> {
+            if (nbtCompound.contains("Passengers", 9)) {
+                NbtList nbtList = nbtCompound.getList("Passengers", 10);
+
+                for (int i = 0; i < nbtList.size(); i++) {
+                    Entity entity2 = m_9051744(nbtList.getCompound(i), world, function);
+                    if (entity2 != null) {
+                        entity2.startRiding(entity, true);
+                    }
+                }
+            }
+
+            return (Entity)entity;
+        }).orElse(null);
+    }
+
+    @Nullable
+    public static Entity m_7786139(NbtCompound nbtCompound, World world, WorldChunk worldChunk) {
+        return m_9051744(nbtCompound, world, entity -> {
+            worldChunk.addEntity(entity);
+            return entity;
+        });
+    }
+
+    @Nullable
+    public static Entity m_1920132(NbtCompound nbtCompound, World world, double d, double e, double f, boolean bl) {
+        return m_9051744(nbtCompound, world, entity -> {
+            entity.setPositionAndAngles(d, e, f, entity.yaw, entity.pitch);
+            return bl && !world.addEntity(entity) ? null : entity;
+        });
+    }
+
+    @Nullable
+    public static Entity m_6679872(NbtCompound nbtCompound, World world, boolean bl) {
+        return m_9051744(nbtCompound, world, entity -> bl && !world.addEntity(entity) ? null : entity);
+    }
+
+    private static Optional<Entity> m_3877873(NbtCompound nbtCompound, World world) {
+        try {
+            return create(nbtCompound, world);
+        } catch (RuntimeException runtimeException) {
+            LOGGER.warn("Exception loading entity: ", runtimeException);
+            return Optional.empty();
+        }
+    }
+
+    public static void m_1043021(Entity entity, WorldAccess worldAccess) {
+        if (worldAccess.addEntity(entity) && entity.hasPassengers()) {
+            for (Entity entity2 : entity.getPassengers()) {
+                m_1043021(entity2, worldAccess);
+            }
+        }
     }
 
     public static class Builder<T extends Entity> {

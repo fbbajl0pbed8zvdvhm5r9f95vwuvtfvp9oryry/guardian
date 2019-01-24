@@ -9,10 +9,10 @@ import com.google.gson.JsonParseException;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
@@ -130,7 +130,7 @@ public class Tag<T> {
             return new Tag<>(identifier, this.values, this.ordered);
         }
 
-        public Tag.Builder<T> add(Predicate<Identifier> predicate, Function<Identifier, T> function, JsonObject jsonObject) {
+        public Tag.Builder<T> add(Function<Identifier, Optional<T>> function, JsonObject jsonObject) {
             JsonArray jsonArray = JsonUtils.getJsonArray(jsonObject, "values");
             if (JsonUtils.getBooleanOrDefault(jsonObject, "replace", false)) {
                 this.values.clear();
@@ -138,16 +138,11 @@ public class Tag<T> {
 
             for (JsonElement jsonElement : jsonArray) {
                 String string = JsonUtils.asString(jsonElement, "value");
-                if (!string.startsWith("#")) {
-                    Identifier identifier = new Identifier(string);
-                    T object = function.apply(identifier);
-                    if (object == null || !predicate.test(identifier)) {
-                        throw new JsonParseException("Unknown value '" + identifier + "'");
-                    }
-
-                    this.add(object);
-                } else {
+                if (string.startsWith("#")) {
                     this.add(new Identifier(string.substring(1)));
+                } else {
+                    Identifier identifier = new Identifier(string);
+                    this.add(function.apply(identifier).orElseThrow(() -> new JsonParseException("Unknown value '" + identifier + "'")));
                 }
             }
 

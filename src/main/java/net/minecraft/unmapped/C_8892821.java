@@ -28,11 +28,9 @@ public class C_8892821<T extends SmeltingRecipe> implements RecipeSerializers<T>
         Ingredient ingredient = Ingredient.fromJson(jsonElement);
         String string2 = JsonUtils.getString(jsonObject, "result");
         Identifier identifier2 = new Identifier(string2);
-        if (!Registry.ITEM.containsKey(identifier2)) {
-            throw new IllegalStateException("Item: " + string2 + " does not exist");
-        }
-
-        ItemStack itemStack = new ItemStack(Registry.ITEM.getOrDefault(identifier2));
+        ItemStack itemStack = new ItemStack(
+            Registry.ITEM.m_6375686(identifier2).orElseThrow(() -> new IllegalStateException("Item: " + string2 + " does not exist"))
+        );
         float f = JsonUtils.getFloatOrDefault(jsonObject, "experience", 0.0F);
         int i = JsonUtils.getIntegerOrDefault(jsonObject, "cookingtime", this.f_1097902);
         return this.f_5482799.create(identifier, string, ingredient, itemStack, f, i);

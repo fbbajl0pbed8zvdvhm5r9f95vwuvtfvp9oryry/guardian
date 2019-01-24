@@ -17,28 +17,16 @@ import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.saveddata.SavedData;
 
 public class SavedVillageData extends SavedData {
-    private World world;
+    private final World world;
     private final List<BlockPos> pendingUpdates = Lists.newArrayList();
     private final List<VillageDoor> pendingDoors = Lists.newArrayList();
     private final List<Village> villages = Lists.newArrayList();
     private int ticks;
 
-    public SavedVillageData(String string) {
-        super(string);
-    }
-
     public SavedVillageData(World world) {
         super(getId(world.dimension));
         this.world = world;
         this.markDirty();
-    }
-
-    public void setWorld(World world) {
-        this.world = world;
-
-        for (Village village : this.villages) {
-            village.setWorld(world);
-        }
     }
 
     public void markForUpdate(BlockPos blockPos) {
@@ -208,7 +196,7 @@ public class SavedVillageData extends SavedData {
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound2 = nbtList.getCompound(i);
-            Village village = new Village();
+            Village village = new Village(this.world);
             village.readNbt(nbtCompound2);
             this.villages.add(village);
         }

@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_6013448;
+import net.minecraft.unmapped.C_7116259;
 import net.minecraft.unmapped.C_8892821;
 import net.minecraft.util.registry.Registry;
 
@@ -26,6 +27,7 @@ public interface RecipeSerializers<T extends Recipe<?>> {
     C_8892821<BlastFurnaceRecipe> BLASTING = m_3509246("blasting", new C_8892821<>(BlastFurnaceRecipe::new, 100));
     C_8892821<SmokerRecipe> SMOKING = m_3509246("smoking", new C_8892821<>(SmokerRecipe::new, 100));
     C_8892821<CampfireRecipe> CAMPFIRE = m_3509246("campfire_cooking", new C_8892821<>(CampfireRecipe::new, 100));
+    RecipeSerializers<StonecutterRecipe> STONECUTTER = m_3509246("stonecutting", new C_7116259.C_3429756<>(StonecutterRecipe::new));
 
     T m_8812232(Identifier identifier, JsonObject jsonObject);
 

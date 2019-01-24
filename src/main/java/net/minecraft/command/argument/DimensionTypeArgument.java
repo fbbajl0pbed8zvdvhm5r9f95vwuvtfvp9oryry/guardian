@@ -16,6 +16,7 @@ import net.minecraft.command.SuggestionProvider;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.dimension.DimensionType;
 
 public class DimensionTypeArgument implements ArgumentType<DimensionType> {
@@ -28,12 +29,7 @@ public class DimensionTypeArgument implements ArgumentType<DimensionType> {
 
     public <S> DimensionType parse(StringReader stringReader) throws CommandSyntaxException {
         Identifier identifier = Identifier.parse(stringReader);
-        DimensionType dimensionType = DimensionType.byKey(identifier);
-        if (dimensionType == null) {
-            throw INVALID_EXCEPTION.create(identifier);
-        } else {
-            return dimensionType;
-        }
+        return Registry.DIMENSION_TYPE.m_6375686(identifier).orElseThrow(() -> INVALID_EXCEPTION.create(identifier));
     }
 
     @Override

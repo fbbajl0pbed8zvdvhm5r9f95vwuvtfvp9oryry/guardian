@@ -66,6 +66,9 @@ public class C_8254487 {
                     C_6553606.C_2272876.f_6832226
                 )
             );
+        ImmutableList<StructureProcessor> immutableList2 = ImmutableList.of(
+            new C_5067287(ImmutableList.of(new C_5121313(new C_4232870(Blocks.WHEAT, 0.1F), C_3214853.f_0104300, Blocks.MELON_STEM.defaultState())))
+        );
         C_6738509.f_9326759
             .m_6346789(
                 new C_6553606(
@@ -97,9 +100,9 @@ public class C_8254487 {
                         new Pair<>(new C_2328505("village/savanna/houses/savanna_weaponsmith_2"), 2),
                         new Pair<>(new C_2328505("village/savanna/houses/savanna_temple_1"), 1),
                         new Pair<>(new C_2328505("village/savanna/houses/savanna_temple_2"), 3),
-                        new Pair<>(new C_2328505("village/savanna/houses/savanna_large_farm_1"), 4),
-                        new Pair<>(new C_2328505("village/savanna/houses/savanna_large_farm_2"), 4),
-                        new Pair<>(new C_2328505("village/savanna/houses/savanna_small_farm"), 4),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_large_farm_1", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_large_farm_2", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_small_farm", immutableList2), 4),
                         new Pair<>(new C_2328505("village/savanna/houses/savanna_animal_pen_1"), 2),
                         new Pair<>(new C_2328505("village/savanna/houses/savanna_animal_pen_2"), 2),
                         new Pair<>(new C_2328505("village/savanna/houses/savanna_animal_pen_3"), 2),

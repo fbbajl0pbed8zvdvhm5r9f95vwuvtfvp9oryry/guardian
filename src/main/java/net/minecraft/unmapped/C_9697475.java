@@ -4,7 +4,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.FunctionManager;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.function.CommandFunction;
 
 public class C_9697475 implements C_6218047<MinecraftServer> {
     private final Identifier f_2976993;
@@ -15,10 +14,7 @@ public class C_9697475 implements C_6218047<MinecraftServer> {
 
     public void m_1746870(MinecraftServer minecraftServer, C_4702610<MinecraftServer> c_4702610, long l) {
         FunctionManager functionManager = minecraftServer.getFunctions();
-        CommandFunction commandFunction = functionManager.get(this.f_2976993);
-        if (commandFunction != null) {
-            functionManager.run(commandFunction, functionManager.getCommandHandler());
-        }
+        functionManager.get(this.f_2976993).ifPresent(commandFunction -> functionManager.run(commandFunction, functionManager.getCommandHandler()));
     }
 
     public static class C_4334008 extends C_6218047.C_8537922<MinecraftServer, C_9697475> {

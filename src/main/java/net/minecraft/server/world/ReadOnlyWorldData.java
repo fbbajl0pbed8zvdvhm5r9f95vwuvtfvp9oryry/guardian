@@ -56,20 +56,9 @@ public class ReadOnlyWorldData extends WorldData {
         return this.properties.getTimeOfDay();
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public long getSizeOnDisk() {
-        return this.properties.getSizeOnDisk();
-    }
-
     @Override
     public NbtCompound getPlayerData() {
         return this.properties.getPlayerData();
-    }
-
-    @Override
-    public String getName() {
-        return this.properties.getName();
     }
 
     @Environment(EnvType.CLIENT)
@@ -79,19 +68,24 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
-    public int getVersion() {
-        return this.properties.getVersion();
+    public String getName() {
+        return this.properties.getName();
     }
 
     @Override
-    public boolean isThundering() {
-        return this.properties.isThundering();
+    public int getVersion() {
+        return this.properties.getVersion();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public long getLastPlayed() {
         return this.properties.getLastPlayed();
+    }
+
+    @Override
+    public boolean isThundering() {
+        return this.properties.isThundering();
     }
 
     @Override
@@ -114,6 +108,10 @@ public class ReadOnlyWorldData extends WorldData {
         return this.properties.getDefaultGameMode();
     }
 
+    @Override
+    public void setTime(long l) {
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void setSpawnX(int i) {
@@ -127,10 +125,6 @@ public class ReadOnlyWorldData extends WorldData {
     @Environment(EnvType.CLIENT)
     @Override
     public void setSpawnZ(int i) {
-    }
-
-    @Override
-    public void setTime(long l) {
     }
 
     @Override

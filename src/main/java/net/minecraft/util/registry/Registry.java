@@ -2,12 +2,15 @@ package net.minecraft.util.registry;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -70,7 +73,7 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
     public static final Registry<Enchantment> ENCHANTMENT = m_5840002("enchantment", new IdRegistry<>(), () -> Enchantments.FORTUNE);
     public static final DefaultedIdRegistry<EntityType<?>> ENTITY_TYPE = m_5840002("entity_type", new DefaultedIdRegistry<>("pig"), () -> EntityType.PIG);
     public static final DefaultedIdRegistry<Item> ITEM = m_5840002("item", new DefaultedIdRegistry<>("air"), () -> Items.AIR);
-    public static final Registry<Potion> POTION = m_5840002("potion", new DefaultedIdRegistry<>("empty"), () -> Potions.EMPTY);
+    public static final DefaultedIdRegistry<Potion> POTION = m_5840002("potion", new DefaultedIdRegistry<>("empty"), () -> Potions.EMPTY);
     public static final Registry<AbstractWorldCarver<?>> f_2837960 = m_5840002("carver", new IdRegistry<>(), () -> AbstractWorldCarver.f_6096565);
     public static final Registry<SurfaceBuilder<?>> f_3889603 = m_5840002("surface_builder", new IdRegistry<>(), () -> SurfaceBuilder.f_1836921);
     public static final Registry<Feature<?>> f_3193097 = m_5840002("feature", new IdRegistry<>(), () -> Feature.ORE_VEIN);
@@ -129,6 +132,8 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
     @Nullable
     public abstract T getOrDefault(@Nullable Identifier identifier);
 
+    public abstract Optional<T> m_6375686(@Nullable Identifier identifier);
+
     public abstract Set<Identifier> keySet();
 
     @Nullable
@@ -138,6 +143,7 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
         return StreamSupport.stream(this.spliterator(), false);
     }
 
+    @Environment(EnvType.CLIENT)
     public abstract boolean containsKey(Identifier identifier);
 
     public static <T> T register(Registry<? super T> registry, String string, T object) {

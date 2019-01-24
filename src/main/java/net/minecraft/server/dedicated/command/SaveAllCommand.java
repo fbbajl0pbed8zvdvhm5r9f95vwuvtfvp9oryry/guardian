@@ -6,9 +6,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.world.storage.exception.SessionLockException;
 
 public class SaveAllCommand {
     private static final SimpleCommandExceptionType COULD_NOT_SAVE_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.save.failed"));
@@ -25,36 +23,14 @@ public class SaveAllCommand {
     private static int save(CommandSourceStack commandSourceStack, boolean bl) throws CommandSyntaxException {
         commandSourceStack.sendSuccess(new TranslatableText("commands.save.saving"), false);
         MinecraftServer minecraftServer = commandSourceStack.getServer();
-        boolean bl2 = false;
         minecraftServer.getPlayerManager().saveAll();
-
-        for (ServerWorld serverWorld : minecraftServer.getWorlds()) {
-            if (serverWorld != null && save(serverWorld, bl)) {
-                bl2 = true;
-            }
-        }
-
+        boolean bl2 = minecraftServer.saveWorlds(true, bl, true);
         if (!bl2) {
             throw COULD_NOT_SAVE_EXCEPTION.create();
         }
 
         commandSourceStack.sendSuccess(new TranslatableText("commands.save.success"), true);
         return 1;
-    }
-
-    private static boolean save(ServerWorld serverWorld, boolean bl) {
-        boolean bl2 = serverWorld.savingDisabled;
-        serverWorld.savingDisabled = false;
-
-        try {
-            serverWorld.save(null, bl);
-        } catch (SessionLockException sessionLockException) {
-            return false;
-        } finally {
-            serverWorld.savingDisabled = bl2;
-        }
-
-        return true;
     }
 }
 

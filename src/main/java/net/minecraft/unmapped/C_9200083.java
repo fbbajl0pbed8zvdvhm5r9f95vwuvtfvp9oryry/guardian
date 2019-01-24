@@ -21,14 +21,9 @@ import net.minecraft.world.village.Village;
 public class C_9200083 extends SavedData {
     private final Map<Integer, C_1227692> f_7932687 = Maps.newHashMap();
     private final Map<PlayerEntity, Integer> f_9504888 = Maps.newHashMap();
-    private World f_0533156;
+    private final World f_0533156;
     private int f_6859866;
     private int f_6787571;
-
-    public C_9200083(String string) {
-        super(string);
-        this.f_6859866 = 1;
-    }
 
     public C_9200083(World world) {
         super(m_2403263(world.dimension));
@@ -39,14 +34,6 @@ public class C_9200083 extends SavedData {
 
     public C_1227692 m_1657673(int i) {
         return this.f_7932687.get(i);
-    }
-
-    public void m_5077646(World world) {
-        this.f_0533156 = world;
-
-        for (C_1227692 c_1227692 : this.f_7932687.values()) {
-            c_1227692.m_5614406(world);
-        }
     }
 
     public void m_2469882() {
@@ -100,7 +87,7 @@ public class C_9200083 extends SavedData {
     }
 
     private boolean m_2726405() {
-        return this.f_0533156 != null && this.f_0533156.getDifficulty() == Difficulty.PEACEFUL;
+        return this.f_0533156.getDifficulty() == Difficulty.PEACEFUL;
     }
 
     public static boolean m_8367946(Village village, LivingEntity livingEntity) {

@@ -6,6 +6,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayDeque;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.FunctionManager;
@@ -122,8 +123,7 @@ public class CommandFunction {
 
         @Override
         public void run(FunctionManager functionManager, CommandSourceStack commandSourceStack, ArrayDeque<FunctionManager.QueuedCommand> arrayDeque, int i) {
-            CommandFunction commandFunction = this.function.get(functionManager);
-            if (commandFunction != null) {
+            this.function.get(functionManager).ifPresent(commandFunction -> {
                 CommandFunction.Entry[] entrys = commandFunction.getEntries();
                 int j = i - arrayDeque.size();
                 int k = Math.min(entrys.length, j);
@@ -131,7 +131,7 @@ public class CommandFunction {
                 for (int l = k - 1; l >= 0; l--) {
                     arrayDeque.addFirst(new FunctionManager.QueuedCommand(functionManager, commandSourceStack, entrys[l]));
                 }
-            }
+            });
         }
 
         @Override
@@ -145,19 +145,19 @@ public class CommandFunction {
         @Nullable
         private final Identifier location;
         private boolean initialized;
-        private CommandFunction function;
+        private Optional<CommandFunction> function = Optional.empty();
 
         public Lazy(@Nullable Identifier identifier) {
             this.location = identifier;
         }
 
         public Lazy(CommandFunction commandFunction) {
+            this.initialized = true;
             this.location = null;
-            this.function = commandFunction;
+            this.function = Optional.of(commandFunction);
         }
 
-        @Nullable
-        public CommandFunction get(FunctionManager functionManager) {
+        public Optional<CommandFunction> get(FunctionManager functionManager) {
             if (!this.initialized) {
                 if (this.location != null) {
                     this.function = functionManager.get(this.location);
@@ -171,7 +171,7 @@ public class CommandFunction {
 
         @Nullable
         public Identifier getLocation() {
-            return this.function != null ? this.function.location : this.location;
+            return this.function.<Identifier>map(commandFunction -> commandFunction.location).orElse(this.location);
         }
     }
 }

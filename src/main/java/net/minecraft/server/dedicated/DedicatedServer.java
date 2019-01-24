@@ -75,7 +75,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         MinecraftSessionService minecraftSessionService,
         GameProfileRepository gameProfileRepository,
         GameProfileCache gameProfileCache,
-        C_4487387 c_4487387
+        C_4487387 c_4487387,
+        String string
     ) {
         super(
             file,
@@ -86,7 +87,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             minecraftSessionService,
             gameProfileRepository,
             gameProfileCache,
-            c_4487387
+            c_4487387,
+            string
         );
         this.f_4697789 = c_5804195;
         this.console = new Console(this);
@@ -184,10 +186,6 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
                 "While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose."
             );
             LOGGER.warn("To change this, set \"online-mode\" to \"true\" in the server.properties file.");
-        }
-
-        if (this.getWorldSaveName() == null) {
-            this.setWorldSaveName(c_7217989.f_0140319);
         }
 
         if (this.convertUsers()) {

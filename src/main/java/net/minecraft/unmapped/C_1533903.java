@@ -35,6 +35,7 @@ public class C_1533903<T extends InventoryMenu> {
     public static final C_1533903<ShulkerBoxMenu> f_4433999 = m_3812201("shulker_box", ShulkerBoxMenu::new);
     public static final C_1533903<C_3882954> f_4014549 = m_3812201("smoker", C_3882954::new);
     public static final C_1533903<C_3644595> f_9211856 = m_3812201("cartography", C_3644595::new);
+    public static final C_1533903<C_2284157> f_1157197 = m_3812201("stonecutter", C_2284157::new);
     private final C_1533903.C_3386908<T> f_1401828;
 
     private static <T extends InventoryMenu> C_1533903<T> m_3812201(String string, C_1533903.C_3386908<T> c_3386908) {

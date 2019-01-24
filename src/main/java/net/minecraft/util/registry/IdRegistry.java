@@ -5,9 +5,12 @@ import com.google.common.collect.HashBiMap;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_3564615;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
@@ -74,6 +77,11 @@ public class IdRegistry<T> extends C_3564615<T> {
     }
 
     @Override
+    public Optional<T> m_6375686(@Nullable Identifier identifier) {
+        return Optional.ofNullable(this.values.get(identifier));
+    }
+
+    @Override
     public Set<Identifier> keySet() {
         return Collections.unmodifiableSet(this.values.keySet());
     }
@@ -98,6 +106,7 @@ public class IdRegistry<T> extends C_3564615<T> {
         return (T)this.cache[random.nextInt(this.cache.length)];
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public boolean containsKey(Identifier identifier) {
         return this.values.containsKey(identifier);

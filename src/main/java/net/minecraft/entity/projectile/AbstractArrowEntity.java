@@ -569,7 +569,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
 
         if (nbtCompound.contains("SoundEvent", 8)) {
-            this.f_4276843 = Registry.SOUND_EVENT.getOrDefault(new Identifier(nbtCompound.getString("SoundEvent")));
+            this.f_4276843 = Registry.SOUND_EVENT.m_6375686(new Identifier(nbtCompound.getString("SoundEvent"))).orElse(null);
         }
 
         this.m_4742221(nbtCompound.getBoolean("ShotFromCrossbow"));

@@ -72,8 +72,9 @@ public class NbtCompound implements NbtElement {
         return this.elements.size();
     }
 
-    public void put(String string, NbtElement nbtElement) {
-        this.elements.put(string, nbtElement);
+    @Nullable
+    public NbtElement put(String string, NbtElement nbtElement) {
+        return this.elements.put(string, nbtElement);
     }
 
     public void putByte(String string, byte b) {

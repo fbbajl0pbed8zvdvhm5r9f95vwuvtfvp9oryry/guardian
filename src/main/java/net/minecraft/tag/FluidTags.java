@@ -1,11 +1,12 @@
 package net.minecraft.tag;
 
 import java.util.Collection;
+import java.util.Optional;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.resource.Identifier;
 
 public class FluidTags {
-    private static TagCollection<Fluid> all = new TagCollection<>(identifier -> false, identifier -> null, "", false, "");
+    private static TagCollection<Fluid> all = new TagCollection<>(identifier -> Optional.empty(), "", false, "");
     private static int resetCount;
     public static final Tag<Fluid> WATER = register("water");
     public static final Tag<Fluid> LAVA = register("lava");

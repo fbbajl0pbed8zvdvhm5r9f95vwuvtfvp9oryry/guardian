@@ -659,6 +659,8 @@ public class SoundEvents {
     public static final SoundEvent f_6290860 = m_5166394("ui.loom.select_pattern");
     public static final SoundEvent f_8177619 = m_5166394("ui.loom.take_result");
     public static final SoundEvent f_3013288 = m_5166394("ui.cartography_table.take_result");
+    public static final SoundEvent f_2841332 = m_5166394("ui.stonecutter.take_result");
+    public static final SoundEvent f_0551816 = m_5166394("ui.stonecutter.select_recipe");
     public static final SoundEvent UI_TOAST_CHALLENGE_COMPLETE = m_5166394("ui.toast.challenge_complete");
     public static final SoundEvent UI_TOAST_IN = m_5166394("ui.toast.in");
     public static final SoundEvent UI_TOAST_OUT = m_5166394("ui.toast.out");

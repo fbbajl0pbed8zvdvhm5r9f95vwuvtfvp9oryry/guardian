@@ -46,9 +46,11 @@ public class C_8745078 extends C_3694724 {
     }
 
     @Override
-    public boolean m_1463148(WorldAccess worldAccess, BlockPos blockPos, BlockRotation blockRotation, StructureBox structureBox, Random random) {
+    public boolean m_1463148(
+        StructureManager structureManager, WorldAccess worldAccess, BlockPos blockPos, BlockRotation blockRotation, StructureBox structureBox, Random random
+    ) {
         for (C_3694724 c_3694724 : this.f_1671349) {
-            if (!c_3694724.m_1463148(worldAccess, blockPos, blockRotation, structureBox, random)) {
+            if (!c_3694724.m_1463148(structureManager, worldAccess, blockPos, blockRotation, structureBox, random)) {
                 return false;
             }
         }

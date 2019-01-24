@@ -2,50 +2,59 @@ package net.minecraft.world.storage;
 
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.DataFixTypes;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
+import com.mojang.datafixers.DataFixer;
 import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.PushbackInputStream;
 import java.util.Map;
-import java.util.function.Function;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.saveddata.SavedData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class SavedDataStorage {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final DimensionType dimension;
     private final Map<String, SavedData> savedDataById = Maps.newHashMap();
-    private final Object2IntMap<String> idCounts = new Object2IntOpenHashMap<>();
-    @Nullable
-    private final WorldStorage storage;
+    private final DataFixer f_2452016;
+    private final File f_7191433;
 
-    public SavedDataStorage(DimensionType dimensionType, @Nullable WorldStorage worldStorage) {
-        this.dimension = dimensionType;
-        this.storage = worldStorage;
-        this.idCounts.defaultReturnValue(-1);
+    public SavedDataStorage(File file, DataFixer dataFixer) {
+        this.f_2452016 = dataFixer;
+        this.f_7191433 = file;
+    }
+
+    private File m_1231528(String string) {
+        return new File(this.f_7191433, string + ".dat");
+    }
+
+    public <T extends SavedData> T m_1589302(Supplier<T> supplier, String string) {
+        T savedData = this.load(supplier, string);
+        if (savedData != null) {
+            return savedData;
+        }
+
+        T savedData2 = (T)supplier.get();
+        this.set(savedData2);
+        return savedData2;
     }
 
     @Nullable
-    public <T extends SavedData> T load(Function<String, T> function, String string) {
+    public <T extends SavedData> T load(Supplier<T> supplier, String string) {
         SavedData savedData = this.savedDataById.get(string);
-        if (savedData == null && this.storage != null) {
+        if (savedData == null) {
             try {
-                File file = this.storage.getDataFile(this.dimension, string);
-                if (file != null && file.exists()) {
-                    savedData = function.apply(string);
-                    savedData.readNbt(fixData(this.storage, this.dimension, string, SharedConstants.m_0171173().getWorldVersion()).getCompound("data"));
+                File file = this.m_1231528(string);
+                if (file.exists()) {
+                    savedData = supplier.get();
+                    NbtCompound nbtCompound = this.m_4160699(string, SharedConstants.m_0171173().getWorldVersion());
+                    savedData.readNbt(nbtCompound.getCompound("data"));
                     this.savedDataById.put(string, savedData);
                 }
             } catch (Exception exception) {
@@ -56,97 +65,49 @@ public class SavedDataStorage {
         return (T)savedData;
     }
 
-    public void set(String string, SavedData savedData) {
-        this.savedDataById.put(string, savedData);
+    public void set(SavedData savedData) {
+        this.savedDataById.put(savedData.getId(), savedData);
     }
 
-    public void loadIdCounts() {
-        try {
-            this.idCounts.clear();
-            if (this.storage == null) {
-                return;
-            }
+    public NbtCompound m_4160699(String string, int i) throws IOException {
+        File file = this.m_1231528(string);
 
-            File file = this.storage.getDataFile(this.dimension, "idcounts");
-            if (file != null && file.exists()) {
-                DataInputStream dataInputStream = new DataInputStream(new FileInputStream(file));
-                NbtCompound nbtCompound = NbtIo.read(dataInputStream);
-                dataInputStream.close();
-
-                for (String string : nbtCompound.getKeys()) {
-                    if (nbtCompound.contains(string, 99)) {
-                        this.idCounts.put(string, nbtCompound.getInt(string));
-                    }
+        try (PushbackInputStream pushbackInputStream = new PushbackInputStream(new FileInputStream(file), 2)) {
+            NbtCompound nbtCompound;
+            if (this.m_3073452(pushbackInputStream)) {
+                nbtCompound = NbtIo.readCompressed(pushbackInputStream);
+            } else {
+                try (DataInputStream dataInputStream = new DataInputStream(pushbackInputStream)) {
+                    nbtCompound = NbtIo.read(dataInputStream);
                 }
             }
-        } catch (Exception exception) {
-            LOGGER.error("Could not load aux values", exception);
-        }
-    }
 
-    public int getNextCount(String string) {
-        int i = this.idCounts.getInt(string) + 1;
-        this.idCounts.put(string, i);
-        if (this.storage == null) {
-            return i;
-        }
-
-        try {
-            File file = this.storage.getDataFile(this.dimension, "idcounts");
-            if (file != null) {
-                NbtCompound nbtCompound = new NbtCompound();
-
-                for (Entry<String> entry : this.idCounts.object2IntEntrySet()) {
-                    nbtCompound.putInt(entry.getKey(), entry.getIntValue());
-                }
-
-                DataOutputStream dataOutputStream = new DataOutputStream(new FileOutputStream(file));
-                NbtIo.write(nbtCompound, dataOutputStream);
-                dataOutputStream.close();
-            }
-        } catch (Exception exception) {
-            LOGGER.error("Could not get free aux value {}", string, exception);
-        }
-
-        return i;
-    }
-
-    public static NbtCompound fixData(WorldStorage worldStorage, DimensionType dimensionType, String string, int i) throws IOException {
-        File file = worldStorage.getDataFile(dimensionType, string);
-
-        try (FileInputStream fileInputStream = new FileInputStream(file)) {
-            NbtCompound nbtCompound = NbtIo.readCompressed(fileInputStream);
             int j = nbtCompound.contains("DataVersion", 99) ? nbtCompound.getInt("DataVersion") : 1343;
-            return NbtUtils.fix(worldStorage.getDataFixer(), DataFixTypes.SAVED_DATA, nbtCompound, j, i);
+            return NbtUtils.fix(this.f_2452016, DataFixTypes.SAVED_DATA, nbtCompound, j, i);
         }
+    }
+
+    private boolean m_3073452(PushbackInputStream pushbackInputStream) throws IOException {
+        byte[] bs = new byte[2];
+        boolean bl = false;
+        int i = pushbackInputStream.read(bs, 0, 2);
+        if (i == 2) {
+            int j = (bs[1] & 255) << 8 | bs[0] & 255;
+            if (j == 35615) {
+                bl = true;
+            }
+        }
+
+        if (i != 0) {
+            pushbackInputStream.unread(bs, 0, i);
+        }
+
+        return bl;
     }
 
     public void save() {
-        if (this.storage != null) {
-            for (SavedData savedData : this.savedDataById.values()) {
-                if (savedData.isDirty()) {
-                    this.save(savedData);
-                    savedData.setDirty(false);
-                }
-            }
-        }
-    }
-
-    private void save(SavedData savedData) {
-        if (this.storage != null) {
-            try {
-                File file = this.storage.getDataFile(this.dimension, savedData.getId());
-                if (file != null) {
-                    NbtCompound nbtCompound = new NbtCompound();
-                    nbtCompound.put("data", savedData.writeNbt(new NbtCompound()));
-                    nbtCompound.putInt("DataVersion", SharedConstants.m_0171173().getWorldVersion());
-                    FileOutputStream fileOutputStream = new FileOutputStream(file);
-                    NbtIo.writeCompressed(nbtCompound, fileOutputStream);
-                    fileOutputStream.close();
-                }
-            } catch (Exception exception) {
-                LOGGER.error("Could not save data {}", savedData, exception);
-            }
+        for (SavedData savedData : this.savedDataById.values()) {
+            savedData.m_4016669(this.m_1231528(savedData.getId()));
         }
     }
 }

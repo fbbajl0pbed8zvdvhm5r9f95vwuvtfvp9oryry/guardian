@@ -194,6 +194,16 @@ public class Utils {
         return DataFixUtils.orElseGet(optional.map(Stream::of), Stream::empty);
     }
 
+    public static <T> Optional<T> m_1582637(Optional<T> optional, Consumer<T> consumer, Runnable runnable) {
+        if (optional.isPresent()) {
+            consumer.accept(optional.get());
+        } else {
+            runnable.run();
+        }
+
+        return optional;
+    }
+
     enum IdentityStrategy implements Strategy<Object> {
         INSTANCE;
 

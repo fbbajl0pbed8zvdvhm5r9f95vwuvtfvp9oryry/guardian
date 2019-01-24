@@ -2,6 +2,8 @@ package net.minecraft.entity.global;
 
 import java.util.List;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -107,6 +109,13 @@ public class LightningBoltEntity extends GlobalEntity {
                 }
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRender(double d) {
+        double e = 64.0 * getViewDistanceScaling();
+        return d < e * e;
     }
 
     @Override

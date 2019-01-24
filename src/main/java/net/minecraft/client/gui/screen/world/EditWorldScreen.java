@@ -126,7 +126,7 @@ public class EditWorldScreen extends Screen {
         });
         buttonWidget.active = this.minecraft.getWorldStorageSource().getFile(this.worldName, "icon.png").isFile();
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
-        WorldData worldData = worldStorageSource.getData(this.worldName);
+        WorldData worldData = worldStorageSource.needsConversion(this.worldName);
         String string = worldData == null ? "" : worldData.getName();
         this.searchField = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 100, 53, 200, 20);
         this.searchField.setFocused(true);

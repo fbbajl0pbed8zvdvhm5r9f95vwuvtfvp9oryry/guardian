@@ -10,9 +10,9 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -29,14 +29,12 @@ public class TagCollection<T> {
     private static final Gson GSON = new Gson();
     private static final int EXTENSION_LENGTH = ".json".length();
     private final Map<Identifier, Tag<T>> tags = Maps.newHashMap();
-    private final Function<Identifier, T> getter;
-    private final Predicate<Identifier> validator;
+    private final Function<Identifier, Optional<T>> getter;
     private final String dir;
     private final boolean ordered;
     private final String name;
 
-    public TagCollection(Predicate<Identifier> predicate, Function<Identifier, T> function, String string, boolean bl, String string2) {
-        this.validator = predicate;
+    public TagCollection(Function<Identifier, Optional<T>> function, String string, boolean bl, String string2) {
         this.getter = function;
         this.dir = string;
         this.ordered = bl;
@@ -103,7 +101,7 @@ public class TagCollection<T> {
                             );
                         } else {
                             Tag.Builder<T> builder = map.getOrDefault(identifier2, Tag.Builder.create());
-                            builder.add(this.validator, this.getter, jsonObject);
+                            builder.add(this.getter, jsonObject);
                             map.put(identifier2, builder);
                         }
                     } catch (IOException | RuntimeException exception) {

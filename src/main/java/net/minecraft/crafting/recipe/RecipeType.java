@@ -12,6 +12,7 @@ public interface RecipeType<T extends Recipe<?>> {
     RecipeType<BlastFurnaceRecipe> BLASTING = m_0294643("blasting");
     RecipeType<SmokerRecipe> SMOKING = m_0294643("smoking");
     RecipeType<CampfireRecipe> CAMPFIRE = m_0294643("campfire_cooking");
+    RecipeType<StonecutterRecipe> STONECUTTER = m_0294643("stonecutting");
 
     static <T extends Recipe<?>> RecipeType<T> m_0294643(final String string) {
         return Registry.register(Registry.RECIPE_TYPE, new Identifier(string), new RecipeType<T>() {

@@ -19,7 +19,6 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 
 public class SummonCommand {
     private static final SimpleCommandExceptionType COULD_NOT_SUMMON_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.summon.failed"));
@@ -78,7 +77,7 @@ public class SummonCommand {
             return 1;
         }
 
-        Entity entity2 = AnvilChunkStorage.loadEntity(nbtCompound2, commandSourceStack.getWorld(), vec3d.x, vec3d.y, vec3d.z, true);
+        Entity entity2 = EntityType.m_1920132(nbtCompound2, commandSourceStack.getWorld(), vec3d.x, vec3d.y, vec3d.z, true);
         if (entity2 == null) {
             throw COULD_NOT_SUMMON_EXCEPTION.create();
         }

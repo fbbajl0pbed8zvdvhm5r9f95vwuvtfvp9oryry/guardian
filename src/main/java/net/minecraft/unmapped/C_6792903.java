@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
@@ -9,6 +10,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectBidirectionalIterator;
+import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
@@ -19,9 +21,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.server.ChunkHolder;
@@ -41,12 +45,15 @@ import net.minecraft.world.chunk.ImposterProtoChunk;
 import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.chunk.UpgradeData;
 import net.minecraft.world.chunk.WorldChunk;
-import net.minecraft.world.chunk.storage.ChunkStorage;
+import net.minecraft.world.chunk.storage.AnvilChunkStorage;
+import net.minecraft.world.gen.structure.StructureStart;
+import net.minecraft.world.gen.structure.template.StructureManager;
+import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.exception.SessionLockException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class C_6792903 implements AutoCloseable {
+public class C_6792903 extends C_5798871 {
     private static final Logger f_4911577 = LogManager.getLogger();
     private final Long2ObjectLinkedOpenHashMap<ChunkHolder> f_4799935 = new Long2ObjectLinkedOpenHashMap<>();
     private final World f_6996610;
@@ -54,6 +61,7 @@ public class C_6792903 implements AutoCloseable {
     private final Executor f_5905684;
     private final ChunkHolder.C_0417715 f_3266989;
     private final AbstractChunkGenerator<?> f_2384756;
+    private final Supplier<SavedDataStorage> f_9018348;
     private volatile Long2ObjectLinkedOpenHashMap<ChunkHolder> f_0460946 = this.f_4799935.clone();
     private final LongSet f_6797124 = new LongOpenHashSet();
     private boolean f_1616625;
@@ -61,25 +69,31 @@ public class C_6792903 implements AutoCloseable {
     private final C_6600273<C_5409725.C_6769437<Runnable>> f_8334529;
     private final C_6600273<C_5409725.C_6769437<Runnable>> f_7965259;
     private final C_9126287 f_0604880;
-    private final ChunkStorage f_4476948;
     private final C_6792903.C_5673942 f_7784404;
     private final AtomicInteger f_2002348 = new AtomicInteger();
+    private final StructureManager f_8503693;
+    private final File f_7413554;
 
     public C_6792903(
+        World world,
+        File file,
+        DataFixer dataFixer,
+        StructureManager structureManager,
         Executor executor,
         ChunkHolder.C_0417715 c_0417715,
         Executor executor2,
-        ChunkStorage chunkStorage,
         C_4983465 c_4983465,
-        World world,
         AbstractChunkGenerator<?> abstractChunkGenerator,
-        C_9126287 c_9126287
+        C_9126287 c_9126287,
+        Supplier<SavedDataStorage> supplier
     ) {
+        super(dataFixer);
+        this.f_8503693 = structureManager;
+        this.f_7413554 = world.getDimension().getType().getDir(file);
         this.f_6996610 = world;
         this.f_3266989 = c_0417715;
         this.f_2384756 = abstractChunkGenerator;
         this.f_5905684 = executor2;
-        this.f_4476948 = chunkStorage;
         C_7154685<Runnable> c_7154685 = C_7154685.m_6029101(executor, "worldgen");
         C_7154685<Runnable> c_71546852 = C_7154685.m_6029101(executor2, "main");
         this.f_0604880 = c_9126287;
@@ -89,6 +103,7 @@ public class C_6792903 implements AutoCloseable {
         this.f_7965259 = this.f_7651360.m_0163845(c_71546852, false);
         this.f_8539950 = new ChunkMap(c_4983465, this, this.f_6996610.getDimension().hasSkyLight(), c_71546853, this.f_7651360.m_0163845(c_71546853, false));
         this.f_7784404 = new C_6792903.C_5673942(executor, executor2);
+        this.f_9018348 = supplier;
     }
 
     protected ChunkMap m_1796994() {
@@ -219,27 +234,16 @@ public class C_6792903 implements AutoCloseable {
     }
 
     @Override
-    public void close() {
+    public void close() throws IOException {
         this.f_7651360.close();
-        this.f_0460946.values().forEach(chunkHolder -> {
-            ChunkAccess chunkAccess = chunkHolder.m_1358760();
-            if (chunkAccess != null) {
-                this.m_0639104(chunkAccess, false);
-            }
-        });
-        this.f_4476948.close();
+        this.m_8857664(true);
+        super.close();
     }
 
     protected void m_8857664(boolean bl) {
-        for (ChunkHolder chunkHolder : this.f_0460946.values()) {
-            WorldChunk worldChunk = chunkHolder.m_7951067();
-            if (worldChunk != null) {
-                this.m_0639104(worldChunk, false);
-            }
-        }
-
+        this.f_0460946.values().stream().map(ChunkHolder::m_1358760).filter(Objects::nonNull).forEach(chunkAccess -> this.m_0639104(chunkAccess, false));
         if (bl) {
-            this.f_4476948.flush();
+            f_4911577.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", this.f_7413554.getName());
         }
     }
 
@@ -282,13 +286,25 @@ public class C_6792903 implements AutoCloseable {
         ChunkPos chunkPos = chunkHolder.getPos();
         if (chunkStatus == ChunkStatus.EMPTY) {
             return CompletableFuture.supplyAsync(() -> {
-                ChunkAccess chunkAccess = this.f_4476948.loadProtoChunk(this.f_6996610, chunkPos.x, chunkPos.z);
-                if (chunkAccess != null) {
-                    chunkAccess.setLastSaveTime(this.f_6996610.getTime());
-                    return Either.left(chunkAccess);
-                } else {
-                    return Either.left(new ProtoChunk(chunkPos, UpgradeData.EMPTY));
+                try {
+                    NbtCompound nbtCompound = this.m_7669841(chunkPos);
+                    if (nbtCompound != null) {
+                        boolean bl = nbtCompound.contains("Level", 10) && nbtCompound.getCompound("Level").contains("Status", 8);
+                        if (bl) {
+                            ChunkAccess chunkAccess = AnvilChunkStorage.writeSectionsToNbt(this.f_6996610, this.f_8503693, chunkPos, nbtCompound);
+                            chunkAccess.setLastSaveTime(this.f_6996610.getTime());
+                            return Either.left(chunkAccess);
+                        }
+
+                        f_4911577.error("Chunk file at {} is missing level data, skipping", chunkPos);
+                    }
+                } catch (CrashException crashException) {
+                    throw crashException;
+                } catch (Exception exception) {
+                    f_4911577.error("Couldn't load chunk", exception);
                 }
+
+                return Either.left(new ProtoChunk(chunkPos, UpgradeData.EMPTY));
             }, this.f_5905684);
         }
 
@@ -300,7 +316,7 @@ public class C_6792903 implements AutoCloseable {
                 list -> {
                     try {
                         CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> completableFuturex = chunkStatus.run(
-                                this.f_6996610, this.f_2384756, this.f_8539950, this::m_2163571, (List<ChunkAccess>)list
+                                this.f_6996610, this.f_2384756, this.f_8503693, this.f_8539950, this::m_2163571, (List<ChunkAccess>)list
                             )
                             .thenApply(Either::left);
                         this.f_0604880.m_1692224(chunkPos, chunkStatus);
@@ -342,7 +358,7 @@ public class C_6792903 implements AutoCloseable {
                 if (chunkAccess instanceof ImposterProtoChunk) {
                     worldChunk = ((ImposterProtoChunk)chunkAccess).m_8442175();
                 } else {
-                    worldChunk = new WorldChunk(this.f_6996610, (ProtoChunk)chunkAccess, chunkPos.x, chunkPos.z);
+                    worldChunk = new WorldChunk(this.f_6996610, (ProtoChunk)chunkAccess);
                 }
 
                 worldChunk.m_6551237(() -> ChunkHolder.m_8368201(chunkHolder.m_1169452()));
@@ -390,22 +406,45 @@ public class C_6792903 implements AutoCloseable {
     }
 
     private void m_0639104(ChunkAccess chunkAccess, boolean bl) {
-        try {
-            if (bl && chunkAccess instanceof WorldChunk) {
-                ((WorldChunk)chunkAccess).unload();
-            }
+        if (bl && chunkAccess instanceof WorldChunk) {
+            ((WorldChunk)chunkAccess).unload();
+        }
 
-            if (!chunkAccess.isDirty()) {
+        if (chunkAccess.isDirty()) {
+            try {
+                this.f_6996610.checkSessionLock();
+            } catch (SessionLockException sessionLockException) {
+                f_4911577.error("Couldn't save chunk; already in use by another instance of Minecraft?", sessionLockException);
                 return;
             }
 
             chunkAccess.setLastSaveTime(this.f_6996610.getTime());
-            this.f_4476948.saveChunk(this.f_6996610, chunkAccess);
             chunkAccess.setDirty(false);
-        } catch (IOException iOException) {
-            f_4911577.error("Couldn't save chunk", iOException);
-        } catch (SessionLockException sessionLockException) {
-            f_4911577.error("Couldn't save chunk; already in use by another instance of Minecraft?", sessionLockException);
+
+            try {
+                ChunkPos chunkPos = chunkAccess.getPos();
+                ChunkStatus chunkStatus = chunkAccess.getStatus();
+                if (chunkStatus.getChunkType() != ChunkStatus.ChunkType.WORLD_CHUNK) {
+                    NbtCompound nbtCompound = this.m_7669841(chunkPos);
+                    if (nbtCompound != null && AnvilChunkStorage.getChunkType(nbtCompound) == ChunkStatus.ChunkType.WORLD_CHUNK) {
+                        return;
+                    }
+
+                    if (chunkStatus == ChunkStatus.EMPTY && chunkAccess.getStructureStarts().values().stream().noneMatch(StructureStart::m_7468581)) {
+                        return;
+                    }
+                }
+
+                NbtCompound nbtCompound2 = AnvilChunkStorage.m_6783567(this.f_6996610, chunkAccess);
+
+                try {
+                    this.m_2859614(chunkPos, nbtCompound2);
+                } catch (Exception exception) {
+                    f_4911577.error("Failed to save chunk", exception);
+                }
+            } catch (Exception exception2) {
+                f_4911577.error("Failed to save chunk", exception2);
+            }
         }
     }
 
@@ -457,11 +496,15 @@ public class C_6792903 implements AutoCloseable {
         return this.f_0460946.long2ObjectEntrySet().fastIterator();
     }
 
-    public void m_7187938(BooleanSupplier booleanSupplier) {
-        boolean bl;
-        do {
-            bl = this.f_4476948.m_3920056();
-        } while (bl && booleanSupplier.getAsBoolean());
+    @Nullable
+    private NbtCompound m_7669841(ChunkPos chunkPos) throws IOException {
+        NbtCompound nbtCompound = this.m_3127405(chunkPos);
+        return nbtCompound == null ? null : this.m_7550732(this.f_6996610.getDimension().getType(), this.f_9018348, nbtCompound);
+    }
+
+    @Override
+    protected File m_5425969() {
+        return new File(this.f_7413554, "region");
     }
 
     class C_5673942 extends C_1166271 {

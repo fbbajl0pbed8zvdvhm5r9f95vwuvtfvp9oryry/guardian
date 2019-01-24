@@ -60,6 +60,7 @@ public class C_3644595 extends InventoryMenu {
                     if (!C_3644595.this.f_3481345 && C_3644595.this.f_6105688.getItem(1).getItem() == Items.GLASS_PANE) {
                         ItemStack itemStack2x = FilledMapItem.m_9141412(world, C_3644595.this.f_8595991);
                         if (itemStack2x != null) {
+                            itemStack2x.setSize(1);
                             return itemStack2x;
                         }
                     }
@@ -114,7 +115,7 @@ public class C_3644595 extends InventoryMenu {
     private void m_9869203(ItemStack itemStack, ItemStack itemStack2, ItemStack itemStack3) {
         this.f_5420677.m_1622027((world, blockPos) -> {
             Item item = itemStack2.getItem();
-            SavedMapData savedMapData = FilledMapItem.m_9231909(itemStack, world);
+            SavedMapData savedMapData = FilledMapItem.loadMapData(itemStack, world);
             if (savedMapData != null) {
                 ItemStack itemStack4;
                 if (item == Items.PAPER && !savedMapData.f_7296612 && savedMapData.scale < 4) {

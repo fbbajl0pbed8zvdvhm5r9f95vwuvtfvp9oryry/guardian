@@ -1,11 +1,13 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
 import java.io.IOException;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -15,12 +17,9 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.storage.DimensionDataStorage;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.minecraft.world.storage.SavedDataStorage;
 
-public abstract class LegacyStructureDataHandler {
-    private static final Logger LOGGER = LogManager.getLogger();
+public class LegacyStructureDataHandler {
     private static final Map<String, String> CURRENT_TO_LEGACY = Utils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put("Village", "Village");
         hashMap.put("Mineshaft", "Mineshaft");
@@ -43,12 +42,16 @@ public abstract class LegacyStructureDataHandler {
     private final boolean hasLegacyData;
     private final Map<String, Long2ObjectMap<NbtCompound>> data = Maps.newHashMap();
     private final Map<String, SavedStructureIndexData> indices = Maps.newHashMap();
+    private final List<String> f_7273048;
+    private final List<String> f_2835029;
 
-    public LegacyStructureDataHandler(@Nullable DimensionDataStorage dimensionDataStorage) {
-        this.populateCaches(dimensionDataStorage);
+    public LegacyStructureDataHandler(@Nullable SavedDataStorage savedDataStorage, List<String> list, List<String> list2) {
+        this.f_7273048 = list;
+        this.f_2835029 = list2;
+        this.populateCaches(savedDataStorage);
         boolean bl = false;
 
-        for (String string : this.getLegacyKeys()) {
+        for (String string : this.f_2835029) {
             bl |= this.data.get(string) != null;
         }
 
@@ -56,7 +59,7 @@ public abstract class LegacyStructureDataHandler {
     }
 
     public void removeIndex(long l) {
-        for (String string : this.getCurrentKeys()) {
+        for (String string : this.f_7273048) {
             SavedStructureIndexData savedStructureIndexData = this.indices.get(string);
             if (savedStructureIndexData != null && savedStructureIndexData.containsUnhandled(l)) {
                 savedStructureIndexData.remove(l);
@@ -75,7 +78,7 @@ public abstract class LegacyStructureDataHandler {
         NbtCompound nbtCompound3 = nbtCompound2.getCompound("Structures");
         NbtCompound nbtCompound4 = nbtCompound3.getCompound("References");
 
-        for (String string : this.getLegacyKeys()) {
+        for (String string : this.f_2835029) {
             StructureFeature<?> structureFeature = Feature.DEFAULT_SPAWN_ENTRIES.get(string.toLowerCase(Locale.ROOT));
             if (!nbtCompound4.contains(string, 12) && structureFeature != null) {
                 int i = structureFeature.getLookupRange();
@@ -99,10 +102,6 @@ public abstract class LegacyStructureDataHandler {
         return nbtCompound;
     }
 
-    protected abstract String[] getCurrentKeys();
-
-    protected abstract String[] getLegacyKeys();
-
     private boolean hasLegacyStructure(int i, int j, String string) {
         return !this.hasLegacyData ? false : this.data.get(string) != null && this.indices.get(CURRENT_TO_LEGACY.get(string)).contains(ChunkPos.toLong(i, j));
     }
@@ -112,7 +111,7 @@ public abstract class LegacyStructureDataHandler {
             return false;
         }
 
-        for (String string : this.getLegacyKeys()) {
+        for (String string : this.f_2835029) {
             if (this.data.get(string) != null && this.indices.get(CURRENT_TO_LEGACY.get(string)).containsUnhandled(ChunkPos.toLong(i, j))) {
                 return true;
             }
@@ -126,7 +125,7 @@ public abstract class LegacyStructureDataHandler {
         NbtCompound nbtCompound3 = nbtCompound2.getCompound("Structures");
         NbtCompound nbtCompound4 = nbtCompound3.getCompound("Starts");
 
-        for (String string : this.getLegacyKeys()) {
+        for (String string : this.f_2835029) {
             Long2ObjectMap<NbtCompound> long2ObjectMap = this.data.get(string);
             if (long2ObjectMap != null) {
                 long l = chunkPos.toLong();
@@ -145,17 +144,17 @@ public abstract class LegacyStructureDataHandler {
         return nbtCompound;
     }
 
-    private void populateCaches(@Nullable DimensionDataStorage dimensionDataStorage) {
-        if (dimensionDataStorage != null) {
-            for (String string : this.getCurrentKeys()) {
+    private void populateCaches(@Nullable SavedDataStorage savedDataStorage) {
+        if (savedDataStorage != null) {
+            for (String string : this.f_7273048) {
                 NbtCompound nbtCompound = new NbtCompound();
 
                 try {
-                    nbtCompound = dimensionDataStorage.fixData(string, 1493).getCompound("data").getCompound("Features");
+                    nbtCompound = savedDataStorage.m_4160699(string, 1493).getCompound("data").getCompound("Features");
                     if (nbtCompound.isEmpty()) {
                         continue;
                     }
-                } catch (IOException var15) {
+                } catch (IOException var13) {
                 }
 
                 for (String string2 : nbtCompound.getKeys()) {
@@ -175,8 +174,8 @@ public abstract class LegacyStructureDataHandler {
                 }
 
                 String string6 = string + "_index";
-                SavedStructureIndexData savedStructureIndexData = dimensionDataStorage.load(DimensionType.OVERWORLD, SavedStructureIndexData::new, string6);
-                if (savedStructureIndexData != null && !savedStructureIndexData.getAll().isEmpty()) {
+                SavedStructureIndexData savedStructureIndexData = savedDataStorage.m_1589302(() -> new SavedStructureIndexData(string6), string6);
+                if (!savedStructureIndexData.getAll().isEmpty()) {
                     this.indices.put(string, savedStructureIndexData);
                 } else {
                     SavedStructureIndexData savedStructureIndexData2 = new SavedStructureIndexData(string6);
@@ -187,79 +186,27 @@ public abstract class LegacyStructureDataHandler {
                         savedStructureIndexData2.add(ChunkPos.toLong(nbtCompound3.getInt("ChunkX"), nbtCompound3.getInt("ChunkZ")));
                     }
 
-                    dimensionDataStorage.set(DimensionType.OVERWORLD, string6, savedStructureIndexData2);
                     savedStructureIndexData2.markDirty();
                 }
             }
         }
     }
 
-    public static LegacyStructureDataHandler forDimension(DimensionType dimensionType, @Nullable DimensionDataStorage dimensionDataStorage) {
+    public static LegacyStructureDataHandler forDimension(DimensionType dimensionType, @Nullable SavedDataStorage savedDataStorage) {
         if (dimensionType == DimensionType.OVERWORLD) {
-            return new LegacyStructureDataHandler.Overworld(dimensionDataStorage);
+            return new LegacyStructureDataHandler(
+                savedDataStorage,
+                ImmutableList.of("Monument", "Stronghold", "Village", "Mineshaft", "Temple", "Mansion"),
+                ImmutableList.of("Village", "Mineshaft", "Mansion", "Igloo", "Desert_Pyramid", "Jungle_Pyramid", "Swamp_Hut", "Stronghold", "Monument")
+            );
         } else if (dimensionType == DimensionType.NETHER) {
-            return new LegacyStructureDataHandler.Nether(dimensionDataStorage);
+            List<String> list = ImmutableList.of("Fortress");
+            return new LegacyStructureDataHandler(savedDataStorage, list, list);
         } else if (dimensionType == DimensionType.THE_END) {
-            return new LegacyStructureDataHandler.TheEnd(dimensionDataStorage);
+            List<String> list2 = ImmutableList.of("EndCity");
+            return new LegacyStructureDataHandler(savedDataStorage, list2, list2);
         } else {
             throw new RuntimeException(String.format("Unknown dimension type : %s", dimensionType));
-        }
-    }
-
-    public static class Nether extends LegacyStructureDataHandler {
-        private static final String[] KEYS = new String[]{"Fortress"};
-
-        public Nether(@Nullable DimensionDataStorage dimensionDataStorage) {
-            super(dimensionDataStorage);
-        }
-
-        @Override
-        protected String[] getCurrentKeys() {
-            return KEYS;
-        }
-
-        @Override
-        protected String[] getLegacyKeys() {
-            return KEYS;
-        }
-    }
-
-    public static class Overworld extends LegacyStructureDataHandler {
-        private static final String[] CURRENT_KEYS = new String[]{"Monument", "Stronghold", "Village", "Mineshaft", "Temple", "Mansion"};
-        private static final String[] LEGACY_KEYS = new String[]{
-            "Village", "Mineshaft", "Mansion", "Igloo", "Desert_Pyramid", "Jungle_Pyramid", "Swamp_Hut", "Stronghold", "Monument"
-        };
-
-        public Overworld(@Nullable DimensionDataStorage dimensionDataStorage) {
-            super(dimensionDataStorage);
-        }
-
-        @Override
-        protected String[] getCurrentKeys() {
-            return CURRENT_KEYS;
-        }
-
-        @Override
-        protected String[] getLegacyKeys() {
-            return LEGACY_KEYS;
-        }
-    }
-
-    public static class TheEnd extends LegacyStructureDataHandler {
-        private static final String[] KEYS = new String[]{"EndCity"};
-
-        public TheEnd(@Nullable DimensionDataStorage dimensionDataStorage) {
-            super(dimensionDataStorage);
-        }
-
-        @Override
-        protected String[] getCurrentKeys() {
-            return KEYS;
-        }
-
-        @Override
-        protected String[] getLegacyKeys() {
-            return KEYS;
         }
     }
 }
