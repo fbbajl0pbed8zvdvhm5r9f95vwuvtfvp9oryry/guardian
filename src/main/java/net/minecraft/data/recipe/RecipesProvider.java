@@ -4595,11 +4595,17 @@ public class RecipesProvider implements DataProvider {
         C_93758058.m_05071778(Ingredient.of(Blocks.ANDESITE), Blocks.POLISHED_ANDESITE)
             .m_47554903("has_andesite", this.m_04657628(Blocks.ANDESITE))
             .m_93021517(consumer, "polished_andesite_from_andesite_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.ANDESITE), Blocks.POLISHED_ANDESITE_SLAB, 2)
+            .m_47554903("has_andesite", this.m_04657628(Blocks.ANDESITE))
+            .m_93021517(consumer, "polished_andesite_slab_from_andesite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.ANDESITE), Blocks.POLISHED_ANDESITE_STAIRS)
+            .m_47554903("has_andesite", this.m_04657628(Blocks.ANDESITE))
+            .m_93021517(consumer, "polished_andesite_stairs_from_andesite_stonecutting");
         C_93758058.m_21186597(Ingredient.of(Blocks.POLISHED_ANDESITE), Blocks.POLISHED_ANDESITE_SLAB, 2)
-            .m_47554903("has_polished_andesite", this.m_04657628(Blocks.ANDESITE))
+            .m_47554903("has_polished_andesite", this.m_04657628(Blocks.POLISHED_ANDESITE))
             .m_93021517(consumer, "polished_andesite_slab_from_polished_andesite_stonecutting");
         C_93758058.m_05071778(Ingredient.of(Blocks.POLISHED_ANDESITE), Blocks.POLISHED_ANDESITE_STAIRS)
-            .m_47554903("has_polished_andesite", this.m_04657628(Blocks.ANDESITE))
+            .m_47554903("has_polished_andesite", this.m_04657628(Blocks.POLISHED_ANDESITE))
             .m_93021517(consumer, "polished_andesite_stairs_from_polished_andesite_stonecutting");
         C_93758058.m_21186597(Ingredient.of(Blocks.GRANITE), Blocks.GRANITE_SLAB, 2)
             .m_47554903("has_granite", this.m_04657628(Blocks.GRANITE))
@@ -4613,6 +4619,12 @@ public class RecipesProvider implements DataProvider {
         C_93758058.m_05071778(Ingredient.of(Blocks.GRANITE), Blocks.POLISHED_GRANITE)
             .m_47554903("has_granite", this.m_04657628(Blocks.GRANITE))
             .m_93021517(consumer, "polished_granite_from_granite_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.GRANITE), Blocks.POLISHED_GRANITE_SLAB, 2)
+            .m_47554903("has_granite", this.m_04657628(Blocks.GRANITE))
+            .m_93021517(consumer, "polished_granite_slab_from_granite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.GRANITE), Blocks.POLISHED_GRANITE_STAIRS)
+            .m_47554903("has_granite", this.m_04657628(Blocks.GRANITE))
+            .m_93021517(consumer, "polished_granite_stairs_from_granite_stonecutting");
         C_93758058.m_21186597(Ingredient.of(Blocks.POLISHED_GRANITE), Blocks.POLISHED_GRANITE_SLAB, 2)
             .m_47554903("has_polished_granite", this.m_04657628(Blocks.POLISHED_GRANITE))
             .m_93021517(consumer, "polished_granite_slab_from_polished_granite_stonecutting");
@@ -4631,6 +4643,12 @@ public class RecipesProvider implements DataProvider {
         C_93758058.m_05071778(Ingredient.of(Blocks.DIORITE), Blocks.POLISHED_DIORITE)
             .m_47554903("has_diorite", this.m_04657628(Blocks.DIORITE))
             .m_93021517(consumer, "polished_diorite_from_diorite_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.DIORITE), Blocks.POLISHED_DIORITE_SLAB, 2)
+            .m_47554903("has_diorite", this.m_04657628(Blocks.POLISHED_DIORITE))
+            .m_93021517(consumer, "polished_diorite_slab_from_diorite_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.DIORITE), Blocks.POLISHED_DIORITE_STAIRS)
+            .m_47554903("has_diorite", this.m_04657628(Blocks.POLISHED_DIORITE))
+            .m_93021517(consumer, "polished_diorite_stairs_from_diorite_stonecutting");
         C_93758058.m_21186597(Ingredient.of(Blocks.POLISHED_DIORITE), Blocks.POLISHED_DIORITE_SLAB, 2)
             .m_47554903("has_polished_diorite", this.m_04657628(Blocks.POLISHED_DIORITE))
             .m_93021517(consumer, "polished_diorite_slab_from_polished_diorite_stonecutting");
@@ -4694,6 +4712,9 @@ public class RecipesProvider implements DataProvider {
         C_93758058.m_05071778(Ingredient.of(Blocks.END_STONE), Blocks.END_STONE_BRICK_WALL)
             .m_47554903("has_end_stone", this.m_04657628(Blocks.END_STONE))
             .m_93021517(consumer, "end_stone_brick_wall_from_end_stone_stonecutting");
+        C_93758058.m_21186597(Ingredient.of(Blocks.SMOOTH_STONE), Blocks.SMOOTH_STONE_SLAB, 2)
+            .m_47554903("has_smooth_stone", this.m_04657628(Blocks.SMOOTH_STONE))
+            .m_93021517(consumer, "smooth_stone_slab_from_smooth_stone_stonecutting");
     }
 
     private void m_41257398(Consumer<C_23159014> consumer, String string, C_66998788<?> c_66998788, int i) {

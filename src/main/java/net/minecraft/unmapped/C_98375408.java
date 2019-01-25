@@ -48,7 +48,8 @@ public class C_98375408 extends InventoryMenu {
         Items.SMOOTH_RED_SANDSTONE,
         Items.SMOOTH_QUARTZ,
         Items.END_STONE,
-        Items.END_STONE_BRICKS
+        Items.END_STONE_BRICKS,
+        Items.SMOOTH_STONE
     );
     private final C_69568211 f_99145230;
     private final C_92821142 f_29859281 = C_92821142.m_42940294();
