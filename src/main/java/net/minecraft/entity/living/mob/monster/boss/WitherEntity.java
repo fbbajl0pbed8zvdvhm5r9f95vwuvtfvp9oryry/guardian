@@ -6,8 +6,6 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
@@ -43,6 +41,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerBossEvent;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -329,8 +328,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
                                 int u = o + q;
                                 BlockPos blockPos = new BlockPos(s, t, u);
                                 BlockState blockState = this.world.getBlockState(blockPos);
-                                Block block = blockState.getBlock();
-                                if (!blockState.isAir() && canDestroy(block)) {
+                                if (canDestroy(blockState)) {
                                     bl = this.world.breakBlock(blockPos, true) || bl;
                                 }
                             }
@@ -351,18 +349,8 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         }
     }
 
-    public static boolean canDestroy(Block block) {
-        return block != Blocks.BEDROCK
-            && block != Blocks.END_PORTAL
-            && block != Blocks.END_PORTAL_FRAME
-            && block != Blocks.COMMAND_BLOCK
-            && block != Blocks.REPEATING_COMMAND_BLOCK
-            && block != Blocks.CHAIN_COMMAND_BLOCK
-            && block != Blocks.BARRIER
-            && block != Blocks.STRUCTURE_BLOCK
-            && block != Blocks.STRUCTURE_VOID
-            && block != Blocks.MOVING_BLOCK
-            && block != Blocks.END_GATEWAY;
+    public static boolean canDestroy(BlockState blockState) {
+        return !blockState.isAir() && !BlockTags.f_1790247.contains(blockState.getBlock());
     }
 
     public void onSummoned() {

@@ -1,5 +1,6 @@
 package net.minecraft.entity;
 
+import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -14,13 +15,14 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
 
@@ -86,7 +88,10 @@ public class ItemEntity extends Entity {
             if (this.world.isClient) {
                 this.noClip = false;
             } else {
-                this.noClip = this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
+                this.noClip = !this.world.m_2450148(this);
+                if (this.noClip) {
+                    this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
+                }
             }
 
             this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
@@ -106,11 +111,7 @@ public class ItemEntity extends Entity {
 
             float g = 0.98F;
             if (this.onGround) {
-                g = this.world
-                        .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
-                        .getBlock()
-                        .getSlipperiness()
-                    * 0.98F;
+                g = this.world.getBlockState(new BlockPos(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness() * 0.98F;
             }
 
             this.velocityX *= g;
@@ -151,8 +152,11 @@ public class ItemEntity extends Entity {
     }
 
     private void mergeWithNearbyItems() {
-        for (ItemEntity itemEntity : this.world.getEntities(ItemEntity.class, this.getShape().grown(0.5, 0.0, 0.5))) {
-            this.mergeWith(itemEntity);
+        List<ItemEntity> list = this.world.getEntities(ItemEntity.class, this.getShape().grown(0.5, 0.0, 0.5));
+        if (!list.isEmpty()) {
+            for (ItemEntity itemEntity : list) {
+                this.mergeWith(itemEntity);
+            }
         }
     }
 
@@ -161,50 +165,56 @@ public class ItemEntity extends Entity {
             return false;
         }
 
-        if (itemEntity.isAlive() && this.isAlive()) {
+        if (!itemEntity.isAlive() || !this.isAlive()) {
+            return false;
+        }
+
+        if (this.pickUpDelay == 32767 || itemEntity.pickUpDelay == 32767) {
+            return false;
+        }
+
+        if (this.age != -32768 && itemEntity.age != -32768) {
             ItemStack itemStack = this.getItem();
-            ItemStack itemStack2 = itemEntity.getItem().copy();
-            if (this.pickUpDelay == 32767 || itemEntity.pickUpDelay == 32767) {
+            if (itemStack.getSize() == itemStack.getMaxSize()) {
                 return false;
             }
 
-            if (this.age != -32768 && itemEntity.age != -32768) {
-                if (itemStack2.getItem() != itemStack.getItem()) {
-                    return false;
-                }
+            ItemStack itemStack2 = itemEntity.getItem();
+            if (itemStack2.getItem() != itemStack.getItem()) {
+                return false;
+            }
 
-                if (itemStack2.hasNbt() ^ itemStack.hasNbt()) {
-                    return false;
-                }
+            if (itemStack2.getSize() + itemStack.getSize() > itemStack2.getMaxSize()) {
+                return false;
+            }
 
-                if (itemStack2.hasNbt() && !itemStack2.getNbt().equals(itemStack.getNbt())) {
-                    return false;
-                }
+            if (itemStack2.hasNbt() ^ itemStack.hasNbt()) {
+                return false;
+            }
 
-                if (itemStack2.getItem() == null) {
-                    return false;
-                }
+            if (itemStack2.hasNbt() && !itemStack2.getNbt().equals(itemStack.getNbt())) {
+                return false;
+            }
 
-                if (itemStack2.getSize() < itemStack.getSize()) {
-                    return itemEntity.mergeWith(this);
-                }
-
-                if (itemStack2.getSize() + itemStack.getSize() > itemStack2.getMaxSize()) {
-                    return false;
-                }
-
-                itemStack2.increase(itemStack.getSize());
-                itemEntity.pickUpDelay = Math.max(itemEntity.pickUpDelay, this.pickUpDelay);
-                itemEntity.age = Math.min(itemEntity.age, this.age);
-                itemEntity.setItem(itemStack2);
-                this.remove();
-                return true;
+            if (itemStack2.getSize() < itemStack.getSize()) {
+                m_8631898(this, itemStack, itemEntity, itemStack2);
             } else {
-                return false;
+                m_8631898(itemEntity, itemStack2, this, itemStack);
             }
+
+            return true;
         } else {
             return false;
         }
+    }
+
+    private static void m_8631898(ItemEntity itemEntity, ItemStack itemStack, ItemEntity itemEntity2, ItemStack itemStack2) {
+        ItemStack itemStack3 = itemStack.copy();
+        itemStack3.increase(itemStack2.getSize());
+        itemEntity.setItem(itemStack3);
+        itemEntity.pickUpDelay = Math.max(itemEntity.pickUpDelay, itemEntity2.pickUpDelay);
+        itemEntity.age = Math.min(itemEntity.age, itemEntity2.age);
+        itemEntity2.remove();
     }
 
     public void resetAge() {
@@ -376,6 +386,11 @@ public class ItemEntity extends Entity {
     public void makeFakeItem() {
         this.setNeverPickUp();
         this.age = 5999;
+    }
+
+    @Override
+    public Packet<?> m_6528338() {
+        return new AddEntityS2CPacket(this);
     }
 }
 

@@ -1,6 +1,7 @@
 package net.minecraft.client.entity.living.player;
 
 import com.google.common.collect.Lists;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -390,11 +391,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    protected boolean pushAwayFrom(double d, double e, double f) {
-        if (this.noClip) {
-            return false;
-        }
-
+    protected void pushAwayFrom(double d, double e, double f) {
         BlockPos blockPos = new BlockPos(d, e, f);
         double g = d - blockPos.getX();
         double h = f - blockPos.getZ();
@@ -438,8 +435,6 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                 this.velocityZ = 0.1F;
             }
         }
-
-        return false;
     }
 
     private boolean wouldCollideAt(BlockPos blockPos) {
@@ -672,11 +667,14 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.input.jumping = true;
         }
 
-        Box box = this.getShape();
-        this.pushAwayFrom(this.x - this.m_2698934() * 0.35, box.minY + 0.5, this.z + this.m_2698934() * 0.35);
-        this.pushAwayFrom(this.x - this.m_2698934() * 0.35, box.minY + 0.5, this.z - this.m_2698934() * 0.35);
-        this.pushAwayFrom(this.x + this.m_2698934() * 0.35, box.minY + 0.5, this.z - this.m_2698934() * 0.35);
-        this.pushAwayFrom(this.x + this.m_2698934() * 0.35, box.minY + 0.5, this.z + this.m_2698934() * 0.35);
+        if (!this.noClip) {
+            Box box = this.getShape();
+            this.pushAwayFrom(this.x - this.m_2698934() * 0.35, box.minY + 0.5, this.z + this.m_2698934() * 0.35);
+            this.pushAwayFrom(this.x - this.m_2698934() * 0.35, box.minY + 0.5, this.z - this.m_2698934() * 0.35);
+            this.pushAwayFrom(this.x + this.m_2698934() * 0.35, box.minY + 0.5, this.z - this.m_2698934() * 0.35);
+            this.pushAwayFrom(this.x + this.m_2698934() * 0.35, box.minY + 0.5, this.z + this.m_2698934() * 0.35);
+        }
+
         boolean bl5 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
         if ((this.onGround || this.isSubmergedInWater())
             && !bl2
@@ -892,7 +890,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                                 Vec3d vec3d12 = vec3d6.add(vec3d9);
                                 Vec3d vec3d13 = vec3d7.add(vec3d9);
                                 Iterator<Box> iterator = this.world
-                                    .getCollisions(this, box)
+                                    .getCollisions(this, box, Collections.emptySet())
                                     .flatMap(voxelShapex -> voxelShapex.getBoundingBoxes().stream())
                                     .iterator();
                                 float u = Float.MIN_VALUE;

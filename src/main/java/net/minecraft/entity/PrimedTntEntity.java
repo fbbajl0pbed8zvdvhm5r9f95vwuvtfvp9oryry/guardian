@@ -7,6 +7,8 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.world.World;
 
 public class PrimedTntEntity extends Entity {
@@ -124,6 +126,11 @@ public class PrimedTntEntity extends Entity {
 
     public int getFuse() {
         return this.fuse;
+    }
+
+    @Override
+    public Packet<?> m_6528338() {
+        return new AddEntityS2CPacket(this);
     }
 }
 

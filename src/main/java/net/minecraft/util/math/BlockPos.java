@@ -299,6 +299,10 @@ public class BlockPos extends Vec3i {
             this.posZ = k;
         }
 
+        public Mutable(double d, double e, double f) {
+            this(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
+        }
+
         @Override
         public BlockPos add(double d, double e, double f) {
             return super.add(d, e, f).immutable();

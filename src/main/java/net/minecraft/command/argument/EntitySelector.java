@@ -11,6 +11,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.NumberPredicate;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -34,7 +35,8 @@ public class EntitySelector {
     private final String name;
     @Nullable
     private final UUID uuid;
-    private final Class<? extends Entity> type;
+    @Nullable
+    private final EntityType<?> type;
     private final boolean selector;
 
     public EntitySelector(
@@ -49,7 +51,7 @@ public class EntitySelector {
         boolean bl3,
         @Nullable String string,
         @Nullable UUID uUID,
-        Class<? extends Entity> class_,
+        @Nullable EntityType<?> entityType,
         boolean bl4
     ) {
         this.max = i;
@@ -63,7 +65,7 @@ public class EntitySelector {
         this.allowSelf = bl3;
         this.name = string;
         this.uuid = uUID;
-        this.type = class_;
+        this.type = entityType;
         this.selector = bl4;
     }
 
@@ -145,9 +147,9 @@ public class EntitySelector {
 
     private void collectEntities(List<Entity> list, ServerWorld serverWorld, Vec3d vec3d, Predicate<Entity> predicate) {
         if (this.bounds != null) {
-            list.addAll(serverWorld.getEntities(this.type, this.bounds.move(vec3d), predicate::test));
+            list.addAll(serverWorld.m_4158885(this.type, this.bounds.move(vec3d), predicate));
         } else {
-            list.addAll(serverWorld.getEntities(this.type, predicate::test));
+            list.addAll(serverWorld.m_8932502(this.type, predicate));
         }
     }
 

@@ -130,7 +130,7 @@ public class ScaffoldingBlock extends Block implements C_1435238 {
     @Override
     public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
         if (c_2273071.m_1740452(VoxelShapes.block(), blockPos, true) && !c_2273071.m_7993388()) {
-            return VoxelShapes.block();
+            return f_5880473;
         } else {
             return blockState.get(DISTANCE) != 0 && blockState.get(BOTTOM) && c_2273071.m_1740452(f_1451242, blockPos, true) ? f_5805640 : VoxelShapes.empty();
         }

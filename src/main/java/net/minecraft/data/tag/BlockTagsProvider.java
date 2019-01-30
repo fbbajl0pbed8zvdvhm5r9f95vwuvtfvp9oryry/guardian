@@ -361,6 +361,37 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.YELLOW_BED
             );
         this.getBuilder(BlockTags.f_1995398).add(BlockTags.f_4833841).add(Blocks.NETHER_BRICK_FENCE);
+        this.getBuilder(BlockTags.f_6418310)
+            .add(
+                Blocks.BARRIER,
+                Blocks.BEDROCK,
+                Blocks.END_PORTAL,
+                Blocks.END_PORTAL_FRAME,
+                Blocks.END_GATEWAY,
+                Blocks.COMMAND_BLOCK,
+                Blocks.REPEATING_COMMAND_BLOCK,
+                Blocks.CHAIN_COMMAND_BLOCK,
+                Blocks.STRUCTURE_BLOCK,
+                Blocks.JIGSAW,
+                Blocks.MOVING_BLOCK,
+                Blocks.OBSIDIAN,
+                Blocks.END_STONE,
+                Blocks.IRON_BARS
+            );
+        this.getBuilder(BlockTags.f_1790247)
+            .add(
+                Blocks.BARRIER,
+                Blocks.BEDROCK,
+                Blocks.END_PORTAL,
+                Blocks.END_PORTAL_FRAME,
+                Blocks.END_GATEWAY,
+                Blocks.COMMAND_BLOCK,
+                Blocks.REPEATING_COMMAND_BLOCK,
+                Blocks.CHAIN_COMMAND_BLOCK,
+                Blocks.STRUCTURE_BLOCK,
+                Blocks.JIGSAW,
+                Blocks.MOVING_BLOCK
+            );
     }
 
     @Override

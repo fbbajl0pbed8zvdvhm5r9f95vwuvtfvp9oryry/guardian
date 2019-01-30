@@ -14,6 +14,8 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.Box;
@@ -284,6 +286,11 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         }
 
         return this.thrower;
+    }
+
+    @Override
+    public Packet<?> m_6528338() {
+        return new AddEntityS2CPacket(this);
     }
 }
 

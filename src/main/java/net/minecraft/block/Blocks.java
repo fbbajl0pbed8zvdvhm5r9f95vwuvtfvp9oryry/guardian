@@ -1892,7 +1892,8 @@ public class Blocks {
     public static final Block END_STONE_BRICK_WALL = register("end_stone_brick_wall", new WallBlock(Block.Properties.copy(END_BRICKS)));
     public static final Block DIORITE_WALL = register("diorite_wall", new WallBlock(Block.Properties.copy(DIORITE)));
     public static final Block SCAFFOLDING = register(
-        "scaffolding", new ScaffoldingBlock(Block.Properties.of(Material.DECORATION, MapColor.SAND).noCollision().sounds(BlockSounds.SCAFFOLDING))
+        "scaffolding",
+        new ScaffoldingBlock(Block.Properties.of(Material.DECORATION, MapColor.SAND).noCollision().sounds(BlockSounds.SCAFFOLDING).dynamicShape())
     );
     public static final Block LOOM = register("loom", new LoomBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD)));
     public static final Block BARREL = register("barrel", new BarrelBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sounds(BlockSounds.WOOD)));
@@ -1916,7 +1917,7 @@ public class Blocks {
     public static final Block STONECUTTER = register("stonecutter", new StonecutterBlock(Block.Properties.of(Material.STONE).strength(3.5F)));
     public static final Block BELL = register("bell", new BellBlock(Block.Properties.of(Material.IRON, MapColor.GOLD).strength(5.0F).sounds(BlockSounds.ANVIL)));
     public static final Block LANTERN = register(
-        "lantern", new LanternBlock(Block.Properties.of(Material.IRON).strength(3.5F).sounds(BlockSounds.METAL).lightLevel(15))
+        "lantern", new LanternBlock(Block.Properties.of(Material.IRON).strength(3.5F).sounds(BlockSounds.LANTERN).lightLevel(15))
     );
     public static final Block CAMPFIRE = register(
         "campfire",

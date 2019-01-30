@@ -659,7 +659,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public boolean isUnobstructed(WorldView worldView) {
-        return !worldView.containsFluid(this.getShape()) && worldView.isUnobstructed(this, this.getShape());
+        return !worldView.containsFluid(this.getShape()) && worldView.isUnobstructed(this);
     }
 
     public int getLimitPerChunk() {
@@ -966,6 +966,11 @@ public abstract class MobEntity extends LivingEntity {
     public void detachLeash(boolean bl, boolean bl2) {
         if (this.leashed) {
             this.leashed = false;
+            this.teleporting = false;
+            if (!(this.leashHolder instanceof PlayerEntity)) {
+                this.leashHolder.teleporting = false;
+            }
+
             this.leashHolder = null;
             if (!this.world.isClient && bl2) {
                 this.dropItem(Items.LEAD);
@@ -992,6 +997,11 @@ public abstract class MobEntity extends LivingEntity {
     public void attachLeash(Entity entity, boolean bl) {
         this.leashed = true;
         this.leashHolder = entity;
+        this.teleporting = true;
+        if (!(this.leashHolder instanceof PlayerEntity)) {
+            this.leashHolder.teleporting = true;
+        }
+
         if (!this.world.isClient && bl && this.world instanceof ServerWorld) {
             ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityS2CPacket(this, this.leashHolder));
         }

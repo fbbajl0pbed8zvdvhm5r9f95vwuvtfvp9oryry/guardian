@@ -24,6 +24,8 @@ import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.global.LightningBoltEntity;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.living.mob.passive.Npc;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.water.WaterMobEntity;
@@ -530,9 +532,9 @@ public class ServerWorld extends World {
         super.notifyEntityAdded(entity);
         this.entitiesByNetworkId.put(entity.getNetworkId(), entity);
         this.entitiesByUuid.put(entity.getUuid(), entity);
-        Entity[] entitys = entity.getParts();
-        if (entitys != null) {
-            for (Entity entity2 : entitys) {
+        EnderDragonPart[] enderDragonParts = entity.getParts();
+        if (enderDragonParts != null) {
+            for (Entity entity2 : enderDragonParts) {
                 this.entitiesByNetworkId.put(entity2.getNetworkId(), entity2);
             }
         }
@@ -543,20 +545,28 @@ public class ServerWorld extends World {
         super.notifyEntityRemoved(entity);
         this.entitiesByNetworkId.remove(entity.getNetworkId());
         this.entitiesByUuid.remove(entity.getUuid());
-        Entity[] entitys = entity.getParts();
-        if (entitys != null) {
-            for (Entity entity2 : entitys) {
+        EnderDragonPart[] enderDragonParts = entity.getParts();
+        if (enderDragonParts != null) {
+            for (Entity entity2 : enderDragonParts) {
                 this.entitiesByNetworkId.remove(entity2.getNetworkId());
             }
         }
     }
 
     @Override
-    public boolean addGlobalEntity(Entity entity) {
-        if (super.addGlobalEntity(entity)) {
+    public boolean addGlobalEntity(LightningBoltEntity lightningBoltEntity) {
+        if (super.addGlobalEntity(lightningBoltEntity)) {
             this.server
                 .getPlayerManager()
-                .sendPacket(null, entity.x, entity.y, entity.z, 512.0, this.dimension.getType(), new AddGlobalEntityS2CPacket(entity));
+                .sendPacket(
+                    null,
+                    lightningBoltEntity.x,
+                    lightningBoltEntity.y,
+                    lightningBoltEntity.z,
+                    512.0,
+                    this.dimension.getType(),
+                    new AddGlobalEntityS2CPacket(lightningBoltEntity)
+                );
             return true;
         } else {
             return false;

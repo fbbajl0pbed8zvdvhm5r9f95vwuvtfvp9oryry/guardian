@@ -28,7 +28,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
-import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.TridentEntity;
@@ -37,6 +36,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_3178861;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -72,7 +72,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
         this.targetSelector.addGoal(1, new RevengeGoal(this, DrownedEntity.class).m_0133861(ZombiePigmanEntity.class));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, new DrownedEntity.DrownedAttackPlayerGoal(this)));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, false));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, C_3178861.class, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
         this.targetSelector.addGoal(5, new ActiveTargetGoal<>(this, TurtleEntity.class, 10, true, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER));
     }
@@ -172,7 +172,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
 
     @Override
     public boolean isUnobstructed(WorldView worldView) {
-        return worldView.isUnobstructed(this, this.getShape());
+        return worldView.isUnobstructed(this);
     }
 
     public boolean canAttackTarget(@Nullable LivingEntity livingEntity) {

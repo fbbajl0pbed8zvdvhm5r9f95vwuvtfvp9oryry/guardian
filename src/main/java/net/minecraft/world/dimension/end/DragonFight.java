@@ -379,7 +379,7 @@ public class DragonFight {
                 (AbstractChunkGenerator<? extends BaseChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
                 new Random(),
                 blockPos,
-                new EndGatewayConfiguration(false)
+                EndGatewayConfiguration.m_5295808()
             );
     }
 

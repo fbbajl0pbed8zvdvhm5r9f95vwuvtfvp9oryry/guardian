@@ -155,5 +155,9 @@ public class Vec3d {
         double f = enumSet.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
         return new Vec3d(d, e, f);
     }
+
+    public double m_5325520(Direction.Axis axis) {
+        return axis.choose(this.x, this.y, this.z);
+    }
 }
 

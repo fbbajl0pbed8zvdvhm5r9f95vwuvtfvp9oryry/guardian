@@ -544,8 +544,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
                 if (!this.isEatingHay()
                     && !this.hasPassengers()
                     && this.random.nextInt(300) == 0
-                    && this.world.getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.y) - 1, MathHelper.floor(this.z))).getBlock()
-                        == Blocks.GRASS_BLOCK) {
+                    && this.world.getBlockState(new BlockPos(this).down()).getBlock() == Blocks.GRASS_BLOCK) {
                     this.setEatingHay(true);
                 }
 

@@ -22,7 +22,6 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
-import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
@@ -32,6 +31,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_3178861;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -70,7 +70,7 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
         this.targetSelector.addGoal(1, new RevengeGoal(this, IllagerEntity.class).m_0133861());
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true).setMaxTimeWithoutVisibility(300));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, false).setMaxTimeWithoutVisibility(300));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, C_3178861.class, false).setMaxTimeWithoutVisibility(300));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, false).setMaxTimeWithoutVisibility(300));
     }
 

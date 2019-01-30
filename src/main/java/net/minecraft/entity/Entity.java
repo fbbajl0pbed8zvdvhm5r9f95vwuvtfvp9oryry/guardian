@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -42,6 +43,7 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.BlockParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -55,6 +57,8 @@ import net.minecraft.nbt.NbtDouble;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
@@ -100,14 +104,14 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class Entity implements Nameable, CommandSource {
     protected static final Logger LOGGER = LogManager.getLogger();
+    private static final AtomicInteger nextNetworkId = new AtomicInteger();
     private static final List<ItemStack> EMPTY_LIST = Collections.emptyList();
     private static final Box INITIAL_SHAPE = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     private static double viewDistanceScaling = 1.0;
-    private static int nextNetworkId;
     private final EntityType<?> type;
-    private int networkId;
+    private int networkId = nextNetworkId.incrementAndGet();
     public boolean blocksBuilding;
-    private final List<Entity> passengers;
+    private final List<Entity> passengers = Lists.newArrayList();
     protected int boardingCooldown;
     private Entity mount;
     public boolean teleporting;
@@ -125,7 +129,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public float pitch;
     public float lastYaw;
     public float lastPitch;
-    private Box shape;
+    private Box shape = INITIAL_SHAPE;
     public boolean onGround;
     public boolean collidingHorizontally;
     public boolean collidingVertically;
@@ -140,22 +144,22 @@ public abstract class Entity implements Nameable, CommandSource {
     public float walkDistance;
     public float distanceMoved;
     public float fallDistance;
-    private float blocksWalkedOn;
-    private float distanceBeforeNextFlap;
+    private float blocksWalkedOn = 1.0F;
+    private float distanceBeforeNextFlap = 1.0F;
     public double prevX;
     public double prevY;
     public double prevZ;
     public float stepHeight;
     public boolean noClip;
     public float pushSpeedReduction;
-    protected final Random random;
+    protected final Random random = new Random();
     public int ticks;
-    private int onFireTimer;
+    private int onFireTimer = -this.getImmuneToFireTime();
     protected boolean inWater;
     protected double f_6144386;
     protected boolean submergedInWater;
     public int invulnerableTimer;
-    protected boolean firstTick;
+    protected boolean firstTick = true;
     protected boolean immuneToFire;
     protected final SyncedData syncedData;
     protected static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(Entity.class, DataSerializers.BYTE);
@@ -184,27 +188,15 @@ public abstract class Entity implements Nameable, CommandSource {
     protected Vec3d lastPortalOffset;
     protected Direction lastPortalFacing;
     private boolean invulnerable;
-    protected UUID uuid;
-    protected String uuidString;
+    protected UUID uuid = MathHelper.nextUuid(this.random);
+    protected String uuidString = this.uuid.toString();
     protected boolean isGlowing;
-    private final Set<String> commandTags;
+    private final Set<String> commandTags = Sets.newHashSet();
     private boolean teleported;
-    private final double[] pistonMovementDelta;
+    private final double[] pistonMovementDelta = new double[]{0.0, 0.0, 0.0};
     private long f_2391772;
 
     public Entity(EntityType<?> entityType, World world) {
-        this.networkId = nextNetworkId++;
-        this.passengers = Lists.newArrayList();
-        this.shape = INITIAL_SHAPE;
-        this.blocksWalkedOn = 1.0F;
-        this.distanceBeforeNextFlap = 1.0F;
-        this.random = new Random();
-        this.onFireTimer = -this.getImmuneToFireTime();
-        this.firstTick = true;
-        this.uuid = MathHelper.nextUuid(this.random);
-        this.uuidString = this.uuid.toString();
-        this.commandTags = Sets.newHashSet();
-        this.pistonMovementDelta = new double[]{0.0, 0.0, 0.0};
         this.type = entityType;
         this.world = world;
         this.width = entityType.m_2657486();
@@ -223,6 +215,13 @@ public abstract class Entity implements Nameable, CommandSource {
         this.syncedData.register(NO_GRAVITY, false);
         this.registerSyncedData();
         this.setSize(entityType.m_2657486(), entityType.m_7219569());
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void m_3833330(double d, double e, double f) {
+        this.lastKnownX = EntityMoveS2CPacket.m_9899140(d);
+        this.lastKnownY = EntityMoveS2CPacket.m_9899140(e);
+        this.lastKnownZ = EntityMoveS2CPacket.m_9899140(f);
     }
 
     public EntityType<?> getType() {
@@ -269,12 +268,16 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.networkId;
     }
 
+    public void remove() {
+        this.removed = true;
+    }
+
     @Environment(EnvType.CLIENT)
     protected void resetPos() {
         if (this.world != null) {
             while (this.y > 0.0 && this.y < 256.0) {
                 this.setPosition(this.x, this.y, this.z);
-                if (this.world.hasNoCollisions(this, this.getShape())) {
+                if (this.world.m_2450148(this)) {
                     break;
                 }
 
@@ -286,10 +289,6 @@ public abstract class Entity implements Nameable, CommandSource {
             this.velocityZ = 0.0;
             this.pitch = 0.0F;
         }
-    }
-
-    public void remove() {
-        this.removed = true;
     }
 
     public void setDropContents(boolean bl) {
@@ -328,14 +327,6 @@ public abstract class Entity implements Nameable, CommandSource {
         this.setShape(new Box(d - g, e, f - g, d + g, e + h, f + g));
     }
 
-    public void tick() {
-        if (!this.world.isClient) {
-            this.setFlag(6, this.isGlowing());
-        }
-
-        this.baseTick();
-    }
-
     @Environment(EnvType.CLIENT)
     public void updateLocalPlayerCamera(double d, double e) {
         double f = e * 0.15;
@@ -349,6 +340,14 @@ public abstract class Entity implements Nameable, CommandSource {
         if (this.mount != null) {
             this.mount.onPassengerLookAround(this);
         }
+    }
+
+    public void tick() {
+        if (!this.world.isClient) {
+            this.setFlag(6, this.isGlowing());
+        }
+
+        this.baseTick();
     }
 
     public void baseTick() {
@@ -716,13 +715,17 @@ public abstract class Entity implements Nameable, CommandSource {
         boolean bl3 = vec3d.z != vec3d2.z;
         boolean bl4 = this.onGround || bl2 && vec3d.y < 0.0;
         if (this.stepHeight > 0.0F && bl4 && (bl || bl3)) {
-            Vec3d vec3d3 = m_8958926(new Vec3d(0.0, this.stepHeight, 0.0), box.expanded(vec3d.x, 0.0, vec3d.z), this.world, c_2273071, c_5953599);
-            Vec3d vec3d4 = m_8958926(new Vec3d(vec3d.x, 0.0, vec3d.z), box.move(vec3d3), this.world, c_2273071, c_5953599).add(vec3d3);
-            Vec3d vec3d5 = m_8958926(new Vec3d(vec3d.x, this.stepHeight, vec3d.z), box, this.world, c_2273071, c_5953599);
-            Vec3d vec3d6 = m_5371521(vec3d4) > m_5371521(vec3d5) ? vec3d4 : vec3d5;
-            Box box3 = box.move(vec3d6);
-            if (m_5371521(vec3d2) <= m_5371521(vec3d6)) {
-                return vec3d6.add(m_8958926(new Vec3d(0.0, -vec3d6.y + vec3d.y, 0.0), box3, this.world, c_2273071, c_5953599));
+            Vec3d vec3d3 = m_8958926(new Vec3d(vec3d.x, this.stepHeight, vec3d.z), box, this.world, c_2273071, c_5953599);
+            Vec3d vec3d4 = m_8958926(new Vec3d(0.0, this.stepHeight, 0.0), box.expanded(vec3d.x, 0.0, vec3d.z), this.world, c_2273071, c_5953599);
+            if (vec3d4.y < this.stepHeight) {
+                Vec3d vec3d5 = m_8958926(new Vec3d(vec3d.x, 0.0, vec3d.z), box.move(vec3d4), this.world, c_2273071, c_5953599).add(vec3d4);
+                if (m_5371521(vec3d5) > m_5371521(vec3d3)) {
+                    vec3d3 = vec3d5;
+                }
+            }
+
+            if (m_5371521(vec3d3) > m_5371521(vec3d2)) {
+                return vec3d3.add(m_8958926(new Vec3d(0.0, -vec3d3.y + vec3d.y, 0.0), box.move(vec3d3), this.world, c_2273071, c_5953599));
             }
         }
 
@@ -1072,6 +1075,12 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getLightLevel() {
+        BlockPos blockPos = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
+        return this.world.isChunkLoaded(blockPos) ? this.world.getLightColor(blockPos, 0) : 0;
+    }
+
     public float getBrightness() {
         BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
         if (this.world.isChunkLoaded(mutable)) {
@@ -1080,12 +1089,6 @@ public abstract class Entity implements Nameable, CommandSource {
         } else {
             return 0.0F;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getLightLevel() {
-        BlockPos blockPos = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
-        return this.world.isChunkLoaded(blockPos) ? this.world.getLightColor(blockPos, 0) : 0;
     }
 
     public void setWorld(World world) {
@@ -1268,10 +1271,6 @@ public abstract class Entity implements Nameable, CommandSource {
         return new Vec3d(d, e, g);
     }
 
-    public boolean hasCollision() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public HitResult rayTrace(double d, float f, boolean bl) {
         Vec3d vec3d = this.getEyePosition(f);
@@ -1281,6 +1280,10 @@ public abstract class Entity implements Nameable, CommandSource {
             .m_0211792(new C_8075157(vec3d, vec3d3, C_8075157.C_9353126.f_6257370, bl ? C_8075157.C_2235948.f_8837662 : C_8075157.C_2235948.f_9620361, this));
     }
 
+    public boolean hasCollision() {
+        return false;
+    }
+
     public boolean isPushable() {
         return false;
     }
@@ -1288,6 +1291,17 @@ public abstract class Entity implements Nameable, CommandSource {
     public void takeKillScore(Entity entity, int i, DamageSource damageSource) {
         if (entity instanceof ServerPlayerEntity) {
             CriterionTriggers.ENTITY_KILLED_PLAYER.run((ServerPlayerEntity)entity, this, damageSource);
+        }
+    }
+
+    public boolean writeNbt(NbtCompound nbtCompound) {
+        String string = this.getTypeId();
+        if (!this.removed && string != null) {
+            nbtCompound.putString("id", string);
+            this.writeNbtWithoutId(nbtCompound);
+            return true;
+        } else {
+            return false;
         }
     }
 
@@ -1309,17 +1323,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
         e *= 64.0 * viewDistanceScaling;
         return d < e * e;
-    }
-
-    public boolean writeNbt(NbtCompound nbtCompound) {
-        String string = this.getTypeId();
-        if (!this.removed && string != null) {
-            nbtCompound.putString("id", string);
-            this.writeNbtWithoutId(nbtCompound);
-            return true;
-        } else {
-            return false;
-        }
     }
 
     public boolean writeNbtIfNotMount(NbtCompound nbtCompound) {
@@ -1595,12 +1598,12 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void onPassengerLookAround(Entity entity) {
-    }
-
     public double getRideHeight() {
         return 0.0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void onPassengerLookAround(Entity entity) {
     }
 
     public double getMountHeight() {
@@ -1609,6 +1612,11 @@ public abstract class Entity implements Nameable, CommandSource {
 
     public boolean startRiding(Entity entity) {
         return this.startRiding(entity, false);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isLiving() {
+        return this instanceof LivingEntity;
     }
 
     public boolean startRiding(Entity entity, boolean bl) {
@@ -1629,11 +1637,6 @@ public abstract class Entity implements Nameable, CommandSource {
         } else {
             return false;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isLiving() {
-        return this instanceof LivingEntity;
     }
 
     protected boolean canRide(Entity entity) {
@@ -1679,6 +1682,10 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getPassengers().size() < 1;
     }
 
+    public float getPickRadius() {
+        return 0.0F;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPosition(d, e, f);
@@ -1690,16 +1697,17 @@ public abstract class Entity implements Nameable, CommandSource {
         this.setHeadYaw(f);
     }
 
-    public float getPickRadius() {
-        return 0.0F;
-    }
-
     public Vec3d getLookVector() {
         return this.getRotationVector(this.pitch, this.yaw);
     }
 
     public Vec2f getRotation() {
         return new Vec2f(this.pitch, this.yaw);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d getRotation3d() {
+        return Vec3d.fromRotation(this.getRotation());
     }
 
     public void onPortalCollision(BlockPos blockPos) {
@@ -1725,17 +1733,8 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public Vec3d getRotation3d() {
-        return Vec3d.fromRotation(this.getRotation());
-    }
-
     public int getPortalCooldown() {
         return 300;
-    }
-
-    public Iterable<ItemStack> getItemsInHands() {
-        return EMPTY_LIST;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1751,6 +1750,10 @@ public abstract class Entity implements Nameable, CommandSource {
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
+    }
+
+    public Iterable<ItemStack> getItemsInHands() {
+        return EMPTY_LIST;
     }
 
     public Iterable<ItemStack> getArmor() {
@@ -1820,6 +1823,11 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getFlag(5);
     }
 
+    @Nullable
+    public AbstractTeam getTeam() {
+        return this.world.getScoreboard().getTeamOfMember(this.getScoreboardName());
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
         if (playerEntity.isSpectator()) {
@@ -1830,11 +1838,6 @@ public abstract class Entity implements Nameable, CommandSource {
         return abstractTeam != null && playerEntity != null && playerEntity.getTeam() == abstractTeam && abstractTeam.showFriendlyInvisibles()
             ? false
             : this.isInvisible();
-    }
-
-    @Nullable
-    public AbstractTeam getTeam() {
-        return this.world.getScoreboard().getTeamOfMember(this.getScoreboardName());
     }
 
     public boolean isAlliedTo(Entity entity) {
@@ -1904,59 +1907,44 @@ public abstract class Entity implements Nameable, CommandSource {
     public void onKill(LivingEntity livingEntity) {
     }
 
-    protected boolean pushAwayFrom(double d, double e, double f) {
+    protected void pushAwayFrom(double d, double e, double f) {
         BlockPos blockPos = new BlockPos(d, e, f);
-        double g = d - blockPos.getX();
-        double h = e - blockPos.getY();
-        double i = f - blockPos.getZ();
-        if (this.world.hasNoCollisions(null, this.getShape())) {
-            return false;
-        }
-
+        Vec3d vec3d = new Vec3d(d - blockPos.getX(), e - blockPos.getY(), f - blockPos.getZ());
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
         Direction direction = Direction.UP;
-        double j = Double.MAX_VALUE;
-        if (!this.world.isFullCube(blockPos.west()) && g < j) {
-            j = g;
-            direction = Direction.WEST;
+        double g = Double.MAX_VALUE;
+
+        for (Direction direction2 : Direction.values()) {
+            if (direction2 != Direction.DOWN) {
+                mutable.set(blockPos).move(direction);
+                if (!Block.isShapeFullBlock(this.world.getBlockState(mutable).getCollisionShape(this.world, mutable))) {
+                    double h = vec3d.m_5325520(direction2.getAxis());
+                    double i = direction2.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0 - h : h;
+                    if (i < g) {
+                        g = i;
+                        direction = direction2;
+                    }
+                }
+            }
         }
 
-        if (!this.world.isFullCube(blockPos.east()) && 1.0 - g < j) {
-            j = 1.0 - g;
-            direction = Direction.EAST;
+        if (g != Double.MAX_VALUE) {
+            float j = this.random.nextFloat() * 0.2F + 0.1F;
+            float k = direction.getAxisDirection().getOffset();
+            if (direction.getAxis() == Direction.Axis.X) {
+                this.velocityX = k * j;
+                this.velocityY *= 0.75;
+                this.velocityZ *= 0.75;
+            } else if (direction.getAxis() == Direction.Axis.Y) {
+                this.velocityX *= 0.75;
+                this.velocityY = k * j;
+                this.velocityZ *= 0.75;
+            } else if (direction.getAxis() == Direction.Axis.Z) {
+                this.velocityX *= 0.75;
+                this.velocityY *= 0.75;
+                this.velocityZ = k * j;
+            }
         }
-
-        if (!this.world.isFullCube(blockPos.north()) && i < j) {
-            j = i;
-            direction = Direction.NORTH;
-        }
-
-        if (!this.world.isFullCube(blockPos.south()) && 1.0 - i < j) {
-            j = 1.0 - i;
-            direction = Direction.SOUTH;
-        }
-
-        if (!this.world.isFullCube(blockPos.up()) && 1.0 - h < j) {
-            j = 1.0 - h;
-            direction = Direction.UP;
-        }
-
-        float k = this.random.nextFloat() * 0.2F + 0.1F;
-        float l = direction.getAxisDirection().getOffset();
-        if (direction.getAxis() == Direction.Axis.X) {
-            this.velocityX = l * k;
-            this.velocityY *= 0.75;
-            this.velocityZ *= 0.75;
-        } else if (direction.getAxis() == Direction.Axis.Y) {
-            this.velocityX *= 0.75;
-            this.velocityY = l * k;
-            this.velocityZ *= 0.75;
-        } else if (direction.getAxis() == Direction.Axis.Z) {
-            this.velocityX *= 0.75;
-            this.velocityY *= 0.75;
-            this.velocityZ = l * k;
-        }
-
-        return true;
     }
 
     public void onCobwebCollision(BlockState blockState, Vec3d vec3d) {
@@ -1982,7 +1970,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     @Nullable
-    public Entity[] getParts() {
+    public EnderDragonPart[] getParts() {
         return null;
     }
 
@@ -2161,14 +2149,14 @@ public abstract class Entity implements Nameable, CommandSource {
         crashReportCategory.add("Entity's Vehicle", () -> this.getMount().toString());
     }
 
-    public void setUuid(UUID uUID) {
-        this.uuid = uUID;
-        this.uuidString = this.uuid.toString();
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
+    }
+
+    public void setUuid(UUID uUID) {
+        this.uuid = uUID;
+        this.uuidString = this.uuid.toString();
     }
 
     public UUID getUuid() {
@@ -2187,6 +2175,12 @@ public abstract class Entity implements Nameable, CommandSource {
         return true;
     }
 
+    @Override
+    public Text getDisplayName() {
+        return Team.getMemberDisplayName(this.getTeam(), this.getName())
+            .withStyle(style -> style.setHoverEvent(this.getHoverEvent()).setInsertion(this.getUuidString()));
+    }
+
     @Environment(EnvType.CLIENT)
     public static double getViewDistanceScaling() {
         return viewDistanceScaling;
@@ -2195,12 +2189,6 @@ public abstract class Entity implements Nameable, CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setViewDistanceScaling(double d) {
         viewDistanceScaling = d;
-    }
-
-    @Override
-    public Text getDisplayName() {
-        return Team.getMemberDisplayName(this.getTeam(), this.getName())
-            .withStyle(style -> style.setHoverEvent(this.getHoverEvent()).setInsertion(this.getUuidString()));
     }
 
     public void setCustomName(@Nullable Text text) {
@@ -2232,12 +2220,12 @@ public abstract class Entity implements Nameable, CommandSource {
         this.world.tickEntity(this, false);
     }
 
-    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
+    }
+
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
     }
 
     public Direction getHorizontalFacing() {
@@ -2268,13 +2256,13 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.shape;
     }
 
-    public void setShape(Box box) {
-        this.shape = box;
-    }
-
     @Environment(EnvType.CLIENT)
     public Box getCullingShape() {
         return this.getShape();
+    }
+
+    public void setShape(Box box) {
+        this.shape = box;
     }
 
     public float getEyeHeight() {
@@ -2595,5 +2583,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public float m_1368493() {
         return this.height;
     }
+
+    public abstract Packet<?> m_6528338();
 }
 

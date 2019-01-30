@@ -10,7 +10,7 @@ import net.minecraft.advancement.criterion.DamageSourcePredicate;
 import net.minecraft.advancement.criterion.EntityPredicate;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -808,6 +808,19 @@ public class C_0401891 implements Consumer<BiConsumer<Identifier, LootTable.C_77
                 )
         );
         this.m_4840749(
+            EntityType.f_2060672,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(C_8416772.m_4862033(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.LEATHER)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_3536775(LootingEnchantFunction.m_7035844(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        this.m_4840749(
             EntityType.TROPICAL_FISH,
             LootTable.m_5881852()
                 .m_0503544(
@@ -844,6 +857,7 @@ public class C_0401891 implements Consumer<BiConsumer<Identifier, LootTable.C_77
         );
         this.m_4840749(EntityType.VEX, LootTable.m_5881852());
         this.m_4840749(EntityType.VILLAGER, LootTable.m_5881852());
+        this.m_4840749(EntityType.f_8836400, LootTable.m_5881852());
         this.m_4840749(
             EntityType.VINDICATION_ILLAGER,
             LootTable.m_5881852()
@@ -1023,21 +1037,21 @@ public class C_0401891 implements Consumer<BiConsumer<Identifier, LootTable.C_77
 
         for (EntityType<?> entityType : Registry.ENTITY_TYPE) {
             Identifier identifier = entityType.m_5784345();
-            if (LivingEntity.class.isAssignableFrom(entityType.getType())) {
-                if (identifier != BuiltInLootTables.EMPTY && set.add(identifier)) {
-                    LootTable.C_7790605 c_7790605 = this.f_6675703.remove(identifier);
-                    if (c_7790605 == null) {
-                        throw new IllegalStateException(String.format("Missing loottable '%s' for '%s'", identifier, Registry.ENTITY_TYPE.getKey(entityType)));
-                    }
-
-                    biConsumer.accept(identifier, c_7790605);
+            if (entityType != EntityType.PLAYER && entityType != EntityType.ARMOR_STAND && entityType.getType() == MobCategory.f_4501862) {
+                if (identifier != BuiltInLootTables.EMPTY && this.f_6675703.remove(identifier) != null) {
+                    throw new IllegalStateException(
+                        String.format(
+                            "Weird loottable '%s' for '%s', not a LivingEntity so should not have loot", identifier, Registry.ENTITY_TYPE.getKey(entityType)
+                        )
+                    );
                 }
-            } else if (identifier != BuiltInLootTables.EMPTY && this.f_6675703.remove(identifier) != null) {
-                throw new IllegalStateException(
-                    String.format(
-                        "Weird loottable '%s' for '%s', not a LivingEntity so should not have loot", identifier, Registry.ENTITY_TYPE.getKey(entityType)
-                    )
-                );
+            } else if (identifier != BuiltInLootTables.EMPTY && set.add(identifier)) {
+                LootTable.C_7790605 c_7790605 = this.f_6675703.remove(identifier);
+                if (c_7790605 == null) {
+                    throw new IllegalStateException(String.format("Missing loottable '%s' for '%s'", identifier, Registry.ENTITY_TYPE.getKey(entityType)));
+                }
+
+                biConsumer.accept(identifier, c_7790605);
             }
         }
 

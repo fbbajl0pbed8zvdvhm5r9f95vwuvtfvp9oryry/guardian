@@ -21,6 +21,7 @@ import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.NumberPredicate;
 import net.minecraft.advancement.criterion.WrappedNumberPredicate;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Box;
@@ -91,7 +92,8 @@ public class EntitySelectorParser {
     private boolean hasNotGameMode;
     private boolean hasTeam;
     private boolean hasNotTeam;
-    private Class<? extends Entity> type;
+    @Nullable
+    private EntityType<?> type;
     private boolean hasNotType;
     private boolean hasScores;
     private boolean hasAdvancements;
@@ -138,7 +140,7 @@ public class EntitySelectorParser {
             this.allowSelf,
             this.name,
             this.uuid,
-            this.type == null ? Entity.class : this.type,
+            this.type,
             this.selector
         );
     }
@@ -192,17 +194,17 @@ public class EntitySelectorParser {
             this.max = 1;
             this.allowNonPlayers = false;
             this.order = ORDER_NEAREST;
-            this.setType(ServerPlayerEntity.class);
+            this.setType(EntityType.PLAYER);
         } else if (c == 'a') {
             this.max = Integer.MAX_VALUE;
             this.allowNonPlayers = false;
             this.order = ORDER_ARBITRARY;
-            this.setType(ServerPlayerEntity.class);
+            this.setType(EntityType.PLAYER);
         } else if (c == 'r') {
             this.max = 1;
             this.allowNonPlayers = false;
             this.order = ORDER_RANDOM;
-            this.setType(ServerPlayerEntity.class);
+            this.setType(EntityType.PLAYER);
         } else if (c == 's') {
             this.max = 1;
             this.allowNonPlayers = true;
@@ -567,8 +569,8 @@ public class EntitySelectorParser {
         this.hasNotTeam = bl;
     }
 
-    public void setType(Class<? extends Entity> class_) {
-        this.type = class_;
+    public void setType(EntityType<?> entityType) {
+        this.type = entityType;
     }
 
     public void setHasNotType() {

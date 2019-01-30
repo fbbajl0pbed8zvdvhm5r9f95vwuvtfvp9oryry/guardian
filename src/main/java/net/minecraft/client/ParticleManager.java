@@ -115,6 +115,7 @@ public class ParticleManager {
         this.register(ParticleTypes.f_4350464, new C_0191314.C_6716143());
         this.register(ParticleTypes.f_6390083, new C_0191314.C_4040728());
         this.register(ParticleTypes.CLOUD, new CloudParticle.Factory());
+        this.register(ParticleTypes.f_9081291, new DepthSuspendParticle.C_7791630());
         this.register(ParticleTypes.CRIT, new CriticalHitParticle.Factory());
         this.register(ParticleTypes.CURRENT_DOWN, new WaterCurrentDownParticle.Factory());
         this.register(ParticleTypes.DAMAGE_INDICATOR, new CriticalHitParticle.DamageFactory());

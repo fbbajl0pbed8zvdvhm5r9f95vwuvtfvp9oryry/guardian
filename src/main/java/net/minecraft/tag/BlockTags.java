@@ -56,6 +56,8 @@ public class BlockTags {
     public static final Tag<Block> f_0468199 = register("standing_signs");
     public static final Tag<Block> f_5253603 = register("wall_signs");
     public static final Tag<Block> f_4433530 = register("signs");
+    public static final Tag<Block> f_6418310 = register("dragon_immune");
+    public static final Tag<Block> f_1790247 = register("wither_immune");
 
     public static void reset(TagCollection<Block> tagCollection) {
         all = tagCollection;

@@ -22,6 +22,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.unmapped.C_4487387;
+import net.minecraft.unmapped.C_8039257;
 import net.minecraft.unmapped.C_9126287;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.world.Difficulty;
@@ -120,10 +121,13 @@ public class IntegratedServer extends MinecraftServer {
     public void tick(BooleanSupplier booleanSupplier) {
         boolean bl = this.paused;
         this.paused = Minecraft.getInstance().getNetworkHandler() != null && Minecraft.getInstance().isPaused();
+        C_8039257 c_8039257 = this.m_4376266();
         if (!bl && this.paused) {
+            c_8039257.push("autoSave");
             LOGGER.info("Saving and pausing game...");
             this.getPlayerManager().saveAll();
             this.saveWorlds(false, true, false);
+            c_8039257.pop();
         }
 
         if (!this.paused) {

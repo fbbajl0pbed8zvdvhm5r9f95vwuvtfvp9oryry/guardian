@@ -54,7 +54,7 @@ public class Profiler implements C_7843277 {
             this.pop();
             this.isProfiling = false;
             if (!this.currentLocation.isEmpty()) {
-                LOGGER.error("Profiler tick ended before path was fully popped. Mismatched push/pop?");
+                LOGGER.error("Profiler tick ended before path was fully popped (remainder: '{}'). Mismatched push/pop?", this.currentLocation);
             }
         }
     }
@@ -62,7 +62,7 @@ public class Profiler implements C_7843277 {
     @Override
     public void push(String string) {
         if (!this.isProfiling) {
-            LOGGER.error("Cannot push to profiler if profiler tick hasn't started - missing startTick()?");
+            LOGGER.error("Cannot push '{}' to profiler if profiler tick hasn't started - missing startTick()?", string);
         } else {
             if (!this.currentLocation.isEmpty()) {
                 this.currentLocation = this.currentLocation + ".";
@@ -82,7 +82,7 @@ public class Profiler implements C_7843277 {
     @Override
     public void pop() {
         if (!this.isProfiling) {
-            LOGGER.error("Cannot push to profiler if profiler tick hasn't started - missing startTick()?");
+            LOGGER.error("Cannot pop from profiler if profiler tick hasn't started - missing startTick()?");
         } else if (this.times.isEmpty()) {
             LOGGER.error("Tried to pop one too many times! Mismatched push() and pop()?");
         } else {

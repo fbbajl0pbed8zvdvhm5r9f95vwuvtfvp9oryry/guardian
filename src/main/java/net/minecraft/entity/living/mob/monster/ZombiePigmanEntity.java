@@ -108,7 +108,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     public boolean isUnobstructed(WorldView worldView) {
-        return worldView.isUnobstructed(this, this.getShape()) && !worldView.containsFluid(this.getShape());
+        return worldView.isUnobstructed(this) && !worldView.containsFluid(this.getShape());
     }
 
     @Override

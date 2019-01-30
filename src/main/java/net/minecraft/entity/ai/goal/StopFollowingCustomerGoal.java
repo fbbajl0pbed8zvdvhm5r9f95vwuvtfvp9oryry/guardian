@@ -1,13 +1,13 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.unmapped.C_3178861;
 
 public class StopFollowingCustomerGoal extends Goal {
-    private final VillagerEntity villager;
+    private final C_3178861 villager;
 
-    public StopFollowingCustomerGoal(VillagerEntity villagerEntity) {
-        this.villager = villagerEntity;
+    public StopFollowingCustomerGoal(C_3178861 c_3178861) {
+        this.villager = c_3178861;
         this.setControls(5);
     }
 

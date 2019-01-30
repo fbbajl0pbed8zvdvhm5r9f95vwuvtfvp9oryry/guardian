@@ -29,7 +29,9 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.BoatPaddleC2SPacket;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
@@ -790,6 +792,11 @@ public class BoatEntity extends Entity {
     public Entity getControllingPassenger() {
         List<Entity> list = this.getPassengers();
         return list.isEmpty() ? null : list.get(0);
+    }
+
+    @Override
+    public Packet<?> m_6528338() {
+        return new AddEntityS2CPacket(this);
     }
 
     @Environment(EnvType.CLIENT)

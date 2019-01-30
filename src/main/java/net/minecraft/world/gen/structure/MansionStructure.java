@@ -91,13 +91,15 @@ public class MansionStructure extends StructureFeature<FlowerConfiguration> {
                 l = -5;
             }
 
-            int m = abstractChunkGenerator.m_4186031(i + 7, j + 7, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
-            int n = abstractChunkGenerator.m_4186031(i + 7, j + 7 + l, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
-            int o = abstractChunkGenerator.m_4186031(i + 7 + k, j + 7, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
-            int p = abstractChunkGenerator.m_4186031(i + 7 + k, j + 7 + l, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
-            int q = Math.min(Math.min(m, n), Math.min(o, p));
-            if (q >= 60) {
-                BlockPos blockPos = new BlockPos(i * 16 + 8, q + 1, j * 16 + 8);
+            int m = (i << 4) + 7;
+            int n = (j << 4) + 7;
+            int o = abstractChunkGenerator.m_5915967(m, n, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+            int p = abstractChunkGenerator.m_5915967(m, n + l, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+            int q = abstractChunkGenerator.m_5915967(m + k, n, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+            int r = abstractChunkGenerator.m_5915967(m + k, n + l, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+            int s = Math.min(Math.min(o, p), Math.min(q, r));
+            if (s >= 60) {
+                BlockPos blockPos = new BlockPos(i * 16 + 8, s + 1, j * 16 + 8);
                 List<MansionPieces.MansionPiece> list = Lists.newLinkedList();
                 MansionPieces.generateMansion(structureManager, blockPos, blockRotation, list, this.f_8962140);
                 this.pieces.addAll(list);

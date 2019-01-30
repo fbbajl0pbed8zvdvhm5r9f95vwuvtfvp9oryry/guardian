@@ -57,7 +57,7 @@ public class VillagerFarmGoal extends GoToBlockGoal {
             if (this.harvestDelay == 0 && block instanceof WheatBlock && ((WheatBlock)block).isMaxAge(blockState)) {
                 worldAccess.breakBlock(blockPos, true);
             } else if (this.harvestDelay == 1 && blockState.isAir()) {
-                SimpleInventory simpleInventory = this.villager.getVillagerInventory();
+                SimpleInventory simpleInventory = this.villager.m_7778622();
 
                 for (int i = 0; i < simpleInventory.getSize(); i++) {
                     ItemStack itemStack = simpleInventory.getItem(i);

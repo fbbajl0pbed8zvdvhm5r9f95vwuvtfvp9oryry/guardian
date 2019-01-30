@@ -4,8 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Set;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
@@ -16,7 +14,6 @@ import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.PrimedTntEntity;
-import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -46,13 +43,13 @@ import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class EntityMap {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final ServerWorld world;
+    private final World world;
     private final Set<TrackedEntity> entities = Sets.newHashSet();
     private final Int2ObjectHashMap<TrackedEntity> entitiesById = new Int2ObjectHashMap<>();
     private int viewDistance;
@@ -60,17 +57,6 @@ public class EntityMap {
     public EntityMap(ServerWorld serverWorld) {
         this.world = serverWorld;
         this.updateViewDistance(serverWorld.getServer().getPlayerManager().getChunkViewDistance());
-    }
-
-    public static long packCoordinate(double d) {
-        return MathHelper.lfloor(d * 4096.0);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static void updatePosition(Entity entity, double d, double e, double f) {
-        entity.lastKnownX = packCoordinate(d);
-        entity.lastKnownY = packCoordinate(e);
-        entity.lastKnownZ = packCoordinate(f);
     }
 
     public void onEntityAdded(Entity entity) {
@@ -86,9 +72,9 @@ public class EntityMap {
         } else if (entity instanceof FishingBobberEntity) {
             this.startTracking(entity, 64, 5, true);
         } else if (entity instanceof AbstractArrowEntity) {
-            this.startTracking(entity, 64, 20, false);
+            this.startTracking(entity, 64, 20, true);
         } else if (entity instanceof SmallFireballEntity) {
-            this.startTracking(entity, 64, 10, false);
+            this.startTracking(entity, 64, 10, true);
         } else if (entity instanceof ProjectileEntity) {
             this.startTracking(entity, 64, 10, true);
         } else if (entity instanceof SnowballEntity) {
@@ -123,7 +109,7 @@ public class EntityMap {
             this.startTracking(entity, 80, 3, false);
         } else if (entity instanceof EnderDragonEntity) {
             this.startTracking(entity, 160, 3, true);
-        } else if (entity instanceof SpawnableEntity) {
+        } else if (entity instanceof MobEntity) {
             this.startTracking(entity, 80, 3, true);
         } else if (entity instanceof PrimedTntEntity) {
             this.startTracking(entity, 160, 10, true);
@@ -197,6 +183,14 @@ public class EntityMap {
         }
     }
 
+    public void onPlayerRespawn(ServerPlayerEntity serverPlayerEntity) {
+        for (TrackedEntity trackedEntity : this.entities) {
+            trackedEntity.removePlayer(serverPlayerEntity);
+        }
+
+        this.onEntityRemoved(serverPlayerEntity);
+    }
+
     public void tick() {
         List<ServerPlayerEntity> list = Lists.newArrayList();
 
@@ -242,12 +236,6 @@ public class EntityMap {
         TrackedEntity trackedEntity = this.entitiesById.get(entity.getNetworkId());
         if (trackedEntity != null) {
             trackedEntity.sendPacketToAll(packet);
-        }
-    }
-
-    public void onPlayerRespawn(ServerPlayerEntity serverPlayerEntity) {
-        for (TrackedEntity trackedEntity : this.entities) {
-            trackedEntity.onPlayerRespawn(serverPlayerEntity);
         }
     }
 

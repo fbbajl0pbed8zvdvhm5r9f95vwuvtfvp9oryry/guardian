@@ -33,7 +33,7 @@ public class TradeWithVillagerGoal extends GoToEntityGoal {
         if (this.cooldown > 0) {
             this.cooldown--;
             if (this.cooldown == 0) {
-                SimpleInventory simpleInventory = this.target.getVillagerInventory();
+                SimpleInventory simpleInventory = this.target.m_7778622();
 
                 for (int i = 0; i < simpleInventory.getSize(); i++) {
                     ItemStack itemStack = simpleInventory.getItem(i);

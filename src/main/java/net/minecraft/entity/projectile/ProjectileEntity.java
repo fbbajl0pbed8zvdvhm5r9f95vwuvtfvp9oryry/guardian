@@ -10,6 +10,8 @@ import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -205,6 +207,25 @@ public abstract class ProjectileEntity extends Entity {
     @Override
     public float getBrightness() {
         return 1.0F;
+    }
+
+    @Override
+    public Packet<?> m_6528338() {
+        int i = this.shooter == null ? 0 : this.shooter.getNetworkId();
+        return new AddEntityS2CPacket(
+            this.getNetworkId(),
+            this.getUuid(),
+            this.x,
+            this.y,
+            this.z,
+            this.pitch,
+            this.yaw,
+            this.getType(),
+            i,
+            this.accelerationX,
+            this.accelerationY,
+            this.accelerationZ
+        );
     }
 
     @Environment(EnvType.CLIENT)

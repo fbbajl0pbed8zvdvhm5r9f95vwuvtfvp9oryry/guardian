@@ -4,6 +4,8 @@ import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -11,6 +13,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemLike;
@@ -44,77 +47,77 @@ public class ComposterBlock extends Block implements InventoryMaker {
 
     public static void init() {
         COMPOSTABLE_ITEMS.defaultReturnValue(-1.0F);
-        float f = 0.1F;
-        float g = 0.2F;
-        float h = 0.5F;
-        float i = 0.8F;
+        float f = 0.3F;
+        float g = 0.5F;
+        float h = 0.65F;
+        float i = 0.85F;
         float j = 1.0F;
-        addCompostable(0.1F, Items.JUNGLE_LEAVES);
-        addCompostable(0.1F, Items.OAK_LEAVES);
-        addCompostable(0.1F, Items.SPRUCE_LEAVES);
-        addCompostable(0.1F, Items.DARK_OAK_LEAVES);
-        addCompostable(0.1F, Items.ACACIA_LEAVES);
-        addCompostable(0.1F, Items.BIRCH_LEAVES);
-        addCompostable(0.1F, Items.OAK_SAPLING);
-        addCompostable(0.1F, Items.SPRUCE_SAPLING);
-        addCompostable(0.1F, Items.BIRCH_SAPLING);
-        addCompostable(0.1F, Items.JUNGLE_SAPLING);
-        addCompostable(0.1F, Items.ACACIA_SAPLING);
-        addCompostable(0.1F, Items.DARK_OAK_SAPLING);
-        addCompostable(0.1F, Items.BEETROOT_SEEDS);
-        addCompostable(0.1F, Items.DRIED_KELP);
-        addCompostable(0.1F, Items.GRASS);
-        addCompostable(0.1F, Items.KELP);
-        addCompostable(0.1F, Items.MELON_SEEDS);
-        addCompostable(0.1F, Items.PUMPKIN_SEEDS);
-        addCompostable(0.1F, Items.SEAGRASS);
-        addCompostable(0.1F, Items.SWEET_BERRIES);
-        addCompostable(0.1F, Items.WHEAT_SEEDS);
-        addCompostable(0.2F, Items.DRIED_KELP_BLOCK);
-        addCompostable(0.2F, Items.TALL_GRASS);
-        addCompostable(0.2F, Items.CACTUS);
-        addCompostable(0.2F, Items.SUGAR_CANE);
-        addCompostable(0.2F, Items.VINE);
-        addCompostable(0.2F, Items.MELON_SLICE);
-        addCompostable(0.5F, Items.SEA_PICKLE);
-        addCompostable(0.5F, Items.LILY_PAD);
-        addCompostable(0.5F, Items.PUMPKIN);
-        addCompostable(0.5F, Items.CARVED_PUMPKIN);
-        addCompostable(0.5F, Items.MELON);
-        addCompostable(0.5F, Items.APPLE);
-        addCompostable(0.5F, Items.BEETROOT);
-        addCompostable(0.5F, Items.CARROT);
-        addCompostable(0.5F, Items.COCOA_BEANS);
-        addCompostable(0.5F, Items.POTATO);
-        addCompostable(0.5F, Items.WHEAT);
-        addCompostable(0.5F, Items.BROWN_MUSHROOM);
-        addCompostable(0.5F, Items.RED_MUSHROOM);
-        addCompostable(0.5F, Items.MUSHROOM_STEM);
-        addCompostable(0.5F, Items.DANDELION);
-        addCompostable(0.5F, Items.POPPY);
-        addCompostable(0.5F, Items.BLUE_ORCHID);
-        addCompostable(0.5F, Items.ALLIUM);
-        addCompostable(0.5F, Items.AZURE_BLUET);
-        addCompostable(0.5F, Items.RED_TULIP);
-        addCompostable(0.5F, Items.ORANGE_TULIP);
-        addCompostable(0.5F, Items.WHITE_TULIP);
-        addCompostable(0.5F, Items.PINK_TULIP);
-        addCompostable(0.5F, Items.OXEYE_DAISY);
-        addCompostable(0.5F, Items.CORNFLOWER);
-        addCompostable(0.5F, Items.LILY_OF_THE_VALLEY);
-        addCompostable(0.5F, Items.WITHER_ROSE);
-        addCompostable(0.5F, Items.FERN);
-        addCompostable(0.5F, Items.SUNFLOWER);
-        addCompostable(0.5F, Items.LILAC);
-        addCompostable(0.5F, Items.ROSE_BUSH);
-        addCompostable(0.5F, Items.PEONY);
-        addCompostable(0.5F, Items.LARGE_FERN);
-        addCompostable(0.8F, Items.HAY);
-        addCompostable(0.8F, Items.BROWN_MUSHROOM_BLOCK);
-        addCompostable(0.8F, Items.RED_MUSHROOM_BLOCK);
-        addCompostable(0.8F, Items.BREAD);
-        addCompostable(0.8F, Items.BAKED_POTATO);
-        addCompostable(0.8F, Items.COOKIE);
+        addCompostable(0.3F, Items.JUNGLE_LEAVES);
+        addCompostable(0.3F, Items.OAK_LEAVES);
+        addCompostable(0.3F, Items.SPRUCE_LEAVES);
+        addCompostable(0.3F, Items.DARK_OAK_LEAVES);
+        addCompostable(0.3F, Items.ACACIA_LEAVES);
+        addCompostable(0.3F, Items.BIRCH_LEAVES);
+        addCompostable(0.3F, Items.OAK_SAPLING);
+        addCompostable(0.3F, Items.SPRUCE_SAPLING);
+        addCompostable(0.3F, Items.BIRCH_SAPLING);
+        addCompostable(0.3F, Items.JUNGLE_SAPLING);
+        addCompostable(0.3F, Items.ACACIA_SAPLING);
+        addCompostable(0.3F, Items.DARK_OAK_SAPLING);
+        addCompostable(0.3F, Items.BEETROOT_SEEDS);
+        addCompostable(0.3F, Items.DRIED_KELP);
+        addCompostable(0.3F, Items.GRASS);
+        addCompostable(0.3F, Items.KELP);
+        addCompostable(0.3F, Items.MELON_SEEDS);
+        addCompostable(0.3F, Items.PUMPKIN_SEEDS);
+        addCompostable(0.3F, Items.SEAGRASS);
+        addCompostable(0.3F, Items.SWEET_BERRIES);
+        addCompostable(0.3F, Items.WHEAT_SEEDS);
+        addCompostable(0.5F, Items.DRIED_KELP_BLOCK);
+        addCompostable(0.5F, Items.TALL_GRASS);
+        addCompostable(0.5F, Items.CACTUS);
+        addCompostable(0.5F, Items.SUGAR_CANE);
+        addCompostable(0.5F, Items.VINE);
+        addCompostable(0.5F, Items.MELON_SLICE);
+        addCompostable(0.65F, Items.SEA_PICKLE);
+        addCompostable(0.65F, Items.LILY_PAD);
+        addCompostable(0.65F, Items.PUMPKIN);
+        addCompostable(0.65F, Items.CARVED_PUMPKIN);
+        addCompostable(0.65F, Items.MELON);
+        addCompostable(0.65F, Items.APPLE);
+        addCompostable(0.65F, Items.BEETROOT);
+        addCompostable(0.65F, Items.CARROT);
+        addCompostable(0.65F, Items.COCOA_BEANS);
+        addCompostable(0.65F, Items.POTATO);
+        addCompostable(0.65F, Items.WHEAT);
+        addCompostable(0.65F, Items.BROWN_MUSHROOM);
+        addCompostable(0.65F, Items.RED_MUSHROOM);
+        addCompostable(0.65F, Items.MUSHROOM_STEM);
+        addCompostable(0.65F, Items.DANDELION);
+        addCompostable(0.65F, Items.POPPY);
+        addCompostable(0.65F, Items.BLUE_ORCHID);
+        addCompostable(0.65F, Items.ALLIUM);
+        addCompostable(0.65F, Items.AZURE_BLUET);
+        addCompostable(0.65F, Items.RED_TULIP);
+        addCompostable(0.65F, Items.ORANGE_TULIP);
+        addCompostable(0.65F, Items.WHITE_TULIP);
+        addCompostable(0.65F, Items.PINK_TULIP);
+        addCompostable(0.65F, Items.OXEYE_DAISY);
+        addCompostable(0.65F, Items.CORNFLOWER);
+        addCompostable(0.65F, Items.LILY_OF_THE_VALLEY);
+        addCompostable(0.65F, Items.WITHER_ROSE);
+        addCompostable(0.65F, Items.FERN);
+        addCompostable(0.65F, Items.SUNFLOWER);
+        addCompostable(0.65F, Items.LILAC);
+        addCompostable(0.65F, Items.ROSE_BUSH);
+        addCompostable(0.65F, Items.PEONY);
+        addCompostable(0.65F, Items.LARGE_FERN);
+        addCompostable(0.85F, Items.HAY);
+        addCompostable(0.85F, Items.BROWN_MUSHROOM_BLOCK);
+        addCompostable(0.85F, Items.RED_MUSHROOM_BLOCK);
+        addCompostable(0.85F, Items.BREAD);
+        addCompostable(0.85F, Items.BAKED_POTATO);
+        addCompostable(0.85F, Items.COOKIE);
         addCompostable(1.0F, Items.CAKE);
         addCompostable(1.0F, Items.PUMPKIN_PIE);
     }
@@ -126,6 +129,31 @@ public class ComposterBlock extends Block implements InventoryMaker {
     public ComposterBlock(Block.Properties properties) {
         super(properties);
         this.setDefaultState(this.stateDefinition.any().set(LEVEL, 0));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static void onCompost(WorldAccess worldAccess, BlockPos blockPos, boolean bl) {
+        BlockState blockState = worldAccess.getBlockState(blockPos);
+        worldAccess.playSound(null, blockPos, bl ? SoundEvents.f_6151478 : SoundEvents.f_4909517, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        double d = blockState.m_7006476(worldAccess, blockPos).getEndingCoord(Direction.Axis.Y, 0.5, 0.5) + 0.03125;
+        double e = 0.13125F;
+        double f = 0.7375F;
+        Random random = worldAccess.getRandom();
+
+        for (int i = 0; i < 10; i++) {
+            double g = random.nextGaussian() * 0.02;
+            double h = random.nextGaussian() * 0.02;
+            double j = random.nextGaussian() * 0.02;
+            worldAccess.addParticle(
+                ParticleTypes.f_9081291,
+                blockPos.getX() + 0.13125F + 0.7375F * random.nextFloat(),
+                blockPos.getY() + d + random.nextFloat() * (1.0 - d),
+                blockPos.getZ() + 0.13125F + 0.7375F * random.nextFloat(),
+                g,
+                h,
+                j
+            );
+        }
     }
 
     @Override
@@ -159,7 +187,7 @@ public class ComposterBlock extends Block implements InventoryMaker {
         if (i < 8 && COMPOSTABLE_ITEMS.containsKey(itemStack.getItem())) {
             if (i < 7 && !world.isClient) {
                 boolean bl = compostItem(blockState, world, blockPos, itemStack);
-                world.playSound(null, blockPos, bl ? SoundEvents.f_6151478 : SoundEvents.f_4909517, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.doEvent(1500, blockPos, bl ? 0 : 1);
                 if (!playerEntity.abilities.creativeMode) {
                     itemStack.decrease(1);
                 }

@@ -64,6 +64,7 @@ import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.living.mob.monster.illager.EvokerEntity;
 import net.minecraft.entity.living.mob.monster.illager.EvokerFangsEntity;
@@ -113,10 +114,13 @@ import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.resource.manager.ReloadableResourceManager;
+import net.minecraft.unmapped.C_0124228;
+import net.minecraft.unmapped.C_0605708;
 import net.minecraft.unmapped.C_1534221;
 import net.minecraft.unmapped.C_3981729;
 import net.minecraft.unmapped.C_4173463;
 import net.minecraft.unmapped.C_4242195;
+import net.minecraft.unmapped.C_4679482;
 import net.minecraft.unmapped.C_5466985;
 import net.minecraft.unmapped.C_5999260;
 import net.minecraft.unmapped.C_6487807;
@@ -194,6 +198,7 @@ public class EntityRenderDispatcher {
         this.m_6519441(GhastEntity.class, new GhastRenderer(this));
         this.m_6519441(SquidEntity.class, new SquidRenderer(this));
         this.m_6519441(VillagerEntity.class, new VillagerRenderer(this, reloadableResourceManager));
+        this.m_6519441(C_0124228.class, new C_4679482(this));
         this.m_6519441(IronGolemEntity.class, new IronGolemRenderer(this));
         this.m_6519441(BatEntity.class, new BatRenderer(this));
         this.m_6519441(GuardianEntity.class, new GuardianRenderer(this));
@@ -254,6 +259,7 @@ public class EntityRenderDispatcher {
         this.m_6519441(MuleEntity.class, new HorseWithChestRenderer<>(this, 0.92F));
         this.m_6519441(DonkeyEntity.class, new HorseWithChestRenderer<>(this, 0.87F));
         this.m_6519441(LlamaEntity.class, new LlamaRenderer(this));
+        this.m_6519441(C_0605708.class, new LlamaRenderer(this));
         this.m_6519441(LlamaSpitEntity.class, new LlamaSpitRenderer(this));
         this.m_6519441(LightningBoltEntity.class, new LightningBoltRenderer(this));
         this.defaultPlayerRenderer = new PlayerRenderer(this);
@@ -456,13 +462,13 @@ public class EntityRenderDispatcher {
             1.0F,
             1.0F
         );
-        Entity[] entitys = entity.getParts();
-        if (entitys != null) {
-            for (Entity entity2 : entitys) {
-                double j = (entity2.x - entity2.lastX) * h;
-                double k = (entity2.y - entity2.lastY) * h;
-                double l = (entity2.z - entity2.lastZ) * h;
-                Box box2 = entity2.getShape();
+        EnderDragonPart[] enderDragonParts = entity.getParts();
+        if (enderDragonParts != null) {
+            for (EnderDragonPart enderDragonPart : enderDragonParts) {
+                double j = (enderDragonPart.x - enderDragonPart.lastX) * h;
+                double k = (enderDragonPart.y - enderDragonPart.lastY) * h;
+                double l = (enderDragonPart.z - enderDragonPart.lastZ) * h;
+                Box box2 = enderDragonPart.getShape();
                 WorldRenderer.renderOutlineShape(
                     box2.minX - this.offsetX + j,
                     box2.minY - this.offsetY + k,

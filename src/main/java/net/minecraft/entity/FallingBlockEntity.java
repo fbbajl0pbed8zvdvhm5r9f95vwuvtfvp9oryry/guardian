@@ -20,6 +20,8 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.state.property.Properties;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
@@ -293,6 +295,11 @@ public class FallingBlockEntity extends Entity {
     @Override
     public boolean requireOpForPlacingWithNbt() {
         return true;
+    }
+
+    @Override
+    public Packet<?> m_6528338() {
+        return new AddEntityS2CPacket(this, Block.serialize(this.getBlock()));
     }
 }
 

@@ -7,6 +7,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
@@ -18,6 +19,10 @@ public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
     protected byte pitch;
     protected boolean onGround;
     protected boolean hasAngles;
+
+    public static long m_9899140(double d) {
+        return MathHelper.lfloor(d * 4096.0);
+    }
 
     public EntityMoveS2CPacket() {
     }

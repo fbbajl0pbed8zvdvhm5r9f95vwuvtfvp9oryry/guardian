@@ -37,22 +37,14 @@ public abstract class FlyingMobEntity extends MobEntity {
         } else {
             float i = 0.91F;
             if (this.onGround) {
-                i = this.world
-                        .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
-                        .getBlock()
-                        .getSlipperiness()
-                    * 0.91F;
+                i = this.world.getBlockState(new BlockPos(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness() * 0.91F;
             }
 
             float j = 0.16277137F / (i * i * i);
             this.updateVelocity(f, g, h, this.onGround ? 0.1F * j : 0.02F);
             i = 0.91F;
             if (this.onGround) {
-                i = this.world
-                        .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
-                        .getBlock()
-                        .getSlipperiness()
-                    * 0.91F;
+                i = this.world.getBlockState(new BlockPos(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness() * 0.91F;
             }
 
             this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);

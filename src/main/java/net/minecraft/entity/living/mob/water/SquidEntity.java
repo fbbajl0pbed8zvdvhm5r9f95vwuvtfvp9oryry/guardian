@@ -41,7 +41,7 @@ public class SquidEntity extends WaterMobEntity {
 
     public SquidEntity(World world) {
         super(EntityType.SQUID, world);
-        this.random.setSeed(1 + this.getNetworkId());
+        this.random.setSeed(this.getNetworkId());
         this.tentacleSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
     }
 

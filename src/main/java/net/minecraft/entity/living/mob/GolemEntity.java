@@ -2,12 +2,11 @@ package net.minecraft.entity.living.mob;
 
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.world.World;
 
-public abstract class GolemEntity extends PathFinderMobEntity implements SpawnableEntity {
+public abstract class GolemEntity extends PathFinderMobEntity {
     protected GolemEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
     }

@@ -57,23 +57,25 @@ public class EndIslandDecorator extends Feature<C_2799107> {
 
         for (EndIslandDecorator.C_2547748 c_2547748 : list) {
             if (c_2547748.m_2103691(blockPos)) {
-                this.m_6288810(worldAccess, random, blockPos, c_2799107, c_2547748);
+                this.m_6288810(worldAccess, random, c_2799107, c_2547748);
             }
         }
 
         return true;
     }
 
-    private void m_6288810(WorldAccess worldAccess, Random random, BlockPos blockPos, C_2799107 c_2799107, EndIslandDecorator.C_2547748 c_2547748) {
+    private void m_6288810(WorldAccess worldAccess, Random random, C_2799107 c_2799107, EndIslandDecorator.C_2547748 c_2547748) {
         int i = c_2547748.m_0138107();
 
-        for (BlockPos blockPos2 : BlockPos.iterateRegion(
-            new BlockPos(blockPos.getX() - i, 0, blockPos.getZ() - i), new BlockPos(blockPos.getX() + i, c_2547748.m_1248177() + 10, blockPos.getZ() + i)
+        for (BlockPos blockPos : BlockPos.iterateRegion(
+            new BlockPos(c_2547748.m_9921332() - i, 0, c_2547748.m_7270325() - i),
+            new BlockPos(c_2547748.m_9921332() + i, c_2547748.m_1248177() + 10, c_2547748.m_7270325() + i)
         )) {
-            if (blockPos2.squaredDistanceTo(blockPos.getX(), blockPos2.getY(), blockPos.getZ()) <= i * i + 1 && blockPos2.getY() < c_2547748.m_1248177()) {
-                this.setBlockState(worldAccess, blockPos2, Blocks.OBSIDIAN.defaultState());
-            } else if (blockPos2.getY() > 65) {
-                this.setBlockState(worldAccess, blockPos2, Blocks.AIR.defaultState());
+            if (blockPos.squaredDistanceTo(c_2547748.m_9921332(), blockPos.getY(), c_2547748.m_7270325()) <= i * i + 1
+                && blockPos.getY() < c_2547748.m_1248177()) {
+                this.setBlockState(worldAccess, blockPos, Blocks.OBSIDIAN.defaultState());
+            } else if (blockPos.getY() > 65) {
+                this.setBlockState(worldAccess, blockPos, Blocks.AIR.defaultState());
             }
         }
 
@@ -98,7 +100,9 @@ public class EndIslandDecorator extends Feature<C_2799107> {
                                 .set(IronBarsBlock.SOUTH, bl4 && n != 2)
                                 .set(IronBarsBlock.WEST, bl5 && m != -2)
                                 .set(IronBarsBlock.EAST, bl5 && m != 2);
-                            this.setBlockState(worldAccess, mutable.set(blockPos.getX() + m, c_2547748.m_1248177() + o, blockPos.getZ() + n), blockState);
+                            this.setBlockState(
+                                worldAccess, mutable.set(c_2547748.m_9921332() + m, c_2547748.m_1248177() + o, c_2547748.m_7270325() + n), blockState
+                            );
                         }
                     }
                 }
@@ -108,9 +112,11 @@ public class EndIslandDecorator extends Feature<C_2799107> {
         EnderCrystalEntity enderCrystalEntity = new EnderCrystalEntity(worldAccess.getWorld());
         enderCrystalEntity.setBeamTarget(c_2799107.m_0932009());
         enderCrystalEntity.setInvulnerable(c_2799107.m_8504640());
-        enderCrystalEntity.setPositionAndAngles(blockPos.getX() + 0.5F, c_2547748.m_1248177() + 1, blockPos.getZ() + 0.5F, random.nextFloat() * 360.0F, 0.0F);
+        enderCrystalEntity.setPositionAndAngles(
+            c_2547748.m_9921332() + 0.5F, c_2547748.m_1248177() + 1, c_2547748.m_7270325() + 0.5F, random.nextFloat() * 360.0F, 0.0F
+        );
         worldAccess.addEntity(enderCrystalEntity);
-        this.setBlockState(worldAccess, new BlockPos(blockPos.getX(), c_2547748.m_1248177(), blockPos.getZ()), Blocks.BEDROCK.defaultState());
+        this.setBlockState(worldAccess, new BlockPos(c_2547748.m_9921332(), c_2547748.m_1248177(), c_2547748.m_7270325()), Blocks.BEDROCK.defaultState());
     }
 
     public static class C_2547748 {
@@ -131,9 +137,7 @@ public class EndIslandDecorator extends Feature<C_2799107> {
         }
 
         public boolean m_2103691(BlockPos blockPos) {
-            int i = this.f_1565504 - this.f_7337916;
-            int j = this.f_8751483 - this.f_7337916;
-            return blockPos.getX() == (i & -16) && blockPos.getZ() == (j & -16);
+            return blockPos.getX() >> 4 == this.f_1565504 >> 4 && blockPos.getZ() >> 4 == this.f_8751483 >> 4;
         }
 
         public int m_9921332() {
@@ -185,7 +189,7 @@ public class EndIslandDecorator extends Feature<C_2799107> {
         private PillarCacheLoader() {
         }
 
-        public List<EndIslandDecorator.C_2547748> load(Long long_) throws Exception {
+        public List<EndIslandDecorator.C_2547748> load(Long long_) {
             List<Integer> list = IntStream.range(0, 10).boxed().collect(Collectors.toList());
             Collections.shuffle(list, new Random(long_));
             List<EndIslandDecorator.C_2547748> list2 = Lists.newArrayList();

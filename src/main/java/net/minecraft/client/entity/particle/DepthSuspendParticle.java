@@ -43,6 +43,17 @@ public class DepthSuspendParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class C_7791630 implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new DepthSuspendParticle(world, d, e, f, g, h, i);
+            particle.setTextureCoordinates(82);
+            particle.setColor(1.0F, 1.0F, 1.0F);
+            particle.setLifetime(3 + world.getRandom().nextInt(5));
+            return particle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class DolphinFactory implements ParticleFactory<SimpleParticleType> {
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
             Particle particle = new DepthSuspendParticle(world, d, e, f, g, h, i);

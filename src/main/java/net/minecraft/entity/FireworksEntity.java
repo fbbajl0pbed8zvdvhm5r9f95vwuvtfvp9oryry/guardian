@@ -19,6 +19,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_5517963;
@@ -375,6 +377,11 @@ public class FireworksEntity extends Entity implements C_5517963 {
     public ItemStack getStatusEffect() {
         ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
         return itemStack.isEmpty() ? new ItemStack(Items.FIREWORKS) : itemStack;
+    }
+
+    @Override
+    public Packet<?> m_6528338() {
+        return new AddEntityS2CPacket(this);
     }
 }
 

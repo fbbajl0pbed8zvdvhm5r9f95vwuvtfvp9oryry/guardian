@@ -186,6 +186,15 @@ public class BlockSounds {
         SoundEvents.BLOCK_STONE_HIT,
         SoundEvents.BLOCK_STONE_FALL
     );
+    public static final BlockSounds LANTERN = new BlockSounds(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_LANTERN_BREAK,
+        SoundEvents.BLOCK_LANTERN_STEP,
+        SoundEvents.BLOCK_LANTERN_PLACE,
+        SoundEvents.BLOCK_LANTERN_HIT,
+        SoundEvents.BLOCK_LANTERN_FALL
+    );
     public final float volume;
     public final float pitch;
     private final SoundEvent breaking;

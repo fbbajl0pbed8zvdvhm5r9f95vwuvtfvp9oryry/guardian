@@ -88,6 +88,7 @@ import net.minecraft.unmapped.C_7659113;
 import net.minecraft.unmapped.C_7684347;
 import net.minecraft.unmapped.C_7985402;
 import net.minecraft.unmapped.C_8037344;
+import net.minecraft.unmapped.C_8104276;
 import net.minecraft.unmapped.C_8280138;
 import net.minecraft.unmapped.C_8294997;
 import net.minecraft.unmapped.C_8448670;
@@ -96,10 +97,12 @@ import net.minecraft.unmapped.C_8473338;
 import net.minecraft.unmapped.C_8627378;
 import net.minecraft.unmapped.C_8761757;
 import net.minecraft.unmapped.C_8849574;
+import net.minecraft.unmapped.C_8881028;
 import net.minecraft.unmapped.C_8900454;
 import net.minecraft.unmapped.C_8958464;
 import net.minecraft.unmapped.C_9034910;
 import net.minecraft.unmapped.C_9154427;
+import net.minecraft.unmapped.C_9157360;
 import net.minecraft.unmapped.C_9250564;
 import net.minecraft.unmapped.C_9327245;
 import net.minecraft.unmapped.C_9364822;
@@ -491,6 +494,11 @@ public class DataFixes {
         dataFixerBuilder.addFixer(new C_5756237(schema86, "Add campfire", TypeReferences.BLOCK_ENTITY));
         Schema schema87 = dataFixerBuilder.addSchema(1925, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new C_2549179(schema87, false));
+        Schema schema88 = dataFixerBuilder.addSchema(1928, C_8104276::new);
+        dataFixerBuilder.addFixer(new C_8881028(schema88, true));
+        dataFixerBuilder.addFixer(C_9500687.m_4073060(schema88, "Rename ravager egg item", string -> C_8881028.f_1066957.getOrDefault(string, string)));
+        Schema schema89 = dataFixerBuilder.addSchema(1929, C_9157360::new);
+        dataFixerBuilder.addFixer(new C_5756237(schema89, "Add Wandering Trader and Trader Llama", TypeReferences.ENTITY));
     }
 }
 

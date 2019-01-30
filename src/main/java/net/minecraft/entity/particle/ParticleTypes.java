@@ -28,6 +28,7 @@ public class ParticleTypes {
     public static final SimpleParticleType FISHING = m_8164984("fishing", false);
     public static final SimpleParticleType FLAME = m_8164984("flame", false);
     public static final SimpleParticleType HAPPY_VILLAGER = m_8164984("happy_villager", false);
+    public static final SimpleParticleType f_9081291 = m_8164984("composter", false);
     public static final SimpleParticleType HEART = m_8164984("heart", false);
     public static final SimpleParticleType INSTANT_EFFECT = m_8164984("instant_effect", false);
     public static final ParticleType<ItemParticleOptions> ITEM = m_0767510("item", ItemParticleOptions.DESERIALIZER);

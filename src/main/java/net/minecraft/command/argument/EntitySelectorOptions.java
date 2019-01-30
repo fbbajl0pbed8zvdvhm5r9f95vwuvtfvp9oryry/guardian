@@ -315,7 +315,7 @@ public class EntitySelectorOptions {
                     entitySelectorParser.addPredicate(entity -> tag.contains(entity.getType()) != bl);
                 } else {
                     Identifier identifier2 = Identifier.parse(entitySelectorParser.getReader());
-                    EntityType<? extends Entity> entityType = (EntityType<? extends Entity>)Registry.ENTITY_TYPE.m_6375686(identifier2).orElseThrow(() -> {
+                    EntityType<?> entityType = Registry.ENTITY_TYPE.m_6375686(identifier2).orElseThrow(() -> {
                         entitySelectorParser.getReader().setCursor(i);
                         return INVALID_ENTITY_TYPE_EXCEPTION.createWithContext(entitySelectorParser.getReader(), identifier2.toString());
                     });
@@ -325,7 +325,7 @@ public class EntitySelectorOptions {
 
                     entitySelectorParser.addPredicate(entity -> Objects.equals(entityType, entity.getType()) != bl);
                     if (!bl) {
-                        entitySelectorParser.setType(entityType.getType());
+                        entitySelectorParser.setType(entityType);
                     }
                 }
             }, entitySelectorParser -> !entitySelectorParser.hasType(), new TranslatableText("argument.entity.options.type.description"));

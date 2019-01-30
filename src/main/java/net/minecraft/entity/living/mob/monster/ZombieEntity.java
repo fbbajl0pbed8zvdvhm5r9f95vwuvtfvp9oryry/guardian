@@ -50,6 +50,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_3178861;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -97,7 +98,7 @@ public class ZombieEntity extends MonsterEntity {
         this.goalSelector.addGoal(7, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.targetSelector.addGoal(1, new RevengeGoal(this).m_0133861(ZombiePigmanEntity.class));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, false));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, C_3178861.class, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
         this.targetSelector.addGoal(5, new ActiveTargetGoal<>(this, TurtleEntity.class, 10, true, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER));
     }
@@ -309,8 +310,8 @@ public class ZombieEntity extends MonsterEntity {
                     if (this.world.getBlockState(blockPos).isFullBlock(this.world, blockPos) && this.world.getRawBrightness(new BlockPos(m, n, o)) < 10) {
                         zombieEntity.setPosition(m, n, o);
                         if (!this.world.isPlayerWithinRange(m, n, o, 7.0)
-                            && this.world.isUnobstructed(zombieEntity, zombieEntity.getShape())
-                            && this.world.hasNoCollisions(zombieEntity, zombieEntity.getShape())
+                            && this.world.isUnobstructed(zombieEntity)
+                            && this.world.m_2450148(zombieEntity)
                             && !this.world.containsFluid(zombieEntity.getShape())) {
                             this.world.addEntity(zombieEntity);
                             zombieEntity.setAttackTarget(livingEntity);

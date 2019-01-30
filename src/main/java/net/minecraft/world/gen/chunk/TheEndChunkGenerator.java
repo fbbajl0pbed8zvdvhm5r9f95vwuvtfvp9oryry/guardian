@@ -45,10 +45,6 @@ public class TheEndChunkGenerator extends C_8737174<TheEndGeneratorSettings> {
         return 8.0;
     }
 
-    public BlockPos getSpawnPoint() {
-        return this.spawnPoint;
-    }
-
     @Override
     public int m_8170306() {
         return 50;

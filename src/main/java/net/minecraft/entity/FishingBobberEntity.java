@@ -3,6 +3,7 @@ package net.minecraft.entity;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
@@ -17,6 +18,8 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
@@ -41,6 +44,7 @@ public class FishingBobberEntity extends Entity {
     private static final DataAttribute<Integer> HOOKED_ENTITY = SyncedData.registerSerializer(FishingBobberEntity.class, DataSerializers.INTEGER);
     private boolean inGround;
     private int life;
+    @Nullable
     private PlayerEntity owner;
     private int inAirTicks;
     private int selfHitTimer;
@@ -502,6 +506,7 @@ public class FishingBobberEntity extends Entity {
         }
     }
 
+    @Nullable
     public PlayerEntity getOwner() {
         return this.owner;
     }
@@ -509,6 +514,12 @@ public class FishingBobberEntity extends Entity {
     @Override
     public boolean canUsePortals() {
         return false;
+    }
+
+    @Override
+    public Packet<?> m_6528338() {
+        Entity entity = this.getOwner();
+        return new AddEntityS2CPacket(this, entity == null ? this.getNetworkId() : entity.getNetworkId());
     }
 
     enum HookState {

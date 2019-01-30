@@ -91,14 +91,16 @@ public class VillagerMatingGoal extends Goal {
 
     private void breed() {
         VillagerEntity villagerEntity = this.villager.makeChild(this.mate);
-        this.mate.setBreedingAge(6000);
-        this.villager.setBreedingAge(6000);
-        this.mate.setWilling(false);
-        this.villager.setWilling(false);
-        villagerEntity.setBreedingAge(-24000);
-        villagerEntity.setPositionAndAngles(this.villager.x, this.villager.y, this.villager.z, 0.0F, 0.0F);
-        this.world.addEntity(villagerEntity);
-        this.world.doEntityEvent(villagerEntity, (byte)12);
+        if (villagerEntity != null) {
+            this.mate.setBreedingAge(6000);
+            this.villager.setBreedingAge(6000);
+            this.mate.setWilling(false);
+            this.villager.setWilling(false);
+            villagerEntity.setBreedingAge(-24000);
+            villagerEntity.setPositionAndAngles(this.villager.x, this.villager.y, this.villager.z, 0.0F, 0.0F);
+            this.world.addEntity(villagerEntity);
+            this.world.doEntityEvent(villagerEntity, (byte)12);
+        }
     }
 }
 

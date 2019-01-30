@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster.boss;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
 
 public class EnderDragonPart extends Entity {
     public final EnderDragon dragon;
@@ -40,6 +41,11 @@ public class EnderDragonPart extends Entity {
     @Override
     public boolean is(Entity entity) {
         return this == entity || this.dragon == entity;
+    }
+
+    @Override
+    public Packet<?> m_6528338() {
+        throw new UnsupportedOperationException();
     }
 }
 

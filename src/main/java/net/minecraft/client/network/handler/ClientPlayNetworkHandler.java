@@ -128,7 +128,13 @@ import net.minecraft.entity.projectile.SpectralArrowEntity;
 import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
-import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.entity.vehicle.ChestMinecartEntity;
+import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
+import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
+import net.minecraft.entity.vehicle.HopperMinecartEntity;
+import net.minecraft.entity.vehicle.RideableMinecartEntity;
+import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
+import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.menu.HorseMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -242,7 +248,6 @@ import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
-import net.minecraft.server.EntityMap;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
@@ -353,162 +358,120 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         double e = addEntityS2CPacket.getY();
         double f = addEntityS2CPacket.getZ();
         Entity entity = null;
-        if (addEntityS2CPacket.getType() == 10) {
-            entity = MinecartEntity.create(this.world, d, e, f, MinecartEntity.Type.byIndex(addEntityS2CPacket.getData()));
-        } else if (addEntityS2CPacket.getType() == 90) {
+        EntityType<?> entityType = addEntityS2CPacket.getType();
+        if (entityType == EntityType.CHEST_MINECART) {
+            entity = new ChestMinecartEntity(this.world, d, e, f);
+        } else if (entityType == EntityType.FURNACE_MINECART) {
+            entity = new FurnaceMinecartEntity(this.world, d, e, f);
+        } else if (entityType == EntityType.TNT_MINECART) {
+            entity = new TntMinecartEntity(this.world, d, e, f);
+        } else if (entityType == EntityType.SPAWNER_MINECART) {
+            entity = new SpawnerMinecartEntity(this.world, d, e, f);
+        } else if (entityType == EntityType.HOPPER_MINECART) {
+            entity = new HopperMinecartEntity(this.world, d, e, f);
+        } else if (entityType == EntityType.COMMAND_BLOCK_MINECART) {
+            entity = new CommandBlockMinecartEntity(this.world, d, e, f);
+        } else if (entityType == EntityType.MINECART) {
+            entity = new RideableMinecartEntity(this.world, d, e, f);
+        } else if (entityType == EntityType.FISHING_BOBBER) {
             Entity entity2 = this.world.getEntity(addEntityS2CPacket.getData());
             if (entity2 instanceof PlayerEntity) {
                 entity = new FishingBobberEntity(this.world, (PlayerEntity)entity2, d, e, f);
             }
-
-            addEntityS2CPacket.setData(0);
-        } else if (addEntityS2CPacket.getType() == 60) {
+        } else if (entityType == EntityType.ARROW) {
             entity = new ArrowEntity(this.world, d, e, f);
-        } else if (addEntityS2CPacket.getType() == 91) {
+            Entity entity3 = this.world.getEntity(addEntityS2CPacket.getData());
+            if (entity3 != null) {
+                ((AbstractArrowEntity)entity).setOwner(entity3);
+            }
+        } else if (entityType == EntityType.SPECTRAL_ARROW) {
             entity = new SpectralArrowEntity(this.world, d, e, f);
-        } else if (addEntityS2CPacket.getType() == 94) {
+            Entity entity4 = this.world.getEntity(addEntityS2CPacket.getData());
+            if (entity4 != null) {
+                ((AbstractArrowEntity)entity).setOwner(entity4);
+            }
+        } else if (entityType == EntityType.TRIDENT) {
             entity = new TridentEntity(this.world, d, e, f);
-        } else if (addEntityS2CPacket.getType() == 61) {
+            Entity entity5 = this.world.getEntity(addEntityS2CPacket.getData());
+            if (entity5 != null) {
+                ((AbstractArrowEntity)entity).setOwner(entity5);
+            }
+        } else if (entityType == EntityType.SNOWBALL) {
             entity = new SnowballEntity(this.world, d, e, f);
-        } else if (addEntityS2CPacket.getType() == 68) {
+        } else if (entityType == EntityType.LLAMA_SPIT) {
             entity = new LlamaSpitEntity(
-                this.world,
-                d,
-                e,
-                f,
-                addEntityS2CPacket.getVelocityX() / 8000.0,
-                addEntityS2CPacket.getVelocityY() / 8000.0,
-                addEntityS2CPacket.getVelocityZ() / 8000.0
+                this.world, d, e, f, addEntityS2CPacket.getVelocityX(), addEntityS2CPacket.getVelocityY(), addEntityS2CPacket.getVelocityZ()
             );
-        } else if (addEntityS2CPacket.getType() == 71) {
+        } else if (entityType == EntityType.ITEM_FRAME) {
             entity = new ItemFrameEntity(this.world, new BlockPos(d, e, f), Direction.byId(addEntityS2CPacket.getData()));
-            addEntityS2CPacket.setData(0);
-        } else if (addEntityS2CPacket.getType() == 77) {
-            entity = new LeadKnotEntity(this.world, new BlockPos(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f)));
-            addEntityS2CPacket.setData(0);
-        } else if (addEntityS2CPacket.getType() == 65) {
+        } else if (entityType == EntityType.LEASH_KNOT) {
+            entity = new LeadKnotEntity(this.world, new BlockPos(d, e, f));
+        } else if (entityType == EntityType.ENDER_PEARL) {
             entity = new EnderPearlEntity(this.world, d, e, f);
-        } else if (addEntityS2CPacket.getType() == 72) {
+        } else if (entityType == EntityType.EYE_OF_ENDER_SIGNAL) {
             entity = new EnderEyeEntity(this.world, d, e, f);
-        } else if (addEntityS2CPacket.getType() == 76) {
+        } else if (entityType == EntityType.FIREWORKS_ROCKET) {
             entity = new FireworksEntity(this.world, d, e, f, ItemStack.EMPTY);
-        } else if (addEntityS2CPacket.getType() == 63) {
+        } else if (entityType == EntityType.FIREBALL) {
             entity = new FireballEntity(
-                this.world,
-                d,
-                e,
-                f,
-                addEntityS2CPacket.getVelocityX() / 8000.0,
-                addEntityS2CPacket.getVelocityY() / 8000.0,
-                addEntityS2CPacket.getVelocityZ() / 8000.0
+                this.world, d, e, f, addEntityS2CPacket.getVelocityX(), addEntityS2CPacket.getVelocityY(), addEntityS2CPacket.getVelocityZ()
             );
-            addEntityS2CPacket.setData(0);
-        } else if (addEntityS2CPacket.getType() == 93) {
+        } else if (entityType == EntityType.DRAGON_FIREBALL) {
             entity = new DragonFireballEntity(
-                this.world,
-                d,
-                e,
-                f,
-                addEntityS2CPacket.getVelocityX() / 8000.0,
-                addEntityS2CPacket.getVelocityY() / 8000.0,
-                addEntityS2CPacket.getVelocityZ() / 8000.0
+                this.world, d, e, f, addEntityS2CPacket.getVelocityX(), addEntityS2CPacket.getVelocityY(), addEntityS2CPacket.getVelocityZ()
             );
-            addEntityS2CPacket.setData(0);
-        } else if (addEntityS2CPacket.getType() == 64) {
+        } else if (entityType == EntityType.SMALL_FIREBALL) {
             entity = new SmallFireballEntity(
-                this.world,
-                d,
-                e,
-                f,
-                addEntityS2CPacket.getVelocityX() / 8000.0,
-                addEntityS2CPacket.getVelocityY() / 8000.0,
-                addEntityS2CPacket.getVelocityZ() / 8000.0
+                this.world, d, e, f, addEntityS2CPacket.getVelocityX(), addEntityS2CPacket.getVelocityY(), addEntityS2CPacket.getVelocityZ()
             );
-            addEntityS2CPacket.setData(0);
-        } else if (addEntityS2CPacket.getType() == 66) {
+        } else if (entityType == EntityType.WITHER_SKULL) {
             entity = new WitherSkullEntity(
-                this.world,
-                d,
-                e,
-                f,
-                addEntityS2CPacket.getVelocityX() / 8000.0,
-                addEntityS2CPacket.getVelocityY() / 8000.0,
-                addEntityS2CPacket.getVelocityZ() / 8000.0
+                this.world, d, e, f, addEntityS2CPacket.getVelocityX(), addEntityS2CPacket.getVelocityY(), addEntityS2CPacket.getVelocityZ()
             );
-            addEntityS2CPacket.setData(0);
-        } else if (addEntityS2CPacket.getType() == 67) {
+        } else if (entityType == EntityType.SHULKER_BULLET) {
             entity = new ShulkerBulletEntity(
-                this.world,
-                d,
-                e,
-                f,
-                addEntityS2CPacket.getVelocityX() / 8000.0,
-                addEntityS2CPacket.getVelocityY() / 8000.0,
-                addEntityS2CPacket.getVelocityZ() / 8000.0
+                this.world, d, e, f, addEntityS2CPacket.getVelocityX(), addEntityS2CPacket.getVelocityY(), addEntityS2CPacket.getVelocityZ()
             );
-            addEntityS2CPacket.setData(0);
-        } else if (addEntityS2CPacket.getType() == 62) {
+        } else if (entityType == EntityType.EGG) {
             entity = new EggEntity(this.world, d, e, f);
-        } else if (addEntityS2CPacket.getType() == 79) {
+        } else if (entityType == EntityType.EVOCATION_FANGS) {
             entity = new EvokerFangsEntity(this.world, d, e, f, 0.0F, 0, null);
-        } else if (addEntityS2CPacket.getType() == 73) {
+        } else if (entityType == EntityType.POTION) {
             entity = new PotionEntity(this.world, d, e, f);
-            addEntityS2CPacket.setData(0);
-        } else if (addEntityS2CPacket.getType() == 75) {
+        } else if (entityType == EntityType.XP_BOTTLE) {
             entity = new ExperienceBottleEntity(this.world, d, e, f);
-            addEntityS2CPacket.setData(0);
-        } else if (addEntityS2CPacket.getType() == 1) {
+        } else if (entityType == EntityType.BOAT) {
             entity = new BoatEntity(this.world, d, e, f);
-        } else if (addEntityS2CPacket.getType() == 50) {
+        } else if (entityType == EntityType.TNT) {
             entity = new PrimedTntEntity(this.world, d, e, f, null);
-        } else if (addEntityS2CPacket.getType() == 78) {
+        } else if (entityType == EntityType.ARMOR_STAND) {
             entity = new ArmorStandEntity(this.world, d, e, f);
-        } else if (addEntityS2CPacket.getType() == 51) {
+        } else if (entityType == EntityType.ENDER_CRYSTAL) {
             entity = new EnderCrystalEntity(this.world, d, e, f);
-        } else if (addEntityS2CPacket.getType() == 2) {
+        } else if (entityType == EntityType.ITEM) {
             entity = new ItemEntity(this.world, d, e, f);
-        } else if (addEntityS2CPacket.getType() == 70) {
+        } else if (entityType == EntityType.FALLING_BLOCK) {
             entity = new FallingBlockEntity(this.world, d, e, f, Block.deserialize(addEntityS2CPacket.getData()));
-            addEntityS2CPacket.setData(0);
-        } else if (addEntityS2CPacket.getType() == 3) {
+        } else if (entityType == EntityType.AREA_EFFECT_CLOUD) {
             entity = new AreaEffectCloudEntity(this.world, d, e, f);
         }
 
         if (entity != null) {
-            EntityMap.updatePosition(entity, d, e, f);
+            entity.m_3833330(d, e, f);
             entity.pitch = addEntityS2CPacket.getPitch() * 360 / 256.0F;
             entity.yaw = addEntityS2CPacket.getYaw() * 360 / 256.0F;
             Entity[] entitys = entity.getParts();
             if (entitys != null) {
                 int i = addEntityS2CPacket.getId() - entity.getNetworkId();
 
-                for (Entity entity3 : entitys) {
-                    entity3.setNetworkId(entity3.getNetworkId() + i);
+                for (Entity entity6 : entitys) {
+                    entity6.setNetworkId(entity6.getNetworkId() + i);
                 }
             }
 
             entity.setNetworkId(addEntityS2CPacket.getId());
             entity.setUuid(addEntityS2CPacket.getUuid());
             this.world.forceEntity(addEntityS2CPacket.getId(), entity);
-            if (addEntityS2CPacket.getData() > 0) {
-                if (addEntityS2CPacket.getType() == 60 || addEntityS2CPacket.getType() == 91 || addEntityS2CPacket.getType() == 94) {
-                    Entity entity4 = this.world.getEntity(addEntityS2CPacket.getData() - 1);
-                    if (entity4 instanceof LivingEntity && entity instanceof AbstractArrowEntity) {
-                        AbstractArrowEntity abstractArrowEntity = (AbstractArrowEntity)entity;
-                        abstractArrowEntity.setOwner(entity4);
-                        if (entity4 instanceof PlayerEntity) {
-                            abstractArrowEntity.pickup = AbstractArrowEntity.Pickup.ALLOWED;
-                            if (((PlayerEntity)entity4).abilities.creativeMode) {
-                                abstractArrowEntity.pickup = AbstractArrowEntity.Pickup.CREATIVE_ONLY;
-                            }
-                        }
-                    }
-                }
-
-                entity.lerpVelocity(
-                    addEntityS2CPacket.getVelocityX() / 8000.0, addEntityS2CPacket.getVelocityY() / 8000.0, addEntityS2CPacket.getVelocityZ() / 8000.0
-                );
-            }
         }
     }
 
@@ -519,7 +482,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         double e = addExperienceOrbS2CPacket.getY();
         double f = addExperienceOrbS2CPacket.getZ();
         Entity entity = new ExperienceOrbEntity(this.world, d, e, f, addExperienceOrbS2CPacket.getXp());
-        EntityMap.updatePosition(entity, d, e, f);
+        entity.m_3833330(d, e, f);
         entity.yaw = 0.0F;
         entity.pitch = 0.0F;
         entity.setNetworkId(addExperienceOrbS2CPacket.getId());
@@ -532,17 +495,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         double d = addGlobalEntityS2CPacket.getX();
         double e = addGlobalEntityS2CPacket.getY();
         double f = addGlobalEntityS2CPacket.getZ();
-        Entity entity = null;
         if (addGlobalEntityS2CPacket.getType() == 1) {
-            entity = new LightningBoltEntity(this.world, d, e, f, false);
-        }
-
-        if (entity != null) {
-            EntityMap.updatePosition(entity, d, e, f);
-            entity.yaw = 0.0F;
-            entity.pitch = 0.0F;
-            entity.setNetworkId(addGlobalEntityS2CPacket.getId());
-            this.world.addGlobalEntity(entity);
+            LightningBoltEntity lightningBoltEntity = new LightningBoltEntity(this.world, d, e, f, false);
+            lightningBoltEntity.m_3833330(d, e, f);
+            lightningBoltEntity.yaw = 0.0F;
+            lightningBoltEntity.pitch = 0.0F;
+            lightningBoltEntity.setNetworkId(addGlobalEntityS2CPacket.getId());
+            this.world.addGlobalEntity(lightningBoltEntity);
         }
     }
 
@@ -595,7 +554,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         remoteClientPlayerEntity.prevY = e;
         remoteClientPlayerEntity.lastZ = f;
         remoteClientPlayerEntity.prevZ = f;
-        EntityMap.updatePosition(remoteClientPlayerEntity, d, e, f);
+        remoteClientPlayerEntity.m_3833330(d, e, f);
         remoteClientPlayerEntity.updatePositionAndAngles(d, e, f, g, h);
         this.world.forceEntity(addPlayerS2CPacket.getId(), remoteClientPlayerEntity);
         List<SyncedData.Entry<?>> list = addPlayerS2CPacket.getDataEntries();
@@ -612,7 +571,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             double d = entityTeleportS2CPacket.getX();
             double e = entityTeleportS2CPacket.getY();
             double f = entityTeleportS2CPacket.getZ();
-            EntityMap.updatePosition(entity, d, e, f);
+            entity.m_3833330(d, e, f);
             if (!entity.isLogicalSideForUpdatingMovement()) {
                 float g = entityTeleportS2CPacket.getYaw() * 360 / 256.0F;
                 float h = entityTeleportS2CPacket.getPitch() * 360 / 256.0F;
@@ -904,7 +863,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         float h = addMobS2CPacket.getPitch() * 360 / 256.0F;
         LivingEntity livingEntity = (LivingEntity)EntityType.create(addMobS2CPacket.getType(), this.minecraft.world);
         if (livingEntity != null) {
-            EntityMap.updatePosition(livingEntity, d, e, f);
+            livingEntity.m_3833330(d, e, f);
             livingEntity.bodyYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
             livingEntity.headYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
             Entity[] entitys = livingEntity.getParts();
