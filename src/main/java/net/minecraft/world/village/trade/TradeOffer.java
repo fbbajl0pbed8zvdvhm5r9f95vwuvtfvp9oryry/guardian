@@ -54,6 +54,10 @@ public class TradeOffer {
         return this.result;
     }
 
+    public ItemStack m_15976445() {
+        return this.result.copy();
+    }
+
     public int getUses() {
         return this.uses;
     }

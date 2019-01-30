@@ -251,7 +251,7 @@ public class C_45492595 extends AnimalEntity {
 
     @Override
     public boolean isUnobstructed(WorldView worldView) {
-        if (worldView.isUnobstructed(this, this.getShape()) && !worldView.containsFluid(this.getShape())) {
+        if (worldView.isUnobstructed(this) && !worldView.containsFluid(this.getShape())) {
             BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
             if (blockPos.getY() < worldView.getSeaLevel()) {
                 return false;

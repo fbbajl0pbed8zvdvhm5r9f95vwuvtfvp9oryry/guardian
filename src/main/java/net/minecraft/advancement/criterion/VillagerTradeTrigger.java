@@ -10,10 +10,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.advancement.PlayerAdvancements;
-import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.unmapped.C_35862624;
 
 public class VillagerTradeTrigger implements CriterionTrigger<VillagerTradeTrigger.Instance> {
     private static final Identifier ID = new Identifier("villager_trade");
@@ -57,10 +57,10 @@ public class VillagerTradeTrigger implements CriterionTrigger<VillagerTradeTrigg
         return new VillagerTradeTrigger.Instance(entityPredicate, itemPredicate);
     }
 
-    public void run(ServerPlayerEntity serverPlayerEntity, VillagerEntity villagerEntity, ItemStack itemStack) {
+    public void run(ServerPlayerEntity serverPlayerEntity, C_35862624 c_35862624, ItemStack itemStack) {
         VillagerTradeTrigger.PlayerListeners playerListeners = this.players.get(serverPlayerEntity.getAdvancements());
         if (playerListeners != null) {
-            playerListeners.run(serverPlayerEntity, villagerEntity, itemStack);
+            playerListeners.run(serverPlayerEntity, c_35862624, itemStack);
         }
     }
 
@@ -78,8 +78,8 @@ public class VillagerTradeTrigger implements CriterionTrigger<VillagerTradeTrigg
             return new VillagerTradeTrigger.Instance(EntityPredicate.ANY, ItemPredicate.ANY);
         }
 
-        public boolean run(ServerPlayerEntity serverPlayerEntity, VillagerEntity villagerEntity, ItemStack itemStack) {
-            return !this.villager.matches(serverPlayerEntity, villagerEntity) ? false : this.result.matches(itemStack);
+        public boolean run(ServerPlayerEntity serverPlayerEntity, C_35862624 c_35862624, ItemStack itemStack) {
+            return !this.villager.matches(serverPlayerEntity, c_35862624) ? false : this.result.matches(itemStack);
         }
 
         @Override
@@ -111,11 +111,11 @@ public class VillagerTradeTrigger implements CriterionTrigger<VillagerTradeTrigg
             this.listeners.remove(listener);
         }
 
-        public void run(ServerPlayerEntity serverPlayerEntity, VillagerEntity villagerEntity, ItemStack itemStack) {
+        public void run(ServerPlayerEntity serverPlayerEntity, C_35862624 c_35862624, ItemStack itemStack) {
             List<CriterionTrigger.Listener<VillagerTradeTrigger.Instance>> list = null;
 
             for (CriterionTrigger.Listener<VillagerTradeTrigger.Instance> listener : this.listeners) {
-                if (listener.getTrigger().run(serverPlayerEntity, villagerEntity, itemStack)) {
+                if (listener.getTrigger().run(serverPlayerEntity, c_35862624, itemStack)) {
                     if (list == null) {
                         list = Lists.newArrayList();
                     }

@@ -312,6 +312,80 @@ public class C_15205734 {
             );
         }
     );
+    public static final Int2ObjectMap<C_15205734.C_45502249[]> f_19059951 = m_31365790(
+        ImmutableMap.of(
+            1,
+            new C_15205734.C_45502249[]{
+                new C_15205734.C_90095473(Items.SEA_PICKLE, new C_15205734.C_72563546(2, 2)),
+                new C_15205734.C_90095473(Items.SLIME_BALL, new C_15205734.C_72563546(4, 4)),
+                new C_15205734.C_90095473(Items.GLOWSTONE, new C_15205734.C_72563546(2, 2)),
+                new C_15205734.C_90095473(Items.NAUTILUS_SHELL, new C_15205734.C_72563546(5, 5)),
+                new C_15205734.C_90095473(Items.FERN, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.SUGAR_CANE, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.PUMPKIN, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.KELP, new C_15205734.C_72563546(3, 3)),
+                new C_15205734.C_90095473(Items.CACTUS, new C_15205734.C_72563546(3, 3)),
+                new C_15205734.C_90095473(Items.DANDELION, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.POPPY, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.BLUE_ORCHID, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.ALLIUM, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.AZURE_BLUET, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.RED_TULIP, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.ORANGE_TULIP, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.WHITE_TULIP, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.PINK_TULIP, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.OXEYE_DAISY, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.CORNFLOWER, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.LILY_OF_THE_VALLEY, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.WHEAT_SEEDS, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.BEETROOT_SEEDS, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.PUMPKIN_SEEDS, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.MELON_SEEDS, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.ACACIA_SAPLING, new C_15205734.C_72563546(5, 5)),
+                new C_15205734.C_90095473(Items.BIRCH_SAPLING, new C_15205734.C_72563546(5, 5)),
+                new C_15205734.C_90095473(Items.DARK_OAK_SAPLING, new C_15205734.C_72563546(5, 5)),
+                new C_15205734.C_90095473(Items.JUNGLE_SAPLING, new C_15205734.C_72563546(5, 5)),
+                new C_15205734.C_90095473(Items.OAK_SAPLING, new C_15205734.C_72563546(5, 5)),
+                new C_15205734.C_90095473(Items.SPRUCE_SAPLING, new C_15205734.C_72563546(5, 5)),
+                new C_15205734.C_90095473(Items.RED_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.WHITE_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.BLUE_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.PINK_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.BLACK_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.GREEN_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.LIGHT_GRAY_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.MAGENTA_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.YELLOW_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.GRAY_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.PURPLE_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.LIGHT_BLUE_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.LIME_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.ORANGE_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.BROWN_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.CYAN_DYE, new C_15205734.C_72563546(-3, -3)),
+                new C_15205734.C_90095473(Items.BRAIN_CORAL_BLOCK, new C_15205734.C_72563546(3, 3)),
+                new C_15205734.C_90095473(Items.BUBBLE_CORAL_BLOCK, new C_15205734.C_72563546(3, 3)),
+                new C_15205734.C_90095473(Items.FIRE_CORAL_BLOCK, new C_15205734.C_72563546(3, 3)),
+                new C_15205734.C_90095473(Items.HORN_CORAL_BLOCK, new C_15205734.C_72563546(3, 3)),
+                new C_15205734.C_90095473(Items.TUBE_CORAL_BLOCK, new C_15205734.C_72563546(3, 3)),
+                new C_15205734.C_90095473(Items.VINE, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.BROWN_MUSHROOM, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.RED_MUSHROOM, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.LILY_PAD, new C_15205734.C_72563546(-2, -2)),
+                new C_15205734.C_90095473(Items.SAND, new C_15205734.C_72563546(-8, -8)),
+                new C_15205734.C_90095473(Items.RED_SAND, new C_15205734.C_72563546(-4, -4))
+            },
+            2,
+            new C_15205734.C_45502249[]{
+                new C_15205734.C_90095473(Items.TROPICAL_FISH_BUCKET, new C_15205734.C_72563546(5, 5)),
+                new C_15205734.C_90095473(Items.PUFFERFISH_BUCKET, new C_15205734.C_72563546(5, 5)),
+                new C_15205734.C_90095473(Items.PACKED_ICE, new C_15205734.C_72563546(3, 3)),
+                new C_15205734.C_90095473(Items.BLUE_ICE, new C_15205734.C_72563546(6, 6)),
+                new C_15205734.C_90095473(Items.GUNPOWDER, new C_15205734.C_72563546(1, 1)),
+                new C_15205734.C_90095473(Items.PODZOL, new C_15205734.C_72563546(3, 3))
+            }
+        )
+    );
 
     private static Int2ObjectMap<C_15205734.C_45502249[]> m_31365790(ImmutableMap<Integer, C_15205734.C_45502249[]> immutableMap) {
         return new Int2ObjectOpenHashMap<>(immutableMap);

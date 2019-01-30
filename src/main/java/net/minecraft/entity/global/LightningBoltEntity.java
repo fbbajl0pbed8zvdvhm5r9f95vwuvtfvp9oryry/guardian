@@ -10,6 +10,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddGlobalEntityS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -18,7 +20,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
-public class LightningBoltEntity extends GlobalEntity {
+public class LightningBoltEntity extends Entity {
     private int stage;
     public long seed;
     private int fireAttempts;
@@ -128,6 +130,11 @@ public class LightningBoltEntity extends GlobalEntity {
 
     @Override
     protected void writeCustomNbt(NbtCompound nbtCompound) {
+    }
+
+    @Override
+    public Packet<?> m_00781305() {
+        return new AddGlobalEntityS2CPacket(this);
     }
 }
 

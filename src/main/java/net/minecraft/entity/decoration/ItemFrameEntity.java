@@ -17,6 +17,8 @@ import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -102,7 +104,7 @@ public class ItemFrameEntity extends DecorationEntity {
 
     @Override
     public boolean canSurvive() {
-        if (!this.world.hasNoCollisions(this, this.getShape())) {
+        if (!this.world.m_96742420(this)) {
             return false;
         }
 
@@ -311,6 +313,11 @@ public class ItemFrameEntity extends DecorationEntity {
 
     public int getAnalogSignal() {
         return this.getDisplayItem().isEmpty() ? 0 : this.rotation() % 8 + 1;
+    }
+
+    @Override
+    public Packet<?> m_00781305() {
+        return new AddEntityS2CPacket(this, this.getType(), this.dir.getId(), this.getBlockPos());
     }
 }
 

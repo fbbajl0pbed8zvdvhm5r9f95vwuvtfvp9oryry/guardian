@@ -16,6 +16,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionResult;
@@ -92,8 +93,10 @@ public class BlockItem extends Item {
     }
 
     protected boolean canPlace(BlockPlaceContext blockPlaceContext, BlockState blockState) {
+        PlayerEntity playerEntity = blockPlaceContext.getPlayer();
+        C_76113457 c_76113457 = playerEntity == null ? C_76113457.m_79502571() : C_76113457.m_90894710(playerEntity);
         return blockState.canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos())
-            && blockPlaceContext.getWorld().canBuildIn(blockState, blockPlaceContext.getPos());
+            && blockPlaceContext.getWorld().canBuildIn(blockState, blockPlaceContext.getPos(), c_76113457);
     }
 
     protected boolean placeBlock(BlockPlaceContext blockPlaceContext, BlockState blockState) {

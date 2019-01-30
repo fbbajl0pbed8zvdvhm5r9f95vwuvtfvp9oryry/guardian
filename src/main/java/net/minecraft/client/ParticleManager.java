@@ -115,6 +115,7 @@ public class ParticleManager {
         this.register(ParticleTypes.CAMPFIRE_COSY_SMOKE, new C_13134743.C_95757717());
         this.register(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, new C_13134743.C_53270990());
         this.register(ParticleTypes.CLOUD, new CloudParticle.Factory());
+        this.register(ParticleTypes.COMPOSTER, new DepthSuspendParticle.C_71497934());
         this.register(ParticleTypes.CRIT, new CriticalHitParticle.Factory());
         this.register(ParticleTypes.CURRENT_DOWN, new WaterCurrentDownParticle.Factory());
         this.register(ParticleTypes.DAMAGE_INDICATOR, new CriticalHitParticle.DamageFactory());

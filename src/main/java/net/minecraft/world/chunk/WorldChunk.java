@@ -27,6 +27,7 @@ import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
@@ -497,16 +498,32 @@ public class WorldChunk implements ChunkAccess {
                             list.add(entity2);
                         }
 
-                        Entity[] entitys = entity2.getParts();
-                        if (entitys != null) {
-                            for (Entity entity3 : entitys) {
-                                entity2 = entity3;
-                                if (entity2 != entity && entity2.getShape().intersects(box) && (predicate == null || predicate.test(entity2))) {
-                                    list.add(entity2);
+                        EnderDragonPart[] enderDragonParts = entity2.getParts();
+                        if (enderDragonParts != null) {
+                            for (EnderDragonPart enderDragonPart : enderDragonParts) {
+                                if (enderDragonPart != entity
+                                    && enderDragonPart.getShape().intersects(box)
+                                    && (predicate == null || predicate.test(enderDragonPart))) {
+                                    list.add(enderDragonPart);
                                 }
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    public void m_68196289(@Nullable EntityType<?> entityType, Box box, List<Entity> list, Predicate<? super Entity> predicate) {
+        int i = MathHelper.floor((box.minY - 2.0) / 16.0);
+        int j = MathHelper.floor((box.maxY + 2.0) / 16.0);
+        i = MathHelper.clamp(i, 0, this.entities.length - 1);
+        j = MathHelper.clamp(j, 0, this.entities.length - 1);
+
+        for (int k = i; k <= j; k++) {
+            for (Entity entity : this.entities[k].findOrThrow(Entity.class)) {
+                if ((entityType == null || entity.getType() == entityType) && entity.getShape().intersects(box) && predicate.test(entity)) {
+                    list.add(entity);
                 }
             }
         }
@@ -553,6 +570,11 @@ public class WorldChunk implements ChunkAccess {
         }
 
         return true;
+    }
+
+    @Override
+    public Biome[] getBiomes() {
+        return this.biomes;
     }
 
     @Environment(EnvType.CLIENT)
@@ -605,22 +627,17 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
-    @Override
-    public Biome[] getBiomes() {
-        return this.biomes;
-    }
-
     public boolean isLoaded() {
         return this.loaded;
+    }
+
+    public World getWorld() {
+        return this.world;
     }
 
     @Environment(EnvType.CLIENT)
     public void setLoaded(boolean bl) {
         this.loaded = bl;
-    }
-
-    public World getWorld() {
-        return this.world;
     }
 
     @Override

@@ -26,7 +26,6 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.illager.IllagerEntity;
-import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
@@ -47,7 +46,7 @@ public class C_22685453 extends C_53420757 {
     private int f_54717482;
 
     public C_22685453(World world) {
-        super(EntityType.ILLAGER_BEAST, world);
+        super(EntityType.RAVAGER, world);
         this.stepHeight = 1.0F;
         this.xpDrop = 20;
     }
@@ -62,7 +61,7 @@ public class C_22685453 extends C_53420757 {
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
         this.targetSelector.addGoal(2, new RevengeGoal(this, IllagerEntity.class).m_30474081());
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.addGoal(4, new ActiveTargetGoal<>(this, VillagerEntity.class, true));
+        this.targetSelector.addGoal(4, new ActiveTargetGoal<>(this, C_35862624.class, true));
         this.targetSelector.addGoal(4, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
     }
 
@@ -169,7 +168,7 @@ public class C_22685453 extends C_53420757 {
             this.f_25047401--;
             this.m_25032882();
             if (this.f_25047401 == 0) {
-                this.playSound(SoundEvents.ENTITY_ILLAGER_BEAST_ROAR, 1.0F, 1.0F);
+                this.playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 1.0F, 1.0F);
                 this.f_54717482 = 20;
             }
         }
@@ -199,7 +198,7 @@ public class C_22685453 extends C_53420757 {
         if (this.f_54717482 == 0) {
             if (this.random.nextDouble() < 0.5) {
                 this.f_25047401 = 40;
-                this.playSound(SoundEvents.ENTITY_ILLAGER_BEAST_STUNNED, 1.0F, 1.0F);
+                this.playSound(SoundEvents.ENTITY_RAVAGER_STUNNED, 1.0F, 1.0F);
                 this.world.doEntityEvent(this, (byte)39);
                 livingEntity.push(this);
             } else {
@@ -243,7 +242,7 @@ public class C_22685453 extends C_53420757 {
     public void doEvent(byte b) {
         if (b == 4) {
             this.f_54644473 = 10;
-            this.playSound(SoundEvents.ENTITY_ILLAGER_BEAST_ATTACK, 1.0F, 1.0F);
+            this.playSound(SoundEvents.ENTITY_RAVAGER_ATTACK, 1.0F, 1.0F);
         } else if (b == 39) {
             this.f_25047401 = 40;
         }
@@ -270,29 +269,29 @@ public class C_22685453 extends C_53420757 {
     public boolean tryDamage(Entity entity) {
         this.f_54644473 = 10;
         this.world.doEntityEvent(this, (byte)4);
-        this.playSound(SoundEvents.ENTITY_ILLAGER_BEAST_ATTACK, 1.0F, 1.0F);
+        this.playSound(SoundEvents.ENTITY_RAVAGER_ATTACK, 1.0F, 1.0F);
         return super.tryDamage(entity);
     }
 
     @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENTITY_ILLAGER_BEAST_AMBIENT;
+        return SoundEvents.ENTITY_RAVAGER_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return SoundEvents.ENTITY_ILLAGER_BEAST_HURT;
+        return SoundEvents.ENTITY_RAVAGER_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_ILLAGER_BEAST_DEATH;
+        return SoundEvents.ENTITY_RAVAGER_DEATH;
     }
 
     @Override
     protected void playStepSound(BlockPos blockPos, BlockState blockState) {
-        this.playSound(SoundEvents.ENTITY_ILLAGER_BEAST_STEP, 0.15F, 1.0F);
+        this.playSound(SoundEvents.ENTITY_RAVAGER_STEP, 0.15F, 1.0F);
     }
 
     @Override

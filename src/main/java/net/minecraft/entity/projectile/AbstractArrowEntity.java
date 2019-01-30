@@ -30,6 +30,8 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -180,7 +182,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
 
         if (this.inGround && !bl) {
-            if (this.block != blockState && this.world.hasNoCollisions(null, this.getShape().expand(0.05))) {
+            if (this.block != blockState && this.world.m_66858147(this.getShape().expand(0.05))) {
                 this.inGround = false;
                 this.velocityX = this.velocityX * (this.random.nextFloat() * 0.2F);
                 this.velocityY = this.velocityY * (this.random.nextFloat() * 0.2F);
@@ -577,6 +579,9 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
     public void setOwner(@Nullable Entity entity) {
         this.shooter = entity == null ? null : entity.getUuid();
+        if (entity instanceof PlayerEntity) {
+            this.pickup = ((PlayerEntity)entity).abilities.creativeMode ? AbstractArrowEntity.Pickup.CREATIVE_ONLY : AbstractArrowEntity.Pickup.ALLOWED;
+        }
     }
 
     @Nullable
@@ -693,6 +698,12 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
     public void m_35683353(boolean bl) {
         this.setCritical(4, bl);
+    }
+
+    @Override
+    public Packet<?> m_00781305() {
+        Entity entity = this.getEntity();
+        return new AddEntityS2CPacket(this, entity == null ? 0 : entity.getNetworkId());
     }
 
     public enum Pickup {

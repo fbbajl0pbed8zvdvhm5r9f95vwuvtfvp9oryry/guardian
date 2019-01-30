@@ -71,26 +71,26 @@ public class SummonCommand {
         NbtCompound nbtCompound2 = nbtCompound.copy();
         nbtCompound2.putString("id", identifier.toString());
         if (EntityType.getKey(EntityType.LIGHTNING_BOLT).equals(identifier)) {
-            Entity entity = new LightningBoltEntity(commandSourceStack.getWorld(), vec3d.x, vec3d.y, vec3d.z, false);
-            commandSourceStack.getWorld().addGlobalEntity(entity);
-            commandSourceStack.sendSuccess(new TranslatableText("commands.summon.success", entity.getDisplayName()), true);
+            LightningBoltEntity lightningBoltEntity = new LightningBoltEntity(commandSourceStack.getWorld(), vec3d.x, vec3d.y, vec3d.z, false);
+            commandSourceStack.getWorld().addGlobalEntity(lightningBoltEntity);
+            commandSourceStack.sendSuccess(new TranslatableText("commands.summon.success", lightningBoltEntity.getDisplayName()), true);
             return 1;
         }
 
-        Entity entity2 = EntityType.m_58299011(nbtCompound2, commandSourceStack.getWorld(), vec3d.x, vec3d.y, vec3d.z, true);
-        if (entity2 == null) {
+        Entity entity = EntityType.m_58299011(nbtCompound2, commandSourceStack.getWorld(), vec3d.x, vec3d.y, vec3d.z, true);
+        if (entity == null) {
             throw COULD_NOT_SUMMON_EXCEPTION.create();
         }
 
-        entity2.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entity2.yaw, entity2.pitch);
-        if (bl && entity2 instanceof MobEntity) {
-            ((MobEntity)entity2)
+        entity.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entity.yaw, entity.pitch);
+        if (bl && entity instanceof MobEntity) {
+            ((MobEntity)entity)
                 .initialize(
-                    commandSourceStack.getWorld(), commandSourceStack.getWorld().getLocalDifficulty(new BlockPos(entity2)), C_31453009.COMMAND, null, null
+                    commandSourceStack.getWorld(), commandSourceStack.getWorld().getLocalDifficulty(new BlockPos(entity)), C_31453009.COMMAND, null, null
                 );
         }
 
-        commandSourceStack.sendSuccess(new TranslatableText("commands.summon.success", entity2.getDisplayName()), true);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.summon.success", entity.getDisplayName()), true);
         return 1;
     }
 }

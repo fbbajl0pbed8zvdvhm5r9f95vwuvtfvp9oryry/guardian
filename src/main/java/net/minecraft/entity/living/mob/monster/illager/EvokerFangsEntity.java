@@ -10,6 +10,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
@@ -152,6 +154,11 @@ public class EvokerFangsEntity extends Entity {
 
         int i = this.despawnTicks - 2;
         return i <= 0 ? 1.0F : 1.0F - (i - f) / 20.0F;
+    }
+
+    @Override
+    public Packet<?> m_00781305() {
+        return new AddEntityS2CPacket(this);
     }
 }
 

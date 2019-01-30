@@ -9,6 +9,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
@@ -145,6 +147,11 @@ public class LeadKnotEntity extends DecorationEntity {
     @Override
     public void playPlacementSound() {
         this.playSound(SoundEvents.ENTITY_LEASHKNOT_PLACE, 1.0F, 1.0F);
+    }
+
+    @Override
+    public Packet<?> m_00781305() {
+        return new AddEntityS2CPacket(this, this.getType(), 0, this.getBlockPos());
     }
 }
 

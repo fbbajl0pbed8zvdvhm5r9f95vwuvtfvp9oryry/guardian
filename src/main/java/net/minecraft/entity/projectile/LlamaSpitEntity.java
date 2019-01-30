@@ -15,6 +15,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.unmapped.C_17247191;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -187,11 +189,10 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
     }
 
     public void onCollision(HitResult hitResult) {
-        if (hitResult.getType() == HitResult.Type.ENTITY && this.llama != null) {
+        HitResult.Type type = hitResult.getType();
+        if (type == HitResult.Type.ENTITY && this.llama != null) {
             ((EntityHitResult)hitResult).getEntity().takeDamage(DamageSource.projectile(this, this.llama).setProjectile(), 1.0F);
-        }
-
-        if (!this.world.isClient) {
+        } else if (type == HitResult.Type.BLOCK && !this.world.isClient) {
             this.remove();
         }
     }
@@ -230,6 +231,11 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
         }
 
         this.owner = null;
+    }
+
+    @Override
+    public Packet<?> m_00781305() {
+        return new AddEntityS2CPacket(this);
     }
 }
 

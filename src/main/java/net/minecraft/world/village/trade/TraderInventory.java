@@ -109,7 +109,7 @@ public class TraderInventory implements Inventory {
 
                 if (tradeOffer != null && !tradeOffer.isDisabled()) {
                     this.offer = tradeOffer;
-                    this.setItem(2, tradeOffer.getResult().copy());
+                    this.setItem(2, tradeOffer.m_15976445());
                 } else {
                     this.setItem(2, ItemStack.EMPTY);
                 }

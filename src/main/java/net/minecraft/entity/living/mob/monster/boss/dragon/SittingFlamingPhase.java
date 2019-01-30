@@ -57,10 +57,10 @@ public class SittingFlamingPhase extends SittingPhase {
             double d = this.dragon.head.x + vec3d.x * 5.0 / 2.0;
             double e = this.dragon.head.z + vec3d.z * 5.0 / 2.0;
             double g = this.dragon.head.y + this.dragon.head.m_94915055() / 2.0F;
-            BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(d), MathHelper.floor(g), MathHelper.floor(e));
+            BlockPos.Mutable mutable = new BlockPos.Mutable(d, g, e);
 
             while (this.dragon.world.isAir(mutable)) {
-                mutable.set(MathHelper.floor(d), MathHelper.floor(--g), MathHelper.floor(e));
+                mutable.set(d, --g, e);
             }
 
             g = MathHelper.floor(g) + 1;

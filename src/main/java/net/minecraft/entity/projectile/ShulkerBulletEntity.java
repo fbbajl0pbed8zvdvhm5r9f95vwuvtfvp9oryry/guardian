@@ -16,6 +16,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -345,6 +347,11 @@ public class ShulkerBulletEntity extends Entity {
         }
 
         return true;
+    }
+
+    @Override
+    public Packet<?> m_00781305() {
+        return new AddEntityS2CPacket(this);
     }
 }
 

@@ -24,15 +24,13 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.predicate.MaterialPredicate;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
-import net.minecraft.entity.SpawnableEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
@@ -54,7 +52,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.tag.TagManager;
 import net.minecraft.unmapped.C_21270082;
 import net.minecraft.unmapped.C_74621486;
-import net.minecraft.unmapped.C_76113457;
+import net.minecraft.unmapped.C_96951893;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
@@ -121,6 +119,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     public final boolean isClient;
     private boolean isTickingBlockEntities;
     private final WorldBorder worldBorder;
+    private final C_96951893 f_83170283;
 
     protected World(WorldData worldData, DimensionType dimensionType, BiFunction<World, Dimension, ChunkSource> biFunction, C_74621486 c_74621486, boolean bl) {
         this.profiler = c_74621486;
@@ -130,6 +129,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         this.isClient = bl;
         this.worldBorder = this.dimension.createWorldBorder();
         this.f_97607622 = Thread.currentThread();
+        this.f_83170283 = dimensionType == DimensionType.OVERWORLD ? new C_96951893(this) : null;
     }
 
     @Override
@@ -488,8 +488,8 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         }
     }
 
-    public boolean addGlobalEntity(Entity entity) {
-        this.globalEntities.add(entity);
+    public boolean addGlobalEntity(LightningBoltEntity lightningBoltEntity) {
+        this.globalEntities.add(lightningBoltEntity);
         return true;
     }
 
@@ -948,24 +948,7 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
 
     @Override
     public boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape) {
-        if (voxelShape.isEmpty()) {
-            return true;
-        }
-
-        List<Entity> list = this.getEntities(null, voxelShape.bounds());
-
-        for (int i = 0; i < list.size(); i++) {
-            Entity entity2 = list.get(i);
-            if (!entity2.removed
-                && entity2.blocksBuilding
-                && entity2 != entity
-                && (entity == null || !entity2.hasSameVehicle(entity))
-                && VoxelShapes.overlap(voxelShape, VoxelShapes.block(entity2.getShape()), BooleanOp.AND)) {
-                return false;
-            }
-        }
-
-        return true;
+        return EntityView.super.isUnobstructed(entity, voxelShape);
     }
 
     public boolean containsNonAir(Box box) {
@@ -1189,10 +1172,6 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         this.blockEntitiesToRemove.add(blockEntity);
     }
 
-    public boolean isFullCube(BlockPos blockPos) {
-        return Block.isShapeFullBlock(this.getBlockState(blockPos).getCollisionShape(this, blockPos));
-    }
-
     public boolean isLoaded(BlockPos blockPos) {
         return isOutsideWorldHeight(blockPos) ? false : this.chunkSource.m_78010890(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
@@ -1214,6 +1193,10 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
 
     public void tick(BooleanSupplier booleanSupplier) {
         this.worldBorder.tick();
+        if (!this.isClient() && this.f_83170283 != null) {
+            this.f_83170283.m_19547458();
+        }
+
         this.tickWeather();
     }
 
@@ -1384,12 +1367,6 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
     }
 
     @Override
-    public Stream<VoxelShape> getCollisions(@Nullable Entity entity, VoxelShape voxelShape, VoxelShape voxelShape2, Set<Entity> set, C_76113457 c_76113457) {
-        Stream<VoxelShape> stream = WorldAccess.super.getCollisions(entity, voxelShape, voxelShape2, set, c_76113457);
-        return Stream.concat(stream, entity == null ? Stream.empty() : this.getEntityCollisions(entity, voxelShape, set));
-    }
-
-    @Override
     public List<Entity> getEntities(@Nullable Entity entity, Box box, @Nullable Predicate<? super Entity> predicate) {
         List<Entity> list = Lists.newArrayList();
         int i = MathHelper.floor((box.minX - 2.0) / 16.0);
@@ -1401,6 +1378,37 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
             for (int n = k; n <= l; n++) {
                 if (this.isChunkLoaded(m, n)) {
                     this.m_27928573(m, n).getEntities(entity, box, list, predicate);
+                }
+            }
+        }
+
+        return list;
+    }
+
+    public List<Entity> m_35180854(@Nullable EntityType<?> entityType, Predicate<? super Entity> predicate) {
+        List<Entity> list = Lists.newArrayList();
+
+        for (Entity entity : this.entities) {
+            if ((entityType == null || entity.getType() == entityType) && predicate.test(entity)) {
+                list.add(entity);
+            }
+        }
+
+        return list;
+    }
+
+    public List<Entity> m_01382251(@Nullable EntityType<?> entityType, Box box, Predicate<? super Entity> predicate) {
+        int i = MathHelper.floor((box.minX - 2.0) / 16.0);
+        int j = MathHelper.ceil((box.maxX + 2.0) / 16.0);
+        int k = MathHelper.floor((box.minZ - 2.0) / 16.0);
+        int l = MathHelper.ceil((box.maxZ + 2.0) / 16.0);
+        List<Entity> list = Lists.newArrayList();
+
+        for (int m = i; m < j; m++) {
+            for (int n = k; n < l; n++) {
+                WorldChunk worldChunk = this.getChunkSource().m_67323892(m, n, false);
+                if (worldChunk != null) {
+                    worldChunk.m_68196289(entityType, box, list, predicate);
                 }
             }
         }
@@ -1497,9 +1505,11 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         Object2IntMap<MobCategory> object2IntMap = new Object2IntOpenHashMap<>();
 
         for (Entity entity : this.entities) {
-            if ((!(entity instanceof MobEntity) || !((MobEntity)entity).isPersistent()) && entity instanceof SpawnableEntity) {
-                MobCategory mobCategory = MobCategory.m_69082814(entity);
-                object2IntMap.computeInt(mobCategory, (mobCategoryx, integer) -> 1 + (integer == null ? 0 : integer));
+            if (!(entity instanceof MobEntity) || !((MobEntity)entity).isPersistent()) {
+                MobCategory mobCategory = entity.getType().getType();
+                if (mobCategory != MobCategory.MISC) {
+                    object2IntMap.computeInt(mobCategory, (mobCategoryx, integer) -> 1 + (integer == null ? 0 : integer));
+                }
             }
         }
 
@@ -1749,11 +1759,17 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         return null;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
+    @Nullable
+    public PlayerEntity m_30993959() {
+        List<PlayerEntity> list = this.getPlayers(PlayerEntity.class, playerEntity -> playerEntity.isAlive());
+        return list.isEmpty() ? null : list.get(this.random.nextInt(list.size()));
     }
 
     public abstract void checkSessionLock() throws SessionLockException;
+
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
+    }
 
     public void setTime(long l) {
         this.data.setTime(l);
@@ -1797,10 +1813,6 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         this.data.setSpawnPoint(blockPos);
     }
 
-    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
-        return true;
-    }
-
     @Environment(EnvType.CLIENT)
     public void addEntityAlways(Entity entity) {
         int i = MathHelper.floor(entity.x / 16.0);
@@ -1816,6 +1828,10 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         if (!this.entities.contains(entity)) {
             this.entities.add(entity);
         }
+    }
+
+    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
+        return true;
     }
 
     public void doEntityEvent(Entity entity, byte b) {
@@ -1846,24 +1862,24 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         return MathHelper.m_59757993(f, this.prevThunder, this.thunder) * this.getRain(f);
     }
 
-    public float getRain(float f) {
-        return MathHelper.m_59757993(f, this.prevRain, this.rain);
-    }
-
     @Environment(EnvType.CLIENT)
     public void setThunder(float f) {
         this.prevThunder = f;
         this.thunder = f;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRain(float f) {
-        this.prevRain = f;
-        this.rain = f;
+    public float getRain(float f) {
+        return MathHelper.m_59757993(f, this.prevRain, this.rain);
     }
 
     public boolean isThundering() {
         return this.dimension.hasSkyLight() && !this.dimension.hasCeiling() ? this.getThunder(1.0F) > 0.9 : false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRain(float f) {
+        this.prevRain = f;
+        this.rain = f;
     }
 
     public boolean isRaining() {
@@ -1924,6 +1940,11 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         return this.dimension.hasCeiling() ? 128 : 256;
     }
 
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
+    }
+
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
         crashReportCategory.add("Level name", this.data == null ? "????" : this.data.getName());
@@ -1939,11 +1960,6 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         return crashReportCategory;
     }
 
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public void updateBlockMiningProgress(int i, BlockPos blockPos, int j) {
         for (int k = 0; k < this.eventListeners.size(); k++) {
             WorldEventListener worldEventListener = this.eventListeners.get(k);
@@ -1951,11 +1967,11 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         }
     }
 
-    public abstract Scoreboard getScoreboard();
-
     @Environment(EnvType.CLIENT)
     public void addFireworksParticle(double d, double e, double f, double g, double h, double i, @Nullable NbtCompound nbtCompound) {
     }
+
+    public abstract Scoreboard getScoreboard();
 
     public void updateNeighborComparators(BlockPos blockPos, Block block) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
@@ -1996,13 +2012,13 @@ public abstract class World implements BlockBiomeView, EntityView, WorldAccess, 
         this.ambientDarkness = i;
     }
 
+    public void setLightningCooldown(int i) {
+        this.lightningCooldown = i;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getLightningCooldown() {
         return this.lightningCooldown;
-    }
-
-    public void setLightningCooldown(int i) {
-        this.lightningCooldown = i;
     }
 
     public SavedVillageData getVillages() {

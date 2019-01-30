@@ -275,7 +275,7 @@ public class IronGolemEntity extends GolemEntity {
         BlockState blockState2 = worldView.getBlockState(blockPos3);
         return NaturalSpawner.canSpawnInside(worldView, blockPos3, blockState2, blockState2.getFluidState())
             && NaturalSpawner.canSpawnInside(worldView, blockPos, worldView.getBlockState(blockPos), Fluids.EMPTY.defaultState())
-            && worldView.isUnobstructed(this, this.getShape());
+            && worldView.isUnobstructed(this);
     }
 }
 

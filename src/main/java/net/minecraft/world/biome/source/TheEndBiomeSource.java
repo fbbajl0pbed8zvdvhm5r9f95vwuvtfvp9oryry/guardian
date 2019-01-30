@@ -33,10 +33,12 @@ public class TheEndBiomeSource extends BiomeSource {
 
     @Override
     public Biome m_82587781(int i, int j) {
-        if ((long)i * i + (long)j * j <= 4096L) {
+        int k = i >> 4;
+        int l = j >> 4;
+        if ((long)k * k + (long)l * l <= 4096L) {
             return Biomes.SKY;
         } else {
-            float f = this.getHeight(i * 2 + 1, j * 2 + 1);
+            float f = this.getHeight(k * 2 + 1, l * 2 + 1);
             if (f > 40.0F) {
                 return Biomes.SKY_ISLAND_HIGH;
             } else if (f >= 0.0F) {
@@ -54,8 +56,8 @@ public class TheEndBiomeSource extends BiomeSource {
 
         for (int m = 0; m < k; m++) {
             for (int n = 0; n < l; n++) {
-                int o = m + i >> 4;
-                int p = n + j >> 4;
+                int o = m + i;
+                int p = n + j;
                 long q = ChunkPos.toLong(o, p);
                 Biome biome = long2ObjectMap.get(q);
                 if (biome == null) {

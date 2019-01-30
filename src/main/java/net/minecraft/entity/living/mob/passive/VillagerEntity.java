@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
-import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -48,18 +47,14 @@ import net.minecraft.entity.living.mob.monster.illager.IllusionerEntity;
 import net.minecraft.entity.living.mob.monster.illager.VexEntity;
 import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -70,6 +65,7 @@ import net.minecraft.unmapped.C_12106340;
 import net.minecraft.unmapped.C_15205734;
 import net.minecraft.unmapped.C_21963375;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_35862624;
 import net.minecraft.unmapped.C_56505508;
 import net.minecraft.unmapped.C_79834421;
 import net.minecraft.unmapped.C_91679108;
@@ -83,26 +79,20 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.village.Village;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
-import net.minecraft.world.village.trade.Trader;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = C_79834421.class))
-public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_79834421, Trader {
+public class VillagerEntity extends C_35862624 implements C_93958940, C_79834421 {
     private static final DataAttribute<C_56505508> VILLAGER_DATA = SyncedData.registerSerializer(VillagerEntity.class, DataSerializers.f_86631518);
     private int profession;
+    private int levelUpCountdown;
+    private boolean levelUp;
+    private String lastSuccessfulTradeCustomer;
+    private boolean willing;
     private boolean mating;
     private boolean inCaravan;
     private Village village;
-    @Nullable
-    private PlayerEntity customer;
-    @Nullable
-    private TradeOffers traderOffers;
-    private int levelUpCountdown;
-    private boolean levelUp;
-    private boolean willing;
-    private String lastSuccessfulTradeCustomer;
     private boolean convertedZombie;
     private boolean hasAgeDependentGoals;
-    private final SimpleInventory inventory = new SimpleInventory(8);
 
     public VillagerEntity(World world) {
         this(world, C_21963375.PLAINS);
@@ -183,7 +173,7 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
             }
         }
 
-        if (!this.hasCustomer() && this.levelUpCountdown > 0) {
+        if (!this.m_19893999() && this.levelUpCountdown > 0) {
             this.levelUpCountdown--;
             if (this.levelUpCountdown <= 0) {
                 if (this.levelUp) {
@@ -217,7 +207,7 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
             return true;
         }
 
-        if (itemStack.getItem() != Items.VILLAGER_SPAWN_EGG && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
+        if (itemStack.getItem() != Items.VILLAGER_SPAWN_EGG && this.isAlive() && !this.m_19893999() && !this.isBaby()) {
             if (interactionHand == InteractionHand.MAIN_HAND) {
                 playerEntity.incrementStat(Stats.TALKED_TO_VILLAGER);
             }
@@ -226,7 +216,7 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
                 return super.interactMob(playerEntity, interactionHand);
             }
 
-            if (!this.world.isClient && !this.traderOffers.isEmpty()) {
+            if (!this.world.isClient && !this.f_05653971.isEmpty()) {
                 if (this.village != null && this.village.m_63063032() != null && this.village.m_63063032().m_28392676()) {
                     this.world.doEntityEvent(this, (byte)42);
                 } else {
@@ -252,21 +242,6 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
         super.writeCustomNbt(nbtCompound);
         nbtCompound.put("VillagerData", this.m_18826860().m_87239259(NbtOps.INSTANCE));
         nbtCompound.putBoolean("Willing", this.willing);
-        TradeOffers tradeOffers = this.getOffers();
-        if (!tradeOffers.isEmpty()) {
-            nbtCompound.put("Offers", tradeOffers.toNbt());
-        }
-
-        NbtList nbtList = new NbtList();
-
-        for (int i = 0; i < this.inventory.getSize(); i++) {
-            ItemStack itemStack = this.inventory.getItem(i);
-            if (!itemStack.isEmpty()) {
-                nbtList.add(itemStack.writeNbt(new NbtCompound()));
-            }
-        }
-
-        nbtCompound.put("Inventory", nbtList);
     }
 
     @Override
@@ -277,19 +252,10 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
         }
 
         if (nbtCompound.contains("Offers", 10)) {
-            this.traderOffers = new TradeOffers(nbtCompound.getCompound("Offers"));
+            this.f_05653971 = new TradeOffers(nbtCompound.getCompound("Offers"));
         }
 
         this.willing = nbtCompound.getBoolean("Willing");
-        NbtList nbtList = nbtCompound.getList("Inventory", 10);
-
-        for (int i = 0; i < nbtList.size(); i++) {
-            ItemStack itemStack = ItemStack.fromNbt(nbtList.getCompound(i));
-            if (!itemStack.isEmpty()) {
-                this.inventory.addItem(itemStack);
-            }
-        }
-
         this.setCanPickupLoot(true);
         this.registerAgeDependentGoals();
     }
@@ -301,7 +267,7 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.hasCustomer() ? SoundEvents.ENTITY_VILLAGER_TRADING : SoundEvents.ENTITY_VILLAGER_AMBIENT;
+        return this.m_19893999() ? SoundEvents.ENTITY_VILLAGER_TRADING : SoundEvents.ENTITY_VILLAGER_AMBIENT;
     }
 
     @Override
@@ -317,7 +283,7 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
     public void setProfession(C_56505508 c_56505508) {
         C_56505508 c_565055082 = this.m_18826860();
         if (c_565055082.m_90064816() != c_56505508.m_90064816()) {
-            this.traderOffers = null;
+            this.f_05653971 = null;
         }
 
         this.syncedData.set(VILLAGER_DATA, c_56505508);
@@ -326,6 +292,22 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
     @Override
     public C_56505508 m_18826860() {
         return this.syncedData.get(VILLAGER_DATA);
+    }
+
+    @Override
+    protected void m_62013224(TradeOffer tradeOffer) {
+        int i = 3 + this.random.nextInt(4);
+        if (tradeOffer.getUses() == 1 || this.random.nextInt(5) == 0) {
+            this.levelUpCountdown = 40;
+            this.levelUp = true;
+            this.willing = true;
+            this.lastSuccessfulTradeCustomer = this.getCustomer() == null ? null : this.getCustomer().getGameProfile().getName();
+            i += 5;
+        }
+
+        if (tradeOffer.rewardXp()) {
+            this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y + 0.5, this.z, i));
+        }
     }
 
     public boolean getMating() {
@@ -390,34 +372,19 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
         super.die(damageSource);
     }
 
-    @Override
-    public void setCustomer(@Nullable PlayerEntity playerEntity) {
-        this.customer = playerEntity;
-    }
-
-    @Nullable
-    @Override
-    public PlayerEntity getCustomer() {
-        return this.customer;
-    }
-
-    public boolean hasCustomer() {
-        return this.customer != null;
-    }
-
     public boolean consumeAvailableFood(boolean bl) {
         if (!this.willing && bl && this.hasExcessFood()) {
             boolean bl2 = false;
 
-            for (int i = 0; i < this.inventory.getSize(); i++) {
-                ItemStack itemStack = this.inventory.getItem(i);
+            for (int i = 0; i < this.m_64947042().getSize(); i++) {
+                ItemStack itemStack = this.m_64947042().getItem(i);
                 if (!itemStack.isEmpty()) {
                     if (itemStack.getItem() == Items.BREAD && itemStack.getSize() >= 3) {
                         bl2 = true;
-                        this.inventory.removeItem(i, 3);
+                        this.m_64947042().removeItem(i, 3);
                     } else if ((itemStack.getItem() == Items.POTATO || itemStack.getItem() == Items.CARROT) && itemStack.getSize() >= 12) {
                         bl2 = true;
-                        this.inventory.removeItem(i, 12);
+                        this.m_64947042().removeItem(i, 12);
                     }
                 }
 
@@ -436,87 +403,13 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
         this.willing = bl;
     }
 
-    @Override
-    public void trade(TradeOffer tradeOffer) {
-        tradeOffer.use();
-        this.ambientSoundDelay = -this.getAmbientSoundInterval();
-        this.playSound(SoundEvents.ENTITY_VILLAGER_YES, this.getSoundVolume(), this.getSoundPitch());
-        int i = 3 + this.random.nextInt(4);
-        if (tradeOffer.getUses() == 1 || this.random.nextInt(5) == 0) {
-            this.levelUpCountdown = 40;
-            this.levelUp = true;
-            this.willing = true;
-            this.lastSuccessfulTradeCustomer = this.customer == null ? null : this.customer.getGameProfile().getName();
-            i += 5;
-        }
-
-        if (tradeOffer.rewardXp()) {
-            this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y + 0.5, this.z, i));
-        }
-
-        if (this.customer instanceof ServerPlayerEntity) {
-            CriterionTriggers.VILLAGER_TRADE.run((ServerPlayerEntity)this.customer, this, tradeOffer.getResult());
-        }
-    }
-
-    @Override
-    public void updateOffer(ItemStack itemStack) {
-        if (!this.world.isClient && this.ambientSoundDelay > -this.getAmbientSoundInterval() + 20) {
-            this.ambientSoundDelay = -this.getAmbientSoundInterval();
-            this.playSound(itemStack.isEmpty() ? SoundEvents.ENTITY_VILLAGER_NO : SoundEvents.ENTITY_VILLAGER_YES, this.getSoundVolume(), this.getSoundPitch());
-        }
-    }
-
-    @Override
-    public TradeOffers getOffers() {
-        if (this.traderOffers == null) {
-            this.traderOffers = new TradeOffers();
-            this.levelUp();
-        }
-
-        return this.traderOffers;
-    }
-
     public void m_12349712(TradeOffers tradeOffers) {
-        this.traderOffers = tradeOffers;
+        this.f_05653971 = tradeOffers;
     }
 
     private void m_94559253() {
         this.setProfession(this.m_18826860().m_78068933(this.m_18826860().m_10860073() + 1));
         this.levelUp();
-    }
-
-    private void levelUp() {
-        C_56505508 c_56505508 = this.m_18826860();
-        Int2ObjectMap<C_15205734.C_45502249[]> int2ObjectMap = C_15205734.f_63549160.get(c_56505508.m_90064816());
-        if (int2ObjectMap != null && !int2ObjectMap.isEmpty()) {
-            C_15205734.C_45502249[] c_45502249s = int2ObjectMap.get(c_56505508.m_10860073());
-            if (c_45502249s != null) {
-                TradeOffers tradeOffers = this.getOffers();
-
-                for (C_15205734.C_45502249 c_45502249 : c_45502249s) {
-                    TradeOffer tradeOffer = c_45502249.m_90671168(this, this.random);
-                    if (tradeOffer != null) {
-                        tradeOffers.add(tradeOffer);
-                    }
-                }
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setOffers(@Nullable TradeOffers tradeOffers) {
-    }
-
-    @Override
-    public World getTradeWorld() {
-        return this.world;
-    }
-
-    @Override
-    public BlockPos getTradePos() {
-        return new BlockPos(this);
     }
 
     @Override
@@ -538,15 +431,26 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
         return text2;
     }
 
-    @Override
-    public float getEyeHeight() {
-        return this.isBaby() ? 0.81F : 1.62F;
-    }
-
     @Nullable
     @Override
     public C_08779115 m_75949317() {
         return this.village != null ? this.village.m_63063032() : null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte b) {
+        if (b == 12) {
+            this.m_91487542(ParticleTypes.HEART);
+        } else if (b == 13) {
+            this.m_91487542(ParticleTypes.ANGRY_VILLAGER);
+        } else if (b == 14) {
+            this.m_91487542(ParticleTypes.HAPPY_VILLAGER);
+        } else if (b == 42) {
+            this.m_91487542(ParticleTypes.SPLASH);
+        } else {
+            super.doEvent(b);
+        }
     }
 
     @Nullable
@@ -564,41 +468,6 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
         }
 
         return super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void doEvent(byte b) {
-        if (b == 12) {
-            this.addParticles(ParticleTypes.HEART);
-        } else if (b == 13) {
-            this.addParticles(ParticleTypes.ANGRY_VILLAGER);
-        } else if (b == 14) {
-            this.addParticles(ParticleTypes.HAPPY_VILLAGER);
-        } else if (b == 42) {
-            this.addParticles(ParticleTypes.SPLASH);
-        } else {
-            super.doEvent(b);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    private void addParticles(ParticleOptions particleOptions) {
-        for (int i = 0; i < 5; i++) {
-            double d = this.random.nextGaussian() * 0.02;
-            double e = this.random.nextGaussian() * 0.02;
-            double f = this.random.nextGaussian() * 0.02;
-            this.world
-                .addParticle(
-                    particleOptions,
-                    this.x + this.random.nextFloat() * this.m_64705399() * 2.0F - this.m_64705399(),
-                    this.y + 1.0 + this.random.nextFloat() * this.m_94915055(),
-                    this.z + this.random.nextFloat() * this.m_64705399() * 2.0F - this.m_64705399(),
-                    d,
-                    e,
-                    f
-                );
-        }
     }
 
     public void setConvertedZombie() {
@@ -622,11 +491,6 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
     }
 
     @Override
-    public boolean isTameable(PlayerEntity playerEntity) {
-        return false;
-    }
-
-    @Override
     public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
         if (!this.world.isClient && !this.removed) {
             WitchEntity witchEntity = new WitchEntity(this.world);
@@ -643,16 +507,12 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
         }
     }
 
-    public SimpleInventory getVillagerInventory() {
-        return this.inventory;
-    }
-
     @Override
     protected void updateInventory(ItemEntity itemEntity) {
         ItemStack itemStack = itemEntity.getItem();
         Item item = itemStack.getItem();
         if (this.isFood(item)) {
-            ItemStack itemStack2 = this.inventory.addItem(itemStack);
+            ItemStack itemStack2 = this.m_64947042().addItem(itemStack);
             if (itemStack2.isEmpty()) {
                 itemEntity.remove();
             } else {
@@ -687,8 +547,8 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
     private boolean hasFoodPoints(int i) {
         boolean bl = this.m_18826860().m_90064816() == C_12106340.FARMER;
 
-        for (int j = 0; j < this.inventory.getSize(); j++) {
-            ItemStack itemStack = this.inventory.getItem(j);
+        for (int j = 0; j < this.m_64947042().getSize(); j++) {
+            ItemStack itemStack = this.m_64947042().getItem(j);
             Item item = itemStack.getItem();
             int k = itemStack.getSize();
             if (item == Items.BREAD && k >= 3 * i
@@ -707,8 +567,8 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
     }
 
     public boolean hasPlantableItems() {
-        for (int i = 0; i < this.inventory.getSize(); i++) {
-            Item item = this.inventory.getItem(i).getItem();
+        for (int i = 0; i < this.m_64947042().getSize(); i++) {
+            Item item = this.m_64947042().getItem(i).getItem();
             if (item == Items.WHEAT_SEEDS || item == Items.POTATO || item == Items.CARROT || item == Items.BEETROOT_SEEDS) {
                 return true;
             }
@@ -718,16 +578,20 @@ public class VillagerEntity extends PassiveEntity implements C_93958940, Npc, C_
     }
 
     @Override
-    public boolean replaceItem(int i, ItemStack itemStack) {
-        if (super.replaceItem(i, itemStack)) {
-            return true;
-        } else {
-            int j = i - 300;
-            if (j >= 0 && j < this.inventory.getSize()) {
-                this.inventory.setItem(j, itemStack);
-                return true;
-            } else {
-                return false;
+    protected void levelUp() {
+        C_56505508 c_56505508 = this.m_18826860();
+        Int2ObjectMap<C_15205734.C_45502249[]> int2ObjectMap = C_15205734.f_63549160.get(c_56505508.m_90064816());
+        if (int2ObjectMap != null && !int2ObjectMap.isEmpty()) {
+            C_15205734.C_45502249[] c_45502249s = int2ObjectMap.get(c_56505508.m_10860073());
+            if (c_45502249s != null) {
+                TradeOffers tradeOffers = this.getOffers();
+
+                for (C_15205734.C_45502249 c_45502249 : c_45502249s) {
+                    TradeOffer tradeOffer = c_45502249.m_90671168(this, this.random);
+                    if (tradeOffer != null) {
+                        tradeOffers.add(tradeOffer);
+                    }
+                }
             }
         }
     }

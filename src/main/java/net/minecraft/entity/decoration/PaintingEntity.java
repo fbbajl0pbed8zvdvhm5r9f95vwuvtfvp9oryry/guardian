@@ -11,6 +11,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddPaintingS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -110,6 +112,11 @@ public class PaintingEntity extends DecorationEntity {
     @Override
     public void setPositionAndAngles(double d, double e, double f, float g, float h) {
         this.setPosition(d, e, f);
+    }
+
+    @Override
+    public Packet<?> m_00781305() {
+        return new AddPaintingS2CPacket(this);
     }
 
     @Environment(EnvType.CLIENT)

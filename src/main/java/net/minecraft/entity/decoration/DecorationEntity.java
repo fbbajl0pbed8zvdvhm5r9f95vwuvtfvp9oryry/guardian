@@ -103,7 +103,7 @@ public abstract class DecorationEntity extends Entity {
     }
 
     public boolean canSurvive() {
-        if (!this.world.hasNoCollisions(this, this.getShape())) {
+        if (!this.world.m_96742420(this)) {
             return false;
         }
 

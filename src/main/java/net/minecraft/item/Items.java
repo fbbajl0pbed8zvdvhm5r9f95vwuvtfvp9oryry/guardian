@@ -1077,7 +1077,7 @@ public class Items {
         "husk_spawn_egg", new SpawnEggItem(EntityType.HUSK, 7958625, 15125652, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );
     public static final Item RAVAGER_SPAWN_EGG = m_15523418(
-        "illager_beast_spawn_egg", new SpawnEggItem(EntityType.ILLAGER_BEAST, 7697520, 5984329, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
+        "ravager_spawn_egg", new SpawnEggItem(EntityType.RAVAGER, 7697520, 5984329, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );
     public static final Item LLAMA_SPAWN_EGG = m_15523418(
         "llama_spawn_egg", new SpawnEggItem(EntityType.LLAMA, 12623485, 10051392, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
@@ -1148,6 +1148,9 @@ public class Items {
     public static final Item STRAY_SPAWN_EGG = m_15523418(
         "stray_spawn_egg", new SpawnEggItem(EntityType.STRAY, 6387319, 14543594, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );
+    public static final Item TRADER_LLAMA_SPAWN_EGG = m_15523418(
+        "trader_llama_spawn_egg", new SpawnEggItem(EntityType.TRADER_LLAMA, 15377456, 4547222, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
+    );
     public static final Item TROPICAL_FISH_SPAWN_EGG = m_15523418(
         "tropical_fish_spawn_egg", new SpawnEggItem(EntityType.TROPICAL_FISH, 15690005, 16775663, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );
@@ -1162,6 +1165,10 @@ public class Items {
     );
     public static final Item VINDICATOR_SPAWN_EGG = m_15523418(
         "vindicator_spawn_egg", new SpawnEggItem(EntityType.VINDICATION_ILLAGER, 9804699, 2580065, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
+    );
+    public static final Item WANDERING_TRADER_SPAWN_EGG = m_15523418(
+        "wandering_trader_spawn_egg",
+        new SpawnEggItem(EntityType.WANDERING_TRADER, 4547222, 15377456, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );
     public static final Item WITCH_SPAWN_EGG = m_15523418(
         "witch_spawn_egg", new SpawnEggItem(EntityType.WITCH, 3407872, 5349438, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))

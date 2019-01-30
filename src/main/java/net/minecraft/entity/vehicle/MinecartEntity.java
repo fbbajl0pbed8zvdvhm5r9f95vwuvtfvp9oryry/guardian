@@ -1,7 +1,5 @@
 package net.minecraft.entity.vehicle;
 
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -26,6 +24,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.BlockTags;
@@ -87,21 +87,18 @@ public abstract class MinecartEntity extends Entity {
     }
 
     public static MinecartEntity create(World world, double d, double e, double f, MinecartEntity.Type type) {
-        switch (type) {
-            case CHEST:
-                return new ChestMinecartEntity(world, d, e, f);
-            case FURNACE:
-                return new FurnaceMinecartEntity(world, d, e, f);
-            case TNT:
-                return new TntMinecartEntity(world, d, e, f);
-            case SPAWNER:
-                return new SpawnerMinecartEntity(world, d, e, f);
-            case HOPPER:
-                return new HopperMinecartEntity(world, d, e, f);
-            case COMMAND_BLOCK:
-                return new CommandBlockMinecartEntity(world, d, e, f);
-            default:
-                return new RideableMinecartEntity(world, d, e, f);
+        if (type == MinecartEntity.Type.CHEST) {
+            return new ChestMinecartEntity(world, d, e, f);
+        } else if (type == MinecartEntity.Type.FURNACE) {
+            return new FurnaceMinecartEntity(world, d, e, f);
+        } else if (type == MinecartEntity.Type.TNT) {
+            return new TntMinecartEntity(world, d, e, f);
+        } else if (type == MinecartEntity.Type.SPAWNER) {
+            return new SpawnerMinecartEntity(world, d, e, f);
+        } else if (type == MinecartEntity.Type.HOPPER) {
+            return new HopperMinecartEntity(world, d, e, f);
+        } else {
+            return type == MinecartEntity.Type.COMMAND_BLOCK ? new CommandBlockMinecartEntity(world, d, e, f) : new RideableMinecartEntity(world, d, e, f);
         }
     }
 
@@ -817,32 +814,19 @@ public abstract class MinecartEntity extends Entity {
         this.getSyncedData().set(CUSTOM_BLOCK_PRESENT, bl);
     }
 
+    @Override
+    public Packet<?> m_00781305() {
+        return new AddEntityS2CPacket(this);
+    }
+
     public enum Type {
-        RIDEABLE(0),
-        CHEST(1),
-        FURNACE(2),
-        TNT(3),
-        SPAWNER(4),
-        HOPPER(5),
-        COMMAND_BLOCK(6);
-
-        private static final MinecartEntity.Type[] BY_INDEX = Arrays.stream(values())
-            .sorted(Comparator.comparingInt(MinecartEntity.Type::getIndex))
-            .toArray(MinecartEntity.Type[]::new);
-        private final int index;
-
-        Type(int i) {
-            this.index = i;
-        }
-
-        public int getIndex() {
-            return this.index;
-        }
-
-        @Environment(EnvType.CLIENT)
-        public static MinecartEntity.Type byIndex(int i) {
-            return i >= 0 && i < BY_INDEX.length ? BY_INDEX[i] : RIDEABLE;
-        }
+        RIDEABLE,
+        CHEST,
+        FURNACE,
+        TNT,
+        SPAWNER,
+        HOPPER,
+        COMMAND_BLOCK;
     }
 }
 

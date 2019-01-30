@@ -11,6 +11,8 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_18206840;
 import net.minecraft.util.Utils;
@@ -227,6 +229,11 @@ public class EnderEyeEntity extends Entity implements C_18206840 {
     @Override
     public int getLightLevel() {
         return 15728880;
+    }
+
+    @Override
+    public Packet<?> m_00781305() {
+        return new AddEntityS2CPacket(this);
     }
 }
 

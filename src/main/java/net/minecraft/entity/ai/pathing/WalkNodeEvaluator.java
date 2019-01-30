@@ -186,7 +186,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 double h = i - direction.getOffsetX() + 0.5;
                 double m = k - direction.getOffsetZ() + 0.5;
                 Box box = new Box(h - g, j + 0.001, m - g, h + g, this.mob.m_94915055() + m_32138905(this.world, blockPos.up()) - 0.002, m + g);
-                if (!this.mob.world.hasNoCollisions(null, box)) {
+                if (!this.mob.world.hasNoCollisions(this.mob, box)) {
                     pathNode = null;
                 }
             }
@@ -211,7 +211,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
         if (pathBlockingType == PathBlockingType.OPEN) {
             Box box2 = new Box(i - g + 0.5, j + 0.001, k - g + 0.5, i + g + 0.5, j + this.mob.m_94915055(), k + g + 0.5);
-            if (!this.mob.world.hasNoCollisions(null, box2)) {
+            if (!this.mob.world.hasNoCollisions(this.mob, box2)) {
                 return null;
             }
 

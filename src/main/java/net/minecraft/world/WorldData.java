@@ -8,6 +8,7 @@ import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.JsonOps;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -77,6 +78,9 @@ public class WorldData {
     private final Set<String> enabledDataPacks = Sets.newLinkedHashSet();
     private final Map<DimensionType, NbtCompound> dimensionData = Maps.newIdentityHashMap();
     private NbtCompound customBossEvents;
+    private int f_19139525;
+    private int f_24324910;
+    private UUID f_38916391;
     private final GameRules gameRules = new GameRules();
     private final C_14861339<MinecraftServer> f_27009027 = new C_14861339<>(C_72648535.f_33345971);
 
@@ -241,6 +245,18 @@ public class WorldData {
         if (nbtCompound.contains("ScheduledEvents", 9)) {
             this.f_27009027.m_87348902(nbtCompound.getList("ScheduledEvents", 10));
         }
+
+        if (nbtCompound.contains("WanderingTraderSpawnDelay", 99)) {
+            this.f_19139525 = nbtCompound.getInt("WanderingTraderSpawnDelay");
+        }
+
+        if (nbtCompound.contains("WanderingTraderSpawnChance", 99)) {
+            this.f_24324910 = nbtCompound.getInt("WanderingTraderSpawnChance");
+        }
+
+        if (nbtCompound.contains("WanderingTraderId", 8)) {
+            this.f_38916391 = UUID.fromString(nbtCompound.getString("WanderingTraderId"));
+        }
     }
 
     public WorldData(WorldSettings worldSettings, String string) {
@@ -357,6 +373,11 @@ public class WorldData {
         }
 
         nbtCompound.put("ScheduledEvents", this.f_27009027.m_87115564());
+        nbtCompound.putInt("WanderingTraderSpawnDelay", this.f_19139525);
+        nbtCompound.putInt("WanderingTraderSpawnChance", this.f_24324910);
+        if (this.f_38916391 != null) {
+            nbtCompound.putString("WanderingTraderId", this.f_38916391.toString());
+        }
     }
 
     public long getSeed() {
@@ -738,6 +759,26 @@ public class WorldData {
 
     public void setCustomBossEvents(@Nullable NbtCompound nbtCompound) {
         this.customBossEvents = nbtCompound;
+    }
+
+    public int m_20995308() {
+        return this.f_19139525;
+    }
+
+    public void m_01227482(int i) {
+        this.f_19139525 = i;
+    }
+
+    public int m_63092442() {
+        return this.f_24324910;
+    }
+
+    public void m_61489389(int i) {
+        this.f_24324910 = i;
+    }
+
+    public void m_32641749(UUID uUID) {
+        this.f_38916391 = uUID;
     }
 }
 

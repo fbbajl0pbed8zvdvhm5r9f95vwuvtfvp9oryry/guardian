@@ -8,7 +8,7 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class C_90948266 extends MobRenderer<C_22685453, C_59460553> {
-    private static final Identifier f_04195766 = new Identifier("textures/entity/illager/beast.png");
+    private static final Identifier f_04195766 = new Identifier("textures/entity/illager/ravager.png");
 
     public C_90948266(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new C_59460553(), 0.7F);

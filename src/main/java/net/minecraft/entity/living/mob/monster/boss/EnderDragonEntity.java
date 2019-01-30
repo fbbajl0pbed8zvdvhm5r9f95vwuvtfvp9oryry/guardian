@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderCrystalEntity;
@@ -35,6 +34,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -431,20 +431,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                     BlockState blockState = this.world.getBlockState(blockPos);
                     Block block = blockState.getBlock();
                     if (!blockState.isAir() && blockState.getMaterial() != Material.FIRE) {
-                        if (!this.world.getGameRules().getBoolean("mobGriefing")) {
-                            bl = true;
-                        } else if (block == Blocks.BARRIER
-                            || block == Blocks.OBSIDIAN
-                            || block == Blocks.END_STONE
-                            || block == Blocks.BEDROCK
-                            || block == Blocks.END_PORTAL
-                            || block == Blocks.END_PORTAL_FRAME) {
-                            bl = true;
-                        } else if (block != Blocks.COMMAND_BLOCK
-                            && block != Blocks.REPEATING_COMMAND_BLOCK
-                            && block != Blocks.CHAIN_COMMAND_BLOCK
-                            && block != Blocks.IRON_BARS
-                            && block != Blocks.END_GATEWAY) {
+                        if (this.world.getGameRules().getBoolean("mobGriefing") && !BlockTags.DRAGON_IMMUNE.contains(block)) {
                             bl2 = this.world.removeBlock(blockPos) || bl2;
                         } else {
                             bl = true;
@@ -769,7 +756,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     }
 
     @Override
-    public Entity[] getParts() {
+    public EnderDragonPart[] getParts() {
         return this.parts;
     }
 

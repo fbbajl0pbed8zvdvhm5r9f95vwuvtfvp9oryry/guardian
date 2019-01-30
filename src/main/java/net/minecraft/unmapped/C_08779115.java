@@ -347,7 +347,7 @@ public class C_08779115 {
                     bl = true;
                 }
 
-                if (c_55819438.f_14505093 == EntityType.ILLAGER_BEAST) {
+                if (c_55819438.f_14505093 == EntityType.RAVAGER) {
                     C_53420757 c_534207572;
                     if (i < 6) {
                         c_534207572 = EntityType.PILLAGER.create(this.f_13838785);
@@ -556,7 +556,7 @@ public class C_08779115 {
                 return MathHelper.floor(0.667F * i + 1.334F);
             case EVOKER:
                 return i == 10 ? 1 : 0;
-            case BEAST:
+            case RAVAGER:
                 if (i == 1) {
                     return 1;
                 }
@@ -581,7 +581,7 @@ public class C_08779115 {
                 j = 2;
                 break;
             case EVOKER:
-            case BEAST:
+            case RAVAGER:
             default:
                 return 0;
             case WITCH:
@@ -638,7 +638,7 @@ public class C_08779115 {
         EVOKER(EntityType.EVOCATION_ILLAGER, 10),
         PILLAGER(EntityType.PILLAGER, 1),
         WITCH(EntityType.WITCH, 4),
-        BEAST(EntityType.ILLAGER_BEAST, 2);
+        RAVAGER(EntityType.RAVAGER, 2);
 
         private static final C_08779115.C_55819438[] f_19583992 = values();
         private final EntityType<? extends C_53420757> f_14505093;

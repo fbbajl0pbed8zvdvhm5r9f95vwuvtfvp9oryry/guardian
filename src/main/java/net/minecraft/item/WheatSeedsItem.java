@@ -4,6 +4,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
@@ -34,7 +35,7 @@ public class WheatSeedsItem extends BlockItem {
             }
         }
 
-        return blockState2 != null && worldView.canBuildIn(blockState2, blockPos) ? blockState2 : null;
+        return blockState2 != null && worldView.canBuildIn(blockState2, blockPos, C_76113457.m_79502571()) ? blockState2 : null;
     }
 
     @Override

@@ -325,7 +325,8 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
                             this.world.m_29372137().push("spawner");
 
                             for (MobCategory mobCategory : mobCategorys) {
-                                if ((!mobCategory.isPeaceful() || this.f_11324694)
+                                if (mobCategory != MobCategory.MISC
+                                    && (!mobCategory.isPeaceful() || this.f_11324694)
                                     && (mobCategory.isPeaceful() || this.f_83678066)
                                     && (!mobCategory.isRare() || bl3)) {
                                     int k = mobCategory.getCap() * i / f_61101671;

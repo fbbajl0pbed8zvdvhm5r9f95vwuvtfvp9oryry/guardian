@@ -91,5 +91,17 @@ public class RconServer extends RconBase {
             }
         }
     }
+
+    @Override
+    public void m_34716533() {
+        super.m_34716533();
+
+        for (Entry<SocketAddress, RconClient> entry : this.clients.entrySet()) {
+            entry.getValue().m_34716533();
+        }
+
+        this.closeSocket(this.listener);
+        this.clearClients();
+    }
 }
 

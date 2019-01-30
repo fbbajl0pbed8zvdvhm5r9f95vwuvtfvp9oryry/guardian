@@ -332,6 +332,14 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         if (this.f_22509722 != null) {
             this.f_22509722.m_22576446();
         }
+
+        if (this.rconServer != null) {
+            this.rconServer.m_34716533();
+        }
+
+        if (this.queryResponseHandler != null) {
+            this.queryResponseHandler.m_34716533();
+        }
     }
 
     @Override

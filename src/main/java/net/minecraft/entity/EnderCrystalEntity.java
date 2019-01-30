@@ -12,6 +12,8 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.TheEndDimension;
@@ -146,6 +148,11 @@ public class EnderCrystalEntity extends Entity {
     @Override
     public boolean shouldRender(double d) {
         return super.shouldRender(d) || this.getBeamTarget() != null;
+    }
+
+    @Override
+    public Packet<?> m_00781305() {
+        return new AddEntityS2CPacket(this);
     }
 }
 

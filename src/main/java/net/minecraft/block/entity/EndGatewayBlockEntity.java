@@ -262,16 +262,8 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
                 (AbstractChunkGenerator<? extends BaseChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
                 new Random(),
                 blockPos,
-                new EndGatewayConfiguration(false)
+                EndGatewayConfiguration.m_33352695(this.getPos(), false)
             );
-        BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
-        if (blockEntity instanceof EndGatewayBlockEntity) {
-            EndGatewayBlockEntity endGatewayBlockEntity = (EndGatewayBlockEntity)blockEntity;
-            endGatewayBlockEntity.exitPos = new BlockPos(this.getPos());
-            endGatewayBlockEntity.markDirty();
-        } else {
-            LOGGER.warn("Couldn't save exit portal at {}", blockPos);
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -291,8 +283,8 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
         return i;
     }
 
-    public void setExitPos(BlockPos blockPos) {
-        this.exactTeleport = true;
+    public void setExitPos(BlockPos blockPos, boolean bl) {
+        this.exactTeleport = bl;
         this.exitPos = blockPos;
     }
 }

@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.LlamaModel;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
+import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -26,6 +27,7 @@ public class LlamaDecorLayer extends EntityRenderLayer<LlamaEntity, LlamaModel<L
         new Identifier("textures/entity/llama/decor/red.png"),
         new Identifier("textures/entity/llama/decor/black.png")
     };
+    private static final Identifier f_79289474 = new Identifier("textures/entity/llama/decor/trader_llama.png");
     private final LlamaModel<LlamaEntity> model = new LlamaModel<>(0.5F);
 
     public LlamaDecorLayer(EntityRenderLayerParent<LlamaEntity, LlamaModel<LlamaEntity>> entityRenderLayerParent) {
@@ -33,11 +35,19 @@ public class LlamaDecorLayer extends EntityRenderLayer<LlamaEntity, LlamaModel<L
     }
 
     public void render(LlamaEntity llamaEntity, float f, float g, float h, float i, float j, float k, float l) {
-        if (llamaEntity.isSwag()) {
-            this.bindTexture(TEXTURES[llamaEntity.getSwag().getId()]);
-            this.getModel().m_95427286(this.model);
-            this.model.render(llamaEntity, f, g, i, j, k, l);
+        DyeColor dyeColor = llamaEntity.getSwag();
+        if (dyeColor != null) {
+            this.bindTexture(TEXTURES[dyeColor.getId()]);
+        } else {
+            if (!llamaEntity.isSwag()) {
+                return;
+            }
+
+            this.bindTexture(f_79289474);
         }
+
+        this.getModel().m_95427286(this.model);
+        this.model.render(llamaEntity, f, g, i, j, k, l);
     }
 
     @Override

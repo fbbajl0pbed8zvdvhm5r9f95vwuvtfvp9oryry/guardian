@@ -45,6 +45,7 @@ import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
+import net.minecraft.network.packet.s2c.play.AddPlayerS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
@@ -188,7 +189,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 BlockPos blockPos2 = serverWorld.getDimension().findValidSpawnPos(blockPos.getX() + p - i, blockPos.getZ() + q - i, false);
                 if (blockPos2 != null) {
                     this.refreshPositionAndAngles(blockPos2, 0.0F, 0.0F);
-                    if (serverWorld.hasNoCollisions(this, this.getShape())) {
+                    if (serverWorld.m_96742420(this)) {
                         break;
                     }
                 }
@@ -196,7 +197,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         } else {
             this.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
 
-            while (!serverWorld.hasNoCollisions(this, this.getShape()) && this.y < 255.0) {
+            while (!serverWorld.m_96742420(this) && this.y < 255.0) {
                 this.setPosition(this.x, this.y + 1.0, this.z);
             }
         }
@@ -1242,6 +1243,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void m_02744415(SoundEvent soundEvent, SoundCategory soundCategory, float f, float g) {
         this.networkHandler.sendPacket(new SoundEventS2CPacket(soundEvent, soundCategory, this.x, this.y, this.z, f, g));
+    }
+
+    @Override
+    public Packet<?> m_00781305() {
+        return new AddPlayerS2CPacket(this);
     }
 }
 

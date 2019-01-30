@@ -2,14 +2,13 @@ package net.minecraft.entity.living.mob.water;
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
-import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-public abstract class WaterMobEntity extends PathFinderMobEntity implements SpawnableEntity {
+public abstract class WaterMobEntity extends PathFinderMobEntity {
     protected WaterMobEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
     }
@@ -26,7 +25,7 @@ public abstract class WaterMobEntity extends PathFinderMobEntity implements Spaw
 
     @Override
     public boolean isUnobstructed(WorldView worldView) {
-        return worldView.isUnobstructed(this, this.getShape());
+        return worldView.isUnobstructed(this);
     }
 
     @Override

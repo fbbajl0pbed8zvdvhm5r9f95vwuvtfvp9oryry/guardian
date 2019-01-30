@@ -362,7 +362,7 @@ public abstract class PlayerEntity extends LivingEntity {
         if (f != this.m_64705399() || g != this.m_94915055()) {
             Box box = this.getShape();
             box = new Box(box.minX, box.minY, box.minZ, box.minX + f, box.minY + g, box.minZ + f);
-            if (this.world.hasNoCollisions(null, box)) {
+            if (this.world.hasNoCollisions(this, box)) {
                 this.setSize(f, g);
             }
         }

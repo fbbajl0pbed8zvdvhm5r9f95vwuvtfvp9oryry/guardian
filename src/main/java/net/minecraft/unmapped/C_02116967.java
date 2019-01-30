@@ -1,0 +1,134 @@
+package net.minecraft.unmapped;
+
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.EscapeDangerGoal;
+import net.minecraft.entity.ai.goal.TrackTargetGoal;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.monster.illager.IllagerEntity;
+import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+
+public class C_02116967 extends LlamaEntity {
+    private int f_24214211;
+
+    public C_02116967(World world) {
+        super(EntityType.TRADER_LLAMA, world);
+        this.teleporting = true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isSwag() {
+        return true;
+    }
+
+    @Override
+    protected LlamaEntity m_06625725() {
+        return new C_02116967(this.world);
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putInt("DespawnDelay", this.f_24214211);
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        if (nbtCompound.contains("DespawnDelay", 99)) {
+            this.f_24214211 = nbtCompound.getInt("DespawnDelay");
+        }
+    }
+
+    @Override
+    protected void initGoals() {
+        super.initGoals();
+        this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 2.0));
+        this.targetSelector.addGoal(1, new C_02116967.C_45692585(this));
+        this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, ZombieEntity.class, true));
+        this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, IllagerEntity.class, true));
+    }
+
+    public void m_64067809(int i) {
+        this.f_24214211 = i;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.f_24214211 > 0 && --this.f_24214211 == 0 && this.isLeashed() && this.getLeashHolder() instanceof C_19852238) {
+            C_19852238 c_19852238 = (C_19852238)this.getLeashHolder();
+            int i = c_19852238.m_14333125();
+            if (i > 0) {
+                this.f_24214211 = i;
+            } else {
+                this.remove();
+            }
+        }
+    }
+
+    @Nullable
+    @Override
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        EntityData entityData2 = super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
+        if (c_31453009 == C_31453009.EVENT) {
+            this.setBreedingAge(0);
+        }
+
+        return entityData2;
+    }
+
+    public class C_45692585 extends TrackTargetGoal {
+        private final LlamaEntity f_74339871;
+        private LivingEntity f_46972821;
+        private int f_15017320;
+
+        public C_45692585(LlamaEntity llamaEntity) {
+            super(llamaEntity, false);
+            this.f_74339871 = llamaEntity;
+            this.setControls(1);
+        }
+
+        @Override
+        public boolean canStart() {
+            if (!this.f_74339871.isLeashed()) {
+                return false;
+            }
+
+            Entity entity = this.f_74339871.getLeashHolder();
+            if (!(entity instanceof C_19852238)) {
+                return false;
+            }
+
+            C_19852238 c_19852238 = (C_19852238)entity;
+            this.f_46972821 = c_19852238.getAttacker();
+            int i = c_19852238.getLastAttackedTime();
+            return i != this.f_15017320 && this.canTarget(this.f_46972821, false);
+        }
+
+        @Override
+        public void start() {
+            this.mob.setAttackTarget(this.f_46972821);
+            Entity entity = this.f_74339871.getLeashHolder();
+            if (C_02116967.this.isLeashed() && entity instanceof C_19852238) {
+                this.f_15017320 = ((C_19852238)entity).getLastAttackedTime();
+            }
+
+            super.start();
+        }
+    }
+}
+

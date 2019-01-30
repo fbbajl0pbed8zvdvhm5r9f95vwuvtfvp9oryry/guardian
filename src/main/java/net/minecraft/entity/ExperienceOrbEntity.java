@@ -8,6 +8,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddExperienceOrbS2CPacket;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
@@ -85,7 +87,10 @@ public class ExperienceOrbEntity extends Entity {
             this.playSound(SoundEvents.ENTITY_GENERIC_BURN, 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
         }
 
-        this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
+        if (!this.world.m_66858147(this.getShape())) {
+            this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
+        }
+
         double d = 8.0;
         if (this.lastTargetUpdateTick < this.renderTicks - 20 + this.getNetworkId() % 100) {
             if (this.igniter == null || this.igniter.squaredDistanceTo(this) > 64.0) {
@@ -116,11 +121,7 @@ public class ExperienceOrbEntity extends Entity {
         this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
         float j = 0.98F;
         if (this.onGround) {
-            j = this.world
-                    .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
-                    .getBlock()
-                    .getSlipperiness()
-                * 0.98F;
+            j = this.world.getBlockState(new BlockPos(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness() * 0.98F;
         }
 
         this.velocityX *= j;
@@ -268,6 +269,11 @@ public class ExperienceOrbEntity extends Entity {
     @Override
     public boolean canBePunched() {
         return false;
+    }
+
+    @Override
+    public Packet<?> m_00781305() {
+        return new AddExperienceOrbS2CPacket(this);
     }
 }
 

@@ -6,6 +6,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -45,7 +46,7 @@ public class FrostWalkerEnchantment extends Enchantment {
                         if (blockState3.getMaterial() == Material.WATER
                             && blockState3.get(LiquidBlock.LEVEL) == 0
                             && blockState.canSurvive(world, blockPos2)
-                            && world.canBuildIn(blockState, blockPos2)) {
+                            && world.canBuildIn(blockState, blockPos2, C_76113457.m_79502571())) {
                             world.setBlockState(blockPos2, blockState);
                             world.getBlockTicks()
                                 .scheduleTick(blockPos2.immutable(), Blocks.FROSTED_ICE, MathHelper.nextInt(livingEntity.getRandom(), 60, 120));

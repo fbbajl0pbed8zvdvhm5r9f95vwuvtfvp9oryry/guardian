@@ -10,7 +10,7 @@ import net.minecraft.advancement.criterion.DamageSourcePredicate;
 import net.minecraft.advancement.criterion.EntityPredicate;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -412,7 +412,7 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                 )
         );
         this.m_62164140(
-            EntityType.ILLAGER_BEAST,
+            EntityType.RAVAGER,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()
@@ -819,6 +819,19 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                 )
         );
         this.m_62164140(
+            EntityType.TRADER_LLAMA,
+            LootTable.m_10529673()
+                .m_97892346(
+                    LootPool.m_03575317()
+                        .m_57867773(C_47931295.m_03945948(1))
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.LEATHER)
+                                .m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(0.0F, 2.0F)))
+                                .m_09421508(LootingEnchantFunction.m_06127909(RandomNumberBounds.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        this.m_62164140(
             EntityType.TROPICAL_FISH,
             LootTable.m_10529673()
                 .m_97892346(
@@ -855,6 +868,7 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
         );
         this.m_62164140(EntityType.VEX, LootTable.m_10529673());
         this.m_62164140(EntityType.VILLAGER, LootTable.m_10529673());
+        this.m_62164140(EntityType.WANDERING_TRADER, LootTable.m_10529673());
         this.m_62164140(
             EntityType.VINDICATION_ILLAGER,
             LootTable.m_10529673()
@@ -1034,21 +1048,21 @@ public class C_89378069 implements Consumer<BiConsumer<Identifier, LootTable.C_9
 
         for (EntityType<?> entityType : Registry.ENTITY_TYPE) {
             Identifier identifier = entityType.m_97928943();
-            if (LivingEntity.class.isAssignableFrom(entityType.getType())) {
-                if (identifier != BuiltInLootTables.EMPTY && set.add(identifier)) {
-                    LootTable.C_96647086 c_96647086 = this.f_30315066.remove(identifier);
-                    if (c_96647086 == null) {
-                        throw new IllegalStateException(String.format("Missing loottable '%s' for '%s'", identifier, Registry.ENTITY_TYPE.getKey(entityType)));
-                    }
-
-                    biConsumer.accept(identifier, c_96647086);
+            if (entityType != EntityType.PLAYER && entityType != EntityType.ARMOR_STAND && entityType.getType() == MobCategory.MISC) {
+                if (identifier != BuiltInLootTables.EMPTY && this.f_30315066.remove(identifier) != null) {
+                    throw new IllegalStateException(
+                        String.format(
+                            "Weird loottable '%s' for '%s', not a LivingEntity so should not have loot", identifier, Registry.ENTITY_TYPE.getKey(entityType)
+                        )
+                    );
                 }
-            } else if (identifier != BuiltInLootTables.EMPTY && this.f_30315066.remove(identifier) != null) {
-                throw new IllegalStateException(
-                    String.format(
-                        "Weird loottable '%s' for '%s', not a LivingEntity so should not have loot", identifier, Registry.ENTITY_TYPE.getKey(entityType)
-                    )
-                );
+            } else if (identifier != BuiltInLootTables.EMPTY && set.add(identifier)) {
+                LootTable.C_96647086 c_96647086 = this.f_30315066.remove(identifier);
+                if (c_96647086 == null) {
+                    throw new IllegalStateException(String.format("Missing loottable '%s' for '%s'", identifier, Registry.ENTITY_TYPE.getKey(entityType)));
+                }
+
+                biConsumer.accept(identifier, c_96647086);
             }
         }
 

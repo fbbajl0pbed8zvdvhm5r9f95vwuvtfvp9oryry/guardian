@@ -115,7 +115,7 @@ public abstract class MobSpawner {
                     double k = j >= 3
                         ? nbtList.getDouble(2)
                         : blockPos.getZ() + (world.random.nextDouble() - world.random.nextDouble()) * this.spawnRange + 0.5;
-                    if (world.hasNoCollisions(null, optional.get().m_03147621(g, h, k))) {
+                    if (world.m_66858147(optional.get().m_03147621(g, h, k))) {
                         Entity entity = EntityType.m_58299011(nbtCompound, world, g, h, k, false);
                         if (entity == null) {
                             this.delay();

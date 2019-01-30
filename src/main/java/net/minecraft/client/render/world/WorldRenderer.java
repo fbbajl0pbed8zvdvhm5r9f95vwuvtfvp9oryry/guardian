@@ -32,6 +32,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BannerBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
+import net.minecraft.block.ComposterBlock;
 import net.minecraft.block.EnderChestBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.SignBlock;
@@ -2271,6 +2272,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 break;
             case 1043:
                 this.world.playSound(blockPos, SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                break;
+            case 1500:
+                ComposterBlock.onCompost(this.world, blockPos, j > 0);
                 break;
             case 2000:
                 Direction direction = Direction.byId(j);

@@ -76,7 +76,7 @@ public class Village {
             BlockPos blockPos2 = blockPos.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);
             if (this.contains(blockPos2)) {
                 EntityType<IronGolemEntity> entityType = EntityType.IRON_GOLEM;
-                if (!this.world.hasNoCollisions(null, entityType.m_03147621(blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5))) {
+                if (!this.world.m_66858147(entityType.m_03147621(blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5))) {
                     return null;
                 }
 

@@ -317,7 +317,7 @@ public class GuardianEntity extends MonsterEntity {
 
     @Override
     public boolean isUnobstructed(WorldView worldView) {
-        return worldView.isUnobstructed(this, this.getShape());
+        return worldView.isUnobstructed(this);
     }
 
     @Override

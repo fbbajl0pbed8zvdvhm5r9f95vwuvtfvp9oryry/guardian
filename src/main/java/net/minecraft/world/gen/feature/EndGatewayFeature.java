@@ -9,8 +9,6 @@ import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
-import net.minecraft.world.dimension.TheEndDimension;
-import net.minecraft.world.gen.chunk.TheEndChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class EndGatewayFeature extends Feature<EndGatewayConfiguration> {
@@ -33,13 +31,14 @@ public class EndGatewayFeature extends Feature<EndGatewayConfiguration> {
             if (bl && bl2 && bl3) {
                 BlockPos blockPos3 = blockPos2.immutable();
                 this.setBlockState(worldAccess, blockPos3, Blocks.END_GATEWAY.defaultState());
-                if (endGatewayConfiguration.isExitExact()) {
+                endGatewayConfiguration.m_14145152().ifPresent(blockPos2x -> {
                     BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos3);
                     if (blockEntity instanceof EndGatewayBlockEntity) {
                         EndGatewayBlockEntity endGatewayBlockEntity = (EndGatewayBlockEntity)blockEntity;
-                        endGatewayBlockEntity.setExitPos(TheEndDimension.SPAWN_POINT);
+                        endGatewayBlockEntity.setExitPos(blockPos2x, endGatewayConfiguration.isExitExact());
+                        blockEntity.markDirty();
                     }
-                }
+                });
             } else if (bl2) {
                 this.setBlockState(worldAccess, blockPos2, Blocks.AIR.defaultState());
             } else if (bl4 && bl && bl3) {
@@ -49,12 +48,6 @@ public class EndGatewayFeature extends Feature<EndGatewayConfiguration> {
             } else {
                 this.setBlockState(worldAccess, blockPos2, Blocks.AIR.defaultState());
             }
-        }
-
-        BlockEntity blockEntity2 = worldAccess.getBlockEntity(blockPos);
-        if (blockEntity2 instanceof EndGatewayBlockEntity) {
-            EndGatewayBlockEntity endGatewayBlockEntity2 = (EndGatewayBlockEntity)blockEntity2;
-            endGatewayBlockEntity2.setExitPos(((TheEndChunkGenerator)abstractChunkGenerator).getSpawnPoint());
         }
 
         return true;

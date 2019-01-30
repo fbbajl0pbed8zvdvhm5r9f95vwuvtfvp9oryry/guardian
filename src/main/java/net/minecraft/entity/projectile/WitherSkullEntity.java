@@ -50,7 +50,7 @@ public class WitherSkullEntity extends ProjectileEntity {
 
     @Override
     public float getBlastResistance(Explosion explosion, BlockView blockView, BlockPos blockPos, BlockState blockState, FluidState fluidState, float f) {
-        return this.isCharged() && WitherEntity.canDestroy(blockState.getBlock()) ? Math.min(0.8F, f) : f;
+        return this.isCharged() && WitherEntity.canDestroy(blockState) ? Math.min(0.8F, f) : f;
     }
 
     @Override

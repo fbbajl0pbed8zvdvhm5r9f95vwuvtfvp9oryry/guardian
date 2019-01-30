@@ -124,6 +124,12 @@ public class RconClient extends RconBase {
         } while (0 != j);
     }
 
+    @Override
+    public void m_34716533() {
+        super.m_34716533();
+        this.close();
+    }
+
     private void close() {
         if (null != this.socket) {
             try {

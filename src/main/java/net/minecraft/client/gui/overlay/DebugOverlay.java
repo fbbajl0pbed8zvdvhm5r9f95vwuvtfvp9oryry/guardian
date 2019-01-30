@@ -93,10 +93,12 @@ public class DebugOverlay extends GuiElement {
     protected void drawGameInfo() {
         List<String> list = this.getGameInfo();
         list.add("");
+        boolean bl = this.minecraft.getServer() != null;
         list.add(
             "Debug: Pie [shift]: "
                 + (this.minecraft.options.debugProfilerEnabled ? "visible" : "hidden")
-                + " FPS [alt]: "
+                + (bl ? " FPS + TPS" : " FPS")
+                + " [alt]: "
                 + (this.minecraft.options.debugTpsEnabled ? "visible" : "hidden")
         );
         list.add("For help: press F3 + Q");
@@ -460,7 +462,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         String string = r + " ms min";
-        String string2 = q / ls.length + " ms avg";
+        String string2 = q / p + " ms avg";
         String string3 = s + " ms max";
         this.textRenderer.drawWithShadow(string, i + 2, v - 60 - 9, 14737632);
         this.textRenderer.drawWithShadow(string2, i + p / 2 - this.textRenderer.getWidth(string2) / 2, v - 60 - 9, 14737632);

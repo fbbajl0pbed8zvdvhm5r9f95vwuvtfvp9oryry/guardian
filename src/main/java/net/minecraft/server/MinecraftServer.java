@@ -639,8 +639,18 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
                     }
 
                     this.nextTickTime += 50L;
+                    if (this.profiling) {
+                        this.profiling = false;
+                        this.profiler.m_84934006().m_46542442();
+                    }
+
+                    this.profiler.start();
+                    this.profiler.push("tick");
                     this.tick(this::hasTimeLeft);
+                    this.profiler.swap("nextTickWait");
                     this.m_83688254();
+                    this.profiler.pop();
+                    this.profiler.stop();
                     this.loading = true;
                 }
             } else {
@@ -682,7 +692,9 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         do {
             bl = this.runNextTask();
             if (!bl) {
+                this.profiler.push("idle");
                 Thread.yield();
+                this.profiler.pop();
             }
         } while (bl || this.hasTimeLeft());
     }
@@ -767,12 +779,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     protected void tick(BooleanSupplier booleanSupplier) {
         long l = Utils.getTimeNanos();
         this.ticks++;
-        if (this.profiling) {
-            this.profiling = false;
-            this.profiler.m_84934006().m_46542442();
-        }
-
-        this.profiler.start();
         this.tickWorlds(booleanSupplier);
         if (l - this.lastPlayerSampleUpdate >= 5000000000L) {
             this.lastPlayerSampleUpdate = l;
@@ -811,7 +817,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         long n = Utils.getTimeNanos();
         this.f_18532875.log(n - l);
         this.profiler.pop();
-        this.profiler.stop();
     }
 
     protected void tickWorlds(BooleanSupplier booleanSupplier) {

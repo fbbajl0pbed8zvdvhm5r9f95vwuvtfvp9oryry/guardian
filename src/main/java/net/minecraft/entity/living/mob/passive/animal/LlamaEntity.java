@@ -65,6 +65,15 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
         super(EntityType.LLAMA, world);
     }
 
+    protected LlamaEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isSwag() {
+        return false;
+    }
+
     private void setStrength(int i) {
         this.syncedData.set(STRENGTH, Math.max(1, Math.min(5, i)));
     }
@@ -255,11 +264,6 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
         return entityData;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isSwag() {
-        return this.getSwag() != null;
-    }
-
     @Override
     protected SoundEvent getAngrySound() {
         return SoundEvents.ENTITY_LLAMA_ANGRY;
@@ -364,7 +368,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     }
 
     public LlamaEntity makeChild(PassiveEntity passiveEntity) {
-        LlamaEntity llamaEntity = new LlamaEntity(this.world);
+        LlamaEntity llamaEntity = this.m_06625725();
         this.setChildAttributes(passiveEntity, llamaEntity);
         LlamaEntity llamaEntity2 = (LlamaEntity)passiveEntity;
         int i = this.random.nextInt(Math.max(this.getStrength(), llamaEntity2.getStrength())) + 1;
@@ -375,6 +379,10 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
         llamaEntity.setStrength(i);
         llamaEntity.setVariant(this.random.nextBoolean() ? this.getVariant() : llamaEntity2.getVariant());
         return llamaEntity;
+    }
+
+    protected LlamaEntity m_06625725() {
+        return new LlamaEntity(this.world);
     }
 
     private void spit(LivingEntity livingEntity) {

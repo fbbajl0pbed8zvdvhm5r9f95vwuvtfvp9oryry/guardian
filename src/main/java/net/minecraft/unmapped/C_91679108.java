@@ -31,7 +31,6 @@ import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.entity.living.mob.monster.illager.IllagerEntity;
-import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -70,7 +69,7 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 15.0F));
         this.targetSelector.addGoal(1, new RevengeGoal(this, IllagerEntity.class).m_30474081());
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, false));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, C_35862624.class, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
     }
 

@@ -68,6 +68,8 @@ import net.minecraft.item.Items;
 import net.minecraft.item.UseAction;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AddMobS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
@@ -2433,7 +2435,7 @@ public abstract class LivingEntity extends Entity {
 
             if (bl3) {
                 this.teleport(this.x, this.y, this.z);
-                if (worldAccess.hasNoCollisions(this, this.getShape()) && !worldAccess.containsFluid(this.getShape())) {
+                if (worldAccess.m_96742420(this) && !worldAccess.containsFluid(this.getShape())) {
                     bl2 = true;
                 }
             }
@@ -2481,6 +2483,11 @@ public abstract class LivingEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
+    }
+
+    @Override
+    public Packet<?> m_00781305() {
+        return new AddMobS2CPacket(this);
     }
 }
 

@@ -100,7 +100,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
         EntityType.PHANTOM,
         EntityType.DROWNED,
         EntityType.PILLAGER,
-        EntityType.ILLAGER_BEAST
+        EntityType.RAVAGER
     };
 
     public void accept(Consumer<Advancement> consumer) {

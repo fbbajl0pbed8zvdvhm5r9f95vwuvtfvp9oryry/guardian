@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.EndGatewayConfiguration;
@@ -30,7 +31,12 @@ public class EndHighlandsBiome extends Biome {
         this.addStructure(Feature.END_CITY, Configuration.NONE);
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.END_GATEWAY, new EndGatewayConfiguration(true), FeatureDecorator.END_GATEWAY, DecoratorConfiguration.NONE)
+            configureFeature(
+                Feature.END_GATEWAY,
+                EndGatewayConfiguration.m_33352695(TheEndDimension.SPAWN_POINT, true),
+                FeatureDecorator.END_GATEWAY,
+                DecoratorConfiguration.NONE
+            )
         );
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
