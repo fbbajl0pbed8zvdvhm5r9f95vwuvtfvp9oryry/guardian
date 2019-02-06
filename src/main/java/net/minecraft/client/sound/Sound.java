@@ -2,6 +2,7 @@ package net.minecraft.client.sound;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.sound.system.SoundEngine;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -49,6 +50,13 @@ public class Sound implements SoundContainer<Sound> {
 
     public Sound get() {
         return this;
+    }
+
+    @Override
+    public void m_01898177(SoundEngine soundEngine) {
+        if (this.preload) {
+            soundEngine.preloadSound(this);
+        }
     }
 
     public Sound.Type getType() {

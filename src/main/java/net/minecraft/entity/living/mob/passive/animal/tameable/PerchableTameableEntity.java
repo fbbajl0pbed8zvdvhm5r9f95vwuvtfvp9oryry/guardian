@@ -1,8 +1,8 @@
 package net.minecraft.entity.living.mob.passive.animal.tameable;
 
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.world.World;
 
 public abstract class PerchableTameableEntity extends TameableEntity {
@@ -12,12 +12,12 @@ public abstract class PerchableTameableEntity extends TameableEntity {
         super(entityType, world);
     }
 
-    public boolean canPerch(PlayerEntity playerEntity) {
+    public boolean canPerch(ServerPlayerEntity serverPlayerEntity) {
         NbtCompound nbtCompound = new NbtCompound();
         nbtCompound.putString("id", this.getTypeId());
         this.writeNbtWithoutId(nbtCompound);
-        if (playerEntity.placeOnShoulder(nbtCompound)) {
-            this.world.removeEntity(this);
+        if (serverPlayerEntity.placeOnShoulder(nbtCompound)) {
+            serverPlayerEntity.getServerWorld().m_85914574(this);
             return true;
         } else {
             return false;

@@ -700,21 +700,7 @@ public abstract class PlayerEntity extends LivingEntity {
             itemEntity.velocityZ = itemEntity.velocityZ + Math.sin(i) * h;
         }
 
-        ItemStack itemStack2 = this.spawnItem(itemEntity);
-        if (bl2) {
-            if (!itemStack2.isEmpty()) {
-                this.incrementStat(Stats.DROPPED.get(itemStack2.getItem()), itemStack.getSize());
-            }
-
-            this.incrementStat(Stats.DROPS);
-        }
-
         return itemEntity;
-    }
-
-    protected ItemStack spawnItem(ItemEntity itemEntity) {
-        this.world.addEntity(itemEntity);
-        return itemEntity.getItem();
     }
 
     public float getMiningSpeed(BlockState blockState) {
@@ -1251,10 +1237,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
-    }
-
     @Override
     public void remove() {
         super.remove();
@@ -1262,6 +1244,10 @@ public abstract class PlayerEntity extends LivingEntity {
         if (this.menu != null) {
             this.menu.close(this);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
     }
 
     @Override
@@ -1340,8 +1326,8 @@ public abstract class PlayerEntity extends LivingEntity {
         this.velocityX = 0.0;
         this.velocityY = 0.0;
         this.velocityZ = 0.0;
-        if (!this.world.isClient) {
-            this.world.updatePlayersSleepingStatus();
+        if (this.world instanceof ServerWorld) {
+            ((ServerWorld)this.world).m_82212843();
         }
 
         return PlayerEntity.SleepAllowedStatus.OK;
@@ -1375,8 +1361,8 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         this.sleeping = false;
-        if (!this.world.isClient && bl2) {
-            this.world.updatePlayersSleepingStatus();
+        if (this.world instanceof ServerWorld && bl2) {
+            ((ServerWorld)this.world).m_82212843();
         }
 
         this.sleepingTime = bl ? 0 : 100;
@@ -1405,6 +1391,11 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Override
+    public boolean isSleeping() {
+        return this.sleeping;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
@@ -1422,11 +1413,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         return 0.0F;
-    }
-
-    @Override
-    public boolean isSleeping() {
-        return this.sleeping;
     }
 
     public boolean isSleepingLongEnough() {
@@ -1536,6 +1522,11 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Override
+    public float getSpeed() {
+        return (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();
+    }
+
     @Environment(EnvType.CLIENT)
     protected boolean doesNotSuffocate(BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
@@ -1545,11 +1536,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     protected boolean shouldSuffocate(BlockPos blockPos) {
         return !this.world.getBlockState(blockPos).isSolid(this.world, blockPos);
-    }
-
-    @Override
-    public float getSpeed() {
-        return (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();
     }
 
     public void tickNonRidingMovementRelatedStats(double d, double e, double f) {
@@ -1764,15 +1750,15 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
-    @Override
-    protected boolean makesSteps() {
-        return !this.abilities.flying;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
         return true;
+    }
+
+    @Override
+    protected boolean makesSteps() {
+        return !this.abilities.flying;
     }
 
     public void syncAbilities() {
@@ -1859,10 +1845,13 @@ public abstract class PlayerEntity extends LivingEntity {
                 }
 
                 entity.setPosition(this.x, this.y + 0.7F, this.z);
-                this.world.addEntity(entity);
+                ((ServerWorld)this.world).m_16914415(entity, true);
             });
         }
     }
+
+    @Override
+    public abstract boolean isSpectator();
 
     @Environment(EnvType.CLIENT)
     @Override
@@ -1878,8 +1867,6 @@ public abstract class PlayerEntity extends LivingEntity {
         AbstractTeam abstractTeam = this.getTeam();
         return abstractTeam == null || playerEntity == null || playerEntity.getTeam() != abstractTeam || !abstractTeam.showFriendlyInvisibles();
     }
-
-    public abstract boolean isSpectator();
 
     @Override
     public boolean isSwimming() {
@@ -1962,11 +1949,6 @@ public abstract class PlayerEntity extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
-        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
-    }
-
     @Override
     public boolean replaceItem(int i, ItemStack itemStack) {
         if (i >= 0 && i < this.inventory.items.size()) {
@@ -2021,9 +2003,9 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
+        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
     }
 
     @Environment(EnvType.CLIENT)
@@ -2034,6 +2016,11 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
+    }
+
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {

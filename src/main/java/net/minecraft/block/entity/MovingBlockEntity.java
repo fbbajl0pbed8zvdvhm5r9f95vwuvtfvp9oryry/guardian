@@ -110,7 +110,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         if (!voxelShape.isEmpty()) {
             List<Box> list = voxelShape.getBoundingBoxes();
             Box box = this.moveBox(this.getBounds(list));
-            List<Entity> list2 = this.world.getEntities(null, this.getMovementArea(box, direction, d).union(box));
+            List<Entity> list2 = this.world.getEntities((Entity)null, this.getMovementArea(box, direction, d).union(box));
             if (!list2.isEmpty()) {
                 boolean bl = this.movedState.getBlock() == Blocks.SLIME;
 

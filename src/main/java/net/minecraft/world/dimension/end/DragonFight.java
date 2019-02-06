@@ -196,7 +196,7 @@ public class DragonFight {
             this.placeExitPortal(false);
         }
 
-        List<EnderDragonEntity> list = this.world.getEntities(EnderDragonEntity.class, EntityFilter.ALIVE);
+        List<EnderDragonEntity> list = this.world.m_36639660(EnderDragonEntity.class, EntityFilter.ALIVE);
         if (list.isEmpty()) {
             this.dragonKilled = true;
         } else {
@@ -217,7 +217,7 @@ public class DragonFight {
     }
 
     private void findOrRespawnDragon() {
-        List<EnderDragonEntity> list = this.world.getEntities(EnderDragonEntity.class, EntityFilter.ALIVE);
+        List<EnderDragonEntity> list = this.world.m_36639660(EnderDragonEntity.class, EntityFilter.ALIVE);
         if (list.isEmpty()) {
             LOGGER.debug("Haven't seen the dragon, respawning it");
             this.createDragon();

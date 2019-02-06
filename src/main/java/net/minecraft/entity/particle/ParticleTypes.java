@@ -27,6 +27,7 @@ public class ParticleTypes {
     public static final SimpleParticleType FIREWORK = m_33457524("firework", false);
     public static final SimpleParticleType FISHING = m_33457524("fishing", false);
     public static final SimpleParticleType FLAME = m_33457524("flame", false);
+    public static final SimpleParticleType FLASH = m_33457524("flash", false);
     public static final SimpleParticleType HAPPY_VILLAGER = m_33457524("happy_villager", false);
     public static final SimpleParticleType COMPOSTER = m_33457524("composter", false);
     public static final SimpleParticleType HEART = m_33457524("heart", false);

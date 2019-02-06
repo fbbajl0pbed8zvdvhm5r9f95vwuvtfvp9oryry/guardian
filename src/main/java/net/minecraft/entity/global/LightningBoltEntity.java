@@ -30,6 +30,7 @@ public class LightningBoltEntity extends Entity {
 
     public LightningBoltEntity(World world, double d, double e, double f, boolean bl) {
         super(EntityType.LIGHTNING_BOLT, world);
+        this.ignoreCameraFrustum = true;
         this.setPositionAndAngles(d, e, f, 0.0F, 0.0F);
         this.stage = 2;
         this.seed = this.random.nextLong();

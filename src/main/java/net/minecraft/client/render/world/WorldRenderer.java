@@ -74,13 +74,12 @@ import net.minecraft.item.Items;
 import net.minecraft.item.MusicDiscItem;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_40247566;
+import net.minecraft.unmapped.C_75610005;
 import net.minecraft.unmapped.C_76113457;
-import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -96,7 +95,6 @@ import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldEventListener;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
@@ -104,7 +102,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class WorldRenderer implements WorldEventListener, AutoCloseable, ResourceReloadListener {
+public class WorldRenderer implements AutoCloseable, C_75610005 {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MOON_PHASES_LOCATION = new Identifier("textures/environment/moon_phases.png");
     private static final Identifier SUN_LOCATION = new Identifier("textures/environment/sun.png");
@@ -157,7 +155,6 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     private RenderChunkList chunkList;
     private int lastViewDistance = -1;
     private int entityRenderCooldown = 2;
-    private int entityCount;
     private int renderedEntityCount;
     private int culledEntityCount;
     private boolean captureFrustum;
@@ -176,11 +173,6 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         this.minecraft = minecraft;
         this.entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
         this.textureManager = minecraft.getTextureManager();
-        this.textureManager.bind(WORLD_BORDER_LOCATION);
-        GlStateManager.texParam(3553, 10242, 10497);
-        GlStateManager.texParam(3553, 10243, 10497);
-        GlStateManager.bindTexture(0);
-        this.reloadMiningProgressTextures();
         this.useVbo = GLX.m_14995630();
         if (this.useVbo) {
             this.chunkList = new VboRenderChunkList();
@@ -205,8 +197,13 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     @Override
-    public void reload(ResourceManager resourceManager) {
+    public void m_94505059(ResourceManager resourceManager) {
+        this.textureManager.bind(WORLD_BORDER_LOCATION);
+        GlStateManager.texParam(3553, 10242, 10497);
+        GlStateManager.texParam(3553, 10243, 10497);
+        GlStateManager.bindTexture(0);
         this.reloadMiningProgressTextures();
+        this.loadEntityOutline();
     }
 
     private void reloadMiningProgressTextures() {
@@ -423,10 +420,6 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     public void setWorld(@Nullable ClientWorld clientWorld) {
-        if (this.world != null) {
-            this.world.removeEventListener(this);
-        }
-
         this.prevCameraX = Double.MIN_VALUE;
         this.prevCameraY = Double.MIN_VALUE;
         this.prevCameraZ = Double.MIN_VALUE;
@@ -436,7 +429,6 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         this.entityRenderDispatcher.setWorld(clientWorld);
         this.world = clientWorld;
         if (clientWorld != null) {
-            clientWorld.addEventListener(this);
             this.reload();
         } else {
             this.dirtyChunks.clear();
@@ -523,16 +515,12 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             double e = MathHelper.m_23874002(f, entity.lastY, entity.y);
             double g = MathHelper.m_23874002(f, entity.lastZ, entity.z);
             this.world.m_29372137().push("prepare");
+            Entity entity2 = this.minecraft.getCamera();
             BlockEntityRenderDispatcher.INSTANCE
-                .prepare(
-                    this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, this.minecraft.getCamera(), this.minecraft.crosshairTarget, f
-                );
-            this.entityRenderDispatcher
-                .prepare(this.world, this.minecraft.textRenderer, this.minecraft.getCamera(), this.minecraft.targetEntity, this.minecraft.options, f);
-            this.entityCount = 0;
+                .prepare(this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, entity2, this.minecraft.crosshairTarget, f);
+            this.entityRenderDispatcher.prepare(this.world, this.minecraft.textRenderer, entity2, this.minecraft.targetEntity, this.minecraft.options, f);
             this.renderedEntityCount = 0;
             this.culledEntityCount = 0;
-            Entity entity2 = this.minecraft.getCamera();
             double h = MathHelper.m_23874002(f, entity2.prevX, entity2.x);
             double i = MathHelper.m_23874002(f, entity2.prevY, entity2.y);
             double j = MathHelper.m_23874002(f, entity2.prevZ, entity2.z);
@@ -541,51 +529,33 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             BlockEntityRenderDispatcher.offsetZ = j;
             this.entityRenderDispatcher.setCameraPos(h, i, j);
             this.minecraft.gameRenderer.enableLightMap();
-            this.world.m_29372137().swap("global");
-            this.entityCount = this.world.getEntityCount();
-
-            for (int k = 0; k < this.world.globalEntities.size(); k++) {
-                Entity entity3 = this.world.globalEntities.get(k);
-                this.renderedEntityCount++;
-                if (entity3.shouldRender(d, e, g)) {
-                    this.entityRenderDispatcher.render(entity3, f, false);
-                }
-            }
-
             this.world.m_29372137().swap("entities");
             List<Entity> list = Lists.newArrayList();
             List<Entity> list2 = Lists.newArrayList();
 
-            try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
-                for (WorldRenderer.RenderChunkInfo renderChunkInfo : this.compiledChunks) {
-                    WorldChunk worldChunk = this.world.getChunk(renderChunkInfo.chunk.getOrigin());
-                    TypeInstanceMultiMap<Entity> typeInstanceMultiMap = worldChunk.getEntities()[renderChunkInfo.chunk.getOrigin().getY() / 16];
-                    if (!typeInstanceMultiMap.isEmpty()) {
-                        for (Entity entity4 : typeInstanceMultiMap) {
-                            boolean bl = this.entityRenderDispatcher.shouldRender(entity4, culler, d, e, g) || entity4.isPassenger(this.minecraft.player);
-                            if (bl) {
-                                boolean bl2 = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
-                                if ((entity4 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || bl2)
-                                    && (!(entity4.y >= 0.0) || !(entity4.y < 256.0) || this.world.isChunkLoaded(pooledMutable.set(entity4)))) {
-                                    this.renderedEntityCount++;
-                                    this.entityRenderDispatcher.render(entity4, f, false);
-                                    if (this.shouldRenderEntity(entity4, entity2, culler)) {
-                                        list.add(entity4);
-                                    }
+            for (Entity entity3 : this.world.m_95018451()) {
+                if ((this.entityRenderDispatcher.shouldRender(entity3, culler, d, e, g) || entity3.isPassenger(this.minecraft.player))
+                    && (
+                        entity3 != entity2
+                            || this.minecraft.options.perspective != 0
+                            || entity2 instanceof LivingEntity && ((LivingEntity)entity2).isSleeping()
+                    )) {
+                    this.renderedEntityCount++;
+                    this.entityRenderDispatcher.render(entity3, f, false);
+                    if (entity3.isGlowing()
+                        || entity3 instanceof PlayerEntity && this.minecraft.player.isSpectator() && this.minecraft.options.spectatorOutlinesKey.isPressed()) {
+                        list.add(entity3);
+                    }
 
-                                    if (this.entityRenderDispatcher.shouldRenderSecondPass(entity4)) {
-                                        list2.add(entity4);
-                                    }
-                                }
-                            }
-                        }
+                    if (this.entityRenderDispatcher.shouldRenderSecondPass(entity3)) {
+                        list2.add(entity3);
                     }
                 }
             }
 
             if (!list2.isEmpty()) {
-                for (Entity entity5 : list2) {
-                    this.entityRenderDispatcher.renderSecondPass(entity5, f);
+                for (Entity entity4 : list2) {
+                    this.entityRenderDispatcher.renderSecondPass(entity4, f);
                 }
             }
 
@@ -600,8 +570,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     Lighting.turnOff();
                     this.entityRenderDispatcher.setSolidRender(true);
 
-                    for (int l = 0; l < list.size(); l++) {
-                        this.entityRenderDispatcher.render(list.get(l), f, false);
+                    for (int k = 0; k < list.size(); k++) {
+                        this.entityRenderDispatcher.render(list.get(k), f, false);
                     }
 
                     this.entityRenderDispatcher.setSolidRender(false);
@@ -624,8 +594,8 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             this.world.m_29372137().swap("blockentities");
             Lighting.turnOn();
 
-            for (WorldRenderer.RenderChunkInfo renderChunkInfo2 : this.compiledChunks) {
-                List<BlockEntity> list3 = renderChunkInfo2.chunk.getCompiledChunk().getRenderableBlockEntities();
+            for (WorldRenderer.RenderChunkInfo renderChunkInfo : this.compiledChunks) {
+                List<BlockEntity> list3 = renderChunkInfo.chunk.getCompiledChunk().getRenderableBlockEntities();
                 if (!list3.isEmpty()) {
                     for (BlockEntity blockEntity : list3) {
                         BlockEntityRenderDispatcher.INSTANCE.render(blockEntity, f, -1);
@@ -663,19 +633,6 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         }
     }
 
-    private boolean shouldRenderEntity(Entity entity, Entity entity2, Culler culler) {
-        boolean bl = entity2 instanceof LivingEntity && ((LivingEntity)entity2).isSleeping();
-        if (entity == entity2 && this.minecraft.options.perspective == 0 && !bl) {
-            return false;
-        } else if (entity.isGlowing()) {
-            return true;
-        } else {
-            return this.minecraft.player.isSpectator() && this.minecraft.options.spectatorOutlinesKey.isPressed() && entity instanceof PlayerEntity
-                ? entity.ignoreCameraFrustum || culler.isVisible(entity.getShape()) || entity.isPassenger(this.minecraft.player)
-                : false;
-        }
-    }
-
     public String getChunkDebugInfo() {
         int i = this.chunkStorage.chunks.length;
         int j = this.countRenderedChunks();
@@ -703,7 +660,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     public String getEntityDebugInfo() {
-        return "E: " + this.renderedEntityCount + "/" + this.entityCount + ", B: " + this.culledEntityCount;
+        return "E: " + this.renderedEntityCount + "/" + this.world.m_59492290() + ", B: " + this.culledEntityCount;
     }
 
     public void setupRender(Entity entity, float f, Culler culler, int i, boolean bl) {
@@ -1878,8 +1835,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         bufferBuilder.vertex(g, h, i).color(j, k, l, m).nextVertex();
     }
 
-    @Override
-    public void notifyBlockChanged(BlockView blockView, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
+    public void m_90986344(BlockView blockView, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
         this.m_22006592(blockPos, (i & 8) != 0);
     }
 
@@ -1893,8 +1849,27 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         }
     }
 
-    @Override
-    public void notifyRegionChanged(int i, int j, int k) {
+    public void m_74927347(int i, int j, int k, int l, int m, int n) {
+        for (int o = k - 1; o <= n + 1; o++) {
+            for (int p = i - 1; p <= l + 1; p++) {
+                for (int q = j - 1; q <= m + 1; q++) {
+                    this.m_83721126(p >> 4, q >> 4, o >> 4);
+                }
+            }
+        }
+    }
+
+    public void m_84457783(int i, int j, int k) {
+        for (int l = k - 1; l <= k + 1; l++) {
+            for (int m = i - 1; m <= i + 1; m++) {
+                for (int n = j - 1; n <= j + 1; n++) {
+                    this.m_83721126(m, n, l);
+                }
+            }
+        }
+    }
+
+    public void m_83721126(int i, int j, int k) {
         this.setDirty(i, j, k, false);
     }
 
@@ -1902,8 +1877,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         this.chunkStorage.m_83512283(i, j, k, bl);
     }
 
-    @Override
-    public void playGlobalSound(@Nullable SoundEvent soundEvent, BlockPos blockPos) {
+    public void m_78544400(@Nullable SoundEvent soundEvent, BlockPos blockPos) {
         SoundInstance soundInstance = this.playingSongs.get(blockPos);
         if (soundInstance != null) {
             this.minecraft.getSoundManager().stop(soundInstance);
@@ -1930,23 +1904,11 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         }
     }
 
-    @Override
-    public void playSound(
-        @Nullable PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, double d, double e, double f, float g, float h
-    ) {
+    public void m_57165972(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
+        this.m_90456491(particleOptions, bl, false, d, e, f, g, h, i);
     }
 
-    @Override
-    public void playSound(@Nullable PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, Entity entity, float f, float g) {
-    }
-
-    @Override
-    public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
-        this.addParticle(particleOptions, bl, false, d, e, f, g, h, i);
-    }
-
-    @Override
-    public void addParticle(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
+    public void m_90456491(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
         try {
             this.tryAddParticle(particleOptions, bl, bl2, d, e, f, g, h, i);
         } catch (Throwable throwable) {
@@ -1960,7 +1922,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     private <T extends ParticleOptions> void addParticle(T particleOptions, double d, double e, double f, double g, double h, double i) {
-        this.addParticle(particleOptions, particleOptions.getType().ignoreDistance(), d, e, f, g, h, i);
+        this.m_57165972(particleOptions, particleOptions.getType().ignoreDistance(), d, e, f, g, h, i);
     }
 
     @Nullable
@@ -2001,19 +1963,10 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         return i;
     }
 
-    @Override
-    public void notifyEntityAdded(Entity entity) {
-    }
-
-    @Override
-    public void notifyEntityRemoved(Entity entity) {
-    }
-
     public void releaseGlLists() {
     }
 
-    @Override
-    public void doGlobalEvent(int i, BlockPos blockPos, int j) {
+    public void m_86253275(int i, BlockPos blockPos, int j) {
         switch (i) {
             case 1023:
             case 1028:
@@ -2044,8 +1997,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         }
     }
 
-    @Override
-    public void doEvent(PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
+    public void m_13444117(PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
         Random random = this.world.random;
         switch (i) {
             case 1000:
@@ -2087,9 +2039,9 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 break;
             case 1010:
                 if (Item.byId(j) instanceof MusicDiscItem) {
-                    this.world.playGlobalSound(blockPos, ((MusicDiscItem)Item.byId(j)).getSound());
+                    this.m_78544400(((MusicDiscItem)Item.byId(j)).getSound(), blockPos);
                 } else {
-                    this.world.playGlobalSound(blockPos, null);
+                    this.m_78544400(null, blockPos);
                 }
                 break;
             case 1011:
@@ -2430,8 +2382,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         }
     }
 
-    @Override
-    public void updateBlockMiningProgress(int i, BlockPos blockPos, int j) {
+    public void m_83094077(int i, BlockPos blockPos, int j) {
         if (j >= 0 && j < 10) {
             BlockMiningProgress blockMiningProgress = this.miningProgress.get(i);
             if (blockMiningProgress == null

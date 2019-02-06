@@ -1,5 +1,6 @@
 package net.minecraft.client.entity.particle;
 
+import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -7,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.FireworksItem;
@@ -15,66 +17,73 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_27478844;
+import net.minecraft.unmapped.C_36462708;
+import net.minecraft.unmapped.C_47379217;
+import net.minecraft.unmapped.C_53306985;
+import net.minecraft.unmapped.C_82176092;
+import net.minecraft.unmapped.C_89347655;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class FireworksParticles {
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory<SimpleParticleType> {
+    public static class C_24635875 implements ParticleFactory<SimpleParticleType> {
+        private final C_89347655 f_66563029;
+
+        public C_24635875(C_82176092 c_82176092) {
+            this.f_66563029 = c_82176092.m_49994395(C_27478844.f_71728451);
+        }
+
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
-            FireworksParticles.Spark spark = new FireworksParticles.Spark(world, d, e, f, g, h, i, Minecraft.getInstance().particleManager);
+            FireworksParticles.Overlay overlay = new FireworksParticles.Overlay(world, d, e, f);
+            overlay.m_63049113(this.f_66563029);
+            return overlay;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory<SimpleParticleType> {
+        private final C_89347655 f_36794581;
+
+        public Factory(C_82176092 c_82176092) {
+            this.f_36794581 = c_82176092.m_25969236(Lists.reverse(C_27478844.f_46708645));
+        }
+
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            FireworksParticles.Spark spark = new FireworksParticles.Spark(world, d, e, f, g, h, i, Minecraft.getInstance().particleManager, this.f_36794581);
             spark.setAlpha(0.99F);
             return spark;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Overlay extends Particle {
-        protected Overlay(World world, double d, double e, double f) {
+    public static class Overlay extends C_36462708 {
+        private Overlay(World world, double d, double e, double f) {
             super(world, d, e, f);
             this.lifetime = 4;
         }
 
         @Override
+        public C_47379217 m_14529142() {
+            return C_47379217.f_98102352;
+        }
+
+        @Override
         public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
-            float l = 0.25F;
-            float m = 0.5F;
-            float n = 0.125F;
-            float o = 0.375F;
-            float p = 7.1F * MathHelper.sin((this.age + f - 1.0F) * 0.25F * (float) Math.PI);
             this.setAlpha(0.6F - (this.age + f - 1.0F) * 0.25F * 0.5F);
-            float q = (float)(MathHelper.m_23874002(f, this.lastX, this.x) - lerpCameraX);
-            float r = (float)(MathHelper.m_23874002(f, this.lastY, this.y) - lerpCameraY);
-            float s = (float)(MathHelper.m_23874002(f, this.lastZ, this.z) - lerpCameraZ);
-            int t = this.getLightColor(f);
-            int u = t >> 16 & 65535;
-            int v = t & 65535;
-            bufferBuilder.vertex(q - g * p - j * p, r - h * p, s - i * p - k * p)
-                .texture(0.5, 0.375)
-                .color(this.red, this.green, this.blue, this.alpha)
-                .texture(u, v)
-                .nextVertex();
-            bufferBuilder.vertex(q - g * p + j * p, r + h * p, s - i * p + k * p)
-                .texture(0.5, 0.125)
-                .color(this.red, this.green, this.blue, this.alpha)
-                .texture(u, v)
-                .nextVertex();
-            bufferBuilder.vertex(q + g * p + j * p, r + h * p, s + i * p + k * p)
-                .texture(0.25, 0.125)
-                .color(this.red, this.green, this.blue, this.alpha)
-                .texture(u, v)
-                .nextVertex();
-            bufferBuilder.vertex(q + g * p - j * p, r - h * p, s + i * p - k * p)
-                .texture(0.25, 0.375)
-                .color(this.red, this.green, this.blue, this.alpha)
-                .texture(u, v)
-                .nextVertex();
+            super.render(bufferBuilder, entity, f, g, h, i, j, k);
+        }
+
+        @Override
+        public float m_30958363(float f) {
+            return 7.1F * MathHelper.sin((this.age + f - 1.0F) * 0.25F * (float) Math.PI);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Spark extends AnimatedParticle {
+    static class Spark extends AnimatedParticle {
         private boolean trail;
         private boolean flicker;
         private final ParticleManager manager;
@@ -83,14 +92,15 @@ public class FireworksParticles {
         private float fadeBlue;
         private boolean fade;
 
-        public Spark(World world, double d, double e, double f, double g, double h, double i, ParticleManager particleManager) {
-            super(world, d, e, f, 160, 8, -0.004F);
+        private Spark(World world, double d, double e, double f, double g, double h, double i, ParticleManager particleManager, C_89347655 c_89347655) {
+            super(world, d, e, f, c_89347655, -0.004F);
             this.velocityX = g;
             this.velocityY = h;
             this.velocityZ = i;
             this.manager = particleManager;
-            this.size *= 0.75F;
+            this.f_76916121 *= 0.75F;
             this.lifetime = 48 + this.random.nextInt(12);
+            this.m_74392424(c_89347655);
         }
 
         public void setTrail(boolean bl) {
@@ -99,11 +109,6 @@ public class FireworksParticles {
 
         public void setFlicker(boolean bl) {
             this.flicker = bl;
-        }
-
-        @Override
-        public boolean hasNoDepth() {
-            return true;
         }
 
         @Override
@@ -117,7 +122,7 @@ public class FireworksParticles {
         public void tick() {
             super.tick();
             if (this.trail && this.age < this.lifetime / 2 && (this.age + this.lifetime) % 2 == 0) {
-                FireworksParticles.Spark spark = new FireworksParticles.Spark(this.world, this.x, this.y, this.z, 0.0, 0.0, 0.0, this.manager);
+                FireworksParticles.Spark spark = new FireworksParticles.Spark(this.world, this.x, this.y, this.z, 0.0, 0.0, 0.0, this.manager, this.f_71428751);
                 spark.setAlpha(0.99F);
                 spark.setColor(this.red, this.green, this.blue);
                 spark.age = spark.lifetime / 2;
@@ -135,7 +140,7 @@ public class FireworksParticles {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Starter extends Particle {
+    public static class Starter extends C_53306985 {
         private int life;
         private final ParticleManager manager;
         private NbtList explosions;
@@ -144,7 +149,7 @@ public class FireworksParticles {
         public Starter(
             World world, double d, double e, double f, double g, double h, double i, ParticleManager particleManager, @Nullable NbtCompound nbtCompound
         ) {
-            super(world, d, e, f, 0.0, 0.0, 0.0);
+            super(world, d, e, f);
             this.velocityX = g;
             this.velocityY = h;
             this.velocityZ = i;
@@ -167,10 +172,6 @@ public class FireworksParticles {
                     }
                 }
             }
-        }
-
-        @Override
-        public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
         }
 
         @Override
@@ -270,9 +271,8 @@ public class FireworksParticles {
                 float f = ((k & 0xFF0000) >> 16) / 255.0F;
                 float g = ((k & 0xFF00) >> 8) / 255.0F;
                 float h = ((k & 0xFF) >> 0) / 255.0F;
-                FireworksParticles.Overlay overlay = new FireworksParticles.Overlay(this.world, this.x, this.y, this.z);
-                overlay.setColor(f, g, h);
-                this.manager.add(overlay);
+                Particle particle = this.manager.addParticle(ParticleTypes.FLASH, this.x, this.y, this.z, 0.0, 0.0, 0.0);
+                particle.setColor(f, g, h);
             }
 
             this.life++;
@@ -293,17 +293,15 @@ public class FireworksParticles {
         }
 
         private void create(double d, double e, double f, double g, double h, double i, int[] is, int[] js, boolean bl, boolean bl2) {
-            FireworksParticles.Spark spark = new FireworksParticles.Spark(this.world, d, e, f, g, h, i, this.manager);
-            spark.setAlpha(0.99F);
+            FireworksParticles.Spark spark = (FireworksParticles.Spark)this.manager.addParticle(ParticleTypes.FIREWORK, d, e, f, g, h, i);
             spark.setTrail(bl);
             spark.setFlicker(bl2);
+            spark.setAlpha(0.99F);
             int j = this.random.nextInt(is.length);
             spark.setColor(is[j]);
             if (js.length > 0) {
                 spark.setFadeColor(js[this.random.nextInt(js.length)]);
             }
-
-            this.manager.add(spark);
         }
 
         private void createBall(double d, int i, int[] is, int[] js, boolean bl, boolean bl2) {
@@ -370,11 +368,6 @@ public class FireworksParticles {
                 double h = this.velocityY * 0.5 + this.random.nextDouble() * 0.5;
                 this.create(this.x, this.y, this.z, f, h, g, is, js, bl, bl2);
             }
-        }
-
-        @Override
-        public int getAtlasType() {
-            return 0;
         }
     }
 }

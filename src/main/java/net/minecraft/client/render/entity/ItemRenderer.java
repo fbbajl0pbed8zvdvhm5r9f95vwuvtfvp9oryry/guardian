@@ -30,7 +30,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
+import net.minecraft.unmapped.C_75610005;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -42,7 +42,7 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class ItemRenderer implements ResourceReloadListener {
+public class ItemRenderer implements C_75610005 {
     public static final Identifier ENCHANTMENT_GLINT_LOCATION = new Identifier("textures/misc/enchanted_item_glint.png");
     private static final Set<Item> IGNORED = Sets.newHashSet(Items.AIR);
     public float zOffset;
@@ -376,7 +376,7 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     @Override
-    public void reload(ResourceManager resourceManager) {
+    public void m_94505059(ResourceManager resourceManager) {
         this.modelShaper.rebuildCache();
     }
 }

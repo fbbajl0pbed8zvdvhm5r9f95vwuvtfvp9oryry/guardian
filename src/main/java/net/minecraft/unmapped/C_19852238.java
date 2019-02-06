@@ -8,10 +8,12 @@ import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.ai.goal.GoToEntityGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAtCustomerGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.StopFollowingCustomerGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
@@ -24,15 +26,22 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.potion.PotionUtils;
+import net.minecraft.potion.Potions;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
 
 public class C_19852238 extends C_35862624 {
+    @Nullable
+    private BlockPos f_87345579;
     private int f_10630851;
 
     public C_19852238(World world) {
@@ -43,6 +52,16 @@ public class C_19852238 extends C_35862624 {
     @Override
     protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
+        this.goalSelector
+            .addGoal(
+                0,
+                new C_45486138<>(
+                    this,
+                    PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.INVISIBILITY),
+                    c_19852238 -> !this.world.isSunny() && !c_19852238.isInvisible()
+                )
+            );
+        this.goalSelector.addGoal(0, new C_45486138<>(this, new ItemStack(Items.MILK_BUCKET), c_19852238 -> this.world.isSunny() && c_19852238.isInvisible()));
         this.goalSelector.addGoal(1, new StopFollowingCustomerGoal(this));
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, ZombieEntity.class, 8.0F, 0.5, 0.5));
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, EvokerEntity.class, 12.0F, 0.5, 0.5));
@@ -52,6 +71,8 @@ public class C_19852238 extends C_35862624 {
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, IllusionerEntity.class, 12.0F, 0.5, 0.5));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 0.5));
         this.goalSelector.addGoal(1, new LookAtCustomerGoal(this));
+        this.goalSelector.addGoal(2, new C_19852238.C_14152753(this, 2.0, 0.35));
+        this.goalSelector.addGoal(8, new WaterAvoidingWanderAroundGoal(this, 0.35));
         this.goalSelector.addGoal(9, new GoToEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
     }
@@ -130,6 +151,9 @@ public class C_19852238 extends C_35862624 {
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
         nbtCompound.putInt("DespawnDelay", this.f_10630851);
+        if (this.f_87345579 != null) {
+            nbtCompound.put("WanderTarget", NbtUtils.writeBlockPos(this.f_87345579));
+        }
     }
 
     @Override
@@ -137,6 +161,10 @@ public class C_19852238 extends C_35862624 {
         super.readCustomNbt(nbtCompound);
         if (nbtCompound.contains("DespawnDelay", 99)) {
             this.f_10630851 = nbtCompound.getInt("DespawnDelay");
+        }
+
+        if (nbtCompound.contains("WanderTarget")) {
+            this.f_87345579 = NbtUtils.readBlockPos(nbtCompound.getCompound("WanderTarget"));
         }
     }
 
@@ -191,6 +219,59 @@ public class C_19852238 extends C_35862624 {
         super.tick();
         if (this.f_10630851 > 0 && !this.m_19893999() && --this.f_10630851 == 0) {
             this.remove();
+        }
+    }
+
+    public void m_88871501(@Nullable BlockPos blockPos) {
+        this.f_87345579 = blockPos;
+    }
+
+    @Nullable
+    private BlockPos m_82740051() {
+        return this.f_87345579;
+    }
+
+    class C_14152753 extends Goal {
+        final C_19852238 f_12588684;
+        final double f_65201505;
+        final double f_45522987;
+
+        C_14152753(C_19852238 c_19852238, double d, double e) {
+            this.f_12588684 = c_19852238;
+            this.f_65201505 = d;
+            this.f_45522987 = e;
+            this.setControls(1);
+        }
+
+        @Override
+        public void stop() {
+            this.f_12588684.m_88871501(null);
+            C_19852238.this.entityNavigation.stop();
+        }
+
+        @Override
+        public boolean canStart() {
+            BlockPos blockPos = this.f_12588684.m_82740051();
+            return blockPos != null && this.m_70122916(blockPos, this.f_65201505);
+        }
+
+        @Override
+        public void tick() {
+            BlockPos blockPos = this.f_12588684.m_82740051();
+            if (blockPos != null && C_19852238.this.entityNavigation.isDone()) {
+                if (this.m_70122916(blockPos, 10.0)) {
+                    Vec3d vec3d = new Vec3d(blockPos.getX() - this.f_12588684.x, blockPos.getY() - this.f_12588684.y, blockPos.getZ() - this.f_12588684.z)
+                        .normalize();
+                    Vec3d vec3d2 = vec3d.scale(10.0).add(this.f_12588684.x, this.f_12588684.y, this.f_12588684.z);
+                    C_19852238.this.entityNavigation.moveTo(vec3d2.x, vec3d2.y, vec3d2.z, this.f_45522987);
+                } else {
+                    C_19852238.this.entityNavigation.moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), this.f_45522987);
+                }
+            }
+        }
+
+        private boolean m_70122916(BlockPos blockPos, double d) {
+            return this.f_12588684.getSquaredDistanceTo(blockPos) > d * d;
         }
     }
 }

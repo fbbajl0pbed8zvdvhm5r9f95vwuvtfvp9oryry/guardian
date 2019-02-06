@@ -231,8 +231,7 @@ public class Bootstrap {
                 double d = iBlockSource.getX() + direction.getOffsetX();
                 double e = iBlockSource.getPos().getY() + 0.2F;
                 double f = iBlockSource.getZ() + direction.getOffsetZ();
-                FireworksEntity fireworksEntity = new FireworksEntity(iBlockSource.getWorld(), d, e, f, itemStack);
-                iBlockSource.getWorld().addEntity(fireworksEntity);
+                iBlockSource.getWorld().addEntity(new FireworksEntity(iBlockSource.getWorld(), d, e, f, itemStack));
                 itemStack.decrease(1);
                 return itemStack;
             }

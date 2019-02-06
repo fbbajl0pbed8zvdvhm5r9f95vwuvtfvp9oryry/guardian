@@ -7,10 +7,12 @@ import net.minecraft.util.math.BlockPos;
 public interface ModifiableWorld {
     boolean setBlockState(BlockPos blockPos, BlockState blockState, int i);
 
-    boolean addEntity(Entity entity);
-
     boolean removeBlock(BlockPos blockPos);
 
     boolean breakBlock(BlockPos blockPos, boolean bl);
+
+    default boolean addEntity(Entity entity) {
+        return false;
+    }
 }
 

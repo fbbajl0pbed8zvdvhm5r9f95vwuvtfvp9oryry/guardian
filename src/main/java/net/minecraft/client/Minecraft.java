@@ -47,8 +47,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.client.crafting.ClientRecipeBook;
-import net.minecraft.client.entity.living.player.KeyboardInput;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.ContainerEventHandler;
 import net.minecraft.client.gui.GameGui;
@@ -109,7 +107,6 @@ import net.minecraft.client.world.color.BlockColors;
 import net.minecraft.client.world.color.FoliageColorReloader;
 import net.minecraft.client.world.color.GrassColorReloader;
 import net.minecraft.client.world.color.ItemColors;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -149,7 +146,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
-import net.minecraft.stat.PlayerStats;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.KeyBindingText;
@@ -160,6 +156,7 @@ import net.minecraft.unmapped.C_26729904;
 import net.minecraft.unmapped.C_43624480;
 import net.minecraft.unmapped.C_46236334;
 import net.minecraft.unmapped.C_46916402;
+import net.minecraft.unmapped.C_55117267;
 import net.minecraft.unmapped.C_56360206;
 import net.minecraft.unmapped.C_63290426;
 import net.minecraft.unmapped.C_67120990;
@@ -189,7 +186,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.NetherDimension;
 import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.storage.AlphaWorldStorage;
@@ -227,7 +223,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     private ItemInHandRenderer itemInHandRenderer;
     public LocalClientPlayerEntity player;
     @Nullable
-    private Entity camera;
+    public Entity camera;
     @Nullable
     public Entity targetEntity;
     public ParticleManager particleManager;
@@ -261,7 +257,6 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     private int useKeyCooldown;
     private String startupServerAddress;
     private int startupServerPort;
-    private int joinPlayerCounter;
     public final FrameTimeLogger frameTimeLogger = new FrameTimeLogger();
     private long f_42507907 = Utils.getTimeNanos();
     private final boolean is64Bit;
@@ -281,6 +276,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     private SoundManager soundManager;
     private MusicManager musicManager;
     private FontManager fontManager;
+    private C_55117267 f_77560420;
     private final MinecraftSessionService sessionService;
     private SkinManager skinManager;
     private final Thread thread = Thread.currentThread();
@@ -429,7 +425,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         C_67120990.m_46012449(this.options.glDebugVerbosity, false);
         this.renderTarget = new RenderTarget(this.window.getWidth(), this.window.getHeight(), true, IS_MAC);
         this.renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-        this.resourceManager = new SimpleReloadableResourceManager(PackType.CLIENT_RESOURCES);
+        this.resourceManager = new SimpleReloadableResourceManager(PackType.CLIENT_RESOURCES, this.thread);
         this.languageManager = new LanguageManager(this.options.language);
         this.resourceManager.addListener(this.languageManager);
         this.options.loadResourcePacks(this.packRepository);
@@ -437,12 +433,12 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.addListener(this.textureManager);
         this.onFramebufferResize();
-        this.openScreen(new C_43624480());
-        this.m_37524083();
         this.skinManager = new SkinManager(this.textureManager, new File(this.assetsDir, "skins"), this.sessionService);
         this.worldStorageSource = new WorldStorageSource(this.gameDir.toPath().resolve("saves"), this.gameDir.toPath().resolve("backups"), this.dfu);
-        this.soundManager = new SoundManager(this.resourceManager, this.options);
+        this.soundManager = new SoundManager(this.options);
         this.resourceManager.addListener(this.soundManager);
+        this.f_77560420 = new C_55117267();
+        this.resourceManager.addListener(this.f_77560420);
         this.musicManager = new MusicManager(this);
         this.fontManager = new FontManager(this.textureManager, this.isUnicode());
         this.resourceManager.addListener(this.fontManager);
@@ -489,13 +485,8 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.resourceManager.addListener(this.searchRegistry);
         GlStateManager.viewport(0, 0, this.window.getWidth(), this.window.getHeight());
         this.particleManager = new ParticleManager(this.world, this.textureManager);
+        this.resourceManager.addListener(this.particleManager);
         this.gui = new GameGui(this);
-        if (this.startupServerAddress != null) {
-            this.openScreen(new ConnectScreen(new TitleScreen(), this, this.startupServerAddress, this.startupServerPort));
-        } else {
-            this.openScreen(new TitleScreen());
-        }
-
         this.debugRenderer = new DebugRenderer(this);
         GLX.setErrorCallback(this::m_35961997);
         if (this.options.fullscreen && !this.window.isFullscreen()) {
@@ -505,10 +496,17 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
 
         this.window.setVsync(this.options.vsync);
         this.window.setDefaultGlErrorCallback();
-        this.worldRenderer.loadEntityOutline();
-        if (SharedConstants.isDevelopment) {
-            this.m_09234973();
-        }
+        this.openScreen(new C_43624480(this.resourceManager.m_66218603(), c_43624480 -> {
+            if (this.startupServerAddress != null) {
+                this.openScreen(new ConnectScreen(new TitleScreen(), this, this.startupServerAddress, this.startupServerPort));
+            } else {
+                this.openScreen(new TitleScreen(c_43624480.m_68212926(), 1000L));
+            }
+
+            if (SharedConstants.isDevelopment) {
+                this.m_09234973();
+            }
+        }));
     }
 
     private void initSearchRegistry() {
@@ -692,24 +690,6 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         }
     }
 
-    private void m_37524083() {
-        this.window.setupGuiState(IS_MAC);
-        this.screen.render(0, 0, 0.0F);
-        this.onFullscreenChange(false);
-    }
-
-    public void draw(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r) {
-        BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        float f = 0.00390625F;
-        float g = 0.00390625F;
-        bufferBuilder.vertex(i, j + n, 0.0).texture(k * 0.00390625F, (l + n) * 0.00390625F).color(o, p, q, r).nextVertex();
-        bufferBuilder.vertex(i + m, j + n, 0.0).texture((k + m) * 0.00390625F, (l + n) * 0.00390625F).color(o, p, q, r).nextVertex();
-        bufferBuilder.vertex(i + m, j, 0.0).texture((k + m) * 0.00390625F, l * 0.00390625F).color(o, p, q, r).nextVertex();
-        bufferBuilder.vertex(i, j, 0.0).texture(k * 0.00390625F, l * 0.00390625F).color(o, p, q, r).nextVertex();
-        Tessellator.getInstance().end();
-    }
-
     public WorldStorageSource getWorldStorageSource() {
         return this.worldStorageSource;
     }
@@ -757,7 +737,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
                     this.world.disconnect();
                 }
 
-                this.setWorld(null);
+                this.m_36970406();
             } catch (Throwable var5) {
             }
 
@@ -778,8 +758,6 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
                 System.exit(0);
             }
         }
-
-        System.gc();
     }
 
     private void m_79405552(boolean bl) {
@@ -948,7 +926,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
                 this.server.stop(true);
             }
 
-            this.setWorld(null, new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
+            this.m_62273487(new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
         } catch (Throwable var2) {
         }
 
@@ -1256,14 +1234,6 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         }
 
         if (this.world != null) {
-            if (this.player != null) {
-                this.joinPlayerCounter++;
-                if (this.joinPlayerCounter == 30) {
-                    this.joinPlayerCounter = 0;
-                    this.world.addEntityAlways(this.player);
-                }
-            }
-
             this.profiler.swap("gameRenderer");
             if (!this.paused) {
                 this.gameRenderer.tick();
@@ -1436,8 +1406,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     }
 
     public void startGame(String string, String string2, @Nullable WorldSettings worldSettings) {
-        this.setWorld(null);
-        System.gc();
+        this.m_36970406();
         AlphaWorldStorage alphaWorldStorage = this.worldStorageSource.get(string, null);
         WorldData worldData = alphaWorldStorage.m_16306786();
         if (worldData == null && worldSettings != null) {
@@ -1507,37 +1476,41 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.connection = connection;
     }
 
-    public void setWorld(@Nullable ClientWorld clientWorld) {
+    public void setWorld(ClientWorld clientWorld) {
         ProgressScreen progressScreen = new ProgressScreen();
-        if (clientWorld != null) {
-            progressScreen.progressStartNoAbort(new TranslatableText("connect.joining"));
+        progressScreen.progressStartNoAbort(new TranslatableText("connect.joining"));
+        this.m_23875733(progressScreen);
+        this.world = clientWorld;
+        this.m_55549643(clientWorld);
+        if (!this.isIntegratedServerRunning) {
+            AuthenticationService authenticationService = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString());
+            MinecraftSessionService minecraftSessionService = authenticationService.createMinecraftSessionService();
+            GameProfileRepository gameProfileRepository = authenticationService.createProfileRepository();
+            GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(this.gameDir, MinecraftServer.USER_CACHE_FILE.getName()));
+            SkullBlockEntity.setPlayerCache(gameProfileCache);
+            SkullBlockEntity.setSessionService(minecraftSessionService);
+            GameProfileCache.setOnlineMode(false);
         }
-
-        this.setWorld(clientWorld, progressScreen);
     }
 
-    public void setWorld(@Nullable ClientWorld clientWorld, Screen screen) {
-        IntegratedServer integratedServer = this.server;
-        if (clientWorld == null) {
-            ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
-            if (clientPlayNetworkHandler != null) {
-                this.tasks.clear();
-                clientPlayNetworkHandler.closeWorld();
-            }
+    public void m_36970406() {
+        this.m_62273487(new ProgressScreen());
+    }
 
-            this.server = null;
-            this.gameRenderer.clearState();
-            this.interactionManager = null;
-            NarratorChatListener.INSTANCE.clear();
+    public void m_62273487(Screen screen) {
+        ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
+        if (clientPlayNetworkHandler != null) {
+            this.tasks.clear();
+            clientPlayNetworkHandler.closeWorld();
         }
 
-        this.musicManager.stopPlaying();
-        this.soundManager.stop();
-        this.camera = null;
-        this.connection = null;
-        this.openScreen(screen);
-        this.m_79405552(false);
-        if (clientWorld == null && this.world != null) {
+        IntegratedServer integratedServer = this.server;
+        this.server = null;
+        this.gameRenderer.clearState();
+        this.interactionManager = null;
+        NarratorChatListener.INSTANCE.clear();
+        this.m_23875733(screen);
+        if (this.world != null) {
             if (integratedServer != null) {
                 while (!integratedServer.m_40208563()) {
                     this.m_79405552(false);
@@ -1551,7 +1524,21 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             this.f_46043779.m_87511964();
         }
 
-        this.world = clientWorld;
+        this.world = null;
+        this.m_55549643(null);
+        this.player = null;
+    }
+
+    private void m_23875733(Screen screen) {
+        this.musicManager.stopPlaying();
+        this.soundManager.stop();
+        this.camera = null;
+        this.connection = null;
+        this.openScreen(screen);
+        this.m_79405552(false);
+    }
+
+    private void m_55549643(@Nullable ClientWorld clientWorld) {
         if (this.worldRenderer != null) {
             this.worldRenderer.setWorld(clientWorld);
         }
@@ -1561,72 +1548,6 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         }
 
         BlockEntityRenderDispatcher.INSTANCE.setWorld(clientWorld);
-        if (clientWorld != null) {
-            if (!this.isIntegratedServerRunning) {
-                AuthenticationService authenticationService = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString());
-                MinecraftSessionService minecraftSessionService = authenticationService.createMinecraftSessionService();
-                GameProfileRepository gameProfileRepository = authenticationService.createProfileRepository();
-                GameProfileCache gameProfileCache = new GameProfileCache(
-                    gameProfileRepository, new File(this.gameDir, MinecraftServer.USER_CACHE_FILE.getName())
-                );
-                SkullBlockEntity.setPlayerCache(gameProfileCache);
-                SkullBlockEntity.setSessionService(minecraftSessionService);
-                GameProfileCache.setOnlineMode(false);
-            }
-
-            if (this.player == null) {
-                this.player = this.interactionManager.createPlayer(clientWorld, new PlayerStats(), new ClientRecipeBook(clientWorld.getCraftingManager()));
-                this.interactionManager.initPlayer(this.player);
-                if (this.server != null) {
-                    this.server.setLocalPlayerUuid(this.player.getUuid());
-                }
-            }
-
-            this.player.resetPos();
-            clientWorld.addEntity(this.player);
-            this.player.input = new KeyboardInput(this.options);
-            this.interactionManager.adjustPlayer(this.player);
-            this.camera = this.player;
-        } else {
-            this.player = null;
-        }
-
-        System.gc();
-    }
-
-    public void respawnPlayer(DimensionType dimensionType) {
-        this.world.resetSpawnPoint();
-        this.world.unloadEntities();
-        int i = 0;
-        String string = null;
-        if (this.player != null) {
-            i = this.player.getNetworkId();
-            this.world.removeEntity(this.player);
-            string = this.player.getServerBrand();
-        }
-
-        this.camera = null;
-        LocalClientPlayerEntity localClientPlayerEntity = this.player;
-        this.player = this.interactionManager
-            .createPlayer(
-                this.world,
-                this.player == null ? new PlayerStats() : this.player.getStats(),
-                this.player == null ? new ClientRecipeBook(new CraftingManager()) : this.player.getRecipeBook()
-            );
-        this.player.getSyncedData().update(localClientPlayerEntity.getSyncedData().getAll());
-        this.player.dimension = dimensionType;
-        this.camera = this.player;
-        this.player.resetPos();
-        this.player.setServerBrand(string);
-        this.world.addEntity(this.player);
-        this.interactionManager.initPlayer(this.player);
-        this.player.input = new KeyboardInput(this.options);
-        this.player.setNetworkId(i);
-        this.interactionManager.adjustPlayer(this.player);
-        this.player.setReducedDebugInfo(localClientPlayerEntity.hasReducedDebugInfo());
-        if (this.screen instanceof DeathScreen) {
-            this.openScreen(null);
-        }
     }
 
     public final boolean isDemo() {
@@ -2110,6 +2031,10 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
 
     public C_56360206 m_10931271() {
         return this.f_46043779;
+    }
+
+    public C_55117267 m_59486877() {
+        return this.f_77560420;
     }
 }
 

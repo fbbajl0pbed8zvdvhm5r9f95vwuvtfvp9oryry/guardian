@@ -13,6 +13,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.monster.illager.IllagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -62,6 +63,14 @@ public class C_02116967 extends LlamaEntity {
 
     public void m_64067809(int i) {
         this.f_24214211 = i;
+    }
+
+    @Override
+    protected void putPlayerOnBack(PlayerEntity playerEntity) {
+        Entity entity = this.getLeashHolder();
+        if (!this.isLeashed() || !(entity instanceof C_19852238)) {
+            super.putPlayerOnBack(playerEntity);
+        }
     }
 
     @Override

@@ -149,7 +149,7 @@ public class EntitySelector {
         if (this.bounds != null) {
             list.addAll(serverWorld.m_01382251(this.type, this.bounds.move(vec3d), predicate));
         } else {
-            list.addAll(serverWorld.m_35180854(this.type, predicate));
+            list.addAll(serverWorld.m_85886833(this.type, predicate));
         }
     }
 

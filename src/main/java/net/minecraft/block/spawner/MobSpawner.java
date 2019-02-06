@@ -3,6 +3,7 @@ package net.minecraft.block.spawner;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -72,13 +73,14 @@ public abstract class MobSpawner {
         if (!this.isNearPlayer()) {
             this.lastRotation = this.rotation;
         } else {
+            World world = this.getWorld();
             BlockPos blockPos = this.getPos();
-            if (this.getWorld().isClient) {
-                double d = blockPos.getX() + this.getWorld().random.nextFloat();
-                double e = blockPos.getY() + this.getWorld().random.nextFloat();
-                double f = blockPos.getZ() + this.getWorld().random.nextFloat();
-                this.getWorld().addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
-                this.getWorld().addParticle(ParticleTypes.FLAME, d, e, f, 0.0, 0.0, 0.0);
+            if (world.isClient) {
+                double d = blockPos.getX() + world.random.nextFloat();
+                double e = blockPos.getY() + world.random.nextFloat();
+                double f = blockPos.getZ() + world.random.nextFloat();
+                world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
+                world.addParticle(ParticleTypes.FLAME, d, e, f, 0.0, 0.0, 0.0);
                 if (this.delay > 0) {
                     this.delay--;
                 }
@@ -106,7 +108,6 @@ public abstract class MobSpawner {
                     }
 
                     NbtList nbtList = nbtCompound.getList("Pos", 6);
-                    World world = this.getWorld();
                     int j = nbtList.size();
                     double g = j >= 1
                         ? nbtList.getDouble(0)
@@ -116,7 +117,10 @@ public abstract class MobSpawner {
                         ? nbtList.getDouble(2)
                         : blockPos.getZ() + (world.random.nextDouble() - world.random.nextDouble()) * this.spawnRange + 0.5;
                     if (world.m_66858147(optional.get().m_03147621(g, h, k))) {
-                        Entity entity = EntityType.m_58299011(nbtCompound, world, g, h, k, false);
+                        Entity entity = EntityType.m_55077533(nbtCompound, world, entityx -> {
+                            entityx.setPositionAndAngles(g, h, k, entityx.yaw, entityx.pitch);
+                            return entityx;
+                        });
                         if (entity == null) {
                             this.delay();
                             return;
@@ -133,29 +137,39 @@ public abstract class MobSpawner {
                             return;
                         }
 
-                        MobEntity mobEntity = entity instanceof MobEntity ? (MobEntity)entity : null;
                         entity.setPositionAndAngles(entity.x, entity.y, entity.z, world.random.nextFloat() * 360.0F, 0.0F);
-                        if (mobEntity == null || mobEntity.canSpawn(world, C_31453009.SPAWNER) && mobEntity.isUnobstructed(world)) {
-                            if (this.spawnEntry.getProperties().getSize() == 1
-                                && this.spawnEntry.getProperties().contains("id", 8)
-                                && entity instanceof MobEntity) {
+                        if (entity instanceof MobEntity) {
+                            MobEntity mobEntity = (MobEntity)entity;
+                            if (!mobEntity.canSpawn(world, C_31453009.SPAWNER) || !mobEntity.isUnobstructed(world)) {
+                                continue;
+                            }
+
+                            if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8)) {
                                 ((MobEntity)entity).initialize(world, world.getLocalDifficulty(new BlockPos(entity)), C_31453009.SPAWNER, null, null);
                             }
-
-                            EntityType.m_57757184(entity, world);
-                            world.doEvent(2004, blockPos, 0);
-                            if (mobEntity != null) {
-                                mobEntity.animateSpawn();
-                            }
-
-                            bl = true;
                         }
+
+                        this.m_06302001(entity);
+                        world.doEvent(2004, blockPos, 0);
+                        if (entity instanceof MobEntity) {
+                            ((MobEntity)entity).animateSpawn();
+                        }
+
+                        bl = true;
                     }
                 }
 
                 if (bl) {
                     this.delay();
                 }
+            }
+        }
+    }
+
+    private void m_06302001(Entity entity) {
+        if (this.getWorld().addEntity(entity)) {
+            for (Entity entity2 : entity.getPassengers()) {
+                this.m_06302001(entity2);
             }
         }
     }
@@ -241,7 +255,7 @@ public abstract class MobSpawner {
     @Environment(EnvType.CLIENT)
     public Entity getDisplayEntity() {
         if (this.displayEntity == null) {
-            this.displayEntity = EntityType.m_14712097(this.spawnEntry.getProperties(), this.getWorld(), false);
+            this.displayEntity = EntityType.m_55077533(this.spawnEntry.getProperties(), this.getWorld(), Function.identity());
             if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && this.displayEntity instanceof MobEntity) {
                 ((MobEntity)this.displayEntity)
                     .initialize(this.getWorld(), this.getWorld().getLocalDifficulty(new BlockPos(this.displayEntity)), C_31453009.SPAWNER, null, null);

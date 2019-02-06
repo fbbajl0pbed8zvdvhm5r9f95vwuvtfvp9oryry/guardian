@@ -1,37 +1,44 @@
 package net.minecraft.resource.manager;
 
-import com.google.common.base.Stopwatch;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.pack.Pack;
 import net.minecraft.resource.pack.PackType;
+import net.minecraft.unmapped.C_17695012;
+import net.minecraft.unmapped.C_40459927;
+import net.minecraft.unmapped.C_77204483;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class SimpleReloadableResourceManager implements ReloadableResourceManager {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Map<String, FallbackResourceManager> packs = Maps.newHashMap();
-    private final List<ResourceReloadListener> listeners = Lists.newArrayList();
+    private final List<ResourceReloadListener<?>> f_36205670 = Lists.newArrayList();
+    private final List<ResourceReloadListener<?>> f_38329839 = Lists.newArrayList();
     private final Set<String> namespaces = Sets.newLinkedHashSet();
     private final PackType type;
+    private final Thread thread;
 
-    public SimpleReloadableResourceManager(PackType packType) {
+    public SimpleReloadableResourceManager(PackType packType, Thread thread) {
         this.type = packType;
+        this.thread = thread;
     }
 
     public void add(Pack pack) {
@@ -73,6 +80,13 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean m_12351820(Identifier identifier) {
+        ResourceManager resourceManager = this.packs.get(identifier.getNamespace());
+        return resourceManager != null ? resourceManager.m_12351820(identifier) : false;
+    }
+
     @Override
     public Collection<Identifier> listResources(String string, Predicate<String> predicate) {
         Set<Identifier> set = Sets.newHashSet();
@@ -100,54 +114,37 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
             this.add(pack);
         }
 
-        if (LOGGER.isDebugEnabled()) {
-            this.reloadListenersWithProfiling();
-        } else {
-            this.reloadListeners();
-        }
+        C_17695012 c_17695012 = this.m_24496797();
+        c_17695012.m_31076974();
     }
 
     @Override
-    public void addListener(ResourceReloadListener resourceReloadListener) {
-        this.listeners.add(resourceReloadListener);
+    public void addListener(ResourceReloadListener<?> resourceReloadListener) {
+        this.f_36205670.add(resourceReloadListener);
+        this.f_38329839.add(resourceReloadListener);
+    }
+
+    protected C_17695012 m_19156312(List<ResourceReloadListener<?>> list, @Nullable CompletableFuture<Void> completableFuture) {
+        C_17695012 c_17695012;
         if (LOGGER.isDebugEnabled()) {
-            LOGGER.info(this.reloadListenerWithProfiling(resourceReloadListener));
+            c_17695012 = new C_40459927(this, new ArrayList<>(list), completableFuture);
         } else {
-            resourceReloadListener.reload(this);
+            c_17695012 = new C_77204483(this, new ArrayList<>(list), completableFuture);
         }
+
+        this.f_38329839.clear();
+        return c_17695012;
     }
 
-    private void reloadListeners() {
-        for (ResourceReloadListener resourceReloadListener : this.listeners) {
-            resourceReloadListener.reload(this);
-        }
+    @Override
+    public C_17695012 m_73356589(@Nullable CompletableFuture<Void> completableFuture) {
+        return this.m_19156312(this.f_36205670, completableFuture);
     }
 
-    private void reloadListenersWithProfiling() {
-        LOGGER.info("Reloading all resources! {} listeners to update.", this.listeners.size());
-        List<String> list = Lists.newArrayList();
-        Stopwatch stopwatch = Stopwatch.createStarted();
-
-        for (ResourceReloadListener resourceReloadListener : this.listeners) {
-            list.add(this.reloadListenerWithProfiling(resourceReloadListener));
-        }
-
-        stopwatch.stop();
-        LOGGER.info("----");
-        LOGGER.info("Complete resource reload took {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
-
-        for (String string : list) {
-            LOGGER.info(string);
-        }
-
-        LOGGER.info("----");
-    }
-
-    private String reloadListenerWithProfiling(ResourceReloadListener resourceReloadListener) {
-        Stopwatch stopwatch = Stopwatch.createStarted();
-        resourceReloadListener.reload(this);
-        stopwatch.stop();
-        return "Resource reload for " + resourceReloadListener.getClass().getSimpleName() + " took " + stopwatch.elapsed(TimeUnit.MILLISECONDS) + " ms";
+    @Environment(EnvType.CLIENT)
+    @Override
+    public C_17695012 m_24284863(@Nullable CompletableFuture<Void> completableFuture) {
+        return this.m_19156312(this.f_38329839, completableFuture);
     }
 }
 

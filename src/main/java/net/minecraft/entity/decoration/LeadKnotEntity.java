@@ -122,14 +122,6 @@ public class LeadKnotEntity extends DecorationEntity {
         return this.world.getBlockState(this.pos).getBlock().is(BlockTags.FENCES);
     }
 
-    public static LeadKnotEntity attatch(World world, BlockPos blockPos) {
-        LeadKnotEntity leadKnotEntity = new LeadKnotEntity(world, blockPos);
-        world.addEntity(leadKnotEntity);
-        leadKnotEntity.playPlacementSound();
-        return leadKnotEntity;
-    }
-
-    @Nullable
     public static LeadKnotEntity getOrCreate(World world, BlockPos blockPos) {
         int i = blockPos.getX();
         int j = blockPos.getY();
@@ -141,7 +133,10 @@ public class LeadKnotEntity extends DecorationEntity {
             }
         }
 
-        return null;
+        LeadKnotEntity leadKnotEntity2 = new LeadKnotEntity(world, blockPos);
+        world.addEntity(leadKnotEntity2);
+        leadKnotEntity2.playPlacementSound();
+        return leadKnotEntity2;
     }
 
     @Override

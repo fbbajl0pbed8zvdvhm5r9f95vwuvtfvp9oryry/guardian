@@ -18,7 +18,7 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
-    private static final Identifier PARTICLES_LOCATION = new Identifier("textures/particle/particles.png");
+    private static final Identifier PARTICLES_LOCATION = new Identifier("textures/entity/fishing_hook.png");
 
     public FishingBobberRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);
@@ -34,15 +34,9 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
             this.bindTexture(fishingBobberEntity);
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder bufferBuilder = tessellator.getBuffer();
-            int i = 1;
-            int j = 2;
-            float k = 0.03125F;
-            float l = 0.0625F;
-            float m = 0.0625F;
-            float n = 0.09375F;
-            float o = 1.0F;
-            float p = 0.5F;
-            float q = 0.5F;
+            float i = 1.0F;
+            float j = 0.5F;
+            float k = 0.5F;
             GlStateManager.rotate(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotate((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
             if (this.solidRender) {
@@ -51,10 +45,10 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
             }
 
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_NORMAL);
-            bufferBuilder.vertex(-0.5, -0.5, 0.0).texture(0.03125, 0.09375).normal(0.0F, 1.0F, 0.0F).nextVertex();
-            bufferBuilder.vertex(0.5, -0.5, 0.0).texture(0.0625, 0.09375).normal(0.0F, 1.0F, 0.0F).nextVertex();
-            bufferBuilder.vertex(0.5, 0.5, 0.0).texture(0.0625, 0.0625).normal(0.0F, 1.0F, 0.0F).nextVertex();
-            bufferBuilder.vertex(-0.5, 0.5, 0.0).texture(0.03125, 0.0625).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(-0.5, -0.5, 0.0).texture(0.0, 1.0).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(0.5, -0.5, 0.0).texture(1.0, 1.0).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(0.5, 0.5, 0.0).texture(1.0, 0.0).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(-0.5, 0.5, 0.0).texture(0.0, 0.0).normal(0.0F, 1.0F, 0.0F).nextVertex();
             tessellator.end();
             if (this.solidRender) {
                 GlStateManager.tearDownSolidRenderingTextureCombine();
@@ -63,56 +57,56 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
 
             GlStateManager.disableRescaleNormal();
             GlStateManager.popMatrix();
-            int r = playerEntity.getMainArm() == Arm.RIGHT ? 1 : -1;
+            int l = playerEntity.getMainArm() == Arm.RIGHT ? 1 : -1;
             ItemStack itemStack = playerEntity.getItemInMainHand();
             if (itemStack.getItem() != Items.FISHING_ROD) {
-                r = -r;
+                l = -l;
             }
 
-            float s = playerEntity.getAttackAnimationProgress(h);
-            float t = MathHelper.sin(MathHelper.sqrt(s) * (float) Math.PI);
-            float u = MathHelper.m_59757993(h, playerEntity.lastBodyYaw, playerEntity.bodyYaw) * (float) (Math.PI / 180.0);
-            double v = MathHelper.sin(u);
-            double w = MathHelper.cos(u);
-            double x = r * 0.35;
-            double y = 0.8;
-            double eb;
-            double fb;
-            double gb;
-            double hb;
+            float m = playerEntity.getAttackAnimationProgress(h);
+            float n = MathHelper.sin(MathHelper.sqrt(m) * (float) Math.PI);
+            float o = MathHelper.m_59757993(h, playerEntity.lastBodyYaw, playerEntity.bodyYaw) * (float) (Math.PI / 180.0);
+            double p = MathHelper.sin(o);
+            double q = MathHelper.cos(o);
+            double r = l * 0.35;
+            double s = 0.8;
+            double y;
+            double z;
+            double ab;
+            double bb;
             if ((this.dispatcher.options == null || this.dispatcher.options.perspective <= 0) && playerEntity == Minecraft.getInstance().player) {
-                double db = this.dispatcher.options.fov;
-                db /= 100.0;
-                Vec3d vec3d = new Vec3d(r * -0.36 * db, -0.045 * db, 0.4);
+                double x = this.dispatcher.options.fov;
+                x /= 100.0;
+                Vec3d vec3d = new Vec3d(l * -0.36 * x, -0.045 * x, 0.4);
                 vec3d = vec3d.rotateX(-MathHelper.m_59757993(h, playerEntity.lastPitch, playerEntity.pitch) * (float) (Math.PI / 180.0));
                 vec3d = vec3d.rotateY(-MathHelper.m_59757993(h, playerEntity.lastYaw, playerEntity.yaw) * (float) (Math.PI / 180.0));
-                vec3d = vec3d.rotateY(t * 0.5F);
-                vec3d = vec3d.rotateX(-t * 0.7F);
-                eb = MathHelper.m_23874002(h, playerEntity.lastX, playerEntity.x) + vec3d.x;
-                fb = MathHelper.m_23874002(h, playerEntity.lastY, playerEntity.y) + vec3d.y;
-                gb = MathHelper.m_23874002(h, playerEntity.lastZ, playerEntity.z) + vec3d.z;
-                hb = playerEntity.getEyeHeight();
+                vec3d = vec3d.rotateY(n * 0.5F);
+                vec3d = vec3d.rotateX(-n * 0.7F);
+                y = MathHelper.m_23874002(h, playerEntity.lastX, playerEntity.x) + vec3d.x;
+                z = MathHelper.m_23874002(h, playerEntity.lastY, playerEntity.y) + vec3d.y;
+                ab = MathHelper.m_23874002(h, playerEntity.lastZ, playerEntity.z) + vec3d.z;
+                bb = playerEntity.getEyeHeight();
             } else {
-                eb = MathHelper.m_23874002(h, playerEntity.lastX, playerEntity.x) - w * x - v * 0.8;
-                fb = playerEntity.lastY + playerEntity.getEyeHeight() + (playerEntity.y - playerEntity.lastY) * h - 0.45;
-                gb = MathHelper.m_23874002(h, playerEntity.lastZ, playerEntity.z) - v * x + w * 0.8;
-                hb = playerEntity.isSneaking() ? -0.1875 : 0.0;
+                y = MathHelper.m_23874002(h, playerEntity.lastX, playerEntity.x) - q * r - p * 0.8;
+                z = playerEntity.lastY + playerEntity.getEyeHeight() + (playerEntity.y - playerEntity.lastY) * h - 0.45;
+                ab = MathHelper.m_23874002(h, playerEntity.lastZ, playerEntity.z) - p * r + q * 0.8;
+                bb = playerEntity.isSneaking() ? -0.1875 : 0.0;
             }
 
-            double ib = MathHelper.m_23874002(h, fishingBobberEntity.lastX, fishingBobberEntity.x);
-            double jb = MathHelper.m_23874002(h, fishingBobberEntity.lastY, fishingBobberEntity.y) + 0.25;
-            double kb = MathHelper.m_23874002(h, fishingBobberEntity.lastZ, fishingBobberEntity.z);
-            double lb = (float)(eb - ib);
-            double mb = (float)(fb - jb) + hb;
-            double nb = (float)(gb - kb);
+            double cb = MathHelper.m_23874002(h, fishingBobberEntity.lastX, fishingBobberEntity.x);
+            double db = MathHelper.m_23874002(h, fishingBobberEntity.lastY, fishingBobberEntity.y) + 0.25;
+            double eb = MathHelper.m_23874002(h, fishingBobberEntity.lastZ, fishingBobberEntity.z);
+            double fb = (float)(y - cb);
+            double gb = (float)(z - db) + bb;
+            double hb = (float)(ab - eb);
             GlStateManager.disableBoundTexture();
             GlStateManager.disableLighting();
             bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
-            int ob = 16;
+            int ib = 16;
 
-            for (int pb = 0; pb <= 16; pb++) {
-                float qb = pb / 16.0F;
-                bufferBuilder.vertex(d + lb * qb, e + mb * (qb * qb + qb) * 0.5 + 0.25, f + nb * qb).color(0, 0, 0, 255).nextVertex();
+            for (int jb = 0; jb <= 16; jb++) {
+                float kb = jb / 16.0F;
+                bufferBuilder.vertex(d + fb * kb, e + gb * (kb * kb + kb) * 0.5 + 0.25, f + hb * kb).color(0, 0, 0, 255).nextVertex();
             }
 
             tessellator.end();

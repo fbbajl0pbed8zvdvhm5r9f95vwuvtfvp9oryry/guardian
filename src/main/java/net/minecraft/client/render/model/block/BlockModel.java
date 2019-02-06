@@ -164,7 +164,7 @@ public class BlockModel implements Model {
         for (BlockElement blockElement : this.getElements()) {
             for (BlockElementFace blockElementFace : blockElement.faces.values()) {
                 String string = this.getTexture(blockElementFace.texture);
-                if (Objects.equals(string, MissingTextureAtlasSprite.getInstance().getName().toString())) {
+                if (Objects.equals(string, MissingTextureAtlasSprite.getLocation().toString())) {
                     set.add(String.format("%s in %s", blockElementFace.texture, this.name));
                 }
 
@@ -225,7 +225,7 @@ public class BlockModel implements Model {
     }
 
     public boolean hasTexture(String string) {
-        return !MissingTextureAtlasSprite.getInstance().getName().toString().equals(this.getTexture(string));
+        return !MissingTextureAtlasSprite.getLocation().toString().equals(this.getTexture(string));
     }
 
     public String getTexture(String string) {
@@ -240,7 +240,7 @@ public class BlockModel implements Model {
         if (this.isTextureReference(string)) {
             if (this == textureContext.current) {
                 LOGGER.warn("Unable to resolve texture due to upward reference: {} in {}", string, this.name);
-                return MissingTextureAtlasSprite.getInstance().getName().toString();
+                return MissingTextureAtlasSprite.getLocation().toString();
             }
 
             String string2 = this.textures.get(string.substring(1));
@@ -253,7 +253,7 @@ public class BlockModel implements Model {
                 string2 = textureContext.root.getTexture(string2, textureContext);
             }
 
-            return string2 != null && !this.isTextureReference(string2) ? string2 : MissingTextureAtlasSprite.getInstance().getName().toString();
+            return string2 != null && !this.isTextureReference(string2) ? string2 : MissingTextureAtlasSprite.getLocation().toString();
         } else {
             return string;
         }

@@ -93,23 +93,28 @@ public class ProtoChunk implements ChunkAccess {
 
     @Override
     public BlockState getBlockState(BlockPos blockPos) {
-        if (World.isOutsideWorldHeight(blockPos)) {
+        int i = blockPos.getY();
+        if (World.m_24420795(i)) {
             return Blocks.VOID_AIR.defaultState();
-        } else {
-            return this.getSections()[blockPos.getY() >> 4] == WorldChunk.EMPTY
-                ? Blocks.AIR.defaultState()
-                : this.getSections()[blockPos.getY() >> 4].getBlockState(blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15);
         }
+
+        WorldChunkSection worldChunkSection = this.getSections()[i >> 4];
+        return WorldChunkSection.m_16309603(worldChunkSection)
+            ? Blocks.AIR.defaultState()
+            : worldChunkSection.getBlockState(blockPos.getX() & 15, i & 15, blockPos.getZ() & 15);
     }
 
     @Override
     public FluidState getFluidState(BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
-        return j >= 0 && j < 256 && this.sections[j >> 4] != WorldChunk.EMPTY
-            ? this.sections[j >> 4].getFluidState(i & 15, j & 15, k & 15)
-            : Fluids.EMPTY.defaultState();
+        int i = blockPos.getY();
+        if (World.m_24420795(i)) {
+            return Fluids.EMPTY.defaultState();
+        }
+
+        WorldChunkSection worldChunkSection = this.getSections()[i >> 4];
+        return WorldChunkSection.m_16309603(worldChunkSection)
+            ? Fluids.EMPTY.defaultState()
+            : worldChunkSection.getFluidState(blockPos.getX() & 15, i & 15, blockPos.getZ() & 15);
     }
 
     @Override

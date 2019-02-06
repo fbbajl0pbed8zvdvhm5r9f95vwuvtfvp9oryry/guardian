@@ -70,10 +70,31 @@ public class FallbackResourceManager implements ResourceManager {
         return LOGGER.isDebugEnabled() ? new FallbackResourceManager.WrappedResource(inputStream, identifier, pack.getName()) : inputStream;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean m_12351820(Identifier identifier) {
+        if (!this.m_78389733(identifier)) {
+            return false;
+        }
+
+        for (int i = this.fallbacks.size() - 1; i >= 0; i--) {
+            Pack pack = this.fallbacks.get(i);
+            if (pack.hasResource(this.type, identifier)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void validateLocation(Identifier identifier) throws IOException {
-        if (identifier.getPath().contains("..")) {
+        if (!this.m_78389733(identifier)) {
             throw new IOException("Invalid relative path to resource: " + identifier);
         }
+    }
+
+    private boolean m_78389733(Identifier identifier) {
+        return !identifier.getPath().contains("..");
     }
 
     @Override

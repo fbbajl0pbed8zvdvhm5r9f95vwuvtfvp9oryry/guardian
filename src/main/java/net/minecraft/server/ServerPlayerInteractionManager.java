@@ -25,7 +25,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class ServerPlayerInteractionManager {
-    public World world;
+    public ServerWorld world;
     public ServerPlayerEntity player;
     private GameMode gameMode = GameMode.NOT_SET;
     private boolean isMiningBlock;
@@ -37,8 +37,8 @@ public class ServerPlayerInteractionManager {
     private int prevMiningStartTime;
     private int prevMiningProgress = -1;
 
-    public ServerPlayerInteractionManager(World world) {
-        this.world = world;
+    public ServerPlayerInteractionManager(ServerWorld serverWorld) {
+        this.world = serverWorld;
     }
 
     public void setGameMode(GameMode gameMode) {
@@ -46,7 +46,7 @@ public class ServerPlayerInteractionManager {
         gameMode.apply(this.player.abilities);
         this.player.syncAbilities();
         this.player.server.getPlayerManager().sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.UPDATE_GAME_MODE, this.player));
-        this.world.updatePlayersSleepingStatus();
+        this.world.m_82212843();
     }
 
     public GameMode getGameMode() {

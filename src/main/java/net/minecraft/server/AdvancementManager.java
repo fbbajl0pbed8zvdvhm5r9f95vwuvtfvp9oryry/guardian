@@ -18,16 +18,16 @@ import net.minecraft.advancement.Advancements;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_75610005;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class AdvancementManager implements ResourceReloadListener {
+public class AdvancementManager implements C_75610005 {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new GsonBuilder()
         .registerTypeHierarchyAdapter(Advancement.Builder.class, (JsonDeserializer<Advancement.Builder>)(jsonElement, type, jsonDeserializationContext) -> {
@@ -80,7 +80,7 @@ public class AdvancementManager implements ResourceReloadListener {
     }
 
     @Override
-    public void reload(ResourceManager resourceManager) {
+    public void m_94505059(ResourceManager resourceManager) {
         this.error = false;
         ADVANCEMENTS.clear();
         Map<Identifier, Advancement.Builder> map = this.loadCustom(resourceManager);

@@ -179,7 +179,10 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
     }
 
     public void m_30850290() {
-        InventoryUtils.m_04932775(this.getWorld(), this.getPos(), this.m_51422921());
+        if (!this.getWorld().isClient) {
+            InventoryUtils.m_04932775(this.getWorld(), this.getPos(), this.m_51422921());
+        }
+
         this.m_06230043();
     }
 }

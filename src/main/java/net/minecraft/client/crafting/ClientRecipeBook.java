@@ -67,16 +67,24 @@ public class ClientRecipeBook extends RecipeBook {
         if (recipeBookGroup == RecipeBookGroup.FURNACE_BLOCKS
             || recipeBookGroup == RecipeBookGroup.FURNACE_FOOD
             || recipeBookGroup == RecipeBookGroup.FURNACE_MISC) {
-            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.FURNACE_SEARCH, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
+            this.m_41722966(RecipeBookGroup.FURNACE_SEARCH, recipeCollection);
         } else if (recipeBookGroup == RecipeBookGroup.BLAST_FURNACE_BLOCKS || recipeBookGroup == RecipeBookGroup.BLAST_FURNACE_MISC) {
-            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.BLAST_FURNACE_SEARCH, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
+            this.m_41722966(RecipeBookGroup.BLAST_FURNACE_SEARCH, recipeCollection);
         } else if (recipeBookGroup == RecipeBookGroup.SMOKER_FOOD) {
-            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.SMOKER_SEARCH, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
+            this.m_41722966(RecipeBookGroup.SMOKER_SEARCH, recipeCollection);
+        } else if (recipeBookGroup == RecipeBookGroup.STONECUTTER) {
+            this.m_41722966(RecipeBookGroup.STONECUTTER, recipeCollection);
+        } else if (recipeBookGroup == RecipeBookGroup.CAMPFIRE) {
+            this.m_41722966(RecipeBookGroup.CAMPFIRE, recipeCollection);
         } else {
-            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.SEARCH, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
+            this.m_41722966(RecipeBookGroup.SEARCH, recipeCollection);
         }
 
         return recipeCollection;
+    }
+
+    private void m_41722966(RecipeBookGroup recipeBookGroup, RecipeCollection recipeCollection) {
+        this.COLLECTIONS_BY_TAB.computeIfAbsent(recipeBookGroup, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
     }
 
     private static RecipeBookGroup getTab(Recipe<?> recipe) {
@@ -91,6 +99,10 @@ public class ClientRecipeBook extends RecipeBook {
             return recipe.getResult().getItem() instanceof BlockItem ? RecipeBookGroup.BLAST_FURNACE_BLOCKS : RecipeBookGroup.BLAST_FURNACE_MISC;
         } else if (recipeType == RecipeType.SMOKING) {
             return RecipeBookGroup.SMOKER_FOOD;
+        } else if (recipeType == RecipeType.STONECUTTER) {
+            return RecipeBookGroup.STONECUTTER;
+        } else if (recipeType == RecipeType.CAMPFIRE) {
+            return RecipeBookGroup.CAMPFIRE;
         } else {
             ItemStack itemStack = recipe.getResult();
             CreativeModeTab creativeModeTab = itemStack.getItem().getCreativeModeTab();

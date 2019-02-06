@@ -132,21 +132,28 @@ public class ComposterBlock extends Block implements InventoryMaker {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void onCompost(WorldAccess worldAccess, BlockPos blockPos, boolean bl) {
-        BlockState blockState = worldAccess.getBlockState(blockPos);
-        worldAccess.playSound(
-            null, blockPos, bl ? SoundEvents.BLOCK_COMPOSTER_FILL_SUCCESS : SoundEvents.BLOCK_COMPOSTER_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F
+    public static void onCompost(World world, BlockPos blockPos, boolean bl) {
+        BlockState blockState = world.getBlockState(blockPos);
+        world.playSound(
+            blockPos.getX(),
+            blockPos.getY(),
+            blockPos.getZ(),
+            bl ? SoundEvents.BLOCK_COMPOSTER_FILL_SUCCESS : SoundEvents.BLOCK_COMPOSTER_FILL,
+            SoundCategory.BLOCKS,
+            1.0F,
+            1.0F,
+            false
         );
-        double d = blockState.m_61086433(worldAccess, blockPos).getEndingCoord(Direction.Axis.Y, 0.5, 0.5) + 0.03125;
+        double d = blockState.m_61086433(world, blockPos).getEndingCoord(Direction.Axis.Y, 0.5, 0.5) + 0.03125;
         double e = 0.13125F;
         double f = 0.7375F;
-        Random random = worldAccess.getRandom();
+        Random random = world.getRandom();
 
         for (int i = 0; i < 10; i++) {
             double g = random.nextGaussian() * 0.02;
             double h = random.nextGaussian() * 0.02;
             double j = random.nextGaussian() * 0.02;
-            worldAccess.addParticle(
+            world.addParticle(
                 ParticleTypes.COMPOSTER,
                 blockPos.getX() + 0.13125F + 0.7375F * random.nextFloat(),
                 blockPos.getY() + d + random.nextFloat() * (1.0 - d),

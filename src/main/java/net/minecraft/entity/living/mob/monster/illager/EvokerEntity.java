@@ -203,8 +203,7 @@ public class EvokerEntity extends IllagerSpellcaster {
             } while (blockPos.getY() >= MathHelper.floor(f) - 1);
 
             if (bl) {
-                EvokerFangsEntity evokerFangsEntity = new EvokerFangsEntity(EvokerEntity.this.world, d, blockPos.getY() + j, e, h, i, EvokerEntity.this);
-                EvokerEntity.this.world.addEntity(evokerFangsEntity);
+                EvokerEntity.this.world.addEntity(new EvokerFangsEntity(EvokerEntity.this.world, d, blockPos.getY() + j, e, h, i, EvokerEntity.this));
             }
         }
 

@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -24,6 +25,8 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
+import net.minecraft.unmapped.C_45729948;
+import net.minecraft.unmapped.C_74621486;
 import net.minecraft.unmapped.C_75662594;
 import net.minecraft.unmapped.C_93207446;
 import net.minecraft.util.JsonUtils;
@@ -32,7 +35,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class FontManager implements ResourceReloadListener {
+public class FontManager implements ResourceReloadListener<Map<Identifier, List<GlyphProvider>>> {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Map<Identifier, TextRenderer> fonts = Maps.newHashMap();
     private final TextureManager textureManager;
@@ -44,67 +47,107 @@ public class FontManager implements ResourceReloadListener {
     }
 
     @Override
-    public void reload(ResourceManager resourceManager) {
-        Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-        Map<Identifier, List<GlyphProvider>> map = Maps.newHashMap();
+    public CompletableFuture<Map<Identifier, List<GlyphProvider>>> m_24588393(ResourceManager resourceManager, C_74621486 c_74621486) {
+        return CompletableFuture.supplyAsync(
+            () -> {
+                c_74621486.start();
+                Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+                Map<Identifier, List<GlyphProvider>> map = Maps.newHashMap();
 
-        for (Identifier identifier : resourceManager.listResources("font", stringx -> stringx.endsWith(".json"))) {
-            String string = identifier.getPath();
-            Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring("font/".length(), string.length() - ".json".length()));
-            List<GlyphProvider> list = map.computeIfAbsent(identifier2, identifierx -> Lists.newArrayList(new C_93207446()));
+                for (Identifier identifier : resourceManager.listResources("font", stringx -> stringx.endsWith(".json"))) {
+                    String string = identifier.getPath();
+                    Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring("font/".length(), string.length() - ".json".length()));
+                    List<GlyphProvider> list = map.computeIfAbsent(identifier2, identifierx -> Lists.newArrayList(new C_93207446()));
+                    c_74621486.push(identifier2::toString);
 
-            try {
-                for (Resource resource : resourceManager.getResources(identifier)) {
-                    try (InputStream inputStream = resource.asStream()) {
-                        JsonArray jsonArray = JsonUtils.getJsonArray(
-                            JsonUtils.fromJson(gson, IOUtils.toString(inputStream, StandardCharsets.UTF_8), JsonObject.class), "providers"
-                        );
+                    try {
+                        for (Resource resource : resourceManager.getResources(identifier)) {
+                            c_74621486.push(resource::getSourceName);
 
-                        for (int i = jsonArray.size() - 1; i >= 0; i--) {
-                            JsonObject jsonObject = JsonUtils.asJsonObject(jsonArray.get(i), "providers[" + i + "]");
+                            try (InputStream inputStream = resource.asStream()) {
+                                c_74621486.push("reading");
+                                JsonArray jsonArray = JsonUtils.getJsonArray(
+                                    JsonUtils.fromJson(gson, IOUtils.toString(inputStream, StandardCharsets.UTF_8), JsonObject.class), "providers"
+                                );
+                                c_74621486.swap("parsing");
 
-                            try {
-                                C_75662594 c_75662594 = C_75662594.m_69215988(JsonUtils.getString(jsonObject, "type"));
-                                if (!this.forceUnicode || c_75662594 == C_75662594.LEGACY_UNICODE || !identifier2.equals(Minecraft.DEFAULT_FONT_LOCATION)) {
-                                    GlyphProvider glyphProvider = c_75662594.m_10805899(jsonObject).m_11575379(resourceManager);
-                                    if (glyphProvider != null) {
-                                        list.add(glyphProvider);
+                                for (int i = jsonArray.size() - 1; i >= 0; i--) {
+                                    JsonObject jsonObject = JsonUtils.asJsonObject(jsonArray.get(i), "providers[" + i + "]");
+
+                                    try {
+                                        String string2 = JsonUtils.getString(jsonObject, "type");
+                                        C_75662594 c_75662594 = C_75662594.m_69215988(string2);
+                                        if (!this.forceUnicode
+                                            || c_75662594 == C_75662594.LEGACY_UNICODE
+                                            || !identifier2.equals(Minecraft.DEFAULT_FONT_LOCATION)) {
+                                            c_74621486.push(string2);
+                                            list.add(c_75662594.m_10805899(jsonObject).m_11575379(resourceManager));
+                                            c_74621486.pop();
+                                        }
+                                    } catch (RuntimeException runtimeException) {
+                                        LOGGER.warn(
+                                            "Unable to read definition '{}' in fonts.json in resourcepack: '{}': {}",
+                                            identifier2,
+                                            resource.getSourceName(),
+                                            runtimeException.getMessage()
+                                        );
                                     }
                                 }
-                            } catch (RuntimeException runtimeException) {
+
+                                c_74621486.pop();
+                            } catch (RuntimeException runtimeException2) {
                                 LOGGER.warn(
-                                    "Unable to read definition '{}' in fonts.json in resourcepack: '{}': {}",
+                                    "Unable to load font '{}' in fonts.json in resourcepack: '{}': {}",
                                     identifier2,
                                     resource.getSourceName(),
-                                    runtimeException.getMessage()
+                                    runtimeException2.getMessage()
                                 );
                             }
-                        }
-                    } catch (RuntimeException runtimeException2) {
-                        LOGGER.warn(
-                            "Unable to load font '{}' in fonts.json in resourcepack: '{}': {}",
-                            identifier2,
-                            resource.getSourceName(),
-                            runtimeException2.getMessage()
-                        );
-                    }
-                }
-            } catch (IOException iOException) {
-                LOGGER.warn("Unable to load font '{}' in fonts.json: {}", identifier2, iOException.getMessage());
-            }
-        }
 
+                            c_74621486.pop();
+                        }
+                    } catch (IOException iOException) {
+                        LOGGER.warn("Unable to load font '{}' in fonts.json: {}", identifier2, iOException.getMessage());
+                    }
+
+                    c_74621486.push("caching");
+
+                    for (char c = 0; c < '\uffff'; c++) {
+                        if (c != ' ') {
+                            for (GlyphProvider glyphProvider : Lists.reverse(list)) {
+                                if (glyphProvider.getGlyph(c) != null) {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    c_74621486.pop();
+                    c_74621486.pop();
+                }
+
+                c_74621486.stop();
+                return map;
+            }
+        );
+    }
+
+    public void m_84664908(ResourceManager resourceManager, Map<Identifier, List<GlyphProvider>> map, C_74621486 c_74621486) {
+        c_74621486.start();
+        c_74621486.push("reloading");
         Stream.concat(this.fonts.keySet().stream(), map.keySet().stream())
             .distinct()
             .forEach(
-                identifierx -> {
-                    List<GlyphProvider> listx = map.getOrDefault(identifierx, Collections.emptyList());
-                    Collections.reverse(listx);
+                identifier -> {
+                    List<GlyphProvider> list = map.getOrDefault(identifier, Collections.emptyList());
+                    Collections.reverse(list);
                     this.fonts
-                        .computeIfAbsent(identifierx, identifierxx -> new TextRenderer(this.textureManager, new FontSet(this.textureManager, identifierxx)))
-                        .reload(listx);
+                        .computeIfAbsent(identifier, identifierx -> new TextRenderer(this.textureManager, new FontSet(this.textureManager, identifierx)))
+                        .reload(list);
                 }
             );
+        c_74621486.pop();
+        c_74621486.stop();
     }
 
     @Nullable
@@ -119,7 +162,8 @@ public class FontManager implements ResourceReloadListener {
     public void setForceUnicode(boolean bl) {
         if (bl != this.forceUnicode) {
             this.forceUnicode = bl;
-            this.reload(Minecraft.getInstance().getResourceManager());
+            ResourceManager resourceManager = Minecraft.getInstance().getResourceManager();
+            this.m_84664908(resourceManager, this.m_24588393(resourceManager, C_45729948.f_29046737).join(), C_45729948.f_29046737);
         }
     }
 }

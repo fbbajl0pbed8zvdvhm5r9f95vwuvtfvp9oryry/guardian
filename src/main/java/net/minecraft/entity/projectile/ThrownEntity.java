@@ -1,7 +1,5 @@
 package net.minecraft.entity.projectile;
 
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -20,9 +18,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_17247191;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
-import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -34,7 +30,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     public int shake;
     protected LivingEntity thrower;
     private UUID throwerUuid;
-    public Entity collidedEntity;
+    private Entity collidedEntity;
     private int collidedEntityTime;
 
     protected ThrownEntity(EntityType<?> entityType, World world) {
@@ -130,53 +126,26 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
             this.velocityZ = this.velocityZ * (this.random.nextFloat() * 0.2F);
         }
 
-        Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
-        Vec3d vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        HitResult hitResult = this.world.m_67280428(new C_17247191(vec3d, vec3d2, C_17247191.C_72602206.OUTLINE, C_17247191.C_33598565.NONE, this));
-        vec3d = new Vec3d(this.x, this.y, this.z);
-        vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        if (hitResult.getType() != HitResult.Type.MISS) {
-            vec3d2 = hitResult.getFacePos();
-        }
+        Box box = this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0);
 
-        Entity entity = null;
-        List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0));
-        double d = 0.0;
-        boolean bl = false;
+        for (Entity entity : this.world.getEntities(this, box, entityx -> !entityx.isSpectator() && entityx.hasCollision())) {
+            if (entity == this.collidedEntity) {
+                this.collidedEntityTime++;
+                break;
+            }
 
-        for (int i = 0; i < list.size(); i++) {
-            Entity entity2 = list.get(i);
-            if (entity2.hasCollision()) {
-                if (entity2 == this.collidedEntity) {
-                    bl = true;
-                } else if (this.thrower != null && this.ticks < 2 && this.collidedEntity == null) {
-                    this.collidedEntity = entity2;
-                    bl = true;
-                } else {
-                    bl = false;
-                    Box box = entity2.getShape().expand(0.3F);
-                    Optional<Vec3d> optional = box.clip(vec3d, vec3d2);
-                    if (optional.isPresent()) {
-                        double e = vec3d.squaredDistanceTo(optional.get());
-                        if (e < d || d == 0.0) {
-                            entity = entity2;
-                            d = e;
-                        }
-                    }
-                }
+            if (this.thrower != null && this.ticks < 2 && this.collidedEntity == null) {
+                this.collidedEntity = entity;
+                this.collidedEntityTime = 3;
+                break;
             }
         }
 
-        if (this.collidedEntity != null) {
-            if (bl) {
-                this.collidedEntityTime = 2;
-            } else if (this.collidedEntityTime-- <= 0) {
-                this.collidedEntity = null;
-            }
-        }
-
-        if (entity != null) {
-            hitResult = new EntityHitResult(entity);
+        HitResult hitResult = ProjectileUtils.m_00548717(
+            this, box, entity -> !entity.isSpectator() && entity.hasCollision() && entity != this.collidedEntity, C_17247191.C_72602206.OUTLINE, true
+        );
+        if (this.collidedEntity != null && this.collidedEntityTime-- <= 0) {
+            this.collidedEntity = null;
         }
 
         if (hitResult.getType() != HitResult.Type.MISS) {
@@ -216,8 +185,8 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         float g = 0.99F;
         float h = this.getGravity();
         if (this.isInWater()) {
-            for (int j = 0; j < 4; j++) {
-                float k = 0.25F;
+            for (int i = 0; i < 4; i++) {
+                float j = 0.25F;
                 this.world
                     .addParticle(
                         ParticleTypes.BUBBLE,
@@ -277,7 +246,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     @Nullable
     public LivingEntity getThrower() {
         if (this.thrower == null && this.throwerUuid != null && this.world instanceof ServerWorld) {
-            Entity entity = this.world.getEntity(this.throwerUuid);
+            Entity entity = ((ServerWorld)this.world).getEntity(this.throwerUuid);
             if (entity instanceof LivingEntity) {
                 this.thrower = (LivingEntity)entity;
             } else {

@@ -125,9 +125,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.chunk.WorldChunk;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -623,7 +621,7 @@ public class EntityType<T extends Entity> {
     }
 
     @Nullable
-    private static Entity m_55077533(NbtCompound nbtCompound, World world, Function<Entity, Entity> function) {
+    public static Entity m_55077533(NbtCompound nbtCompound, World world, Function<Entity, Entity> function) {
         return m_30610875(nbtCompound, world).map(function).map(entity -> {
             if (nbtCompound.contains("Passengers", 9)) {
                 NbtList nbtList = nbtCompound.getList("Passengers", 10);
@@ -640,41 +638,12 @@ public class EntityType<T extends Entity> {
         }).orElse(null);
     }
 
-    @Nullable
-    public static Entity m_65871966(NbtCompound nbtCompound, World world, WorldChunk worldChunk) {
-        return m_55077533(nbtCompound, world, entity -> {
-            worldChunk.addEntity(entity);
-            return entity;
-        });
-    }
-
-    @Nullable
-    public static Entity m_58299011(NbtCompound nbtCompound, World world, double d, double e, double f, boolean bl) {
-        return m_55077533(nbtCompound, world, entity -> {
-            entity.setPositionAndAngles(d, e, f, entity.yaw, entity.pitch);
-            return bl && !world.addEntity(entity) ? null : entity;
-        });
-    }
-
-    @Nullable
-    public static Entity m_14712097(NbtCompound nbtCompound, World world, boolean bl) {
-        return m_55077533(nbtCompound, world, entity -> bl && !world.addEntity(entity) ? null : entity);
-    }
-
     private static Optional<Entity> m_30610875(NbtCompound nbtCompound, World world) {
         try {
             return create(nbtCompound, world);
         } catch (RuntimeException runtimeException) {
             LOGGER.warn("Exception loading entity: ", runtimeException);
             return Optional.empty();
-        }
-    }
-
-    public static void m_57757184(Entity entity, WorldAccess worldAccess) {
-        if (worldAccess.addEntity(entity) && entity.hasPassengers()) {
-            for (Entity entity2 : entity.getPassengers()) {
-                m_57757184(entity2, worldAccess);
-            }
         }
     }
 

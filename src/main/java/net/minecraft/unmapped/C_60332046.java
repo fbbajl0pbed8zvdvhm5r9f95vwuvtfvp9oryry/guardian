@@ -31,13 +31,13 @@ import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.server.ChunkHolder;
 import net.minecraft.server.ChunkMap;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.chunk.ServerChunkCache;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.World;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkStatus;
@@ -56,7 +56,7 @@ import org.apache.logging.log4j.Logger;
 public class C_60332046 extends C_25820614 {
     private static final Logger f_13317690 = LogManager.getLogger();
     private final Long2ObjectLinkedOpenHashMap<ChunkHolder> f_81853488 = new Long2ObjectLinkedOpenHashMap<>();
-    private final World f_90630102;
+    private final ServerWorld f_90630102;
     private final ChunkMap f_63590765;
     private final Executor f_21090113;
     private final ChunkHolder.C_15003952 f_87928117;
@@ -75,7 +75,7 @@ public class C_60332046 extends C_25820614 {
     private final File f_67384067;
 
     public C_60332046(
-        World world,
+        ServerWorld serverWorld,
         File file,
         DataFixer dataFixer,
         StructureManager structureManager,
@@ -89,8 +89,8 @@ public class C_60332046 extends C_25820614 {
     ) {
         super(dataFixer);
         this.f_47017268 = structureManager;
-        this.f_67384067 = world.getDimension().getType().getDir(file);
-        this.f_90630102 = world;
+        this.f_67384067 = serverWorld.getDimension().getType().getDir(file);
+        this.f_90630102 = serverWorld;
         this.f_87928117 = c_15003952;
         this.f_66075486 = abstractChunkGenerator;
         this.f_21090113 = executor2;
@@ -243,7 +243,7 @@ public class C_60332046 extends C_25820614 {
     }
 
     protected void m_31625480(boolean bl) {
-        this.f_65841868.values().stream().map(ChunkHolder::m_07544169).filter(Objects::nonNull).forEach(chunkAccess -> this.m_12093324(chunkAccess, false));
+        this.f_65841868.values().stream().map(ChunkHolder::m_07544169).filter(Objects::nonNull).forEach(this::m_12093324);
         if (bl) {
             f_13317690.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", this.f_67384067.getName());
         }
@@ -262,7 +262,11 @@ public class C_60332046 extends C_25820614 {
                     CompletableFuture<ChunkAccess> completableFuture = chunkHolder.m_49953931();
                     completableFuture.thenAcceptAsync(chunkAccess -> {
                         if (chunkAccess != null) {
-                            this.m_12093324(chunkAccess, true);
+                            if (chunkAccess instanceof WorldChunk) {
+                                this.f_90630102.m_35277609((WorldChunk)chunkAccess);
+                            }
+
+                            this.m_12093324(chunkAccess);
 
                             for (int ix = 0; ix < 16; ix++) {
                                 this.f_63590765.m_45169760(chunkAccess.getPos().x, ix, chunkAccess.getPos().z, true);
@@ -373,7 +377,7 @@ public class C_60332046 extends C_25820614 {
     public CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> m_90510736(ChunkHolder chunkHolder) {
         ChunkPos chunkPos = chunkHolder.getPos();
         CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.C_79647026>> completableFuture = this.m_01343159(chunkPos, 1, i -> ChunkStatus.FULL_CHUNK);
-        return completableFuture.thenApplyAsync(either -> either.flatMap(list -> {
+        CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> completableFuture2 = completableFuture.thenApplyAsync(either -> either.flatMap(list -> {
             final WorldChunk worldChunk = (WorldChunk)list.get(list.size() / 2);
             if (!Objects.equals(chunkPos, worldChunk.getPos())) {
                 throw new IllegalStateException();
@@ -389,6 +393,9 @@ public class C_60332046 extends C_25820614 {
             }
 
             worldChunk.doPostProcessing();
+            return Either.left(worldChunk);
+        }), runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, () -> this.f_21090113.execute(runnable))));
+        completableFuture2.thenAcceptAsync(either -> either.mapLeft(worldChunk -> {
             this.f_84319169.getAndIncrement();
             Packet<?>[] packets = new Packet[2];
             this.f_87928117.m_75267705(chunkPos, false, true).forEach(serverPlayerEntity -> {
@@ -401,20 +408,17 @@ public class C_60332046 extends C_25820614 {
             });
             return Either.left(worldChunk);
         }), runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, () -> this.f_21090113.execute(runnable))));
+        return completableFuture2;
     }
 
     public int m_79453447() {
         return this.f_84319169.get();
     }
 
-    private void m_12093324(ChunkAccess chunkAccess, boolean bl) {
-        if (bl && chunkAccess instanceof WorldChunk) {
-            ((WorldChunk)chunkAccess).unload();
-        }
-
+    private void m_12093324(ChunkAccess chunkAccess) {
         if (chunkAccess.isDirty()) {
             try {
-                this.f_90630102.checkSessionLock();
+                this.f_90630102.m_75538572();
             } catch (SessionLockException sessionLockException) {
                 f_13317690.error("Couldn't save chunk; already in use by another instance of Minecraft?", sessionLockException);
                 return;
@@ -422,9 +426,9 @@ public class C_60332046 extends C_25820614 {
 
             chunkAccess.setLastSaveTime(this.f_90630102.getTime());
             chunkAccess.setDirty(false);
+            ChunkPos chunkPos = chunkAccess.getPos();
 
             try {
-                ChunkPos chunkPos = chunkAccess.getPos();
                 ChunkStatus chunkStatus = chunkAccess.getStatus();
                 if (chunkStatus.getChunkType() != ChunkStatus.ChunkType.WORLD_CHUNK) {
                     NbtCompound nbtCompound = this.m_12768904(chunkPos);
@@ -438,14 +442,9 @@ public class C_60332046 extends C_25820614 {
                 }
 
                 NbtCompound nbtCompound2 = AnvilChunkStorage.m_65663774(this.f_90630102, chunkAccess);
-
-                try {
-                    this.m_69077461(chunkPos, nbtCompound2);
-                } catch (Exception exception) {
-                    f_13317690.error("Failed to save chunk", exception);
-                }
-            } catch (Exception exception2) {
-                f_13317690.error("Failed to save chunk", exception2);
+                this.m_69077461(chunkPos, nbtCompound2);
+            } catch (Exception exception) {
+                f_13317690.error("Failed to save chunk {},{}", chunkPos.x, chunkPos.z, exception);
             }
         }
     }

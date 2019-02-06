@@ -20,6 +20,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.command.argument.AnchorArgument;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.living.Arm;
@@ -569,7 +570,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         if (this.dimension == DimensionType.THE_END && dimensionType == DimensionType.THE_END) {
-            this.world.removeEntity(this);
+            this.getServerWorld().m_85914574(this);
             if (!this.leavingTheEnd) {
                 this.leavingTheEnd = true;
                 this.networkHandler.sendPacket(new GameEventS2CPacket(4, this.seenCredits ? 0.0F : 1.0F));
@@ -1204,13 +1205,13 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                     )
                 );
             this.server.getPlayerManager().updatePermissions(this);
-            serverWorld2.removeEntityNow(this);
+            serverWorld2.m_53832040(this);
             this.removed = false;
             this.setPositionAndAngles(d, e, f, g, h);
             if (this.isAlive()) {
-                serverWorld2.tickEntity(this, false);
-                serverWorld.addEntity(this);
-                serverWorld.tickEntity(this, false);
+                serverWorld2.m_45841536(this);
+                serverWorld.m_26606299(this);
+                serverWorld.m_45841536(this);
             }
 
             this.setWorld(serverWorld);
@@ -1248,6 +1249,26 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public Packet<?> m_00781305() {
         return new AddPlayerS2CPacket(this);
+    }
+
+    @Override
+    public ItemEntity dropItem(ItemStack itemStack, boolean bl, boolean bl2) {
+        ItemEntity itemEntity = super.dropItem(itemStack, bl, bl2);
+        if (itemEntity == null) {
+            return null;
+        }
+
+        this.world.addEntity(itemEntity);
+        ItemStack itemStack2 = itemEntity.getItem();
+        if (bl2) {
+            if (!itemStack2.isEmpty()) {
+                this.incrementStat(Stats.DROPPED.get(itemStack2.getItem()), itemStack.getSize());
+            }
+
+            this.incrementStat(Stats.DROPS);
+        }
+
+        return itemEntity;
     }
 }
 

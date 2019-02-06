@@ -12,6 +12,7 @@ import net.minecraft.client.render.texture.SkinImageProcessor;
 import net.minecraft.client.render.texture.Texture;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -19,7 +20,6 @@ import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.StringUtils;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public abstract class ClientPlayerEntity extends PlayerEntity {
@@ -27,9 +27,11 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
     public float elytraPitch;
     public float elytraYaw;
     public float elytraRoll;
+    public final ClientWorld f_16050850;
 
-    public ClientPlayerEntity(World world, GameProfile gameProfile) {
-        super(world, gameProfile);
+    public ClientPlayerEntity(ClientWorld clientWorld, GameProfile gameProfile) {
+        super(clientWorld, gameProfile);
+        this.f_16050850 = clientWorld;
     }
 
     @Override

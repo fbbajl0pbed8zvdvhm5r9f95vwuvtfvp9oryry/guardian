@@ -1,23 +1,24 @@
 package net.minecraft.client.entity.particle;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.google.common.collect.Lists;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.SimpleParticleType;
+import net.minecraft.unmapped.C_27478844;
+import net.minecraft.unmapped.C_36462708;
+import net.minecraft.unmapped.C_47379217;
+import net.minecraft.unmapped.C_82176092;
+import net.minecraft.unmapped.C_89347655;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class SmokeParticle extends Particle {
-    private final float initialSize;
+public class SmokeParticle extends C_36462708 {
+    private final C_89347655 f_72720630;
 
-    private SmokeParticle(World world, double d, double e, double f, double g, double h, double i) {
-        this(world, d, e, f, g, h, i, 1.0F);
-    }
-
-    protected SmokeParticle(World world, double d, double e, double f, double g, double h, double i, float j) {
+    protected SmokeParticle(World world, double d, double e, double f, double g, double h, double i, float j, C_89347655 c_89347655) {
         super(world, d, e, f, 0.0, 0.0, 0.0);
+        this.f_72720630 = c_89347655;
         this.velocityX *= 0.1F;
         this.velocityY *= 0.1F;
         this.velocityZ *= 0.1F;
@@ -28,20 +29,21 @@ public class SmokeParticle extends Particle {
         this.red = k;
         this.green = k;
         this.blue = k;
-        this.size *= 0.75F;
-        this.size *= j;
-        this.initialSize = this.size;
+        this.f_76916121 *= 0.75F * j;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
         this.lifetime = (int)(this.lifetime * j);
         this.lifetime = Math.max(this.lifetime, 1);
+        this.m_74392424(c_89347655);
     }
 
     @Override
-    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
-        float l = (this.age + f) / this.lifetime * 32.0F;
-        l = MathHelper.clamp(l, 0.0F, 1.0F);
-        this.size = this.initialSize * l;
-        super.render(bufferBuilder, entity, f, g, h, i, j, k);
+    public C_47379217 m_14529142() {
+        return C_47379217.f_61215766;
+    }
+
+    @Override
+    public float m_30958363(float f) {
+        return this.f_76916121 * MathHelper.clamp((this.age + f) / this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     @Override
@@ -51,29 +53,35 @@ public class SmokeParticle extends Particle {
         this.lastZ = this.z;
         if (this.age++ >= this.lifetime) {
             this.remove();
-        }
+        } else {
+            this.m_74392424(this.f_72720630);
+            this.velocityY += 0.004;
+            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            if (this.y == this.lastY) {
+                this.velocityX *= 1.1;
+                this.velocityZ *= 1.1;
+            }
 
-        this.setTextureCoordinates(7 - this.age * 8 / this.lifetime);
-        this.velocityY += 0.004;
-        this.move(this.velocityX, this.velocityY, this.velocityZ);
-        if (this.y == this.lastY) {
-            this.velocityX *= 1.1;
-            this.velocityZ *= 1.1;
-        }
-
-        this.velocityX *= 0.96F;
-        this.velocityY *= 0.96F;
-        this.velocityZ *= 0.96F;
-        if (this.onGround) {
-            this.velocityX *= 0.7F;
-            this.velocityZ *= 0.7F;
+            this.velocityX *= 0.96F;
+            this.velocityY *= 0.96F;
+            this.velocityZ *= 0.96F;
+            if (this.onGround) {
+                this.velocityX *= 0.7F;
+                this.velocityZ *= 0.7F;
+            }
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class Factory implements ParticleFactory<SimpleParticleType> {
+        private final C_89347655 f_81889827;
+
+        public Factory(C_82176092 c_82176092) {
+            this.f_81889827 = c_82176092.m_25969236(Lists.reverse(C_27478844.f_43546992));
+        }
+
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
-            return new SmokeParticle(world, d, e, f, g, h, i);
+            return new SmokeParticle(world, d, e, f, g, h, i, 1.0F, this.f_81889827);
         }
     }
 }

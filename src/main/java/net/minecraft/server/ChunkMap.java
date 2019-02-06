@@ -17,7 +17,6 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
-import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -96,8 +95,7 @@ public class ChunkMap extends C_04050123 implements AutoCloseable {
 
             for (int k = 0; k < 16; k++) {
                 WorldChunkSection worldChunkSection = worldChunkSections[k];
-                boolean bl2 = worldChunkSection == WorldChunk.EMPTY || worldChunkSection.isEmpty();
-                if (!bl2) {
+                if (!WorldChunkSection.m_16309603(worldChunkSection)) {
                     super.m_45169760(i, k, j, false);
                 }
             }

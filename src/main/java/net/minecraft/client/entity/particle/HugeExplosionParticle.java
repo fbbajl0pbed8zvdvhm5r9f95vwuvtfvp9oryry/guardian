@@ -1,24 +1,19 @@
 package net.minecraft.client.entity.particle;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.particle.SimpleParticleType;
+import net.minecraft.unmapped.C_53306985;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class HugeExplosionParticle extends Particle {
+public class HugeExplosionParticle extends C_53306985 {
     private int age;
     private final int maxAge = 8;
 
-    protected HugeExplosionParticle(World world, double d, double e, double f, double g, double h, double i) {
+    private HugeExplosionParticle(World world, double d, double e, double f) {
         super(world, d, e, f, 0.0, 0.0, 0.0);
-    }
-
-    @Override
-    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
     }
 
     @Override
@@ -36,15 +31,10 @@ public class HugeExplosionParticle extends Particle {
         }
     }
 
-    @Override
-    public int getAtlasType() {
-        return 1;
-    }
-
     @Environment(EnvType.CLIENT)
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
-            return new HugeExplosionParticle(world, d, e, f, g, h, i);
+            return new HugeExplosionParticle(world, d, e, f);
         }
     }
 }

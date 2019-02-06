@@ -23,7 +23,9 @@ public enum RecipeBookGroup {
     BLAST_FURNACE_BLOCKS(new ItemStack(Blocks.REDSTONE_ORE)),
     BLAST_FURNACE_MISC(new ItemStack(Items.IRON_SHOVEL), new ItemStack(Items.GOLDEN_LEGGINGS)),
     SMOKER_SEARCH(new ItemStack(Items.COMPASS)),
-    SMOKER_FOOD(new ItemStack(Items.PORKCHOP));
+    SMOKER_FOOD(new ItemStack(Items.PORKCHOP)),
+    STONECUTTER(new ItemStack(Items.CHISELED_STONE_BRICKS)),
+    CAMPFIRE(new ItemStack(Items.PORKCHOP));
 
     private final List<ItemStack> icons;
 

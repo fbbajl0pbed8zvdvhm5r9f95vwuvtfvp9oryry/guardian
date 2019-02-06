@@ -3,7 +3,6 @@ package net.minecraft.world.dimension;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -99,12 +98,6 @@ public abstract class Dimension {
 
     public WorldBorder createWorldBorder() {
         return new WorldBorder();
-    }
-
-    public void onPlayerAdded(ServerPlayerEntity serverPlayerEntity) {
-    }
-
-    public void onPlayerRemoved(ServerPlayerEntity serverPlayerEntity) {
     }
 
     public void saveData() {

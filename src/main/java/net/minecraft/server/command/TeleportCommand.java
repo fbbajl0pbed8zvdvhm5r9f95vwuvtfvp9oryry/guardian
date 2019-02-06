@@ -268,7 +268,7 @@ public class TeleportCommand {
                 entity.setHeadYaw(i);
             } else {
                 ServerWorld serverWorld2 = (ServerWorld)entity.world;
-                serverWorld2.removeEntity(entity);
+                serverWorld2.m_85914574(entity);
                 entity.dimension = serverWorld.dimension.getType();
                 entity.removed = false;
                 Entity entity2 = entity;
@@ -282,9 +282,9 @@ public class TeleportCommand {
                 entity.setHeadYaw(i);
                 boolean bl = entity.teleporting;
                 entity.teleporting = true;
-                serverWorld.addEntity(entity);
+                serverWorld.m_16914415(entity, true);
                 entity.teleporting = bl;
-                serverWorld.tickEntity(entity, false);
+                serverWorld.m_45841536(entity);
                 entity2.removed = true;
             }
         }

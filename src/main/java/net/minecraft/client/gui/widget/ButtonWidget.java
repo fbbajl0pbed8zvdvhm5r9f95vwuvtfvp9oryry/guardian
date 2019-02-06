@@ -11,10 +11,11 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public abstract class ButtonWidget extends GuiElement implements GuiEventListener {
-    protected static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
+    public static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
     protected int width = 200;
     protected int height = 20;
     public int x;
@@ -25,6 +26,7 @@ public abstract class ButtonWidget extends GuiElement implements GuiEventListene
     public boolean visible = true;
     protected boolean hovered;
     private boolean pressed;
+    protected float alpha = 1.0F;
 
     public ButtonWidget(int i, int j, int k, String string) {
         this(i, j, k, 200, 20, string);
@@ -55,7 +57,7 @@ public abstract class ButtonWidget extends GuiElement implements GuiEventListene
             Minecraft minecraft = Minecraft.getInstance();
             TextRenderer textRenderer = minecraft.textRenderer;
             minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, this.alpha);
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
             int k = this.getYImage(this.hovered);
             GlStateManager.enableBlend();
@@ -76,7 +78,9 @@ public abstract class ButtonWidget extends GuiElement implements GuiEventListene
                 l = 16777120;
             }
 
-            this.drawCenteredString(textRenderer, this.message, this.x + this.width / 2, this.y + (this.height - 8) / 2, l);
+            this.drawCenteredString(
+                textRenderer, this.message, this.x + this.width / 2, this.y + (this.height - 8) / 2, l | MathHelper.ceil(this.alpha * 255.0F) << 24
+            );
         }
     }
 
@@ -149,6 +153,10 @@ public abstract class ButtonWidget extends GuiElement implements GuiEventListene
 
     public void setWidth(int i) {
         this.width = i;
+    }
+
+    public void setAlpha(float f) {
+        this.alpha = f;
     }
 }
 

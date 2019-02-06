@@ -158,7 +158,7 @@ public class DebugOverlay extends GuiElement {
                 string,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
-                "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
+                "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.m_59492290(),
                 this.minecraft.world.getChunkSourceDebugInfo(),
                 "",
                 String.format("Chunk-relative: %d %d %d", blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15)
@@ -206,7 +206,7 @@ public class DebugOverlay extends GuiElement {
             string,
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
-            "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
+            "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.m_59492290(),
             this.minecraft.world.getChunkSourceDebugInfo(),
             DimensionType.getKey(this.minecraft.world.dimension.getType()).toString() + " FC: " + Integer.toString(longSet.size()),
             "",

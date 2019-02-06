@@ -7,6 +7,7 @@ import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.mob.monster.SkeletonEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LocalDifficulty;
@@ -29,7 +30,7 @@ public class SkeletonTrapGoal extends Goal {
         this.horse.setIsTrap(false);
         this.horse.setTame(true);
         this.horse.setBreedingAge(0);
-        this.horse.world.addGlobalEntity(new LightningBoltEntity(this.horse.world, this.horse.x, this.horse.y, this.horse.z, true));
+        ((ServerWorld)this.horse.world).m_06673757(new LightningBoltEntity(this.horse.world, this.horse.x, this.horse.y, this.horse.z, true));
         SkeletonEntity skeletonEntity = this.createSkeleton(localDifficulty, this.horse);
         skeletonEntity.startRiding(this.horse);
 

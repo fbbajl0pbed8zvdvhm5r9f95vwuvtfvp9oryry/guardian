@@ -1,6 +1,6 @@
 package net.minecraft.item;
 
-import javax.annotation.Nullable;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -11,11 +11,11 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class DecorationItem extends Item {
-    private final Class<? extends DecorationEntity> type;
+    private final EntityType<? extends DecorationEntity> type;
 
-    public DecorationItem(Class<? extends DecorationEntity> class_, Item.Properties properties) {
+    public DecorationItem(EntityType<? extends DecorationEntity> entityType, Item.Properties properties) {
         super(properties);
-        this.type = class_;
+        this.type = entityType;
     }
 
     @Override
@@ -29,8 +29,18 @@ public class DecorationItem extends Item {
         }
 
         World world = itemUseContext.getWorld();
-        DecorationEntity decorationEntity = this.place(world, blockPos2, direction);
-        if (decorationEntity != null && decorationEntity.canSurvive()) {
+        DecorationEntity decorationEntity;
+        if (this.type == EntityType.PAINTING) {
+            decorationEntity = new PaintingEntity(world, blockPos2, direction);
+        } else {
+            if (this.type != EntityType.ITEM_FRAME) {
+                return InteractionResult.SUCCESS;
+            }
+
+            decorationEntity = new ItemFrameEntity(world, blockPos2, direction);
+        }
+
+        if (decorationEntity.canSurvive()) {
             if (!world.isClient) {
                 decorationEntity.playPlacementSound();
                 world.addEntity(decorationEntity);
@@ -44,15 +54,6 @@ public class DecorationItem extends Item {
 
     protected boolean canPlace(PlayerEntity playerEntity, Direction direction, ItemStack itemStack, BlockPos blockPos) {
         return !direction.getAxis().isVertical() && playerEntity.canUseItemOn(blockPos, direction, itemStack);
-    }
-
-    @Nullable
-    private DecorationEntity place(World world, BlockPos blockPos, Direction direction) {
-        if (this.type == PaintingEntity.class) {
-            return new PaintingEntity(world, blockPos, direction);
-        } else {
-            return this.type == ItemFrameEntity.class ? new ItemFrameEntity(world, blockPos, direction) : null;
-        }
     }
 }
 

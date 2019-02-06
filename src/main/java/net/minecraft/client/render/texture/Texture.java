@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
@@ -18,6 +19,10 @@ public interface Texture {
 
     default void bind() {
         GlStateManager.bindTexture(this.getGlId());
+    }
+
+    default void m_88148470(TextureManager textureManager, ResourceManager resourceManager, Identifier identifier) {
+        textureManager.register(identifier, this);
     }
 }
 

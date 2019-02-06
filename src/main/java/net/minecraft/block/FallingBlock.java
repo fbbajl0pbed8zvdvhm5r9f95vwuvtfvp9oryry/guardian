@@ -41,22 +41,7 @@ public class FallingBlock extends Block {
 
     private void tryFall(World world, BlockPos blockPos) {
         if (canFallThrough(world.getBlockState(blockPos.down())) && blockPos.getY() >= 0) {
-            int i = 32;
-            if (!world.isAreaLoaded(blockPos.add(-32, -32, -32), blockPos.add(32, 32, 32))) {
-                if (world.getBlockState(blockPos).getBlock() == this) {
-                    world.removeBlock(blockPos);
-                }
-
-                BlockPos blockPos2 = blockPos.down();
-
-                while (canFallThrough(world.getBlockState(blockPos2)) && blockPos2.getY() > 0) {
-                    blockPos2 = blockPos2.down();
-                }
-
-                if (blockPos2.getY() > 0) {
-                    world.setBlockState(blockPos2.up(), this.defaultState());
-                }
-            } else if (!world.isClient) {
+            if (!world.isClient) {
                 FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(
                     world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, world.getBlockState(blockPos)
                 );

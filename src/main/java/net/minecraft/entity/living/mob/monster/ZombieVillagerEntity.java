@@ -26,6 +26,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_12106340;
@@ -97,7 +98,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
             int i = this.getConversionRate();
             this.conversionTicks -= i;
             if (this.conversionTicks <= 0) {
-                this.finishConversion();
+                this.finishConversion((ServerWorld)this.world);
             }
         }
 
@@ -167,37 +168,37 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
         }
     }
 
-    protected void finishConversion() {
-        VillagerEntity villagerEntity = new VillagerEntity(this.world);
+    protected void finishConversion(ServerWorld serverWorld) {
+        VillagerEntity villagerEntity = new VillagerEntity(serverWorld);
         villagerEntity.copyPositionAndRotationFrom(this);
         villagerEntity.setProfession(this.m_18826860());
         if (this.f_16247873 != null) {
             villagerEntity.m_12349712(new TradeOffers(this.f_16247873));
         }
 
-        villagerEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(villagerEntity)), C_31453009.CONVERSION, null, null);
+        villagerEntity.initialize(serverWorld, serverWorld.getLocalDifficulty(new BlockPos(villagerEntity)), C_31453009.CONVERSION, null, null);
         villagerEntity.setConvertedZombie();
         if (this.isBaby()) {
             villagerEntity.setBreedingAge(-24000);
         }
 
-        this.world.removeEntity(this);
+        serverWorld.m_85914574(this);
         villagerEntity.setNoAi(this.isNoAi());
         if (this.m_60429993()) {
             villagerEntity.setCustomName(this.getCustomName());
             villagerEntity.setCustomNameVisible(this.isCustomNameVisible());
         }
 
-        this.world.addEntity(villagerEntity);
+        serverWorld.addEntity(villagerEntity);
         if (this.converter != null) {
-            PlayerEntity playerEntity = this.world.getPlayer(this.converter);
+            PlayerEntity playerEntity = serverWorld.getPlayer(this.converter);
             if (playerEntity instanceof ServerPlayerEntity) {
                 CriterionTriggers.CURED_ZOMBIE_VILLAGER.run((ServerPlayerEntity)playerEntity, this, villagerEntity);
             }
         }
 
         villagerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 200, 0));
-        this.world.doEvent(null, 1027, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
+        serverWorld.doEvent(null, 1027, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
     }
 
     protected int getConversionRate() {

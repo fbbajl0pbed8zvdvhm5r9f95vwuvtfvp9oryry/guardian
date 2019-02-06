@@ -5,7 +5,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -766,7 +765,7 @@ public class Items {
         "cooked_porkchop", new FoodItem(8, 0.8F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
     );
     public static final Item PAINTING = m_15523418(
-        "painting", new DecorationItem(PaintingEntity.class, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS))
+        "painting", new DecorationItem(EntityType.PAINTING, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS))
     );
     public static final Item GOLDEN_APPLE = m_15523418(
         "golden_apple", new GoldenAppleItem(4, 1.2F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).rarity(Rarity.RARE)).setAlwaysEdible()
@@ -1076,9 +1075,6 @@ public class Items {
     public static final Item HUSK_SPAWN_EGG = m_15523418(
         "husk_spawn_egg", new SpawnEggItem(EntityType.HUSK, 7958625, 15125652, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );
-    public static final Item RAVAGER_SPAWN_EGG = m_15523418(
-        "ravager_spawn_egg", new SpawnEggItem(EntityType.RAVAGER, 7697520, 5984329, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
-    );
     public static final Item LLAMA_SPAWN_EGG = m_15523418(
         "llama_spawn_egg", new SpawnEggItem(EntityType.LLAMA, 12623485, 10051392, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );
@@ -1117,6 +1113,9 @@ public class Items {
     );
     public static final Item RABBIT_SPAWN_EGG = m_15523418(
         "rabbit_spawn_egg", new SpawnEggItem(EntityType.RABBIT, 10051392, 7555121, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
+    );
+    public static final Item RAVAGER_SPAWN_EGG = m_15523418(
+        "ravager_spawn_egg", new SpawnEggItem(EntityType.RAVAGER, 7697520, 5984329, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );
     public static final Item SALMON_SPAWN_EGG = m_15523418(
         "salmon_spawn_egg", new SpawnEggItem(EntityType.SALMON, 10489616, 951412, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))

@@ -1034,12 +1034,7 @@ public abstract class MobEntity extends LivingEntity {
                 }
             } else if (this.leashNbt.contains("X", 99) && this.leashNbt.contains("Y", 99) && this.leashNbt.contains("Z", 99)) {
                 BlockPos blockPos = new BlockPos(this.leashNbt.getInt("X"), this.leashNbt.getInt("Y"), this.leashNbt.getInt("Z"));
-                LeadKnotEntity leadKnotEntity = LeadKnotEntity.getOrCreate(this.world, blockPos);
-                if (leadKnotEntity == null) {
-                    leadKnotEntity = LeadKnotEntity.attatch(this.world, blockPos);
-                }
-
-                this.attachLeash(leadKnotEntity, true);
+                this.attachLeash(LeadKnotEntity.getOrCreate(this.world, blockPos), true);
             } else {
                 this.detachLeash(false, true);
             }

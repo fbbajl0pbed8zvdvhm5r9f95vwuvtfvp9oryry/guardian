@@ -17,6 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -102,7 +103,7 @@ public class TridentEntity extends AbstractArrowEntity {
 
     @Nullable
     @Override
-    protected Entity getEntityCollision(Vec3d vec3d, Vec3d vec3d2) {
+    protected EntityHitResult getEntityCollision(Vec3d vec3d, Vec3d vec3d2) {
         return this.dealtDamage ? null : super.getEntityCollision(vec3d, vec3d2);
     }
 
@@ -133,14 +134,14 @@ public class TridentEntity extends AbstractArrowEntity {
         this.velocityY *= -0.1F;
         this.velocityZ *= -0.01F;
         float g = 1.0F;
-        if (this.world.isThundering() && EnchantmentHelper.getChannelingLevel(this.item)) {
+        if (this.world instanceof ServerWorld && this.world.isThundering() && EnchantmentHelper.getChannelingLevel(this.item)) {
             BlockPos blockPos = entity.getSourceBlockPos();
             if (this.world.hasSkyAccess(blockPos)) {
                 LightningBoltEntity lightningBoltEntity = new LightningBoltEntity(
                     this.world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, false
                 );
                 lightningBoltEntity.setChanneller(entity2 instanceof ServerPlayerEntity ? (ServerPlayerEntity)entity2 : null);
-                this.world.addGlobalEntity(lightningBoltEntity);
+                ((ServerWorld)this.world).m_06673757(lightningBoltEntity);
                 soundEvent = SoundEvents.ITEM_TRIDENT_THUNDER;
                 g = 5.0F;
             }

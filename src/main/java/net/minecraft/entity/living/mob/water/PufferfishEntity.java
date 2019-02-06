@@ -31,7 +31,7 @@ public class PufferfishEntity extends FishEntity {
         if (livingEntity == null) {
             return false;
         } else {
-            return !(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator() && !((PlayerEntity)livingEntity).isCreative()
+            return !(livingEntity instanceof PlayerEntity) || !livingEntity.isSpectator() && !((PlayerEntity)livingEntity).isCreative()
                 ? livingEntity.getMobType() != MobType.WATER
                 : false;
         }

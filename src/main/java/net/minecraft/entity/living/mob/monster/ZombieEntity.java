@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoField;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -46,6 +47,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -254,14 +256,19 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     protected void convertInWater() {
-        this.convertTo(new DrownedEntity(this.world));
+        this.convertTo(DrownedEntity::new);
         this.world.doEvent(null, 1040, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
     }
 
-    protected void convertTo(ZombieEntity zombieEntity) {
-        if (!this.world.isClient && !this.removed) {
+    protected void convertTo(Function<? super World, ? extends ZombieEntity> function) {
+        if (!this.removed) {
+            ZombieEntity zombieEntity = function.apply(this.world);
             zombieEntity.copyPositionAndRotationFrom(this);
-            zombieEntity.copy(this.canPickupLoot(), this.canBreakDoors(), this.isBaby(), this.isNoAi());
+            zombieEntity.setCanPickupLoot(this.canPickupLoot());
+            zombieEntity.setCanBreakDoors(zombieEntity.shouldBreakDoors() && this.canBreakDoors());
+            zombieEntity.applyAttributeModifiers(zombieEntity.world.getLocalDifficulty(new BlockPos(zombieEntity)).getMultiplier());
+            zombieEntity.setBaby(this.isBaby());
+            zombieEntity.setNoAi(this.isNoAi());
 
             for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
                 ItemStack itemStack = this.getEquipment(equipmentSlot);
@@ -424,7 +431,7 @@ public class ZombieEntity extends MonsterEntity {
             VillagerEntity villagerEntity = (VillagerEntity)livingEntity;
             ZombieVillagerEntity zombieVillagerEntity = new ZombieVillagerEntity(this.world);
             zombieVillagerEntity.copyPositionAndRotationFrom(villagerEntity);
-            this.world.removeEntity(villagerEntity);
+            ((ServerWorld)this.world).m_85914574(villagerEntity);
             zombieVillagerEntity.initialize(
                 this.world, this.world.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), C_31453009.CONVERSION, new ZombieEntity.Data(false), null
             );
@@ -507,14 +514,6 @@ public class ZombieEntity extends MonsterEntity {
 
         this.applyAttributeModifiers(f);
         return entityData;
-    }
-
-    protected void copy(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
-        this.setCanPickupLoot(bl);
-        this.setCanBreakDoors(this.shouldBreakDoors() && bl2);
-        this.applyAttributeModifiers(this.world.getLocalDifficulty(new BlockPos(this)).getMultiplier());
-        this.setBaby(bl3);
-        this.setNoAi(bl4);
     }
 
     protected void applyAttributeModifiers(float f) {

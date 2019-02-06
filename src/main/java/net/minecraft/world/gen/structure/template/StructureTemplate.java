@@ -6,7 +6,6 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
@@ -367,7 +366,8 @@ public class StructureTemplate {
                 nbtList.add(new NbtDouble(vec3d2.y));
                 nbtList.add(new NbtDouble(vec3d2.z));
                 nbtCompound.put("Pos", nbtList);
-                nbtCompound.putUuid("UUID", UUID.randomUUID());
+                nbtCompound.remove("UUIDMost");
+                nbtCompound.remove("UUIDLeast");
                 m_66420963(worldAccess, nbtCompound).ifPresent(entity -> {
                     float f = entity.mirror(blockMirror);
                     f += entity.yaw - entity.rotate(blockRotation);

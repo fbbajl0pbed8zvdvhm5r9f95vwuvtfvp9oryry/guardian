@@ -67,7 +67,7 @@ public class HuskEntity extends ZombieEntity {
 
     @Override
     protected void convertInWater() {
-        this.convertTo(new ZombieEntity(this.world));
+        this.convertTo(ZombieEntity::new);
         this.world.doEvent(null, 1041, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
     }
 

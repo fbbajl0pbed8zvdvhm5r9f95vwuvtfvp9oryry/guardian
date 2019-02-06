@@ -1,6 +1,5 @@
 package net.minecraft.client.entity.particle;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,26 +7,35 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.BlockParticleOptions;
+import net.minecraft.unmapped.C_36462708;
+import net.minecraft.unmapped.C_47379217;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class BlockParticle extends Particle {
+public class BlockParticle extends C_36462708 {
     private final BlockState state;
     private BlockPos pos;
+    private final float f_20955189;
+    private final float f_75327411;
 
-    protected BlockParticle(World world, double d, double e, double f, double g, double h, double i, BlockState blockState) {
+    public BlockParticle(World world, double d, double e, double f, double g, double h, double i, BlockState blockState) {
         super(world, d, e, f, g, h, i);
         this.state = blockState;
-        this.setTexture(Minecraft.getInstance().getBlockRenderDispatcher().getModelShaper().getParticleIcon(blockState));
+        this.m_60095883(Minecraft.getInstance().getBlockRenderDispatcher().getModelShaper().getParticleIcon(blockState));
         this.gravity = 1.0F;
         this.red = 0.6F;
         this.green = 0.6F;
         this.blue = 0.6F;
-        this.size /= 2.0F;
+        this.f_76916121 /= 2.0F;
+        this.f_20955189 = this.random.nextFloat() * 3.0F;
+        this.f_75327411 = this.random.nextFloat() * 3.0F;
+    }
+
+    @Override
+    public C_47379217 m_14529142() {
+        return C_47379217.f_94587091;
     }
 
     public BlockParticle init(BlockPos blockPos) {
@@ -59,43 +67,23 @@ public class BlockParticle extends Particle {
     }
 
     @Override
-    public int getAtlasType() {
-        return 1;
+    protected float m_88347102() {
+        return this.f_08967018.getU((this.f_20955189 + 1.0F) / 4.0F * 16.0F);
     }
 
     @Override
-    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
-        float l = 0.1F * this.size;
-        float m = this.sprite.getU(this.offsetU / 4.0F * 16.0F);
-        float n = this.sprite.getU((this.offsetU + 1.0F) / 4.0F * 16.0F);
-        float o = this.sprite.getV(this.offsetV / 4.0F * 16.0F);
-        float p = this.sprite.getV((this.offsetV + 1.0F) / 4.0F * 16.0F);
-        float q = (float)(MathHelper.m_23874002(f, this.lastX, this.x) - lerpCameraX);
-        float r = (float)(MathHelper.m_23874002(f, this.lastY, this.y) - lerpCameraY);
-        float s = (float)(MathHelper.m_23874002(f, this.lastZ, this.z) - lerpCameraZ);
-        int t = this.getLightColor(f);
-        int u = t >> 16 & 65535;
-        int v = t & 65535;
-        bufferBuilder.vertex(q - g * l - j * l, r - h * l, s - i * l - k * l)
-            .texture(m, p)
-            .color(this.red, this.green, this.blue, 1.0F)
-            .texture(u, v)
-            .nextVertex();
-        bufferBuilder.vertex(q - g * l + j * l, r + h * l, s - i * l + k * l)
-            .texture(m, o)
-            .color(this.red, this.green, this.blue, 1.0F)
-            .texture(u, v)
-            .nextVertex();
-        bufferBuilder.vertex(q + g * l + j * l, r + h * l, s + i * l + k * l)
-            .texture(n, o)
-            .color(this.red, this.green, this.blue, 1.0F)
-            .texture(u, v)
-            .nextVertex();
-        bufferBuilder.vertex(q + g * l - j * l, r - h * l, s + i * l - k * l)
-            .texture(n, p)
-            .color(this.red, this.green, this.blue, 1.0F)
-            .texture(u, v)
-            .nextVertex();
+    protected float m_09923853() {
+        return this.f_08967018.getU(this.f_20955189 / 4.0F * 16.0F);
+    }
+
+    @Override
+    protected float m_08353743() {
+        return this.f_08967018.getV(this.f_75327411 / 4.0F * 16.0F);
+    }
+
+    @Override
+    protected float m_87273612() {
+        return this.f_08967018.getV((this.f_75327411 + 1.0F) / 4.0F * 16.0F);
     }
 
     @Override

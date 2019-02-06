@@ -16,6 +16,7 @@ public class C_12663863 extends MobRenderer<C_19852238, VillagerModel<C_19852238
     public C_12663863(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new VillagerModel<>(0.0F), 0.5F);
         this.addLayer(new WornSkullLayer<>(this));
+        this.addLayer(new C_05101906<>(this));
     }
 
     protected Identifier m_52184474(C_19852238 c_19852238) {

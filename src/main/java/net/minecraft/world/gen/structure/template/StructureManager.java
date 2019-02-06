@@ -22,13 +22,13 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.resource.IdentifierException;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.unmapped.C_75610005;
 import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class StructureManager implements ResourceReloadListener {
+public class StructureManager implements C_75610005 {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Map<Identifier, StructureTemplate> templates = Maps.newHashMap();
     private final DataFixer dfu;
@@ -61,7 +61,7 @@ public class StructureManager implements ResourceReloadListener {
     }
 
     @Override
-    public void reload(ResourceManager resourceManager) {
+    public void m_94505059(ResourceManager resourceManager) {
         this.templates.clear();
     }
 

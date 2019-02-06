@@ -566,14 +566,17 @@ public class OcelotEntity extends TameableEntity {
                 .setRandom(random);
 
             for (ItemStack itemStack : lootTable.m_91464349(builder.build(C_70034155.f_33940570))) {
-                ItemEntity itemEntity = new ItemEntity(
-                    this.f_49230918.world,
-                    mutable.getX() - MathHelper.sin(this.f_49230918.bodyYaw * (float) (Math.PI / 180.0)),
-                    mutable.getY(),
-                    mutable.getZ() + MathHelper.cos(this.f_49230918.bodyYaw * (float) (Math.PI / 180.0)),
-                    itemStack
-                );
-                this.f_49230918.world.addEntity(itemEntity);
+                this.f_49230918
+                    .world
+                    .addEntity(
+                        new ItemEntity(
+                            this.f_49230918.world,
+                            mutable.getX() - MathHelper.sin(this.f_49230918.bodyYaw * (float) (Math.PI / 180.0)),
+                            mutable.getY(),
+                            mutable.getZ() + MathHelper.cos(this.f_49230918.bodyYaw * (float) (Math.PI / 180.0)),
+                            itemStack
+                        )
+                    );
             }
         }
 

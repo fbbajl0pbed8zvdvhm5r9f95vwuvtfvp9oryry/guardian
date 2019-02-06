@@ -1,6 +1,7 @@
 package net.minecraft.entity.data;
 
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -353,6 +354,25 @@ public class DataSerializers {
             return c_56505508;
         }
     };
+    public static final DataSerializer<OptionalInt> f_81145490 = new DataSerializer<OptionalInt>() {
+        public void write(PacketByteBuf packetByteBuf, OptionalInt optionalInt) {
+            packetByteBuf.writeVarInt(optionalInt.orElse(-1) + 1);
+        }
+
+        public OptionalInt read(PacketByteBuf packetByteBuf) {
+            int i = packetByteBuf.readVarInt();
+            return i == 0 ? OptionalInt.empty() : OptionalInt.of(i - 1);
+        }
+
+        @Override
+        public DataAttribute<OptionalInt> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+
+        public OptionalInt copy(OptionalInt optionalInt) {
+            return optionalInt;
+        }
+    };
 
     public static void register(DataSerializer<?> dataSerializer) {
         SERIALIZERS.add(dataSerializer);
@@ -385,6 +405,7 @@ public class DataSerializers {
         register(NBT_COMPOUND);
         register(PARTICLE_OPTIONS_SERIALIZER);
         register(f_86631518);
+        register(f_81145490);
     }
 }
 

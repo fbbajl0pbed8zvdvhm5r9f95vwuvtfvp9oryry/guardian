@@ -15,14 +15,13 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ReloadableResourceManager;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.DefaultedIdRegistry;
 import net.minecraft.util.registry.Registry;
 
 @Environment(EnvType.CLIENT)
-public class C_70716992<T extends LivingEntity & C_79834421, M extends Model<T> & C_90332747> extends EntityRenderLayer<T, M> implements ResourceReloadListener {
+public class C_70716992<T extends LivingEntity & C_79834421, M extends Model<T> & C_90332747> extends EntityRenderLayer<T, M> implements C_75610005 {
     private static final Int2ObjectMap<Identifier> f_66415540 = Utils.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
         int2ObjectOpenHashMap.put(1, new Identifier("stone"));
         int2ObjectOpenHashMap.put(2, new Identifier("iron"));
@@ -91,7 +90,7 @@ public class C_70716992<T extends LivingEntity & C_79834421, M extends Model<T> 
     }
 
     @Override
-    public void reload(ResourceManager resourceManager) {
+    public void m_94505059(ResourceManager resourceManager) {
         this.f_65444610.clear();
         this.f_25772046.clear();
     }

@@ -1,6 +1,6 @@
 package net.minecraft.item;
 
-import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -8,7 +8,7 @@ import net.minecraft.world.World;
 
 public class ItemFrameItem extends DecorationItem {
     public ItemFrameItem(Item.Properties properties) {
-        super(ItemFrameEntity.class, properties);
+        super(EntityType.ITEM_FRAME, properties);
     }
 
     @Override

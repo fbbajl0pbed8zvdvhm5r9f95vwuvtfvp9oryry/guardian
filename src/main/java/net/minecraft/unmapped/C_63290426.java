@@ -26,5 +26,7 @@ public interface C_63290426 {
     default int m_99509726() {
         return this.m_44448188() - this.m_34478304();
     }
+
+    String m_74989049();
 }
 

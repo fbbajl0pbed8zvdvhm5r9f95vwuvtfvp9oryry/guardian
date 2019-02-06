@@ -127,7 +127,7 @@ public class FallingBlockEntity extends Entity {
                             new C_17247191(
                                 new Vec3d(this.lastX, this.lastY, this.lastZ),
                                 new Vec3d(this.x, this.y, this.z),
-                                C_17247191.C_72602206.OUTLINE,
+                                C_17247191.C_72602206.COLLIDER,
                                 C_17247191.C_33598565.SOURCE_ONLY,
                                 this
                             )
@@ -148,11 +148,6 @@ public class FallingBlockEntity extends Entity {
                     }
                 } else {
                     BlockState blockState = this.world.getBlockState(blockPos2);
-                    if (!bl2 && FallingBlock.canFallThrough(this.world.getBlockState(new BlockPos(this.x, this.y - 0.01F, this.z)))) {
-                        this.onGround = false;
-                        return;
-                    }
-
                     this.velocityX *= 0.7F;
                     this.velocityZ *= 0.7F;
                     this.velocityY *= -0.5;

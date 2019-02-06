@@ -45,6 +45,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.command.ClientSuggestionProvider;
 import net.minecraft.client.crafting.ClientRecipeBook;
+import net.minecraft.client.entity.living.player.KeyboardInput;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
@@ -73,6 +74,7 @@ import net.minecraft.client.render.debug.BlockUpdateRenderer;
 import net.minecraft.client.render.debug.WorldGenAttemptRenderer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.search.SearchRegistry;
+import net.minecraft.client.sound.instance.EmptyMinecartSoundInstance;
 import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
@@ -132,6 +134,7 @@ import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
 import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
 import net.minecraft.entity.vehicle.HopperMinecartEntity;
+import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.entity.vehicle.RideableMinecartEntity;
 import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
@@ -250,6 +253,7 @@ import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stat;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
@@ -276,6 +280,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LightType;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
+import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.structure.StructureBox;
@@ -332,13 +337,30 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             new WorldSettings(0L, loginS2CPacket.getGameMode(), false, loginS2CPacket.getHardcore(), loginS2CPacket.getGeneratorType()),
             loginS2CPacket.getDimension(),
             loginS2CPacket.getDifficulty(),
-            this.minecraft.m_04248554()
+            this.minecraft.m_04248554(),
+            this.minecraft.worldRenderer
         );
         this.minecraft.options.difficulty = loginS2CPacket.getDifficulty();
         this.minecraft.setWorld(this.world);
+        if (this.minecraft.player == null) {
+            this.minecraft.player = this.minecraft
+                .interactionManager
+                .createPlayer(this.world, new PlayerStats(), new ClientRecipeBook(this.world.getCraftingManager()));
+            this.minecraft.player.yaw = -180.0F;
+            if (this.minecraft.getServer() != null) {
+                this.minecraft.getServer().setLocalPlayerUuid(this.minecraft.player.getUuid());
+            }
+        }
+
+        this.minecraft.player.resetPos();
+        int i = loginS2CPacket.getEntityId();
+        this.world.m_17512834(i, this.minecraft.player);
+        this.minecraft.player.input = new KeyboardInput(this.minecraft.options);
+        this.minecraft.interactionManager.adjustPlayer(this.minecraft.player);
+        this.minecraft.camera = this.minecraft.player;
         this.minecraft.player.dimension = loginS2CPacket.getDimension();
         this.minecraft.openScreen(new DownloadingTerrainScreen());
-        this.minecraft.player.setNetworkId(loginS2CPacket.getEntityId());
+        this.minecraft.player.setNetworkId(i);
         this.minecraft.player.setReducedDebugInfo(loginS2CPacket.getReducedDebugInfo());
         this.minecraft.interactionManager.setGameMode(loginS2CPacket.getGameMode());
         this.minecraft.options.syncClientSettings();
@@ -357,8 +379,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         double d = addEntityS2CPacket.getX();
         double e = addEntityS2CPacket.getY();
         double f = addEntityS2CPacket.getZ();
-        Entity entity = null;
         EntityType<?> entityType = addEntityS2CPacket.getType();
+        Entity entity;
         if (entityType == EntityType.CHEST_MINECART) {
             entity = new ChestMinecartEntity(this.world, d, e, f);
         } else if (entityType == EntityType.FURNACE_MINECART) {
@@ -374,27 +396,29 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (entityType == EntityType.MINECART) {
             entity = new RideableMinecartEntity(this.world, d, e, f);
         } else if (entityType == EntityType.FISHING_BOBBER) {
-            Entity entity2 = this.world.getEntity(addEntityS2CPacket.getData());
-            if (entity2 instanceof PlayerEntity) {
-                entity = new FishingBobberEntity(this.world, (PlayerEntity)entity2, d, e, f);
+            Entity entity8 = this.world.getEntity(addEntityS2CPacket.getData());
+            if (entity8 instanceof PlayerEntity) {
+                entity = new FishingBobberEntity(this.world, (PlayerEntity)entity8, d, e, f);
+            } else {
+                entity = null;
             }
         } else if (entityType == EntityType.ARROW) {
             entity = new ArrowEntity(this.world, d, e, f);
-            Entity entity3 = this.world.getEntity(addEntityS2CPacket.getData());
-            if (entity3 != null) {
-                ((AbstractArrowEntity)entity).setOwner(entity3);
+            Entity entity12 = this.world.getEntity(addEntityS2CPacket.getData());
+            if (entity12 != null) {
+                ((AbstractArrowEntity)entity).setOwner(entity12);
             }
         } else if (entityType == EntityType.SPECTRAL_ARROW) {
             entity = new SpectralArrowEntity(this.world, d, e, f);
-            Entity entity4 = this.world.getEntity(addEntityS2CPacket.getData());
-            if (entity4 != null) {
-                ((AbstractArrowEntity)entity).setOwner(entity4);
+            Entity entity14 = this.world.getEntity(addEntityS2CPacket.getData());
+            if (entity14 != null) {
+                ((AbstractArrowEntity)entity).setOwner(entity14);
             }
         } else if (entityType == EntityType.TRIDENT) {
             entity = new TridentEntity(this.world, d, e, f);
-            Entity entity5 = this.world.getEntity(addEntityS2CPacket.getData());
-            if (entity5 != null) {
-                ((AbstractArrowEntity)entity).setOwner(entity5);
+            Entity entity16 = this.world.getEntity(addEntityS2CPacket.getData());
+            if (entity16 != null) {
+                ((AbstractArrowEntity)entity).setOwner(entity16);
             }
         } else if (entityType == EntityType.SNOWBALL) {
             entity = new SnowballEntity(this.world, d, e, f);
@@ -454,24 +478,30 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             entity = new FallingBlockEntity(this.world, d, e, f, Block.deserialize(addEntityS2CPacket.getData()));
         } else if (entityType == EntityType.AREA_EFFECT_CLOUD) {
             entity = new AreaEffectCloudEntity(this.world, d, e, f);
+        } else {
+            entity = null;
         }
 
         if (entity != null) {
+            int i = addEntityS2CPacket.getId();
             entity.m_33357175(d, e, f);
             entity.pitch = addEntityS2CPacket.getPitch() * 360 / 256.0F;
             entity.yaw = addEntityS2CPacket.getYaw() * 360 / 256.0F;
             Entity[] entitys = entity.getParts();
             if (entitys != null) {
-                int i = addEntityS2CPacket.getId() - entity.getNetworkId();
+                int j = i - entity.getNetworkId();
 
-                for (Entity entity6 : entitys) {
-                    entity6.setNetworkId(entity6.getNetworkId() + i);
+                for (Entity entity41 : entitys) {
+                    entity41.setNetworkId(entity41.getNetworkId() + j);
                 }
             }
 
-            entity.setNetworkId(addEntityS2CPacket.getId());
+            entity.setNetworkId(i);
             entity.setUuid(addEntityS2CPacket.getUuid());
-            this.world.forceEntity(addEntityS2CPacket.getId(), entity);
+            this.world.forceEntity(i, entity);
+            if (entity instanceof MinecartEntity) {
+                this.minecraft.getSoundManager().play(new EmptyMinecartSoundInstance((MinecartEntity)entity));
+            }
         }
     }
 
@@ -501,7 +531,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             lightningBoltEntity.yaw = 0.0F;
             lightningBoltEntity.pitch = 0.0F;
             lightningBoltEntity.setNetworkId(addGlobalEntityS2CPacket.getId());
-            this.world.addGlobalEntity(lightningBoltEntity);
+            this.world.m_70690634(lightningBoltEntity);
         }
     }
 
@@ -511,6 +541,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PaintingEntity paintingEntity = new PaintingEntity(
             this.world, addPaintingS2CPacket.getPos(), addPaintingS2CPacket.getFacing(), addPaintingS2CPacket.getMotive()
         );
+        paintingEntity.setNetworkId(addPaintingS2CPacket.getId());
         paintingEntity.setUuid(addPaintingS2CPacket.getUuid());
         this.world.forceEntity(addPaintingS2CPacket.getId(), paintingEntity);
     }
@@ -545,9 +576,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         double f = addPlayerS2CPacket.getZ();
         float g = addPlayerS2CPacket.getYaw() * 360 / 256.0F;
         float h = addPlayerS2CPacket.getPitch() * 360 / 256.0F;
+        int i = addPlayerS2CPacket.getId();
         RemoteClientPlayerEntity remoteClientPlayerEntity = new RemoteClientPlayerEntity(
             this.minecraft.world, this.getOnlinePlayer(addPlayerS2CPacket.getUuid()).getProfile()
         );
+        remoteClientPlayerEntity.setNetworkId(i);
         remoteClientPlayerEntity.lastX = d;
         remoteClientPlayerEntity.prevX = d;
         remoteClientPlayerEntity.lastY = e;
@@ -556,7 +589,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         remoteClientPlayerEntity.prevZ = f;
         remoteClientPlayerEntity.m_33357175(d, e, f);
         remoteClientPlayerEntity.updatePositionAndAngles(d, e, f, g, h);
-        this.world.forceEntity(addPlayerS2CPacket.getId(), remoteClientPlayerEntity);
+        this.world.m_17512834(i, remoteClientPlayerEntity);
         List<SyncedData.Entry<?>> list = addPlayerS2CPacket.getDataEntries();
         if (list != null) {
             remoteClientPlayerEntity.getSyncedData().update(list);
@@ -705,7 +738,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(worldChunkS2CPacket, this, this.minecraft);
         int i = worldChunkS2CPacket.getChunkZ();
         int j = worldChunkS2CPacket.getChunkX();
-        this.world
+        WorldChunk worldChunk = this.world
             .getChunkSource()
             .m_70604962(
                 this.world,
@@ -716,9 +749,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 worldChunkS2CPacket.getSections(),
                 worldChunkS2CPacket.isFull()
             );
+        if (worldChunk != null) {
+            this.world.m_11330387(worldChunk);
+        }
 
         for (int k = 0; k < 16; k++) {
-            this.world.m_32585341(i, k, j);
+            this.world.m_34980464(i, k, j);
         }
 
         for (NbtCompound nbtCompound : worldChunkS2CPacket.getBlockEntities()) {
@@ -738,7 +774,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         this.world.getChunkSource().unloadChunk(i, j);
 
         for (int k = 0; k < 16; k++) {
-            this.world.m_32585341(i, k, j);
+            this.world.m_34980464(i, k, j);
         }
     }
 
@@ -755,7 +791,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void onDisconnect(Text text) {
-        this.minecraft.setWorld(null);
+        this.minecraft.m_36970406();
         if (this.callbackScreen != null) {
             if (this.callbackScreen instanceof RealmsScreenProxy) {
                 this.minecraft
@@ -979,7 +1015,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handlePlayerRespawn(PlayerRespawnS2CPacket playerRespawnS2CPacket) {
         PacketUtils.ensureOnSameThread(playerRespawnS2CPacket, this, this.minecraft);
         DimensionType dimensionType = playerRespawnS2CPacket.getDimension();
-        if (dimensionType != this.minecraft.player.dimension) {
+        LocalClientPlayerEntity localClientPlayerEntity = this.minecraft.player;
+        int i = localClientPlayerEntity.getNetworkId();
+        if (dimensionType != localClientPlayerEntity.dimension) {
             this.started = false;
             Scoreboard scoreboard = this.world.getScoreboard();
             this.world = new ClientWorld(
@@ -989,15 +1027,37 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 ),
                 playerRespawnS2CPacket.getDimension(),
                 playerRespawnS2CPacket.getDifficulty(),
-                this.minecraft.m_04248554()
+                this.minecraft.m_04248554(),
+                this.minecraft.worldRenderer
             );
             this.world.setScoreboard(scoreboard);
             this.minecraft.setWorld(this.world);
-            this.minecraft.player.dimension = dimensionType;
             this.minecraft.openScreen(new DownloadingTerrainScreen());
         }
 
-        this.minecraft.respawnPlayer(playerRespawnS2CPacket.getDimension());
+        this.world.resetSpawnPoint();
+        this.world.unloadEntities();
+        String string = localClientPlayerEntity.getServerBrand();
+        this.minecraft.camera = null;
+        LocalClientPlayerEntity localClientPlayerEntity2 = this.minecraft
+            .interactionManager
+            .createPlayer(this.world, localClientPlayerEntity.getStats(), localClientPlayerEntity.getRecipeBook());
+        localClientPlayerEntity2.setNetworkId(i);
+        localClientPlayerEntity2.dimension = dimensionType;
+        this.minecraft.player = localClientPlayerEntity2;
+        this.minecraft.camera = localClientPlayerEntity2;
+        localClientPlayerEntity2.getSyncedData().update(localClientPlayerEntity.getSyncedData().getAll());
+        localClientPlayerEntity2.resetPos();
+        localClientPlayerEntity2.setServerBrand(string);
+        this.world.m_17512834(i, localClientPlayerEntity2);
+        localClientPlayerEntity2.yaw = -180.0F;
+        localClientPlayerEntity2.input = new KeyboardInput(this.minecraft.options);
+        this.minecraft.interactionManager.adjustPlayer(localClientPlayerEntity2);
+        localClientPlayerEntity2.setReducedDebugInfo(localClientPlayerEntity.hasReducedDebugInfo());
+        if (this.minecraft.screen instanceof DeathScreen) {
+            this.minecraft.openScreen(null);
+        }
+
         this.minecraft.interactionManager.setGameMode(playerRespawnS2CPacket.getGameMode());
     }
 
@@ -2059,7 +2119,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             boolean bl2 = (l & 1 << m) != 0;
             if (bl || bl2) {
                 c_04050123.m_99490266(lightType, i, n, j, bl ? new ChunkNibbleStorage((byte[])iterator.next().clone()) : new ChunkNibbleStorage());
-                this.world.m_32585341(i, n, j);
+                this.world.m_34980464(i, n, j);
             }
         }
     }

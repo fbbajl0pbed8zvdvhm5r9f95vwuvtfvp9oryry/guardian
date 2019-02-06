@@ -106,7 +106,8 @@ public abstract class PlayerManager {
         String string = gameProfile2 == null ? gameProfile.getName() : gameProfile2.getName();
         gameProfileCache.add(gameProfile);
         NbtCompound nbtCompound = this.load(serverPlayerEntity);
-        serverPlayerEntity.setWorld(this.server.getWorld(serverPlayerEntity.dimension));
+        ServerWorld serverWorld = this.server.getWorld(serverPlayerEntity.dimension);
+        serverPlayerEntity.setWorld(serverWorld);
         serverPlayerEntity.interactionManager.setWorld((ServerWorld)serverPlayerEntity.world);
         String string2 = "local";
         if (connection.getAddress() != null) {
@@ -122,7 +123,6 @@ public abstract class PlayerManager {
             serverPlayerEntity.y,
             serverPlayerEntity.z
         );
-        ServerWorld serverWorld = this.server.getWorld(serverPlayerEntity.dimension);
         WorldData worldData = serverWorld.getData();
         this.copyGameMode(serverPlayerEntity, null, serverWorld);
         ServerPlayNetworkHandler serverPlayNetworkHandler = new ServerPlayNetworkHandler(this.server, connection, serverPlayerEntity);
@@ -160,7 +160,17 @@ public abstract class PlayerManager {
 
         this.sendSystemMessage(text.setFormatting(Formatting.YELLOW));
         serverPlayNetworkHandler.teleport(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, serverPlayerEntity.yaw, serverPlayerEntity.pitch);
-        this.add(serverPlayerEntity);
+        this.players.add(serverPlayerEntity);
+        this.playersByUuid.put(serverPlayerEntity.getUuid(), serverPlayerEntity);
+        this.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.ADD_PLAYER, serverPlayerEntity));
+
+        for (int i = 0; i < this.players.size(); i++) {
+            serverPlayerEntity.networkHandler.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.ADD_PLAYER, this.players.get(i)));
+        }
+
+        this.onChangedDimension(serverPlayerEntity, null);
+        serverWorld.m_34648100(serverPlayerEntity);
+        this.server.getCustomBossEvents().onPlayerConnect(serverPlayerEntity);
         this.sendWorldInfo(serverPlayerEntity, serverWorld);
         if (!this.server.getResourcePackUrl().isEmpty()) {
             serverPlayerEntity.sendResourcePack(this.server.getResourcePackUrl(), this.server.getResourcePackHash());
@@ -172,7 +182,9 @@ public abstract class PlayerManager {
 
         if (nbtCompound != null && nbtCompound.contains("RootVehicle", 10)) {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("RootVehicle");
-            Entity entity = EntityType.m_14712097(nbtCompound2.getCompound("Entity"), serverWorld, true);
+            Entity entity = EntityType.m_55077533(
+                nbtCompound2.getCompound("Entity"), serverWorld, entityx -> !serverWorld.m_16914415(entityx, true) ? null : entityx
+            );
             if (entity != null) {
                 UUID uUID = nbtCompound2.getUuid("Attach");
                 if (entity.getUuid().equals(uUID)) {
@@ -188,10 +200,10 @@ public abstract class PlayerManager {
 
                 if (!serverPlayerEntity.isRiding()) {
                     LOGGER.warn("Couldn't reattach entity to player");
-                    serverWorld.removeEntityNow(entity);
+                    serverWorld.m_53832040(entity);
 
                     for (Entity entity3 : entity.getAllUniquePassengers()) {
-                        serverWorld.removeEntityNow(entity3);
+                        serverWorld.m_53832040(entity3);
                     }
                 }
             }
@@ -302,21 +314,6 @@ public abstract class PlayerManager {
         }
     }
 
-    public void add(ServerPlayerEntity serverPlayerEntity) {
-        this.players.add(serverPlayerEntity);
-        this.playersByUuid.put(serverPlayerEntity.getUuid(), serverPlayerEntity);
-        this.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.ADD_PLAYER, serverPlayerEntity));
-        ServerWorld serverWorld = this.server.getWorld(serverPlayerEntity.dimension);
-
-        for (int i = 0; i < this.players.size(); i++) {
-            serverPlayerEntity.networkHandler.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.ADD_PLAYER, this.players.get(i)));
-        }
-
-        this.onChangedDimension(serverPlayerEntity, null);
-        serverWorld.addEntity(serverPlayerEntity);
-        this.server.getCustomBossEvents().onPlayerConnect(serverPlayerEntity);
-    }
-
     public void move(ServerPlayerEntity serverPlayerEntity) {
         serverPlayerEntity.getServerWorld().getChunkSource().m_83314048(serverPlayerEntity);
     }
@@ -330,17 +327,17 @@ public abstract class PlayerManager {
             if (entity.hasPlayerRider()) {
                 LOGGER.debug("Removing player mount");
                 serverPlayerEntity.stopRiding();
-                serverWorld.removeEntityNow(entity);
+                serverWorld.m_53832040(entity);
 
                 for (Entity entity2 : entity.getAllUniquePassengers()) {
-                    serverWorld.removeEntityNow(entity2);
+                    serverWorld.m_53832040(entity2);
                 }
 
                 serverWorld.m_27928573(serverPlayerEntity.chunkX, serverPlayerEntity.chunkZ).markDirty();
             }
         }
 
-        serverWorld.removeEntity(serverPlayerEntity);
+        serverWorld.m_85914574(serverPlayerEntity);
         serverWorld.getChunkSource().m_38786195(serverPlayerEntity);
         serverPlayerEntity.getAdvancements().stopListening();
         this.players.remove(serverPlayerEntity);
@@ -422,7 +419,7 @@ public abstract class PlayerManager {
         serverPlayerEntity.getServerWorld().getEntityMap().onEntityRemoved(serverPlayerEntity);
         serverPlayerEntity.getServerWorld().getChunkSource().m_38786195(serverPlayerEntity);
         this.players.remove(serverPlayerEntity);
-        this.server.getWorld(serverPlayerEntity.dimension).removeEntityNow(serverPlayerEntity);
+        this.server.getWorld(serverPlayerEntity.dimension).m_53832040(serverPlayerEntity);
         BlockPos blockPos = serverPlayerEntity.getSpawnPoint();
         boolean bl2 = serverPlayerEntity.isRespawnForced();
         serverPlayerEntity.dimension = dimensionType;
@@ -479,7 +476,7 @@ public abstract class PlayerManager {
         this.sendWorldInfo(serverPlayerEntity2, serverWorld);
         this.updatePermissions(serverPlayerEntity2);
         serverWorld.getChunkSource().m_42139205(serverPlayerEntity2);
-        serverWorld.addEntity(serverPlayerEntity2);
+        serverWorld.m_82603953(serverPlayerEntity2);
         this.players.add(serverPlayerEntity2);
         this.playersByUuid.put(serverPlayerEntity2.getUuid(), serverPlayerEntity2);
         serverPlayerEntity2.initMenu();
@@ -508,9 +505,9 @@ public abstract class PlayerManager {
                 )
             );
         this.updatePermissions(serverPlayerEntity);
-        serverWorld.removeEntityNow(serverPlayerEntity);
+        serverWorld.m_53832040(serverPlayerEntity);
         serverPlayerEntity.removed = false;
-        this.changeDimension(serverPlayerEntity, dimensionType2, serverWorld, serverWorld2);
+        changeDimension(serverPlayerEntity, dimensionType2, serverWorld, serverWorld2);
         this.onChangedDimension(serverPlayerEntity, serverWorld);
         serverPlayerEntity.networkHandler
             .teleport(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, serverPlayerEntity.yaw, serverPlayerEntity.pitch);
@@ -524,25 +521,25 @@ public abstract class PlayerManager {
         }
     }
 
-    public void changeDimension(Entity entity, DimensionType dimensionType, ServerWorld serverWorld, ServerWorld serverWorld2) {
-        double d = entity.x;
-        double e = entity.z;
+    private static void changeDimension(ServerPlayerEntity serverPlayerEntity, DimensionType dimensionType, ServerWorld serverWorld, ServerWorld serverWorld2) {
+        double d = serverPlayerEntity.x;
+        double e = serverPlayerEntity.z;
         double f = 8.0;
-        float g = entity.yaw;
+        float g = serverPlayerEntity.yaw;
         serverWorld.m_29372137().push("moving");
-        if (entity.dimension == DimensionType.NETHER) {
+        if (serverPlayerEntity.dimension == DimensionType.NETHER) {
             d = MathHelper.clamp(d / 8.0, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
             e = MathHelper.clamp(e / 8.0, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
-            entity.setPositionAndAngles(d, entity.y, e, entity.yaw, entity.pitch);
-            if (entity.isAlive()) {
-                serverWorld.tickEntity(entity, false);
+            serverPlayerEntity.setPositionAndAngles(d, serverPlayerEntity.y, e, serverPlayerEntity.yaw, serverPlayerEntity.pitch);
+            if (serverPlayerEntity.isAlive()) {
+                serverWorld.m_45841536(serverPlayerEntity);
             }
-        } else if (entity.dimension == DimensionType.OVERWORLD) {
+        } else if (serverPlayerEntity.dimension == DimensionType.OVERWORLD) {
             d = MathHelper.clamp(d * 8.0, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
             e = MathHelper.clamp(e * 8.0, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
-            entity.setPositionAndAngles(d, entity.y, e, entity.yaw, entity.pitch);
-            if (entity.isAlive()) {
-                serverWorld.tickEntity(entity, false);
+            serverPlayerEntity.setPositionAndAngles(d, serverPlayerEntity.y, e, serverPlayerEntity.yaw, serverPlayerEntity.pitch);
+            if (serverPlayerEntity.isAlive()) {
+                serverWorld.m_45841536(serverPlayerEntity);
             }
         } else {
             BlockPos blockPos;
@@ -553,11 +550,11 @@ public abstract class PlayerManager {
             }
 
             d = blockPos.getX();
-            entity.y = blockPos.getY();
+            serverPlayerEntity.y = blockPos.getY();
             e = blockPos.getZ();
-            entity.setPositionAndAngles(d, entity.y, e, 90.0F, 0.0F);
-            if (entity.isAlive()) {
-                serverWorld.tickEntity(entity, false);
+            serverPlayerEntity.setPositionAndAngles(d, serverPlayerEntity.y, e, 90.0F, 0.0F);
+            if (serverPlayerEntity.isAlive()) {
+                serverWorld.m_45841536(serverPlayerEntity);
             }
         }
 
@@ -566,17 +563,17 @@ public abstract class PlayerManager {
             serverWorld.m_29372137().push("placing");
             d = MathHelper.clamp((int)d, -29999872, 29999872);
             e = MathHelper.clamp((int)e, -29999872, 29999872);
-            if (entity.isAlive()) {
-                entity.setPositionAndAngles(d, entity.y, e, entity.yaw, entity.pitch);
-                serverWorld2.getPortalForcer().onDimensionChanged(entity, g);
-                serverWorld2.addEntity(entity);
-                serverWorld2.tickEntity(entity, false);
+            if (serverPlayerEntity.isAlive()) {
+                serverPlayerEntity.setPositionAndAngles(d, serverPlayerEntity.y, e, serverPlayerEntity.yaw, serverPlayerEntity.pitch);
+                serverWorld2.getPortalForcer().onDimensionChanged(serverPlayerEntity, g);
+                serverWorld2.m_27906731(serverPlayerEntity);
+                serverWorld2.m_45841536(serverPlayerEntity);
             }
 
             serverWorld.m_29372137().pop();
         }
 
-        entity.setWorld(serverWorld2);
+        serverPlayerEntity.setWorld(serverWorld2);
     }
 
     public void tick() {

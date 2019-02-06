@@ -6,9 +6,13 @@ import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.PngInfo;
 import com.mojang.blaze3d.platform.TextureUtil;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -16,6 +20,7 @@ import net.minecraft.client.resource.metadata.AnimationMetadata;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.unmapped.C_74621486;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -28,67 +33,82 @@ import org.apache.logging.log4j.Logger;
 public class TextureAtlas extends AbstractTexture implements TickableTexture {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Identifier BLOCKS_LOCATION = new Identifier("textures/atlas/blocks.png");
+    public static final Identifier f_04249339 = new Identifier("textures/atlas/particles.png");
     private final List<TextureAtlasSprite> animatedSprites = Lists.newArrayList();
     private final Set<Identifier> spritesToLoad = Sets.newHashSet();
     private final Map<Identifier, TextureAtlasSprite> stitchedSprites = Maps.newHashMap();
     private final String path;
+    private final int f_64663714;
     private int maxMipLevel;
     private final TextureAtlasSprite missingSprite = MissingTextureAtlasSprite.getInstance();
 
     public TextureAtlas(String string) {
         this.path = string;
+        this.f_64663714 = Minecraft.getMaxTextureSize();
     }
 
     @Override
     public void load(ResourceManager resourceManager) throws IOException {
     }
 
-    public void load(ResourceManager resourceManager, Iterable<Identifier> iterable) {
+    public void m_70235832(TextureAtlas.C_59162852 c_59162852) {
         this.spritesToLoad.clear();
-        iterable.forEach(identifier -> this.registerSprite(resourceManager, identifier));
-        this.loadAndStitch(resourceManager);
+        this.spritesToLoad.addAll(c_59162852.f_32692346);
+        LOGGER.info("Created: {}x{} {}-atlas", c_59162852.f_19485401, c_59162852.f_70918076, this.path);
+        TextureUtil.m_46691186(this.getGlId(), this.maxMipLevel, c_59162852.f_19485401, c_59162852.f_70918076);
+        this.clear();
+
+        for (TextureAtlasSprite textureAtlasSprite : c_59162852.f_44006754) {
+            this.stitchedSprites.put(textureAtlasSprite.getName(), textureAtlasSprite);
+
+            try {
+                textureAtlasSprite.clearFrames();
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Stitching texture atlas");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Texture being stitched together");
+                crashReportCategory.add("Atlas path", this.path);
+                crashReportCategory.add("Sprite", textureAtlasSprite);
+                throw new CrashException(crashReport);
+            }
+
+            if (textureAtlasSprite.isAnimated()) {
+                this.animatedSprites.add(textureAtlasSprite);
+            }
+        }
     }
 
-    public void loadAndStitch(ResourceManager resourceManager) {
-        int i = Minecraft.getMaxTextureSize();
+    public TextureAtlas.C_59162852 m_29655603(ResourceManager resourceManager, Iterable<Identifier> iterable, C_74621486 c_74621486) {
+        Set<Identifier> set = Sets.newHashSet();
+        c_74621486.push("preparing");
+        iterable.forEach(identifier -> {
+            if (identifier == null) {
+                throw new IllegalArgumentException("Location cannot be null!");
+            }
+
+            set.add(identifier);
+        });
+        int i = this.f_64663714;
         Stitcher stitcher = new Stitcher(i, i, 0, this.maxMipLevel);
-        this.clear();
         int j = Integer.MAX_VALUE;
         int k = 1 << this.maxMipLevel;
+        c_74621486.swap("extracting_frames");
 
-        for (Identifier identifier : this.spritesToLoad) {
-            if (!this.missingSprite.getName().equals(identifier)) {
-                Identifier identifier2 = this.getResourceId(identifier);
-
-                TextureAtlasSprite textureAtlasSprite;
-                try (Resource resource = resourceManager.getResource(identifier2)) {
-                    PngInfo pngInfo = new PngInfo(resource.toString(), resource.asStream());
-                    AnimationMetadata animationMetadata = resource.getMetadata(AnimationMetadata.SERIALIZER);
-                    textureAtlasSprite = new TextureAtlasSprite(identifier, pngInfo, animationMetadata);
-                } catch (RuntimeException runtimeException) {
-                    LOGGER.error("Unable to parse metadata from {} : {}", identifier2, runtimeException);
-                    continue;
-                } catch (IOException iOException) {
-                    LOGGER.error("Using missing texture, unable to load {} : {}", identifier2, iOException);
-                    continue;
-                }
-
-                j = Math.min(j, Math.min(textureAtlasSprite.getWidth(), textureAtlasSprite.getHeight()));
-                int l = Math.min(Integer.lowestOneBit(textureAtlasSprite.getWidth()), Integer.lowestOneBit(textureAtlasSprite.getHeight()));
-                if (l < k) {
-                    LOGGER.warn(
-                        "Texture {} with size {}x{} limits mip level from {} to {}",
-                        identifier2,
-                        textureAtlasSprite.getWidth(),
-                        textureAtlasSprite.getHeight(),
-                        MathHelper.log2(k),
-                        MathHelper.log2(l)
-                    );
-                    k = l;
-                }
-
-                stitcher.registerSprite(textureAtlasSprite);
+        for (TextureAtlasSprite textureAtlasSprite : this.m_50970647(resourceManager, set)) {
+            j = Math.min(j, Math.min(textureAtlasSprite.getWidth(), textureAtlasSprite.getHeight()));
+            int l = Math.min(Integer.lowestOneBit(textureAtlasSprite.getWidth()), Integer.lowestOneBit(textureAtlasSprite.getHeight()));
+            if (l < k) {
+                LOGGER.warn(
+                    "Texture {} with size {}x{} limits mip level from {} to {}",
+                    textureAtlasSprite.getName(),
+                    textureAtlasSprite.getWidth(),
+                    textureAtlasSprite.getHeight(),
+                    MathHelper.log2(k),
+                    MathHelper.log2(l)
+                );
+                k = l;
             }
+
+            stitcher.registerSprite(textureAtlasSprite);
         }
 
         int m = Math.min(j, k);
@@ -98,8 +118,11 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
             this.maxMipLevel = n;
         }
 
+        c_74621486.swap("mipmapping");
         this.missingSprite.applyMipmaps(this.maxMipLevel);
+        c_74621486.swap("register");
         stitcher.registerSprite(this.missingSprite);
+        c_74621486.swap("stitching");
 
         try {
             stitcher.stitch();
@@ -107,28 +130,61 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
             throw stitcherException;
         }
 
-        LOGGER.info("Created: {}x{} {}-atlas", stitcher.getWidth(), stitcher.getHeight(), this.path);
-        TextureUtil.m_46691186(this.getGlId(), this.maxMipLevel, stitcher.getWidth(), stitcher.getHeight());
+        c_74621486.swap("loading");
+        List<TextureAtlasSprite> list = this.m_97792833(resourceManager, stitcher);
+        c_74621486.pop();
+        return new TextureAtlas.C_59162852(set, stitcher.getWidth(), stitcher.getHeight(), list);
+    }
 
-        for (TextureAtlasSprite textureAtlasSprite4 : stitcher.collectSprites()) {
-            if (textureAtlasSprite4 == this.missingSprite || this.loadSprite(resourceManager, textureAtlasSprite4)) {
-                this.stitchedSprites.put(textureAtlasSprite4.getName(), textureAtlasSprite4);
+    private Collection<TextureAtlasSprite> m_50970647(ResourceManager resourceManager, Set<Identifier> set) {
+        List<CompletableFuture<?>> list = new ArrayList<>();
+        ConcurrentLinkedQueue<TextureAtlasSprite> concurrentLinkedQueue = new ConcurrentLinkedQueue<>();
 
-                try {
-                    textureAtlasSprite4.clearFrames();
-                } catch (Throwable throwable) {
-                    CrashReport crashReport = CrashReport.of(throwable, "Stitching texture atlas");
-                    CrashReportCategory crashReportCategory = crashReport.addCategory("Texture being stitched together");
-                    crashReportCategory.add("Atlas path", this.path);
-                    crashReportCategory.add("Sprite", textureAtlasSprite4);
-                    throw new CrashException(crashReport);
-                }
+        for (Identifier identifier : set) {
+            if (!this.missingSprite.getName().equals(identifier)) {
+                list.add(CompletableFuture.runAsync(() -> {
+                    Identifier identifier2 = this.getResourceId(identifier);
 
-                if (textureAtlasSprite4.isAnimated()) {
-                    this.animatedSprites.add(textureAtlasSprite4);
-                }
+                    TextureAtlasSprite textureAtlasSprite;
+                    try (Resource resource = resourceManager.getResource(identifier2)) {
+                        PngInfo pngInfo = new PngInfo(resource.toString(), resource.asStream());
+                        AnimationMetadata animationMetadata = resource.getMetadata(AnimationMetadata.SERIALIZER);
+                        textureAtlasSprite = new TextureAtlasSprite(identifier, pngInfo, animationMetadata);
+                    } catch (RuntimeException runtimeException) {
+                        LOGGER.error("Unable to parse metadata from {} : {}", identifier2, runtimeException);
+                        return;
+                    } catch (IOException iOException) {
+                        LOGGER.error("Using missing texture, unable to load {} : {}", identifier2, iOException);
+                        return;
+                    }
+
+                    concurrentLinkedQueue.add(textureAtlasSprite);
+                }));
             }
         }
+
+        CompletableFuture.allOf(list.toArray(new CompletableFuture[0])).join();
+        return concurrentLinkedQueue;
+    }
+
+    private List<TextureAtlasSprite> m_97792833(ResourceManager resourceManager, Stitcher stitcher) {
+        ConcurrentLinkedQueue<TextureAtlasSprite> concurrentLinkedQueue = new ConcurrentLinkedQueue<>();
+        List<CompletableFuture<?>> list = new ArrayList<>();
+
+        for (TextureAtlasSprite textureAtlasSprite : stitcher.collectSprites()) {
+            if (textureAtlasSprite == this.missingSprite) {
+                concurrentLinkedQueue.add(textureAtlasSprite);
+            } else {
+                list.add(CompletableFuture.runAsync(() -> {
+                    if (this.loadSprite(resourceManager, textureAtlasSprite)) {
+                        concurrentLinkedQueue.add(textureAtlasSprite);
+                    }
+                }));
+            }
+        }
+
+        CompletableFuture.allOf(list.toArray(new CompletableFuture[0])).join();
+        return new ArrayList<>(concurrentLinkedQueue);
     }
 
     private boolean loadSprite(ResourceManager resourceManager, TextureAtlasSprite textureAtlasSprite) {
@@ -178,14 +234,6 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
         }
     }
 
-    public void registerSprite(ResourceManager resourceManager, Identifier identifier) {
-        if (identifier == null) {
-            throw new IllegalArgumentException("Location cannot be null!");
-        }
-
-        this.spritesToLoad.add(identifier);
-    }
-
     @Override
     public void tick() {
         this.bindAndTick();
@@ -207,6 +255,21 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
 
         this.stitchedSprites.clear();
         this.animatedSprites.clear();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class C_59162852 {
+        final Set<Identifier> f_32692346;
+        final int f_19485401;
+        final int f_70918076;
+        final List<TextureAtlasSprite> f_44006754;
+
+        public C_59162852(Set<Identifier> set, int i, int j, List<TextureAtlasSprite> list) {
+            this.f_32692346 = set;
+            this.f_19485401 = i;
+            this.f_70918076 = j;
+            this.f_44006754 = list;
+        }
     }
 }
 

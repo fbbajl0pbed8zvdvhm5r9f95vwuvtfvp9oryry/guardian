@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -80,43 +81,60 @@ public class TagCollection<T> {
         this.tags.clear();
     }
 
-    public void load(ResourceManager resourceManager) {
-        Map<Identifier, Tag.Builder<T>> map = Maps.newHashMap();
+    public CompletableFuture<Map<Identifier, Tag.Builder<T>>> load(ResourceManager resourceManager) {
+        return CompletableFuture.supplyAsync(
+            () -> {
+                Map<Identifier, Tag.Builder<T>> map = Maps.newHashMap();
 
-        for (Identifier identifier : resourceManager.listResources(this.dir, string -> string.endsWith(".json"))) {
-            String string = identifier.getPath();
-            Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(this.dir.length() + 1, string.length() - EXTENSION_LENGTH));
+                for (Identifier identifier : resourceManager.listResources(this.dir, stringx -> stringx.endsWith(".json"))) {
+                    String string = identifier.getPath();
+                    Identifier identifier2 = new Identifier(
+                        identifier.getNamespace(), string.substring(this.dir.length() + 1, string.length() - EXTENSION_LENGTH)
+                    );
 
-            try {
-                for (Resource resource : resourceManager.getResources(identifier)) {
                     try {
-                        JsonObject jsonObject = JsonUtils.fromJson(GSON, IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8), JsonObject.class);
-                        if (jsonObject == null) {
-                            LOGGER.error(
-                                "Couldn't load {} tag list {} from {} in data pack {} as it's empty or null",
-                                this.name,
-                                identifier2,
-                                identifier,
-                                resource.getSourceName()
-                            );
-                        } else {
-                            Tag.Builder<T> builder = map.getOrDefault(identifier2, Tag.Builder.create());
-                            builder.add(this.getter, jsonObject);
-                            map.put(identifier2, builder);
+                        for (Resource resource : resourceManager.getResources(identifier)) {
+                            try {
+                                JsonObject jsonObject = JsonUtils.fromJson(
+                                    GSON, IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8), JsonObject.class
+                                );
+                                if (jsonObject == null) {
+                                    LOGGER.error(
+                                        "Couldn't load {} tag list {} from {} in data pack {} as it's empty or null",
+                                        this.name,
+                                        identifier2,
+                                        identifier,
+                                        resource.getSourceName()
+                                    );
+                                } else {
+                                    Tag.Builder<T> builder = map.getOrDefault(identifier2, Tag.Builder.create());
+                                    builder.add(this.getter, jsonObject);
+                                    map.put(identifier2, builder);
+                                }
+                            } catch (IOException | RuntimeException exception) {
+                                LOGGER.error(
+                                    "Couldn't read {} tag list {} from {} in data pack {}",
+                                    this.name,
+                                    identifier2,
+                                    identifier,
+                                    resource.getSourceName(),
+                                    exception
+                                );
+                            } finally {
+                                IOUtils.closeQuietly(resource);
+                            }
                         }
-                    } catch (IOException | RuntimeException exception) {
-                        LOGGER.error(
-                            "Couldn't read {} tag list {} from {} in data pack {}", this.name, identifier2, identifier, resource.getSourceName(), exception
-                        );
-                    } finally {
-                        IOUtils.closeQuietly(resource);
+                    } catch (IOException iOException) {
+                        LOGGER.error("Couldn't read {} tag list {} from {}", this.name, identifier2, identifier, iOException);
                     }
                 }
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't read {} tag list {} from {}", this.name, identifier2, identifier, iOException);
-            }
-        }
 
+                return map;
+            }
+        );
+    }
+
+    public void m_13503122(Map<Identifier, Tag.Builder<T>> map) {
         while (!map.isEmpty()) {
             boolean bl = false;
             Iterator<Entry<Identifier, Tag.Builder<T>>> iterator = map.entrySet().iterator();

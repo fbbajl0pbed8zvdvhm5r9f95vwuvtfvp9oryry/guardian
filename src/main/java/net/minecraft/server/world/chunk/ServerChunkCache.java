@@ -26,6 +26,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.ChunkHolder;
 import net.minecraft.server.ChunkMap;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_27121018;
 import net.minecraft.unmapped.C_41155727;
 import net.minecraft.unmapped.C_60332046;
@@ -54,7 +55,7 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
     private static final List<ChunkStatus> f_04831459 = ChunkStatus.m_82504149();
     private final C_41155727 f_68956462;
     private final AbstractChunkGenerator<?> generator;
-    private final World world;
+    private final ServerWorld world;
     private final Thread f_50264301;
     private final ChunkMap f_30559579;
     private final Queue<Runnable> f_19995933 = Queues.newConcurrentLinkedQueue();
@@ -67,7 +68,7 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
     private boolean f_11324694 = true;
 
     public ServerChunkCache(
-        World world,
+        ServerWorld serverWorld,
         File file,
         DataFixer dataFixer,
         StructureManager structureManager,
@@ -77,14 +78,14 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
         C_27121018 c_27121018,
         Supplier<SavedDataStorage> supplier
     ) {
-        this.world = world;
+        this.world = serverWorld;
         this.generator = abstractChunkGenerator;
         this.f_50264301 = Thread.currentThread();
-        File file2 = new File(world.getDimension().getType().getDir(file), "data");
+        File file2 = new File(serverWorld.getDimension().getType().getDir(file), "data");
         file2.mkdirs();
         this.f_66959253 = new SavedDataStorage(file2, dataFixer);
         this.f_66201429 = new C_60332046(
-            world, file, dataFixer, structureManager, executor, this, this.f_19995933::add, this, this.getGenerator(), c_27121018, supplier
+            serverWorld, file, dataFixer, structureManager, executor, this, this.f_19995933::add, this, this.getGenerator(), c_27121018, supplier
         );
         this.f_30559579 = this.f_66201429.m_77331163();
         this.f_68956462 = this.f_66201429.m_64107165();
@@ -309,7 +310,7 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
             BlockPos blockPos = this.world.getSpawnPoint();
             boolean bl3 = worldData.getTime() % 400L == 0L;
             MobCategory[] mobCategorys = MobCategory.values();
-            Object2IntMap<MobCategory> object2IntMap = this.world.m_71550204();
+            Object2IntMap<MobCategory> object2IntMap = this.world.m_19392405();
             ObjectBidirectionalIterator<Entry<ChunkHolder>> objectBidirectionalIterator = this.f_66201429.m_35163247();
 
             while (objectBidirectionalIterator.hasNext()) {
@@ -339,7 +340,7 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_15003
                             this.world.m_29372137().pop();
                         }
 
-                        this.world.m_06812805(worldChunk, j);
+                        this.world.m_16299344(worldChunk, j);
                     }
                 }
             }

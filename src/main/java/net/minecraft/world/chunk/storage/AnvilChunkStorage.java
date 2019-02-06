@@ -108,7 +108,9 @@ public class AnvilChunkStorage {
                 WorldChunkSection worldChunkSection = new WorldChunkSection(m << 4);
                 worldChunkSection.getBlockStateStorage().read(nbtCompound3.getList("Palette", 10), nbtCompound3.getLongArray("BlockStates"));
                 worldChunkSection.validateBlockCounters();
-                worldChunkSections[m] = worldChunkSection;
+                if (!worldChunkSection.isEmpty()) {
+                    worldChunkSections[m] = worldChunkSection;
+                }
             }
 
             if (bl) {
@@ -400,7 +402,10 @@ public class AnvilChunkStorage {
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound2 = nbtList.getCompound(i);
-            EntityType.m_65871966(nbtCompound2, world, worldChunk);
+            EntityType.m_55077533(nbtCompound2, world, entity -> {
+                worldChunk.addEntity(entity);
+                return entity;
+            });
             worldChunk.setHasEntities(true);
         }
 

@@ -52,7 +52,6 @@ public class ItemModelShaper {
 
     public void register(Item item, ModelIdentifier modelIdentifier) {
         this.models.put(index(item), modelIdentifier);
-        this.modelCache.put(index(item), this.manager.getModel(modelIdentifier));
     }
 
     public ModelManager getManager() {

@@ -42,5 +42,10 @@ public class C_29808977 implements C_63290426 {
     public int m_44448188() {
         return 0;
     }
+
+    @Override
+    public String m_74989049() {
+        return "";
+    }
 }
 

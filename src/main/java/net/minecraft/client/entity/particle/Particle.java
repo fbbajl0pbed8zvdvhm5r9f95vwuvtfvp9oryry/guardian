@@ -5,8 +5,8 @@ import java.util.Random;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.entity.Entity;
+import net.minecraft.unmapped.C_47379217;
 import net.minecraft.unmapped.C_70593968;
 import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
@@ -16,7 +16,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class Particle {
+public abstract class Particle {
     private static final Box EMPTY_SHAPE = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     protected final World world;
     protected double lastX;
@@ -30,24 +30,18 @@ public class Particle {
     protected double velocityZ;
     private Box shape = EMPTY_SHAPE;
     protected boolean onGround;
-    protected boolean hasPhysics;
+    protected boolean hasPhysics = true;
     protected boolean removed;
     protected float shapeWidth = 0.6F;
     protected float shapeHeight = 1.8F;
     protected final Random random = new Random();
-    protected int spriteRow;
-    protected int spriteColumn;
-    protected final float offsetU;
-    protected final float offsetV;
     protected int age;
     protected int lifetime;
-    protected float size;
     protected float gravity;
-    protected float red;
-    protected float green;
-    protected float blue;
+    protected float red = 1.0F;
+    protected float green = 1.0F;
+    protected float blue = 1.0F;
     protected float alpha = 1.0F;
-    protected TextureAtlasSprite sprite;
     protected float roll;
     protected float lastRoll;
     public static double lerpCameraX;
@@ -62,15 +56,7 @@ public class Particle {
         this.lastX = d;
         this.lastY = e;
         this.lastZ = f;
-        this.red = 1.0F;
-        this.green = 1.0F;
-        this.blue = 1.0F;
-        this.offsetU = this.random.nextFloat() * 3.0F;
-        this.offsetV = this.random.nextFloat() * 3.0F;
-        this.size = (this.random.nextFloat() * 0.5F + 0.5F) * 2.0F;
         this.lifetime = (int)(4.0F / (this.random.nextFloat() * 0.9F + 0.1F));
-        this.age = 0;
-        this.hasPhysics = true;
     }
 
     public Particle(World world, double d, double e, double f, double g, double h, double i) {
@@ -94,7 +80,6 @@ public class Particle {
 
     public Particle multiplySize(float f) {
         this.setShape(0.2F * f, 0.2F * f);
-        this.size *= f;
         return this;
     }
 
@@ -104,24 +89,8 @@ public class Particle {
         this.blue = h;
     }
 
-    public void setAlpha(float f) {
+    protected void setAlpha(float f) {
         this.alpha = f;
-    }
-
-    public boolean hasNoDepth() {
-        return false;
-    }
-
-    public float getRed() {
-        return this.red;
-    }
-
-    public float getGreen() {
-        return this.green;
-    }
-
-    public float getBlue() {
-        return this.blue;
     }
 
     public void setLifetime(int i) {
@@ -138,106 +107,22 @@ public class Particle {
         this.lastZ = this.z;
         if (this.age++ >= this.lifetime) {
             this.remove();
-        }
-
-        this.velocityY = this.velocityY - 0.04 * this.gravity;
-        this.move(this.velocityX, this.velocityY, this.velocityZ);
-        this.velocityX *= 0.98F;
-        this.velocityY *= 0.98F;
-        this.velocityZ *= 0.98F;
-        if (this.onGround) {
-            this.velocityX *= 0.7F;
-            this.velocityZ *= 0.7F;
-        }
-    }
-
-    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
-        float l = this.spriteRow / 32.0F;
-        float m = l + 0.03121875F;
-        float n = this.spriteColumn / 32.0F;
-        float o = n + 0.03121875F;
-        float p = 0.1F * this.size;
-        if (this.sprite != null) {
-            l = this.sprite.getUMin();
-            m = this.sprite.getUMax();
-            n = this.sprite.getVMin();
-            o = this.sprite.getVMax();
-        }
-
-        float q = (float)(MathHelper.m_23874002(f, this.lastX, this.x) - lerpCameraX);
-        float r = (float)(MathHelper.m_23874002(f, this.lastY, this.y) - lerpCameraY);
-        float s = (float)(MathHelper.m_23874002(f, this.lastZ, this.z) - lerpCameraZ);
-        int t = this.getLightColor(f);
-        int u = t >> 16 & 65535;
-        int v = t & 65535;
-        Vec3d[] vec3ds = new Vec3d[]{
-            new Vec3d(-g * p - j * p, -h * p, -i * p - k * p),
-            new Vec3d(-g * p + j * p, h * p, -i * p + k * p),
-            new Vec3d(g * p + j * p, h * p, i * p + k * p),
-            new Vec3d(g * p - j * p, -h * p, i * p - k * p)
-        };
-        if (this.roll != 0.0F) {
-            float w = MathHelper.m_59757993(f, this.lastRoll, this.roll);
-            float x = MathHelper.cos(w * 0.5F);
-            float y = MathHelper.sin(w * 0.5F) * (float)cameraPos.x;
-            float z = MathHelper.sin(w * 0.5F) * (float)cameraPos.y;
-            float ab = MathHelper.sin(w * 0.5F) * (float)cameraPos.z;
-            Vec3d vec3d = new Vec3d(y, z, ab);
-
-            for (int bb = 0; bb < 4; bb++) {
-                vec3ds[bb] = vec3d.scale(2.0 * vec3ds[bb].dot(vec3d))
-                    .add(vec3ds[bb].scale(x * x - vec3d.dot(vec3d)))
-                    .add(vec3d.cross(vec3ds[bb]).scale(2.0F * x));
+        } else {
+            this.velocityY = this.velocityY - 0.04 * this.gravity;
+            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            this.velocityX *= 0.98F;
+            this.velocityY *= 0.98F;
+            this.velocityZ *= 0.98F;
+            if (this.onGround) {
+                this.velocityX *= 0.7F;
+                this.velocityZ *= 0.7F;
             }
         }
-
-        bufferBuilder.vertex(q + vec3ds[0].x, r + vec3ds[0].y, s + vec3ds[0].z)
-            .texture(m, o)
-            .color(this.red, this.green, this.blue, this.alpha)
-            .texture(u, v)
-            .nextVertex();
-        bufferBuilder.vertex(q + vec3ds[1].x, r + vec3ds[1].y, s + vec3ds[1].z)
-            .texture(m, n)
-            .color(this.red, this.green, this.blue, this.alpha)
-            .texture(u, v)
-            .nextVertex();
-        bufferBuilder.vertex(q + vec3ds[2].x, r + vec3ds[2].y, s + vec3ds[2].z)
-            .texture(l, n)
-            .color(this.red, this.green, this.blue, this.alpha)
-            .texture(u, v)
-            .nextVertex();
-        bufferBuilder.vertex(q + vec3ds[3].x, r + vec3ds[3].y, s + vec3ds[3].z)
-            .texture(l, o)
-            .color(this.red, this.green, this.blue, this.alpha)
-            .texture(u, v)
-            .nextVertex();
     }
 
-    public int getAtlasType() {
-        return 0;
-    }
+    public abstract void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k);
 
-    public void setTexture(TextureAtlasSprite textureAtlasSprite) {
-        int i = this.getAtlasType();
-        if (i == 1) {
-            this.sprite = textureAtlasSprite;
-        } else {
-            throw new RuntimeException("Invalid call to Particle.setTex, use coordinate methods");
-        }
-    }
-
-    public void setTextureCoordinates(int i) {
-        if (this.getAtlasType() != 0) {
-            throw new RuntimeException("Invalid call to Particle.setMiscTex");
-        }
-
-        this.spriteRow = i % 16;
-        this.spriteColumn = i / 16;
-    }
-
-    public void incrementSpriteRow() {
-        this.spriteRow++;
-    }
+    public abstract C_47379217 m_14529142();
 
     @Override
     public String toString() {
@@ -317,7 +202,7 @@ public class Particle {
         this.z = (box.minZ + box.maxZ) / 2.0;
     }
 
-    public int getLightColor(float f) {
+    protected int getLightColor(float f) {
         BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
         return this.world.isChunkLoaded(blockPos) ? this.world.getLightColor(blockPos, 0) : 0;
     }

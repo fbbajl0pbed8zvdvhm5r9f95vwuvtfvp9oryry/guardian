@@ -120,7 +120,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
 
     @Override
     public void remove() {
-        if (this.dropContents) {
+        if (!this.world.isClient && this.dropContents) {
             InventoryUtils.dropItems(this.world, this, this);
         }
 

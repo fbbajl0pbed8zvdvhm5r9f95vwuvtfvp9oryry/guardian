@@ -6,6 +6,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.sound.system.SoundEngine;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
@@ -59,6 +60,13 @@ public class SoundPool implements SoundContainer<Sound> {
     @Nullable
     public Text getSubtitle() {
         return this.subtitle;
+    }
+
+    @Override
+    public void m_01898177(SoundEngine soundEngine) {
+        for (SoundContainer<Sound> soundContainer : this.containers) {
+            soundContainer.m_01898177(soundEngine);
+        }
     }
 }
 

@@ -217,6 +217,10 @@ public abstract class Entity implements Nameable, CommandSource {
         this.setSize(entityType.m_20079164(), entityType.m_39357292());
     }
 
+    public boolean isSpectator() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public void m_33357175(double d, double e, double f) {
         this.lastKnownX = EntityMoveS2CPacket.m_84703404(d);
@@ -1536,6 +1540,10 @@ public abstract class Entity implements Nameable, CommandSource {
             return null;
         }
 
+        if (this.world.isClient) {
+            return null;
+        }
+
         ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y + f, this.z, itemStack);
         itemEntity.setDefaultPickUpDelay();
         this.world.addEntity(itemEntity);
@@ -1914,16 +1922,14 @@ public abstract class Entity implements Nameable, CommandSource {
         Direction direction = Direction.UP;
         double g = Double.MAX_VALUE;
 
-        for (Direction direction2 : Direction.values()) {
-            if (direction2 != Direction.DOWN) {
-                mutable.set(blockPos).move(direction);
-                if (!Block.isShapeFullBlock(this.world.getBlockState(mutable).getCollisionShape(this.world, mutable))) {
-                    double h = vec3d.m_06705660(direction2.getAxis());
-                    double i = direction2.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0 - h : h;
-                    if (i < g) {
-                        g = i;
-                        direction = direction2;
-                    }
+        for (Direction direction2 : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.UP}) {
+            mutable.set(blockPos).move(direction2);
+            if (!Block.isShapeFullBlock(this.world.getBlockState(mutable).getCollisionShape(this.world, mutable))) {
+                double h = vec3d.m_06705660(direction2.getAxis());
+                double i = direction2.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0 - h : h;
+                if (i < g) {
+                    g = i;
+                    direction = direction2;
                 }
             }
         }
@@ -2051,7 +2057,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 this.dimension = DimensionType.OVERWORLD;
             }
 
-            this.world.removeEntity(this);
+            ((ServerWorld)this.world).m_85914574(this);
             this.removed = false;
             this.world.m_29372137().push("reposition");
             BlockPos blockPos;
@@ -2078,7 +2084,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 blockPos = new BlockPos(this);
             }
 
-            serverWorld.tickEntity(this, false);
+            serverWorld.m_45841536(this);
             this.world.m_29372137().swap("reloading");
             Entity entity = this.getType().create(serverWorld2);
             if (entity != null) {
@@ -2092,9 +2098,9 @@ public abstract class Entity implements Nameable, CommandSource {
 
                 boolean bl = entity.teleporting;
                 entity.teleporting = true;
-                serverWorld2.addEntity(entity);
+                serverWorld2.m_82460173(entity);
                 entity.teleporting = bl;
-                serverWorld2.tickEntity(entity, false);
+                serverWorld2.m_45841536(entity);
             }
 
             this.removed = true;
@@ -2217,7 +2223,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public void teleport(double d, double e, double f) {
         this.teleported = true;
         this.setPositionAndAngles(d, e, f, this.yaw, this.pitch);
-        this.world.tickEntity(this, false);
+        this.world.m_45841536(this);
     }
 
     @Environment(EnvType.CLIENT)

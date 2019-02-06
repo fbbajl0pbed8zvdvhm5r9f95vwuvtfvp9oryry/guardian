@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.entity.Entity;
+import net.minecraft.unmapped.C_47379217;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -26,6 +27,11 @@ public class EntityPickupParticle extends Particle {
         this.collector = entity2;
         this.lifetime = 3;
         this.offsetY = f;
+    }
+
+    @Override
+    public C_47379217 m_14529142() {
+        return C_47379217.f_59267516;
     }
 
     @Override
@@ -59,11 +65,6 @@ public class EntityPickupParticle extends Particle {
         if (this.age == this.lifetime) {
             this.remove();
         }
-    }
-
-    @Override
-    public int getAtlasType() {
-        return 3;
     }
 }
 
