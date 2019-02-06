@@ -6,41 +6,39 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.Utils;
+import net.minecraft.util.LazySupplier;
 
 @Environment(EnvType.CLIENT)
 public final class MissingTextureAtlasSprite extends TextureAtlasSprite {
     private static final Identifier LOCATION = new Identifier("missingno");
     @Nullable
     private static DynamicTexture texture;
-    private static final NativeImage IMAGE = new NativeImage(16, 16, false);
-    private static final MissingTextureAtlasSprite INSTANCE = Utils.make(() -> {
-        MissingTextureAtlasSprite missingTextureAtlasSprite = new MissingTextureAtlasSprite();
+    private static final LazySupplier<NativeImage> IMAGE = new LazySupplier<>(() -> {
+        NativeImage nativeImage = new NativeImage(16, 16, false);
         int i = -16777216;
         int j = -524040;
 
         for (int k = 0; k < 16; k++) {
             for (int l = 0; l < 16; l++) {
                 if (k < 8 ^ l < 8) {
-                    IMAGE.setPixelRGBA(l, k, -524040);
+                    nativeImage.setPixelRGBA(l, k, -524040);
                 } else {
-                    IMAGE.setPixelRGBA(l, k, -16777216);
+                    nativeImage.setPixelRGBA(l, k, -16777216);
                 }
             }
         }
 
-        IMAGE.untrack();
-        return missingTextureAtlasSprite;
+        nativeImage.untrack();
+        return nativeImage;
     });
 
     private MissingTextureAtlasSprite() {
         super(LOCATION, 16, 16);
-        this.mainImage = new NativeImage[1];
-        this.mainImage[0] = IMAGE;
+        this.mainImage = new NativeImage[]{IMAGE.get()};
     }
 
     public static MissingTextureAtlasSprite getInstance() {
-        return INSTANCE;
+        return new MissingTextureAtlasSprite();
     }
 
     public static Identifier getLocation() {
@@ -53,13 +51,12 @@ public final class MissingTextureAtlasSprite extends TextureAtlasSprite {
             this.mainImage[i].close();
         }
 
-        this.mainImage = new NativeImage[1];
-        this.mainImage[0] = IMAGE;
+        this.mainImage = new NativeImage[]{IMAGE.get()};
     }
 
     public static DynamicTexture getTexture() {
         if (texture == null) {
-            texture = new DynamicTexture(IMAGE);
+            texture = new DynamicTexture(IMAGE.get());
             Minecraft.getInstance().getTextureManager().register(LOCATION, texture);
         }
 

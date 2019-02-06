@@ -18,6 +18,9 @@ public interface ResourceManager {
 
     List<Resource> getResources(Identifier identifier) throws IOException;
 
+    @Environment(EnvType.CLIENT)
+    boolean m_2428323(Identifier identifier);
+
     Collection<Identifier> listResources(String string, Predicate<String> predicate);
 }
 

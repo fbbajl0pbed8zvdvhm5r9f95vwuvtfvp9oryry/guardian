@@ -312,28 +312,6 @@ public class DolphinEntity extends WaterMobEntity {
         }
     }
 
-    @Nullable
-    public ItemEntity throwItem(ItemStack itemStack) {
-        if (itemStack.isEmpty()) {
-            return null;
-        }
-
-        double d = this.y - 0.3F + this.getEyeHeight();
-        ItemEntity itemEntity = new ItemEntity(this.world, this.x, d, this.z, itemStack);
-        itemEntity.setPickUpDelay(40);
-        itemEntity.setThrower(this.getUuid());
-        float f = 0.3F;
-        itemEntity.velocityX = -MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * MathHelper.cos(this.pitch * (float) (Math.PI / 180.0)) * f;
-        itemEntity.velocityY = MathHelper.sin(this.pitch * (float) (Math.PI / 180.0)) * f * 1.5F;
-        itemEntity.velocityZ = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * MathHelper.cos(this.pitch * (float) (Math.PI / 180.0)) * f;
-        float g = this.random.nextFloat() * (float) (Math.PI * 2);
-        f = 0.02F * this.random.nextFloat();
-        itemEntity.velocityX = itemEntity.velocityX + MathHelper.cos(g) * f;
-        itemEntity.velocityZ = itemEntity.velocityZ + MathHelper.sin(g) * f;
-        this.world.addEntity(itemEntity);
-        return itemEntity;
-    }
-
     @Override
     public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
         return this.y > 45.0 && this.y < worldAccess.getSeaLevel() && worldAccess.getBiome(new BlockPos(this)) != Biomes.OCEAN
@@ -475,7 +453,7 @@ public class DolphinEntity extends WaterMobEntity {
         public void stop() {
             ItemStack itemStack = DolphinEntity.this.getEquipment(EquipmentSlot.MAIN_HAND);
             if (!itemStack.isEmpty()) {
-                DolphinEntity.this.throwItem(itemStack);
+                this.m_9696660(itemStack);
                 DolphinEntity.this.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.EMPTY);
                 this.cooldown = DolphinEntity.this.ticks + DolphinEntity.this.random.nextInt(100);
             }
@@ -487,10 +465,32 @@ public class DolphinEntity extends WaterMobEntity {
                 .getEntities(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
             ItemStack itemStack = DolphinEntity.this.getEquipment(EquipmentSlot.MAIN_HAND);
             if (!itemStack.isEmpty()) {
-                DolphinEntity.this.throwItem(itemStack);
+                this.m_9696660(itemStack);
                 DolphinEntity.this.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.EMPTY);
             } else if (!list.isEmpty()) {
                 DolphinEntity.this.getNavigation().moveTo(list.get(0), 1.2F);
+            }
+        }
+
+        private void m_9696660(ItemStack itemStack) {
+            if (!itemStack.isEmpty()) {
+                double d = DolphinEntity.this.y - 0.3F + DolphinEntity.this.getEyeHeight();
+                ItemEntity itemEntity = new ItemEntity(DolphinEntity.this.world, DolphinEntity.this.x, d, DolphinEntity.this.z, itemStack);
+                itemEntity.setPickUpDelay(40);
+                itemEntity.setThrower(DolphinEntity.this.getUuid());
+                float f = 0.3F;
+                itemEntity.velocityX = -MathHelper.sin(DolphinEntity.this.yaw * (float) (Math.PI / 180.0))
+                    * MathHelper.cos(DolphinEntity.this.pitch * (float) (Math.PI / 180.0))
+                    * f;
+                itemEntity.velocityY = MathHelper.sin(DolphinEntity.this.pitch * (float) (Math.PI / 180.0)) * f * 1.5F;
+                itemEntity.velocityZ = MathHelper.cos(DolphinEntity.this.yaw * (float) (Math.PI / 180.0))
+                    * MathHelper.cos(DolphinEntity.this.pitch * (float) (Math.PI / 180.0))
+                    * f;
+                float g = DolphinEntity.this.random.nextFloat() * (float) (Math.PI * 2);
+                f = 0.02F * DolphinEntity.this.random.nextFloat();
+                itemEntity.velocityX = itemEntity.velocityX + MathHelper.cos(g) * f;
+                itemEntity.velocityZ = itemEntity.velocityZ + MathHelper.sin(g) * f;
+                DolphinEntity.this.world.addEntity(itemEntity);
             }
         }
     }

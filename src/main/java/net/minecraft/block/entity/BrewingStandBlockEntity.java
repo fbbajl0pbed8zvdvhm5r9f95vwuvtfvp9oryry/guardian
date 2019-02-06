@@ -183,7 +183,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
             ItemStack itemStack2 = new ItemStack(itemStack.getItem().getRecipeRemainder());
             if (itemStack.isEmpty()) {
                 itemStack = itemStack2;
-            } else {
+            } else if (!this.world.isClient) {
                 InventoryUtils.dropItem(this.world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
             }
         }

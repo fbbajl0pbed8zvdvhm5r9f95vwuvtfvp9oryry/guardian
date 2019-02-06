@@ -77,8 +77,7 @@ public class ServerTickList<T> implements TickList<T> {
         while (iterator.hasNext()) {
             ScheduledTick<T> scheduledTick2 = iterator.next();
             iterator.remove();
-            int k = 0;
-            if (this.world.isAreaLoaded(scheduledTick2.pos.add(0, 0, 0), scheduledTick2.pos.add(0, 0, 0))) {
+            if (this.world.isChunkLoaded(scheduledTick2.pos)) {
                 try {
                     this.ticker.accept(scheduledTick2);
                 } catch (Throwable throwable) {
@@ -198,9 +197,7 @@ public class ServerTickList<T> implements TickList<T> {
     @Override
     public void scheduleTick(BlockPos blockPos, T object, int i, TickPriority tickPriority) {
         if (!this.filter.test(object)) {
-            if (this.world.isChunkLoaded(blockPos)) {
-                this.addTick(blockPos, object, i, tickPriority);
-            }
+            this.addTick(blockPos, object, i, tickPriority);
         }
     }
 

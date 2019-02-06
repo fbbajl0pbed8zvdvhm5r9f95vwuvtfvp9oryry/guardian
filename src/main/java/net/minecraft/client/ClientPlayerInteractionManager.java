@@ -81,10 +81,6 @@ public class ClientPlayerInteractionManager {
         this.gameMode.apply(this.minecraft.player.abilities);
     }
 
-    public void initPlayer(PlayerEntity playerEntity) {
-        playerEntity.yaw = -180.0F;
-    }
-
     public boolean hasStatusBars() {
         return this.gameMode.isSurvival();
     }
@@ -359,8 +355,8 @@ public class ClientPlayerInteractionManager {
         return interactionResultHolder.getResult();
     }
 
-    public LocalClientPlayerEntity createPlayer(World world, PlayerStats playerStats, ClientRecipeBook clientRecipeBook) {
-        return new LocalClientPlayerEntity(this.minecraft, world, this.networkHandler, playerStats, clientRecipeBook);
+    public LocalClientPlayerEntity createPlayer(ClientWorld clientWorld, PlayerStats playerStats, ClientRecipeBook clientRecipeBook) {
+        return new LocalClientPlayerEntity(this.minecraft, clientWorld, this.networkHandler, playerStats, clientRecipeBook);
     }
 
     public void attackEntity(PlayerEntity playerEntity, Entity entity) {

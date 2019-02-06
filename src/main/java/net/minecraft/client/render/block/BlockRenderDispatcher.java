@@ -12,7 +12,7 @@ import net.minecraft.client.resource.model.BasicBakedModel;
 import net.minecraft.client.world.color.BlockColors;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
+import net.minecraft.unmapped.C_4439974;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -20,7 +20,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockBiomeView;
 
 @Environment(EnvType.CLIENT)
-public class BlockRenderDispatcher implements ResourceReloadListener {
+public class BlockRenderDispatcher implements C_4439974 {
     private final BlockModelShaper modelShaper;
     private final BlockModelRenderer modelRenderer;
     private final AnimatedBlockEntityRenderer blockEntityRenderer = new AnimatedBlockEntityRenderer();
@@ -104,7 +104,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     }
 
     @Override
-    public void reload(ResourceManager resourceManager) {
+    public void m_8394980(ResourceManager resourceManager) {
         this.liquidRenderer.reload();
     }
 }

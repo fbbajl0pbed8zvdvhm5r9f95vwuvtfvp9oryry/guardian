@@ -1,21 +1,23 @@
 package net.minecraft.client.entity.particle;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.SimpleParticleType;
+import net.minecraft.unmapped.C_2206606;
+import net.minecraft.unmapped.C_3465323;
+import net.minecraft.unmapped.C_3535095;
+import net.minecraft.unmapped.C_9201077;
+import net.minecraft.unmapped.C_9875924;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class PortalParticle extends Particle {
-    private final float initialSize;
+public class PortalParticle extends C_3465323 {
     private final double initialX;
     private final double initialY;
     private final double initialZ;
 
-    protected PortalParticle(World world, double d, double e, double f, double g, double h, double i) {
-        super(world, d, e, f, g, h, i);
+    private PortalParticle(World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f);
         this.velocityX = g;
         this.velocityY = h;
         this.velocityZ = i;
@@ -25,14 +27,17 @@ public class PortalParticle extends Particle {
         this.initialX = this.x;
         this.initialY = this.y;
         this.initialZ = this.z;
+        this.f_2472743 = 0.1F * (this.random.nextFloat() * 0.2F + 0.5F);
         float j = this.random.nextFloat() * 0.6F + 0.4F;
-        this.size = this.random.nextFloat() * 0.2F + 0.5F;
-        this.initialSize = this.size;
         this.red = j * 0.9F;
         this.green = j * 0.3F;
         this.blue = j;
         this.lifetime = (int)(Math.random() * 10.0) + 40;
-        this.setTextureCoordinates((int)(Math.random() * 8.0));
+    }
+
+    @Override
+    public C_2206606 m_7185001() {
+        return C_2206606.f_2208636;
     }
 
     @Override
@@ -42,13 +47,12 @@ public class PortalParticle extends Particle {
     }
 
     @Override
-    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
-        float l = (this.age + f) / this.lifetime;
-        l = 1.0F - l;
-        l *= l;
-        l = 1.0F - l;
-        this.size = this.initialSize * l;
-        super.render(bufferBuilder, entity, f, g, h, i, j, k);
+    public float m_9721070(float f) {
+        float g = (this.age + f) / this.lifetime;
+        g = 1.0F - g;
+        g *= g;
+        g = 1.0F - g;
+        return this.f_2472743 * g;
     }
 
     @Override
@@ -72,22 +76,31 @@ public class PortalParticle extends Particle {
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
-        float f = (float)this.age / this.lifetime;
-        float g = f;
-        f = -f + f * f * 2.0F;
-        f = 1.0F - f;
-        this.x = this.initialX + this.velocityX * f;
-        this.y = this.initialY + this.velocityY * f + (1.0F - g);
-        this.z = this.initialZ + this.velocityZ * f;
         if (this.age++ >= this.lifetime) {
             this.remove();
+        } else {
+            float f = (float)this.age / this.lifetime;
+            float g = f;
+            f = -f + f * f * 2.0F;
+            f = 1.0F - f;
+            this.x = this.initialX + this.velocityX * f;
+            this.y = this.initialY + this.velocityY * f + (1.0F - g);
+            this.z = this.initialZ + this.velocityZ * f;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class Factory implements ParticleFactory<SimpleParticleType> {
+        private final C_9875924 f_5958141;
+
+        public Factory(C_9201077 c_9201077) {
+            this.f_5958141 = c_9201077.register(C_3535095.f_7857434);
+        }
+
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
-            return new PortalParticle(world, d, e, f, g, h, i);
+            PortalParticle portalParticle = new PortalParticle(world, d, e, f, g, h, i);
+            portalParticle.m_2412347(this.f_5958141);
+            return portalParticle;
         }
     }
 }

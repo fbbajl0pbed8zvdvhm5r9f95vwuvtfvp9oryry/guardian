@@ -156,7 +156,7 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
     @Override
     public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
         Block block = worldView.getBlockState(blockPos.down()).getBlock();
-        return block != Blocks.GRASS_BLOCK && block != Blocks.SAND ? worldView.getBrightness(blockPos) - 0.5F : 10.0F;
+        return block != Blocks.GRASS_BLOCK && block != Blocks.SAND ? 0.5F - worldView.getBrightness(blockPos) : 10.0F;
     }
 
     @Override

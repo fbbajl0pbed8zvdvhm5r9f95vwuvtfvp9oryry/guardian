@@ -24,6 +24,7 @@ public class C_9630404 extends Biome {
                 .setWaterFogColor(329011)
                 .setParent(null)
         );
+        this.addStructure(Feature.JUNGLE_TEMPLE, Configuration.NONE);
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, Configuration.NONE);
         C_5886288.m_2466334(this);

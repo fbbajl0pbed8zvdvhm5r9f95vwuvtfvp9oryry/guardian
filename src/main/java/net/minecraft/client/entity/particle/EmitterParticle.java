@@ -1,14 +1,14 @@
 package net.minecraft.client.entity.particle;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.unmapped.C_7952032;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class EmitterParticle extends Particle {
+public class EmitterParticle extends C_7952032 {
     private final Entity target;
     private int age;
     private final int lifetime;
@@ -24,10 +24,6 @@ public class EmitterParticle extends Particle {
         this.lifetime = i;
         this.options = particleOptions;
         this.tick();
-    }
-
-    @Override
-    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
     }
 
     @Override
@@ -48,11 +44,6 @@ public class EmitterParticle extends Particle {
         if (this.age >= this.lifetime) {
             this.remove();
         }
-    }
-
-    @Override
-    public int getAtlasType() {
-        return 3;
     }
 }
 

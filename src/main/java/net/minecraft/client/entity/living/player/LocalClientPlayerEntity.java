@@ -28,6 +28,7 @@ import net.minecraft.client.sound.AmbientUnderwaterSoundHandler;
 import net.minecraft.client.sound.instance.ElytraOnPlayerSoundInstance;
 import net.minecraft.client.sound.instance.MinecartWithPlayerSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
@@ -73,7 +74,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
 
 @Environment(EnvType.CLIENT)
@@ -115,9 +115,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     private int underwaterVisibilityTicks;
 
     public LocalClientPlayerEntity(
-        Minecraft minecraft, World world, ClientPlayNetworkHandler clientPlayNetworkHandler, PlayerStats playerStats, ClientRecipeBook clientRecipeBook
+        Minecraft minecraft,
+        ClientWorld clientWorld,
+        ClientPlayNetworkHandler clientPlayNetworkHandler,
+        PlayerStats playerStats,
+        ClientRecipeBook clientRecipeBook
     ) {
-        super(world, clientPlayNetworkHandler.getProfile());
+        super(clientWorld, clientPlayNetworkHandler.getProfile());
         this.networkHandler = clientPlayNetworkHandler;
         this.stats = playerStats;
         this.recipeBook = clientRecipeBook;
@@ -263,11 +267,6 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.inventory
             .removeItem(this.inventory.selectedSlot, bl && !this.inventory.getSelectedItem().isEmpty() ? this.inventory.getSelectedItem().getSize() : 1);
         return null;
-    }
-
-    @Override
-    protected ItemStack spawnItem(ItemEntity itemEntity) {
-        return ItemStack.EMPTY;
     }
 
     public void sendChat(String string) {

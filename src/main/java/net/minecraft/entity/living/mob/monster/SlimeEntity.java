@@ -466,7 +466,8 @@ public class SlimeEntity extends MobEntity implements Monster {
         @Override
         public boolean canStart() {
             return this.entity.getAttackTarget() == null
-                && (this.entity.onGround || this.entity.isInWater() || this.entity.isInLava() || this.entity.hasStatusEffect(StatusEffects.LEVITATION));
+                && (this.entity.onGround || this.entity.isInWater() || this.entity.isInLava() || this.entity.hasStatusEffect(StatusEffects.LEVITATION))
+                && this.entity.getMovementControl() instanceof SlimeEntity.MovementControl;
         }
 
         @Override
@@ -491,7 +492,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         @Override
         public boolean canStart() {
-            return this.slime.isInWater() || this.slime.isInLava();
+            return (this.slime.isInWater() || this.slime.isInLava()) && this.slime.getMovementControl() instanceof SlimeEntity.MovementControl;
         }
 
         @Override

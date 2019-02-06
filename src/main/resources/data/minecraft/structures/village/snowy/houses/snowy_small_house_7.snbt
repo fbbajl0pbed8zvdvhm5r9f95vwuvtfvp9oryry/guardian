@@ -100,7 +100,7 @@
         {pos: [0, 0, 3], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:spruce_stairs[facing=east]", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [2, 0, 3], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:stripped_spruce_log", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/villagers"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
-        {pos: [1, 0, 0], state: "minecraft:snow{layers:1}"},
+        {pos: [1, 0, 0], state: "minecraft:air"},
         {pos: [2, 0, 0], state: "minecraft:snow{layers:1}"},
         {pos: [3, 0, 0], state: "minecraft:snow{layers:1}"},
         {pos: [4, 0, 0], state: "minecraft:snow{layers:1}"},
@@ -201,7 +201,7 @@
         {pos: [5, 3, 3], state: "minecraft:air"},
         {pos: [0, 4, 3], state: "minecraft:air"},
         {pos: [2, 4, 3], state: "minecraft:air"},
-        {pos: [3, 4, 3], state: "minecraft:air"},
+        {pos: [3, 4, 3], state: "minecraft:lantern{hanging:true}"},
         {pos: [5, 4, 3], state: "minecraft:air"},
         {pos: [0, 6, 3], state: "minecraft:spruce_slab{waterlogged:false,type:bottom}"},
         {pos: [1, 6, 3], state: "minecraft:air"},
@@ -315,6 +315,7 @@
         "minecraft:spruce_door{hinge:left,half:lower,powered:false,facing:east,open:false}",
         "minecraft:spruce_door{hinge:left,half:upper,powered:false,facing:east,open:false}",
         "minecraft:glass_pane{east:false,waterlogged:false,south:true,north:true,west:false}",
+        "minecraft:lantern{hanging:true}",
         "minecraft:spruce_stairs{half:bottom,waterlogged:false,shape:outer_right,facing:north}",
         "minecraft:spruce_stairs{half:bottom,waterlogged:false,shape:straight,facing:south}"
     ]

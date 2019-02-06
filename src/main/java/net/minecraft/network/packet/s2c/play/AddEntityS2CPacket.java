@@ -70,7 +70,7 @@ public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
         this(
             entity.getNetworkId(),
             entity.getUuid(),
-            blockPos.getY(),
+            blockPos.getX(),
             blockPos.getY(),
             blockPos.getZ(),
             entity.pitch,

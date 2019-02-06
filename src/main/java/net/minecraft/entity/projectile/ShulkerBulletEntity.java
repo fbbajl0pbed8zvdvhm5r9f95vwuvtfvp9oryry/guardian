@@ -21,6 +21,7 @@ import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -257,7 +258,7 @@ public class ShulkerBulletEntity extends Entity {
                     this.velocityZ = this.velocityZ + (this.targetZDelta - this.velocityZ) * 0.2;
                 }
 
-                HitResult hitResult = ProjectileUtils.getHitResult(this, true, false, this.owner);
+                HitResult hitResult = ProjectileUtils.m_8751476(this, true, false, this.owner, C_8075157.C_9353126.f_6681734);
                 if (hitResult.getType() != HitResult.Type.MISS) {
                     this.hitTarget(hitResult);
                 }

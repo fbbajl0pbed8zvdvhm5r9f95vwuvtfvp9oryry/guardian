@@ -23,7 +23,9 @@ public enum RecipeBookGroup {
     f_1399794(new ItemStack(Blocks.REDSTONE_ORE)),
     f_8326630(new ItemStack(Items.IRON_SHOVEL), new ItemStack(Items.GOLDEN_LEGGINGS)),
     f_3179933(new ItemStack(Items.COMPASS)),
-    f_7171159(new ItemStack(Items.PORKCHOP));
+    f_7171159(new ItemStack(Items.PORKCHOP)),
+    f_4974657(new ItemStack(Items.CHISELED_STONE_BRICKS)),
+    f_8195303(new ItemStack(Items.PORKCHOP));
 
     private final List<ItemStack> icons;
 

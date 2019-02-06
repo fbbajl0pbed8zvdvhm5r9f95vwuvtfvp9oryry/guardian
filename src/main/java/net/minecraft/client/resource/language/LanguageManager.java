@@ -11,13 +11,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.LanguageMetadata;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.resource.pack.Pack;
+import net.minecraft.unmapped.C_4439974;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class LanguageManager implements ResourceReloadListener {
+public class LanguageManager implements C_4439974 {
     private static final Logger LOGGER = LogManager.getLogger();
     protected static final Locale LOCALE = new Locale();
     private String currentCode;
@@ -48,7 +48,7 @@ public class LanguageManager implements ResourceReloadListener {
     }
 
     @Override
-    public void reload(ResourceManager resourceManager) {
+    public void m_8394980(ResourceManager resourceManager) {
         List<String> list = Lists.newArrayList("en_us");
         if (!"en_us".equals(this.currentCode)) {
             list.add(this.currentCode);

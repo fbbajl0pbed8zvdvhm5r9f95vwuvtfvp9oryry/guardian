@@ -1,10 +1,6 @@
 package net.minecraft.entity;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.api.EnvironmentInterface;
@@ -15,6 +11,7 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.entity.projectile.ProjectileUtils;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -26,20 +23,17 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_5517963;
 import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
-import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = C_5517963.class))
 public class FireworksEntity extends Entity implements C_5517963 {
     private static final DataAttribute<ItemStack> FIREWORKS_ITEM = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.ITEM_STACK);
-    private static final DataAttribute<Optional<UUID>> ATTACHED_ENTITY_ID = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.UUID);
+    private static final DataAttribute<OptionalInt> ATTACHED_ENTITY_ID = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.f_3791518);
     private static final DataAttribute<Boolean> f_7887902 = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.BOOLEAN);
-    private static final Predicate<Entity> f_6809505 = EntityFilter.NOT_SPECTATOR.and(EntityFilter.ALIVE.and(Entity::hasCollision));
     private int age;
     private int maxAge;
     private LivingEntity attachedEntity;
@@ -51,7 +45,7 @@ public class FireworksEntity extends Entity implements C_5517963 {
     @Override
     protected void registerSyncedData() {
         this.syncedData.register(FIREWORKS_ITEM, ItemStack.EMPTY);
-        this.syncedData.register(ATTACHED_ENTITY_ID, Optional.empty());
+        this.syncedData.register(ATTACHED_ENTITY_ID, OptionalInt.empty());
         this.syncedData.register(f_7887902, false);
     }
 
@@ -85,7 +79,7 @@ public class FireworksEntity extends Entity implements C_5517963 {
 
     public FireworksEntity(World world, ItemStack itemStack, LivingEntity livingEntity) {
         this(world, livingEntity.x, livingEntity.y, livingEntity.z, itemStack);
-        this.syncedData.set(ATTACHED_ENTITY_ID, Optional.of(livingEntity.getUuid()));
+        this.syncedData.set(ATTACHED_ENTITY_ID, OptionalInt.of(livingEntity.getNetworkId()));
         this.attachedEntity = livingEntity;
     }
 
@@ -142,11 +136,12 @@ public class FireworksEntity extends Entity implements C_5517963 {
         super.tick();
         if (this.isAttachedToEntity()) {
             if (this.attachedEntity == null) {
-                UUID uUID = this.syncedData.get(ATTACHED_ENTITY_ID).orElse(null);
-                Entity entity = this.world.getEntity(uUID);
-                if (entity instanceof LivingEntity) {
-                    this.attachedEntity = (LivingEntity)entity;
-                }
+                this.syncedData.get(ATTACHED_ENTITY_ID).ifPresent(i -> {
+                    Entity entity = this.world.getEntity(i);
+                    if (entity instanceof LivingEntity) {
+                        this.attachedEntity = (LivingEntity)entity;
+                    }
+                });
             }
 
             if (this.attachedEntity != null) {
@@ -174,20 +169,13 @@ public class FireworksEntity extends Entity implements C_5517963 {
             this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
         }
 
-        Vec3d vec3d2 = new Vec3d(this.x, this.y, this.z);
-        Vec3d vec3d3 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        HitResult hitResult = this.world.m_0211792(new C_8075157(vec3d2, vec3d3, C_8075157.C_9353126.f_6681734, C_8075157.C_2235948.f_9620361, this));
-        vec3d2 = new Vec3d(this.x, this.y, this.z);
-        vec3d3 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        if (hitResult.getType() != HitResult.Type.MISS) {
-            vec3d3 = hitResult.getFacePos();
-        }
-
-        Entity entity2 = this.m_6495782(vec3d2, vec3d3);
-        if (entity2 != null) {
-            hitResult = new EntityHitResult(entity2);
-        }
-
+        HitResult hitResult = ProjectileUtils.m_3682976(
+            this,
+            this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0),
+            entity -> !entity.isSpectator() && entity.isAlive() && entity.hasCollision(),
+            C_8075157.C_9353126.f_6681734,
+            true
+        );
         if (!this.noClip) {
             this.m_2140751(hitResult);
             this.velocityDirty = true;
@@ -260,27 +248,6 @@ public class FireworksEntity extends Entity implements C_5517963 {
         }
     }
 
-    @Nullable
-    protected Entity m_6495782(Vec3d vec3d, Vec3d vec3d2) {
-        Entity entity = null;
-        List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0), f_6809505);
-        double d = 0.0;
-
-        for (Entity entity2 : list) {
-            Box box = entity2.getShape().expand(0.3F);
-            Optional<Vec3d> optional = box.clip(vec3d, vec3d2);
-            if (optional.isPresent()) {
-                double e = vec3d.squaredDistanceTo(optional.get());
-                if (e < d || d == 0.0) {
-                    entity = entity2;
-                    d = e;
-                }
-            }
-        }
-
-        return entity;
-    }
-
     private void explode() {
         float f = 0.0F;
         ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
@@ -322,23 +289,11 @@ public class FireworksEntity extends Entity implements C_5517963 {
     }
 
     private boolean isAttachedToEntity() {
-        return this.syncedData.get(ATTACHED_ENTITY_ID).orElse(null) != null;
+        return this.syncedData.get(ATTACHED_ENTITY_ID).isPresent();
     }
 
     public boolean m_2132494() {
         return this.syncedData.get(f_7887902);
-    }
-
-    @Override
-    public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putInt("Life", this.age);
-        nbtCompound.putInt("LifeTime", this.maxAge);
-        ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
-        if (!itemStack.isEmpty()) {
-            nbtCompound.put("FireworksItem", itemStack.writeNbt(new NbtCompound()));
-        }
-
-        nbtCompound.putBoolean("ShotAtAngle", this.syncedData.get(f_7887902));
     }
 
     @Environment(EnvType.CLIENT)
@@ -351,6 +306,18 @@ public class FireworksEntity extends Entity implements C_5517963 {
         }
 
         super.doEvent(b);
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        nbtCompound.putInt("Life", this.age);
+        nbtCompound.putInt("LifeTime", this.maxAge);
+        ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
+        if (!itemStack.isEmpty()) {
+            nbtCompound.put("FireworksItem", itemStack.writeNbt(new NbtCompound()));
+        }
+
+        nbtCompound.putBoolean("ShotAtAngle", this.syncedData.get(f_7887902));
     }
 
     @Override
@@ -367,16 +334,16 @@ public class FireworksEntity extends Entity implements C_5517963 {
         }
     }
 
-    @Override
-    public boolean canBePunched() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getStatusEffect() {
         ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
         return itemStack.isEmpty() ? new ItemStack(Items.FIREWORKS) : itemStack;
+    }
+
+    @Override
+    public boolean canBePunched() {
+        return false;
     }
 
     @Override

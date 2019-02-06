@@ -13,10 +13,10 @@ import java.util.function.Function;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.unmapped.C_1059317;
 import net.minecraft.unmapped.C_1214231;
 import net.minecraft.unmapped.C_2840221;
+import net.minecraft.unmapped.C_4439974;
 import net.minecraft.unmapped.C_8416772;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.conditions.LootItemCondition;
@@ -29,7 +29,7 @@ import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class LootTables implements ResourceReloadListener {
+public class LootTables implements C_4439974 {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new GsonBuilder()
         .registerTypeAdapter(RandomNumberBounds.class, new RandomNumberBounds.Serializer())
@@ -53,7 +53,7 @@ public class LootTables implements ResourceReloadListener {
     }
 
     @Override
-    public void reload(ResourceManager resourceManager) {
+    public void m_8394980(ResourceManager resourceManager) {
         this.tables.clear();
 
         for (Identifier identifier : resourceManager.listResources("loot_tables", stringx -> stringx.endsWith(".json"))) {

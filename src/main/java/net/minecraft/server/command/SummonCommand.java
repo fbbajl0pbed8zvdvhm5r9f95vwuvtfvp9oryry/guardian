@@ -15,6 +15,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
@@ -72,17 +73,20 @@ public class SummonCommand {
         nbtCompound2.putString("id", identifier.toString());
         if (EntityType.getKey(EntityType.LIGHTNING_BOLT).equals(identifier)) {
             LightningBoltEntity lightningBoltEntity = new LightningBoltEntity(commandSourceStack.getWorld(), vec3d.x, vec3d.y, vec3d.z, false);
-            commandSourceStack.getWorld().addGlobalEntity(lightningBoltEntity);
+            commandSourceStack.getWorld().m_9623963(lightningBoltEntity);
             commandSourceStack.sendSuccess(new TranslatableText("commands.summon.success", lightningBoltEntity.getDisplayName()), true);
             return 1;
         }
 
-        Entity entity = EntityType.m_1920132(nbtCompound2, commandSourceStack.getWorld(), vec3d.x, vec3d.y, vec3d.z, true);
+        ServerWorld serverWorld = commandSourceStack.getWorld();
+        Entity entity = EntityType.m_9051744(nbtCompound2, serverWorld, entityx -> {
+            entityx.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entityx.yaw, entityx.pitch);
+            return !serverWorld.m_2899463(entityx, true) ? null : entityx;
+        });
         if (entity == null) {
             throw COULD_NOT_SUMMON_EXCEPTION.create();
         }
 
-        entity.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entity.yaw, entity.pitch);
         if (bl && entity instanceof MobEntity) {
             ((MobEntity)entity)
                 .initialize(

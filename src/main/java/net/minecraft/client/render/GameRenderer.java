@@ -11,9 +11,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
 import com.mojang.math.Matrix4f;
 import java.io.IOException;
-import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -34,7 +32,6 @@ import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffects;
@@ -43,15 +40,16 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.entity.projectile.ProjectileUtils;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.SimpleResource;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_4439974;
 import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
@@ -74,7 +72,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class GameRenderer implements AutoCloseable, ResourceReloadListener {
+public class GameRenderer implements AutoCloseable, C_4439974 {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier RAIN_TEXTURE_LOCATION = new Identifier("textures/environment/rain.png");
     private static final Identifier SNOW_TEXTURE_LOCATION = new Identifier("textures/environment/snow.png");
@@ -85,7 +83,6 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
     public final ItemInHandRenderer itemInHandRenderer;
     private final MapRenderer mapRenderer;
     private int ticks;
-    private Entity targetEntity;
     private final float oldCamPos = 4.0F;
     private float newCamPos = 4.0F;
     private float fov;
@@ -225,7 +222,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
     }
 
     @Override
-    public void reload(ResourceManager resourceManager) {
+    public void m_8394980(ResourceManager resourceManager) {
         if (this.shaderEffect != null) {
             this.shaderEffect.close();
         }
@@ -310,63 +307,29 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     d = e;
                 }
 
+                e *= e;
                 if (this.minecraft.crosshairTarget != null) {
-                    e = this.minecraft.crosshairTarget.getFacePos().distanceTo(vec3d);
+                    e = this.minecraft.crosshairTarget.getFacePos().squaredDistanceTo(vec3d);
                 }
 
                 Vec3d vec3d2 = entity.getRotationVec(1.0F);
                 Vec3d vec3d3 = vec3d.add(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d);
-                this.targetEntity = null;
-                Vec3d vec3d4 = null;
                 float g = 1.0F;
-                List<Entity> list = this.minecraft
-                    .world
-                    .getEntities(
-                        entity,
-                        entity.getShape().expanded(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d).grown(1.0, 1.0, 1.0),
-                        EntityFilter.NOT_SPECTATOR.and(Entity::hasCollision)
-                    );
-                double h = e;
-
-                for (int j = 0; j < list.size(); j++) {
-                    Entity entity2 = list.get(j);
-                    Box box = entity2.getShape().expand(entity2.getPickRadius());
-                    if (box.contains(vec3d)) {
-                        if (h >= 0.0) {
-                            this.targetEntity = entity2;
-                            vec3d4 = box.clip(vec3d, vec3d3).orElse(vec3d);
-                            h = 0.0;
+                Box box = entity.getShape().expanded(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d).grown(1.0, 1.0, 1.0);
+                EntityHitResult entityHitResult = ProjectileUtils.m_9196796(
+                    entity, vec3d, vec3d3, box, entityx -> !entityx.isSpectator() && entityx.hasCollision(), e
+                );
+                if (entityHitResult != null) {
+                    Entity entity2 = entityHitResult.getEntity();
+                    Vec3d vec3d4 = entityHitResult.getFacePos();
+                    double h = vec3d.squaredDistanceTo(vec3d4);
+                    if (bl && h > 9.0) {
+                        this.minecraft.crosshairTarget = BlockHitResult.miss(vec3d4, Direction.getNearest(vec3d2.x, vec3d2.y, vec3d2.z), new BlockPos(vec3d4));
+                    } else if (h < e || this.minecraft.crosshairTarget == null) {
+                        this.minecraft.crosshairTarget = entityHitResult;
+                        if (entity2 instanceof LivingEntity || entity2 instanceof ItemFrameEntity) {
+                            this.minecraft.targetEntity = entity2;
                         }
-                    } else {
-                        Optional<Vec3d> optional = box.clip(vec3d, vec3d3);
-                        if (optional.isPresent()) {
-                            Vec3d vec3d5 = optional.get();
-                            double k = vec3d.distanceTo(vec3d5);
-                            if (k < h || h == 0.0) {
-                                if (entity2.getVehicle() == entity.getVehicle()) {
-                                    if (h == 0.0) {
-                                        this.targetEntity = entity2;
-                                        vec3d4 = vec3d5;
-                                    }
-                                } else {
-                                    this.targetEntity = entity2;
-                                    vec3d4 = vec3d5;
-                                    h = k;
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (this.targetEntity != null && bl && vec3d.distanceTo(vec3d4) > 3.0) {
-                    this.targetEntity = null;
-                    this.minecraft.crosshairTarget = BlockHitResult.miss(vec3d4, Direction.getNearest(vec3d2.x, vec3d2.y, vec3d2.z), new BlockPos(vec3d4));
-                }
-
-                if (this.targetEntity != null && (h < e || this.minecraft.crosshairTarget == null)) {
-                    this.minecraft.crosshairTarget = new EntityHitResult(this.targetEntity, vec3d4);
-                    if (this.targetEntity instanceof LivingEntity || this.targetEntity instanceof ItemFrameEntity) {
-                        this.minecraft.targetEntity = this.targetEntity;
                     }
                 }
 
@@ -904,9 +867,6 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         this.minecraft.getTextureManager().get(TextureAtlas.BLOCKS_LOCATION).popFilter();
         GlStateManager.disableBlend();
         this.enableLightMap();
-        this.minecraft.m_2080361().swap("litParticles");
-        particleManager.renderLit(entity, f);
-        Lighting.turnOff();
         this.fogRenderer.setupFog(0, f);
         this.minecraft.m_2080361().swap("particles");
         particleManager.render(entity, f);

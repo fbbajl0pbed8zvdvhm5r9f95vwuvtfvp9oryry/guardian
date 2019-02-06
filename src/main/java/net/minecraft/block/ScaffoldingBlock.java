@@ -115,10 +115,9 @@ public class ScaffoldingBlock extends Block implements C_1435238 {
         BlockState blockState2 = blockState.set(DISTANCE, i).set(BOTTOM, this.m_3033365(world, blockPos, i));
         if (blockState2.get(DISTANCE) == 7) {
             if (blockState.get(DISTANCE) == 7) {
-                FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(
-                    world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, blockState2.set(WATERLOGGED, false)
+                world.addEntity(
+                    new FallingBlockEntity(world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, blockState2.set(WATERLOGGED, false))
                 );
-                world.addEntity(fallingBlockEntity);
             } else {
                 world.breakBlock(blockPos, true);
             }

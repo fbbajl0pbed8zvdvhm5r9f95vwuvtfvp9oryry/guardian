@@ -188,7 +188,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
     private long nextTickTime = Utils.getTimeMillis();
     @Environment(EnvType.CLIENT)
     private boolean hasIcon;
-    private final ReloadableResourceManager resourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
+    private final ReloadableResourceManager resourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA, this.thread);
     private final PackRepository<UnopenedPack> packRepository = new PackRepository<>(UnopenedPack::new);
     @Nullable
     private DirectoryRepositorySource packSource;
@@ -846,7 +846,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
                 }
 
                 try {
-                    serverWorld.tickEntities();
+                    serverWorld.m_8024290();
                 } catch (Throwable throwable2) {
                     CrashReport crashReport2 = CrashReport.of(throwable2, "Exception ticking world entities");
                     serverWorld.populateCrashReport(crashReport2);

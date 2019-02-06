@@ -45,8 +45,7 @@ public class FireworksItem extends Item {
         if (playerEntity.isFallFlying()) {
             ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
             if (!world.isClient) {
-                FireworksEntity fireworksEntity = new FireworksEntity(world, itemStack, playerEntity);
-                world.addEntity(fireworksEntity);
+                world.addEntity(new FireworksEntity(world, itemStack, playerEntity));
                 if (!playerEntity.abilities.creativeMode) {
                     itemStack.decrease(1);
                 }

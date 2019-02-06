@@ -7,18 +7,18 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.RecipeCollection;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
+import net.minecraft.unmapped.C_4439974;
 import net.minecraft.unmapped.C_9202718;
 
 @Environment(EnvType.CLIENT)
-public class SearchRegistry implements ResourceReloadListener {
+public class SearchRegistry implements C_4439974 {
     public static final SearchRegistry.Key<ItemStack> CREATIVE_NAMES = new SearchRegistry.Key<>();
     public static final SearchRegistry.Key<ItemStack> f_0183296 = new SearchRegistry.Key<>();
     public static final SearchRegistry.Key<RecipeCollection> RECIPE_COLLECTIONS = new SearchRegistry.Key<>();
     private final Map<SearchRegistry.Key<?>, C_9202718<?>> searchTrees = Maps.newHashMap();
 
     @Override
-    public void reload(ResourceManager resourceManager) {
+    public void m_8394980(ResourceManager resourceManager) {
         for (C_9202718<?> c_9202718 : this.searchTrees.values()) {
             c_9202718.reload();
         }

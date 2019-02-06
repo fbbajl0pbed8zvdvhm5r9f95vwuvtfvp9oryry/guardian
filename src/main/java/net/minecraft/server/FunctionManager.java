@@ -17,16 +17,16 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.SimpleResource;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.tag.TagCollection;
+import net.minecraft.unmapped.C_4439974;
 import net.minecraft.util.Tickable;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class FunctionManager implements Tickable, ResourceReloadListener {
+public class FunctionManager implements Tickable, C_4439974 {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier TICK_TAG_LOCATION = new Identifier("tick");
     private static final Identifier LOAD_TAG_LOCATION = new Identifier("load");
@@ -127,7 +127,7 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
     }
 
     @Override
-    public void reload(ResourceManager resourceManager) {
+    public void m_8394980(ResourceManager resourceManager) {
         this.customFunctions.clear();
         this.functions.clear();
         this.tags.clear();
@@ -149,7 +149,7 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
             LOGGER.info("Loaded {} custom command functions", this.customFunctions.size());
         }
 
-        this.tags.load(resourceManager);
+        this.tags.m_3229119(this.tags.load(resourceManager).join());
         this.functions.addAll(this.tags.getOrEmpty(TICK_TAG_LOCATION).values());
         this.loaded = true;
     }

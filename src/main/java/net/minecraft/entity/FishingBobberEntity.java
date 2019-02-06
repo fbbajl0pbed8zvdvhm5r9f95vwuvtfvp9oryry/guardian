@@ -2,7 +2,6 @@ package net.minecraft.entity;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,6 +13,7 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.entity.projectile.ProjectileUtils;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -29,9 +29,7 @@ import net.minecraft.tag.ItemTags;
 import net.minecraft.unmapped.C_8075157;
 import net.minecraft.unmapped.C_8477337;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -44,8 +42,7 @@ public class FishingBobberEntity extends Entity {
     private static final DataAttribute<Integer> HOOKED_ENTITY = SyncedData.registerSerializer(FishingBobberEntity.class, DataSerializers.INTEGER);
     private boolean inGround;
     private int life;
-    @Nullable
-    private PlayerEntity owner;
+    private final PlayerEntity owner;
     private int inAirTicks;
     private int selfHitTimer;
     private int catchTimer;
@@ -53,64 +50,49 @@ public class FishingBobberEntity extends Entity {
     private float fishAngle;
     public Entity hookedEntity;
     private FishingBobberEntity.HookState hookState = FishingBobberEntity.HookState.FLYING;
-    private int luck;
-    private int lureSpeed;
+    private final int luck;
+    private final int lureSpeed;
 
-    private FishingBobberEntity(World world) {
+    private FishingBobberEntity(World world, PlayerEntity playerEntity, int i, int j) {
         super(EntityType.FISHING_BOBBER, world);
+        this.ignoreCameraFrustum = true;
+        this.owner = playerEntity;
+        this.owner.fishingBobber = this;
+        this.luck = Math.max(0, i);
+        this.lureSpeed = Math.max(0, j);
     }
 
     @Environment(EnvType.CLIENT)
     public FishingBobberEntity(World world, PlayerEntity playerEntity, double d, double e, double f) {
-        this(world);
-        this.setOwner(playerEntity);
+        this(world, playerEntity, 0, 0);
         this.setPosition(d, e, f);
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
     }
 
-    public FishingBobberEntity(World world, PlayerEntity playerEntity) {
-        this(world);
-        this.setOwner(playerEntity);
-        this.thrown();
-    }
-
-    private void setOwner(PlayerEntity playerEntity) {
-        this.ignoreCameraFrustum = true;
-        this.owner = playerEntity;
-        this.owner.fishingBobber = this;
-    }
-
-    public void setLureSpeed(int i) {
-        this.lureSpeed = i;
-    }
-
-    public void setLuck(int i) {
-        this.luck = i;
-    }
-
-    private void thrown() {
+    public FishingBobberEntity(PlayerEntity playerEntity, World world, int i, int j) {
+        this(world, playerEntity, i, j);
         float f = this.owner.pitch;
         float g = this.owner.yaw;
         float h = MathHelper.cos(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float i = MathHelper.sin(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float j = -MathHelper.cos(-f * (float) (Math.PI / 180.0));
-        float k = MathHelper.sin(-f * (float) (Math.PI / 180.0));
-        double d = this.owner.x - i * 0.3;
+        float k = MathHelper.sin(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float l = -MathHelper.cos(-f * (float) (Math.PI / 180.0));
+        float m = MathHelper.sin(-f * (float) (Math.PI / 180.0));
+        double d = this.owner.x - k * 0.3;
         double e = this.owner.y + this.owner.getEyeHeight();
-        double l = this.owner.z - h * 0.3;
-        this.setPositionAndAngles(d, e, l, g, f);
-        this.velocityX = -i;
-        this.velocityY = MathHelper.clamp(-(k / j), -5.0F, 5.0F);
+        double n = this.owner.z - h * 0.3;
+        this.setPositionAndAngles(d, e, n, g, f);
+        this.velocityX = -k;
+        this.velocityY = MathHelper.clamp(-(m / l), -5.0F, 5.0F);
         this.velocityZ = -h;
-        float m = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-        this.velocityX = this.velocityX * (0.6 / m + 0.5 + this.random.nextGaussian() * 0.0045);
-        this.velocityY = this.velocityY * (0.6 / m + 0.5 + this.random.nextGaussian() * 0.0045);
-        this.velocityZ = this.velocityZ * (0.6 / m + 0.5 + this.random.nextGaussian() * 0.0045);
-        float n = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+        float o = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+        this.velocityX = this.velocityX * (0.6 / o + 0.5 + this.random.nextGaussian() * 0.0045);
+        this.velocityY = this.velocityY * (0.6 / o + 0.5 + this.random.nextGaussian() * 0.0045);
+        this.velocityZ = this.velocityZ * (0.6 / o + 0.5 + this.random.nextGaussian() * 0.0045);
+        float p = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, n) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, p) * 180.0F / (float)Math.PI);
         this.lastYaw = this.yaw;
         this.lastPitch = this.pitch;
     }
@@ -277,37 +259,13 @@ public class FishingBobberEntity extends Entity {
     }
 
     private void checkCollision() {
-        Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
-        Vec3d vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        HitResult hitResult = this.world.m_0211792(new C_8075157(vec3d, vec3d2, C_8075157.C_9353126.f_6681734, C_8075157.C_2235948.f_9620361, this));
-        vec3d = new Vec3d(this.x, this.y, this.z);
-        vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        if (hitResult.getType() != HitResult.Type.MISS) {
-            vec3d2 = hitResult.getFacePos();
-        }
-
-        Entity entity = null;
-        List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0));
-        double d = 0.0;
-
-        for (Entity entity2 : list) {
-            if (this.canHitEntity(entity2) && (entity2 != this.owner || this.inAirTicks >= 5)) {
-                Box box = entity2.getShape().expand(0.3F);
-                Optional<Vec3d> optional = box.clip(vec3d, vec3d2);
-                if (optional.isPresent()) {
-                    double e = vec3d.squaredDistanceTo(optional.get());
-                    if (e < d || d == 0.0) {
-                        entity = entity2;
-                        d = e;
-                    }
-                }
-            }
-        }
-
-        if (entity != null) {
-            hitResult = new EntityHitResult(entity);
-        }
-
+        HitResult hitResult = ProjectileUtils.m_3682976(
+            this,
+            this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0),
+            entity -> !entity.isSpectator() && (entity.hasCollision() || entity instanceof ItemEntity) && (entity != this.owner || this.inAirTicks >= 5),
+            C_8075157.C_9353126.f_6681734,
+            true
+        );
         if (hitResult.getType() != HitResult.Type.MISS) {
             if (hitResult.getType() == HitResult.Type.ENTITY) {
                 this.hookedEntity = ((EntityHitResult)hitResult).getEntity();
@@ -408,10 +366,6 @@ public class FishingBobberEntity extends Entity {
         }
     }
 
-    protected boolean canHitEntity(Entity entity) {
-        return entity.hasCollision() || entity instanceof ItemEntity;
-    }
-
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
     }
@@ -471,6 +425,16 @@ public class FishingBobberEntity extends Entity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte b) {
+        if (b == 31 && this.world.isClient && this.hookedEntity instanceof PlayerEntity && ((PlayerEntity)this.hookedEntity).isLocal()) {
+            this.pullHookedEntity();
+        }
+
+        super.doEvent(b);
+    }
+
     protected void pullHookedEntity() {
         if (this.owner != null) {
             double d = this.owner.x - this.x;
@@ -481,16 +445,6 @@ public class FishingBobberEntity extends Entity {
             this.hookedEntity.velocityY += e * 0.1;
             this.hookedEntity.velocityZ += f * 0.1;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void doEvent(byte b) {
-        if (b == 31 && this.world.isClient && this.hookedEntity instanceof PlayerEntity && ((PlayerEntity)this.hookedEntity).isLocal()) {
-            this.pullHookedEntity();
-        }
-
-        super.doEvent(b);
     }
 
     @Override

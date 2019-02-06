@@ -35,6 +35,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.ChunkHolder;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_5079592;
 import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.crash.CrashException;
@@ -143,7 +144,10 @@ public class WorldChunk implements ChunkAccess {
         );
 
         for (NbtCompound nbtCompound : protoChunk.getEntities()) {
-            EntityType.m_7786139(nbtCompound, world, this);
+            EntityType.m_9051744(nbtCompound, world, entity -> {
+                this.addEntity(entity);
+                return entity;
+            });
         }
 
         for (BlockEntity blockEntity : protoChunk.getBlockEntities().values()) {
@@ -206,7 +210,7 @@ public class WorldChunk implements ChunkAccess {
             try {
                 if (j >= 0 && j >> 4 < this.sections.length) {
                     WorldChunkSection worldChunkSection = this.sections[j >> 4];
-                    if (worldChunkSection != EMPTY) {
+                    if (!WorldChunkSection.m_4623511(worldChunkSection)) {
                         return worldChunkSection.getBlockState(i & 15, j & 15, k & 15);
                     }
                 }
@@ -230,7 +234,7 @@ public class WorldChunk implements ChunkAccess {
         try {
             if (j >= 0 && j >> 4 < this.sections.length) {
                 WorldChunkSection worldChunkSection = this.sections[j >> 4];
-                if (worldChunkSection != EMPTY) {
+                if (!WorldChunkSection.m_4623511(worldChunkSection)) {
                     return worldChunkSection.getFluidState(i & 15, j & 15, k & 15);
                 }
             }
@@ -462,21 +466,12 @@ public class WorldChunk implements ChunkAccess {
 
         this.loaded = true;
         this.world.loadEntities(this.blockEntities.values());
-
-        for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : this.entities) {
-            this.world.loadEntities(typeInstanceMultiMap.stream().filter(entity -> !(entity instanceof PlayerEntity)));
-        }
-    }
-
-    public void unload() {
-        this.loaded = false;
-
-        for (BlockEntity blockEntity : this.blockEntities.values()) {
-            this.world.unloadBlockEntity(blockEntity);
-        }
-
-        for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : this.entities) {
-            this.world.unloadEntities(typeInstanceMultiMap);
+        if (this.world instanceof ServerWorld) {
+            for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : this.entities) {
+                typeInstanceMultiMap.stream()
+                    .filter(entity -> !(entity instanceof PlayerEntity))
+                    .forEach(entity -> ((ServerWorld)this.world).m_2899463(entity, false));
+            }
         }
     }
 
@@ -563,18 +558,12 @@ public class WorldChunk implements ChunkAccess {
         }
 
         for (int k = i; k <= j; k += 16) {
-            WorldChunkSection worldChunkSection = this.sections[k >> 4];
-            if (worldChunkSection != EMPTY && !worldChunkSection.isEmpty()) {
+            if (!WorldChunkSection.m_4623511(this.sections[k >> 4])) {
                 return false;
             }
         }
 
         return true;
-    }
-
-    @Override
-    public Biome[] getBiomes() {
-        return this.biomes;
     }
 
     @Environment(EnvType.CLIENT)
@@ -627,17 +616,21 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
+    @Override
+    public Biome[] getBiomes() {
+        return this.biomes;
+    }
+
     public boolean isLoaded() {
         return this.loaded;
     }
 
-    public World getWorld() {
-        return this.world;
-    }
-
-    @Environment(EnvType.CLIENT)
     public void setLoaded(boolean bl) {
         this.loaded = bl;
+    }
+
+    public World getWorld() {
+        return this.world;
     }
 
     @Override

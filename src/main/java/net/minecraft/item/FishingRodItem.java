@@ -59,18 +59,9 @@ public class FishingRodItem extends Item {
                 0.4F / (random.nextFloat() * 0.4F + 0.8F)
             );
             if (!world.isClient) {
-                FishingBobberEntity fishingBobberEntity = new FishingBobberEntity(world, playerEntity);
                 int j = EnchantmentHelper.getLureLevel(itemStack);
-                if (j > 0) {
-                    fishingBobberEntity.setLureSpeed(j);
-                }
-
                 int k = EnchantmentHelper.getLuckOfTheSeaLevel(itemStack);
-                if (k > 0) {
-                    fishingBobberEntity.setLuck(k);
-                }
-
-                world.addEntity(fishingBobberEntity);
+                world.addEntity(new FishingBobberEntity(playerEntity, world, k, j));
             }
 
             playerEntity.swingArm(interactionHand);

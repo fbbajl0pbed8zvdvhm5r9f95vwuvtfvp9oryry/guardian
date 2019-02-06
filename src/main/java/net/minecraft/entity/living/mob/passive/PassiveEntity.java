@@ -147,7 +147,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
 
                 this.happyTicksRemaining--;
             }
-        } else {
+        } else if (this.isAlive()) {
             int i = this.getBreedingAge();
             if (i < 0) {
                 this.setBreedingAge(++i);

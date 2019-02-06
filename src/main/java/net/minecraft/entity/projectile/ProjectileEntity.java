@@ -12,6 +12,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
+import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -82,7 +83,7 @@ public abstract class ProjectileEntity extends Entity {
             }
 
             this.inAirTicks++;
-            HitResult hitResult = ProjectileUtils.getHitResult(this, true, this.inAirTicks >= 25, this.shooter);
+            HitResult hitResult = ProjectileUtils.m_8751476(this, true, this.inAirTicks >= 25, this.shooter, C_8075157.C_9353126.f_6681734);
             if (hitResult.getType() != HitResult.Type.MISS) {
                 this.onHit(hitResult);
             }

@@ -68,7 +68,6 @@ public class ArmorStandEntity extends LivingEntity {
 
     public ArmorStandEntity(World world) {
         super(EntityType.ARMOR_STAND, world);
-        this.noClip = this.isNoGravity();
         this.stepHeight = 0.0F;
     }
 
@@ -87,9 +86,13 @@ public class ArmorStandEntity extends LivingEntity {
         this.setPosition(d, e, h);
     }
 
+    private boolean m_6306370() {
+        return !this.isMarker() && !this.isNoGravity();
+    }
+
     @Override
     public boolean isLocallyControlled() {
-        return super.isLocallyControlled() && !this.isNoGravity();
+        return super.isLocallyControlled() && this.m_6306370();
     }
 
     @Override
@@ -233,7 +236,7 @@ public class ArmorStandEntity extends LivingEntity {
         this.setArmsVisible(nbtCompound.getBoolean("NoBasePlate"));
         this.setMarker(nbtCompound.getBoolean("Marker"));
         this.marker = !this.isMarker();
-        this.noClip = this.isNoGravity();
+        this.noClip = !this.m_6306370();
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Pose");
         this.setPose(nbtCompound2);
     }
@@ -549,7 +552,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Override
     public void moveRelative(float f, float g, float h) {
-        if (!this.isNoGravity()) {
+        if (this.m_6306370()) {
             super.moveRelative(f, g, h);
         }
     }

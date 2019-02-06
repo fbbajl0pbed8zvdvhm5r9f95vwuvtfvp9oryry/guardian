@@ -596,10 +596,12 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                 if (d < 400.0) {
                     if (this.counter <= 0) {
                         this.counter = 20 + ShulkerEntity.this.random.nextInt(10) * 20 / 2;
-                        ShulkerBulletEntity shulkerBulletEntity = new ShulkerBulletEntity(
-                            ShulkerEntity.this.world, ShulkerEntity.this, livingEntity, ShulkerEntity.this.getAttachedFace().getAxis()
-                        );
-                        ShulkerEntity.this.world.addEntity(shulkerBulletEntity);
+                        ShulkerEntity.this.world
+                            .addEntity(
+                                new ShulkerBulletEntity(
+                                    ShulkerEntity.this.world, ShulkerEntity.this, livingEntity, ShulkerEntity.this.getAttachedFace().getAxis()
+                                )
+                            );
                         ShulkerEntity.this.playSound(
                             SoundEvents.ENTITY_SHULKER_SHOOT,
                             2.0F,

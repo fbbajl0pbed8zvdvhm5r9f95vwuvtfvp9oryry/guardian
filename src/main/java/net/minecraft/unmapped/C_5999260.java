@@ -302,7 +302,7 @@ public class C_5999260 extends AnimalEntity {
     public void tick() {
         super.tick();
         if (this.m_1758979()) {
-            if (this.world.isThundering()) {
+            if (this.world.isThundering() && !this.isInWater()) {
                 this.m_1233366(true);
                 this.m_7746857(false);
             } else if (!this.m_9037079()) {
@@ -327,7 +327,7 @@ public class C_5999260 extends AnimalEntity {
             this.m_2117568(this.m_9365168() - 1);
         }
 
-        if (this.m_9152384()) {
+        if (this.m_9152384() && !this.world.isClient()) {
             this.m_1867969(this.m_5667345() + 1);
             if (this.m_5667345() > 20) {
                 this.m_8066523(false);
@@ -602,6 +602,12 @@ public class C_5999260 extends AnimalEntity {
         }
     }
 
+    private void m_7596122() {
+        if (!this.isInWater()) {
+            this.m_1233366(true);
+        }
+    }
+
     @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
@@ -630,7 +636,7 @@ public class C_5999260 extends AnimalEntity {
                 this.eat(playerEntity, itemStack);
                 this.lovePlayer(playerEntity);
             } else {
-                if (this.world.isClient || this.m_3569526()) {
+                if (this.world.isClient || this.m_3569526() || this.isInWater()) {
                     return false;
                 }
 
@@ -1058,7 +1064,7 @@ public class C_5999260 extends AnimalEntity {
         @Override
         public void tick() {
             if (!C_5999260.this.m_3569526() && !C_5999260.this.getEquipment(EquipmentSlot.MAIN_HAND).isEmpty()) {
-                C_5999260.this.m_1233366(true);
+                C_5999260.this.m_7596122();
             }
         }
 
@@ -1068,7 +1074,7 @@ public class C_5999260 extends AnimalEntity {
             if (!list.isEmpty() && C_5999260.this.getEquipment(EquipmentSlot.MAIN_HAND).isEmpty()) {
                 C_5999260.this.getNavigation().moveTo(list.get(0), 1.2F);
             } else if (!C_5999260.this.getEquipment(EquipmentSlot.MAIN_HAND).isEmpty()) {
-                C_5999260.this.m_1233366(true);
+                C_5999260.this.m_7596122();
             }
 
             this.f_3384432 = 0;

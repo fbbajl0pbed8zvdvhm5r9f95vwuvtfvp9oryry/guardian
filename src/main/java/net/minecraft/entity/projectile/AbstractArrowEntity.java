@@ -5,7 +5,6 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,7 +15,6 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.damage.DamageSource;
@@ -50,7 +48,6 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public abstract class AbstractArrowEntity extends Entity implements Dispensable {
-    private static final Predicate<Entity> TARGETS = EntityFilter.NOT_SPECTATOR.and(EntityFilter.ALIVE.and(Entity::hasCollision));
     private static final DataAttribute<Byte> PROJECTILE_FLAGS = SyncedData.registerSerializer(AbstractArrowEntity.class, DataSerializers.BYTE);
     protected static final DataAttribute<Optional<UUID>> OWNER_UUID = SyncedData.registerSerializer(AbstractArrowEntity.class, DataSerializers.UUID);
     private static final DataAttribute<Byte> f_6874390 = SyncedData.registerSerializer(AbstractArrowEntity.class, DataSerializers.BYTE);
@@ -207,15 +204,15 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             }
 
             while (!this.removed) {
-                Entity entity = this.getEntityCollision(vec3d, vec3d2);
-                if (entity != null) {
-                    hitResult = new EntityHitResult(entity);
+                EntityHitResult entityHitResult = this.getEntityCollision(vec3d, vec3d2);
+                if (entityHitResult != null) {
+                    hitResult = entityHitResult;
                 }
 
                 if (hitResult != null && hitResult.getType() == HitResult.Type.ENTITY) {
-                    Entity entity2 = ((EntityHitResult)hitResult).getEntity();
-                    Entity entity3 = this.getEntity();
-                    if (entity2 instanceof PlayerEntity && entity3 instanceof PlayerEntity && !((PlayerEntity)entity3).canAttack((PlayerEntity)entity2)) {
+                    Entity entity = ((EntityHitResult)hitResult).getEntity();
+                    Entity entity2 = this.getEntity();
+                    if (entity instanceof PlayerEntity && entity2 instanceof PlayerEntity && !((PlayerEntity)entity2).canAttack((PlayerEntity)entity)) {
                         hitResult = null;
                     }
                 }
@@ -225,7 +222,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                     this.velocityDirty = true;
                 }
 
-                if (entity == null || this.m_2949724() <= 0) {
+                if (entityHitResult == null || this.m_2949724() <= 0) {
                     break;
                 }
 
@@ -495,27 +492,19 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     }
 
     @Nullable
-    protected Entity getEntityCollision(Vec3d vec3d, Vec3d vec3d2) {
-        Entity entity = null;
-        List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0), TARGETS);
-        double d = 0.0;
-
-        for (int i = 0; i < list.size(); i++) {
-            Entity entity2 = list.get(i);
-            if ((entity2 != this.getEntity() || this.inAirTicks >= 5) && (this.f_6257753 == null || !this.f_6257753.contains(entity2.getNetworkId()))) {
-                Box box = entity2.getShape().expand(0.3F);
-                Optional<Vec3d> optional = box.clip(vec3d, vec3d2);
-                if (optional.isPresent()) {
-                    double e = vec3d.squaredDistanceTo(optional.get());
-                    if (e < d || d == 0.0) {
-                        entity = entity2;
-                        d = e;
-                    }
-                }
-            }
-        }
-
-        return entity;
+    protected EntityHitResult getEntityCollision(Vec3d vec3d, Vec3d vec3d2) {
+        return ProjectileUtils.m_6690740(
+            this.world,
+            this,
+            vec3d,
+            vec3d2,
+            this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0),
+            entity -> !entity.isSpectator()
+                && entity.isAlive()
+                && entity.hasCollision()
+                && (entity != this.getEntity() || this.inAirTicks >= 5)
+                && (this.f_6257753 == null || !this.f_6257753.contains(entity.getNetworkId()))
+        );
     }
 
     @Override
@@ -586,7 +575,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
     @Nullable
     public Entity getEntity() {
-        return this.shooter != null && this.world instanceof ServerWorld ? this.world.getEntity(this.shooter) : null;
+        return this.shooter != null && this.world instanceof ServerWorld ? ((ServerWorld)this.world).getEntity(this.shooter) : null;
     }
 
     @Override

@@ -17,8 +17,8 @@ public final class EntityFilter {
     public static final Predicate<Entity> NOT_RIDING = entity -> entity.isAlive() && !entity.hasPassengers() && !entity.isRiding();
     public static final Predicate<Entity> INVENTORY = entity -> entity instanceof Inventory && entity.isAlive();
     public static final Predicate<Entity> NOT_SPECTATOR_NOT_CREATIVE = entity -> !(entity instanceof PlayerEntity)
-        || !((PlayerEntity)entity).isSpectator() && !((PlayerEntity)entity).isCreative();
-    public static final Predicate<Entity> NOT_SPECTATOR = entity -> !(entity instanceof PlayerEntity) || !((PlayerEntity)entity).isSpectator();
+        || !entity.isSpectator() && !((PlayerEntity)entity).isCreative();
+    public static final Predicate<Entity> NOT_SPECTATOR = entity -> !entity.isSpectator();
 
     public static Predicate<Entity> withinRange(double d, double e, double f, double g) {
         double h = g * g;

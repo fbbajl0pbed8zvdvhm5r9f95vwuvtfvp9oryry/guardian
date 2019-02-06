@@ -57,8 +57,7 @@ public class SimpleResource implements Resource {
     }
 
     @Environment(EnvType.CLIENT)
-    @Override
-    public boolean hasMetadata() {
+    public boolean m_5807457() {
         return this.metadata != null;
     }
 
@@ -66,7 +65,7 @@ public class SimpleResource implements Resource {
     @Environment(EnvType.CLIENT)
     @Override
     public <T> T getMetadata(ResourceMetadataSerializer<T> resourceMetadataSerializer) {
-        if (!this.hasMetadata()) {
+        if (!this.m_5807457()) {
             return null;
         }
 

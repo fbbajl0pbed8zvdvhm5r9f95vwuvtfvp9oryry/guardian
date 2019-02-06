@@ -1,10 +1,12 @@
 package net.minecraft.entity.projectile;
 
 import com.google.common.collect.ImmutableSet;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.BlockPos;
@@ -18,7 +20,31 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public final class ProjectileUtils {
-    public static HitResult getHitResult(Entity entity, boolean bl, boolean bl2, @Nullable Entity entity2) {
+    public static HitResult m_8751476(Entity entity, boolean bl, boolean bl2, @Nullable Entity entity2, C_8075157.C_9353126 c_9353126) {
+        return getHitResult(
+            entity,
+            bl,
+            bl2,
+            entity2,
+            c_9353126,
+            true,
+            entity2x -> !entity2x.isSpectator() && entity2x.hasCollision() && (bl2 || !entity2x.is(entity2)) && !entity2x.noClip,
+            entity.getShape().expanded(entity.velocityX, entity.velocityY, entity.velocityZ).expand(1.0)
+        );
+    }
+
+    public static HitResult m_3682976(Entity entity, Box box, Predicate<Entity> predicate, C_8075157.C_9353126 c_9353126, boolean bl) {
+        return getHitResult(entity, bl, false, null, c_9353126, false, predicate, box);
+    }
+
+    @Nullable
+    public static EntityHitResult m_6690740(World world, Entity entity, Vec3d vec3d, Vec3d vec3d2, Box box, Predicate<Entity> predicate) {
+        return m_0632178(world, entity, vec3d, vec3d2, box, predicate, Double.MAX_VALUE);
+    }
+
+    private static HitResult getHitResult(
+        Entity entity, boolean bl, boolean bl2, @Nullable Entity entity2, C_8075157.C_9353126 c_9353126, boolean bl3, Predicate<Entity> predicate, Box box
+    ) {
         double d = entity.x;
         double e = entity.y;
         double f = entity.z;
@@ -27,42 +53,82 @@ public final class ProjectileUtils {
         double i = entity.velocityZ;
         World world = entity.world;
         Vec3d vec3d = new Vec3d(d, e, f);
-        if (!world.hasNoCollisions(entity, entity.getShape(), !bl2 && entity2 != null ? asSet(entity2) : ImmutableSet.of())) {
+        if (bl3 && !world.hasNoCollisions(entity, entity.getShape(), !bl2 && entity2 != null ? asSet(entity2) : ImmutableSet.of())) {
             return new BlockHitResult(vec3d, Direction.getNearest(g, h, i), new BlockPos(entity), false);
         }
 
         Vec3d vec3d2 = new Vec3d(d + g, e + h, f + i);
-        HitResult hitResult = world.m_0211792(new C_8075157(vec3d, vec3d2, C_8075157.C_9353126.f_6681734, C_8075157.C_2235948.f_9620361, entity));
+        HitResult hitResult = world.m_0211792(new C_8075157(vec3d, vec3d2, c_9353126, C_8075157.C_2235948.f_9620361, entity));
         if (bl) {
             if (hitResult.getType() != HitResult.Type.MISS) {
                 vec3d2 = hitResult.getFacePos();
             }
 
-            Entity entity3 = null;
-            List<Entity> list = world.getEntities(entity, entity.getShape().expanded(g, h, i).expand(1.0));
-            double j = 0.0;
-
-            for (int k = 0; k < list.size(); k++) {
-                Entity entity4 = list.get(k);
-                if (entity4.hasCollision() && (bl2 || !entity4.is(entity2)) && !entity4.noClip) {
-                    Box box = entity4.getShape().expand(0.3F);
-                    Optional<Vec3d> optional = box.clip(vec3d, vec3d2);
-                    if (optional.isPresent()) {
-                        double l = vec3d.squaredDistanceTo(optional.get());
-                        if (l < j || j == 0.0) {
-                            entity3 = entity4;
-                            j = l;
-                        }
-                    }
-                }
-            }
-
-            if (entity3 != null) {
-                hitResult = new EntityHitResult(entity3);
+            HitResult hitResult2 = m_6690740(world, entity, vec3d, vec3d2, box, predicate);
+            if (hitResult2 != null) {
+                hitResult = hitResult2;
             }
         }
 
         return hitResult;
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static EntityHitResult m_9196796(Entity entity, Vec3d vec3d, Vec3d vec3d2, Box box, Predicate<Entity> predicate, double d) {
+        World world = entity.world;
+        double e = d;
+        Entity entity2 = null;
+        Vec3d vec3d3 = null;
+
+        for (Entity entity3 : world.getEntities(entity, box, predicate)) {
+            Box box2 = entity3.getShape().expand(entity3.getPickRadius());
+            Optional<Vec3d> optional = box2.clip(vec3d, vec3d2);
+            if (box2.contains(vec3d)) {
+                if (e >= 0.0) {
+                    entity2 = entity3;
+                    vec3d3 = optional.orElse(vec3d);
+                    e = 0.0;
+                }
+            } else if (optional.isPresent()) {
+                Vec3d vec3d4 = optional.get();
+                double f = vec3d.squaredDistanceTo(vec3d4);
+                if (f < e || e == 0.0) {
+                    if (entity3.getVehicle() == entity.getVehicle()) {
+                        if (e == 0.0) {
+                            entity2 = entity3;
+                            vec3d3 = vec3d4;
+                        }
+                    } else {
+                        entity2 = entity3;
+                        vec3d3 = vec3d4;
+                        e = f;
+                    }
+                }
+            }
+        }
+
+        return entity2 == null ? null : new EntityHitResult(entity2, vec3d3);
+    }
+
+    @Nullable
+    public static EntityHitResult m_0632178(World world, Entity entity, Vec3d vec3d, Vec3d vec3d2, Box box, Predicate<Entity> predicate, double d) {
+        double e = d;
+        Entity entity2 = null;
+
+        for (Entity entity3 : world.getEntities(entity, box, predicate)) {
+            Box box2 = entity3.getShape().expand(0.3F);
+            Optional<Vec3d> optional = box2.clip(vec3d, vec3d2);
+            if (optional.isPresent()) {
+                double f = vec3d.squaredDistanceTo(optional.get());
+                if (f < e) {
+                    entity2 = entity3;
+                    e = f;
+                }
+            }
+        }
+
+        return entity2 == null ? null : new EntityHitResult(entity2);
     }
 
     private static Set<Entity> asSet(Entity entity) {

@@ -30,10 +30,6 @@ public class LiquidRenderer {
     private final TextureAtlasSprite[] waterSprites = new TextureAtlasSprite[2];
     private TextureAtlasSprite waterOverlay;
 
-    public LiquidRenderer() {
-        this.reload();
-    }
-
     protected void reload() {
         TextureAtlas textureAtlas = Minecraft.getInstance().getBlocksAtlas();
         this.lavaSprites[0] = Minecraft.getInstance().getModelManager().getModelShaper().getModel(Blocks.LAVA.defaultState()).getParticleIcon();

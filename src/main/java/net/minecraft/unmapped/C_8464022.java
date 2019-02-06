@@ -177,7 +177,6 @@ public class C_8464022 {
                         new Pair<>(new C_2328505("village/taiga/houses/taiga_fletcher_house_1", immutableList), 2),
                         new Pair<>(new C_2328505("village/taiga/zombie/houses/taiga_shepherds_house_1", immutableList), 2),
                         new Pair<>(new C_2328505("village/taiga/houses/taiga_armorer_house_1", immutableList), 1),
-                        new Pair<>(new C_2328505("village/taiga/zombie/houses/taiga_armorer_house_2", immutableList), 1),
                         new Pair<>(new C_2328505("village/taiga/zombie/houses/taiga_fisher_cottage_1", immutableList), 2),
                         new Pair<>(new C_2328505("village/taiga/houses/taiga_tannery_1", immutableList), 2),
                         new Pair<>(new C_2328505("village/taiga/zombie/houses/taiga_cartographer_house_1", immutableList), 2),
@@ -260,7 +259,6 @@ public class C_8464022 {
                     ImmutableList.of(
                         new Pair<>(new C_2328505("village/plains/villagers/nitwit"), 1),
                         new Pair<>(new C_2328505("village/plains/villagers/unemployed"), 7),
-                        Pair.of(C_2181907.f_7456984, 2),
                         new Pair<>(new C_2328505("village/plains/villagers/armorer"), 1),
                         new Pair<>(new C_2328505("village/plains/villagers/butcher"), 2),
                         new Pair<>(new C_2328505("village/plains/villagers/cartographer"), 1),

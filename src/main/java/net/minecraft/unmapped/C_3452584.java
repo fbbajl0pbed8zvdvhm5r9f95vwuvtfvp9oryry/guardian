@@ -74,6 +74,7 @@ public class C_3452584 {
 
                 this.f_7561990.getData().m_5042967(c_0124228.getUuid());
                 c_0124228.m_3951278(48000);
+                c_0124228.m_9510528(new BlockPos(playerEntity.x, playerEntity.y, playerEntity.z));
                 return true;
             }
         }

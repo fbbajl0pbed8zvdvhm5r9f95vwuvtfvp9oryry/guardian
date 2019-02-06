@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -88,6 +89,10 @@ public class WorldChunkSection {
 
     public boolean isEmpty() {
         return this.nonAirBlockCount == 0;
+    }
+
+    public static boolean m_4623511(@Nullable WorldChunkSection worldChunkSection) {
+        return worldChunkSection == WorldChunk.EMPTY || worldChunkSection.isEmpty();
     }
 
     public boolean isRandomlyTicking() {

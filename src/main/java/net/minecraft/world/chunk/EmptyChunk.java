@@ -79,10 +79,6 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public void unload() {
-    }
-
-    @Override
     public void markDirty() {
     }
 

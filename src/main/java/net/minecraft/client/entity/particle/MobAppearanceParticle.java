@@ -11,6 +11,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
 import net.minecraft.entity.particle.SimpleParticleType;
+import net.minecraft.unmapped.C_2206606;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -18,21 +19,15 @@ import net.minecraft.world.World;
 public class MobAppearanceParticle extends Particle {
     private LivingEntity mob;
 
-    protected MobAppearanceParticle(World world, double d, double e, double f) {
-        super(world, d, e, f, 0.0, 0.0, 0.0);
-        this.red = 1.0F;
-        this.green = 1.0F;
-        this.blue = 1.0F;
-        this.velocityX = 0.0;
-        this.velocityY = 0.0;
-        this.velocityZ = 0.0;
+    private MobAppearanceParticle(World world, double d, double e, double f) {
+        super(world, d, e, f);
         this.gravity = 0.0F;
         this.lifetime = 30;
     }
 
     @Override
-    public int getAtlasType() {
-        return 3;
+    public C_2206606 m_7185001() {
+        return C_2206606.f_5866460;
     }
 
     @Override

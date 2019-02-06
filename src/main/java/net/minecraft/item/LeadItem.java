@@ -33,7 +33,7 @@ public class LeadItem extends Item {
     }
 
     public static boolean attachLead(PlayerEntity playerEntity, World world, BlockPos blockPos) {
-        LeadKnotEntity leadKnotEntity = LeadKnotEntity.getOrCreate(world, blockPos);
+        LeadKnotEntity leadKnotEntity = null;
         boolean bl = false;
         double d = 7.0;
         int i = blockPos.getX();
@@ -43,7 +43,7 @@ public class LeadItem extends Item {
         for (MobEntity mobEntity : world.getEntities(MobEntity.class, new Box(i - 7.0, j - 7.0, k - 7.0, i + 7.0, j + 7.0, k + 7.0))) {
             if (mobEntity.isLeashed() && mobEntity.getLeashHolder() == playerEntity) {
                 if (leadKnotEntity == null) {
-                    leadKnotEntity = LeadKnotEntity.attatch(world, blockPos);
+                    leadKnotEntity = LeadKnotEntity.getOrCreate(world, blockPos);
                 }
 
                 mobEntity.attachLeash(leadKnotEntity, true);

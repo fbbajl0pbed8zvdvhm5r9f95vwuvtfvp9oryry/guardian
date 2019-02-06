@@ -137,6 +137,13 @@ public class C_8706962 implements C_8440064 {
         return stringBuilder.toString();
     }
 
+    @Override
+    public String m_0734266() {
+        StringBuilder stringBuilder = new StringBuilder();
+        this.m_3994933(0, "root", stringBuilder);
+        return stringBuilder.toString();
+    }
+
     private void m_3994933(int i, String string, StringBuilder stringBuilder) {
         List<C_0774272> list = this.m_1690627(string);
         if (list.size() >= 3) {

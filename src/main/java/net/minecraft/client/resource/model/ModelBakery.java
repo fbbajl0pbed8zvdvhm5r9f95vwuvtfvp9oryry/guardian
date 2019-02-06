@@ -44,6 +44,7 @@ import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Property;
+import net.minecraft.unmapped.C_5142493;
 import net.minecraft.util.Utils;
 import net.minecraft.util.registry.Registry;
 import org.apache.commons.io.IOUtils;
@@ -94,9 +95,9 @@ public class ModelBakery {
     public static final ModelIdentifier MISSING = new ModelIdentifier("builtin/missing", "missing");
     @VisibleForTesting
     public static final String MISSING_MODEL_MESH = ("{    'textures': {       'particle': '"
-            + MissingTextureAtlasSprite.getInstance().getName().getPath()
+            + MissingTextureAtlasSprite.getLocation().getPath()
             + "',       'missingno': '"
-            + MissingTextureAtlasSprite.getInstance().getName().getPath()
+            + MissingTextureAtlasSprite.getLocation().getPath()
             + "'    },    'elements': [         {  'from': [ 0, 0, 0 ],            'to': [ 16, 16, 16 ],            'faces': {                'down':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'down',  'texture': '#missingno' },                'up':    { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'up',    'texture': '#missingno' },                'north': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'north', 'texture': '#missingno' },                'south': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'south', 'texture': '#missingno' },                'west':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'west',  'texture': '#missingno' },                'east':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'east',  'texture': '#missingno' }            }        }    ]}")
         .replace('\'', '"');
     private static final Map<String, String> BUILT_IN = Maps.newHashMap(ImmutableMap.of("missing", MISSING_MODEL_MESH));
@@ -117,10 +118,12 @@ public class ModelBakery {
     private final Map<Triple<Identifier, ModelRotation, Boolean>, BakedModel> f_7533876 = Maps.newHashMap();
     private final Map<Identifier, Model> f_4768167 = Maps.newHashMap();
     private final Map<Identifier, BakedModel> bakedRegistry = Maps.newHashMap();
+    private final TextureAtlas.C_5897828 f_1738681;
 
-    public ModelBakery(ResourceManager resourceManager, TextureAtlas textureAtlas) {
+    public ModelBakery(ResourceManager resourceManager, TextureAtlas textureAtlas, C_5142493 c_5142493) {
         this.resourceManager = resourceManager;
         this.blockAtlas = textureAtlas;
+        c_5142493.push("missing_model");
 
         try {
             this.modelDefinitions.put(MISSING, this.loadBlockModel(MISSING));
@@ -130,20 +133,26 @@ public class ModelBakery {
             throw new RuntimeException(iOException);
         }
 
+        c_5142493.swap("static_definitions");
         STATIC_DEFINITIONS.forEach(
             (identifier, stateDefinition) -> stateDefinition.all()
                 .forEach(blockState -> this.addModel(BlockModelShaper.getModelLocation(identifier, blockState)))
         );
+        c_5142493.swap("blocks");
 
         for (Block block : Registry.BLOCK) {
             block.stateDefinition().all().forEach(blockState -> this.addModel(BlockModelShaper.getModelLocation(blockState)));
         }
 
+        c_5142493.swap("items");
+
         for (Identifier identifier : Registry.ITEM.keySet()) {
             this.addModel(new ModelIdentifier(identifier, "inventory"));
         }
 
+        c_5142493.swap("special");
         this.addModel(new ModelIdentifier("minecraft:trident_in_hand#inventory"));
+        c_5142493.swap("textures");
         Set<String> set = Sets.newLinkedHashSet();
         Set<Identifier> set2 = this.f_4768167
             .values()
@@ -152,7 +161,15 @@ public class ModelBakery {
             .collect(Collectors.toSet());
         set2.addAll(UNREFERENCED_TEXTURES);
         set.forEach(string -> LOGGER.warn("Unable to resolve texture reference: {}", string));
-        this.blockAtlas.load(this.resourceManager, set2);
+        c_5142493.swap("stitching");
+        this.f_1738681 = this.blockAtlas.m_7090936(this.resourceManager, set2, c_5142493);
+        c_5142493.pop();
+    }
+
+    public void m_3441203(C_5142493 c_5142493) {
+        c_5142493.push("atlas");
+        this.blockAtlas.m_3299210(this.f_1738681);
+        c_5142493.swap("baking");
         this.f_4768167.keySet().forEach(identifier -> {
             BakedModel bakedModel = null;
 
@@ -166,6 +183,7 @@ public class ModelBakery {
                 this.bakedRegistry.put(identifier, bakedModel);
             }
         });
+        c_5142493.pop();
     }
 
     private static Predicate<BlockState> m_9879246(StateDefinition<Block, BlockState> stateDefinition, String string) {

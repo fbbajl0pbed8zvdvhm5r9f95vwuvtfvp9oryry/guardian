@@ -158,7 +158,7 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
             .rewards(AdvancementRewards.Builder.xp(100))
             .criterion(
                 "broke_hoe",
-                ItemDurabilityChangedTrigger.Instance.changedDurability(ItemPredicate.Builder.item().of(Items.DIAMOND_HOE).build(), NumberPredicate.Ints.of(-1))
+                ItemDurabilityChangedTrigger.Instance.changedDurability(ItemPredicate.Builder.item().of(Items.DIAMOND_HOE).build(), NumberPredicate.Ints.of(0))
             )
             .build(consumer, "husbandry/break_diamond_hoe");
         Advancement advancement6 = Advancement.Builder.create()

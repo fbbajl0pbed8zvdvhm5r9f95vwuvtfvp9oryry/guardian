@@ -1,12 +1,11 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.PerchableTameableEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 public class PerchOnShoulderGoal extends Goal {
     private final PerchableTameableEntity pet;
-    private PlayerEntity owner;
+    private ServerPlayerEntity owner;
     private boolean isStopped;
 
     public PerchOnShoulderGoal(PerchableTameableEntity perchableTameableEntity) {
@@ -15,11 +14,8 @@ public class PerchOnShoulderGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        LivingEntity livingEntity = this.pet.getOwner();
-        boolean bl = livingEntity != null
-            && !((PlayerEntity)livingEntity).isSpectator()
-            && !((PlayerEntity)livingEntity).abilities.flying
-            && !livingEntity.isInWater();
+        ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)this.pet.getOwner();
+        boolean bl = serverPlayerEntity != null && !serverPlayerEntity.isSpectator() && !serverPlayerEntity.abilities.flying && !serverPlayerEntity.isInWater();
         return !this.pet.isSitting() && bl && this.pet.canPerch();
     }
 
@@ -30,7 +26,7 @@ public class PerchOnShoulderGoal extends Goal {
 
     @Override
     public void start() {
-        this.owner = (PlayerEntity)this.pet.getOwner();
+        this.owner = (ServerPlayerEntity)this.pet.getOwner();
         this.isStopped = false;
     }
 

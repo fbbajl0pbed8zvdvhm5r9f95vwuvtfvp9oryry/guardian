@@ -1,12 +1,12 @@
 {
     size: [1, 2, 1],
     data: [
-        {pos: [0, 0, 0], state: "minecraft:acacia_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},
+        {pos: [0, 0, 0], state: "minecraft:jigsaw{facing:down}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:acacia_fence[east=false,north=false,south=false,waterlogged=false,west=false]]", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [0, 1, 0], state: "minecraft:torch"}
     ],
     entities: [],
     palette: [
-        "minecraft:acacia_fence{east:false,waterlogged:false,south:false,north:false,west:false}",
+        "minecraft:jigsaw{facing:down}",
         "minecraft:torch"
     ]
 }

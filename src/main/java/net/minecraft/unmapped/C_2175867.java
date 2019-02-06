@@ -159,7 +159,6 @@ public class C_2175867 {
                     ImmutableList.of(
                         new Pair<>(new C_2328505("village/plains/villagers/nitwit"), 1),
                         new Pair<>(new C_2328505("village/plains/villagers/unemployed"), 7),
-                        Pair.of(C_2181907.f_7456984, 2),
                         new Pair<>(new C_2328505("village/plains/villagers/armorer"), 1),
                         new Pair<>(new C_2328505("village/plains/villagers/butcher"), 2),
                         new Pair<>(new C_2328505("village/plains/villagers/cartographer"), 1),

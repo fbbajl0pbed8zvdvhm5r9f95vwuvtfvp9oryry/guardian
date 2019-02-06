@@ -3,6 +3,7 @@ package net.minecraft.server;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -17,8 +18,8 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     private int reminderTicks;
     private int ticks;
 
-    public DemoServerPlayerInteractionManager(World world) {
-        super(world);
+    public DemoServerPlayerInteractionManager(ServerWorld serverWorld) {
+        super(serverWorld);
     }
 
     @Override

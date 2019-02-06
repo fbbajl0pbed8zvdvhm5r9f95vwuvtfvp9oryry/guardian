@@ -968,17 +968,12 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void handlePlayerSpectate(PlayerSpectateC2SPacket playerSpectateC2SPacket) {
         PacketUtils.m_8824082(playerSpectateC2SPacket, this, this.player.getServerWorld());
         if (this.player.isSpectator()) {
-            Entity entity = null;
-
             for (ServerWorld serverWorld : this.server.getWorlds()) {
-                entity = playerSpectateC2SPacket.getSpectateTarget(serverWorld);
+                Entity entity = playerSpectateC2SPacket.getSpectateTarget(serverWorld);
                 if (entity != null) {
-                    break;
+                    this.player.teleport((ServerWorld)entity.world, entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
+                    return;
                 }
-            }
-
-            if (entity != null) {
-                this.player.teleport((ServerWorld)entity.world, entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
             }
         }
     }

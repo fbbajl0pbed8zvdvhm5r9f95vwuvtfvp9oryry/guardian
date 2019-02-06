@@ -17,7 +17,10 @@ public class EmptyMapItem extends NetworkSyncedItem {
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = FilledMapItem.of(world, MathHelper.floor(playerEntity.x), MathHelper.floor(playerEntity.z), (byte)0, true, false);
         ItemStack itemStack2 = playerEntity.getItemInHand(interactionHand);
-        itemStack2.decrease(1);
+        if (!playerEntity.abilities.creativeMode) {
+            itemStack2.decrease(1);
+        }
+
         if (itemStack2.isEmpty()) {
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         }

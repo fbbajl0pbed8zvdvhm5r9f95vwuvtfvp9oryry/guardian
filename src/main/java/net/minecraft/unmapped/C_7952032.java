@@ -1,0 +1,29 @@
+package net.minecraft.unmapped;
+
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.entity.particle.Particle;
+import net.minecraft.entity.Entity;
+import net.minecraft.world.World;
+
+@Environment(EnvType.CLIENT)
+public class C_7952032 extends Particle {
+    protected C_7952032(World world, double d, double e, double f) {
+        super(world, d, e, f);
+    }
+
+    protected C_7952032(World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f, g, h, i);
+    }
+
+    @Override
+    public final void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+    }
+
+    @Override
+    public C_2206606 m_7185001() {
+        return C_2206606.f_4066028;
+    }
+}
+

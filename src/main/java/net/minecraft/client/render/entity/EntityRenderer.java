@@ -20,7 +20,6 @@ import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.util.math.BlockPos;
@@ -45,12 +44,20 @@ public abstract class EntityRenderer<T extends Entity> {
     }
 
     public boolean shouldRender(T entity, Culler culler, double d, double e, double f) {
+        if (!entity.shouldRender(d, e, f)) {
+            return false;
+        }
+
+        if (entity.ignoreCameraFrustum) {
+            return true;
+        }
+
         Box box = entity.getCullingShape().expand(0.5);
         if (box.isInvalid() || box.getAverageSideLength() == 0.0) {
             box = new Box(entity.x - 2.0, entity.y - 2.0, entity.z - 2.0, entity.x + 2.0, entity.y + 2.0, entity.z + 2.0);
         }
 
-        return entity.shouldRender(d, e, f) && (entity.ignoreCameraFrustum || culler.isVisible(box));
+        return culler.isVisible(box);
     }
 
     public void render(T entity, double d, double e, double f, float g, float h) {
@@ -284,7 +291,7 @@ public abstract class EntityRenderer<T extends Entity> {
                 }
             }
 
-            if (entity.shouldRenderOnFire() && (!(entity instanceof PlayerEntity) || !((PlayerEntity)entity).isSpectator())) {
+            if (entity.shouldRenderOnFire() && !entity.isSpectator()) {
                 this.renderOnFire(entity, d, e, f, h);
             }
         }

@@ -1,30 +1,40 @@
 package net.minecraft.client.world;
 
+import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.entity.particle.FireworksParticles;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
-import net.minecraft.client.sound.instance.EmptyMinecartSoundInstance;
+import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemStack;
@@ -39,6 +49,8 @@ import net.minecraft.tag.TagManager;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_5142493;
 import net.minecraft.unmapped.C_5766722;
+import net.minecraft.util.Tickable;
+import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
@@ -50,6 +62,7 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.map.SavedMapData;
@@ -58,9 +71,11 @@ import net.minecraft.world.tick.TickList;
 
 @Environment(EnvType.CLIENT)
 public class ClientWorld extends World {
+    private final List<Entity> globalEntities = Lists.newArrayList();
+    private final Int2ObjectMap<Entity> entitiesById = new Int2ObjectOpenHashMap<>();
+    private final List<BlockEntity> blockEntities = Lists.newArrayList();
     private final ClientPlayNetworkHandler networkHandler;
-    private final Set<Entity> forcedEntities = Sets.newHashSet();
-    private final Set<Entity> pendingEntities = Sets.newHashSet();
+    private final WorldRenderer worldRenderer;
     private final Minecraft minecraft = Minecraft.getInstance();
     private int f_2110932;
     private int f_5854613;
@@ -69,10 +84,16 @@ public class ClientWorld extends World {
     private final Map<String, SavedMapData> maps = Maps.newHashMap();
 
     public ClientWorld(
-        ClientPlayNetworkHandler clientPlayNetworkHandler, WorldSettings worldSettings, DimensionType dimensionType, Difficulty difficulty, C_5142493 c_5142493
+        ClientPlayNetworkHandler clientPlayNetworkHandler,
+        WorldSettings worldSettings,
+        DimensionType dimensionType,
+        Difficulty difficulty,
+        C_5142493 c_5142493,
+        WorldRenderer worldRenderer
     ) {
-        super(new WorldData(worldSettings, "MpServer"), dimensionType, (world, dimension) -> new ClientChunkCache(world), c_5142493, true);
+        super(new WorldData(worldSettings, "MpServer"), dimensionType, (world, dimension) -> new ClientChunkCache((ClientWorld)world), c_5142493, true);
         this.networkHandler = clientPlayNetworkHandler;
+        this.worldRenderer = worldRenderer;
         this.getData().setDifficulty(difficulty);
         this.setSpawnPoint(new BlockPos(8, 64, 8));
         this.initAmbientDarkness();
@@ -83,20 +104,138 @@ public class ClientWorld extends World {
     public void tick(BooleanSupplier booleanSupplier) {
         super.tick(booleanSupplier);
         this.tickTime();
-        this.m_6826177().push("reEntryProcessing");
-
-        for (int i = 0; i < 10 && !this.pendingEntities.isEmpty(); i++) {
-            Entity entity = this.pendingEntities.iterator().next();
-            this.pendingEntities.remove(entity);
-            if (!this.entities.contains(entity)) {
-                this.addEntity(entity);
-            }
-        }
-
         this.m_6826177().swap("blocks");
         this.chunkSource.tick(booleanSupplier);
         this.m_9823496();
         this.m_6826177().pop();
+    }
+
+    public Iterable<Entity> m_9505433() {
+        return Iterables.concat(this.entitiesById.values(), this.globalEntities);
+    }
+
+    public void tickEntities() {
+        C_5142493 c_5142493 = this.m_6826177();
+        c_5142493.push("entities");
+        c_5142493.push("global");
+
+        for (int i = 0; i < this.globalEntities.size(); i++) {
+            Entity entity = this.globalEntities.get(i);
+            this.m_0298467(entityx -> {
+                entityx.ticks++;
+                entityx.tick();
+            }, entity);
+            if (entity.removed) {
+                this.globalEntities.remove(i--);
+            }
+        }
+
+        c_5142493.swap("regular");
+        ObjectIterator<Entry<Entity>> objectIterator = this.entitiesById.int2ObjectEntrySet().iterator();
+
+        while (objectIterator.hasNext()) {
+            Entry<Entity> entry = objectIterator.next();
+            Entity entity2 = entry.getValue();
+            if (!entity2.isRiding()) {
+                c_5142493.push("tick");
+                if (!entity2.removed) {
+                    this.m_0298467(this::tickEntity, entity2);
+                }
+
+                c_5142493.pop();
+                c_5142493.push("remove");
+                if (entity2.removed) {
+                    objectIterator.remove();
+                    this.m_6471401(entity2);
+                }
+
+                c_5142493.pop();
+            }
+        }
+
+        c_5142493.pop();
+        this.m_5059098();
+        c_5142493.pop();
+    }
+
+    public void m_5059098() {
+        C_5142493 c_5142493 = this.m_6826177();
+        c_5142493.push("blockEntities");
+        if (!this.blockEntities.isEmpty()) {
+            this.tickingBlockEntities.removeAll(this.blockEntities);
+            this.blockEntities.removeAll(this.blockEntities);
+            this.blockEntities.clear();
+        }
+
+        this.isTickingBlockEntities = true;
+        Iterator<BlockEntity> iterator = this.tickingBlockEntities.iterator();
+
+        while (iterator.hasNext()) {
+            BlockEntity blockEntity = iterator.next();
+            if (!blockEntity.isRemoved() && blockEntity.hasWorld()) {
+                BlockPos blockPos = blockEntity.getPos();
+                if (this.isChunkLoaded(blockPos) && this.getWorldBorder().contains(blockPos)) {
+                    try {
+                        c_5142493.push(() -> String.valueOf(BlockEntityType.getKey(blockEntity.getType())));
+                        ((Tickable)blockEntity).tick();
+                        c_5142493.pop();
+                    } catch (Throwable throwable) {
+                        CrashReport crashReport = CrashReport.of(throwable, "Ticking block entity");
+                        CrashReportCategory crashReportCategory = crashReport.addCategory("Block entity being ticked");
+                        blockEntity.populateCrashReport(crashReportCategory);
+                        throw new CrashException(crashReport);
+                    }
+                }
+            }
+
+            if (blockEntity.isRemoved()) {
+                iterator.remove();
+                this.blockEntities.remove(blockEntity);
+                if (this.isChunkLoaded(blockEntity.getPos())) {
+                    this.getChunk(blockEntity.getPos()).removeBlockEntity(blockEntity.getPos());
+                }
+            }
+        }
+
+        this.isTickingBlockEntities = false;
+        c_5142493.swap("pendingBlockEntities");
+        if (!this.pendingBlockEntities.isEmpty()) {
+            for (int i = 0; i < this.pendingBlockEntities.size(); i++) {
+                BlockEntity blockEntity2 = this.pendingBlockEntities.get(i);
+                if (!blockEntity2.isRemoved()) {
+                    if (!this.blockEntities.contains(blockEntity2)) {
+                        this.addBlockEntity(blockEntity2);
+                    }
+
+                    if (this.isChunkLoaded(blockEntity2.getPos())) {
+                        WorldChunk worldChunk = this.getChunk(blockEntity2.getPos());
+                        BlockState blockState = worldChunk.getBlockState(blockEntity2.getPos());
+                        worldChunk.setBlockEntity(blockEntity2.getPos(), blockEntity2);
+                        this.notifyBlockChanged(blockEntity2.getPos(), blockState, blockState, 3);
+                    }
+                }
+            }
+
+            this.pendingBlockEntities.clear();
+        }
+
+        c_5142493.pop();
+    }
+
+    public void m_0298467(Consumer<Entity> consumer, Entity entity) {
+        try {
+            consumer.accept(entity);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Ticking entity");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Entity being ticked");
+            entity.populateCrashReport(crashReportCategory);
+            throw new CrashException(crashReport);
+        }
+    }
+
+    public void m_6564039(WorldChunk worldChunk) {
+        worldChunk.setLoaded(false);
+        this.blockEntities.addAll(worldChunk.getBlockEntities().values());
     }
 
     @Override
@@ -148,76 +287,68 @@ public class ClientWorld extends World {
         }
     }
 
-    @Override
-    public boolean addEntity(Entity entity) {
-        boolean bl = super.addEntity(entity);
-        this.forcedEntities.add(entity);
-        if (bl) {
-            if (entity instanceof MinecartEntity) {
-                this.minecraft.getSoundManager().play(new EmptyMinecartSoundInstance((MinecartEntity)entity));
-            }
-        } else {
-            this.pendingEntities.add(entity);
-        }
-
-        return bl;
+    public int m_8651043() {
+        return this.entitiesById.size();
     }
 
-    @Override
-    public void removeEntity(Entity entity) {
-        super.removeEntity(entity);
-        this.forcedEntities.remove(entity);
+    public void m_6349651(LightningBoltEntity lightningBoltEntity) {
+        this.globalEntities.add(lightningBoltEntity);
     }
 
-    @Override
-    protected void notifyEntityAdded(Entity entity) {
-        super.notifyEntityAdded(entity);
-        if (this.pendingEntities.contains(entity)) {
-            this.pendingEntities.remove(entity);
-        }
-    }
-
-    @Override
-    protected void notifyEntityRemoved(Entity entity) {
-        super.notifyEntityRemoved(entity);
-        if (this.forcedEntities.contains(entity)) {
-            if (entity.isAlive()) {
-                this.pendingEntities.add(entity);
-            } else {
-                this.forcedEntities.remove(entity);
-            }
-        }
+    public void m_2455084(int i, ClientPlayerEntity clientPlayerEntity) {
+        this.m_4719207(i, clientPlayerEntity);
+        this.players.add(clientPlayerEntity);
     }
 
     public void forceEntity(int i, Entity entity) {
-        Entity entity2 = this.getEntity(i);
-        if (entity2 != null) {
-            this.removeEntity(entity2);
+        this.m_4719207(i, entity);
+    }
+
+    private void m_4719207(int i, Entity entity) {
+        this.removeEntity(i);
+        this.entitiesById.put(i, entity);
+        this.getChunkSource().getChunk(MathHelper.floor(entity.x / 16.0), MathHelper.floor(entity.z / 16.0), ChunkStatus.FULL_CHUNK, true).addEntity(entity);
+    }
+
+    public void removeEntity(int i) {
+        Entity entity = this.entitiesById.remove(i);
+        if (entity != null) {
+            entity.remove();
+            this.m_6471401(entity);
+        }
+    }
+
+    private void m_6471401(Entity entity) {
+        if (entity.hasPassengers()) {
+            entity.yeetPassengers();
         }
 
-        this.forcedEntities.add(entity);
-        entity.setNetworkId(i);
-        if (!this.addEntity(entity)) {
-            this.pendingEntities.add(entity);
+        if (entity.isRiding()) {
+            entity.stopRiding();
         }
 
-        this.entitiesByNetworkId.put(i, entity);
+        if (entity.inChunk) {
+            this.m_0668165(entity.chunkX, entity.chunkZ).removeEntity(entity);
+        }
+
+        this.players.remove(entity);
+    }
+
+    public void m_8119674(WorldChunk worldChunk) {
+        for (Entry<Entity> entry : this.entitiesById.int2ObjectEntrySet()) {
+            Entity entity = entry.getValue();
+            int i = MathHelper.floor(entity.x / 16.0);
+            int j = MathHelper.floor(entity.z / 16.0);
+            if (i == worldChunk.getPos().x && j == worldChunk.getPos().z) {
+                worldChunk.addEntity(entity);
+            }
+        }
     }
 
     @Nullable
     @Override
     public Entity getEntity(int i) {
-        return i == this.minecraft.player.getNetworkId() ? this.minecraft.player : super.getEntity(i);
-    }
-
-    public Entity removeEntity(int i) {
-        Entity entity = this.entitiesByNetworkId.remove(i);
-        if (entity != null) {
-            this.forcedEntities.remove(entity);
-            this.removeEntity(entity);
-        }
-
-        return entity;
+        return this.entitiesById.get(i);
     }
 
     public void setBlockStateFromPacket(BlockPos blockPos, BlockState blockState) {
@@ -316,43 +447,14 @@ public class ClientWorld extends World {
     }
 
     public void unloadEntities() {
-        this.entities.removeAll(this.entitiesToRemove);
+        ObjectIterator<Entry<Entity>> objectIterator = this.entitiesById.int2ObjectEntrySet().iterator();
 
-        for (int i = 0; i < this.entitiesToRemove.size(); i++) {
-            Entity entity = this.entitiesToRemove.get(i);
-            int j = entity.chunkX;
-            int k = entity.chunkZ;
-            if (entity.inChunk && this.isChunkLoaded(j, k)) {
-                this.m_0668165(j, k).removeEntity(entity);
-            }
-        }
-
-        for (int l = 0; l < this.entitiesToRemove.size(); l++) {
-            this.notifyEntityRemoved(this.entitiesToRemove.get(l));
-        }
-
-        this.entitiesToRemove.clear();
-
-        for (int m = 0; m < this.entities.size(); m++) {
-            Entity entity2 = this.entities.get(m);
-            Entity entity3 = entity2.getMount();
-            if (entity3 != null) {
-                if (!entity3.removed && entity3.hasPassenger(entity2)) {
-                    continue;
-                }
-
-                entity2.stopRiding();
-            }
-
-            if (entity2.removed) {
-                int n = entity2.chunkX;
-                int o = entity2.chunkZ;
-                if (entity2.inChunk && this.isChunkLoaded(n, o)) {
-                    this.m_0668165(n, o).removeEntity(entity2);
-                }
-
-                this.entities.remove(m--);
-                this.notifyEntityRemoved(entity2);
+        while (objectIterator.hasNext()) {
+            Entry<Entity> entry = objectIterator.next();
+            Entity entity = entry.getValue();
+            if (entity.removed) {
+                objectIterator.remove();
+                this.m_6471401(entity);
             }
         }
     }
@@ -360,8 +462,6 @@ public class ClientWorld extends World {
     @Override
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = super.populateCrashReport(crashReport);
-        crashReportCategory.add("Forced entities", () -> this.forcedEntities.size() + " total; " + this.forcedEntities);
-        crashReportCategory.add("Retry entities", () -> this.pendingEntities.size() + " total; " + this.pendingEntities);
         crashReportCategory.add("Server brand", () -> this.minecraft.player.getServerBrand());
         crashReportCategory.add(
             "Server type", () -> this.minecraft.getServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server"
@@ -473,7 +573,62 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void checkSessionLock() {
+    public void notifyBlockChanged(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
+        this.worldRenderer.m_2968970(this, blockPos, blockState, blockState2, i);
+    }
+
+    @Override
+    public void m_4727139(BlockPos blockPos) {
+        this.worldRenderer.m_9682548(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    }
+
+    public void m_0936974(int i, int j, int k) {
+        this.worldRenderer.m_8039531(i, j, k);
+    }
+
+    @Override
+    public void updateBlockMiningProgress(int i, BlockPos blockPos, int j) {
+        this.worldRenderer.m_4241594(i, blockPos, j);
+    }
+
+    @Override
+    public void doGlobalEvent(int i, BlockPos blockPos, int j) {
+        this.worldRenderer.m_8518393(i, blockPos, j);
+    }
+
+    @Override
+    public void doEvent(@Nullable PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
+        try {
+            this.worldRenderer.m_5106585(playerEntity, i, blockPos, j);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Playing level event");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Level event being played");
+            crashReportCategory.add("Block coordinates", CrashReportCategory.formatPosition(blockPos));
+            crashReportCategory.add("Event source", playerEntity);
+            crashReportCategory.add("Event type", i);
+            crashReportCategory.add("Event data", j);
+            throw new CrashException(crashReport);
+        }
+    }
+
+    @Override
+    public void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
+        this.worldRenderer.m_4367691(particleOptions, particleOptions.getType().ignoreDistance(), d, e, f, g, h, i);
+    }
+
+    @Override
+    public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
+        this.worldRenderer.m_4367691(particleOptions, particleOptions.getType().ignoreDistance() || bl, d, e, f, g, h, i);
+    }
+
+    @Override
+    public void addGlobalParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
+        this.worldRenderer.m_9492412(particleOptions, false, true, d, e, f, g, h, i);
+    }
+
+    @Override
+    public void m_5730425(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
+        this.worldRenderer.m_9492412(particleOptions, particleOptions.getType().ignoreDistance() || bl, true, d, e, f, g, h, i);
     }
 }
 

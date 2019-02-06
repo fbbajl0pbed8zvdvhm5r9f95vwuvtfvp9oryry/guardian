@@ -109,7 +109,7 @@ public class C_9609197 extends C_3095931 {
 
     @Override
     public boolean canBeControlledByRider() {
-        return true;
+        return !this.isNoAi() && this.getControllingPassenger() instanceof LivingEntity;
     }
 
     @Nullable

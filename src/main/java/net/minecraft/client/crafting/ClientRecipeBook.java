@@ -67,16 +67,24 @@ public class ClientRecipeBook extends RecipeBook {
         if (recipeBookGroup == RecipeBookGroup.FURNACE_BLOCKS
             || recipeBookGroup == RecipeBookGroup.FURNACE_FOOD
             || recipeBookGroup == RecipeBookGroup.FURNACE_MISC) {
-            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.FURNACE_SEARCH, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
+            this.m_7647646(RecipeBookGroup.FURNACE_SEARCH, recipeCollection);
         } else if (recipeBookGroup == RecipeBookGroup.f_1399794 || recipeBookGroup == RecipeBookGroup.f_8326630) {
-            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.f_3855748, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
+            this.m_7647646(RecipeBookGroup.f_3855748, recipeCollection);
         } else if (recipeBookGroup == RecipeBookGroup.f_7171159) {
-            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.f_3179933, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
+            this.m_7647646(RecipeBookGroup.f_3179933, recipeCollection);
+        } else if (recipeBookGroup == RecipeBookGroup.f_4974657) {
+            this.m_7647646(RecipeBookGroup.f_4974657, recipeCollection);
+        } else if (recipeBookGroup == RecipeBookGroup.f_8195303) {
+            this.m_7647646(RecipeBookGroup.f_8195303, recipeCollection);
         } else {
-            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.SEARCH, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
+            this.m_7647646(RecipeBookGroup.SEARCH, recipeCollection);
         }
 
         return recipeCollection;
+    }
+
+    private void m_7647646(RecipeBookGroup recipeBookGroup, RecipeCollection recipeCollection) {
+        this.COLLECTIONS_BY_TAB.computeIfAbsent(recipeBookGroup, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
     }
 
     private static RecipeBookGroup getTab(Recipe<?> recipe) {
@@ -91,6 +99,10 @@ public class ClientRecipeBook extends RecipeBook {
             return recipe.getResult().getItem() instanceof BlockItem ? RecipeBookGroup.f_1399794 : RecipeBookGroup.f_8326630;
         } else if (recipeType == RecipeType.SMOKING) {
             return RecipeBookGroup.f_7171159;
+        } else if (recipeType == RecipeType.STONECUTTER) {
+            return RecipeBookGroup.f_4974657;
+        } else if (recipeType == RecipeType.CAMPFIRE) {
+            return RecipeBookGroup.f_8195303;
         } else {
             ItemStack itemStack = recipe.getResult();
             CreativeModeTab creativeModeTab = itemStack.getItem().getCreativeModeTab();

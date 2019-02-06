@@ -15,9 +15,6 @@ public interface Resource extends Closeable {
 
     String getSourceName();
 
-    @Environment(EnvType.CLIENT)
-    boolean hasMetadata();
-
     @Nullable
     @Environment(EnvType.CLIENT)
     <T> T getMetadata(ResourceMetadataSerializer<T> resourceMetadataSerializer);

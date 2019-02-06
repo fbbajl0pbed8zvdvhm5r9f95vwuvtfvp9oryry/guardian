@@ -16,6 +16,7 @@ public class C_4679482 extends MobRenderer<C_0124228, VillagerModel<C_0124228>> 
     public C_4679482(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new VillagerModel<>(0.0F), 0.5F);
         this.addLayer(new WornSkullLayer<>(this));
+        this.addLayer(new C_4701402<>(this));
     }
 
     protected Identifier getTextureLocation(C_0124228 c_0124228) {

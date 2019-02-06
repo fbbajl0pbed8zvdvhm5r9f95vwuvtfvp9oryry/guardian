@@ -25,7 +25,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
+import net.minecraft.unmapped.C_4439974;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.Utils;
@@ -35,7 +35,7 @@ import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class CraftingManager implements ResourceReloadListener {
+public class CraftingManager implements C_4439974 {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final int PATH_PREFIX_LENGTH = "recipes/".length();
     public static final int PATH_SUFFIX_LENGTH = ".json".length();
@@ -43,7 +43,7 @@ public class CraftingManager implements ResourceReloadListener {
     private boolean loaded;
 
     @Override
-    public void reload(ResourceManager resourceManager) {
+    public void m_8394980(ResourceManager resourceManager) {
         Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
         this.loaded = false;
         m_2228078(this.recipes);

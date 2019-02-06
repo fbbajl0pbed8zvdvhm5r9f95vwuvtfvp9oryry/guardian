@@ -15,6 +15,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.Property;
 import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.DefaultedList;
@@ -62,6 +64,7 @@ public class BlockItem extends Item {
         BlockState blockState2 = world.getBlockState(blockPos);
         Block block = blockState2.getBlock();
         if (block == blockState.getBlock()) {
+            blockState2 = this.m_5993071(blockPos, world, itemStack, blockState2);
             this.setBlockNbt(blockPos, world, playerEntity, itemStack, blockState2);
             block.onPlaced(world, blockPos, blockState2, playerEntity, itemStack);
             if (playerEntity instanceof ServerPlayerEntity) {
@@ -90,6 +93,33 @@ public class BlockItem extends Item {
     protected BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = this.getBlock().getPlacementState(blockPlaceContext);
         return blockState != null && this.canPlace(blockPlaceContext, blockState) ? blockState : null;
+    }
+
+    private BlockState m_5993071(BlockPos blockPos, World world, ItemStack itemStack, BlockState blockState) {
+        BlockState blockState2 = blockState;
+        NbtCompound nbtCompound = itemStack.getNbt();
+        if (nbtCompound != null) {
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("BlockStateTag");
+            StateDefinition<Block, BlockState> stateDefinition = blockState2.getBlock().stateDefinition();
+
+            for (String string : nbtCompound2.getKeys()) {
+                Property<?> property = stateDefinition.getProperty(string);
+                if (property != null) {
+                    String string2 = nbtCompound2.get(string).asString();
+                    blockState2 = m_5946175(blockState2, property, string2);
+                }
+            }
+        }
+
+        if (blockState2 != blockState) {
+            world.setBlockState(blockPos, blockState2, 2);
+        }
+
+        return blockState2;
+    }
+
+    private static <T extends Comparable<T>> BlockState m_5946175(BlockState blockState, Property<T> property, String string) {
+        return property.getValue(string).map(comparable -> blockState.set(property, comparable)).orElse(blockState);
     }
 
     protected boolean canPlace(BlockPlaceContext blockPlaceContext, BlockState blockState) {

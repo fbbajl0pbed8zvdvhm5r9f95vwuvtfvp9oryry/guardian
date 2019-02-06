@@ -2,12 +2,14 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.unmapped.C_2206606;
+import net.minecraft.unmapped.C_3465323;
+import net.minecraft.unmapped.C_9875924;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class AnimatedParticle extends Particle {
-    protected final int velocityX;
-    protected final int velocityY;
+public class AnimatedParticle extends C_3465323 {
+    protected final C_9875924 f_5919408;
     private final float velocityZ;
     private float friction = 0.91F;
     private float fadeRed;
@@ -15,10 +17,9 @@ public class AnimatedParticle extends Particle {
     private float fadeBlue;
     private boolean fade;
 
-    public AnimatedParticle(World world, double d, double e, double f, int i, int j, float g) {
+    protected AnimatedParticle(World world, double d, double e, double f, C_9875924 c_9875924, float g) {
         super(world, d, e, f);
-        this.velocityX = i;
-        this.velocityY = j;
+        this.f_5919408 = c_9875924;
         this.velocityZ = g;
     }
 
@@ -38,8 +39,8 @@ public class AnimatedParticle extends Particle {
     }
 
     @Override
-    public boolean hasNoDepth() {
-        return true;
+    public C_2206606 m_7185001() {
+        return C_2206606.f_0247475;
     }
 
     @Override
@@ -49,26 +50,26 @@ public class AnimatedParticle extends Particle {
         this.lastZ = this.z;
         if (this.age++ >= this.lifetime) {
             this.remove();
-        }
-
-        if (this.age > this.lifetime / 2) {
-            this.setAlpha(1.0F - ((float)this.age - this.lifetime / 2) / this.lifetime);
-            if (this.fade) {
-                this.red = this.red + (this.fadeRed - this.red) * 0.2F;
-                this.green = this.green + (this.fadeGreen - this.green) * 0.2F;
-                this.blue = this.blue + (this.fadeBlue - this.blue) * 0.2F;
+        } else {
+            this.m_2443314(this.f_5919408);
+            if (this.age > this.lifetime / 2) {
+                this.setAlpha(1.0F - ((float)this.age - this.lifetime / 2) / this.lifetime);
+                if (this.fade) {
+                    this.red = this.red + (this.fadeRed - this.red) * 0.2F;
+                    this.green = this.green + (this.fadeGreen - this.green) * 0.2F;
+                    this.blue = this.blue + (this.fadeBlue - this.blue) * 0.2F;
+                }
             }
-        }
 
-        this.setTextureCoordinates(this.velocityX + this.velocityY - 1 - this.age * this.velocityY / this.lifetime);
-        this.velocityY = this.velocityY + this.velocityZ;
-        this.move(this.velocityX, this.velocityY, this.velocityZ);
-        this.velocityX = this.velocityX * this.friction;
-        this.velocityY = this.velocityY * this.friction;
-        this.velocityZ = this.velocityZ * this.friction;
-        if (this.onGround) {
-            this.velocityX *= 0.7F;
-            this.velocityZ *= 0.7F;
+            this.velocityY = this.velocityY + this.velocityZ;
+            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            this.velocityX = this.velocityX * this.friction;
+            this.velocityY = this.velocityY * this.friction;
+            this.velocityZ = this.velocityZ * this.friction;
+            if (this.onGround) {
+                this.velocityX *= 0.7F;
+                this.velocityZ *= 0.7F;
+            }
         }
     }
 

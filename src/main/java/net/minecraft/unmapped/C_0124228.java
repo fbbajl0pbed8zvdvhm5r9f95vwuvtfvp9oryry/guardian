@@ -8,10 +8,12 @@ import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.ai.goal.GoToEntityGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAtCustomerGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.StopFollowingCustomerGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
@@ -24,15 +26,22 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.potion.PotionUtils;
+import net.minecraft.potion.Potions;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
 
 public class C_0124228 extends C_3178861 {
+    @Nullable
+    private BlockPos f_8659578;
     private int f_3507589;
 
     public C_0124228(World world) {
@@ -43,6 +52,16 @@ public class C_0124228 extends C_3178861 {
     @Override
     protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
+        this.goalSelector
+            .addGoal(
+                0,
+                new C_8364613<>(
+                    this,
+                    PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.INVISIBILITY),
+                    c_0124228 -> !this.world.isSunny() && !c_0124228.isInvisible()
+                )
+            );
+        this.goalSelector.addGoal(0, new C_8364613<>(this, new ItemStack(Items.MILK_BUCKET), c_0124228 -> this.world.isSunny() && c_0124228.isInvisible()));
         this.goalSelector.addGoal(1, new StopFollowingCustomerGoal(this));
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, ZombieEntity.class, 8.0F, 0.5, 0.5));
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, EvokerEntity.class, 12.0F, 0.5, 0.5));
@@ -52,6 +71,8 @@ public class C_0124228 extends C_3178861 {
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, IllusionerEntity.class, 12.0F, 0.5, 0.5));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 0.5));
         this.goalSelector.addGoal(1, new LookAtCustomerGoal(this));
+        this.goalSelector.addGoal(2, new C_0124228.C_3028822(this, 2.0, 0.35));
+        this.goalSelector.addGoal(8, new WaterAvoidingWanderAroundGoal(this, 0.35));
         this.goalSelector.addGoal(9, new GoToEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
     }
@@ -130,6 +151,9 @@ public class C_0124228 extends C_3178861 {
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
         nbtCompound.putInt("DespawnDelay", this.f_3507589);
+        if (this.f_8659578 != null) {
+            nbtCompound.put("WanderTarget", NbtUtils.writeBlockPos(this.f_8659578));
+        }
     }
 
     @Override
@@ -137,6 +161,10 @@ public class C_0124228 extends C_3178861 {
         super.readCustomNbt(nbtCompound);
         if (nbtCompound.contains("DespawnDelay", 99)) {
             this.f_3507589 = nbtCompound.getInt("DespawnDelay");
+        }
+
+        if (nbtCompound.contains("WanderTarget")) {
+            this.f_8659578 = NbtUtils.readBlockPos(nbtCompound.getCompound("WanderTarget"));
         }
     }
 
@@ -191,6 +219,59 @@ public class C_0124228 extends C_3178861 {
         super.tick();
         if (this.f_3507589 > 0 && !this.m_5865958() && --this.f_3507589 == 0) {
             this.remove();
+        }
+    }
+
+    public void m_9510528(@Nullable BlockPos blockPos) {
+        this.f_8659578 = blockPos;
+    }
+
+    @Nullable
+    private BlockPos m_0020522() {
+        return this.f_8659578;
+    }
+
+    class C_3028822 extends Goal {
+        final C_0124228 f_2665040;
+        final double f_6437891;
+        final double f_5109602;
+
+        C_3028822(C_0124228 c_0124228, double d, double e) {
+            this.f_2665040 = c_0124228;
+            this.f_6437891 = d;
+            this.f_5109602 = e;
+            this.setControls(1);
+        }
+
+        @Override
+        public void stop() {
+            this.f_2665040.m_9510528(null);
+            C_0124228.this.entityNavigation.stop();
+        }
+
+        @Override
+        public boolean canStart() {
+            BlockPos blockPos = this.f_2665040.m_0020522();
+            return blockPos != null && this.m_7312766(blockPos, this.f_6437891);
+        }
+
+        @Override
+        public void tick() {
+            BlockPos blockPos = this.f_2665040.m_0020522();
+            if (blockPos != null && C_0124228.this.entityNavigation.isDone()) {
+                if (this.m_7312766(blockPos, 10.0)) {
+                    Vec3d vec3d = new Vec3d(blockPos.getX() - this.f_2665040.x, blockPos.getY() - this.f_2665040.y, blockPos.getZ() - this.f_2665040.z)
+                        .normalize();
+                    Vec3d vec3d2 = vec3d.scale(10.0).add(this.f_2665040.x, this.f_2665040.y, this.f_2665040.z);
+                    C_0124228.this.entityNavigation.moveTo(vec3d2.x, vec3d2.y, vec3d2.z, this.f_5109602);
+                } else {
+                    C_0124228.this.entityNavigation.moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), this.f_5109602);
+                }
+            }
+        }
+
+        private boolean m_7312766(BlockPos blockPos, double d) {
+            return this.f_2665040.getSquaredDistanceTo(blockPos) > d * d;
         }
     }
 }

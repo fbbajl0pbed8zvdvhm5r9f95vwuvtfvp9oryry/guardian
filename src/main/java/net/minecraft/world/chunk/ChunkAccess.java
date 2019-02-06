@@ -39,8 +39,9 @@ public interface ChunkAccess extends C_0983367 {
         WorldChunkSection[] worldChunkSections = this.getSections();
 
         for (int i = worldChunkSections.length - 1; i >= 0; i--) {
-            if (worldChunkSections[i] != WorldChunk.EMPTY) {
-                return worldChunkSections[i];
+            WorldChunkSection worldChunkSection = worldChunkSections[i];
+            if (!WorldChunkSection.m_4623511(worldChunkSection)) {
+                return worldChunkSection;
             }
         }
 

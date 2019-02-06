@@ -121,7 +121,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Mod
                     this.renderModel(livingEntity, q, p, n, k, m, o);
                 }
 
-                if (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator()) {
+                if (!livingEntity.isSpectator()) {
                     this.renderLayers(livingEntity, q, p, h, n, k, m, o);
                 }
 
@@ -138,7 +138,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Mod
                 }
 
                 GlStateManager.depthMask(true);
-                if (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator()) {
+                if (!livingEntity.isSpectator()) {
                     this.renderLayers(livingEntity, q, p, h, n, k, m, o);
                 }
             }
