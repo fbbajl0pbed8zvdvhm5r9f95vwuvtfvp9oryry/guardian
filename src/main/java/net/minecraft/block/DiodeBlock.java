@@ -168,12 +168,8 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (!bl && blockState.getBlock() != blockState2.getBlock()) {
             super.onRemoved(blockState, world, blockPos, blockState2, bl);
-            this.removeBlockEntity(world, blockPos);
             this.updateNeighbors(world, blockPos, blockState);
         }
-    }
-
-    protected void removeBlockEntity(World world, BlockPos blockPos) {
     }
 
     protected void updateNeighbors(World world, BlockPos blockPos, BlockState blockState) {

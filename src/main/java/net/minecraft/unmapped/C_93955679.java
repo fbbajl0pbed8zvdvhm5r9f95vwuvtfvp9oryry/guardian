@@ -39,7 +39,6 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
-import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ItemParticleOptions;
@@ -58,7 +57,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.village.Village;
 
 public class C_93955679 extends AnimalEntity {
     private static final DataAttribute<Integer> f_46401750 = SyncedData.registerSerializer(C_93955679.class, DataSerializers.INTEGER);
@@ -525,34 +523,6 @@ public class C_93955679 extends AnimalEntity {
     public boolean takeDamage(DamageSource damageSource, float f) {
         this.m_49070907(false);
         return super.takeDamage(damageSource, f);
-    }
-
-    @Override
-    public void setAttacker(@Nullable LivingEntity livingEntity) {
-        super.setAttacker(livingEntity);
-        if (livingEntity instanceof PlayerEntity) {
-            List<VillagerEntity> list = this.world.getEntities(VillagerEntity.class, this.getShape().expand(10.0));
-            boolean bl = false;
-
-            for (VillagerEntity villagerEntity : list) {
-                if (villagerEntity.isAlive()) {
-                    this.world.doEntityEvent(villagerEntity, (byte)13);
-                    if (!bl) {
-                        Village village = villagerEntity.m_89151864();
-                        if (village != null) {
-                            bl = true;
-                            village.addOrUpdateAttacker(livingEntity);
-                            int i = -1;
-                            if (this.isBaby()) {
-                                i = -3;
-                            }
-
-                            village.updateReputation(((PlayerEntity)livingEntity).getGameProfile().getName(), i);
-                        }
-                    }
-                }
-            }
-        }
     }
 
     @Nullable

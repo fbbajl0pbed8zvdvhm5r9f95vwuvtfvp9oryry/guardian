@@ -52,7 +52,7 @@ public class SnooperScreen extends Screen {
             @Override
             public void click(double d, double e) {
                 SnooperScreen.this.options.set(GameOptions.Option.SNOOPER_ENABLED, 1);
-                SnooperScreen.this.snooperToggleButton.message = SnooperScreen.this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED);
+                SnooperScreen.this.snooperToggleButton.setMessage(SnooperScreen.this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED));
             }
         };
         buttonWidget.active = false;

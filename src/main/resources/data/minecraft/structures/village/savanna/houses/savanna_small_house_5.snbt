@@ -300,7 +300,7 @@
         {pos: [2, 3, 3], state: "minecraft:wall_torch{facing:east}"},
         {pos: [3, 3, 3], state: "minecraft:air"},
         {pos: [4, 3, 3], state: "minecraft:wall_torch{facing:west}"},
-        {pos: [6, 3, 3], state: "minecraft:air"},
+        {pos: [6, 3, 3], state: "minecraft:wall_torch{facing:east}"},
         {pos: [0, 4, 3], state: "minecraft:air"},
         {pos: [2, 4, 3], state: "minecraft:air"},
         {pos: [3, 4, 3], state: "minecraft:air"},

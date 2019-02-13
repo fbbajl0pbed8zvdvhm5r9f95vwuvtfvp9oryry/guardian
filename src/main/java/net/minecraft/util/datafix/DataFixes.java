@@ -91,6 +91,7 @@ import net.minecraft.unmapped.C_72368692;
 import net.minecraft.unmapped.C_72373308;
 import net.minecraft.unmapped.C_74171665;
 import net.minecraft.unmapped.C_76710664;
+import net.minecraft.unmapped.C_80255718;
 import net.minecraft.unmapped.C_81127337;
 import net.minecraft.unmapped.C_81767953;
 import net.minecraft.unmapped.C_82216997;
@@ -499,6 +500,8 @@ public class DataFixes {
         dataFixerBuilder.addFixer(C_88295388.m_25520958(schema88, "Rename ravager egg item", string -> C_27853976.f_42019318.getOrDefault(string, string)));
         Schema schema89 = dataFixerBuilder.addSchema(1929, C_21462928::new);
         dataFixerBuilder.addFixer(new C_08277653(schema89, "Add Wandering Trader and Trader Llama", TypeReferences.ENTITY));
+        Schema schema90 = dataFixerBuilder.addSchema(1931, C_80255718::new);
+        dataFixerBuilder.addFixer(new C_08277653(schema90, "Added Fox", TypeReferences.ENTITY));
     }
 }
 

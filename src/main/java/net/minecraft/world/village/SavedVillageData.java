@@ -69,6 +69,7 @@ public class SavedVillageData extends SavedData {
         return this.villages;
     }
 
+    @Nullable
     public Village getNearestVillage(BlockPos blockPos, int i) {
         Village village = null;
         double d = Float.MAX_VALUE;

@@ -14,6 +14,7 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -24,10 +25,11 @@ import net.minecraft.world.World;
 
 public class BarrelBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = net.minecraft.state.property.Properties.FACING;
+    public static final BooleanProperty OPEN = net.minecraft.state.property.Properties.OPEN;
 
     public BarrelBlock(Block.Properties properties) {
         super(properties);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(OPEN, false));
     }
 
     @Override
@@ -103,7 +105,7 @@ public class BarrelBlock extends BlockWithBlockEntity {
 
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, OPEN);
     }
 
     @Override

@@ -81,7 +81,7 @@ public class MobEntityActiveTargetGoal extends Goal {
     @Override
     public void stop() {
         this.mob.setAttackTarget(null);
-        super.start();
+        super.stop();
     }
 
     protected double getFollowRange() {

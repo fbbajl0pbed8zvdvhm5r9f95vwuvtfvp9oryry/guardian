@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -27,7 +28,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class TextureManager implements Tickable, ResourceReloadListener<Void> {
+public class TextureManager implements Tickable, ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Identifier EMPTY_LOCATION = new Identifier("");
     private final Map<Identifier, Texture> textures = Maps.newHashMap();
@@ -102,9 +103,9 @@ public class TextureManager implements Tickable, ResourceReloadListener<Void> {
         return identifier;
     }
 
-    public CompletableFuture<Void> m_22849642(Identifier identifier) {
+    public CompletableFuture<Void> m_22849642(Identifier identifier, Executor executor) {
         if (!this.textures.containsKey(identifier)) {
-            C_13267755 c_13267755 = new C_13267755(this.resourceManager, identifier);
+            C_13267755 c_13267755 = new C_13267755(this.resourceManager, identifier, executor);
             this.textures.put(identifier, c_13267755);
             return c_13267755.m_37215474().thenRunAsync(() -> this.register(identifier, c_13267755), Minecraft.getInstance());
         } else {
@@ -127,24 +128,31 @@ public class TextureManager implements Tickable, ResourceReloadListener<Void> {
     }
 
     @Override
-    public CompletableFuture<Void> m_24588393(ResourceManager resourceManager, C_74621486 c_74621486) {
-        return CompletableFuture.allOf(TitleScreen.m_78408958(this), this.m_22849642(ButtonWidget.WIDGETS_LOCATION));
-    }
+    public CompletableFuture<Void> m_24588393(
+        ResourceReloadListener.C_61012229 c_61012229,
+        ResourceManager resourceManager,
+        C_74621486 c_74621486,
+        C_74621486 c_746214862,
+        Executor executor,
+        Executor executor2
+    ) {
+        return CompletableFuture.allOf(TitleScreen.m_78408958(this, executor), this.m_22849642(ButtonWidget.WIDGETS_LOCATION, executor))
+            .thenCompose(c_61012229::m_66684198)
+            .thenAcceptAsync(void_ -> {
+                MissingTextureAtlasSprite.getTexture();
+                Iterator<Entry<Identifier, Texture>> iterator = this.textures.entrySet().iterator();
 
-    public void m_98446948(ResourceManager resourceManager, Void void_, C_74621486 c_74621486) {
-        MissingTextureAtlasSprite.getTexture();
-        Iterator<Entry<Identifier, Texture>> iterator = this.textures.entrySet().iterator();
-
-        while (iterator.hasNext()) {
-            Entry<Identifier, Texture> entry = iterator.next();
-            Identifier identifier = entry.getKey();
-            Texture texture = entry.getValue();
-            if (texture == MissingTextureAtlasSprite.getTexture() && !identifier.equals(MissingTextureAtlasSprite.getLocation())) {
-                iterator.remove();
-            } else {
-                texture.m_88148470(this, resourceManager, identifier);
-            }
-        }
+                while (iterator.hasNext()) {
+                    Entry<Identifier, Texture> entry = iterator.next();
+                    Identifier identifier = entry.getKey();
+                    Texture texture = entry.getValue();
+                    if (texture == MissingTextureAtlasSprite.getTexture() && !identifier.equals(MissingTextureAtlasSprite.getLocation())) {
+                        iterator.remove();
+                    } else {
+                        texture.m_88148470(this, resourceManager, identifier, executor2);
+                    }
+                }
+            }, executor2);
     }
 }
 

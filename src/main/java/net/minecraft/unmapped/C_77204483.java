@@ -1,113 +1,120 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Sets;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
+import net.minecraft.util.Utils;
 
-public class C_77204483 implements C_17695012 {
+public class C_77204483<S> implements C_17695012 {
     protected final ResourceManager f_19112275;
-    protected final CompletableFuture<?>[] f_54158673;
-    private final CompletableFuture<Void> f_18656977;
-    protected final List<ResourceReloadListener<?>> f_19845317;
-    protected C_34489637 f_54435642 = C_34489637.PREPARING;
-    protected boolean f_21337317 = false;
-    private int f_08498590;
-    private boolean f_42776647;
+    protected final CompletableFuture<C_75765617> f_44139102 = new CompletableFuture<>();
+    protected final CompletableFuture<List<S>> f_09468671;
+    private final Set<ResourceReloadListener> f_05853916;
+    private final int f_63727840;
+    private int f_93395906;
+    private int f_67752813;
+    private final AtomicInteger f_92271983 = new AtomicInteger();
+    private final AtomicInteger f_05231862 = new AtomicInteger();
 
-    public C_77204483(ResourceManager resourceManager, List<ResourceReloadListener<?>> list, CompletableFuture<Void> completableFuture) {
+    public static C_77204483<Void> m_37427665(
+        ResourceManager resourceManager,
+        List<ResourceReloadListener> list,
+        Executor executor,
+        Executor executor2,
+        CompletableFuture<C_75765617> completableFuture
+    ) {
+        return new C_77204483<>(
+            executor,
+            executor2,
+            resourceManager,
+            list,
+            (c_61012229, resourceManagerx, resourceReloadListener, executor2x, executor3) -> resourceReloadListener.m_24588393(
+                c_61012229, resourceManagerx, C_45729948.f_29046737, C_45729948.f_29046737, executor, executor3
+            ),
+            completableFuture
+        );
+    }
+
+    protected C_77204483(
+        Executor executor,
+        final Executor executor2,
+        ResourceManager resourceManager,
+        List<ResourceReloadListener> list,
+        C_77204483.C_12410409<S> c_12410409,
+        CompletableFuture<C_75765617> completableFuture
+    ) {
         this.f_19112275 = resourceManager;
-        this.f_19845317 = list;
-        this.f_54158673 = new CompletableFuture[list.size()];
-        this.f_18656977 = completableFuture;
-    }
+        this.f_63727840 = list.size();
+        this.f_92271983.incrementAndGet();
+        completableFuture.thenRun(this.f_05231862::incrementAndGet);
+        List<CompletableFuture<S>> list2 = new ArrayList<>();
+        CompletableFuture<?> completableFuture2 = completableFuture;
+        this.f_05853916 = Sets.newHashSet(list);
 
-    protected void m_26202771() {
-        for (int i = 0; i < this.f_19845317.size(); i++) {
-            this.f_54158673[i] = this.f_19845317.get(i).m_24588393(this.f_19112275, C_45729948.f_29046737);
+        for (final ResourceReloadListener resourceReloadListener : list) {
+            final CompletableFuture<?> completableFuture3 = completableFuture2;
+            CompletableFuture<S> completableFuture4 = c_12410409.m_15782421(new ResourceReloadListener.C_61012229() {
+                @Override
+                public <T> CompletableFuture<T> m_66684198(T object) {
+                    executor2.execute(() -> {
+                        C_77204483.this.f_05853916.remove(resourceReloadListener);
+                        if (C_77204483.this.f_05853916.isEmpty()) {
+                            C_77204483.this.f_44139102.complete(C_75765617.INSTANCE);
+                        }
+                    });
+                    return C_77204483.this.f_44139102.thenCombine((CompletionStage<? extends T>)completableFuture3, (c_75765617, object2) -> object);
+                }
+            }, resourceManager, resourceReloadListener, runnable -> {
+                this.f_92271983.incrementAndGet();
+                executor.execute(() -> {
+                    runnable.run();
+                    this.f_05231862.incrementAndGet();
+                });
+            }, runnable -> {
+                this.f_93395906++;
+                executor2.execute(() -> {
+                    runnable.run();
+                    this.f_67752813++;
+                });
+            });
+            list2.add(completableFuture4);
+            completableFuture2 = completableFuture4;
         }
+
+        this.f_09468671 = Utils.m_53647348(list2);
     }
 
     @Override
-    public void m_31076974() {
-        while (this.m_26364994() != C_34489637.DONE) {
-            Thread.yield();
-        }
-    }
-
-    @Override
-    public C_34489637 m_26364994() {
-        if (!this.f_42776647 && this.f_18656977 != null) {
-            if (this.f_18656977.isDone()) {
-                this.f_42776647 = true;
-            }
-
-            this.f_54435642 = C_34489637.PREPARING;
-            return this.f_54435642;
-        } else {
-            if (!this.f_21337317) {
-                this.f_21337317 = true;
-                this.m_26202771();
-            }
-
-            if (this.m_36943135()) {
-                return this.f_54435642;
-            } else if (this.f_08498590 < this.f_19845317.size()) {
-                ResourceReloadListener<?> resourceReloadListener = this.f_19845317.get(this.f_08498590);
-                this.m_90364949(resourceReloadListener, this.f_54158673[this.f_08498590], this.f_08498590);
-                this.f_54435642 = C_34489637.APPLYING;
-                this.f_08498590++;
-                return this.f_54435642;
-            } else {
-                this.m_05085979();
-                this.f_54435642 = C_34489637.DONE;
-                return this.f_54435642;
-            }
-        }
-    }
-
-    protected void m_05085979() {
-    }
-
-    protected boolean m_36943135() {
-        for (CompletableFuture<?> completableFuture : this.f_54158673) {
-            if (!completableFuture.isDone()) {
-                this.f_54435642 = C_34489637.PREPARING;
-                return true;
-            }
-        }
-
-        return false;
+    public CompletableFuture<C_75765617> m_58614058() {
+        return this.f_09468671.thenApply(list -> C_75765617.INSTANCE);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int m_41260802() {
-        int i = this.f_18656977 == null ? 0 : 2;
-        return i + this.f_19845317.size() * 2 + this.f_19845317.size();
+    public float m_98266169() {
+        int i = this.f_63727840 - this.f_05853916.size();
+        float f = this.f_05231862.get() * 2 + this.f_67752813 * 2 + i * 1;
+        float g = this.f_92271983.get() * 2 + this.f_93395906 * 2 + this.f_63727840 * 1;
+        return f / g;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int m_98266169() {
-        int i = this.f_08498590;
-        if (this.f_18656977 != null && this.f_42776647) {
-            i += 2;
-        }
-
-        for (int j = 0; j < this.f_54158673.length; j++) {
-            if (this.f_54158673[j] != null && this.f_54158673[j].isDone()) {
-                i += 2;
-            }
-        }
-
-        return i;
-    }
-
-    protected void m_90364949(ResourceReloadListener<?> resourceReloadListener, CompletableFuture<?> completableFuture, int i) {
-        ((ResourceReloadListener<Object>)resourceReloadListener).m_40864572(this.f_19112275, completableFuture.join(), C_45729948.f_29046737);
+    public interface C_12410409<S> {
+        CompletableFuture<S> m_15782421(
+            ResourceReloadListener.C_61012229 c_61012229,
+            ResourceManager resourceManager,
+            ResourceReloadListener resourceReloadListener,
+            Executor executor,
+            Executor executor2
+        );
     }
 }
 

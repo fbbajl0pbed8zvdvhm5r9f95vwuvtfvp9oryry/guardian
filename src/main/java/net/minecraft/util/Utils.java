@@ -2,6 +2,7 @@ package net.minecraft.util;
 
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
+import com.google.common.util.concurrent.MoreExecutors;
 import com.mojang.datafixers.DataFixUtils;
 import it.unimi.dsi.fastutil.Hash.Strategy;
 import java.io.File;
@@ -25,6 +26,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.ForkJoinWorkerThread;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
@@ -37,11 +44,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
 import net.minecraft.state.property.Property;
+import net.minecraft.util.math.MathHelper;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Utils {
+    private static final AtomicInteger f_51311762 = new AtomicInteger(1);
+    private static final ExecutorService f_36252375 = m_54604955();
     public static LongSupplier time = System::nanoTime;
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern ILLEGAL_PATHS = Pattern.compile(
@@ -70,6 +80,41 @@ public class Utils {
 
     public static long getEpochMillis() {
         return Instant.now().toEpochMilli();
+    }
+
+    private static ExecutorService m_54604955() {
+        int i = MathHelper.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, 7);
+        ExecutorService executorService;
+        if (i <= 0) {
+            executorService = MoreExecutors.newDirectExecutorService();
+        } else {
+            executorService = new ForkJoinPool(i, forkJoinPool -> {
+                ForkJoinWorkerThread forkJoinWorkerThread = new ForkJoinWorkerThread(forkJoinPool) {};
+                forkJoinWorkerThread.setName("Server-Worker-" + f_51311762.getAndIncrement());
+                return forkJoinWorkerThread;
+            }, (thread, throwable) -> LOGGER.error(String.format("Caught exception in thread %s", thread), throwable), true);
+        }
+
+        return executorService;
+    }
+
+    public static Executor m_82786589() {
+        return f_36252375;
+    }
+
+    public static void m_29048105() {
+        f_36252375.shutdown();
+
+        boolean bl;
+        try {
+            bl = f_36252375.awaitTermination(3L, TimeUnit.SECONDS);
+        } catch (InterruptedException interruptedException) {
+            bl = false;
+        }
+
+        if (!bl) {
+            f_36252375.shutdownNow();
+        }
     }
 
     public static Utils.OperatingSystem getOS() {

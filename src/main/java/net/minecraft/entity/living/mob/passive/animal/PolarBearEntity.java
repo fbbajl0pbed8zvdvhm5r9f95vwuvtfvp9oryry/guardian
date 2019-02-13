@@ -31,6 +31,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_39394311;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
@@ -71,6 +72,7 @@ public class PolarBearEntity extends AnimalEntity {
         this.goalSelector.addGoal(7, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new PolarBearEntity.PolarBearRevengeGoal());
         this.targetSelector.addGoal(2, new PolarBearEntity.ProtectBabiesGoal());
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, C_39394311.class, 10, true, true, null));
     }
 
     @Override

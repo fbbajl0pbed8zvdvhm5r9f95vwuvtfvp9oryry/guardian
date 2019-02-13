@@ -19,6 +19,7 @@ import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -93,7 +94,7 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class ParticleManager implements ResourceReloadListener<TextureAtlas.C_59162852> {
+public class ParticleManager implements ResourceReloadListener {
     private static final List<C_47379217> f_57447231 = ImmutableList.of(
         C_47379217.f_94587091, C_47379217.f_61215766, C_47379217.f_99474980, C_47379217.f_98102352, C_47379217.f_59267516
     );
@@ -152,23 +153,28 @@ public class ParticleManager implements ResourceReloadListener<TextureAtlas.C_59
     }
 
     @Override
-    public CompletableFuture<TextureAtlas.C_59162852> m_24588393(ResourceManager resourceManager, C_74621486 c_74621486) {
-        return CompletableFuture.supplyAsync(() -> {
+    public CompletableFuture<Void> m_24588393(
+        ResourceReloadListener.C_61012229 c_61012229,
+        ResourceManager resourceManager,
+        C_74621486 c_74621486,
+        C_74621486 c_746214862,
+        Executor executor,
+        Executor executor2
+    ) {
+        return CompletableFuture.<TextureAtlas.C_59162852>supplyAsync(() -> {
             c_74621486.start();
             c_74621486.push("particle_stitching");
             TextureAtlas.C_59162852 c_59162852 = this.f_08469373.m_29655603(resourceManager, this.f_33545706, c_74621486);
             c_74621486.pop();
             c_74621486.stop();
             return c_59162852;
-        });
-    }
-
-    public void m_89400365(ResourceManager resourceManager, TextureAtlas.C_59162852 c_59162852, C_74621486 c_74621486) {
-        c_74621486.start();
-        c_74621486.push("particle_upload");
-        this.f_08469373.m_70235832(c_59162852);
-        c_74621486.pop();
-        c_74621486.stop();
+        }, executor).thenCompose(c_61012229::m_66684198).thenAcceptAsync(c_59162852 -> {
+            c_746214862.start();
+            c_746214862.push("particle_upload");
+            this.f_08469373.m_70235832(c_59162852);
+            c_746214862.pop();
+            c_746214862.stop();
+        }, executor2);
     }
 
     private void registerFactories(C_82176092 c_82176092) {

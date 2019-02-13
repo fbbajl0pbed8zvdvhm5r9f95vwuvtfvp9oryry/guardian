@@ -1063,6 +1063,9 @@ public class Items {
     public static final Item EVOKER_SPAWN_EGG = m_15523418(
         "evoker_spawn_egg", new SpawnEggItem(EntityType.EVOCATION_ILLAGER, 9804699, 1973274, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );
+    public static final Item FOX_SPAWN_EGG = m_15523418(
+        "fox_spawn_egg", new SpawnEggItem(EntityType.FOX, 14005919, 13396256, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
+    );
     public static final Item GHAST_SPAWN_EGG = m_15523418(
         "ghast_spawn_egg", new SpawnEggItem(EntityType.GHAST, 16382457, 12369084, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
     );

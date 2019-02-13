@@ -12,18 +12,15 @@ public abstract class LanguageButton extends ButtonWidget {
     }
 
     @Override
-    public void render(int i, int j, float f) {
-        if (this.visible) {
-            Minecraft.getInstance().getTextureManager().bind(ButtonWidget.WIDGETS_LOCATION);
-            GlStateManager.color(1.0F, 1.0F, 1.0F, this.alpha);
-            boolean bl = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
-            int k = 106;
-            if (bl) {
-                k += this.height;
-            }
-
-            this.drawTexture(this.x, this.y, 0, k, this.width, this.height);
+    public void renderButton(int i, int j, float f) {
+        Minecraft.getInstance().getTextureManager().bind(ButtonWidget.WIDGETS_LOCATION);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, this.alpha);
+        int k = 106;
+        if (this.isHovered()) {
+            k += this.height;
         }
+
+        this.drawTexture(this.x, this.y, 0, k, this.width, this.height);
     }
 }
 

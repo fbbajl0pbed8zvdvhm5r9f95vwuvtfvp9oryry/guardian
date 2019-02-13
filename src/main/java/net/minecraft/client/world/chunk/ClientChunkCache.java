@@ -83,11 +83,13 @@ public class ClientChunkCache extends ChunkSource {
         WorldChunk worldChunk = this.f_04399089.f_92851324.get(l);
         if (worldChunk == null) {
             worldChunk = new WorldChunk(world, new ChunkPos(i, j), new Biome[256]);
+            worldChunk.update(packetByteBuf, nbtCompound, k, bl);
             this.f_04399089.f_92851324.set(l, worldChunk);
             this.f_54013038++;
+        } else {
+            worldChunk.update(packetByteBuf, nbtCompound, k, bl);
         }
 
-        worldChunk.update(packetByteBuf, nbtCompound, k, bl);
         worldChunk.setLoaded(true);
         WorldChunkSection[] worldChunkSections = worldChunk.getSections();
         C_04050123 c_04050123 = this.m_42492483();

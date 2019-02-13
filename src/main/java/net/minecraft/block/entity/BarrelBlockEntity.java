@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import net.minecraft.block.BarrelBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.InventoryHelper;
@@ -15,12 +16,11 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
-import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3i;
 
 public class BarrelBlockEntity extends LootInventoryBlockEntity implements Tickable {
     private DefaultedList<ItemStack> inventory = DefaultedList.of(27, ItemStack.EMPTY);
-    protected int ticks;
-    protected boolean f_36171496;
+    private int ticks;
     private int f_45894588;
 
     private BarrelBlockEntity(BlockEntityType<?> blockEntityType) {
@@ -34,7 +34,10 @@ public class BarrelBlockEntity extends LootInventoryBlockEntity implements Ticka
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        InventoryHelper.toNbt(nbtCompound, this.inventory);
+        if (!this.writeLootTable(nbtCompound)) {
+            InventoryHelper.toNbt(nbtCompound, this.inventory);
+        }
+
         return nbtCompound;
     }
 
@@ -42,7 +45,9 @@ public class BarrelBlockEntity extends LootInventoryBlockEntity implements Ticka
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
         this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
-        InventoryHelper.fromNbt(nbtCompound, this.inventory);
+        if (!this.readLootTable(nbtCompound)) {
+            InventoryHelper.fromNbt(nbtCompound, this.inventory);
+        }
     }
 
     @Override
@@ -135,23 +140,25 @@ public class BarrelBlockEntity extends LootInventoryBlockEntity implements Ticka
             int k = this.pos.getZ();
             this.f_45894588++;
             this.ticks = ChestBlockEntity.m_78216156(this.world, this, this.f_45894588, i, j, k, this.ticks);
-            if (this.ticks > 0 && !this.f_36171496) {
-                this.m_77410176(SoundEvents.BLOCK_BARREL_OPEN);
-                this.f_36171496 = true;
-            }
-
-            if (this.ticks == 0 && this.f_36171496) {
-                this.m_77410176(SoundEvents.BLOCK_BARREL_CLOSE);
-                this.f_36171496 = false;
+            BlockState blockState = this.getBlockState();
+            boolean bl = blockState.get(BarrelBlock.OPEN);
+            boolean bl2 = this.ticks > 0;
+            if (bl2 != bl) {
+                this.m_77410176(blockState, bl2 ? SoundEvents.BLOCK_BARREL_OPEN : SoundEvents.BLOCK_BARREL_CLOSE);
+                this.m_82799931(blockState, bl2);
             }
         }
     }
 
-    private void m_77410176(SoundEvent soundEvent) {
-        Direction direction = this.getBlockState().get(BarrelBlock.FACING);
-        double d = this.pos.getX() + 0.5 + direction.getNormal().getX() / 2.0;
-        double e = this.pos.getY() + 0.5 + direction.getNormal().getZ() / 2.0;
-        double f = this.pos.getZ() + 0.5;
+    private void m_82799931(BlockState blockState, boolean bl) {
+        this.world.setBlockState(this.getPos(), blockState.set(BarrelBlock.OPEN, bl), 3);
+    }
+
+    private void m_77410176(BlockState blockState, SoundEvent soundEvent) {
+        Vec3i vec3i = blockState.get(BarrelBlock.FACING).getNormal();
+        double d = this.pos.getX() + 0.5 + vec3i.getX() / 2.0;
+        double e = this.pos.getY() + 0.5 + vec3i.getY() / 2.0;
+        double f = this.pos.getZ() + 0.5 + vec3i.getZ() / 2.0;
         this.world.playSound(null, d, e, f, soundEvent, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
     }
 }

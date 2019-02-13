@@ -220,18 +220,17 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
         }
 
         @Override
-        public void render(int i, int j, float f) {
+        public void renderButton(int i, int j, float f) {
             Lighting.turnOnGui();
             GlStateManager.enableAlphaFunc();
             RecipeOverlay.this.minecraft.getTextureManager().bind(RecipeOverlay.RECIPE_BOOK_LOCATION);
-            this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
             int k = 152;
             if (!this.craftable) {
                 k += 26;
             }
 
             int l = RecipeOverlay.this.f_50738294 ? 130 : 78;
-            if (this.hovered) {
+            if (this.isHovered()) {
                 l += 26;
             }
 

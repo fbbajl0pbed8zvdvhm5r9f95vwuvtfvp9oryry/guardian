@@ -12,7 +12,7 @@ import net.minecraft.world.gen.loot.entries.ItemLootEntry;
 public class C_84442852 implements Consumer<BiConsumer<Identifier, LootTable.C_96647086>> {
     public void accept(BiConsumer<Identifier, LootTable.C_96647086> biConsumer) {
         biConsumer.accept(
-            BuiltInLootTables.CAT_MORNING_GIFT_ENTITIE,
+            BuiltInLootTables.CAT_MORNING_GIFT_GAMEPLAY,
             LootTable.m_10529673()
                 .m_97892346(
                     LootPool.m_03575317()

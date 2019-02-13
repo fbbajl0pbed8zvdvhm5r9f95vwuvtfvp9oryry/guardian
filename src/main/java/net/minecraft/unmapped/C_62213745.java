@@ -16,23 +16,20 @@ abstract class C_62213745 extends ButtonWidget {
     }
 
     @Override
-    public void render(int i, int j, float f) {
-        if (this.visible) {
-            boolean bl = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
-            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            Minecraft.getInstance().getTextureManager().bind(C_41700772.f_23010677);
-            int k = 0;
-            int l = 192;
-            if (bl) {
-                k += 23;
-            }
-
-            if (!this.f_53639415) {
-                l += 13;
-            }
-
-            this.drawTexture(this.x, this.y, k, l, 23, 13);
+    public void renderButton(int i, int j, float f) {
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        Minecraft.getInstance().getTextureManager().bind(C_41700772.f_23010677);
+        int k = 0;
+        int l = 192;
+        if (this.isHovered()) {
+            k += 23;
         }
+
+        if (!this.f_53639415) {
+            l += 13;
+        }
+
+        this.drawTexture(this.x, this.y, k, l, 23, 13);
     }
 }
 

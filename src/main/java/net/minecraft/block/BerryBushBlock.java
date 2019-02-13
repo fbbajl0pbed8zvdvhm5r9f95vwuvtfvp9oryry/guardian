@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -59,7 +60,7 @@ public class BerryBushBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
-        if (entity instanceof LivingEntity) {
+        if (entity instanceof LivingEntity && entity.getType() != EntityType.FOX) {
             entity.onCobwebCollision(blockState, new Vec3d(0.8F, 0.75, 0.8F));
             if (!world.isClient && blockState.get(AGE) > 0 && (entity.prevX != entity.x || entity.prevZ != entity.z)) {
                 double d = Math.abs(entity.x - entity.prevX);

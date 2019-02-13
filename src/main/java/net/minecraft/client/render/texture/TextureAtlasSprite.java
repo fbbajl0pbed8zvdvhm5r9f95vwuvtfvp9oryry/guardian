@@ -3,6 +3,7 @@ package net.minecraft.client.render.texture;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.PngInfo;
+import com.mojang.datafixers.util.Pair;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
@@ -30,7 +31,6 @@ public class TextureAtlasSprite {
     protected int[] framesY;
     protected NativeImage[] activeImage;
     private AnimationMetadata animation;
-    protected boolean rotated;
     protected int x;
     protected int y;
     private float uMin;
@@ -55,18 +55,37 @@ public class TextureAtlasSprite {
     protected TextureAtlasSprite(Identifier identifier, PngInfo pngInfo, @Nullable AnimationMetadata animationMetadata) {
         this.name = identifier;
         if (animationMetadata != null) {
-            int i = Math.min(pngInfo.width, pngInfo.height);
-            this.height = this.width = i;
-        } else {
-            if (pngInfo.height != pngInfo.width) {
-                throw new RuntimeException("broken aspect ratio and not an animation");
+            Pair<Integer, Integer> pair = m_44811966(animationMetadata.getFrameWidth(), animationMetadata.getFrameHeight(), pngInfo.width, pngInfo.height);
+            this.width = pair.getFirst();
+            this.height = pair.getSecond();
+            if (!m_74838409(pngInfo.width, this.width) || !m_74838409(pngInfo.height, this.height)) {
+                throw new IllegalArgumentException(
+                    String.format("Image size %s,%s is not multiply of frame size %s,%s", this.width, this.height, pngInfo.width, pngInfo.height)
+                );
             }
-
+        } else {
             this.width = pngInfo.width;
             this.height = pngInfo.height;
         }
 
         this.animation = animationMetadata;
+    }
+
+    private static Pair<Integer, Integer> m_44811966(int i, int j, int k, int l) {
+        if (i != -1) {
+            return j != -1 ? Pair.of(i, j) : Pair.of(i, l);
+        }
+
+        if (j != -1) {
+            return Pair.of(k, j);
+        }
+
+        int m = Math.min(k, l);
+        return Pair.of(m, m);
+    }
+
+    private static boolean m_74838409(int i, int j) {
+        return i / j * j == i;
     }
 
     private void m_02433110(int i) {
@@ -196,10 +215,9 @@ public class TextureAtlasSprite {
         }
     }
 
-    public void init(int i, int j, int k, int l, boolean bl) {
+    public void init(int i, int j, int k, int l) {
         this.x = k;
         this.y = l;
-        this.rotated = bl;
         this.uMin = (float)k / i;
         this.uMax = (float)(k + this.width) / i;
         this.vMin = (float)l / j;
@@ -436,8 +454,6 @@ public class TextureAtlasSprite {
             + '\''
             + ", frameCount="
             + i
-            + ", rotated="
-            + this.rotated
             + ", x="
             + this.x
             + ", y="

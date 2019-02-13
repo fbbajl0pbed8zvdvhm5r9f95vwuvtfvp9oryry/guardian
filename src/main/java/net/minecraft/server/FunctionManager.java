@@ -149,7 +149,7 @@ public class FunctionManager implements Tickable, C_75610005 {
             LOGGER.info("Loaded {} custom command functions", this.customFunctions.size());
         }
 
-        this.tags.m_13503122(this.tags.load(resourceManager).join());
+        this.tags.m_13503122(this.tags.load(resourceManager, this.server.m_83603477()).join());
         this.functions.addAll(this.tags.getOrEmpty(TICK_TAG_LOCATION).values());
         this.loaded = true;
     }

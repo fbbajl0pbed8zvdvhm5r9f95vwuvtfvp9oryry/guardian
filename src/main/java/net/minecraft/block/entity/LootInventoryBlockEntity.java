@@ -101,7 +101,7 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity {
     }
 
     @Override
-    public void setItem(int i, @Nullable ItemStack itemStack) {
+    public void setItem(int i, ItemStack itemStack) {
         this.unpackLoot(null);
         this.getInventory().set(i, itemStack);
         if (itemStack.getSize() > this.getMaxStackSize()) {

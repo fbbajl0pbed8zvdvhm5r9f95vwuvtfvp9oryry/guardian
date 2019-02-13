@@ -168,6 +168,7 @@ public abstract class LivingEntity extends Entity {
     protected double f_37357557;
     protected int f_50629512;
     private boolean effectsChanged = true;
+    @Nullable
     private LivingEntity attacker;
     private int lastAttackedTime;
     private LivingEntity lastAttackedMob;
@@ -445,6 +446,7 @@ public abstract class LivingEntity extends Entity {
         this.lastAttackedTime = this.ticks;
     }
 
+    @Nullable
     public LivingEntity getLastAttackedMob() {
         return this.lastAttackedMob;
     }

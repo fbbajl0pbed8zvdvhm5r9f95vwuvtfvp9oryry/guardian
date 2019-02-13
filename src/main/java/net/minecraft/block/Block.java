@@ -315,7 +315,7 @@ public class Block implements ItemLike {
 
     @Deprecated
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        return this.material.isReplaceable() && blockPlaceContext.getItem().getItem() != this.asItem();
+        return this.material.isReplaceable() && (blockPlaceContext.getItem().isEmpty() || blockPlaceContext.getItem().getItem() != this.asItem());
     }
 
     @Deprecated
@@ -476,6 +476,9 @@ public class Block implements ItemLike {
 
     @Deprecated
     public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        if (this.hasBlockEntity() && blockState.getBlock() != blockState2.getBlock()) {
+            world.removeBlockEntity(blockPos);
+        }
     }
 
     @Deprecated

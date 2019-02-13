@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.block.Blocks;
 import net.minecraft.resource.Identifier;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.template.StructureProcessor;
@@ -14,6 +15,26 @@ public class C_96172760 {
 
     static {
         ImmutableList<StructureProcessor> immutableList = ImmutableList.of(
+            new C_13235141(
+                ImmutableList.of(
+                    new C_81010548(new C_50275489(Blocks.COBBLESTONE, 0.8F), C_54292313.f_35333305, Blocks.MOSSY_COBBLESTONE.defaultState()),
+                    new C_81010548(new C_07773231(BlockTags.DOORS), C_54292313.f_35333305, Blocks.AIR.defaultState()),
+                    new C_81010548(new C_85519546(Blocks.TORCH), C_54292313.f_35333305, Blocks.AIR.defaultState()),
+                    new C_81010548(new C_85519546(Blocks.WALL_TORCH), C_54292313.f_35333305, Blocks.AIR.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.COBBLESTONE, 0.07F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.MOSSY_COBBLESTONE, 0.07F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.WHITE_TERRACOTTA, 0.07F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.OAK_LOG, 0.05F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.OAK_PLANKS, 0.1F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.OAK_STAIRS, 0.1F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.STRIPPED_OAK_LOG, 0.02F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.WHEAT, 0.3F), C_54292313.f_35333305, Blocks.CARROTS.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.WHEAT, 0.2F), C_54292313.f_35333305, Blocks.POTATOES.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.WHEAT, 0.1F), C_54292313.f_35333305, Blocks.BEETROOTS.defaultState())
+                )
+            )
+        );
+        ImmutableList<StructureProcessor> immutableList2 = ImmutableList.of(
             new C_13235141(
                 ImmutableList.of(new C_81010548(new C_50275489(Blocks.COBBLESTONE, 0.1F), C_54292313.f_35333305, Blocks.MOSSY_COBBLESTONE.defaultState()))
             )
@@ -37,7 +58,7 @@ public class C_96172760 {
                                     )
                                 )
                             ),
-                            1
+                            50
                         ),
                         new Pair<>(
                             new C_12705784(
@@ -52,9 +73,9 @@ public class C_96172760 {
                                     )
                                 )
                             ),
-                            1
+                            50
                         ),
-                        new Pair<>(new C_12705784("village/plains/town_centers/plains_meeting_point_2"), 1),
+                        new Pair<>(new C_12705784("village/plains/town_centers/plains_meeting_point_2"), 50),
                         new Pair<>(
                             new C_12705784(
                                 "village/plains/town_centers/plains_meeting_point_3",
@@ -68,13 +89,17 @@ public class C_96172760 {
                                     )
                                 )
                             ),
-                            1
-                        )
+                            50
+                        ),
+                        new Pair<>(new C_12705784("village/plains/zombie/town_centers/plains_fountain_01", immutableList), 1),
+                        new Pair<>(new C_12705784("village/plains/zombie/town_centers/plains_meeting_point_1", immutableList), 1),
+                        new Pair<>(new C_12705784("village/plains/zombie/town_centers/plains_meeting_point_2", immutableList), 1),
+                        new Pair<>(new C_12705784("village/plains/zombie/town_centers/plains_meeting_point_3", immutableList), 1)
                     ),
                     C_79288707.C_47227365.RIGID
                 )
             );
-        ImmutableList<StructureProcessor> immutableList2 = ImmutableList.of(
+        ImmutableList<StructureProcessor> immutableList3 = ImmutableList.of(
             new C_13235141(
                 ImmutableList.of(
                     new C_81010548(new C_85519546(Blocks.GRASS_PATH), new C_85519546(Blocks.WATER), Blocks.OAK_PLANKS.defaultState()),
@@ -90,27 +115,53 @@ public class C_96172760 {
                     new Identifier("village/plains/streets"),
                     new Identifier("village/plains/terminators"),
                     ImmutableList.of(
-                        new Pair<>(new C_12705784("village/plains/streets/corner_01", immutableList2), 2),
-                        new Pair<>(new C_12705784("village/plains/streets/corner_02", immutableList2), 2),
-                        new Pair<>(new C_12705784("village/plains/streets/corner_03", immutableList2), 2),
-                        new Pair<>(new C_12705784("village/plains/streets/straight_01", immutableList2), 4),
-                        new Pair<>(new C_12705784("village/plains/streets/straight_02", immutableList2), 4),
-                        new Pair<>(new C_12705784("village/plains/streets/straight_03", immutableList2), 7),
-                        new Pair<>(new C_12705784("village/plains/streets/straight_04", immutableList2), 7),
-                        new Pair<>(new C_12705784("village/plains/streets/straight_05", immutableList2), 3),
-                        new Pair<>(new C_12705784("village/plains/streets/straight_06", immutableList2), 4),
-                        new Pair<>(new C_12705784("village/plains/streets/crossroad_01", immutableList2), 2),
-                        new Pair<>(new C_12705784("village/plains/streets/crossroad_02", immutableList2), 1),
-                        new Pair<>(new C_12705784("village/plains/streets/crossroad_03", immutableList2), 2),
-                        new Pair<>(new C_12705784("village/plains/streets/crossroad_04", immutableList2), 2),
-                        new Pair<>(new C_12705784("village/plains/streets/crossroad_05", immutableList2), 2),
-                        new Pair<>(new C_12705784("village/plains/streets/crossroad_06", immutableList2), 2),
-                        new Pair<>(new C_12705784("village/plains/streets/turn_01", immutableList2), 3)
+                        new Pair<>(new C_12705784("village/plains/streets/corner_01", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/streets/corner_02", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/streets/corner_03", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/streets/straight_01", immutableList3), 4),
+                        new Pair<>(new C_12705784("village/plains/streets/straight_02", immutableList3), 4),
+                        new Pair<>(new C_12705784("village/plains/streets/straight_03", immutableList3), 7),
+                        new Pair<>(new C_12705784("village/plains/streets/straight_04", immutableList3), 7),
+                        new Pair<>(new C_12705784("village/plains/streets/straight_05", immutableList3), 3),
+                        new Pair<>(new C_12705784("village/plains/streets/straight_06", immutableList3), 4),
+                        new Pair<>(new C_12705784("village/plains/streets/crossroad_01", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/streets/crossroad_02", immutableList3), 1),
+                        new Pair<>(new C_12705784("village/plains/streets/crossroad_03", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/streets/crossroad_04", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/streets/crossroad_05", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/streets/crossroad_06", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/streets/turn_01", immutableList3), 3)
                     ),
                     C_79288707.C_47227365.TERRAIN_MATCHING
                 )
             );
-        ImmutableList<StructureProcessor> immutableList3 = ImmutableList.of(
+        C_51272023.f_79681339
+            .m_22534828(
+                new C_79288707(
+                    new Identifier("village/plains/zombie/streets"),
+                    new Identifier("village/plains/terminators"),
+                    ImmutableList.of(
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/corner_01", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/corner_02", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/corner_03", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/straight_01", immutableList3), 4),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/straight_02", immutableList3), 4),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/straight_03", immutableList3), 7),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/straight_04", immutableList3), 7),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/straight_05", immutableList3), 3),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/straight_06", immutableList3), 4),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/crossroad_01", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/crossroad_02", immutableList3), 1),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/crossroad_03", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/crossroad_04", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/crossroad_05", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/crossroad_06", immutableList3), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/streets/turn_01", immutableList3), 3)
+                    ),
+                    C_79288707.C_47227365.TERRAIN_MATCHING
+                )
+            );
+        ImmutableList<StructureProcessor> immutableList4 = ImmutableList.of(
             new C_13235141(
                 ImmutableList.of(
                     new C_81010548(new C_50275489(Blocks.WHEAT, 0.3F), C_54292313.f_35333305, Blocks.CARROTS.defaultState()),
@@ -125,36 +176,36 @@ public class C_96172760 {
                     new Identifier("village/plains/houses"),
                     new Identifier("village/plains/terminators"),
                     ImmutableList.of(
-                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_1", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_2", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_3", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_4", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_5", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_6", immutableList), 1),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_7", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_8", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_medium_house_1", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_medium_house_2", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_big_house_1", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_butcher_shop_1", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_butcher_shop_2", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_tool_smith_1", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_fletcher_house_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_1", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_2", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_3", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_4", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_5", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_6", immutableList2), 1),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_7", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_small_house_8", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_medium_house_1", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_medium_house_2", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_big_house_1", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_butcher_shop_1", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_butcher_shop_2", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_tool_smith_1", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_fletcher_house_1", immutableList2), 2),
                         new Pair<>(new C_12705784("village/plains/houses/plains_shepherds_house_1"), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_armorer_house_1", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_fisher_cottage_1", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_tannery_1", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_cartographer_1", immutableList), 1),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_library_1", immutableList), 3),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_library_2", immutableList), 1),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_masons_house_1", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_weaponsmith_1", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_temple_3", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_temple_4", immutableList), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_stable_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_armorer_house_1", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_fisher_cottage_1", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_tannery_1", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_cartographer_1", immutableList2), 1),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_library_1", immutableList2), 3),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_library_2", immutableList2), 1),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_masons_house_1", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_weaponsmith_1", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_temple_3", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_temple_4", immutableList2), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_stable_1", immutableList2), 2),
                         new Pair<>(new C_12705784("village/plains/houses/plains_stable_2"), 2),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_large_farm_1", immutableList3), 4),
-                        new Pair<>(new C_12705784("village/plains/houses/plains_small_farm_1", immutableList3), 4),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_large_farm_1", immutableList4), 4),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_small_farm_1", immutableList4), 4),
                         new Pair<>(new C_12705784("village/plains/houses/plains_animal_pen_1"), 1),
                         new Pair<>(new C_12705784("village/plains/houses/plains_animal_pen_2"), 1),
                         new Pair<>(new C_12705784("village/plains/houses/plains_animal_pen_3"), 5),
@@ -183,13 +234,59 @@ public class C_96172760 {
         C_51272023.f_79681339
             .m_22534828(
                 new C_79288707(
+                    new Identifier("village/plains/zombie/houses"),
+                    new Identifier("village/plains/terminators"),
+                    ImmutableList.of(
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_small_house_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_small_house_2", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_small_house_3", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_small_house_4", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_small_house_5", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_small_house_6", immutableList), 1),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_small_house_7", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_small_house_8", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_medium_house_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_medium_house_2", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_big_house_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_butcher_shop_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_butcher_shop_2", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_tool_smith_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_fletcher_house_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_shepherds_house_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_armorer_house_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_fisher_cottage_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_tannery_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_cartographer_1", immutableList), 1),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_library_1", immutableList), 3),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_library_2", immutableList), 1),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_masons_house_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_weaponsmith_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_temple_3", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_temple_4", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_stable_1", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_stable_2", immutableList), 2),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_large_farm_1", immutableList), 4),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_small_farm_1", immutableList), 4),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_animal_pen_1", immutableList), 1),
+                        new Pair<>(new C_12705784("village/plains/houses/plains_animal_pen_2", immutableList), 1),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_animal_pen_3", immutableList), 5),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_meeting_point_4", immutableList), 3),
+                        new Pair<>(new C_12705784("village/plains/zombie/houses/plains_meeting_point_5", immutableList), 1),
+                        Pair.of(C_81259507.f_31301275, 10)
+                    ),
+                    C_79288707.C_47227365.RIGID
+                )
+            );
+        C_51272023.f_79681339
+            .m_22534828(
+                new C_79288707(
                     new Identifier("village/plains/terminators"),
                     new Identifier("empty"),
                     ImmutableList.of(
-                        new Pair<>(new C_12705784("village/plains/terminators/terminator_01", immutableList2), 1),
-                        new Pair<>(new C_12705784("village/plains/terminators/terminator_02", immutableList2), 1),
-                        new Pair<>(new C_12705784("village/plains/terminators/terminator_03", immutableList2), 1),
-                        new Pair<>(new C_12705784("village/plains/terminators/terminator_04", immutableList2), 1)
+                        new Pair<>(new C_12705784("village/plains/terminators/terminator_01", immutableList3), 1),
+                        new Pair<>(new C_12705784("village/plains/terminators/terminator_02", immutableList3), 1),
+                        new Pair<>(new C_12705784("village/plains/terminators/terminator_03", immutableList3), 1),
+                        new Pair<>(new C_12705784("village/plains/terminators/terminator_04", immutableList3), 1)
                     ),
                     C_79288707.C_47227365.TERRAIN_MATCHING
                 )
@@ -221,6 +318,21 @@ public class C_96172760 {
         C_51272023.f_79681339
             .m_22534828(
                 new C_79288707(
+                    new Identifier("village/plains/zombie/decor"),
+                    new Identifier("empty"),
+                    ImmutableList.of(
+                        new Pair<>(new C_12705784("village/plains/plains_lamp_1", immutableList), 1),
+                        new Pair<>(new C_27734795(new C_62232938<>(Feature.OAK_TREE, Configuration.NONE)), 1),
+                        new Pair<>(new C_27734795(new C_62232938<>(Feature.PLAIN_FLOWER, Configuration.NONE)), 1),
+                        new Pair<>(new C_27734795(new C_62232938<>(Feature.HAY_PILE, Configuration.NONE)), 1),
+                        Pair.of(C_81259507.f_31301275, 2)
+                    ),
+                    C_79288707.C_47227365.RIGID
+                )
+            );
+        C_51272023.f_79681339
+            .m_22534828(
+                new C_79288707(
                     new Identifier("village/plains/villagers"),
                     new Identifier("empty"),
                     ImmutableList.of(
@@ -238,6 +350,30 @@ public class C_96172760 {
                         new Pair<>(new C_12705784("village/plains/villagers/shepherd"), 3),
                         new Pair<>(new C_12705784("village/plains/villagers/toolsmith"), 4),
                         new Pair<>(new C_12705784("village/plains/villagers/weaponsmith"), 1)
+                    ),
+                    C_79288707.C_47227365.RIGID
+                )
+            );
+        C_51272023.f_79681339
+            .m_22534828(
+                new C_79288707(
+                    new Identifier("village/plains/zombie/villagers"),
+                    new Identifier("empty"),
+                    ImmutableList.of(
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/nitwit"), 1),
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/unemployed"), 7),
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/armorer"), 1),
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/butcher"), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/cartographer"), 1),
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/cleric"), 1),
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/farmer"), 8),
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/fishermen"), 3),
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/fletcher"), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/leatherworker"), 3),
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/librarian"), 2),
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/shepherd"), 3),
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/toolsmith"), 4),
+                        new Pair<>(new C_12705784("village/plains/zombie/villagers/weaponsmith"), 1)
                     ),
                     C_79288707.C_47227365.RIGID
                 )

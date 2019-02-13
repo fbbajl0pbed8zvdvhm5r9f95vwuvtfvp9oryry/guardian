@@ -23,7 +23,7 @@ public abstract class RealmsSliderButton extends RealmsButton {
         this.f_57093906 = d;
         this.f_13714593 = e;
         this.f_29778622 = this.m_26170371(n);
-        this.getProxy().message = this.m_80001556();
+        this.getProxy().setMessage(this.m_80001556());
     }
 
     public String m_80001556() {
@@ -58,21 +58,19 @@ public abstract class RealmsSliderButton extends RealmsButton {
 
     @Override
     public void renderBackground(int i, int j) {
-        if (this.getProxy().visible) {
-            if (this.f_46502210) {
-                this.f_29778622 = (float)(i - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
-                this.f_29778622 = MathHelper.clamp(this.f_29778622, 0.0, 1.0);
-                double d = this.m_09888365(this.f_29778622);
-                this.m_24205579(d);
-                this.f_29778622 = this.m_26170371(d);
-                this.getProxy().message = this.m_80001556();
-            }
-
-            Minecraft.getInstance().getTextureManager().bind(TEXTURE_LOCATION);
-            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            this.m_68370729(this.getProxy().x + (int)(this.f_29778622 * (this.getProxy().getWidth() - 8)), this.getProxy().y, 0, 66, 4, 20);
-            this.m_68370729(this.getProxy().x + (int)(this.f_29778622 * (this.getProxy().getWidth() - 8)) + 4, this.getProxy().y, 196, 66, 4, 20);
+        if (this.f_46502210) {
+            this.f_29778622 = (float)(i - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
+            this.f_29778622 = MathHelper.clamp(this.f_29778622, 0.0, 1.0);
+            double d = this.m_09888365(this.f_29778622);
+            this.m_24205579(d);
+            this.f_29778622 = this.m_26170371(d);
+            this.getProxy().setMessage(this.m_80001556());
         }
+
+        Minecraft.getInstance().getTextureManager().bind(TEXTURE_LOCATION);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        this.m_68370729(this.getProxy().x + (int)(this.f_29778622 * (this.getProxy().getWidth() - 8)), this.getProxy().y, 0, 66, 4, 20);
+        this.m_68370729(this.getProxy().x + (int)(this.f_29778622 * (this.getProxy().getWidth() - 8)) + 4, this.getProxy().y, 196, 66, 4, 20);
     }
 
     @Override
@@ -80,7 +78,7 @@ public abstract class RealmsSliderButton extends RealmsButton {
         this.f_29778622 = (d - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
         this.f_29778622 = MathHelper.clamp(this.f_29778622, 0.0, 1.0);
         this.m_24205579(this.m_09888365(this.f_29778622));
-        this.getProxy().message = this.m_80001556();
+        this.getProxy().setMessage(this.m_80001556());
         this.f_46502210 = true;
     }
 

@@ -1,25 +1,19 @@
 package net.minecraft.client.gui.screen;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.sound.instance.SimpleSoundInstance;
-import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.unmapped.C_22278918;
 
 @Environment(EnvType.CLIENT)
 public class SoundsScreen extends Screen {
     private final Screen parent;
     private final GameOptions options;
     protected String name = "Options";
-    private String off;
 
     public SoundsScreen(Screen screen, GameOptions gameOptions) {
         this.parent = screen;
@@ -29,11 +23,15 @@ public class SoundsScreen extends Screen {
     @Override
     protected void init() {
         this.name = I18n.translate("options.sounds.title");
-        this.off = I18n.translate("options.off");
         int i = 0;
         this.addButton(
-            new SoundsScreen.SoundSliderWidget(
-                SoundCategory.MASTER.ordinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), SoundCategory.MASTER, true
+            new C_22278918(
+                this.minecraft,
+                SoundCategory.MASTER.ordinal(),
+                this.width / 2 - 155 + i % 2 * 160,
+                this.height / 6 - 12 + 24 * (i >> 1),
+                SoundCategory.MASTER,
+                310
             )
         );
         i += 2;
@@ -41,8 +39,8 @@ public class SoundsScreen extends Screen {
         for (SoundCategory soundCategory : SoundCategory.values()) {
             if (soundCategory != SoundCategory.MASTER) {
                 this.addButton(
-                    new SoundsScreen.SoundSliderWidget(
-                        soundCategory.ordinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), soundCategory, false
+                    new C_22278918(
+                        this.minecraft, soundCategory.ordinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), soundCategory, 150
                     )
                 );
                 i++;
@@ -60,7 +58,7 @@ public class SoundsScreen extends Screen {
                 @Override
                 public void click(double d, double e) {
                     SoundsScreen.this.minecraft.options.set(GameOptions.Option.SHOW_SUBTITLES, 1);
-                    this.message = SoundsScreen.this.minecraft.options.getAsString(GameOptions.Option.SHOW_SUBTITLES);
+                    this.setMessage(SoundsScreen.this.minecraft.options.getAsString(GameOptions.Option.SHOW_SUBTITLES));
                     SoundsScreen.this.minecraft.options.save();
                 }
             }
@@ -85,72 +83,6 @@ public class SoundsScreen extends Screen {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.name, this.width / 2, 15, 16777215);
         super.render(i, j, f);
-    }
-
-    protected String getVolume(SoundCategory soundCategory) {
-        float f = this.options.getSoundCategoryVolume(soundCategory);
-        return f == 0.0F ? this.off : (int)(f * 100.0F) + "%";
-    }
-
-    @Environment(EnvType.CLIENT)
-    class SoundSliderWidget extends ButtonWidget {
-        private final SoundCategory soundCatergory;
-        private final String widgetName;
-        public double sliderButtonPos;
-        public boolean dragging;
-
-        public SoundSliderWidget(int i, int j, int k, SoundCategory soundCategory, boolean bl) {
-            super(i, j, k, bl ? 310 : 150, 20, "");
-            this.soundCatergory = soundCategory;
-            this.widgetName = I18n.translate("soundCategory." + soundCategory.getName());
-            this.message = this.widgetName + ": " + SoundsScreen.this.getVolume(soundCategory);
-            this.sliderButtonPos = SoundsScreen.this.options.getSoundCategoryVolume(soundCategory);
-        }
-
-        @Override
-        protected int getYImage(boolean bl) {
-            return 0;
-        }
-
-        @Override
-        protected void renderBackground(Minecraft minecraft, int i, int j) {
-            if (this.visible) {
-                if (this.dragging) {
-                    this.sliderButtonPos = (float)(i - (this.x + 4)) / (this.width - 8);
-                    this.sliderButtonPos = MathHelper.clamp(this.sliderButtonPos, 0.0, 1.0);
-                    minecraft.options.setSoundCategoryVolume(this.soundCatergory, (float)this.sliderButtonPos);
-                    minecraft.options.save();
-                    this.message = this.widgetName + ": " + SoundsScreen.this.getVolume(this.soundCatergory);
-                }
-
-                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-                this.drawTexture(this.x + (int)(this.sliderButtonPos * (this.width - 8)), this.y, 0, 66, 4, 20);
-                this.drawTexture(this.x + (int)(this.sliderButtonPos * (this.width - 8)) + 4, this.y, 196, 66, 4, 20);
-            }
-        }
-
-        @Override
-        public void click(double d, double e) {
-            this.sliderButtonPos = (d - (this.x + 4)) / (this.width - 8);
-            this.sliderButtonPos = MathHelper.clamp(this.sliderButtonPos, 0.0, 1.0);
-            SoundsScreen.this.minecraft.options.setSoundCategoryVolume(this.soundCatergory, (float)this.sliderButtonPos);
-            SoundsScreen.this.minecraft.options.save();
-            this.message = this.widgetName + ": " + SoundsScreen.this.getVolume(this.soundCatergory);
-            this.dragging = true;
-        }
-
-        @Override
-        public void playClickSound(SoundManager soundManager) {
-        }
-
-        @Override
-        public void release(double d, double e) {
-            if (this.dragging) {
-                SoundsScreen.this.minecraft.getSoundManager().play(SimpleSoundInstance.of(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-            }
-
-            this.dragging = false;
-        }
     }
 }
 

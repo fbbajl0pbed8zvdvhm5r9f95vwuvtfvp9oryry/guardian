@@ -14,7 +14,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
-public class PackRepository<T extends UnopenedPack> {
+public class PackRepository<T extends UnopenedPack> implements AutoCloseable {
     private final Set<RepositorySource> sources = Sets.newHashSet();
     private final Map<String, T> available = Maps.newLinkedHashMap();
     private final List<T> selected = Lists.newLinkedList();
@@ -25,6 +25,7 @@ public class PackRepository<T extends UnopenedPack> {
     }
 
     public void reload() {
+        this.close();
         Set<String> set = this.selected.stream().map(UnopenedPack::getId).collect(Collectors.toCollection(LinkedHashSet::new));
         this.available.clear();
         this.selected.clear();
@@ -83,6 +84,11 @@ public class PackRepository<T extends UnopenedPack> {
 
     public void addSource(RepositorySource repositorySource) {
         this.sources.add(repositorySource);
+    }
+
+    @Override
+    public void close() {
+        this.available.values().forEach(UnopenedPack::close);
     }
 }
 

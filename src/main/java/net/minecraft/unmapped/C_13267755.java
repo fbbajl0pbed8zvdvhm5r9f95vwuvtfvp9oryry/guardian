@@ -1,9 +1,9 @@
 package net.minecraft.unmapped;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.texture.SimpleTexture;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.resource.Identifier;
@@ -13,9 +13,9 @@ import net.minecraft.resource.manager.ResourceManager;
 public class C_13267755 extends SimpleTexture {
     private CompletableFuture<SimpleTexture.C_87673425> f_06530732;
 
-    public C_13267755(ResourceManager resourceManager, Identifier identifier) {
+    public C_13267755(ResourceManager resourceManager, Identifier identifier, Executor executor) {
         super(identifier);
-        this.f_06530732 = CompletableFuture.supplyAsync(() -> SimpleTexture.C_87673425.m_24911074(resourceManager, identifier));
+        this.f_06530732 = CompletableFuture.supplyAsync(() -> SimpleTexture.C_87673425.m_24911074(resourceManager, identifier), executor);
     }
 
     @Override
@@ -34,9 +34,9 @@ public class C_13267755 extends SimpleTexture {
     }
 
     @Override
-    public void m_88148470(TextureManager textureManager, ResourceManager resourceManager, Identifier identifier) {
+    public void m_88148470(TextureManager textureManager, ResourceManager resourceManager, Identifier identifier, Executor executor) {
         this.f_06530732 = CompletableFuture.supplyAsync(() -> SimpleTexture.C_87673425.m_24911074(resourceManager, this.location));
-        this.f_06530732.thenRunAsync(() -> textureManager.register(this.location, this), Minecraft.getInstance());
+        this.f_06530732.thenRunAsync(() -> textureManager.register(this.location, this), executor);
     }
 }
 

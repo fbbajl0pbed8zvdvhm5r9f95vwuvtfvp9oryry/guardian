@@ -7,7 +7,6 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -568,30 +567,19 @@ public class WorldChunk implements ChunkAccess {
 
     @Environment(EnvType.CLIENT)
     public void update(PacketByteBuf packetByteBuf, NbtCompound nbtCompound, int i, boolean bl) {
-        if (bl) {
-            this.blockEntities.clear();
-        } else {
-            Iterator<BlockPos> iterator = this.blockEntities.keySet().iterator();
+        Predicate<BlockPos> predicate = bl ? blockPos -> true : blockPos -> (i & 1 << (blockPos.getY() >> 4)) != 0;
+        Sets.newHashSet(this.blockEntities.keySet()).stream().filter(predicate).forEach(this.world::removeBlockEntity);
 
-            while (iterator.hasNext()) {
-                BlockPos blockPos = iterator.next();
-                int j = blockPos.getY() >> 4;
-                if ((i & 1 << j) != 0) {
-                    iterator.remove();
-                }
-            }
-        }
-
-        for (int k = 0; k < this.sections.length; k++) {
-            WorldChunkSection worldChunkSection = this.sections[k];
-            if ((i & 1 << k) == 0) {
+        for (int j = 0; j < this.sections.length; j++) {
+            WorldChunkSection worldChunkSection = this.sections[j];
+            if ((i & 1 << j) == 0) {
                 if (bl && worldChunkSection != EMPTY) {
-                    this.sections[k] = EMPTY;
+                    this.sections[j] = EMPTY;
                 }
             } else {
                 if (worldChunkSection == EMPTY) {
-                    worldChunkSection = new WorldChunkSection(k << 4);
-                    this.sections[k] = worldChunkSection;
+                    worldChunkSection = new WorldChunkSection(j << 4);
+                    this.sections[j] = worldChunkSection;
                 }
 
                 worldChunkSection.m_29406691(packetByteBuf);
@@ -599,8 +587,8 @@ public class WorldChunk implements ChunkAccess {
         }
 
         if (bl) {
-            for (int l = 0; l < this.biomes.length; l++) {
-                this.biomes[l] = Registry.BIOME.get(packetByteBuf.readInt());
+            for (int k = 0; k < this.biomes.length; k++) {
+                this.biomes[k] = Registry.BIOME.get(packetByteBuf.readInt());
             }
         }
 

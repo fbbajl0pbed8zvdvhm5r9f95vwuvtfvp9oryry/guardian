@@ -335,52 +335,47 @@ public class ItemInHandRenderer {
                 this.renderMapInFirstPerson(i, arm, h, itemStack);
             }
         } else if (itemStack.getItem() == Items.CROSSBOW) {
-            if (!clientPlayerEntity.isInvisible()) {
-                boolean bl2 = C_83676245.m_02860178(itemStack);
-                boolean bl3 = arm == Arm.RIGHT;
-                int j = bl3 ? 1 : -1;
-                if (clientPlayerEntity.isUsingItem() && clientPlayerEntity.getItemInUseDuration() > 0 && clientPlayerEntity.getHandInUse() == interactionHand) {
-                    this.setupArmState(arm, i);
-                    GlStateManager.translate(j * -0.4785682F, -0.094387F, 0.05731531F);
-                    GlStateManager.rotate(-11.935F, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.rotate(j * 65.3F, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotate(j * -9.785F, 0.0F, 0.0F, 1.0F);
-                    float k = itemStack.getUseDuration() - (this.minecraft.player.getItemInUseDuration() - f + 1.0F);
-                    float l = k / C_83676245.m_22569727(itemStack);
-                    if (l > 1.0F) {
-                        l = 1.0F;
-                    }
-
-                    if (l > 0.1F) {
-                        float m = MathHelper.sin((k - 0.1F) * 1.3F);
-                        float n = l - 0.1F;
-                        float o = m * n;
-                        GlStateManager.translate(o * 0.0F, o * 0.004F, o * 0.0F);
-                    }
-
-                    GlStateManager.translate(l * 0.0F, l * 0.0F, l * 0.04F);
-                    GlStateManager.scale(1.0F, 1.0F, 1.0F + l * 0.2F);
-                    GlStateManager.rotate(j * 45.0F, 0.0F, -1.0F, 0.0F);
-                } else {
-                    float p = -0.4F * MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI);
-                    float q = 0.2F * MathHelper.sin(MathHelper.sqrt(h) * (float) (Math.PI * 2));
-                    float r = -0.2F * MathHelper.sin(h * (float) Math.PI);
-                    GlStateManager.translate(j * p, q, r);
-                    this.setupArmState(arm, i);
-                    this.applyFirstPersonTransform(arm, h);
-                    if (bl2 && h < 0.001F) {
-                        GlStateManager.translate(j * -0.641864F, 0.0F, 0.0F);
-                        GlStateManager.rotate(j * 10.0F, 0.0F, 1.0F, 0.0F);
-                    }
+            boolean bl2 = C_83676245.m_02860178(itemStack);
+            boolean bl3 = arm == Arm.RIGHT;
+            int j = bl3 ? 1 : -1;
+            if (clientPlayerEntity.isUsingItem() && clientPlayerEntity.getItemInUseDuration() > 0 && clientPlayerEntity.getHandInUse() == interactionHand) {
+                this.setupArmState(arm, i);
+                GlStateManager.translate(j * -0.4785682F, -0.094387F, 0.05731531F);
+                GlStateManager.rotate(-11.935F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotate(j * 65.3F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotate(j * -9.785F, 0.0F, 0.0F, 1.0F);
+                float k = itemStack.getUseDuration() - (this.minecraft.player.getItemInUseDuration() - f + 1.0F);
+                float l = k / C_83676245.m_22569727(itemStack);
+                if (l > 1.0F) {
+                    l = 1.0F;
                 }
 
-                this.render(
-                    clientPlayerEntity,
-                    itemStack,
-                    bl3 ? ModelTransformations.Type.FIRST_PERSON_RIGHT_HAND : ModelTransformations.Type.FIRST_PERSON_LEFT_HAND,
-                    !bl3
-                );
+                if (l > 0.1F) {
+                    float m = MathHelper.sin((k - 0.1F) * 1.3F);
+                    float n = l - 0.1F;
+                    float o = m * n;
+                    GlStateManager.translate(o * 0.0F, o * 0.004F, o * 0.0F);
+                }
+
+                GlStateManager.translate(l * 0.0F, l * 0.0F, l * 0.04F);
+                GlStateManager.scale(1.0F, 1.0F, 1.0F + l * 0.2F);
+                GlStateManager.rotate(j * 45.0F, 0.0F, -1.0F, 0.0F);
+            } else {
+                float p = -0.4F * MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI);
+                float q = 0.2F * MathHelper.sin(MathHelper.sqrt(h) * (float) (Math.PI * 2));
+                float r = -0.2F * MathHelper.sin(h * (float) Math.PI);
+                GlStateManager.translate(j * p, q, r);
+                this.setupArmState(arm, i);
+                this.applyFirstPersonTransform(arm, h);
+                if (bl2 && h < 0.001F) {
+                    GlStateManager.translate(j * -0.641864F, 0.0F, 0.0F);
+                    GlStateManager.rotate(j * 10.0F, 0.0F, 1.0F, 0.0F);
+                }
             }
+
+            this.render(
+                clientPlayerEntity, itemStack, bl3 ? ModelTransformations.Type.FIRST_PERSON_RIGHT_HAND : ModelTransformations.Type.FIRST_PERSON_LEFT_HAND, !bl3
+            );
         } else {
             boolean bl4 = arm == Arm.RIGHT;
             if (clientPlayerEntity.isUsingItem() && clientPlayerEntity.getItemInUseDuration() > 0 && clientPlayerEntity.getHandInUse() == interactionHand) {

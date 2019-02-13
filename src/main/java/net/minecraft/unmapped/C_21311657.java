@@ -1299,6 +1299,41 @@ public class C_21311657 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                 )
         );
         biConsumer.accept(
+            BuiltInLootTables.VILLAGE_VILLAGE_FISHER_CHEST,
+            LootTable.m_10529673()
+                .m_97892346(
+                    LootPool.m_03575317()
+                        .m_57867773(RandomNumberBounds.between(1.0F, 5.0F))
+                        .m_37024736(ItemLootEntry.m_01509896(Items.EMERALD).m_38569130(1))
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.COD).m_38569130(2).m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.SALMON)
+                                .m_38569130(1)
+                                .m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.WATER_BUCKET)
+                                .m_38569130(1)
+                                .m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.BARREL)
+                                .m_38569130(1)
+                                .m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.WHEAT_SEEDS)
+                                .m_38569130(3)
+                                .m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_37024736(
+                            ItemLootEntry.m_01509896(Items.COAL).m_38569130(2).m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
             BuiltInLootTables.VILLAGE_VILLAGE_TANNERY_CHEST,
             LootTable.m_10529673()
                 .m_97892346(

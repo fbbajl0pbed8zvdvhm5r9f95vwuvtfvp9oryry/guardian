@@ -174,28 +174,25 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
         }
 
         @Override
-        public void render(int i, int j, float f) {
-            if (this.visible) {
-                Minecraft.getInstance().getTextureManager().bind(BeaconScreen.MENU_LOCATION);
-                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-                this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
-                int k = 219;
-                int l = 0;
-                if (!this.active) {
-                    l += this.width * 2;
-                } else if (this.disabled) {
-                    l += this.width * 1;
-                } else if (this.hovered) {
-                    l += this.width * 3;
-                }
-
-                this.drawTexture(this.x, this.y, l, 219, this.width, this.height);
-                if (!BeaconScreen.MENU_LOCATION.equals(this.textureLocation)) {
-                    Minecraft.getInstance().getTextureManager().bind(this.textureLocation);
-                }
-
-                this.drawTexture(this.x + 2, this.y + 2, this.u, this.v, 18, 18);
+        public void renderButton(int i, int j, float f) {
+            Minecraft.getInstance().getTextureManager().bind(BeaconScreen.MENU_LOCATION);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            int k = 219;
+            int l = 0;
+            if (!this.active) {
+                l += this.width * 2;
+            } else if (this.disabled) {
+                l += this.width * 1;
+            } else if (this.isHovered()) {
+                l += this.width * 3;
             }
+
+            this.drawTexture(this.x, this.y, l, 219, this.width, this.height);
+            if (!BeaconScreen.MENU_LOCATION.equals(this.textureLocation)) {
+                Minecraft.getInstance().getTextureManager().bind(this.textureLocation);
+            }
+
+            this.drawTexture(this.x + 2, this.y + 2, this.u, this.v, 18, 18);
         }
 
         public boolean isDisabled() {

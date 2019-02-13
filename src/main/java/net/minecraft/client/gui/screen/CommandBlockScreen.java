@@ -113,13 +113,13 @@ public class CommandBlockScreen extends CommandBlockMinecartScreen {
     private void updateModeButton() {
         switch (this.mode) {
             case SEQUENCE:
-                this.modeButton.message = I18n.translate("advMode.mode.sequence");
+                this.modeButton.setMessage(I18n.translate("advMode.mode.sequence"));
                 break;
             case AUTO:
-                this.modeButton.message = I18n.translate("advMode.mode.auto");
+                this.modeButton.setMessage(I18n.translate("advMode.mode.auto"));
                 break;
             case REDSTONE:
-                this.modeButton.message = I18n.translate("advMode.mode.redstone");
+                this.modeButton.setMessage(I18n.translate("advMode.mode.redstone"));
         }
     }
 
@@ -138,17 +138,17 @@ public class CommandBlockScreen extends CommandBlockMinecartScreen {
 
     private void updateConditional() {
         if (this.conditional) {
-            this.toggleConditionalButton.message = I18n.translate("advMode.mode.conditional");
+            this.toggleConditionalButton.setMessage(I18n.translate("advMode.mode.conditional"));
         } else {
-            this.toggleConditionalButton.message = I18n.translate("advMode.mode.unconditional");
+            this.toggleConditionalButton.setMessage(I18n.translate("advMode.mode.unconditional"));
         }
     }
 
     private void updateRedstoneTriggered() {
         if (this.auto) {
-            this.toggleRedstoneTriggeredButton.message = I18n.translate("advMode.mode.autoexec.bat");
+            this.toggleRedstoneTriggeredButton.setMessage(I18n.translate("advMode.mode.autoexec.bat"));
         } else {
-            this.toggleRedstoneTriggeredButton.message = I18n.translate("advMode.mode.redstoneTriggered");
+            this.toggleRedstoneTriggeredButton.setMessage(I18n.translate("advMode.mode.redstoneTriggered"));
         }
     }
 }

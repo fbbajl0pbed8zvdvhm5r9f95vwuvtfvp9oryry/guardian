@@ -196,7 +196,7 @@ public class ComposterBlock extends Block implements InventoryMaker {
         if (i < 8 && COMPOSTABLE_ITEMS.containsKey(itemStack.getItem())) {
             if (i < 7 && !world.isClient) {
                 boolean bl = compostItem(blockState, world, blockPos, itemStack);
-                world.doEvent(1500, blockPos, bl ? 0 : 1);
+                world.doEvent(1500, blockPos, bl ? 1 : 0);
                 if (!playerEntity.abilities.creativeMode) {
                     itemStack.decrease(1);
                 }

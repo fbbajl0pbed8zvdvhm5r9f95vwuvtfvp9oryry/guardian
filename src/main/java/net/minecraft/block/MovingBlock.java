@@ -53,8 +53,6 @@ public class MovingBlock extends BlockWithBlockEntity {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof MovingBlockEntity) {
                 ((MovingBlockEntity)blockEntity).finish();
-            } else {
-                super.onRemoved(blockState, world, blockPos, blockState2, bl);
             }
         }
     }

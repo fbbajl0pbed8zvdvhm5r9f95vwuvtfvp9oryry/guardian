@@ -20,14 +20,6 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
     }
 
     @Override
-    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState.getBlock() != blockState2.getBlock()) {
-            super.onRemoved(blockState, world, blockPos, blockState2, bl);
-            world.removeBlockEntity(blockPos);
-        }
-    }
-
-    @Override
     public boolean doEvent(BlockState blockState, World world, BlockPos blockPos, int i, int j) {
         super.doEvent(blockState, world, blockPos, i, j);
         BlockEntity blockEntity = world.getBlockEntity(blockPos);

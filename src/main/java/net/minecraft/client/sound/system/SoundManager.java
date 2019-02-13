@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -41,7 +42,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class SoundManager implements Tickable, ResourceReloadListener<SoundManager.C_03531641> {
+public class SoundManager implements Tickable, ResourceReloadListener {
     public static final Sound MISSING_SOUND = new Sound("meta:missing_sound", 1.0F, 1.0F, 1, Sound.Type.FILE, false, false, 16);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new GsonBuilder()
@@ -72,9 +73,16 @@ public class SoundManager implements Tickable, ResourceReloadListener<SoundManag
     }
 
     @Override
-    public CompletableFuture<SoundManager.C_03531641> m_24588393(ResourceManager resourceManager, C_74621486 c_74621486) {
-        SoundManager.C_03531641 c_03531641 = new SoundManager.C_03531641();
-        return CompletableFuture.supplyAsync(() -> {
+    public CompletableFuture<Void> m_24588393(
+        ResourceReloadListener.C_61012229 c_61012229,
+        ResourceManager resourceManager,
+        C_74621486 c_74621486,
+        C_74621486 c_746214862,
+        Executor executor,
+        Executor executor2
+    ) {
+        return CompletableFuture.<SoundManager.C_03531641>supplyAsync(() -> {
+            SoundManager.C_03531641 c_03531641 = new SoundManager.C_03531641();
             c_74621486.start();
 
             for (String string : resourceManager.getNamespaces()) {
@@ -108,31 +116,29 @@ public class SoundManager implements Tickable, ResourceReloadListener<SoundManag
 
             c_74621486.stop();
             return c_03531641;
-        });
-    }
+        }, executor).thenCompose(c_61012229::m_66684198).thenAcceptAsync(c_03531641 -> {
+            c_03531641.m_49915606(this.registry, this.engine);
 
-    public void m_18709930(ResourceManager resourceManager, SoundManager.C_03531641 c_03531641, C_74621486 c_74621486) {
-        c_03531641.m_49915606(this.registry, this.engine);
-
-        for (Identifier identifier : this.registry.keySet()) {
-            SoundPool soundPool = this.registry.get(identifier);
-            if (soundPool.getSubtitle() instanceof TranslatableText) {
-                String string = ((TranslatableText)soundPool.getSubtitle()).getKey();
-                if (!I18n.hasTranslation(string)) {
-                    LOGGER.debug("Missing subtitle {} for event: {}", string, identifier);
+            for (Identifier identifier : this.registry.keySet()) {
+                SoundPool soundPool = this.registry.get(identifier);
+                if (soundPool.getSubtitle() instanceof TranslatableText) {
+                    String string = ((TranslatableText)soundPool.getSubtitle()).getKey();
+                    if (!I18n.hasTranslation(string)) {
+                        LOGGER.debug("Missing subtitle {} for event: {}", string, identifier);
+                    }
                 }
             }
-        }
 
-        if (LOGGER.isDebugEnabled()) {
-            for (Identifier identifier2 : this.registry.keySet()) {
-                if (!Registry.SOUND_EVENT.containsKey(identifier2)) {
-                    LOGGER.debug("Not having sound event for: {}", identifier2);
+            if (LOGGER.isDebugEnabled()) {
+                for (Identifier identifier2 : this.registry.keySet()) {
+                    if (!Registry.SOUND_EVENT.containsKey(identifier2)) {
+                        LOGGER.debug("Not having sound event for: {}", identifier2);
+                    }
                 }
             }
-        }
 
-        this.engine.reload();
+            this.engine.reload();
+        }, executor2);
     }
 
     @Nullable

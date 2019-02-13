@@ -229,6 +229,16 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_FIRE_EXTINGUISH = m_06861784("block.fire.extinguish");
     public static final SoundEvent ENTITY_FISH_SWIM = m_06861784("entity.fish.swim");
     public static final SoundEvent ITEM_FLINTANDSTEEL_USE = m_06861784("item.flintandsteel.use");
+    public static final SoundEvent ENTITY_FOX_AGGRO = m_06861784("entity.fox.aggro");
+    public static final SoundEvent ENTITY_FOX_AMBIENT = m_06861784("entity.fox.ambient");
+    public static final SoundEvent ENTITY_FOX_BARK = m_06861784("entity.fox.bark");
+    public static final SoundEvent ENTITY_FOX_BITE = m_06861784("entity.fox.bite");
+    public static final SoundEvent ENTITY_FOX_DEATH = m_06861784("entity.fox.death");
+    public static final SoundEvent ENTITY_FOX_EAT = m_06861784("entity.fox.eat");
+    public static final SoundEvent ENTITY_FOX_HURT = m_06861784("entity.fox.hurt");
+    public static final SoundEvent ENTITY_FOX_SLEEP = m_06861784("entity.fox.sleep");
+    public static final SoundEvent ENTITY_FOX_SNIFF = m_06861784("entity.fox.sniff");
+    public static final SoundEvent ENTITY_FOX_SPIT = m_06861784("entity.fox.spit");
     public static final SoundEvent BLOCK_FURNACE_FIRE_CRACKLE = m_06861784("block.furnace.fire_crackle");
     public static final SoundEvent ENTITY_GENERIC_BIG_FALL = m_06861784("entity.generic.big_fall");
     public static final SoundEvent ENTITY_GENERIC_BURN = m_06861784("entity.generic.burn");

@@ -45,7 +45,7 @@ public abstract class RealmsButton {
     }
 
     public void m_81866445(String string) {
-        this.proxy.m_41620500(string);
+        this.proxy.setMessage(string);
     }
 
     public int m_56000747() {

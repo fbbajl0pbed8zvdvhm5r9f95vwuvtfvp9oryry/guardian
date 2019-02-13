@@ -63,5 +63,13 @@ public class UnopenedResourcePack extends UnopenedPack {
 
         textureManager.bind(this.iconLocation);
     }
+
+    @Override
+    public void close() {
+        super.close();
+        if (this.icon != null) {
+            this.icon.close();
+        }
+    }
 }
 

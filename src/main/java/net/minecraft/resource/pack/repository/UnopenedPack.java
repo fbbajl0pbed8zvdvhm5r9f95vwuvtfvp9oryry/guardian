@@ -21,7 +21,7 @@ import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class UnopenedPack {
+public class UnopenedPack implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final PackMetadataSection DEFAULT_METADATA = new PackMetadataSection(
         new TranslatableText("resourcePack.broken_assets").setFormatting(Formatting.RED, Formatting.ITALIC), SharedConstants.m_66841122().getPackVersion()
@@ -153,6 +153,10 @@ public class UnopenedPack {
     @Override
     public int hashCode() {
         return this.id.hashCode();
+    }
+
+    @Override
+    public void close() {
     }
 
     @FunctionalInterface

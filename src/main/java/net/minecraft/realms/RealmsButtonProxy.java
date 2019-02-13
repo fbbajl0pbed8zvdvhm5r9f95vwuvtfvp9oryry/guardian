@@ -31,8 +31,9 @@ public class RealmsButtonProxy extends ButtonWidget {
         this.active = bl;
     }
 
-    public void m_41620500(String string) {
-        super.message = string;
+    @Override
+    public void setMessage(String string) {
+        super.setMessage(string);
     }
 
     @Override

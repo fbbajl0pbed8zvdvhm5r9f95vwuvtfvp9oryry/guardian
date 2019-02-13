@@ -9,7 +9,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class EscapeSunlightGoal extends Goal {
-    private final PathFinderMobEntity entity;
+    protected final PathFinderMobEntity entity;
     private double targetX;
     private double targetY;
     private double targetZ;
@@ -27,20 +27,16 @@ public class EscapeSunlightGoal extends Goal {
     public boolean canStart() {
         if (!this.world.isSunny()) {
             return false;
-        }
-
-        if (!this.entity.isOnFire()) {
+        } else if (!this.entity.isOnFire()) {
             return false;
-        }
-
-        if (!this.world.hasSkyAccess(new BlockPos(this.entity.x, this.entity.getShape().minY, this.entity.z))) {
+        } else if (!this.world.hasSkyAccess(new BlockPos(this.entity.x, this.entity.getShape().minY, this.entity.z))) {
             return false;
+        } else {
+            return !this.entity.getEquipment(EquipmentSlot.HEAD).isEmpty() ? false : this.m_80574114();
         }
+    }
 
-        if (!this.entity.getEquipment(EquipmentSlot.HEAD).isEmpty()) {
-            return false;
-        }
-
+    protected boolean m_80574114() {
         Vec3d vec3d = this.getShadedLocationPos();
         if (vec3d == null) {
             return false;
@@ -63,7 +59,7 @@ public class EscapeSunlightGoal extends Goal {
     }
 
     @Nullable
-    private Vec3d getShadedLocationPos() {
+    protected Vec3d getShadedLocationPos() {
         Random random = this.entity.getRandom();
         BlockPos blockPos = new BlockPos(this.entity.x, this.entity.getShape().minY, this.entity.z);
 

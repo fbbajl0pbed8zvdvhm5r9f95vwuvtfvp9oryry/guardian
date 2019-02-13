@@ -2,6 +2,7 @@ package net.minecraft.client.resource.model;
 
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockModelShaper;
@@ -13,7 +14,7 @@ import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.unmapped.C_74621486;
 
 @Environment(EnvType.CLIENT)
-public class ModelManager implements ResourceReloadListener<ModelBakery> {
+public class ModelManager implements ResourceReloadListener {
     private Map<Identifier, BakedModel> registry;
     private final TextureAtlas blocksAtlas;
     private final BlockModelShaper modelShaper;
@@ -25,25 +26,30 @@ public class ModelManager implements ResourceReloadListener<ModelBakery> {
     }
 
     @Override
-    public CompletableFuture<ModelBakery> m_24588393(ResourceManager resourceManager, C_74621486 c_74621486) {
-        return CompletableFuture.supplyAsync(() -> {
+    public CompletableFuture<Void> m_24588393(
+        ResourceReloadListener.C_61012229 c_61012229,
+        ResourceManager resourceManager,
+        C_74621486 c_74621486,
+        C_74621486 c_746214862,
+        Executor executor,
+        Executor executor2
+    ) {
+        return CompletableFuture.<ModelBakery>supplyAsync(() -> {
             c_74621486.start();
             ModelBakery modelBakery = new ModelBakery(resourceManager, this.blocksAtlas, c_74621486);
             c_74621486.stop();
             return modelBakery;
-        });
-    }
-
-    public void m_70524844(ResourceManager resourceManager, ModelBakery modelBakery, C_74621486 c_74621486) {
-        c_74621486.start();
-        c_74621486.push("upload");
-        modelBakery.m_61511164(c_74621486);
-        this.registry = modelBakery.getBakedModels();
-        this.missing = this.registry.get(ModelBakery.MISSING);
-        c_74621486.swap("cache");
-        this.modelShaper.rebuildCache();
-        c_74621486.pop();
-        c_74621486.stop();
+        }, executor).thenCompose(c_61012229::m_66684198).thenAcceptAsync(modelBakery -> {
+            c_746214862.start();
+            c_746214862.push("upload");
+            modelBakery.m_61511164(c_746214862);
+            this.registry = modelBakery.getBakedModels();
+            this.missing = this.registry.get(ModelBakery.MISSING);
+            c_746214862.swap("cache");
+            this.modelShaper.rebuildCache();
+            c_746214862.pop();
+            c_746214862.stop();
+        }, executor2);
     }
 
     public BakedModel getModel(ModelIdentifier modelIdentifier) {

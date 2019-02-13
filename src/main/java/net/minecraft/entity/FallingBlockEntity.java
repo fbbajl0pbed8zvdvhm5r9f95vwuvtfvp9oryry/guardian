@@ -17,6 +17,7 @@ import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.fluid.Fluids;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtUtils;
@@ -26,8 +27,10 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_17247191;
+import net.minecraft.unmapped.ShulkerBoxPlaceContext;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
@@ -138,15 +141,7 @@ public class FallingBlockEntity extends Entity {
                     }
                 }
 
-                if (!this.onGround && !bl2) {
-                    if (this.fallingTicks > 100 && !this.world.isClient && (blockPos2.getY() < 1 || blockPos2.getY() > 256) || this.fallingTicks > 600) {
-                        if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
-                            this.dropItem(block);
-                        }
-
-                        this.remove();
-                    }
-                } else {
+                if (this.onGround || bl2) {
                     BlockState blockState = this.world.getBlockState(blockPos2);
                     this.velocityX *= 0.7F;
                     this.velocityZ *= 0.7F;
@@ -154,7 +149,9 @@ public class FallingBlockEntity extends Entity {
                     if (blockState.getBlock() != Blocks.MOVING_BLOCK) {
                         this.remove();
                         if (!this.brokeAnvil) {
-                            if (blockState.getMaterial().isReplaceable() && (bl2 || !FallingBlock.canFallThrough(this.world.getBlockState(blockPos2.down())))) {
+                            if (bl2
+                                || blockState.canBeReplaced(new ShulkerBoxPlaceContext(this.world, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP))
+                                    && this.state.canSurvive(this.world, blockPos2)) {
                                 if (this.state.m_32529332(Properties.WATERLOGGED) && this.world.getFluidState(blockPos2).getFluid() == Fluids.WATER) {
                                     this.state = this.state.set(Properties.WATERLOGGED, true);
                                 }
@@ -190,6 +187,12 @@ public class FallingBlockEntity extends Entity {
                             ((FallingBlock)block).pop(this.world, blockPos2);
                         }
                     }
+                } else if (!this.world.isClient && (this.fallingTicks > 100 && (blockPos2.getY() < 1 || blockPos2.getY() > 256) || this.fallingTicks > 600)) {
+                    if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
+                        this.dropItem(block);
+                    }
+
+                    this.remove();
                 }
             }
 

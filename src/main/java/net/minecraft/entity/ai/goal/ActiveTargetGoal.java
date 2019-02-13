@@ -22,7 +22,7 @@ import net.minecraft.util.math.Box;
 
 public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
     protected final Class<T> targetType;
-    private final int chanceToStartGoal;
+    protected final int chanceToStartGoal;
     protected final ActiveTargetGoal.EntityDistanceComparator comparator;
     protected final Predicate<? super T> targetFilter;
     protected T target;

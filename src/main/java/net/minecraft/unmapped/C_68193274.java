@@ -128,9 +128,11 @@ public class C_68193274 extends Screen {
                         C_68193274.this.f_91690010 = 0;
                     }
 
-                    this.message = I18n.translate("createWorld.customize.buffet.generatortype")
-                        + " "
-                        + I18n.translate(Utils.makeTranslationKey("generator", C_68193274.f_02115937.get(C_68193274.this.f_91690010)));
+                    this.setMessage(
+                        I18n.translate("createWorld.customize.buffet.generatortype")
+                            + " "
+                            + I18n.translate(Utils.makeTranslationKey("generator", C_68193274.f_02115937.get(C_68193274.this.f_91690010)))
+                    );
                 }
             }
         );

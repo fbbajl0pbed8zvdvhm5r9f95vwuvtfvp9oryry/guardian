@@ -5,8 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.DoubleOptionSliderWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
-import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.resource.language.I18n;
@@ -56,14 +56,14 @@ public class ControlsOptionsScreen extends Screen {
 
         for (GameOptions.Option option : OPTIONS) {
             if (option.isFloat()) {
-                this.addButton(new OptionSliderWidget(option.getId(), this.width / 2 - 155 + i % 2 * 160, 18 + 24 * (i >> 1), option));
+                this.addButton(new DoubleOptionSliderWidget(this.minecraft, option.getId(), this.width / 2 - 155 + i % 2 * 160, 18 + 24 * (i >> 1), option));
             } else {
                 this.addButton(
                     new OptionButtonWidget(option.getId(), this.width / 2 - 155 + i % 2 * 160, 18 + 24 * (i >> 1), option, this.options.getAsString(option)) {
                         @Override
                         public void click(double d, double e) {
                             ControlsOptionsScreen.this.options.set(this.getOption(), 1);
-                            this.message = ControlsOptionsScreen.this.options.getAsString(GameOptions.Option.byId(this.id));
+                            this.setMessage(ControlsOptionsScreen.this.options.getAsString(GameOptions.Option.byId(this.id)));
                         }
                     }
                 );

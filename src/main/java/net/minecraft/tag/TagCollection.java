@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -81,7 +82,7 @@ public class TagCollection<T> {
         this.tags.clear();
     }
 
-    public CompletableFuture<Map<Identifier, Tag.Builder<T>>> load(ResourceManager resourceManager) {
+    public CompletableFuture<Map<Identifier, Tag.Builder<T>>> load(ResourceManager resourceManager, Executor executor) {
         return CompletableFuture.supplyAsync(
             () -> {
                 Map<Identifier, Tag.Builder<T>> map = Maps.newHashMap();
@@ -130,7 +131,8 @@ public class TagCollection<T> {
                 }
 
                 return map;
-            }
+            },
+            executor
         );
     }
 

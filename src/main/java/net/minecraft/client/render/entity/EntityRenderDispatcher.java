@@ -121,7 +121,9 @@ import net.minecraft.unmapped.C_15214485;
 import net.minecraft.unmapped.C_15958910;
 import net.minecraft.unmapped.C_19852238;
 import net.minecraft.unmapped.C_22685453;
+import net.minecraft.unmapped.C_39394311;
 import net.minecraft.unmapped.C_42161198;
+import net.minecraft.unmapped.C_44503632;
 import net.minecraft.unmapped.C_45492595;
 import net.minecraft.unmapped.C_86013664;
 import net.minecraft.unmapped.C_90948266;
@@ -219,6 +221,7 @@ public class EntityRenderDispatcher {
         this.m_74922622(DolphinEntity.class, new DolphinRenderer(this));
         this.m_74922622(C_93955679.class, new C_42161198(this));
         this.m_74922622(OcelotEntity.class, new OcelotRenderer(this));
+        this.m_74922622(C_39394311.class, new C_44503632(this));
         this.m_74922622(EnderDragonEntity.class, new EnderDragonRenderer(this));
         this.m_74922622(EnderCrystalEntity.class, new EnderCrystalRenderer(this));
         this.m_74922622(WitherEntity.class, new WitherRenderer(this));

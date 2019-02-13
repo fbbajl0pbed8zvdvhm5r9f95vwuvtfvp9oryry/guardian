@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
 import com.mojang.math.Matrix4f;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -119,11 +120,11 @@ public class C_21878629 {
         GlStateManager.enableDepth();
     }
 
-    public CompletableFuture<Void> m_46348323(TextureManager textureManager) {
+    public CompletableFuture<Void> m_46348323(TextureManager textureManager, Executor executor) {
         CompletableFuture<?>[] completableFutures = new CompletableFuture[6];
 
         for (int i = 0; i < completableFutures.length; i++) {
-            completableFutures[i] = textureManager.m_22849642(this.f_41916823[i]);
+            completableFutures[i] = textureManager.m_22849642(this.f_41916823[i], executor);
         }
 
         return CompletableFuture.allOf(completableFutures);
