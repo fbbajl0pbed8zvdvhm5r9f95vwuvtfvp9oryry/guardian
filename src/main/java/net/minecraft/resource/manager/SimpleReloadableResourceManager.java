@@ -12,9 +12,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
@@ -24,14 +24,15 @@ import net.minecraft.resource.pack.PackType;
 import net.minecraft.unmapped.C_3176637;
 import net.minecraft.unmapped.C_3804018;
 import net.minecraft.unmapped.C_4064883;
+import net.minecraft.unmapped.C_8987975;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class SimpleReloadableResourceManager implements ReloadableResourceManager {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Map<String, FallbackResourceManager> packs = Maps.newHashMap();
-    private final List<ResourceReloadListener<?>> f_4495338 = Lists.newArrayList();
-    private final List<ResourceReloadListener<?>> f_4237625 = Lists.newArrayList();
+    private final List<ResourceReloadListener> f_4495338 = Lists.newArrayList();
+    private final List<ResourceReloadListener> f_4237625 = Lists.newArrayList();
     private final Set<String> namespaces = Sets.newLinkedHashSet();
     private final PackType type;
     private final Thread thread;
@@ -106,7 +107,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     }
 
     @Override
-    public void reload(List<Pack> list) {
+    public CompletableFuture<C_8987975> reload(Executor executor, Executor executor2, List<Pack> list, CompletableFuture<C_8987975> completableFuture) {
         this.clear();
         LOGGER.info("Reloading ResourceManager: {}", list.stream().map(Pack::getName).collect(Collectors.joining(", ")));
 
@@ -114,37 +115,36 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
             this.add(pack);
         }
 
-        C_3804018 c_3804018 = this.m_1479933();
-        c_3804018.m_5455753();
+        C_3804018 c_3804018 = this.m_1631674(executor, executor2, completableFuture);
+        return c_3804018.m_6559868();
     }
 
     @Override
-    public void addListener(ResourceReloadListener<?> resourceReloadListener) {
+    public void addListener(ResourceReloadListener resourceReloadListener) {
         this.f_4495338.add(resourceReloadListener);
         this.f_4237625.add(resourceReloadListener);
     }
 
-    protected C_3804018 m_0108250(List<ResourceReloadListener<?>> list, @Nullable CompletableFuture<Void> completableFuture) {
+    protected C_3804018 m_0108250(Executor executor, Executor executor2, List<ResourceReloadListener> list, CompletableFuture<C_8987975> completableFuture) {
         C_3804018 c_3804018;
         if (LOGGER.isDebugEnabled()) {
-            c_3804018 = new C_3176637(this, new ArrayList<>(list), completableFuture);
+            c_3804018 = new C_3176637(this, new ArrayList<>(list), executor, executor2, completableFuture);
         } else {
-            c_3804018 = new C_4064883(this, new ArrayList<>(list), completableFuture);
+            c_3804018 = C_4064883.m_2578623(this, new ArrayList<>(list), executor, executor2, completableFuture);
         }
 
         this.f_4237625.clear();
         return c_3804018;
     }
 
-    @Override
-    public C_3804018 m_1631674(@Nullable CompletableFuture<Void> completableFuture) {
-        return this.m_0108250(this.f_4495338, completableFuture);
+    public C_3804018 m_1631674(Executor executor, Executor executor2, CompletableFuture<C_8987975> completableFuture) {
+        return this.m_0108250(executor, executor2, this.f_4495338, completableFuture);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public C_3804018 m_1522584(@Nullable CompletableFuture<Void> completableFuture) {
-        return this.m_0108250(this.f_4237625, completableFuture);
+    public C_3804018 m_1522584(Executor executor, Executor executor2, CompletableFuture<C_8987975> completableFuture) {
+        return this.m_0108250(executor, executor2, this.f_4237625, completableFuture);
     }
 }
 

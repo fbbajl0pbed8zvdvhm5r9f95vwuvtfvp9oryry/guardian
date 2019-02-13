@@ -5,6 +5,7 @@ import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionResult;
@@ -24,7 +25,8 @@ public class DecorationItem extends Item {
         Direction direction = itemUseContext.getFace();
         BlockPos blockPos2 = blockPos.offset(direction);
         PlayerEntity playerEntity = itemUseContext.getPlayer();
-        if (playerEntity != null && !this.canPlace(playerEntity, direction, itemUseContext.getItem(), blockPos2)) {
+        ItemStack itemStack = itemUseContext.getItem();
+        if (playerEntity != null && !this.canPlace(playerEntity, direction, itemStack, blockPos2)) {
             return InteractionResult.FAIL;
         }
 
@@ -40,13 +42,18 @@ public class DecorationItem extends Item {
             decorationEntity = new ItemFrameEntity(world, blockPos2, direction);
         }
 
+        NbtCompound nbtCompound = itemStack.getNbt();
+        if (nbtCompound != null) {
+            EntityType.m_5553313(world, playerEntity, decorationEntity, nbtCompound);
+        }
+
         if (decorationEntity.canSurvive()) {
             if (!world.isClient) {
                 decorationEntity.playPlacementSound();
                 world.addEntity(decorationEntity);
             }
 
-            itemUseContext.getItem().decrease(1);
+            itemStack.decrease(1);
         }
 
         return InteractionResult.SUCCESS;

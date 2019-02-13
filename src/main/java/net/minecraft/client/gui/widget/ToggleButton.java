@@ -42,25 +42,22 @@ public class ToggleButton extends ButtonWidget {
     }
 
     @Override
-    public void render(int i, int j, float f) {
-        if (this.visible) {
-            this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
-            Minecraft minecraft = Minecraft.getInstance();
-            minecraft.getTextureManager().bind(this.textureLocation);
-            GlStateManager.disableDepthTest();
-            int k = this.x;
-            int l = this.y;
-            if (this.on) {
-                k += this.width;
-            }
-
-            if (this.hovered) {
-                l += this.height;
-            }
-
-            this.drawTexture(this.x, this.y, k, l, this.width, this.height);
-            GlStateManager.enableDepthTest();
+    public void renderButton(int i, int j, float f) {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.getTextureManager().bind(this.textureLocation);
+        GlStateManager.disableDepthTest();
+        int k = this.x;
+        int l = this.y;
+        if (this.on) {
+            k += this.width;
         }
+
+        if (this.isHovered()) {
+            l += this.height;
+        }
+
+        this.drawTexture(this.x, this.y, k, l, this.width, this.height);
+        GlStateManager.enableDepthTest();
     }
 }
 

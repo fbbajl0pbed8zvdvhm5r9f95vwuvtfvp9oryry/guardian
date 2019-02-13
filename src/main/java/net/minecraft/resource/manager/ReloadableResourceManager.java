@@ -2,29 +2,19 @@ package net.minecraft.resource.manager;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
+import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.pack.Pack;
 import net.minecraft.unmapped.C_3804018;
+import net.minecraft.unmapped.C_8987975;
 
 public interface ReloadableResourceManager extends ResourceManager {
-    void reload(List<Pack> list);
+    CompletableFuture<C_8987975> reload(Executor executor, Executor executor2, List<Pack> list, CompletableFuture<C_8987975> completableFuture);
 
     @Environment(EnvType.CLIENT)
-    default C_3804018 m_8648468() {
-        return this.m_1522584(null);
-    }
+    C_3804018 m_1522584(Executor executor, Executor executor2, CompletableFuture<C_8987975> completableFuture);
 
-    @Environment(EnvType.CLIENT)
-    C_3804018 m_1522584(@Nullable CompletableFuture<Void> completableFuture);
-
-    default C_3804018 m_1479933() {
-        return this.m_1631674(null);
-    }
-
-    C_3804018 m_1631674(@Nullable CompletableFuture<Void> completableFuture);
-
-    void addListener(ResourceReloadListener<?> resourceReloadListener);
+    void addListener(ResourceReloadListener resourceReloadListener);
 }
 

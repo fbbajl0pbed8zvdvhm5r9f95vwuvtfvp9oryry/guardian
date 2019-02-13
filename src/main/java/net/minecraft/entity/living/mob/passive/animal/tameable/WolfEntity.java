@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.passive.animal.tameable;
 
 import java.util.UUID;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -51,6 +52,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_6710431;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -60,6 +62,7 @@ public class WolfEntity extends TameableEntity {
     private static final DataAttribute<Float> HEALTH = SyncedData.registerSerializer(WolfEntity.class, DataSerializers.FLOAT);
     private static final DataAttribute<Boolean> BEGGING = SyncedData.registerSerializer(WolfEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> COLLAR_COLOR = SyncedData.registerSerializer(WolfEntity.class, DataSerializers.INTEGER);
+    public static final Predicate<Entity> f_6992229 = entity -> entity instanceof SheepEntity || entity instanceof RabbitEntity || entity instanceof C_6710431;
     private float headRollAngle;
     private float lastHeadRollAngle;
     private boolean wet;
@@ -89,13 +92,7 @@ public class WolfEntity extends TameableEntity {
         this.targetSelector.addGoal(1, new AttackWithOwnerGoal(this));
         this.targetSelector.addGoal(2, new OwnerHurtGoal(this));
         this.targetSelector.addGoal(3, new RevengeGoal(this).m_0133861());
-        this.targetSelector
-            .addGoal(
-                4,
-                new UntamedActiveTargetGoal<>(
-                    this, AnimalEntity.class, false, animalEntity -> animalEntity instanceof SheepEntity || animalEntity instanceof RabbitEntity
-                )
-            );
+        this.targetSelector.addGoal(4, new UntamedActiveTargetGoal<>(this, AnimalEntity.class, false, f_6992229));
         this.targetSelector.addGoal(4, new UntamedActiveTargetGoal<>(this, TurtleEntity.class, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER));
         this.targetSelector.addGoal(5, new ActiveTargetGoal<>(this, AbstractSkeletonEntity.class, false));
     }

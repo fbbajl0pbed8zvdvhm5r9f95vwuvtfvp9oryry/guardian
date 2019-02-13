@@ -28,12 +28,12 @@ public class OptionListWidget extends EntryListWidget<OptionListWidget.Entry> {
 
         int l = option.getId();
         return option.isFloat()
-            ? new OptionSliderWidget(l, i, j, k, 20, option, 0.0, 1.0)
+            ? new DoubleOptionSliderWidget(minecraft, l, i, j, k, 20, option)
             : new OptionButtonWidget(l, i, j, k, 20, option, minecraft.options.getAsString(option)) {
                 @Override
                 public void click(double d, double e) {
                     minecraft.options.set(option, 1);
-                    this.message = minecraft.options.getAsString(GameOptions.Option.byId(this.id));
+                    this.setMessage(minecraft.options.getAsString(GameOptions.Option.byId(this.id)));
                 }
             };
     }

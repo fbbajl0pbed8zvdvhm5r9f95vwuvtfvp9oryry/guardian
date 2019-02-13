@@ -2,15 +2,19 @@ package net.minecraft.client.render.texture;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class Stitcher {
+    private static final Comparator<Stitcher.Holder> f_1980541 = Comparator.<Stitcher.Holder, Integer>comparing(holder -> -holder.height)
+        .thenComparing(holder -> -holder.width)
+        .thenComparing(holder -> holder.sprite.getName());
     private final int mipLevel;
     private final Set<Stitcher.Holder> sprites = Sets.newHashSetWithExpectedSize(256);
     private final List<Stitcher.Region> regions = Lists.newArrayListWithCapacity(256);
@@ -18,13 +22,11 @@ public class Stitcher {
     private int height;
     private final int maxWidth;
     private final int maxHeight;
-    private final int holderSize;
 
-    public Stitcher(int i, int j, int k, int l) {
-        this.mipLevel = l;
+    public Stitcher(int i, int j, int k) {
+        this.mipLevel = k;
         this.maxWidth = i;
         this.maxHeight = j;
-        this.holderSize = k;
     }
 
     public int getWidth() {
@@ -37,26 +39,16 @@ public class Stitcher {
 
     public void registerSprite(TextureAtlasSprite textureAtlasSprite) {
         Stitcher.Holder holder = new Stitcher.Holder(textureAtlasSprite, this.mipLevel);
-        if (this.holderSize > 0) {
-            holder.setSize(this.holderSize);
-        }
-
         this.sprites.add(holder);
     }
 
     public void stitch() {
-        Stitcher.Holder[] holders = this.sprites.toArray(new Stitcher.Holder[this.sprites.size()]);
-        Arrays.sort(holders);
+        List<Stitcher.Holder> list = Lists.newArrayList(this.sprites);
+        list.sort(f_1980541);
 
-        for (Stitcher.Holder holder : holders) {
+        for (Stitcher.Holder holder : list) {
             if (!this.addSprite(holder)) {
-                String string = String.format(
-                    "Unable to fit: %s - size: %dx%d - Maybe try a lowerresolution resourcepack?",
-                    holder.getSprite().getName(),
-                    holder.getSprite().getWidth(),
-                    holder.getSprite().getHeight()
-                );
-                throw new StitcherException(holder, string);
+                throw new StitcherException(holder.sprite);
             }
         }
 
@@ -65,22 +57,18 @@ public class Stitcher {
     }
 
     public List<TextureAtlasSprite> collectSprites() {
-        List<Stitcher.Region> list = Lists.newArrayList();
+        List<TextureAtlasSprite> list = Lists.newArrayList();
 
         for (Stitcher.Region region : this.regions) {
-            region.collectRegions(list);
+            region.collectRegions(regionx -> {
+                Stitcher.Holder holder = regionx.getSprite();
+                TextureAtlasSprite textureAtlasSprite = holder.sprite;
+                textureAtlasSprite.init(this.width, this.height, regionx.getX(), regionx.getY());
+                list.add(textureAtlasSprite);
+            });
         }
 
-        List<TextureAtlasSprite> list2 = Lists.newArrayList();
-
-        for (Stitcher.Region region2 : list) {
-            Stitcher.Holder holder = region2.getSprite();
-            TextureAtlasSprite textureAtlasSprite = holder.getSprite();
-            textureAtlasSprite.init(this.width, this.height, region2.getX(), region2.getY(), holder.isRotated());
-            list2.add(textureAtlasSprite);
-        }
-
-        return list2;
+        return list;
     }
 
     private static int smallestFittingMinTexel(int i, int j) {
@@ -88,21 +76,9 @@ public class Stitcher {
     }
 
     private boolean addSprite(Stitcher.Holder holder) {
-        TextureAtlasSprite textureAtlasSprite = holder.getSprite();
-        boolean bl = textureAtlasSprite.getWidth() != textureAtlasSprite.getHeight();
-
-        for (int i = 0; i < this.regions.size(); i++) {
-            if (this.regions.get(i).add(holder)) {
+        for (Stitcher.Region region : this.regions) {
+            if (region.add(holder)) {
                 return true;
-            }
-
-            if (bl) {
-                holder.toggleRotated();
-                if (this.regions.get(i).add(holder)) {
-                    return true;
-                }
-
-                holder.toggleRotated();
             }
         }
 
@@ -110,42 +86,36 @@ public class Stitcher {
     }
 
     private boolean expand(Stitcher.Holder holder) {
-        int i = Math.min(holder.getWidth(), holder.getHeight());
-        int j = Math.max(holder.getWidth(), holder.getHeight());
-        int k = MathHelper.smallestEncompassingPowerOfTwo(this.width);
-        int l = MathHelper.smallestEncompassingPowerOfTwo(this.height);
-        int m = MathHelper.smallestEncompassingPowerOfTwo(this.width + i);
-        int n = MathHelper.smallestEncompassingPowerOfTwo(this.height + i);
-        boolean bl = m <= this.maxWidth;
-        boolean bl2 = n <= this.maxHeight;
+        int i = MathHelper.smallestEncompassingPowerOfTwo(this.width);
+        int j = MathHelper.smallestEncompassingPowerOfTwo(this.height);
+        int k = MathHelper.smallestEncompassingPowerOfTwo(this.width + holder.width);
+        int l = MathHelper.smallestEncompassingPowerOfTwo(this.height + holder.height);
+        boolean bl = k <= this.maxWidth;
+        boolean bl2 = l <= this.maxHeight;
         if (!bl && !bl2) {
             return false;
         }
 
-        boolean bl3 = bl && k != m;
-        boolean bl4 = bl2 && l != n;
+        boolean bl3 = bl && i != k;
+        boolean bl4 = bl2 && j != l;
         boolean bl5;
         if (bl3 ^ bl4) {
             bl5 = bl3;
         } else {
-            bl5 = bl && k <= l;
+            bl5 = bl && i <= j;
         }
 
         Stitcher.Region region;
         if (bl5) {
-            if (holder.getWidth() > holder.getHeight()) {
-                holder.toggleRotated();
-            }
-
             if (this.height == 0) {
-                this.height = holder.getHeight();
+                this.height = holder.height;
             }
 
-            region = new Stitcher.Region(this.width, 0, holder.getWidth(), this.height);
-            this.width = this.width + holder.getWidth();
+            region = new Stitcher.Region(this.width, 0, holder.width, this.height);
+            this.width = this.width + holder.width;
         } else {
-            region = new Stitcher.Region(0, this.height, this.width, holder.getHeight());
-            this.height = this.height + holder.getHeight();
+            region = new Stitcher.Region(0, this.height, this.width, holder.height);
+            this.height = this.height + holder.height;
         }
 
         region.add(holder);
@@ -154,68 +124,20 @@ public class Stitcher {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Holder implements Comparable<Stitcher.Holder> {
-        private final TextureAtlasSprite sprite;
-        private final int width;
-        private final int height;
-        private final int mipLevel;
-        private boolean rotated;
-        private float size = 1.0F;
+    static class Holder {
+        public final TextureAtlasSprite sprite;
+        public final int width;
+        public final int height;
 
         public Holder(TextureAtlasSprite textureAtlasSprite, int i) {
             this.sprite = textureAtlasSprite;
-            this.width = textureAtlasSprite.getWidth();
-            this.height = textureAtlasSprite.getHeight();
-            this.mipLevel = i;
-            this.rotated = Stitcher.smallestFittingMinTexel(this.height, i) > Stitcher.smallestFittingMinTexel(this.width, i);
-        }
-
-        public TextureAtlasSprite getSprite() {
-            return this.sprite;
-        }
-
-        public int getWidth() {
-            int i = this.rotated ? this.height : this.width;
-            return Stitcher.smallestFittingMinTexel((int)(i * this.size), this.mipLevel);
-        }
-
-        public int getHeight() {
-            int i = this.rotated ? this.width : this.height;
-            return Stitcher.smallestFittingMinTexel((int)(i * this.size), this.mipLevel);
-        }
-
-        public void toggleRotated() {
-            this.rotated = !this.rotated;
-        }
-
-        public boolean isRotated() {
-            return this.rotated;
-        }
-
-        public void setSize(int i) {
-            if (this.width > i && this.height > i) {
-                this.size = (float)i / Math.min(this.width, this.height);
-            }
+            this.width = Stitcher.smallestFittingMinTexel(textureAtlasSprite.getWidth(), i);
+            this.height = Stitcher.smallestFittingMinTexel(textureAtlasSprite.getHeight(), i);
         }
 
         @Override
         public String toString() {
             return "Holder{width=" + this.width + ", height=" + this.height + '}';
-        }
-
-        public int compareTo(Stitcher.Holder holder) {
-            int i;
-            if (this.getHeight() == holder.getHeight()) {
-                if (this.getWidth() == holder.getWidth()) {
-                    return this.sprite.getName().toString().compareTo(holder.sprite.getName().toString());
-                }
-
-                i = this.getWidth() < holder.getWidth() ? 1 : -1;
-            } else {
-                i = this.getHeight() < holder.getHeight() ? 1 : -1;
-            }
-
-            return i;
         }
     }
 
@@ -252,8 +174,8 @@ public class Stitcher {
                 return false;
             }
 
-            int i = holder.getWidth();
-            int j = holder.getHeight();
+            int i = holder.width;
+            int j = holder.height;
             if (i <= this.width && j <= this.height) {
                 if (i == this.width && j == this.height) {
                     this.sprite = holder;
@@ -294,12 +216,12 @@ public class Stitcher {
             }
         }
 
-        public void collectRegions(List<Stitcher.Region> list) {
+        public void collectRegions(Consumer<Stitcher.Region> consumer) {
             if (this.sprite != null) {
-                list.add(this);
+                consumer.accept(this);
             } else if (this.subSlots != null) {
                 for (Stitcher.Region region : this.subSlots) {
-                    region.collectRegions(list);
+                    region.collectRegions(consumer);
                 }
             }
         }

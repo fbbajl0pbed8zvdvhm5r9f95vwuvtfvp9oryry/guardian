@@ -1163,6 +1163,37 @@ public class C_8601446 implements Consumer<BiConsumer<Identifier, LootTable.C_77
                 )
         );
         biConsumer.accept(
+            BuiltInLootTables.f_9198366,
+            LootTable.m_5881852()
+                .m_0503544(
+                    LootPool.m_1751991()
+                        .m_1978498(RandomNumberBounds.between(1.0F, 5.0F))
+                        .m_1067004(ItemLootEntry.m_5494999(Items.EMERALD).m_3937490(1))
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.COD).m_3937490(2).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.SALMON).m_3937490(1).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.WATER_BUCKET)
+                                .m_3937490(1)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.BARREL).m_3937490(1).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.WHEAT_SEEDS)
+                                .m_3937490(3)
+                                .m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                        .m_1067004(
+                            ItemLootEntry.m_5494999(Items.COAL).m_3937490(2).m_3536775(SetCountFunction.m_6292668(RandomNumberBounds.between(1.0F, 3.0F)))
+                        )
+                )
+        );
+        biConsumer.accept(
             BuiltInLootTables.f_3575988,
             LootTable.m_5881852()
                 .m_0503544(

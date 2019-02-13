@@ -45,7 +45,7 @@ public class C_9693979 extends Screen {
             drawTexture(0, 0, 0.0F, 0.0F, 16, 128, this.width, this.height, 16.0F, 128.0F);
         }
 
-        float h = (float)this.f_6936383.m_5506368() / this.f_6936383.m_8048295();
+        float h = this.f_6936383.m_5506368();
         this.f_8435522 = this.f_8435522 * 0.95F + h * 0.050000012F;
         if (g < 1.0F) {
             this.m_5771320(
@@ -62,7 +62,7 @@ public class C_9693979 extends Screen {
             this.f_7598868.accept(this);
         }
 
-        if (this.f_3844869 == -1L && this.f_6936383.m_6591174() == C_5231057.f_2117923) {
+        if (this.f_3844869 == -1L && this.f_6936383.m_6559868().isDone()) {
             this.f_3844869 = Utils.getTimeMillis();
         }
     }

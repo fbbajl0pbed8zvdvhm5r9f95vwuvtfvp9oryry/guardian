@@ -577,5 +577,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     public void m_0341894(boolean bl) {
         this.f_4697789.m_8326920(c_7217989 -> c_7217989.f_8826001.m_8169709(bl));
     }
+
+    @Override
+    public void shutdown() {
+        super.shutdown();
+        Utils.m_6400847();
+    }
 }
 

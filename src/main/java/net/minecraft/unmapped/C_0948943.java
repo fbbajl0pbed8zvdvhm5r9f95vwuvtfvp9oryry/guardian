@@ -10,6 +10,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -19,14 +20,21 @@ import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 
 @Environment(EnvType.CLIENT)
-public class C_0948943 implements ResourceReloadListener<List<String>> {
+public class C_0948943 implements ResourceReloadListener {
     private static final Identifier f_7901802 = new Identifier("texts/splashes.txt");
     private static final Random f_1010192 = new Random();
     private final List<String> f_6521034 = Lists.newArrayList();
 
     @Override
-    public CompletableFuture<List<String>> m_4229852(ResourceManager resourceManager, C_5142493 c_5142493) {
-        return CompletableFuture.supplyAsync(() -> {
+    public CompletableFuture<Void> m_4229852(
+        ResourceReloadListener.C_4125937 c_4125937,
+        ResourceManager resourceManager,
+        C_5142493 c_5142493,
+        C_5142493 c_51424932,
+        Executor executor,
+        Executor executor2
+    ) {
+        return CompletableFuture.<List<String>>supplyAsync(() -> {
             List<String> list = Lists.newArrayList();
 
             try (Resource resource = Minecraft.getInstance().getResourceManager().getResource(f_7901802)) {
@@ -43,12 +51,10 @@ public class C_0948943 implements ResourceReloadListener<List<String>> {
             }
 
             return list;
-        });
-    }
-
-    public void m_1532676(ResourceManager resourceManager, List<String> list, C_5142493 c_5142493) {
-        this.f_6521034.clear();
-        this.f_6521034.addAll(list);
+        }, executor).thenCompose(c_4125937::m_1060725).thenAcceptAsync(list -> {
+            this.f_6521034.clear();
+            this.f_6521034.addAll(list);
+        }, executor2);
     }
 
     public String m_3683814() {

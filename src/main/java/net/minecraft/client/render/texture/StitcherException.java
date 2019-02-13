@@ -5,11 +5,15 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class StitcherException extends RuntimeException {
-    private final Stitcher.Holder sprite;
-
-    public StitcherException(Stitcher.Holder holder, String string) {
-        super(string);
-        this.sprite = holder;
+    public StitcherException(TextureAtlasSprite textureAtlasSprite) {
+        super(
+            String.format(
+                "Unable to fit: %s - size: %dx%d - Maybe try a lower resolution resourcepack?",
+                textureAtlasSprite.getName(),
+                textureAtlasSprite.getWidth(),
+                textureAtlasSprite.getHeight()
+            )
+        );
     }
 }
 

@@ -40,6 +40,7 @@ import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.resource.pack.repository.PackRepository;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import org.apache.commons.io.IOUtils;
@@ -332,7 +333,7 @@ public class GameOptions {
 
         if (option == GameOptions.Option.FORCE_UNICODE_FONT) {
             this.forceUnicodeFont = !this.forceUnicodeFont;
-            this.minecraft.getFontManager().setForceUnicode(this.forceUnicodeFont);
+            this.minecraft.getFontManager().setForceUnicode(this.forceUnicodeFont, Utils.m_5883471(), this.minecraft);
         }
 
         if (option == GameOptions.Option.GRAPHICS) {

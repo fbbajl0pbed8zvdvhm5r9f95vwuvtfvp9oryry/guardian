@@ -164,25 +164,22 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
         }
 
         @Override
-        public void render(int i, int j, float f) {
-            if (this.visible) {
-                Minecraft.getInstance().getTextureManager().bind(VillagerScreen.MENU_LOCATION);
-                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                boolean bl = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
-                int k = 0;
-                int l = 176;
-                if (!this.active) {
-                    l += this.width * 2;
-                } else if (bl) {
-                    l += this.width;
-                }
-
-                if (!this.hasHeight) {
-                    k += this.height;
-                }
-
-                this.drawTexture(this.x, this.y, l, k, this.width, this.height);
+        public void renderButton(int i, int j, float f) {
+            Minecraft.getInstance().getTextureManager().bind(VillagerScreen.MENU_LOCATION);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            int k = 0;
+            int l = 176;
+            if (!this.active) {
+                l += this.width * 2;
+            } else if (this.isHovered()) {
+                l += this.width;
             }
+
+            if (!this.hasHeight) {
+                k += this.height;
+            }
+
+            this.drawTexture(this.x, this.y, l, k, this.width, this.height);
         }
     }
 }

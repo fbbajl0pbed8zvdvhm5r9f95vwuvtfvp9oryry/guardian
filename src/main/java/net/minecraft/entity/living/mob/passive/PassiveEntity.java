@@ -28,6 +28,9 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     @Nullable
     public abstract PassiveEntity makeChild(PassiveEntity passiveEntity);
 
+    protected void m_7999798(PlayerEntity playerEntity, PassiveEntity passiveEntity) {
+    }
+
     @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
@@ -43,6 +46,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
                         passiveEntity.setCustomName(itemStack.getHoverName());
                     }
 
+                    this.m_7999798(playerEntity, passiveEntity);
                     if (!playerEntity.abilities.creativeMode) {
                         itemStack.decrease(1);
                     }

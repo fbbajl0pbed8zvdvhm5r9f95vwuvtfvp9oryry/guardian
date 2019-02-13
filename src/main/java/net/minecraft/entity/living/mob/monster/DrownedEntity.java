@@ -41,6 +41,7 @@ import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -426,11 +427,13 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         public void start() {
             super.start();
             this.drowned.setAggressive(true);
+            this.drowned.setHandInUse(InteractionHand.MAIN_HAND);
         }
 
         @Override
         public void stop() {
             super.stop();
+            this.drowned.clearItemInUse();
             this.drowned.setAggressive(false);
         }
     }

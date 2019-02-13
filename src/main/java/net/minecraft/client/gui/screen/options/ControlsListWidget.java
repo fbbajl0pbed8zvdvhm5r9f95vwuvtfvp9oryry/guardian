@@ -110,7 +110,7 @@ public class ControlsListWidget extends EntryListWidget<ControlsListWidget.C_625
             this.resetButton.render(k, l, f);
             this.keyBindingButton.x = n + 105;
             this.keyBindingButton.y = m;
-            this.keyBindingButton.message = this.keyBinding.getDisplayName();
+            this.keyBindingButton.setMessage(this.keyBinding.getDisplayName());
             boolean bl3 = false;
             if (!this.keyBinding.isUnbound()) {
                 for (KeyBinding keyBinding : ControlsListWidget.this.minecraft.options.keyBindings) {
@@ -122,9 +122,9 @@ public class ControlsListWidget extends EntryListWidget<ControlsListWidget.C_625
             }
 
             if (bl2) {
-                this.keyBindingButton.message = Formatting.WHITE + "> " + Formatting.YELLOW + this.keyBindingButton.message + Formatting.WHITE + " <";
+                this.keyBindingButton.setMessage(Formatting.WHITE + "> " + Formatting.YELLOW + this.keyBindingButton.getMessage() + Formatting.WHITE + " <");
             } else if (bl3) {
-                this.keyBindingButton.message = Formatting.RED + this.keyBindingButton.message;
+                this.keyBindingButton.setMessage(Formatting.RED + this.keyBindingButton.getMessage());
             }
 
             this.keyBindingButton.render(k, l, f);

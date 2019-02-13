@@ -14,6 +14,7 @@ import org.apache.logging.log4j.Logger;
 public abstract class BlockableEventLoop<R extends Runnable> implements Executor {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final Queue<R> tasks = Queues.newConcurrentLinkedQueue();
+    private boolean f_0908226 = false;
 
     @Environment(EnvType.CLIENT)
     public <V> CompletableFuture<V> submit(Supplier<V> supplier) {
@@ -51,10 +52,14 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Executor
             return false;
         }
 
+        this.f_0908226 = true;
+
         try {
             runnable.run();
         } catch (Exception exception) {
             LOGGER.fatal("Error executing task", exception);
+        } finally {
+            this.f_0908226 = false;
         }
 
         return true;
@@ -66,8 +71,17 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Executor
         }
     }
 
+    protected <T> T m_4223467(CompletableFuture<T> completableFuture) {
+        while (!completableFuture.isDone()) {
+            this.runNextTask();
+            Thread.yield();
+        }
+
+        return completableFuture.join();
+    }
+
     public boolean shouldScheduleTasks() {
-        return !this.isOnSameThread();
+        return this.f_0908226 || !this.isOnSameThread();
     }
 
     public abstract boolean isOnSameThread();

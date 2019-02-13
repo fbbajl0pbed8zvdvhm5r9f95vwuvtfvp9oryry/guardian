@@ -160,9 +160,11 @@ import net.minecraft.unmapped.C_5142493;
 import net.minecraft.unmapped.C_5385410;
 import net.minecraft.unmapped.C_6301657;
 import net.minecraft.unmapped.C_6545930;
+import net.minecraft.unmapped.C_7884982;
 import net.minecraft.unmapped.C_8039257;
 import net.minecraft.unmapped.C_8192513;
 import net.minecraft.unmapped.C_8440064;
+import net.minecraft.unmapped.C_8987975;
 import net.minecraft.unmapped.C_9202718;
 import net.minecraft.unmapped.C_9693979;
 import net.minecraft.util.BlockableEventLoop;
@@ -194,11 +196,12 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPopulator, WindowCallbacks, ContainerEventHandler {
+public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPopulator, WindowCallbacks, ContainerEventHandler, AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final boolean IS_MAC = Utils.getOS() == Utils.OperatingSystem.MAC_OS_X;
     public static final Identifier DEFAULT_FONT_LOCATION = new Identifier("default");
     public static final Identifier ALT_FONT_LOCATION = new Identifier("alt");
+    public static CompletableFuture<C_8987975> f_8375480 = CompletableFuture.completedFuture(C_8987975.f_8720562);
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
     private static int f_2113756 = -1;
     private final File resourcePacksDir;
@@ -282,6 +285,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     private final Thread thread = Thread.currentThread();
     private ModelManager modelManager;
     private BlockRenderDispatcher blockRenderer;
+    private C_7884982 f_7755597;
     private final ToastGui toasts;
     private final C_2448930 f_0083440 = new C_2448930(this);
     private volatile boolean running = true;
@@ -486,6 +490,8 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         GlStateManager.viewport(0, 0, this.window.getWidth(), this.window.getHeight());
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.resourceManager.addListener(this.particleManager);
+        this.f_7755597 = new C_7884982(this.textureManager);
+        this.resourceManager.addListener(this.f_7755597);
         this.gui = new GameGui(this);
         this.debugRenderer = new DebugRenderer(this);
         GLX.setGlfwErrorCallback(this::m_6415751);
@@ -496,17 +502,19 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
 
         this.window.setVsync(this.options.vsync);
         this.window.setDefaultGlErrorCallback();
-        this.openScreen(new C_9693979(this.resourceManager.m_8648468(), c_9693979 -> {
-            if (this.startupServerAddress != null) {
-                this.openScreen(new ConnectScreen(new TitleScreen(), this, this.startupServerAddress, this.startupServerPort));
-            } else {
-                this.openScreen(new TitleScreen(c_9693979.m_7243027(), 1000L));
-            }
+        this.openScreen(
+            new C_9693979(this.resourceManager.m_1522584(Utils.m_5883471(), this, CompletableFuture.completedFuture(C_8987975.f_8720562)), c_9693979 -> {
+                if (this.startupServerAddress != null) {
+                    this.openScreen(new ConnectScreen(new TitleScreen(), this, this.startupServerAddress, this.startupServerPort));
+                } else {
+                    this.openScreen(new TitleScreen(c_9693979.m_7243027(), 1000L));
+                }
 
-            if (SharedConstants.isDevelopment) {
-                this.m_5563846();
-            }
-        }));
+                if (SharedConstants.isDevelopment) {
+                    this.m_5563846();
+                }
+            })
+        );
     }
 
     private void initSearchRegistry() {
@@ -623,12 +631,12 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         }
 
         try {
-            this.resourceManager.reload(list);
+            this.m_4223467(this.resourceManager.reload(Utils.m_5883471(), this, list, f_8375480));
         } catch (RuntimeException runtimeException) {
             LOGGER.info("Caught error stitching, removing all assigned resourcepacks", runtimeException);
             this.packRepository.select(Collections.emptyList());
             List<Pack> list2 = this.packRepository.getSelected().stream().map(UnopenedPack::build).collect(Collectors.toList());
-            this.resourceManager.reload(list2);
+            this.m_4223467(this.resourceManager.reload(Utils.m_5883471(), this, list2, f_8375480));
             this.options.resourcePacks.clear();
             this.options.incompatibleResourcePacks.clear();
             this.options.save();
@@ -745,18 +753,29 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
                 this.screen.removed();
             }
 
-            this.blocksAtlas.clear();
-            this.textRenderer.close();
-            this.gameRenderer.close();
-            this.worldRenderer.close();
-            this.soundManager.close();
+            this.close();
         } finally {
-            this.screenManager.close();
-            this.window.close();
             Utils.time = System::nanoTime;
             if (!this.crashed) {
                 System.exit(0);
             }
+        }
+    }
+
+    @Override
+    public void close() {
+        try {
+            this.blocksAtlas.clear();
+            this.textRenderer.close();
+            this.fontManager.close();
+            this.gameRenderer.close();
+            this.worldRenderer.close();
+            this.soundManager.close();
+            this.packRepository.close();
+            Utils.m_6400847();
+        } finally {
+            this.screenManager.close();
+            this.window.close();
         }
     }
 
@@ -2018,6 +2037,10 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
 
     public FontManager getFontManager() {
         return this.fontManager;
+    }
+
+    public C_7884982 m_9638941() {
+        return this.f_7755597;
     }
 
     @Override

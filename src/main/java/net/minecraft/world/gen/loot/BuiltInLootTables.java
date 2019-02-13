@@ -20,6 +20,7 @@ public class BuiltInLootTables {
     public static final Identifier f_6915446 = register("chests/village/village_shepherd");
     public static final Identifier f_1007073 = register("chests/village/village_butcher");
     public static final Identifier f_7665662 = register("chests/village/village_fletcher");
+    public static final Identifier f_9198366 = register("chests/village/village_fisher");
     public static final Identifier f_3575988 = register("chests/village/village_tannery");
     public static final Identifier f_6989315 = register("chests/village/village_temple");
     public static final Identifier f_6698956 = register("chests/village/village_desert_house");
@@ -60,11 +61,11 @@ public class BuiltInLootTables {
     public static final Identifier GREEN_SHEEP = register("entities/sheep/green");
     public static final Identifier RED_SHEEP = register("entities/sheep/red");
     public static final Identifier BLACK_SHEEP = register("entities/sheep/black");
-    public static final Identifier f_3326637 = register("entities/cat_morning_gift");
     public static final Identifier FISHING_GAMEPLAY = register("gameplay/fishing");
     public static final Identifier FISHING_JUNK_GAMEPLAY = register("gameplay/fishing/junk");
     public static final Identifier FISHING_TREASURE_GAMEPLAY = register("gameplay/fishing/treasure");
     public static final Identifier FISHING_FISH_GAMEPLAY = register("gameplay/fishing/fish");
+    public static final Identifier f_3326637 = register("gameplay/cat_morning_gift");
 
     private static Identifier register(String string) {
         return register(new Identifier(string));

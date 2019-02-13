@@ -1,0 +1,15 @@
+{
+    size: [1, 3, 1],
+    data: [
+        {pos: [0, 0, 0], state: "minecraft:jigsaw{facing:down}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 1, 0], state: "minecraft:air"},
+        {pos: [0, 2, 0], state: "minecraft:air"}
+    ],
+    entities: [
+        {blockPos: [0, 1, 1], pos: [0.4953991126415076d, 1.0d, 1.074999988079071d], nbt: {AbsorptionAmount: 0.0f, Air: 300s, ArmorDropChances: [0.085f, 0.085f, 0.085f, 0.085f], ArmorItems: [{}, {}, {}, {}], Attributes: [{Base: 20.0d, Name: "generic.maxHealth"}, {Base: 0.0d, Modifiers: [{Amount: 0.01844553238685755d, Name: "Random spawn bonus", Operation: 0, UUIDLeast: -9055823734950914981L, UUIDMost: 7374471470913112956L}], Name: "generic.knockbackResistance"}, {Base: 0.23000000417232513d, Name: "generic.movementSpeed"}, {Base: 2.0d, Name: "generic.armor"}, {Base: 0.0d, Name: "generic.armorToughness"}, {Base: 35.0d, Modifiers: [{Amount: -0.017708643158273165d, Name: "Random spawn bonus", Operation: 1, UUIDLeast: -7777898729415194514L, UUIDMost: -5797121352872998293L}], Name: "generic.followRange"}, {Base: 0.0d, Name: "generic.attackKnockback"}, {Base: 3.0d, Name: "generic.attackDamage"}, {Base: 0.01737673752590352d, Name: "zombie.spawnReinforcements"}], CanBreakDoors: 0b, CanPickUpLoot: 0b, ConversionTime: -1, DeathTime: 0s, Dimension: 0, DrownedConversionTime: -1, FallDistance: 0.0f, FallFlying: 0b, Fire: -1s, HandDropChances: [0.085f, 0.085f], HandItems: [{}, {}], Health: 19.06f, HurtByTimestamp: 142, HurtTime: 0s, InWaterTime: -1, Invulnerable: 0b, Leashed: 0b, LeftHanded: 0b, Motion: [0.0d, -0.0784000015258789d, 0.0d], OnGround: 1b, PersistenceRequired: 1b, PortalCooldown: 0, Pos: [-1745.5046008873585d, 6.0d, 487.07499998807907d], Rotation: [-54.07617f, 0.0f], UUIDLeast: -6053674238758605020L, UUIDMost: -8644300958682169049L, VillagerData: {level: 1, profession: "minecraft:cleric", type: "minecraft:snow"}, id: "minecraft:zombie_villager"}}
+    ],
+    palette: [
+        "minecraft:jigsaw{facing:down}",
+        "minecraft:air"
+    ]
+}

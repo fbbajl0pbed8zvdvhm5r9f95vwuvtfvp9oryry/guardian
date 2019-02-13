@@ -234,32 +234,16 @@ public class CreateWorldScreen extends Screen {
     }
 
     private void updateSettingsLabels() {
-        this.gameMode.message = I18n.translate("selectWorld.gameMode") + ": " + I18n.translate("selectWorld.gameMode." + this.gameModeName);
+        this.gameMode.setMessage(I18n.translate("selectWorld.gameMode") + ": " + I18n.translate("selectWorld.gameMode." + this.gameModeName));
         this.firstGameModeDescriptionLine = I18n.translate("selectWorld.gameMode." + this.gameModeName + ".line1");
         this.secondGameModeDescriptionLine = I18n.translate("selectWorld.gameMode." + this.gameModeName + ".line2");
-        this.generateStructures.message = I18n.translate("selectWorld.mapFeatures") + " ";
-        if (this.structures) {
-            this.generateStructures.message = this.generateStructures.message + I18n.translate("options.on");
-        } else {
-            this.generateStructures.message = this.generateStructures.message + I18n.translate("options.off");
-        }
-
-        this.bonusChestButton.message = I18n.translate("selectWorld.bonusItems") + " ";
-        if (this.bonusChest && !this.hardcore) {
-            this.bonusChestButton.message = this.bonusChestButton.message + I18n.translate("options.on");
-        } else {
-            this.bonusChestButton.message = this.bonusChestButton.message + I18n.translate("options.off");
-        }
-
-        this.mapTypeButton.message = I18n.translate("selectWorld.mapType")
-            + " "
-            + I18n.translate(WorldGeneratorType.BY_ID[this.generatorType].getTranslationKey());
-        this.allowCommandsButton.message = I18n.translate("selectWorld.allowCommands") + " ";
-        if (this.allowCommands && !this.hardcore) {
-            this.allowCommandsButton.message = this.allowCommandsButton.message + I18n.translate("options.on");
-        } else {
-            this.allowCommandsButton.message = this.allowCommandsButton.message + I18n.translate("options.off");
-        }
+        this.generateStructures.setMessage(I18n.translate("selectWorld.mapFeatures") + ' ' + I18n.translate(this.structures ? "options.on" : "options.off"));
+        this.bonusChestButton
+            .setMessage(I18n.translate("selectWorld.bonusItems") + ' ' + I18n.translate(this.bonusChest && !this.hardcore ? "options.on" : "options.off"));
+        this.mapTypeButton
+            .setMessage(I18n.translate("selectWorld.mapType") + ' ' + I18n.translate(WorldGeneratorType.BY_ID[this.generatorType].getTranslationKey()));
+        this.allowCommandsButton
+            .setMessage(I18n.translate("selectWorld.allowCommands") + ' ' + I18n.translate(this.allowCommands && !this.hardcore ? "options.on" : "options.off"));
     }
 
     public static String getWorldSaveName(WorldStorageSource worldStorageSource, String string) {
@@ -361,9 +345,9 @@ public class CreateWorldScreen extends Screen {
 
         this.updateSettingsLabels();
         if (this.moreOptionsOpen) {
-            this.moreWorldOptions.message = I18n.translate("gui.done");
+            this.moreWorldOptions.setMessage(I18n.translate("gui.done"));
         } else {
-            this.moreWorldOptions.message = I18n.translate("selectWorld.moreWorldOptions");
+            this.moreWorldOptions.setMessage(I18n.translate("selectWorld.moreWorldOptions"));
         }
     }
 

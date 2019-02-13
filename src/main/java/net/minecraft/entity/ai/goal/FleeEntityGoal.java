@@ -12,7 +12,7 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.Vec3d;
 
 public class FleeEntityGoal<T extends Entity> extends Goal {
-    private final Predicate<Entity> entityFilter = new Predicate<Entity>() {
+    protected final Predicate<Entity> entityFilter = new Predicate<Entity>() {
         public boolean test(@Nullable Entity entity) {
             return entity.isAlive() && FleeEntityGoal.this.mob.getMobVisibilityCache().canSee(entity) && !FleeEntityGoal.this.mob.isAlliedTo(entity);
         }
@@ -21,12 +21,12 @@ public class FleeEntityGoal<T extends Entity> extends Goal {
     private final double speedWhenFar;
     private final double speedWhenClose;
     protected T target;
-    private final float range;
-    private Path path;
-    private final PathNavigation navigation;
-    private final Class<T> targetType;
-    private final Predicate<? super Entity> targetFilter;
-    private final Predicate<? super Entity> f_2138174;
+    protected final float range;
+    protected Path path;
+    protected final PathNavigation navigation;
+    protected final Class<T> targetType;
+    protected final Predicate<? super Entity> targetFilter;
+    protected final Predicate<? super Entity> f_2138174;
 
     public FleeEntityGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, float f, double d, double e) {
         this(pathFinderMobEntity, class_, entity -> true, f, d, e, EntityFilter.NOT_SPECTATOR_NOT_CREATIVE);

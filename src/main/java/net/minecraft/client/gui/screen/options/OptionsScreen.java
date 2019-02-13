@@ -10,9 +10,9 @@ import net.minecraft.client.gui.screen.SnooperScreen;
 import net.minecraft.client.gui.screen.SoundsScreen;
 import net.minecraft.client.gui.screen.VideoOptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.DoubleOptionSliderWidget;
 import net.minecraft.client.gui.widget.LockButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
-import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.TranslatableText;
@@ -39,7 +39,11 @@ public class OptionsScreen extends Screen {
 
         for (GameOptions.Option option : RENDER_OPTIONS) {
             if (option.isFloat()) {
-                this.addButton(new OptionSliderWidget(option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), option));
+                this.addButton(
+                    new DoubleOptionSliderWidget(
+                        this.minecraft, option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), option
+                    )
+                );
             } else {
                 OptionButtonWidget optionButtonWidget = new OptionButtonWidget(
                     option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), option, this.options.getAsString(option)
@@ -47,7 +51,7 @@ public class OptionsScreen extends Screen {
                     @Override
                     public void click(double d, double e) {
                         OptionsScreen.this.options.set(this.getOption(), 1);
-                        this.message = OptionsScreen.this.options.getAsString(GameOptions.Option.byId(this.id));
+                        this.setMessage(OptionsScreen.this.options.getAsString(GameOptions.Option.byId(this.id)));
                     }
                 };
                 this.addButton(optionButtonWidget);
@@ -64,7 +68,7 @@ public class OptionsScreen extends Screen {
                 @Override
                 public void click(double d, double e) {
                     OptionsScreen.this.minecraft.world.getData().setDifficulty(Difficulty.byId(OptionsScreen.this.minecraft.world.getDifficulty().getId() + 1));
-                    OptionsScreen.this.difficultyButton.message = OptionsScreen.this.getButtonLabel(OptionsScreen.this.minecraft.world.getDifficulty());
+                    OptionsScreen.this.difficultyButton.setMessage(OptionsScreen.this.getButtonLabel(OptionsScreen.this.minecraft.world.getDifficulty()));
                 }
             };
             this.addButton(this.difficultyButton);
@@ -107,7 +111,7 @@ public class OptionsScreen extends Screen {
                     @Override
                     public void click(double d, double e) {
                         OptionsScreen.this.options.set(this.getOption(), 1);
-                        this.message = OptionsScreen.this.options.getAsString(GameOptions.Option.byId(this.id));
+                        this.setMessage(OptionsScreen.this.options.getAsString(GameOptions.Option.byId(this.id)));
                     }
                 }
             );

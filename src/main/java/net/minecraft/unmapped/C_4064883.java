@@ -1,113 +1,120 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Sets;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
+import net.minecraft.util.Utils;
 
-public class C_4064883 implements C_3804018 {
+public class C_4064883<S> implements C_3804018 {
     protected final ResourceManager f_3440691;
-    protected final CompletableFuture<?>[] f_2907334;
-    private final CompletableFuture<Void> f_1720397;
-    protected final List<ResourceReloadListener<?>> f_2918194;
-    protected C_5231057 f_1967329 = C_5231057.f_8010411;
-    protected boolean f_1130351 = false;
-    private int f_7306016;
-    private boolean f_7874197;
+    protected final CompletableFuture<C_8987975> f_3538713 = new CompletableFuture<>();
+    protected final CompletableFuture<List<S>> f_8870687;
+    private final Set<ResourceReloadListener> f_5577933;
+    private final int f_9218917;
+    private int f_4503865;
+    private int f_1543941;
+    private final AtomicInteger f_7285734 = new AtomicInteger();
+    private final AtomicInteger f_5778529 = new AtomicInteger();
 
-    public C_4064883(ResourceManager resourceManager, List<ResourceReloadListener<?>> list, CompletableFuture<Void> completableFuture) {
+    public static C_4064883<Void> m_2578623(
+        ResourceManager resourceManager,
+        List<ResourceReloadListener> list,
+        Executor executor,
+        Executor executor2,
+        CompletableFuture<C_8987975> completableFuture
+    ) {
+        return new C_4064883<>(
+            executor,
+            executor2,
+            resourceManager,
+            list,
+            (c_4125937, resourceManagerx, resourceReloadListener, executor2x, executor3) -> resourceReloadListener.m_4229852(
+                c_4125937, resourceManagerx, C_0361706.f_8701212, C_0361706.f_8701212, executor, executor3
+            ),
+            completableFuture
+        );
+    }
+
+    protected C_4064883(
+        Executor executor,
+        final Executor executor2,
+        ResourceManager resourceManager,
+        List<ResourceReloadListener> list,
+        C_4064883.C_8485919<S> c_8485919,
+        CompletableFuture<C_8987975> completableFuture
+    ) {
         this.f_3440691 = resourceManager;
-        this.f_2918194 = list;
-        this.f_2907334 = new CompletableFuture[list.size()];
-        this.f_1720397 = completableFuture;
-    }
+        this.f_9218917 = list.size();
+        this.f_7285734.incrementAndGet();
+        completableFuture.thenRun(this.f_5778529::incrementAndGet);
+        List<CompletableFuture<S>> list2 = new ArrayList<>();
+        CompletableFuture<?> completableFuture2 = completableFuture;
+        this.f_5577933 = Sets.newHashSet(list);
 
-    protected void m_5342211() {
-        for (int i = 0; i < this.f_2918194.size(); i++) {
-            this.f_2907334[i] = this.f_2918194.get(i).m_4229852(this.f_3440691, C_0361706.f_8701212);
+        for (final ResourceReloadListener resourceReloadListener : list) {
+            final CompletableFuture<?> completableFuture3 = completableFuture2;
+            CompletableFuture<S> completableFuture4 = c_8485919.create(new ResourceReloadListener.C_4125937() {
+                @Override
+                public <T> CompletableFuture<T> m_1060725(T object) {
+                    executor2.execute(() -> {
+                        C_4064883.this.f_5577933.remove(resourceReloadListener);
+                        if (C_4064883.this.f_5577933.isEmpty()) {
+                            C_4064883.this.f_3538713.complete(C_8987975.f_8720562);
+                        }
+                    });
+                    return C_4064883.this.f_3538713.thenCombine((CompletionStage<? extends T>)completableFuture3, (c_8987975, object2) -> object);
+                }
+            }, resourceManager, resourceReloadListener, runnable -> {
+                this.f_7285734.incrementAndGet();
+                executor.execute(() -> {
+                    runnable.run();
+                    this.f_5778529.incrementAndGet();
+                });
+            }, runnable -> {
+                this.f_4503865++;
+                executor2.execute(() -> {
+                    runnable.run();
+                    this.f_1543941++;
+                });
+            });
+            list2.add(completableFuture4);
+            completableFuture2 = completableFuture4;
         }
+
+        this.f_8870687 = Utils.m_7512452(list2);
     }
 
     @Override
-    public void m_5455753() {
-        while (this.m_6591174() != C_5231057.f_2117923) {
-            Thread.yield();
-        }
-    }
-
-    @Override
-    public C_5231057 m_6591174() {
-        if (!this.f_7874197 && this.f_1720397 != null) {
-            if (this.f_1720397.isDone()) {
-                this.f_7874197 = true;
-            }
-
-            this.f_1967329 = C_5231057.f_8010411;
-            return this.f_1967329;
-        } else {
-            if (!this.f_1130351) {
-                this.f_1130351 = true;
-                this.m_5342211();
-            }
-
-            if (this.m_4674965()) {
-                return this.f_1967329;
-            } else if (this.f_7306016 < this.f_2918194.size()) {
-                ResourceReloadListener<?> resourceReloadListener = this.f_2918194.get(this.f_7306016);
-                this.m_8694097(resourceReloadListener, this.f_2907334[this.f_7306016], this.f_7306016);
-                this.f_1967329 = C_5231057.f_7634799;
-                this.f_7306016++;
-                return this.f_1967329;
-            } else {
-                this.m_2565107();
-                this.f_1967329 = C_5231057.f_2117923;
-                return this.f_1967329;
-            }
-        }
-    }
-
-    protected void m_2565107() {
-    }
-
-    protected boolean m_4674965() {
-        for (CompletableFuture<?> completableFuture : this.f_2907334) {
-            if (!completableFuture.isDone()) {
-                this.f_1967329 = C_5231057.f_8010411;
-                return true;
-            }
-        }
-
-        return false;
+    public CompletableFuture<C_8987975> m_6559868() {
+        return this.f_8870687.thenApply(list -> C_8987975.f_8720562);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int m_8048295() {
-        int i = this.f_1720397 == null ? 0 : 2;
-        return i + this.f_2918194.size() * 2 + this.f_2918194.size();
+    public float m_5506368() {
+        int i = this.f_9218917 - this.f_5577933.size();
+        float f = this.f_5778529.get() * 2 + this.f_1543941 * 2 + i * 1;
+        float g = this.f_7285734.get() * 2 + this.f_4503865 * 2 + this.f_9218917 * 1;
+        return f / g;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int m_5506368() {
-        int i = this.f_7306016;
-        if (this.f_1720397 != null && this.f_7874197) {
-            i += 2;
-        }
-
-        for (int j = 0; j < this.f_2907334.length; j++) {
-            if (this.f_2907334[j] != null && this.f_2907334[j].isDone()) {
-                i += 2;
-            }
-        }
-
-        return i;
-    }
-
-    protected void m_8694097(ResourceReloadListener<?> resourceReloadListener, CompletableFuture<?> completableFuture, int i) {
-        ((ResourceReloadListener<Object>)resourceReloadListener).m_1532676(this.f_3440691, completableFuture.join(), C_0361706.f_8701212);
+    public interface C_8485919<S> {
+        CompletableFuture<S> create(
+            ResourceReloadListener.C_4125937 c_4125937,
+            ResourceManager resourceManager,
+            ResourceReloadListener resourceReloadListener,
+            Executor executor,
+            Executor executor2
+        );
     }
 }
 

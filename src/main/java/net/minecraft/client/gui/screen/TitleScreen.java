@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -87,12 +88,12 @@ public class TitleScreen extends Screen {
         }
     }
 
-    public static CompletableFuture<Void> m_5550761(TextureManager textureManager) {
+    public static CompletableFuture<Void> m_5550761(TextureManager textureManager, Executor executor) {
         return CompletableFuture.allOf(
-            textureManager.m_1459817(TITLE_LOCATION),
-            textureManager.m_1459817(EDITION_LOCATION),
-            textureManager.m_1459817(f_7357553),
-            f_3637898.m_8132871(textureManager)
+            textureManager.m_1459817(TITLE_LOCATION, executor),
+            textureManager.m_1459817(EDITION_LOCATION, executor),
+            textureManager.m_1459817(f_7357553, executor),
+            f_3637898.m_8132871(textureManager, executor)
         );
     }
 

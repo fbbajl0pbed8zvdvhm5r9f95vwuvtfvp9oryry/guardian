@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -67,20 +66,14 @@ public class ScaffoldingBlock extends Block implements C_1435238 {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        Direction direction = this.m_6609263(worldView, blockPos);
-        if (direction == null) {
-            return false;
-        }
-
-        BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
-        return blockState2.getBlock() != this || blockState2.get(DISTANCE) + 1 <= 7;
+        return this.m_6609263(worldView, blockPos) < 7;
     }
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockPos blockPos = blockPlaceContext.getPos();
         World world = blockPlaceContext.getWorld();
-        int i = this.m_4534421(world, blockPos);
+        int i = this.m_6609263(world, blockPos);
         return this.defaultState()
             .set(WATERLOGGED, world.getFluidState(blockPos).getFluid() == Fluids.WATER)
             .set(DISTANCE, i)
@@ -111,7 +104,7 @@ public class ScaffoldingBlock extends Block implements C_1435238 {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        int i = this.m_4534421(world, blockPos);
+        int i = this.m_6609263(world, blockPos);
         BlockState blockState2 = blockState.set(DISTANCE, i).set(BOTTOM, this.m_3033365(world, blockPos, i));
         if (blockState2.get(DISTANCE) == 7) {
             if (blockState.get(DISTANCE) == 7) {
@@ -144,42 +137,27 @@ public class ScaffoldingBlock extends Block implements C_1435238 {
         return i > 0 && blockView.getBlockState(blockPos.down()).getBlock() != this;
     }
 
-    @Nullable
-    private Direction m_6609263(BlockView blockView, BlockPos blockPos) {
-        BlockState blockState = blockView.getBlockState(blockPos.down());
-        if (blockState.getBlock() == this) {
-            return Direction.DOWN;
-        }
-
-        if (Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.UP)) {
-            return Direction.DOWN;
-        }
-
-        Direction direction = null;
+    private int m_6609263(BlockView blockView, BlockPos blockPos) {
+        BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos).move(Direction.DOWN);
+        BlockState blockState = blockView.getBlockState(mutable);
         int i = 7;
+        if (blockState.getBlock() == this) {
+            i = blockState.get(DISTANCE);
+        } else if (Block.isFaceFull(blockState.getCollisionShape(blockView, mutable), Direction.UP)) {
+            return 0;
+        }
 
-        for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-            BlockState blockState2 = blockView.getBlockState(blockPos.offset(direction2));
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockState blockState2 = blockView.getBlockState(mutable.set(blockPos).move(direction));
             if (blockState2.getBlock() == this) {
-                int j = blockState2.get(DISTANCE);
-                if (j < i) {
-                    i = j;
-                    direction = direction2;
+                i = Math.min(i, blockState2.get(DISTANCE) + 1);
+                if (i == 1) {
+                    break;
                 }
             }
         }
 
-        return direction;
-    }
-
-    private int m_4534421(BlockView blockView, BlockPos blockPos) {
-        Direction direction = this.m_6609263(blockView, blockPos);
-        if (direction == null) {
-            return 7;
-        }
-
-        BlockState blockState = blockView.getBlockState(blockPos.offset(direction));
-        return blockState.getBlock() == this ? Math.min(7, blockState.get(DISTANCE) + (direction.getAxis() == Direction.Axis.Y ? 0 : 1)) : 0;
+        return i;
     }
 
     static {

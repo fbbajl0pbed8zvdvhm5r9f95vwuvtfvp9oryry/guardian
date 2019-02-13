@@ -301,6 +301,13 @@ public class KeyboardHandler {
                 }
             }
 
+            if (k != 0 && i == 66 && Screen.isControlDown()) {
+                this.minecraft.options.set(GameOptions.Option.NARRATOR, 1);
+                if (guiEventListener instanceof ChatOptionsScreen) {
+                    ((ChatOptionsScreen)guiEventListener).updateNarratorButtonText();
+                }
+            }
+
             if (guiEventListener != null) {
                 boolean[] bls = new boolean[]{false};
                 Screen.wrapScreenError(() -> {
@@ -331,13 +338,6 @@ public class KeyboardHandler {
                         }
                     }
                 } else {
-                    if (i == 66 && Screen.isControlDown()) {
-                        this.minecraft.options.set(GameOptions.Option.NARRATOR, 1);
-                        if (guiEventListener instanceof ChatOptionsScreen) {
-                            ((ChatOptionsScreen)guiEventListener).updateNarratorButtonText();
-                        }
-                    }
-
                     if (i == 293 && this.minecraft.gameRenderer != null) {
                         this.minecraft.gameRenderer.disableShader();
                     }

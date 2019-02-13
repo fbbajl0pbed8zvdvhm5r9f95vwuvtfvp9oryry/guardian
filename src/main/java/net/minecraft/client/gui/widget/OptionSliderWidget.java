@@ -4,33 +4,19 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class OptionSliderWidget extends ButtonWidget {
-    private double value = 1.0;
-    public boolean dragging;
-    private final GameOptions.Option option;
-    private final double min;
-    private final double max;
+public abstract class OptionSliderWidget extends ButtonWidget {
+    protected final Minecraft f_1826988;
+    protected double value;
 
-    public OptionSliderWidget(int i, int j, int k, GameOptions.Option option) {
-        this(i, j, k, option, 0.0, 1.0);
-    }
-
-    public OptionSliderWidget(int i, int j, int k, GameOptions.Option option, double d, double e) {
-        this(i, j, k, 150, 20, option, d, e);
-    }
-
-    public OptionSliderWidget(int i, int j, int k, int l, int m, GameOptions.Option option, double d, double e) {
+    protected OptionSliderWidget(int i, int j, int k, int l, int m, Minecraft minecraft, float f) {
         super(i, j, k, l, m, "");
-        this.option = option;
-        this.min = d;
-        this.max = e;
-        Minecraft minecraft = Minecraft.getInstance();
-        this.value = option.normalize(minecraft.options.getFloat(option));
-        this.message = minecraft.options.getAsString(option);
+        this.f_1826988 = minecraft;
+        this.value = f;
     }
 
     @Override
@@ -39,40 +25,50 @@ public class OptionSliderWidget extends ButtonWidget {
     }
 
     @Override
-    protected void renderBackground(Minecraft minecraft, int i, int j) {
-        if (this.visible) {
-            if (this.dragging) {
-                this.value = (float)(i - (this.x + 4)) / (this.width - 8);
-                this.value = MathHelper.clamp(this.value, 0.0, 1.0);
-            }
-
-            if (this.dragging || this.option == GameOptions.Option.FULLSCREEN_RESOLUTION) {
-                double d = this.option.denormalize(this.value);
-                minecraft.options.set(this.option, d);
-                this.value = this.option.normalize(d);
-                this.message = minecraft.options.getAsString(this.option);
-            }
-
-            minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.drawTexture(this.x + (int)(this.value * (this.width - 8)), this.y, 0, 66, 4, 20);
-            this.drawTexture(this.x + (int)(this.value * (this.width - 8)) + 4, this.y, 196, 66, 4, 20);
-        }
+    protected String m_2303829() {
+        return I18n.translate("gui.narrate.slider", this.getMessage());
     }
 
     @Override
-    public final void click(double d, double e) {
-        this.value = (d - (this.x + 4)) / (this.width - 8);
-        this.value = MathHelper.clamp(this.value, 0.0, 1.0);
-        Minecraft minecraft = Minecraft.getInstance();
-        minecraft.options.set(this.option, this.option.denormalize(this.value));
-        this.message = minecraft.options.getAsString(this.option);
-        this.dragging = true;
+    protected void renderBackground(Minecraft minecraft, int i, int j) {
+        minecraft.getTextureManager().bind(WIDGETS_LOCATION);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        this.drawTexture(this.x + (int)(this.value * (this.width - 8)), this.y, 0, 66, 4, 20);
+        this.drawTexture(this.x + (int)(this.value * (this.width - 8)) + 4, this.y, 196, 66, 4, 20);
+    }
+
+    @Override
+    public void click(double d, double e) {
+        this.m_2770060(d);
+    }
+
+    private void m_2770060(double d) {
+        double e = this.value;
+        this.value = MathHelper.clamp((d - (this.x + 4)) / (this.width - 8), 0.0, 1.0);
+        if (e != this.value) {
+            this.m_8748433();
+        }
+
+        this.update();
+    }
+
+    @Override
+    protected void drag(double d, double e, double f, double g) {
+        this.m_2770060(d);
+        super.drag(d, e, f, g);
+    }
+
+    @Override
+    public void playClickSound(SoundManager soundManager) {
     }
 
     @Override
     public void release(double d, double e) {
-        this.dragging = false;
+        super.playClickSound(this.f_1826988.getSoundManager());
     }
+
+    protected abstract void update();
+
+    protected abstract void m_8748433();
 }
 

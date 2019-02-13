@@ -41,7 +41,7 @@ public class GameMenuScreen extends Screen {
             }
         );
         if (!this.minecraft.isIntegratedServerRunning()) {
-            buttonWidget.message = I18n.translate("menu.disconnect");
+            buttonWidget.setMessage(I18n.translate("menu.disconnect"));
         }
 
         this.addButton(new ButtonWidget(4, this.width / 2 - 102, this.height / 4 + 24 + -16, 204, 20, I18n.translate("menu.returnToGame")) {

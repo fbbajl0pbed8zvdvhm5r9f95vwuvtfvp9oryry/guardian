@@ -44,8 +44,8 @@ public abstract class RealmsButton {
         this.proxy.m_1812825(bl);
     }
 
-    public void msg(String string) {
-        this.proxy.m_3290795(string);
+    public void setMessage(String string) {
+        this.proxy.setMessage(string);
     }
 
     public int getWidth() {

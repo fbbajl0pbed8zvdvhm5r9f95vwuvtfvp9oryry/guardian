@@ -33,7 +33,6 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
@@ -41,6 +40,7 @@ import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.DyeItem;
+import net.minecraft.item.FoodItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -271,7 +271,7 @@ public class OcelotEntity extends TameableEntity {
 
     private void m_9416337() {
         if ((this.m_8925914() || this.m_6197027()) && this.ticks % 5 == 0) {
-            this.playSound(SoundEvents.ENTITY_CAT_PURR, 0.5F + this.random.nextFloat() - this.random.nextFloat(), 1.0F);
+            this.playSound(SoundEvents.ENTITY_CAT_PURR, 0.6F + 0.4F * (this.random.nextFloat() - this.random.nextFloat()), 1.0F);
         }
 
         this.m_0587133();
@@ -316,19 +316,21 @@ public class OcelotEntity extends TameableEntity {
 
     public OcelotEntity makeChild(PassiveEntity passiveEntity) {
         OcelotEntity ocelotEntity = new OcelotEntity(this.world);
-        if (this.isTamed() && passiveEntity instanceof OcelotEntity) {
-            ocelotEntity.setOwnerUuid(this.getOwnerUuid());
-            ocelotEntity.setTamed(true);
+        if (passiveEntity instanceof OcelotEntity) {
             if (this.random.nextBoolean()) {
                 ocelotEntity.setCatVariant(this.getVariant());
             } else {
                 ocelotEntity.setCatVariant(((OcelotEntity)passiveEntity).getVariant());
             }
 
-            if (this.random.nextBoolean()) {
-                ocelotEntity.m_3653285(this.m_8261523());
-            } else {
-                ocelotEntity.m_3653285(((OcelotEntity)passiveEntity).m_8261523());
+            if (this.isTamed()) {
+                ocelotEntity.setOwnerUuid(this.getOwnerUuid());
+                ocelotEntity.setTamed(true);
+                if (this.random.nextBoolean()) {
+                    ocelotEntity.m_3653285(this.m_8261523());
+                } else {
+                    ocelotEntity.m_3653285(((OcelotEntity)passiveEntity).m_8261523());
+                }
             }
         }
 
@@ -386,7 +388,14 @@ public class OcelotEntity extends TameableEntity {
                         this.setPersistent();
                         return true;
                     }
-                } else if (!this.world.isClient && !this.isBreedingItem(itemStack)) {
+                } else if (this.isBreedingItem(itemStack)) {
+                    if (this.getHealth() < this.getMaxHealth() && item instanceof FoodItem) {
+                        this.eat(playerEntity, itemStack);
+                        FoodItem foodItem = (FoodItem)item;
+                        this.heal(foodItem.getHungerPoints(itemStack));
+                        return true;
+                    }
+                } else if (!this.world.isClient) {
                     this.sitGoal.setEnabledWithOwner(!this.isSitting());
                 }
             }
@@ -534,7 +543,6 @@ public class OcelotEntity extends TameableEntity {
             this.f_0396249
                 .tryTeleport(mutable.getX() + random.nextInt(11) - 5, mutable.getY() + random.nextInt(5) - 2, mutable.getZ() + random.nextInt(11) - 5, false);
             mutable.set(this.f_0396249);
-            this.f_0396249.getSitGoal().setEnabledWithOwner(true);
             LootTable lootTable = this.f_0396249.world.getServer().getLootTables().get(BuiltInLootTables.f_3326637);
             LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.f_0396249.world)
                 .setParameter(LootContextParameters.POSITION, mutable)
@@ -599,9 +607,11 @@ public class OcelotEntity extends TameableEntity {
     static class C_7249856 extends TemptGoal {
         @Nullable
         private PlayerEntity f_3338372;
+        private OcelotEntity f_4934664;
 
-        public C_7249856(PathFinderMobEntity pathFinderMobEntity, double d, Ingredient ingredient, boolean bl) {
-            super(pathFinderMobEntity, d, ingredient, bl);
+        public C_7249856(OcelotEntity ocelotEntity, double d, Ingredient ingredient, boolean bl) {
+            super(ocelotEntity, d, ingredient, bl);
+            this.f_4934664 = ocelotEntity;
         }
 
         @Override
@@ -617,6 +627,11 @@ public class OcelotEntity extends TameableEntity {
         @Override
         protected boolean m_1041224() {
             return this.f_3338372 != null && this.f_3338372.equals(this.player) ? false : super.m_1041224();
+        }
+
+        @Override
+        public boolean canStart() {
+            return super.canStart() && !this.f_4934664.isTamed();
         }
     }
 }

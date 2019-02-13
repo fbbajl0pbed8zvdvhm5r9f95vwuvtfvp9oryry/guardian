@@ -71,13 +71,9 @@ public class OpenToLanScreen extends Screen {
     }
 
     private void updateButtonTexts() {
-        this.gameModeButton.message = I18n.translate("selectWorld.gameMode") + ": " + I18n.translate("selectWorld.gameMode." + this.gameMode);
-        this.allowCommandsButton.message = I18n.translate("selectWorld.allowCommands") + " ";
-        if (this.allowCommands) {
-            this.allowCommandsButton.message = this.allowCommandsButton.message + I18n.translate("options.on");
-        } else {
-            this.allowCommandsButton.message = this.allowCommandsButton.message + I18n.translate("options.off");
-        }
+        this.gameModeButton.setMessage(I18n.translate("selectWorld.gameMode") + ": " + I18n.translate("selectWorld.gameMode." + this.gameMode));
+        this.allowCommandsButton
+            .setMessage(I18n.translate("selectWorld.allowCommands") + ' ' + I18n.translate(this.allowCommands ? "options.on" : "options.off"));
     }
 
     @Override

@@ -42,47 +42,44 @@ public class RecipeBookTabButton extends ToggleButton {
     }
 
     @Override
-    public void render(int i, int j, float f) {
-        if (this.visible) {
-            if (this.animationTime > 0.0F) {
-                float g = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
-                GlStateManager.pushMatrix();
-                GlStateManager.translatef(this.x + 8, this.y + 12, 0.0F);
-                GlStateManager.scalef(1.0F, g, 1.0F);
-                GlStateManager.translatef(-(this.x + 8), -(this.y + 12), 0.0F);
-            }
+    public void renderButton(int i, int j, float f) {
+        if (this.animationTime > 0.0F) {
+            float g = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
+            GlStateManager.pushMatrix();
+            GlStateManager.translatef(this.x + 8, this.y + 12, 0.0F);
+            GlStateManager.scalef(1.0F, g, 1.0F);
+            GlStateManager.translatef(-(this.x + 8), -(this.y + 12), 0.0F);
+        }
 
-            this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
-            Minecraft minecraft = Minecraft.getInstance();
-            minecraft.getTextureManager().bind(this.textureLocation);
-            GlStateManager.disableDepthTest();
-            int k = this.x;
-            int l = this.y;
-            if (this.on) {
-                k += this.width;
-            }
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.getTextureManager().bind(this.textureLocation);
+        GlStateManager.disableDepthTest();
+        int k = this.x;
+        int l = this.y;
+        if (this.on) {
+            k += this.width;
+        }
 
-            if (this.hovered) {
-                l += this.height;
-            }
+        if (this.isHovered()) {
+            l += this.height;
+        }
 
-            int m = this.x;
-            if (this.on) {
-                m -= 2;
-            }
+        int m = this.x;
+        if (this.on) {
+            m -= 2;
+        }
 
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.drawTexture(m, this.y, k, l, this.width, this.height);
-            GlStateManager.enableDepthTest();
-            Lighting.turnOnGui();
-            GlStateManager.disableLighting();
-            this.renderIcon(minecraft.getItemRenderer());
-            GlStateManager.enableLighting();
-            Lighting.turnOff();
-            if (this.animationTime > 0.0F) {
-                GlStateManager.popMatrix();
-                this.animationTime -= f;
-            }
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        this.drawTexture(m, this.y, k, l, this.width, this.height);
+        GlStateManager.enableDepthTest();
+        Lighting.turnOnGui();
+        GlStateManager.disableLighting();
+        this.renderIcon(minecraft.getItemRenderer());
+        GlStateManager.enableLighting();
+        Lighting.turnOff();
+        if (this.animationTime > 0.0F) {
+            GlStateManager.popMatrix();
+            this.animationTime -= f;
         }
     }
 

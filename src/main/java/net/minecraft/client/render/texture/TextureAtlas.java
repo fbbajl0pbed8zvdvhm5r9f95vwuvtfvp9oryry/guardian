@@ -34,6 +34,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Identifier BLOCKS_LOCATION = new Identifier("textures/atlas/blocks.png");
     public static final Identifier f_0408333 = new Identifier("textures/atlas/particles.png");
+    public static final Identifier f_2300071 = new Identifier("textures/atlas/paintings.png");
     private final List<TextureAtlasSprite> animatedSprites = Lists.newArrayList();
     private final Set<Identifier> spritesToLoad = Sets.newHashSet();
     private final Map<Identifier, TextureAtlasSprite> stitchedSprites = Maps.newHashMap();
@@ -88,7 +89,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
             set.add(identifier);
         });
         int i = this.f_4588054;
-        Stitcher stitcher = new Stitcher(i, i, 0, this.maxMipLevel);
+        Stitcher stitcher = new Stitcher(i, i, this.maxMipLevel);
         int j = Integer.MAX_VALUE;
         int k = 1 << this.maxMipLevel;
         c_5142493.swap("extracting_frames");

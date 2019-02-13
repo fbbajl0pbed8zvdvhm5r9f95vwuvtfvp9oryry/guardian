@@ -136,7 +136,7 @@
         {pos: [7, 3, 10], state: "minecraft:oak_log{axis:y}"},
         {pos: [5, 4, 10], state: "minecraft:oak_planks"},
         {pos: [6, 4, 10], state: "minecraft:oak_planks"},
-        {pos: [0, 0, 8], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:streets"}},
+        {pos: [0, 0, 8], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [1, 0, 0], state: "minecraft:air"},
         {pos: [2, 0, 0], state: "minecraft:air"},

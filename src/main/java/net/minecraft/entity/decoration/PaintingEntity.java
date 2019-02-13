@@ -37,7 +37,7 @@ public class PaintingEntity extends DecorationEntity {
             this.setDirection(direction);
             if (this.canSurvive()) {
                 list.add(motive);
-                int j = motive.getWidth() * motive.getHeight();
+                int j = motive.getWidth() * motive.getHeightOffset();
                 if (j > i) {
                     i = j;
                 }
@@ -49,7 +49,7 @@ public class PaintingEntity extends DecorationEntity {
 
             while (iterator.hasNext()) {
                 Motive motive2 = iterator.next();
-                if (motive2.getWidth() * motive2.getHeight() < i) {
+                if (motive2.getWidth() * motive2.getHeightOffset() < i) {
                     iterator.remove();
                 }
             }
@@ -86,7 +86,7 @@ public class PaintingEntity extends DecorationEntity {
 
     @Override
     public int getHeight() {
-        return this.motive.getHeight();
+        return this.motive.getHeightOffset();
     }
 
     @Override

@@ -42,7 +42,7 @@ public class SkinCustomizationScreen extends Screen {
                 @Override
                 public void click(double d, double e) {
                     SkinCustomizationScreen.this.minecraft.options.set(GameOptions.Option.MAIN_HAND, 1);
-                    this.message = SkinCustomizationScreen.this.minecraft.options.getAsString(GameOptions.Option.MAIN_HAND);
+                    this.setMessage(SkinCustomizationScreen.this.minecraft.options.getAsString(GameOptions.Option.MAIN_HAND));
                     SkinCustomizationScreen.this.minecraft.options.syncClientSettings();
                 }
             }
@@ -96,7 +96,7 @@ public class SkinCustomizationScreen extends Screen {
         @Override
         public void click(double d, double e) {
             SkinCustomizationScreen.this.minecraft.options.togglePlayerModelPart(this.part);
-            this.message = SkinCustomizationScreen.this.getButtonLabel(this.part);
+            this.setMessage(SkinCustomizationScreen.this.getButtonLabel(this.part));
         }
     }
 }

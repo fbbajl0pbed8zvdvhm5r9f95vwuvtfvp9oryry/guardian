@@ -309,6 +309,7 @@ public class C_0401891 implements Consumer<BiConsumer<Identifier, LootTable.C_77
                         .m_3259801(KilledByPlayerCondition.m_4184087())
                 )
         );
+        this.m_4840749(EntityType.f_5152503, LootTable.m_5881852());
         this.m_4840749(
             EntityType.GHAST,
             LootTable.m_5881852()

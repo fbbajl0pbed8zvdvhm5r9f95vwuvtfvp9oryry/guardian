@@ -116,6 +116,7 @@ import net.minecraft.unmapped.C_3981729;
 import net.minecraft.unmapped.C_5466985;
 import net.minecraft.unmapped.C_5999260;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_6710431;
 import net.minecraft.unmapped.C_9609197;
 import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.DataFixes;
@@ -206,6 +207,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<FireworksEntity> FIREWORKS_ROCKET = register(
         "firework_rocket", EntityType.Builder.<FireworksEntity>of(FireworksEntity::new, MobCategory.f_4501862).m_9770209(0.25F, 0.25F)
     );
+    public static final EntityType<C_6710431> f_5152503 = register("fox", EntityType.Builder.of(C_6710431::new, MobCategory.CREATURE).m_9770209(0.6F, 0.5F));
     public static final EntityType<GhastEntity> GHAST = register("ghast", EntityType.Builder.of(GhastEntity::new, MobCategory.MONSTER).m_9770209(4.0F, 4.0F));
     public static final EntityType<GiantEntity> GIANT = register("giant", EntityType.Builder.of(GiantEntity::new, MobCategory.MONSTER).m_9770209(3.6F, 11.7F));
     public static final EntityType<GuardianEntity> GUARDIAN = register(

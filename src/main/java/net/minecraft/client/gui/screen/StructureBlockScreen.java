@@ -308,27 +308,27 @@ public class StructureBlockScreen extends Screen {
     private void toggleIgnoreEntities() {
         boolean bl = !this.structureBlock.ignoreEntities();
         if (bl) {
-            this.ignoreEntitiesButton.message = I18n.translate("options.on");
+            this.ignoreEntitiesButton.setMessage(I18n.translate("options.on"));
         } else {
-            this.ignoreEntitiesButton.message = I18n.translate("options.off");
+            this.ignoreEntitiesButton.setMessage(I18n.translate("options.off"));
         }
     }
 
     private void toggleShowAir() {
         boolean bl = this.structureBlock.showAir();
         if (bl) {
-            this.showAirToggle.message = I18n.translate("options.on");
+            this.showAirToggle.setMessage(I18n.translate("options.on"));
         } else {
-            this.showAirToggle.message = I18n.translate("options.off");
+            this.showAirToggle.setMessage(I18n.translate("options.off"));
         }
     }
 
     private void toggleBoundingBox() {
         boolean bl = this.structureBlock.showBoundingBox();
         if (bl) {
-            this.boundingBoxToggle.message = I18n.translate("options.on");
+            this.boundingBoxToggle.setMessage(I18n.translate("options.on"));
         } else {
-            this.boundingBoxToggle.message = I18n.translate("options.off");
+            this.boundingBoxToggle.setMessage(I18n.translate("options.off"));
         }
     }
 
@@ -336,13 +336,13 @@ public class StructureBlockScreen extends Screen {
         BlockMirror blockMirror = this.structureBlock.getMirror();
         switch (blockMirror) {
             case NONE:
-                this.mirrorButton.message = "|";
+                this.mirrorButton.setMessage("|");
                 break;
             case LEFT_RIGHT:
-                this.mirrorButton.message = "< >";
+                this.mirrorButton.setMessage("< >");
                 break;
             case FRONT_BACK:
-                this.mirrorButton.message = "^ v";
+                this.mirrorButton.setMessage("^ v");
         }
     }
 
@@ -437,7 +437,7 @@ public class StructureBlockScreen extends Screen {
                 this.dataField.setVisible(true);
         }
 
-        this.modeButton.message = I18n.translate("structure_block.mode." + this.structureBlock.getMode().serializeToString());
+        this.modeButton.setMessage(I18n.translate("structure_block.mode." + this.structureBlock.getMode().serializeToString()));
     }
 
     private boolean m_3220839(StructureBlockEntity.UpdateType updateType) {

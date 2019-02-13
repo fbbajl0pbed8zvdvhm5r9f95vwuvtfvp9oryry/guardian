@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.block.Blocks;
 import net.minecraft.resource.Identifier;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.template.StructureProcessor;
@@ -13,21 +14,42 @@ public class C_8254487 {
     }
 
     static {
+        ImmutableList<StructureProcessor> immutableList = ImmutableList.of(
+            new C_5067287(
+                ImmutableList.of(
+                    new C_5121313(new C_0093569(BlockTags.DOORS), C_3214853.f_0104300, Blocks.AIR.defaultState()),
+                    new C_5121313(new C_4644379(Blocks.TORCH), C_3214853.f_0104300, Blocks.AIR.defaultState()),
+                    new C_5121313(new C_4644379(Blocks.WALL_TORCH), C_3214853.f_0104300, Blocks.AIR.defaultState()),
+                    new C_5121313(new C_4232870(Blocks.ACACIA_PLANKS, 0.2F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
+                    new C_5121313(new C_4232870(Blocks.ACACIA_STAIRS, 0.2F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
+                    new C_5121313(new C_4232870(Blocks.ACACIA_LOG, 0.05F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
+                    new C_5121313(new C_4232870(Blocks.ACACIA_WOOD, 0.05F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
+                    new C_5121313(new C_4232870(Blocks.ORANGE_TERRACOTTA, 0.05F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
+                    new C_5121313(new C_4232870(Blocks.YELLOW_TERRACOTTA, 0.05F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
+                    new C_5121313(new C_4232870(Blocks.RED_TERRACOTTA, 0.05F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
+                    new C_5121313(new C_4232870(Blocks.WHEAT, 0.1F), C_3214853.f_0104300, Blocks.MELON_STEM.defaultState())
+                )
+            )
+        );
         C_6738509.f_9326759
             .m_6346789(
                 new C_6553606(
                     new Identifier("village/savanna/town_centers"),
                     new Identifier("empty"),
                     ImmutableList.of(
-                        new Pair<>(new C_2328505("village/savanna/town_centers/savanna_meeting_point_1"), 2),
-                        new Pair<>(new C_2328505("village/savanna/town_centers/savanna_meeting_point_2"), 1),
-                        new Pair<>(new C_2328505("village/savanna/town_centers/savanna_meeting_point_3"), 3),
-                        new Pair<>(new C_2328505("village/savanna/town_centers/savanna_meeting_point_4"), 3)
+                        new Pair<>(new C_2328505("village/savanna/town_centers/savanna_meeting_point_1"), 100),
+                        new Pair<>(new C_2328505("village/savanna/town_centers/savanna_meeting_point_2"), 50),
+                        new Pair<>(new C_2328505("village/savanna/town_centers/savanna_meeting_point_3"), 150),
+                        new Pair<>(new C_2328505("village/savanna/town_centers/savanna_meeting_point_4"), 150),
+                        new Pair<>(new C_2328505("village/savanna/zombie/town_centers/savanna_meeting_point_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/town_centers/savanna_meeting_point_2", immutableList), 1),
+                        new Pair<>(new C_2328505("village/savanna/zombie/town_centers/savanna_meeting_point_3", immutableList), 3),
+                        new Pair<>(new C_2328505("village/savanna/zombie/town_centers/savanna_meeting_point_4", immutableList), 3)
                     ),
                     C_6553606.C_2272876.f_0822411
                 )
             );
-        ImmutableList<StructureProcessor> immutableList = ImmutableList.of(
+        ImmutableList<StructureProcessor> immutableList2 = ImmutableList.of(
             new C_5067287(
                 ImmutableList.of(
                     new C_5121313(new C_4644379(Blocks.GRASS_PATH), new C_4644379(Blocks.WATER), Blocks.ACACIA_PLANKS.defaultState()),
@@ -43,30 +65,59 @@ public class C_8254487 {
                     new Identifier("village/savanna/streets"),
                     new Identifier("village/savanna/terminators"),
                     ImmutableList.of(
-                        new Pair<>(new C_2328505("village/savanna/streets/corner_01", immutableList), 2),
-                        new Pair<>(new C_2328505("village/savanna/streets/corner_03", immutableList), 2),
-                        new Pair<>(new C_2328505("village/savanna/streets/straight_02", immutableList), 4),
-                        new Pair<>(new C_2328505("village/savanna/streets/straight_04", immutableList), 7),
-                        new Pair<>(new C_2328505("village/savanna/streets/straight_05", immutableList), 3),
-                        new Pair<>(new C_2328505("village/savanna/streets/straight_06", immutableList), 4),
-                        new Pair<>(new C_2328505("village/savanna/streets/straight_08", immutableList), 4),
-                        new Pair<>(new C_2328505("village/savanna/streets/straight_09", immutableList), 4),
-                        new Pair<>(new C_2328505("village/savanna/streets/straight_10", immutableList), 4),
-                        new Pair<>(new C_2328505("village/savanna/streets/straight_11", immutableList), 4),
-                        new Pair<>(new C_2328505("village/savanna/streets/crossroad_02", immutableList), 1),
-                        new Pair<>(new C_2328505("village/savanna/streets/crossroad_03", immutableList), 2),
-                        new Pair<>(new C_2328505("village/savanna/streets/crossroad_04", immutableList), 2),
-                        new Pair<>(new C_2328505("village/savanna/streets/crossroad_05", immutableList), 2),
-                        new Pair<>(new C_2328505("village/savanna/streets/crossroad_06", immutableList), 2),
-                        new Pair<>(new C_2328505("village/savanna/streets/crossroad_07", immutableList), 2),
-                        new Pair<>(new C_2328505("village/savanna/streets/split_01", immutableList), 2),
-                        new Pair<>(new C_2328505("village/savanna/streets/split_02", immutableList), 2),
-                        new Pair<>(new C_2328505("village/savanna/streets/turn_01", immutableList), 3)
+                        new Pair<>(new C_2328505("village/savanna/streets/corner_01", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/streets/corner_03", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/streets/straight_02", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/streets/straight_04", immutableList2), 7),
+                        new Pair<>(new C_2328505("village/savanna/streets/straight_05", immutableList2), 3),
+                        new Pair<>(new C_2328505("village/savanna/streets/straight_06", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/streets/straight_08", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/streets/straight_09", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/streets/straight_10", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/streets/straight_11", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/streets/crossroad_02", immutableList2), 1),
+                        new Pair<>(new C_2328505("village/savanna/streets/crossroad_03", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/streets/crossroad_04", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/streets/crossroad_05", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/streets/crossroad_06", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/streets/crossroad_07", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/streets/split_01", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/streets/split_02", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/streets/turn_01", immutableList2), 3)
                     ),
                     C_6553606.C_2272876.f_6832226
                 )
             );
-        ImmutableList<StructureProcessor> immutableList2 = ImmutableList.of(
+        C_6738509.f_9326759
+            .m_6346789(
+                new C_6553606(
+                    new Identifier("village/savanna/zombie/streets"),
+                    new Identifier("village/savanna/zombie/terminators"),
+                    ImmutableList.of(
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/corner_01", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/corner_03", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/straight_02", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/straight_04", immutableList2), 7),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/straight_05", immutableList2), 3),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/straight_06", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/straight_08", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/straight_09", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/straight_10", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/straight_11", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/crossroad_02", immutableList2), 1),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/crossroad_03", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/crossroad_04", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/crossroad_05", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/crossroad_06", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/crossroad_07", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/split_01", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/split_02", immutableList2), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/streets/turn_01", immutableList2), 3)
+                    ),
+                    C_6553606.C_2272876.f_6832226
+                )
+            );
+        ImmutableList<StructureProcessor> immutableList3 = ImmutableList.of(
             new C_5067287(ImmutableList.of(new C_5121313(new C_4232870(Blocks.WHEAT, 0.1F), C_3214853.f_0104300, Blocks.MELON_STEM.defaultState())))
         );
         C_6738509.f_9326759
@@ -100,9 +151,9 @@ public class C_8254487 {
                         new Pair<>(new C_2328505("village/savanna/houses/savanna_weaponsmith_2"), 2),
                         new Pair<>(new C_2328505("village/savanna/houses/savanna_temple_1"), 1),
                         new Pair<>(new C_2328505("village/savanna/houses/savanna_temple_2"), 3),
-                        new Pair<>(new C_2328505("village/savanna/houses/savanna_large_farm_1", immutableList2), 4),
-                        new Pair<>(new C_2328505("village/savanna/houses/savanna_large_farm_2", immutableList2), 4),
-                        new Pair<>(new C_2328505("village/savanna/houses/savanna_small_farm", immutableList2), 4),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_large_farm_1", immutableList3), 4),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_large_farm_2", immutableList3), 4),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_small_farm", immutableList3), 4),
                         new Pair<>(new C_2328505("village/savanna/houses/savanna_animal_pen_1"), 2),
                         new Pair<>(new C_2328505("village/savanna/houses/savanna_animal_pen_2"), 2),
                         new Pair<>(new C_2328505("village/savanna/houses/savanna_animal_pen_3"), 2),
@@ -114,14 +165,71 @@ public class C_8254487 {
         C_6738509.f_9326759
             .m_6346789(
                 new C_6553606(
+                    new Identifier("village/savanna/zombie/houses"),
+                    new Identifier("village/savanna/zombie/terminators"),
+                    ImmutableList.of(
+                        new Pair<>(new C_2328505("village/savanna/zombie/houses/savanna_small_house_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/houses/savanna_small_house_2", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/houses/savanna_small_house_3", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/houses/savanna_small_house_4", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/houses/savanna_small_house_5", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/houses/savanna_small_house_6", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/houses/savanna_small_house_7", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/houses/savanna_small_house_8", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/houses/savanna_medium_house_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/houses/savanna_medium_house_2", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_butchers_shop_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_butchers_shop_2", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_tool_smith_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_fletcher_house_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_shepherd_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_armorer_1", immutableList), 1),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_fisher_cottage_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_tannery_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_cartographer_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_library_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_mason_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_weaponsmith_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_weaponsmith_2", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_temple_1", immutableList), 1),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_temple_2", immutableList), 3),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_large_farm_1", immutableList), 4),
+                        new Pair<>(new C_2328505("village/savanna/zombie/houses/savanna_large_farm_2", immutableList), 4),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_small_farm", immutableList), 4),
+                        new Pair<>(new C_2328505("village/savanna/houses/savanna_animal_pen_1", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/houses/savanna_animal_pen_2", immutableList), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/houses/savanna_animal_pen_3", immutableList), 2),
+                        Pair.of(C_2181907.f_7456984, 5)
+                    ),
+                    C_6553606.C_2272876.f_0822411
+                )
+            );
+        C_6738509.f_9326759
+            .m_6346789(
+                new C_6553606(
                     new Identifier("village/savanna/terminators"),
                     new Identifier("empty"),
                     ImmutableList.of(
-                        new Pair<>(new C_2328505("village/plains/terminators/terminator_01", immutableList), 1),
-                        new Pair<>(new C_2328505("village/plains/terminators/terminator_02", immutableList), 1),
-                        new Pair<>(new C_2328505("village/plains/terminators/terminator_03", immutableList), 1),
-                        new Pair<>(new C_2328505("village/plains/terminators/terminator_04", immutableList), 1),
-                        new Pair<>(new C_2328505("village/savanna/terminators/terminator_05", immutableList), 1)
+                        new Pair<>(new C_2328505("village/plains/terminators/terminator_01", immutableList2), 1),
+                        new Pair<>(new C_2328505("village/plains/terminators/terminator_02", immutableList2), 1),
+                        new Pair<>(new C_2328505("village/plains/terminators/terminator_03", immutableList2), 1),
+                        new Pair<>(new C_2328505("village/plains/terminators/terminator_04", immutableList2), 1),
+                        new Pair<>(new C_2328505("village/savanna/terminators/terminator_05", immutableList2), 1)
+                    ),
+                    C_6553606.C_2272876.f_6832226
+                )
+            );
+        C_6738509.f_9326759
+            .m_6346789(
+                new C_6553606(
+                    new Identifier("village/savanna/zombie/terminators"),
+                    new Identifier("empty"),
+                    ImmutableList.of(
+                        new Pair<>(new C_2328505("village/plains/terminators/terminator_01", immutableList2), 1),
+                        new Pair<>(new C_2328505("village/plains/terminators/terminator_02", immutableList2), 1),
+                        new Pair<>(new C_2328505("village/plains/terminators/terminator_03", immutableList2), 1),
+                        new Pair<>(new C_2328505("village/plains/terminators/terminator_04", immutableList2), 1),
+                        new Pair<>(new C_2328505("village/savanna/zombie/terminators/terminator_05", immutableList2), 1)
                     ),
                     C_6553606.C_2272876.f_6832226
                 )
@@ -153,6 +261,21 @@ public class C_8254487 {
         C_6738509.f_9326759
             .m_6346789(
                 new C_6553606(
+                    new Identifier("village/savanna/zombie/decor"),
+                    new Identifier("empty"),
+                    ImmutableList.of(
+                        new Pair<>(new C_2328505("village/savanna/savanna_lamp_post_01", immutableList), 4),
+                        new Pair<>(new C_2999487(new C_3152949<>(Feature.ACACIA_TREE, Configuration.NONE)), 4),
+                        new Pair<>(new C_2999487(new C_3152949<>(Feature.f_8606200, Configuration.NONE)), 4),
+                        new Pair<>(new C_2999487(new C_3152949<>(Feature.f_1956041, Configuration.NONE)), 1),
+                        Pair.of(C_2181907.f_7456984, 4)
+                    ),
+                    C_6553606.C_2272876.f_0822411
+                )
+            );
+        C_6738509.f_9326759
+            .m_6346789(
+                new C_6553606(
                     new Identifier("village/savanna/villagers"),
                     new Identifier("empty"),
                     ImmutableList.of(
@@ -170,6 +293,30 @@ public class C_8254487 {
                         new Pair<>(new C_2328505("village/plains/villagers/shepherd"), 3),
                         new Pair<>(new C_2328505("village/plains/villagers/toolsmith"), 4),
                         new Pair<>(new C_2328505("village/plains/villagers/weaponsmith"), 1)
+                    ),
+                    C_6553606.C_2272876.f_0822411
+                )
+            );
+        C_6738509.f_9326759
+            .m_6346789(
+                new C_6553606(
+                    new Identifier("village/savanna/zombie/villagers"),
+                    new Identifier("empty"),
+                    ImmutableList.of(
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/nitwit"), 1),
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/unemployed"), 7),
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/armorer"), 1),
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/butcher"), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/cartographer"), 1),
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/cleric"), 1),
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/farmer"), 8),
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/fishermen"), 3),
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/fletcher"), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/leatherworker"), 3),
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/librarian"), 2),
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/shepherd"), 3),
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/toolsmith"), 4),
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/weaponsmith"), 1)
                     ),
                     C_6553606.C_2272876.f_0822411
                 )

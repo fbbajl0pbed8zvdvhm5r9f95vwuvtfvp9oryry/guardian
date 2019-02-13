@@ -122,10 +122,10 @@ public abstract class CommandBlockMinecartScreen extends Screen {
 
     protected void updateToggleOutputButton() {
         if (this.getCommandExecutor().trackOutput()) {
-            this.toggleOutputButton.message = "O";
+            this.toggleOutputButton.setMessage("O");
             this.output.setText(this.getCommandExecutor().getLastOutput().getString());
         } else {
-            this.toggleOutputButton.message = "X";
+            this.toggleOutputButton.setMessage("X");
             this.output.setText("-");
         }
     }

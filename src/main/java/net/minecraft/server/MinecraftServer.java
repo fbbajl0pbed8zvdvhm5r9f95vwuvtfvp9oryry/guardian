@@ -2,7 +2,6 @@ package net.minecraft.server;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.util.concurrent.MoreExecutors;
 import com.google.gson.JsonElement;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
@@ -35,11 +34,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.ForkJoinPool;
-import java.util.concurrent.ForkJoinWorkerThread;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
@@ -127,7 +123,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
     public static final File USER_CACHE_FILE = new File("usercache.json");
     public static final WorldSettings f_5739802 = new WorldSettings("North Carolina".hashCode(), GameMode.SURVIVAL, true, false, WorldGeneratorType.DEFAULT)
         .enableBonusChest();
-    private final AtomicInteger f_5013953 = new AtomicInteger(1);
     private final WorldStorageSource worldStorageSource;
     private final Snooper snooper = new Snooper("server", this, Utils.getTimeMillis());
     private final File gameDirectory;
@@ -204,9 +199,10 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
     private boolean enforceWhitelist;
     private boolean forceUpgrade;
     private float averageTickTime;
-    private final ExecutorService f_7353364;
+    private final Executor f_7353364;
     @Nullable
     private String f_9043963;
+    private boolean f_6185484;
 
     public MinecraftServer(
         File file,
@@ -236,7 +232,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.resourceManager.addListener(this.lootTables);
         this.resourceManager.addListener(this.functions);
         this.resourceManager.addListener(this.advancements);
-        this.f_7353364 = this.m_5516089(MathHelper.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, 7));
+        this.f_7353364 = Utils.m_5883471();
         this.worldSaveName = string;
     }
 
@@ -244,21 +240,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         SavedScoreboardData savedScoreboardData = savedDataStorage.m_1589302(SavedScoreboardData::new, "scoreboard");
         savedScoreboardData.setScoreboard(this.getScoreboard());
         this.getScoreboard().addDirtyListener(new SavedDataDirtyMarker(savedScoreboardData));
-    }
-
-    private ExecutorService m_5516089(int i) {
-        ExecutorService executorService;
-        if (i <= 0) {
-            executorService = MoreExecutors.newDirectExecutorService();
-        } else {
-            executorService = new ForkJoinPool(i, forkJoinPool -> {
-                ForkJoinWorkerThread forkJoinWorkerThread = new ForkJoinWorkerThread(forkJoinPool) {};
-                forkJoinWorkerThread.setName("Server-Worker-" + this.f_5013953.getAndIncrement());
-                return forkJoinWorkerThread;
-            }, (thread, throwable) -> LOGGER.error(String.format("Caught exception in thread %s", thread), throwable), true);
-        }
-
-        return executorService;
     }
 
     protected abstract boolean init() throws IOException;
@@ -575,19 +556,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         if (this.snooper.isInitialized()) {
             this.snooper.interrupt();
         }
-
-        this.f_7353364.shutdown();
-
-        boolean bl;
-        try {
-            bl = this.f_7353364.awaitTermination(3L, TimeUnit.SECONDS);
-        } catch (InterruptedException interruptedException) {
-            bl = false;
-        }
-
-        if (!bl) {
-            this.f_7353364.shutdownNow();
-        }
     }
 
     public String getServerIp() {
@@ -614,7 +582,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
     }
 
     private boolean hasTimeLeft() {
-        return Utils.getTimeMillis() < this.nextTickTime;
+        return this.f_6185484 || Utils.getTimeMillis() < this.nextTickTime;
     }
 
     @Override
@@ -698,6 +666,17 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
 
     protected C_1862863 wrapTask(Runnable runnable) {
         return new C_1862863(this.ticks, runnable);
+    }
+
+    @Override
+    public <T> T m_4223467(CompletableFuture<T> completableFuture) {
+        this.f_6185484 = true;
+
+        try {
+            return super.m_4223467(completableFuture);
+        } finally {
+            this.f_6185484 = false;
+        }
     }
 
     @Override
@@ -1428,7 +1407,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.packRepository.select(list);
         List<Pack> list2 = Lists.newArrayList();
         this.packRepository.getSelected().forEach(unopenedPackx -> list2.add(unopenedPackx.build()));
-        this.resourceManager.reload(list2);
+        this.m_4223467(this.resourceManager.reload(this.f_7353364, this, list2, CompletableFuture.completedFuture(C_8987975.f_8720562)));
         worldData.getEnabledDataPacks().clear();
         worldData.getDisabledDataPacks().clear();
         this.packRepository.getSelected().forEach(unopenedPackx -> worldData.getEnabledDataPacks().add(unopenedPackx.getId()));
@@ -1554,6 +1533,10 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
     @Environment(EnvType.CLIENT)
     public FrameTimeLogger m_7135434() {
         return this.f_9630809;
+    }
+
+    public Executor m_5516089() {
+        return this.f_7353364;
     }
 }
 

@@ -32,6 +32,7 @@ public class ForceLoadCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             CommandManager.literal("forceload")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
                 .then(
                     CommandManager.literal("add")
                         .requires(commandSourceStack -> commandSourceStack.hasPermissions(4))
@@ -87,7 +88,6 @@ public class ForceLoadCommand {
                 )
                 .then(
                     CommandManager.literal("query")
-                        .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
                         .executes(commandContext -> list(commandContext.getSource()))
                         .then(
                             CommandManager.argument("pos", ColumnPosArgument.columnPos())

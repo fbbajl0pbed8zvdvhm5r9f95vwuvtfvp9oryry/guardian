@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.DoubleOptionSliderWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
-import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
 
@@ -43,7 +43,9 @@ public class ChatOptionsScreen extends Screen {
 
         for (GameOptions.Option option : CHAT_OPTIONS) {
             if (option.isFloat()) {
-                this.addButton(new OptionSliderWidget(option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option));
+                this.addButton(
+                    new DoubleOptionSliderWidget(this.minecraft, option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option)
+                );
             } else {
                 OptionButtonWidget optionButtonWidget = new OptionButtonWidget(
                     option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option, this.options.getAsString(option)
@@ -51,7 +53,7 @@ public class ChatOptionsScreen extends Screen {
                     @Override
                     public void click(double d, double e) {
                         ChatOptionsScreen.this.options.set(this.getOption(), 1);
-                        this.message = ChatOptionsScreen.this.options.getAsString(GameOptions.Option.byId(this.id));
+                        this.setMessage(ChatOptionsScreen.this.options.getAsString(GameOptions.Option.byId(this.id)));
                     }
                 };
                 this.addButton(optionButtonWidget);
@@ -87,7 +89,7 @@ public class ChatOptionsScreen extends Screen {
     }
 
     public void updateNarratorButtonText() {
-        this.narratorToggleButton.message = this.options.getAsString(GameOptions.Option.byId(this.narratorToggleButton.id));
+        this.narratorToggleButton.setMessage(this.options.getAsString(GameOptions.Option.byId(this.narratorToggleButton.id)));
     }
 }
 

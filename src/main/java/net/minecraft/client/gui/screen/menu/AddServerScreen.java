@@ -84,9 +84,12 @@ public class AddServerScreen extends Screen {
                             ServerListEntry.ResourcePackStatus.values()[(AddServerScreen.this.server.getResourcePackStatus().ordinal() + 1)
                                 % ServerListEntry.ResourcePackStatus.values().length]
                         );
-                    AddServerScreen.this.resourcePackButton.message = I18n.translate("addServer.resourcePack")
-                        + ": "
-                        + AddServerScreen.this.server.getResourcePackStatus().getMessage().getFormattedString();
+                    AddServerScreen.this.resourcePackButton
+                        .setMessage(
+                            I18n.translate("addServer.resourcePack")
+                                + ": "
+                                + AddServerScreen.this.server.getResourcePackStatus().getMessage().getFormattedString()
+                        );
                 }
             }
         );

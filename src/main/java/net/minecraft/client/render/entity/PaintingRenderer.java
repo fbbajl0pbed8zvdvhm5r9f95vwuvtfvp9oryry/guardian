@@ -7,17 +7,19 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.entity.decoration.Motive;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_7884982;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
-    private static final Identifier PAINTINGS_LOCATION = new Identifier("textures/painting/paintings_kristoffer_zetterstrand.png");
-
     public PaintingRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);
     }
@@ -36,7 +38,8 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
             GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(paintingEntity));
         }
 
-        this.renderPainting(paintingEntity, motive.getWidth(), motive.getHeight(), motive.getWidthOffset(), motive.getHeightOffset());
+        C_7884982 c_7884982 = Minecraft.getInstance().m_9638941();
+        this.renderPainting(paintingEntity, motive.getWidth(), motive.getHeightOffset(), c_7884982.m_7800145(motive), c_7884982.m_5913155());
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
             GlStateManager.disableColorMaterial();
@@ -48,37 +51,41 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
     }
 
     protected Identifier getTextureLocation(PaintingEntity paintingEntity) {
-        return PAINTINGS_LOCATION;
+        return TextureAtlas.f_2300071;
     }
 
-    private void renderPainting(PaintingEntity paintingEntity, int i, int j, int k, int l) {
+    private void renderPainting(PaintingEntity paintingEntity, int i, int j, TextureAtlasSprite textureAtlasSprite, TextureAtlasSprite textureAtlasSprite2) {
         float f = -i / 2.0F;
         float g = -j / 2.0F;
         float h = 0.5F;
-        float m = 0.75F;
-        float n = 0.8125F;
-        float o = 0.0F;
-        float p = 0.0625F;
-        float q = 0.75F;
-        float r = 0.8125F;
-        float s = 0.001953125F;
-        float t = 0.001953125F;
-        float u = 0.7519531F;
-        float v = 0.7519531F;
-        float w = 0.0F;
-        float x = 0.0625F;
+        float k = textureAtlasSprite2.getUMin();
+        float l = textureAtlasSprite2.getUMax();
+        float m = textureAtlasSprite2.getVMin();
+        float n = textureAtlasSprite2.getVMax();
+        float o = textureAtlasSprite2.getUMin();
+        float p = textureAtlasSprite2.getUMax();
+        float q = textureAtlasSprite2.getVMin();
+        float r = textureAtlasSprite2.getV(1.0);
+        float s = textureAtlasSprite2.getUMin();
+        float t = textureAtlasSprite2.getU(1.0);
+        float u = textureAtlasSprite2.getVMin();
+        float v = textureAtlasSprite2.getVMax();
+        int w = i / 16;
+        int x = j / 16;
+        double d = 16.0 / w;
+        double e = 16.0 / x;
 
-        for (int y = 0; y < i / 16; y++) {
-            for (int z = 0; z < j / 16; z++) {
+        for (int y = 0; y < w; y++) {
+            for (int z = 0; z < x; z++) {
                 float ab = f + (y + 1) * 16;
                 float bb = f + y * 16;
                 float cb = g + (z + 1) * 16;
                 float db = g + z * 16;
                 this.applyBrightness(paintingEntity, (ab + bb) / 2.0F, (cb + db) / 2.0F);
-                float eb = (k + i - y * 16) / 256.0F;
-                float fb = (k + i - (y + 1) * 16) / 256.0F;
-                float gb = (l + j - z * 16) / 256.0F;
-                float hb = (l + j - (z + 1) * 16) / 256.0F;
+                float eb = textureAtlasSprite.getU(d * (w - y));
+                float fb = textureAtlasSprite.getU(d * (w - (y + 1)));
+                float gb = textureAtlasSprite.getV(e * (x - z));
+                float hb = textureAtlasSprite.getV(e * (x - (z + 1)));
                 Tessellator tessellator = Tessellator.getInstance();
                 BufferBuilder bufferBuilder = tessellator.getBuffer();
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_NORMAL);
@@ -86,26 +93,26 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
                 bufferBuilder.vertex(bb, db, -0.5).texture(eb, gb).normal(0.0F, 0.0F, -1.0F).nextVertex();
                 bufferBuilder.vertex(bb, cb, -0.5).texture(eb, hb).normal(0.0F, 0.0F, -1.0F).nextVertex();
                 bufferBuilder.vertex(ab, cb, -0.5).texture(fb, hb).normal(0.0F, 0.0F, -1.0F).nextVertex();
-                bufferBuilder.vertex(ab, cb, 0.5).texture(0.75, 0.0).normal(0.0F, 0.0F, 1.0F).nextVertex();
-                bufferBuilder.vertex(bb, cb, 0.5).texture(0.8125, 0.0).normal(0.0F, 0.0F, 1.0F).nextVertex();
-                bufferBuilder.vertex(bb, db, 0.5).texture(0.8125, 0.0625).normal(0.0F, 0.0F, 1.0F).nextVertex();
-                bufferBuilder.vertex(ab, db, 0.5).texture(0.75, 0.0625).normal(0.0F, 0.0F, 1.0F).nextVertex();
-                bufferBuilder.vertex(ab, cb, -0.5).texture(0.75, 0.001953125).normal(0.0F, 1.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(bb, cb, -0.5).texture(0.8125, 0.001953125).normal(0.0F, 1.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(bb, cb, 0.5).texture(0.8125, 0.001953125).normal(0.0F, 1.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(ab, cb, 0.5).texture(0.75, 0.001953125).normal(0.0F, 1.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(ab, db, 0.5).texture(0.75, 0.001953125).normal(0.0F, -1.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(bb, db, 0.5).texture(0.8125, 0.001953125).normal(0.0F, -1.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(bb, db, -0.5).texture(0.8125, 0.001953125).normal(0.0F, -1.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(ab, db, -0.5).texture(0.75, 0.001953125).normal(0.0F, -1.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(ab, cb, 0.5).texture(0.7519531F, 0.0).normal(-1.0F, 0.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(ab, db, 0.5).texture(0.7519531F, 0.0625).normal(-1.0F, 0.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(ab, db, -0.5).texture(0.7519531F, 0.0625).normal(-1.0F, 0.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(ab, cb, -0.5).texture(0.7519531F, 0.0).normal(-1.0F, 0.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(bb, cb, -0.5).texture(0.7519531F, 0.0).normal(1.0F, 0.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(bb, db, -0.5).texture(0.7519531F, 0.0625).normal(1.0F, 0.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(bb, db, 0.5).texture(0.7519531F, 0.0625).normal(1.0F, 0.0F, 0.0F).nextVertex();
-                bufferBuilder.vertex(bb, cb, 0.5).texture(0.7519531F, 0.0).normal(1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, 0.5).texture(k, m).normal(0.0F, 0.0F, 1.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, 0.5).texture(l, m).normal(0.0F, 0.0F, 1.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, 0.5).texture(l, n).normal(0.0F, 0.0F, 1.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, 0.5).texture(k, n).normal(0.0F, 0.0F, 1.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, -0.5).texture(o, q).normal(0.0F, 1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, -0.5).texture(p, q).normal(0.0F, 1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, 0.5).texture(p, r).normal(0.0F, 1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, 0.5).texture(o, r).normal(0.0F, 1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, 0.5).texture(o, q).normal(0.0F, -1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, 0.5).texture(p, q).normal(0.0F, -1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, -0.5).texture(p, r).normal(0.0F, -1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, -0.5).texture(o, r).normal(0.0F, -1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, 0.5).texture(t, u).normal(-1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, 0.5).texture(t, v).normal(-1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, -0.5).texture(s, v).normal(-1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, -0.5).texture(s, u).normal(-1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, -0.5).texture(t, u).normal(1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, -0.5).texture(t, v).normal(1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, 0.5).texture(s, v).normal(1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, 0.5).texture(s, u).normal(1.0F, 0.0F, 0.0F).nextVertex();
                 tessellator.end();
             }
         }

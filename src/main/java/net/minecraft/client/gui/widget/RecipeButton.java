@@ -56,55 +56,52 @@ public class RecipeButton extends ButtonWidget {
     }
 
     @Override
-    public void render(int i, int j, float f) {
-        if (this.visible) {
-            if (!Screen.isControlDown()) {
-                this.time += f;
-            }
-
-            this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
-            Lighting.turnOnGui();
-            Minecraft minecraft = Minecraft.getInstance();
-            minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
-            GlStateManager.disableLighting();
-            int k = 29;
-            if (!this.recipes.hasCraftableRecipes()) {
-                k += 25;
-            }
-
-            int l = 206;
-            if (this.recipes.getRecipes(this.recipeBook.isFilteringCraftable(this.f_0637968)).size() > 1) {
-                l += 25;
-            }
-
-            boolean bl = this.animationTime > 0.0F;
-            if (bl) {
-                float g = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
-                GlStateManager.pushMatrix();
-                GlStateManager.translatef(this.x + 8, this.y + 12, 0.0F);
-                GlStateManager.scalef(g, g, 1.0F);
-                GlStateManager.translatef(-(this.x + 8), -(this.y + 12), 0.0F);
-                this.animationTime -= f;
-            }
-
-            this.drawTexture(this.x, this.y, k, l, this.width, this.height);
-            List<Recipe<?>> list = this.getOrderedRecipes();
-            this.current = MathHelper.floor(this.time / 30.0F) % list.size();
-            ItemStack itemStack = list.get(this.current).getResult();
-            int m = 4;
-            if (this.recipes.hasSingleResultItem() && this.getOrderedRecipes().size() > 1) {
-                minecraft.getItemRenderer().renderGuiItem(itemStack, this.x + m + 1, this.y + m + 1);
-                m--;
-            }
-
-            minecraft.getItemRenderer().renderGuiItem(itemStack, this.x + m, this.y + m);
-            if (bl) {
-                GlStateManager.popMatrix();
-            }
-
-            GlStateManager.enableLighting();
-            Lighting.turnOff();
+    public void renderButton(int i, int j, float f) {
+        if (!Screen.isControlDown()) {
+            this.time += f;
         }
+
+        Lighting.turnOnGui();
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
+        GlStateManager.disableLighting();
+        int k = 29;
+        if (!this.recipes.hasCraftableRecipes()) {
+            k += 25;
+        }
+
+        int l = 206;
+        if (this.recipes.getRecipes(this.recipeBook.isFilteringCraftable(this.f_0637968)).size() > 1) {
+            l += 25;
+        }
+
+        boolean bl = this.animationTime > 0.0F;
+        if (bl) {
+            float g = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
+            GlStateManager.pushMatrix();
+            GlStateManager.translatef(this.x + 8, this.y + 12, 0.0F);
+            GlStateManager.scalef(g, g, 1.0F);
+            GlStateManager.translatef(-(this.x + 8), -(this.y + 12), 0.0F);
+            this.animationTime -= f;
+        }
+
+        this.drawTexture(this.x, this.y, k, l, this.width, this.height);
+        List<Recipe<?>> list = this.getOrderedRecipes();
+        this.current = MathHelper.floor(this.time / 30.0F) % list.size();
+        ItemStack itemStack = list.get(this.current).getResult();
+        int m = 4;
+        if (this.recipes.hasSingleResultItem() && this.getOrderedRecipes().size() > 1) {
+            minecraft.getItemRenderer().renderGuiItem(itemStack, this.x + m + 1, this.y + m + 1);
+            m--;
+        }
+
+        minecraft.getItemRenderer().renderGuiItem(itemStack, this.x + m, this.y + m);
+        if (bl) {
+            GlStateManager.popMatrix();
+        }
+
+        GlStateManager.enableLighting();
+        Lighting.turnOff();
     }
 
     private List<Recipe<?>> getOrderedRecipes() {
