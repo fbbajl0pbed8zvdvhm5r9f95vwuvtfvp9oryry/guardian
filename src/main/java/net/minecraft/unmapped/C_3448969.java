@@ -20,15 +20,15 @@ import net.minecraft.world.World;
 public abstract class C_3448969 extends ProjectileEntity implements C_5517963 {
     private static final DataAttribute<ItemStack> f_0999174 = SyncedData.registerSerializer(C_3448969.class, DataSerializers.ITEM_STACK);
 
-    public C_3448969(EntityType<?> entityType, World world) {
+    public C_3448969(EntityType<? extends C_3448969> entityType, World world) {
         super(entityType, world);
     }
 
-    public C_3448969(EntityType<?> entityType, double d, double e, double f, double g, double h, double i, World world) {
+    public C_3448969(EntityType<? extends C_3448969> entityType, double d, double e, double f, double g, double h, double i, World world) {
         super(entityType, d, e, f, g, h, i, world);
     }
 
-    public C_3448969(EntityType<?> entityType, LivingEntity livingEntity, double d, double e, double f, World world) {
+    public C_3448969(EntityType<? extends C_3448969> entityType, LivingEntity livingEntity, double d, double e, double f, World world) {
         super(entityType, livingEntity, d, e, f, world);
     }
 

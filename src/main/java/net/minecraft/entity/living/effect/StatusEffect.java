@@ -26,7 +26,6 @@ public class StatusEffect {
     private final int potionColor;
     @Nullable
     private String key;
-    private int iconIndex = -1;
     private double durationMultiplier;
     private boolean usable;
 
@@ -48,11 +47,6 @@ public class StatusEffect {
         }
 
         this.potionColor = i;
-    }
-
-    protected StatusEffect setIcon(int i, int j) {
-        this.iconIndex = i + j * 12;
-        return this;
     }
 
     public void apply(LivingEntity livingEntity, int i) {
@@ -136,16 +130,6 @@ public class StatusEffect {
 
     public Text getName() {
         return new TranslatableText(this.getTranslationKey());
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hasIcon() {
-        return this.iconIndex >= 0;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getIconIndex() {
-        return this.iconIndex;
     }
 
     @Environment(EnvType.CLIENT)

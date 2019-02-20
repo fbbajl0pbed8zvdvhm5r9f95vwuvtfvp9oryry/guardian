@@ -8,7 +8,7 @@ import net.minecraft.entity.living.LivingEntity;
 public class C_4147749<T extends LivingEntity> extends ActiveTargetGoal<T> {
     private boolean f_4612983 = true;
 
-    public C_4147749(C_3095931 c_3095931, Class<T> class_, int i, boolean bl, boolean bl2, @Nullable Predicate<? super T> predicate) {
+    public C_4147749(C_3095931 c_3095931, Class<T> class_, int i, boolean bl, boolean bl2, @Nullable Predicate<LivingEntity> predicate) {
         super(c_3095931, class_, i, bl, bl2, predicate);
     }
 

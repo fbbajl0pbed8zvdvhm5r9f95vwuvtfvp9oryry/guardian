@@ -26,6 +26,7 @@ import net.minecraft.server.world.tick.ServerTickList;
 import net.minecraft.unmapped.C_5079592;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
@@ -116,11 +117,11 @@ public class AnvilChunkStorage {
             if (bl) {
                 if (nbtCompound3.contains("BlockLight", 7)) {
                     chunkSource.m_4366730()
-                        .m_2414596(LightType.BLOCK, chunkPos.x, m, chunkPos.z, new ChunkNibbleStorage(nbtCompound3.getByteArray("BlockLight")));
+                        .m_2414596(LightType.BLOCK, SectionPos.of(chunkPos, m), new ChunkNibbleStorage(nbtCompound3.getByteArray("BlockLight")));
                 }
 
                 if (bl2 && nbtCompound3.contains("SkyLight", 7)) {
-                    chunkSource.m_4366730().m_2414596(LightType.SKY, chunkPos.x, m, chunkPos.z, new ChunkNibbleStorage(nbtCompound3.getByteArray("SkyLight")));
+                    chunkSource.m_4366730().m_2414596(LightType.SKY, SectionPos.of(chunkPos, m), new ChunkNibbleStorage(nbtCompound3.getByteArray("SkyLight")));
                 }
             }
         }
@@ -254,8 +255,8 @@ public class AnvilChunkStorage {
                 .filter(worldChunkSectionx -> worldChunkSectionx != null && worldChunkSectionx.getOffsetY() >> 4 == j)
                 .findFirst()
                 .orElse(WorldChunk.EMPTY);
-            ChunkNibbleStorage chunkNibbleStorage = c_5079592.m_5433833(LightType.BLOCK).m_6899586(chunkPos.x, j, chunkPos.z);
-            ChunkNibbleStorage chunkNibbleStorage2 = c_5079592.m_5433833(LightType.SKY).m_6899586(chunkPos.x, j, chunkPos.z);
+            ChunkNibbleStorage chunkNibbleStorage = c_5079592.m_5433833(LightType.BLOCK).m_6899586(SectionPos.of(chunkPos, j));
+            ChunkNibbleStorage chunkNibbleStorage2 = c_5079592.m_5433833(LightType.SKY).m_6899586(SectionPos.of(chunkPos, j));
             if (worldChunkSection != WorldChunk.EMPTY || chunkNibbleStorage != null || chunkNibbleStorage2 != null) {
                 NbtCompound nbtCompound3 = new NbtCompound();
                 nbtCompound3.putByte("Y", (byte)(j & 0xFF));

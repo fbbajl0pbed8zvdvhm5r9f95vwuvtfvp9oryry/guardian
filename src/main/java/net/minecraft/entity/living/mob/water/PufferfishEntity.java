@@ -21,6 +21,8 @@ import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.world.World;
 
 public class PufferfishEntity extends FishEntity {
@@ -37,8 +39,8 @@ public class PufferfishEntity extends FishEntity {
         }
     };
 
-    public PufferfishEntity(World world) {
-        super(EntityType.PUFFERFISH, world);
+    public PufferfishEntity(EntityType<? extends PufferfishEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
@@ -53,24 +55,14 @@ public class PufferfishEntity extends FishEntity {
 
     public void setPuffState(int i) {
         this.syncedData.set(PUFF_STATE, i);
-        this.m_3275008(i);
-    }
-
-    private void m_3275008(int i) {
-        float f = 1.0F;
-        if (i == 1) {
-            f = 0.7F;
-        } else if (i == 0) {
-            f = 0.5F;
-        }
-
-        EntityType<?> entityType = this.getType();
-        this.setSize(entityType.m_2657486() * f, entityType.m_7219569() * f);
     }
 
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-        this.m_3275008(this.getPuffState());
+        if (PUFF_STATE.equals(dataAttribute)) {
+            this.m_3885781();
+        }
+
         super.onDataValueChanged(dataAttribute);
     }
 
@@ -130,7 +122,7 @@ public class PufferfishEntity extends FishEntity {
     public void mobTick() {
         super.mobTick();
         if (this.getPuffState() > 0) {
-            for (MobEntity mobEntity : this.world.getEntities(MobEntity.class, this.getShape().expand(0.3), TRIGGERS_DAMAGE)) {
+            for (MobEntity mobEntity : this.world.m_1263396(MobEntity.class, this.getShape().expand(0.3), TRIGGERS_DAMAGE)) {
                 if (mobEntity.isAlive()) {
                     this.m_6778409(mobEntity);
                 }
@@ -175,6 +167,22 @@ public class PufferfishEntity extends FishEntity {
         return SoundEvents.ENTITY_PUFFER_FISH_FLOP;
     }
 
+    @Override
+    public C_9864909 m_7463743(C_7147563 c_7147563) {
+        return super.m_7463743(c_7147563).m_5423039(m_3275008(this.getPuffState()));
+    }
+
+    private static float m_3275008(int i) {
+        switch (i) {
+            case 0:
+                return 0.5F;
+            case 1:
+                return 0.7F;
+            default:
+                return 1.0F;
+        }
+    }
+
     static class DamageNearbyEntitiesGoal extends Goal {
         private final PufferfishEntity pufferfish;
 
@@ -186,7 +194,7 @@ public class PufferfishEntity extends FishEntity {
         public boolean canStart() {
             List<LivingEntity> list = this.pufferfish
                 .world
-                .getEntities(LivingEntity.class, this.pufferfish.getShape().expand(2.0), PufferfishEntity.TRIGGERS_DAMAGE);
+                .m_1263396(LivingEntity.class, this.pufferfish.getShape().expand(2.0), PufferfishEntity.TRIGGERS_DAMAGE);
             return !list.isEmpty();
         }
 
@@ -205,7 +213,7 @@ public class PufferfishEntity extends FishEntity {
         public boolean shouldContinue() {
             List<LivingEntity> list = this.pufferfish
                 .world
-                .getEntities(LivingEntity.class, this.pufferfish.getShape().expand(2.0), PufferfishEntity.TRIGGERS_DAMAGE);
+                .m_1263396(LivingEntity.class, this.pufferfish.getShape().expand(2.0), PufferfishEntity.TRIGGERS_DAMAGE);
             return !list.isEmpty();
         }
     }

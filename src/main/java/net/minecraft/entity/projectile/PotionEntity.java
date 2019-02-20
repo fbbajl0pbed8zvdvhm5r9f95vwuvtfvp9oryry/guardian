@@ -6,7 +6,10 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.CampfireBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -42,8 +45,8 @@ public class PotionEntity extends ThrownEntity implements C_5517963 {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Predicate<LivingEntity> AFFECTED_BY_WATER = PotionEntity::isOnFire;
 
-    public PotionEntity(World world) {
-        super(EntityType.POTION, world);
+    public PotionEntity(EntityType<? extends PotionEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public PotionEntity(World world, LivingEntity livingEntity) {
@@ -92,7 +95,12 @@ public class PotionEntity extends ThrownEntity implements C_5517963 {
             if (hitResult.getType() == HitResult.Type.BLOCK && bl) {
                 BlockHitResult blockHitResult = (BlockHitResult)hitResult;
                 Direction direction = blockHitResult.getFace();
-                BlockPos blockPos = blockHitResult.getPos().offset(direction);
+                BlockPos blockPos = blockHitResult.getPos();
+                BlockState blockState = this.world.getBlockState(blockPos);
+                if (blockState.getBlock() == Blocks.FIRE) {
+                    blockPos = blockPos.offset(direction);
+                }
+
                 this.extinguishFire(blockPos, direction);
 
                 for (Direction direction2 : Direction.Plane.HORIZONTAL) {
@@ -118,7 +126,7 @@ public class PotionEntity extends ThrownEntity implements C_5517963 {
 
     private void applyWater() {
         Box box = this.getShape().grown(4.0, 2.0, 4.0);
-        List<LivingEntity> list = this.world.getEntities(LivingEntity.class, box, AFFECTED_BY_WATER);
+        List<LivingEntity> list = this.world.m_1263396(LivingEntity.class, box, AFFECTED_BY_WATER);
         if (!list.isEmpty()) {
             for (LivingEntity livingEntity : list) {
                 double d = this.squaredDistanceTo(livingEntity);
@@ -131,7 +139,7 @@ public class PotionEntity extends ThrownEntity implements C_5517963 {
 
     private void applySplashPotion(List<StatusEffectInstance> list, @Nullable Entity entity) {
         Box box = this.getShape().grown(4.0, 2.0, 4.0);
-        List<LivingEntity> list2 = this.world.getEntities(LivingEntity.class, box);
+        List<LivingEntity> list2 = this.world.m_8025410(LivingEntity.class, box);
         if (!list2.isEmpty()) {
             for (LivingEntity livingEntity : list2) {
                 if (livingEntity.isAffectedBySplashPotions()) {
@@ -193,8 +201,13 @@ public class PotionEntity extends ThrownEntity implements C_5517963 {
     }
 
     private void extinguishFire(BlockPos blockPos, Direction direction) {
-        if (this.world.getBlockState(blockPos).getBlock() == Blocks.FIRE) {
+        BlockState blockState = this.world.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        if (block == Blocks.FIRE) {
             this.world.extinguishFire(null, blockPos.offset(direction), direction.getOpposite());
+        } else if (block == Blocks.CAMPFIRE && blockState.get(CampfireBlock.LIT)) {
+            this.world.doEvent(null, 1009, blockPos, 0);
+            this.world.setBlockState(blockPos, blockState.set(CampfireBlock.LIT, false));
         }
     }
 

@@ -2,7 +2,6 @@ package net.minecraft.entity.living.mob.monster.boss.dragon;
 
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
-import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 
 public abstract class SittingPhase extends AbstractEnderDragonPhaseInstance {
@@ -16,12 +15,12 @@ public abstract class SittingPhase extends AbstractEnderDragonPhaseInstance {
     }
 
     @Override
-    public float damage(EnderDragonPart enderDragonPart, DamageSource damageSource, float f) {
+    public float damage(DamageSource damageSource, float f) {
         if (damageSource.getSource() instanceof AbstractArrowEntity) {
             damageSource.getSource().setOnFireFor(1);
             return 0.0F;
         } else {
-            return super.damage(enderDragonPart, damageSource, f);
+            return super.damage(damageSource, f);
         }
     }
 }

@@ -1,22 +1,16 @@
 package net.minecraft.entity.ai.goal;
 
-import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNavigation;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.unmapped.C_8688443;
 import net.minecraft.util.math.Vec3d;
 
-public class FleeEntityGoal<T extends Entity> extends Goal {
-    protected final Predicate<Entity> entityFilter = new Predicate<Entity>() {
-        public boolean test(@Nullable Entity entity) {
-            return entity.isAlive() && FleeEntityGoal.this.mob.getMobVisibilityCache().canSee(entity) && !FleeEntityGoal.this.mob.isAlliedTo(entity);
-        }
-    };
+public class FleeEntityGoal<T extends LivingEntity> extends Goal {
     protected final PathFinderMobEntity mob;
     private final double speedWhenFar;
     private final double speedWhenClose;
@@ -25,21 +19,22 @@ public class FleeEntityGoal<T extends Entity> extends Goal {
     protected Path path;
     protected final PathNavigation navigation;
     protected final Class<T> targetType;
-    protected final Predicate<? super Entity> targetFilter;
-    protected final Predicate<? super Entity> f_2138174;
+    protected final Predicate<LivingEntity> targetFilter;
+    protected final Predicate<LivingEntity> f_2138174;
+    private final C_8688443 f_3533362;
 
     public FleeEntityGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, float f, double d, double e) {
-        this(pathFinderMobEntity, class_, entity -> true, f, d, e, EntityFilter.NOT_SPECTATOR_NOT_CREATIVE);
+        this(pathFinderMobEntity, class_, livingEntity -> true, f, d, e, EntityFilter.NOT_SPECTATOR_NOT_CREATIVE::test);
     }
 
     public FleeEntityGoal(
         PathFinderMobEntity pathFinderMobEntity,
         Class<T> class_,
-        Predicate<? super Entity> predicate,
+        Predicate<LivingEntity> predicate,
         float f,
         double d,
         double e,
-        Predicate<Entity> predicate2
+        Predicate<LivingEntity> predicate2
     ) {
         this.mob = pathFinderMobEntity;
         this.targetType = class_;
@@ -50,26 +45,22 @@ public class FleeEntityGoal<T extends Entity> extends Goal {
         this.f_2138174 = predicate2;
         this.navigation = pathFinderMobEntity.getNavigation();
         this.setControls(1);
+        this.f_3533362 = new C_8688443().m_6070274(f).m_9525494(predicate2.and(predicate));
     }
 
-    public FleeEntityGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, float f, double d, double e, Predicate<Entity> predicate) {
-        this(pathFinderMobEntity, class_, entity -> true, f, d, e, predicate);
+    public FleeEntityGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, float f, double d, double e, Predicate<LivingEntity> predicate) {
+        this(pathFinderMobEntity, class_, livingEntity -> true, f, d, e, predicate);
     }
 
     @Override
     public boolean canStart() {
-        List<T> list = this.mob
+        this.target = this.mob
             .world
-            .getEntities(
-                this.targetType,
-                this.mob.getShape().grown(this.range, 3.0, this.range),
-                entity -> this.f_2138174.test(entity) && this.entityFilter.test(entity) && this.targetFilter.test(entity)
-            );
-        if (list.isEmpty()) {
+            .m_0229661(this.targetType, this.f_3533362, this.mob, this.mob.x, this.mob.y, this.mob.z, this.mob.getShape().grown(this.range, 3.0, this.range));
+        if (this.target == null) {
             return false;
         }
 
-        this.target = list.get(0);
         Vec3d vec3d = TargetFinder.getTargetAwayFromEntity(this.mob, 16, 7, new Vec3d(this.target.x, this.target.y, this.target.z));
         if (vec3d == null) {
             return false;

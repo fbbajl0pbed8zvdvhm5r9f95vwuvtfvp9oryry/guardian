@@ -68,7 +68,7 @@ public class VillageSiege {
     }
 
     private boolean initSiege() {
-        for (PlayerEntity playerEntity : this.world.players) {
+        for (PlayerEntity playerEntity : this.world.m_2450655()) {
             if (!playerEntity.isSpectator()) {
                 this.village = this.world.getVillages().getNearestVillage(new BlockPos(playerEntity), 1);
                 if (this.village != null
@@ -133,7 +133,7 @@ public class VillageSiege {
         zombieEntity.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, this.world.random.nextFloat() * 360.0F, 0.0F);
         this.world.addEntity(zombieEntity);
         BlockPos blockPos = this.village.getCenter();
-        zombieEntity.setVillagePosAndRadius(blockPos, this.village.getRadius());
+        zombieEntity.m_0826963(blockPos, this.village.getRadius());
         return true;
     }
 

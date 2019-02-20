@@ -143,7 +143,7 @@ public class WorldGenRegion implements WorldAccess {
 
     @Nullable
     @Override
-    public PlayerEntity getNearestPlayer(double d, double e, double f, double g, Predicate<Entity> predicate) {
+    public PlayerEntity m_4677799(double d, double e, double f, double g, Predicate<Entity> predicate) {
         return null;
     }
 
@@ -369,7 +369,17 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
-    public <T extends Entity> List<T> getEntities(Class<? extends T> class_, Box box, @Nullable Predicate<? super T> predicate) {
+    public <T extends Entity> List<T> m_1263396(Class<? extends T> class_, Box box, @Nullable Predicate<? super T> predicate) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public List<Entity> getEntities(@Nullable Entity entity, Box box, @Nullable Predicate<? super Entity> predicate) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public List<PlayerEntity> m_2450655() {
         return Collections.emptyList();
     }
 

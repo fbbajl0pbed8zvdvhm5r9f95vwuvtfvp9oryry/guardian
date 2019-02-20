@@ -34,7 +34,7 @@ public class CraftingTableScreen extends InventoryMenuScreen<CraftingTableMenu> 
         this.x = this.recipeBook.updatePosition(this.f_2813468, this.width, this.backgroundWidth);
         this.children.add(this.recipeBook);
         this.addButton(
-            new TexturedButtonWidget(10, this.x + 5, this.height / 2 - 49, 20, 18, 0, 0, 19, f_1665553) {
+            new TexturedButtonWidget(this.x + 5, this.height / 2 - 49, 20, 18, 0, 0, 19, f_1665553) {
                 @Override
                 public void click(double d, double e) {
                     CraftingTableScreen.this.recipeBook.initGui(CraftingTableScreen.this.f_2813468);

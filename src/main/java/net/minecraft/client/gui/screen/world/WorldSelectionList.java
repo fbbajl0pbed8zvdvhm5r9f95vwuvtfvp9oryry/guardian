@@ -91,7 +91,7 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
 
     @Nullable
     public WorldSelectionEntry getSelected() {
-        return this.selected >= 0 && this.selected < this.size() ? this.children().get(this.selected) : null;
+        return this.selected >= 0 && this.selected < this.size() ? this.getChildren().get(this.selected) : null;
     }
 
     public SelectWorldScreen getScreen() {

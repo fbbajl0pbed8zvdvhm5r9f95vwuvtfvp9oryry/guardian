@@ -5,8 +5,10 @@ import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.unmapped.C_8688443;
 
 public class TemptGoal extends Goal {
+    private static final C_8688443 f_2367293 = new C_8688443().m_6070274(10.0).m_4883603().m_0961017();
     protected final PathFinderMobEntity mob;
     private final double speed;
     private double targetX;
@@ -41,7 +43,7 @@ public class TemptGoal extends Goal {
             this.delay--;
             return false;
         } else {
-            this.player = this.mob.world.getNearestPlayer(this.mob, 10.0);
+            this.player = this.mob.world.m_2756170(f_2367293, this.mob);
             return this.player == null ? false : this.isTempting(this.player.getItemInMainHand()) || this.isTempting(this.player.getItemInOffHand());
         }
     }

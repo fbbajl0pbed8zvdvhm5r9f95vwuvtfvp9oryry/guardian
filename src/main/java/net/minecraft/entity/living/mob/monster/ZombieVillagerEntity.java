@@ -50,8 +50,8 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
     private UUID converter;
     private NbtCompound f_1336985;
 
-    public ZombieVillagerEntity(World world) {
-        super(EntityType.ZOMBIE_VILLAGER, world);
+    public ZombieVillagerEntity(EntityType<? extends ZombieVillagerEntity> entityType, World world) {
+        super(entityType, world);
         this.setProfession(this.m_4252004().m_7252422(Registry.f_6709405.pick(this.random)));
     }
 
@@ -169,7 +169,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
     }
 
     protected void finishConversion(ServerWorld serverWorld) {
-        VillagerEntity villagerEntity = new VillagerEntity(serverWorld);
+        VillagerEntity villagerEntity = EntityType.VILLAGER.create(serverWorld);
         villagerEntity.copyPositionAndRotationFrom(this);
         villagerEntity.setProfession(this.m_4252004());
         if (this.f_1336985 != null) {
@@ -182,7 +182,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
             villagerEntity.setBreedingAge(-24000);
         }
 
-        serverWorld.m_2042679(this);
+        this.remove();
         villagerEntity.setNoAi(this.isNoAi());
         if (this.m_4298313()) {
             villagerEntity.setCustomName(this.getCustomName());

@@ -1,14 +1,15 @@
 package net.minecraft.entity.ai.pathing;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 
 public abstract class NodeEvaluator {
     protected BlockView world;
     protected MobEntity mob;
-    protected final Int2ObjectHashMap<PathNode> nodes = new Int2ObjectHashMap<>();
+    protected final Int2ObjectMap<PathNode> nodes = new Int2ObjectOpenHashMap<>();
     protected int entityWidth;
     protected int entityHeight;
     protected int entityDepth;
@@ -31,14 +32,7 @@ public abstract class NodeEvaluator {
     }
 
     protected PathNode getNode(int i, int j, int k) {
-        int l = PathNode.hash(i, j, k);
-        PathNode pathNode = this.nodes.get(l);
-        if (pathNode == null) {
-            pathNode = new PathNode(i, j, k);
-            this.nodes.put(l, pathNode);
-        }
-
-        return pathNode;
+        return this.nodes.computeIfAbsent(PathNode.hash(i, j, k), l -> new PathNode(i, j, k));
     }
 
     public abstract PathNode getStart();

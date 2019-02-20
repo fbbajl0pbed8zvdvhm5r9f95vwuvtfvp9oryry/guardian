@@ -21,7 +21,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     protected int forcedAge;
     protected int happyTicksRemaining;
 
-    protected PassiveEntity(EntityType<?> entityType, World world) {
+    protected PassiveEntity(EntityType<? extends PassiveEntity> entityType, World world) {
         super(entityType, world);
     }
 
@@ -103,9 +103,8 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     }
 
     public void setBreedingAge(int i) {
-        this.syncedData.set(CHILD, i < 0);
         this.breedingAge = i;
-        this.m_8701036();
+        this.syncedData.set(CHILD, i < 0);
     }
 
     @Override
@@ -125,7 +124,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         if (CHILD.equals(dataAttribute)) {
-            this.m_8701036();
+            this.m_3885781();
         }
 
         super.onDataValueChanged(dataAttribute);
@@ -170,12 +169,6 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     @Override
     public boolean isBaby() {
         return this.getBreedingAge() < 0;
-    }
-
-    public final void m_8701036() {
-        float f = this.m_3297178();
-        EntityType<?> entityType = this.getType();
-        this.setSize(entityType.m_2657486() * f, entityType.m_7219569() * f);
     }
 }
 

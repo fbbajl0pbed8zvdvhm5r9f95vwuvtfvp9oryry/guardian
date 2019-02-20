@@ -35,6 +35,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
     public static final Identifier BLOCKS_LOCATION = new Identifier("textures/atlas/blocks.png");
     public static final Identifier f_0408333 = new Identifier("textures/atlas/particles.png");
     public static final Identifier f_2300071 = new Identifier("textures/atlas/paintings.png");
+    public static final Identifier f_5891195 = new Identifier("textures/atlas/mob_effects.png");
     private final List<TextureAtlasSprite> animatedSprites = Lists.newArrayList();
     private final Set<Identifier> spritesToLoad = Sets.newHashSet();
     private final Map<Identifier, TextureAtlasSprite> stitchedSprites = Maps.newHashMap();

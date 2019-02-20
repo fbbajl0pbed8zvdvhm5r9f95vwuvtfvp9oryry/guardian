@@ -15,8 +15,8 @@ public class ToggleButton extends ButtonWidget {
     protected int width;
     protected int height;
 
-    public ToggleButton(int i, int j, int k, int l, int m, boolean bl) {
-        super(i, j, k, l, m, "");
+    public ToggleButton(int i, int j, int k, int l, boolean bl) {
+        super(i, j, k, l, "");
         this.on = bl;
     }
 

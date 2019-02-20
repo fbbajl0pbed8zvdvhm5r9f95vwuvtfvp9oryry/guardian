@@ -93,6 +93,24 @@ public interface ChunkAccess extends C_0983367 {
         return this.getBiomes()[j << 4 | i];
     }
 
+    default boolean m_3541347(int i, int j) {
+        if (i < 0) {
+            i = 0;
+        }
+
+        if (j >= 256) {
+            j = 255;
+        }
+
+        for (int k = i; k <= j; k += 16) {
+            if (!WorldChunkSection.m_4623511(this.getSections()[k >> 4])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     Biome[] getBiomes();
 
     void setDirty(boolean bl);

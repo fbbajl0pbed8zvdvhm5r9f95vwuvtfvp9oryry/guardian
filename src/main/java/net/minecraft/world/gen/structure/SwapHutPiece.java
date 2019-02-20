@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.StairShape;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -89,7 +90,7 @@ public class SwapHutPiece extends TemplePiece {
             int m = this.transformZ(2, 5);
             if (structureBox.contains(new BlockPos(k, l, m))) {
                 this.hasWitch = true;
-                WitchEntity witchEntity = new WitchEntity(worldAccess.getWorld());
+                WitchEntity witchEntity = EntityType.WITCH.create(worldAccess.getWorld());
                 witchEntity.setPersistent();
                 witchEntity.setPositionAndAngles(k + 0.5, l, m + 0.5, 0.0F, 0.0F);
                 witchEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(k, l, m)), C_6558498.f_9632671, null, null);
@@ -108,7 +109,7 @@ public class SwapHutPiece extends TemplePiece {
             int k = this.transformZ(2, 5);
             if (structureBox.contains(new BlockPos(i, j, k))) {
                 this.f_6761212 = true;
-                OcelotEntity ocelotEntity = new OcelotEntity(worldAccess.getWorld());
+                OcelotEntity ocelotEntity = EntityType.f_1035284.create(worldAccess.getWorld());
                 ocelotEntity.setPersistent();
                 ocelotEntity.setPositionAndAngles(i + 0.5, j, k + 0.5, 0.0F, 0.0F);
                 ocelotEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(i, j, k)), C_6558498.f_9632671, null, null);

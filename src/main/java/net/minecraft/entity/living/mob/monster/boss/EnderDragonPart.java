@@ -4,15 +4,19 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 
 public class EnderDragonPart extends Entity {
-    public final EnderDragon dragon;
+    public final EnderDragonEntity dragon;
     public final String name;
+    private final C_9864909 f_2197487;
 
-    public EnderDragonPart(EnderDragon enderDragon, String string, float f, float g) {
-        super(enderDragon.getType(), enderDragon.getWorld());
-        this.setSize(f, g);
-        this.dragon = enderDragon;
+    public EnderDragonPart(EnderDragonEntity enderDragonEntity, String string, float f, float g) {
+        super(enderDragonEntity.getType(), enderDragonEntity.world);
+        this.f_2197487 = C_9864909.m_5297796(f, g);
+        this.m_3885781();
+        this.dragon = enderDragonEntity;
         this.name = string;
     }
 
@@ -35,7 +39,7 @@ public class EnderDragonPart extends Entity {
 
     @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
-        return this.isInvulnerable(damageSource) ? false : this.dragon.takeDamage(this, damageSource, f);
+        return this.isInvulnerable(damageSource) ? false : this.dragon.m_9577332(this, damageSource, f);
     }
 
     @Override
@@ -46,6 +50,11 @@ public class EnderDragonPart extends Entity {
     @Override
     public Packet<?> m_6528338() {
         throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public C_9864909 m_7463743(C_7147563 c_7147563) {
+        return this.f_2197487;
     }
 }
 

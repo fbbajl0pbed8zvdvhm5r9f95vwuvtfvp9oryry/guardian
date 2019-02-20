@@ -15,7 +15,6 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
         super(clientWorld, gameProfile);
         this.stepHeight = 1.0F;
         this.noClip = true;
-        this.sleepingCameraOffsetY = 0.25F;
     }
 
     @Override
@@ -36,7 +35,6 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void tick() {
-        this.sleepingCameraOffsetY = 0.0F;
         super.tick();
         this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
         double d = this.x - this.lastX;

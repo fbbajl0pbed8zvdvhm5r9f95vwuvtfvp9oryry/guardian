@@ -8,7 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MobType;
@@ -19,7 +18,6 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
-import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -43,6 +41,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_8688443;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -56,6 +55,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     private static final DataAttribute<Integer> TRACKED_ENTITY_ID_3 = SyncedData.registerSerializer(WitherEntity.class, DataSerializers.INTEGER);
     private static final List<DataAttribute<Integer>> TRACKED_ENTITY_IDS = ImmutableList.of(TRACKED_ENTITY_ID_1, TRACKED_ENTITY_ID_2, TRACKED_ENTITY_ID_3);
     private static final DataAttribute<Integer> INVUL_TIMER = SyncedData.registerSerializer(WitherEntity.class, DataSerializers.INTEGER);
+    private static final C_8688443 f_0673228 = new C_8688443().m_6070274(20.0);
     private final float[] sideHeadPitches = new float[2];
     private final float[] sideHeadYaws = new float[2];
     private final float[] prevSideHeadPitches = new float[2];
@@ -67,15 +67,13 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
             this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS
         )
         .setHasScreenEffects(true);
-    private static final Predicate<Entity> UNDEAD_FILTER = entity -> entity instanceof LivingEntity
-        && ((LivingEntity)entity).getMobType() != MobType.UNDEAD
-        && ((LivingEntity)entity).canAttack();
+    private static final Predicate<LivingEntity> UNDEAD_FILTER = livingEntity -> livingEntity.getMobType() != MobType.UNDEAD && livingEntity.canAttack();
 
-    public WitherEntity(World world) {
-        super(EntityType.WITCHER, world);
+    public WitherEntity(EntityType<? extends WitherEntity> entityType, World world) {
+        super(entityType, world);
         this.setHealth(this.getMaxHealth());
         this.immuneToFire = true;
-        ((GroundPathNavigation)this.getNavigation()).setCanFloat(true);
+        this.getNavigation().setCanFloat(true);
         this.xpDrop = 50;
     }
 
@@ -284,8 +282,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
                             this.chargedSkullCooldowns[j - 1] = 0;
                         }
                     } else {
-                        List<LivingEntity> list = this.world
-                            .getEntities(LivingEntity.class, this.getShape().grown(20.0, 8.0, 20.0), UNDEAD_FILTER.and(EntityFilter.NOT_SPECTATOR));
+                        List<LivingEntity> list = this.world.m_8888128(LivingEntity.class, f_0673228, this, this.getShape().grown(20.0, 8.0, 20.0));
 
                         for (int l = 0; l < 10 && !list.isEmpty(); l++) {
                             LivingEntity livingEntity = list.get(this.random.nextInt(list.size()));

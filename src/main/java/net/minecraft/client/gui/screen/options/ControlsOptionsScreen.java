@@ -5,18 +5,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.DoubleOptionSliderWidget;
-import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
+import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public class ControlsOptionsScreen extends Screen {
-    private static final GameOptions.Option[] OPTIONS = new GameOptions.Option[]{
-        GameOptions.Option.INVERT_MOUSE, GameOptions.Option.SENSITIVITY, GameOptions.Option.TOUCHSCREEN, GameOptions.Option.AUTO_JUMP
-    };
+    private static final Option[] OPTIONS = new Option[]{Option.INVERT_MOUSE, Option.SENSITIVITY, Option.TOUCHSCREEN, Option.AUTO_JUMP};
     private final Screen parent;
     protected String title = "Controls";
     private final GameOptions options;
@@ -35,13 +32,13 @@ public class ControlsOptionsScreen extends Screen {
         this.controlsList = new ControlsListWidget(this, this.minecraft);
         this.children.add(this.controlsList);
         this.setFocused(this.controlsList);
-        this.addButton(new ButtonWidget(200, this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("gui.done")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
                 ControlsOptionsScreen.this.minecraft.openScreen(ControlsOptionsScreen.this.parent);
             }
         });
-        this.resetAllButton = this.addButton(new ButtonWidget(201, this.width / 2 - 155, this.height - 29, 150, 20, I18n.translate("controls.resetAll")) {
+        this.resetAllButton = this.addButton(new ButtonWidget(this.width / 2 - 155, this.height - 29, 150, 20, I18n.translate("controls.resetAll")) {
             @Override
             public void click(double d, double e) {
                 for (KeyBinding keyBinding : ControlsOptionsScreen.this.minecraft.options.keyBindings) {
@@ -54,21 +51,10 @@ public class ControlsOptionsScreen extends Screen {
         this.title = I18n.translate("controls.title");
         int i = 0;
 
-        for (GameOptions.Option option : OPTIONS) {
-            if (option.isFloat()) {
-                this.addButton(new DoubleOptionSliderWidget(this.minecraft, option.getId(), this.width / 2 - 155 + i % 2 * 160, 18 + 24 * (i >> 1), option));
-            } else {
-                this.addButton(
-                    new OptionButtonWidget(option.getId(), this.width / 2 - 155 + i % 2 * 160, 18 + 24 * (i >> 1), option, this.options.getAsString(option)) {
-                        @Override
-                        public void click(double d, double e) {
-                            ControlsOptionsScreen.this.options.set(this.getOption(), 1);
-                            this.setMessage(ControlsOptionsScreen.this.options.getAsString(GameOptions.Option.byId(this.id)));
-                        }
-                    }
-                );
-            }
-
+        for (Option option : OPTIONS) {
+            int j = this.width / 2 - 155 + i % 2 * 160;
+            int k = 18 + 24 * (i >> 1);
+            this.addButton(option.createButton(this.minecraft.options, j, k, 150));
             i++;
         }
     }

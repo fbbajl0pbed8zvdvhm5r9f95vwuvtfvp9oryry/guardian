@@ -31,10 +31,6 @@ public enum PlayerModelPart {
         return this.flag;
     }
 
-    public int getIndex() {
-        return this.index;
-    }
-
     public String getKey() {
         return this.key;
     }

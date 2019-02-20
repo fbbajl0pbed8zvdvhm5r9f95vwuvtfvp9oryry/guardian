@@ -35,7 +35,7 @@ public class OptimizeWorldScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 150, I18n.translate("gui.cancel")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 150, I18n.translate("gui.cancel")) {
             @Override
             public void click(double d, double e) {
                 OptimizeWorldScreen.this.f_5102854.m_6518870();

@@ -579,8 +579,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public boolean isSneaking() {
-        boolean bl = this.input != null && this.input.sneaking;
-        return bl && !this.sleeping;
+        return this.input != null && this.input.sneaking;
     }
 
     @Override
@@ -608,45 +607,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.doubleTapSprintTime--;
         }
 
-        this.lastPortalTime = this.portalTime;
-        if (this.inPortal) {
-            if (this.minecraft.screen != null && !this.minecraft.screen.shouldPauseGame()) {
-                if (this.minecraft.screen instanceof InventoryMenuScreen) {
-                    this.closeMenu();
-                }
-
-                this.minecraft.openScreen(null);
-            }
-
-            if (this.portalTime == 0.0F) {
-                this.minecraft.getSoundManager().play(SimpleSoundInstance.of(SoundEvents.BLOCK_PORTAL_TRIGGER, this.random.nextFloat() * 0.4F + 0.8F));
-            }
-
-            this.portalTime += 0.0125F;
-            if (this.portalTime >= 1.0F) {
-                this.portalTime = 1.0F;
-            }
-
-            this.inPortal = false;
-        } else if (this.hasStatusEffect(StatusEffects.NAUSEA) && this.getEffectInstance(StatusEffects.NAUSEA).getDuration() > 60) {
-            this.portalTime += 0.006666667F;
-            if (this.portalTime > 1.0F) {
-                this.portalTime = 1.0F;
-            }
-        } else {
-            if (this.portalTime > 0.0F) {
-                this.portalTime -= 0.05F;
-            }
-
-            if (this.portalTime < 0.0F) {
-                this.portalTime = 0.0F;
-            }
-        }
-
-        if (this.portalCooldown > 0) {
-            this.portalCooldown--;
-        }
-
+        this.m_8723280();
         boolean bl = this.input.jumping;
         boolean bl2 = this.input.sneaking;
         float f = 0.8F;
@@ -794,6 +755,45 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.abilities.flying = false;
             this.syncAbilities();
         }
+    }
+
+    private void m_8723280() {
+        this.lastPortalTime = this.portalTime;
+        if (this.inPortal) {
+            if (this.minecraft.screen != null && !this.minecraft.screen.shouldPauseGame()) {
+                if (this.minecraft.screen instanceof InventoryMenuScreen) {
+                    this.closeMenu();
+                }
+
+                this.minecraft.openScreen(null);
+            }
+
+            if (this.portalTime == 0.0F) {
+                this.minecraft.getSoundManager().play(SimpleSoundInstance.of(SoundEvents.BLOCK_PORTAL_TRIGGER, this.random.nextFloat() * 0.4F + 0.8F));
+            }
+
+            this.portalTime += 0.0125F;
+            if (this.portalTime >= 1.0F) {
+                this.portalTime = 1.0F;
+            }
+
+            this.inPortal = false;
+        } else if (this.hasStatusEffect(StatusEffects.NAUSEA) && this.getEffectInstance(StatusEffects.NAUSEA).getDuration() > 60) {
+            this.portalTime += 0.006666667F;
+            if (this.portalTime > 1.0F) {
+                this.portalTime = 1.0F;
+            }
+        } else {
+            if (this.portalTime > 0.0F) {
+                this.portalTime -= 0.05F;
+            }
+
+            if (this.portalTime < 0.0F) {
+                this.portalTime = 0.0F;
+            }
+        }
+
+        this.tickPortalCooldown();
     }
 
     @Override

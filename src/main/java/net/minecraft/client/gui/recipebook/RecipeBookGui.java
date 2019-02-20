@@ -21,6 +21,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.RecipeBookTabButton;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.ToggleButton;
+import net.minecraft.client.gui.widget.Widget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.Language;
 import net.minecraft.client.resource.language.LanguageManager;
@@ -36,7 +37,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_1765696;
 
 @Environment(EnvType.CLIENT)
-public class RecipeBookGui extends GuiElement implements GuiEventListener, RecipeShownListener, C_1765696<Ingredient> {
+public class RecipeBookGui extends GuiElement implements Widget, GuiEventListener, RecipeShownListener, C_1765696<Ingredient> {
     protected static final Identifier RECIPE_BOOK_LOCATION = new Identifier("textures/gui/recipe_book.png");
     private int offset;
     private int width;
@@ -78,7 +79,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         this.minecraft.player.inventory.fill(this.contents);
         this.menu.populateRecipeFinder(this.contents);
         String string = this.searchField != null ? this.searchField.getText() : "";
-        this.searchField = new TextFieldWidget(0, this.minecraft.textRenderer, i + 25, j + 14, 80, 9 + 5);
+        this.searchField = new TextFieldWidget(this.minecraft.textRenderer, i + 25, j + 14, 80, 9 + 5);
         this.searchField.setMaxLength(50);
         this.searchField.setHasBorder(false);
         this.searchField.setVisible(true);
@@ -86,12 +87,12 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         this.searchField.setText(string);
         this.page.init(this.minecraft, i, j);
         this.page.addListener(this);
-        this.filterButton = new ToggleButton(0, i + 110, j + 12, 26, 16, this.recipeBook.isFilteringCraftable(this.menu));
+        this.filterButton = new ToggleButton(i + 110, j + 12, 26, 16, this.recipeBook.isFilteringCraftable(this.menu));
         this.m_9069774();
         this.tabButtons.clear();
 
         for (RecipeBookGroup recipeBookGroup : ClientRecipeBook.getTabs(this.menu)) {
-            this.tabButtons.add(new RecipeBookTabButton(0, recipeBookGroup));
+            this.tabButtons.add(new RecipeBookTabButton(recipeBookGroup));
         }
 
         if (this.selectedTabButton != null) {
@@ -217,6 +218,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         this.updateCollections(false);
     }
 
+    @Override
     public void render(int i, int j, float f) {
         if (this.isGuiOpen()) {
             Lighting.turnOnGui();

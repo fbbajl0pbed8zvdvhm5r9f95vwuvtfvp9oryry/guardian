@@ -118,6 +118,7 @@ import net.minecraft.unmapped.C_5999260;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.unmapped.C_6710431;
 import net.minecraft.unmapped.C_9609197;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.math.BlockPos;
@@ -156,9 +157,7 @@ public class EntityType<T extends Entity> {
         "chicken", EntityType.Builder.of(ChickenEntity::new, MobCategory.CREATURE).m_9770209(0.4F, 0.7F)
     );
     public static final EntityType<CodEntity> COD = register("cod", EntityType.Builder.of(CodEntity::new, MobCategory.WATER_CREATURE).m_9770209(0.5F, 0.3F));
-    public static final EntityType<CowEntity> COW = register(
-        "cow", EntityType.Builder.<CowEntity>of(CowEntity::new, MobCategory.CREATURE).m_9770209(0.9F, 1.4F)
-    );
+    public static final EntityType<CowEntity> COW = register("cow", EntityType.Builder.of(CowEntity::new, MobCategory.CREATURE).m_9770209(0.9F, 1.4F));
     public static final EntityType<CreeperEntity> CREEPER = register(
         "creeper", EntityType.Builder.of(CreeperEntity::new, MobCategory.MONSTER).m_9770209(0.6F, 1.7F)
     );
@@ -207,11 +206,11 @@ public class EntityType<T extends Entity> {
     public static final EntityType<FireworksEntity> FIREWORKS_ROCKET = register(
         "firework_rocket", EntityType.Builder.<FireworksEntity>of(FireworksEntity::new, MobCategory.f_4501862).m_9770209(0.25F, 0.25F)
     );
-    public static final EntityType<C_6710431> f_5152503 = register("fox", EntityType.Builder.of(C_6710431::new, MobCategory.CREATURE).m_9770209(0.6F, 0.5F));
+    public static final EntityType<C_6710431> f_5152503 = register("fox", EntityType.Builder.of(C_6710431::new, MobCategory.CREATURE).m_9770209(0.5F, 0.7F));
     public static final EntityType<GhastEntity> GHAST = register("ghast", EntityType.Builder.of(GhastEntity::new, MobCategory.MONSTER).m_9770209(4.0F, 4.0F));
     public static final EntityType<GiantEntity> GIANT = register("giant", EntityType.Builder.of(GiantEntity::new, MobCategory.MONSTER).m_9770209(3.6F, 11.7F));
     public static final EntityType<GuardianEntity> GUARDIAN = register(
-        "guardian", EntityType.Builder.<GuardianEntity>of(GuardianEntity::new, MobCategory.MONSTER).m_9770209(0.85F, 0.85F)
+        "guardian", EntityType.Builder.of(GuardianEntity::new, MobCategory.MONSTER).m_9770209(0.85F, 0.85F)
     );
     public static final EntityType<HorseEntity> HORSE = register(
         "horse", EntityType.Builder.of(HorseEntity::new, MobCategory.CREATURE).m_9770209(1.3964844F, 1.6F)
@@ -232,9 +231,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<LeadKnotEntity> LEASH_KNOT = register(
         "leash_knot", EntityType.Builder.<LeadKnotEntity>of(LeadKnotEntity::new, MobCategory.f_4501862).notSerializable().m_9770209(0.5F, 0.5F)
     );
-    public static final EntityType<LlamaEntity> LLAMA = register(
-        "llama", EntityType.Builder.<LlamaEntity>of(LlamaEntity::new, MobCategory.CREATURE).m_9770209(0.9F, 1.87F)
-    );
+    public static final EntityType<LlamaEntity> LLAMA = register("llama", EntityType.Builder.of(LlamaEntity::new, MobCategory.CREATURE).m_9770209(0.9F, 1.87F));
     public static final EntityType<LlamaSpitEntity> LLAMA_SPIT = register(
         "llama_spit", EntityType.Builder.<LlamaSpitEntity>of(LlamaSpitEntity::new, MobCategory.f_4501862).m_9770209(0.25F, 0.25F)
     );
@@ -310,9 +307,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<SkeletonHorseEntity> SKELETON_HORSE = register(
         "skeleton_horse", EntityType.Builder.of(SkeletonHorseEntity::new, MobCategory.CREATURE).m_9770209(1.3964844F, 1.6F)
     );
-    public static final EntityType<SlimeEntity> SLIME = register(
-        "slime", EntityType.Builder.<SlimeEntity>of(SlimeEntity::new, MobCategory.MONSTER).m_9770209(2.04F, 2.04F)
-    );
+    public static final EntityType<SlimeEntity> SLIME = register("slime", EntityType.Builder.of(SlimeEntity::new, MobCategory.MONSTER).m_9770209(2.04F, 2.04F));
     public static final EntityType<SmallFireballEntity> SMALL_FIREBALL = register(
         "small_fireball", EntityType.Builder.<SmallFireballEntity>of(SmallFireballEntity::new, MobCategory.f_4501862).m_9770209(0.3125F, 0.3125F)
     );
@@ -326,7 +321,7 @@ public class EntityType<T extends Entity> {
         "spectral_arrow", EntityType.Builder.<SpectralArrowEntity>of(SpectralArrowEntity::new, MobCategory.f_4501862).m_9770209(0.5F, 0.5F)
     );
     public static final EntityType<SpiderEntity> SPIDER = register(
-        "spider", EntityType.Builder.<SpiderEntity>of(SpiderEntity::new, MobCategory.MONSTER).m_9770209(1.4F, 0.9F)
+        "spider", EntityType.Builder.of(SpiderEntity::new, MobCategory.MONSTER).m_9770209(1.4F, 0.9F)
     );
     public static final EntityType<SquidEntity> SQUID = register(
         "squid", EntityType.Builder.of(SquidEntity::new, MobCategory.WATER_CREATURE).m_9770209(0.8F, 0.8F)
@@ -405,7 +400,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<FishingBobberEntity> FISHING_BOBBER = register(
         "fishing_bobber", EntityType.Builder.<FishingBobberEntity>empty(MobCategory.f_4501862).notSerializable().notSummonable().m_9770209(0.25F, 0.25F)
     );
-    private final Function<? super World, ? extends T> factory;
+    private final EntityType.C_3135507<T> factory;
     private final MobCategory type;
     private final boolean serializable;
     private final boolean summonable;
@@ -417,8 +412,7 @@ public class EntityType<T extends Entity> {
     private Identifier f_3485908;
     @Nullable
     private final Type<?> f_5975445;
-    private final float f_5391358;
-    private final float f_2918534;
+    private final C_9864909 f_3299993;
 
     private static <T extends Entity> EntityType<T> register(String string, EntityType.Builder<T> builder) {
         return Registry.register(Registry.ENTITY_TYPE, string, builder.build(string));
@@ -432,14 +426,13 @@ public class EntityType<T extends Entity> {
         return Registry.ENTITY_TYPE.m_6375686(Identifier.parse(string));
     }
 
-    public EntityType(Function<? super World, ? extends T> function, MobCategory mobCategory, boolean bl, boolean bl2, @Nullable Type<?> type, float f, float g) {
-        this.factory = function;
+    public EntityType(EntityType.C_3135507<T> c_3135507, MobCategory mobCategory, boolean bl, boolean bl2, @Nullable Type<?> type, C_9864909 c_9864909) {
+        this.factory = c_3135507;
         this.type = mobCategory;
         this.serializable = bl;
         this.summonable = bl2;
         this.f_5975445 = type;
-        this.f_5391358 = f;
-        this.f_2918534 = g;
+        this.f_3299993 = c_9864909;
     }
 
     @Nullable
@@ -582,16 +575,16 @@ public class EntityType<T extends Entity> {
     }
 
     public float m_2657486() {
-        return this.f_5391358;
+        return this.f_3299993.f_1239645;
     }
 
     public float m_7219569() {
-        return this.f_2918534;
+        return this.f_3299993.f_2243091;
     }
 
     @Nullable
     public T create(World world) {
-        return (T)this.factory.apply(world);
+        return this.factory.create(this, world);
     }
 
     @Nullable
@@ -617,6 +610,10 @@ public class EntityType<T extends Entity> {
     @Environment(EnvType.CLIENT)
     private static Entity create(World world, @Nullable EntityType<?> entityType) {
         return entityType == null ? null : entityType.create(world);
+    }
+
+    public C_9864909 m_5910661() {
+        return this.f_3299993;
     }
 
     public static Optional<EntityType<?>> m_2181933(NbtCompound nbtCompound) {
@@ -650,30 +647,106 @@ public class EntityType<T extends Entity> {
         }
     }
 
+    public int m_6972920() {
+        if (this == PLAYER) {
+            return 32;
+        } else if (this == ENDER_CRYSTAL) {
+            return 16;
+        } else if (this == ENDER_DRAGON
+            || this == TNT
+            || this == FALLING_BLOCK
+            || this == ITEM_FRAME
+            || this == LEASH_KNOT
+            || this == PAINTING
+            || this == ARMOR_STAND
+            || this == XP_ORB
+            || this == AREA_EFFECT_CLOUD
+            || this == EVOCATION_FANGS) {
+            return 10;
+        } else {
+            return this != FISHING_BOBBER
+                    && this != ARROW
+                    && this != SPECTRAL_ARROW
+                    && this != TRIDENT
+                    && this != SMALL_FIREBALL
+                    && this != DRAGON_FIREBALL
+                    && this != FIREBALL
+                    && this != WITHER_SKULL
+                    && this != SNOWBALL
+                    && this != LLAMA_SPIT
+                    && this != ENDER_PEARL
+                    && this != EYE_OF_ENDER_SIGNAL
+                    && this != EGG
+                    && this != POTION
+                    && this != XP_BOTTLE
+                    && this != FIREWORKS_ROCKET
+                    && this != ITEM
+                ? 5
+                : 4;
+        }
+    }
+
+    public int m_2647952() {
+        if (this == PLAYER || this == EVOCATION_FANGS) {
+            return 2;
+        } else if (this == EYE_OF_ENDER_SIGNAL) {
+            return 4;
+        } else if (this == FISHING_BOBBER) {
+            return 5;
+        } else if (this == SMALL_FIREBALL
+            || this == DRAGON_FIREBALL
+            || this == FIREBALL
+            || this == WITHER_SKULL
+            || this == SNOWBALL
+            || this == LLAMA_SPIT
+            || this == ENDER_PEARL
+            || this == EGG
+            || this == POTION
+            || this == XP_BOTTLE
+            || this == FIREWORKS_ROCKET
+            || this == TNT) {
+            return 10;
+        } else if (this == ARROW || this == SPECTRAL_ARROW || this == TRIDENT || this == ITEM || this == FALLING_BLOCK || this == XP_ORB) {
+            return 20;
+        } else {
+            return this != ITEM_FRAME && this != LEASH_KNOT && this != PAINTING && this != AREA_EFFECT_CLOUD && this != ENDER_CRYSTAL ? 3 : Integer.MAX_VALUE;
+        }
+    }
+
+    public boolean m_2773926() {
+        return this != PLAYER
+            && this != LLAMA_SPIT
+            && this != WITCHER
+            && this != BAT
+            && this != ITEM_FRAME
+            && this != LEASH_KNOT
+            && this != PAINTING
+            && this != ENDER_CRYSTAL
+            && this != EVOCATION_FANGS;
+    }
+
     public static class Builder<T extends Entity> {
-        private final Function<? super World, ? extends T> factory;
+        private final EntityType.C_3135507<T> factory;
         private final MobCategory type;
         private boolean serializable = true;
         private boolean summonable = true;
-        private float f_1297034 = -1.0F;
-        private float f_7312865 = -1.0F;
+        private C_9864909 f_4184271 = C_9864909.m_5297796(0.6F, 1.8F);
 
-        private Builder(Function<? super World, ? extends T> function, MobCategory mobCategory) {
-            this.factory = function;
+        private Builder(EntityType.C_3135507<T> c_3135507, MobCategory mobCategory) {
+            this.factory = c_3135507;
             this.type = mobCategory;
         }
 
-        public static <T extends Entity> EntityType.Builder<T> of(Function<? super World, ? extends T> function, MobCategory mobCategory) {
-            return new EntityType.Builder<>(function, mobCategory);
+        public static <T extends Entity> EntityType.Builder<T> of(EntityType.C_3135507<T> c_3135507, MobCategory mobCategory) {
+            return new EntityType.Builder<>(c_3135507, mobCategory);
         }
 
         public static <T extends Entity> EntityType.Builder<T> empty(MobCategory mobCategory) {
-            return new EntityType.Builder<>(world -> null, mobCategory);
+            return new EntityType.Builder<>((entityType, world) -> null, mobCategory);
         }
 
         public EntityType.Builder<T> m_9770209(float f, float g) {
-            this.f_1297034 = f;
-            this.f_7312865 = g;
+            this.f_4184271 = C_9864909.m_5297796(f, g);
             return this;
         }
 
@@ -703,8 +776,12 @@ public class EntityType<T extends Entity> {
                 }
             }
 
-            return new EntityType<>(this.factory, this.type, this.serializable, this.summonable, type, this.f_1297034, this.f_7312865);
+            return new EntityType<>(this.factory, this.type, this.serializable, this.summonable, type, this.f_4184271);
         }
+    }
+
+    public interface C_3135507<T extends Entity> {
+        T create(EntityType<T> entityType, World world);
     }
 }
 

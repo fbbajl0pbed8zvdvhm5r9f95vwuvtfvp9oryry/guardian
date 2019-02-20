@@ -28,8 +28,8 @@ public class SpawnerMinecartEntity extends MinecartEntity {
         }
     };
 
-    public SpawnerMinecartEntity(World world) {
-        super(EntityType.SPAWNER_MINECART, world);
+    public SpawnerMinecartEntity(EntityType<? extends SpawnerMinecartEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public SpawnerMinecartEntity(World world, double d, double e, double f) {

@@ -126,7 +126,7 @@ public class C_1227692 {
     private void m_9090857() {
         Set<ServerPlayerEntity> set = Sets.newHashSet();
 
-        for (ServerPlayerEntity serverPlayerEntity : this.f_9827613.getPlayers(ServerPlayerEntity.class, this.m_7003970())) {
+        for (ServerPlayerEntity serverPlayerEntity : ((ServerWorld)this.f_9827613).m_4312110(this.m_7003970())) {
             this.f_5371194.addPlayer(serverPlayerEntity);
             set.add(serverPlayerEntity);
         }
@@ -315,7 +315,7 @@ public class C_1227692 {
             float f = 13.0F;
             int i = 64;
 
-            for (PlayerEntity playerEntity : serverWorld.players) {
+            for (PlayerEntity playerEntity : serverWorld.m_2450655()) {
                 Vec3d vec3d = new Vec3d(playerEntity.x, playerEntity.y, playerEntity.z);
                 Vec3d vec3d2 = new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ());
                 float g = MathHelper.sqrt((vec3d2.x - vec3d.x) * (vec3d2.x - vec3d.x) + (vec3d2.z - vec3d.z) * (vec3d2.z - vec3d.z));

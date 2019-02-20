@@ -28,7 +28,8 @@ public class ItemColors {
             Items.LEATHER_HELMET,
             Items.LEATHER_CHESTPLATE,
             Items.LEATHER_LEGGINGS,
-            Items.LEATHER_BOOTS
+            Items.LEATHER_BOOTS,
+            Items.LEATHER_HORSE_ARMOR
         );
         itemColors.register((itemStack, i) -> GrassColors.getColor(0.5, 1.0), Blocks.TALL_GRASS, Blocks.LARGE_FERN);
         itemColors.register((itemStack, i) -> {

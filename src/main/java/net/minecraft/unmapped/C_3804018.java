@@ -9,5 +9,11 @@ public interface C_3804018 {
 
     @Environment(EnvType.CLIENT)
     float m_5506368();
+
+    @Environment(EnvType.CLIENT)
+    boolean m_9404959();
+
+    @Environment(EnvType.CLIENT)
+    boolean m_8959263();
 }
 

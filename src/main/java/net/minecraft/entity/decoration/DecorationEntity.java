@@ -29,11 +29,11 @@ public abstract class DecorationEntity extends Entity {
     @Nullable
     public Direction dir;
 
-    protected DecorationEntity(EntityType<?> entityType, World world) {
+    protected DecorationEntity(EntityType<? extends DecorationEntity> entityType, World world) {
         super(entityType, world);
     }
 
-    protected DecorationEntity(EntityType<?> entityType, World world, BlockPos blockPos) {
+    protected DecorationEntity(EntityType<? extends DecorationEntity> entityType, World world, BlockPos blockPos) {
         this(entityType, world);
         this.pos = blockPos;
     }
@@ -258,6 +258,10 @@ public abstract class DecorationEntity extends Entity {
 
     @Override
     public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
+    }
+
+    @Override
+    public void m_3885781() {
     }
 }
 

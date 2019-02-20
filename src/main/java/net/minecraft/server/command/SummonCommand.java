@@ -81,7 +81,7 @@ public class SummonCommand {
         ServerWorld serverWorld = commandSourceStack.getWorld();
         Entity entity = EntityType.m_9051744(nbtCompound2, serverWorld, entityx -> {
             entityx.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entityx.yaw, entityx.pitch);
-            return !serverWorld.m_2899463(entityx, true) ? null : entityx;
+            return !serverWorld.m_9634152(entityx) ? null : entityx;
         });
         if (entity == null) {
             throw COULD_NOT_SUMMON_EXCEPTION.create();

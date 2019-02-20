@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen;
 
 import com.google.common.base.Strings;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.Message;
@@ -9,7 +8,7 @@ import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.context.ParsedArgument;
-import com.mojang.brigadier.context.StringRange;
+import com.mojang.brigadier.context.SuggestionContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -71,7 +70,7 @@ public class ChatScreen extends Screen {
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.messageHistorySize = this.minecraft.gui.getChat().getRecentMessages().size();
-        this.chatField = new TextFieldWidget(0, this.textRenderer, 4, this.height - 12, this.width - 4, 12);
+        this.chatField = new TextFieldWidget(this.textRenderer, 4, this.height - 12, this.width - 4, 12);
         this.chatField.setMaxLength(256);
         this.chatField.setHasBorder(false);
         this.chatField.setFocused(true);
@@ -102,7 +101,7 @@ public class ChatScreen extends Screen {
         this.chatField.tick();
     }
 
-    private void onEdited(int i, String string) {
+    private void onEdited(String string) {
         String string2 = this.chatField.getText();
         this.hasEdits = !string2.equals(this.initialChatText);
         this.updateCommandInfo();
@@ -188,39 +187,39 @@ public class ChatScreen extends Screen {
     }
 
     private void updateCommandInfo() {
-        this.currentParse = null;
+        String string = this.chatField.getText();
+        if (this.currentParse != null && !this.currentParse.getReader().getString().equals(string)) {
+            this.currentParse = null;
+        }
+
         if (!this.keepSuggestions) {
             this.chatField.setSuggestion(null);
             this.suggestions = null;
         }
 
         this.commandUsage.clear();
-        String string = this.chatField.getText();
         StringReader stringReader = new StringReader(string);
         if (stringReader.canRead() && stringReader.peek() == '/') {
             stringReader.skip();
             CommandDispatcher<SuggestionProvider> commandDispatcher = this.minecraft.player.networkHandler.getCommands();
-            this.currentParse = commandDispatcher.parse(stringReader, this.minecraft.player.networkHandler.getSuggestionProvider());
-            if (this.suggestions == null || !this.keepSuggestions) {
-                StringReader stringReader2 = new StringReader(string.substring(0, Math.min(string.length(), this.chatField.getCursor())));
-                if (stringReader2.canRead() && stringReader2.peek() == '/') {
-                    stringReader2.skip();
-                    ParseResults<SuggestionProvider> parseResults = commandDispatcher.parse(
-                        stringReader2, this.minecraft.player.networkHandler.getSuggestionProvider()
-                    );
-                    this.pendingSuggestions = commandDispatcher.getCompletionSuggestions(parseResults);
-                    this.pendingSuggestions.thenRun(() -> {
-                        if (this.pendingSuggestions.isDone()) {
-                            this.m_7853319();
-                        }
-                    });
-                }
+            if (this.currentParse == null) {
+                this.currentParse = commandDispatcher.parse(stringReader, this.minecraft.player.networkHandler.getSuggestionProvider());
+            }
+
+            int i = this.chatField.getCursor();
+            if (i >= 1 && (this.suggestions == null || !this.keepSuggestions)) {
+                this.pendingSuggestions = commandDispatcher.getCompletionSuggestions(this.currentParse, i);
+                this.pendingSuggestions.thenRun(() -> {
+                    if (this.pendingSuggestions.isDone()) {
+                        this.m_7853319();
+                    }
+                });
             }
         } else {
             String string2 = string;
-            int i = getIndexOfLastWord(string2);
+            int j = getIndexOfLastWord(string2);
             Collection<String> collection = this.minecraft.player.networkHandler.getSuggestionProvider().getPlayerNames();
-            this.pendingSuggestions = SuggestionProvider.suggestMatching(collection, new SuggestionsBuilder(string2, i));
+            this.pendingSuggestions = SuggestionProvider.suggestMatching(collection, new SuggestionsBuilder(string2, j));
         }
     }
 
@@ -408,50 +407,26 @@ public class ChatScreen extends Screen {
 
     private void m_5913228(Formatting formatting) {
         CommandContextBuilder<SuggestionProvider> commandContextBuilder = this.currentParse.getContext();
-        CommandContextBuilder<SuggestionProvider> commandContextBuilder2 = commandContextBuilder.getLastChild();
-        if (!commandContextBuilder2.getNodes().isEmpty()) {
-            CommandNode<SuggestionProvider> commandNode;
-            int i;
-            if (this.currentParse.getReader().canRead()) {
-                Entry<CommandNode<SuggestionProvider>, StringRange> entry = Iterables.getLast(commandContextBuilder2.getNodes().entrySet());
-                commandNode = entry.getKey();
-                i = entry.getValue().getEnd() + 1;
-            } else if (commandContextBuilder2.getNodes().size() > 1) {
-                Entry<CommandNode<SuggestionProvider>, StringRange> entry2 = Iterables.get(
-                    commandContextBuilder2.getNodes().entrySet(), commandContextBuilder2.getNodes().size() - 2
-                );
-                commandNode = entry2.getKey();
-                i = entry2.getValue().getEnd() + 1;
-            } else {
-                if (commandContextBuilder == commandContextBuilder2 || commandContextBuilder2.getNodes().isEmpty()) {
-                    return;
-                }
+        SuggestionContext<SuggestionProvider> suggestionContext = commandContextBuilder.findSuggestionContext(this.chatField.getCursor());
+        Map<CommandNode<SuggestionProvider>, String> map = this.minecraft
+            .player
+            .networkHandler
+            .getCommands()
+            .getSmartUsage(suggestionContext.parent, this.minecraft.player.networkHandler.getSuggestionProvider());
+        List<String> list = Lists.newArrayList();
+        int i = 0;
 
-                Entry<CommandNode<SuggestionProvider>, StringRange> entry3 = Iterables.getLast(commandContextBuilder2.getNodes().entrySet());
-                commandNode = entry3.getKey();
-                i = entry3.getValue().getEnd() + 1;
+        for (Entry<CommandNode<SuggestionProvider>, String> entry : map.entrySet()) {
+            if (!(entry.getKey() instanceof LiteralCommandNode)) {
+                list.add(formatting + entry.getValue());
+                i = Math.max(i, this.textRenderer.getWidth(entry.getValue()));
             }
+        }
 
-            Map<CommandNode<SuggestionProvider>, String> map = this.minecraft
-                .player
-                .networkHandler
-                .getCommands()
-                .getSmartUsage(commandNode, this.minecraft.player.networkHandler.getSuggestionProvider());
-            List<String> list = Lists.newArrayList();
-            int m = 0;
-
-            for (Entry<CommandNode<SuggestionProvider>, String> entry4 : map.entrySet()) {
-                if (!(entry4.getKey() instanceof LiteralCommandNode)) {
-                    list.add(formatting + entry4.getValue());
-                    m = Math.max(m, this.textRenderer.getWidth(entry4.getValue()));
-                }
-            }
-
-            if (!list.isEmpty()) {
-                this.commandUsage.addAll(list);
-                this.commandUsagePosition = MathHelper.clamp(this.chatField.getScreenX(i) + this.textRenderer.getWidth(" "), 0, this.width - m);
-                this.commandUsageWidth = m;
-            }
+        if (!list.isEmpty()) {
+            this.commandUsage.addAll(list);
+            this.commandUsagePosition = MathHelper.clamp(this.chatField.getScreenX(suggestionContext.startPos), 0, this.width - i);
+            this.commandUsageWidth = i;
         }
     }
 

@@ -8,7 +8,7 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 public class UntamedActiveTargetGoal<T extends LivingEntity> extends ActiveTargetGoal<T> {
     private final TameableEntity pet;
 
-    public UntamedActiveTargetGoal(TameableEntity tameableEntity, Class<T> class_, boolean bl, @Nullable Predicate<? super T> predicate) {
+    public UntamedActiveTargetGoal(TameableEntity tameableEntity, Class<T> class_, boolean bl, @Nullable Predicate<LivingEntity> predicate) {
         super(tameableEntity, class_, 10, bl, false, predicate);
         this.pet = tameableEntity;
     }
@@ -20,7 +20,7 @@ public class UntamedActiveTargetGoal<T extends LivingEntity> extends ActiveTarge
 
     @Override
     public boolean shouldContinue() {
-        return this.targetFilter != null ? this.targetFilter.test(this.target) : super.shouldContinue();
+        return this.targetFilter != null ? this.targetFilter.m_8200193(this.mob, this.target) : super.shouldContinue();
     }
 }
 

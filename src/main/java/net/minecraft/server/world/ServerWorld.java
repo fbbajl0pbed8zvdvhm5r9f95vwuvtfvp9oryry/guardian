@@ -2,31 +2,34 @@ package net.minecraft.server.world;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Queues;
+import com.google.common.collect.Sets;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import java.io.IOException;
-import java.util.Collection;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -40,6 +43,7 @@ import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.living.mob.passive.Npc;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
@@ -60,7 +64,6 @@ import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
-import net.minecraft.server.EntityMap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.scoreboard.ServerScoreboard;
@@ -73,19 +76,15 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0971125;
+import net.minecraft.unmapped.C_3452584;
 import net.minecraft.unmapped.C_5142493;
 import net.minecraft.unmapped.C_5955367;
 import net.minecraft.unmapped.C_6613945;
 import net.minecraft.unmapped.C_8987975;
 import net.minecraft.unmapped.C_9126287;
 import net.minecraft.unmapped.C_9200083;
-import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.ProgressListener;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.TypeInstanceMultiMap;
-import net.minecraft.util.crash.CrashException;
-import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
@@ -125,14 +124,13 @@ import org.apache.logging.log4j.Logger;
 public class ServerWorld extends World {
     private static final Logger LOGGER = LogManager.getLogger();
     private final List<Entity> f_7188919 = Lists.newArrayList();
-    private final List<Entity> f_7558172 = Lists.newArrayList();
-    private final Int2ObjectHashMap<Entity> f_0274293 = new Int2ObjectHashMap<>();
-    private final List<Entity> f_7400791 = Lists.newArrayList();
-    private final List<BlockEntity> f_6564046 = Lists.newArrayList();
+    private final Int2ObjectMap<Entity> f_0274293 = new Int2ObjectOpenHashMap<>();
+    private final Map<UUID, Entity> entitiesByUuid = Maps.newHashMap();
+    private final Queue<Entity> f_8016715 = Queues.newArrayDeque();
+    private final List<ServerPlayerEntity> f_5712471 = Lists.newArrayList();
+    boolean f_5228135;
     private final MinecraftServer server;
     private final AlphaWorldStorage f_0577083;
-    private final EntityMap entityMap;
-    private final Map<UUID, Entity> entitiesByUuid = Maps.newHashMap();
     public boolean savingDisabled;
     private boolean allPlayersSleeping;
     private int idleTimeout;
@@ -143,10 +141,12 @@ public class ServerWorld extends World {
     private final ServerTickList<Fluid> fluidTicks = new ServerTickList<>(
         this, fluid -> fluid == null || fluid == Fluids.EMPTY, Registry.FLUID::getKey, Registry.FLUID::getOrDefault, this::tickFluid
     );
-    private final List<PathNavigation> f_7191413 = Lists.newArrayList();
+    private final Set<PathNavigation> f_8239955 = Sets.newHashSet();
     protected final VillageSiege villageSiege = new VillageSiege(this);
     private final ObjectLinkedOpenHashSet<BlockEvent> blockEvents = new ObjectLinkedOpenHashSet<>();
     private boolean ticking;
+    @Nullable
+    private final C_3452584 f_7328872;
 
     public ServerWorld(
         MinecraftServer minecraftServer,
@@ -168,6 +168,7 @@ public class ServerWorld extends World {
                 executor,
                 dimension.createChunkGenerator(),
                 minecraftServer.getPlayerManager().getChunkViewDistance(),
+                minecraftServer.getPlayerManager().getChunkViewDistance() - 2,
                 c_9126287,
                 () -> minecraftServer.getWorld(DimensionType.OVERWORLD).m_3847014()
             ),
@@ -176,7 +177,6 @@ public class ServerWorld extends World {
         );
         this.f_0577083 = alphaWorldStorage;
         this.server = minecraftServer;
-        this.entityMap = new EntityMap(this);
         this.portalForcer = new PortalForcer(this);
         this.initAmbientDarkness();
         this.initWeather();
@@ -189,45 +189,211 @@ public class ServerWorld extends World {
         if (!minecraftServer.isSingleplayer()) {
             this.getData().setDefaultGameMode(minecraftServer.getDefaultGameMode());
         }
+
+        this.f_7328872 = this.dimension.getType() == DimensionType.OVERWORLD ? new C_3452584(this) : null;
     }
 
-    @Override
     public void tick(BooleanSupplier booleanSupplier) {
+        C_5142493 c_5142493 = this.m_6826177();
         this.ticking = true;
-        super.tick(booleanSupplier);
+        c_5142493.push("world border");
+        this.getWorldBorder().tick();
+        c_5142493.swap("weather");
+        boolean bl = this.isRaining();
+        if (this.dimension.hasSkyLight()) {
+            if (this.getGameRules().getBoolean("doWeatherCycle")) {
+                int i = this.data.getClearWeatherTime();
+                if (i > 0) {
+                    this.data.setClearWeatherTime(--i);
+                    this.data.setThunderTime(this.data.isThundering() ? 1 : 2);
+                    this.data.setRainTime(this.data.isRaining() ? 1 : 2);
+                }
+
+                int j = this.data.getThunderTime();
+                if (j <= 0) {
+                    if (this.data.isThundering()) {
+                        this.data.setThunderTime(this.random.nextInt(12000) + 3600);
+                    } else {
+                        this.data.setThunderTime(this.random.nextInt(168000) + 12000);
+                    }
+                } else {
+                    this.data.setThunderTime(--j);
+                    if (j <= 0) {
+                        this.data.setThundering(!this.data.isThundering());
+                    }
+                }
+
+                int k = this.data.getRainTime();
+                if (k <= 0) {
+                    if (this.data.isRaining()) {
+                        this.data.setRainTime(this.random.nextInt(12000) + 12000);
+                    } else {
+                        this.data.setRainTime(this.random.nextInt(168000) + 12000);
+                    }
+                } else {
+                    this.data.setRainTime(--k);
+                    if (k <= 0) {
+                        this.data.setRaining(!this.data.isRaining());
+                    }
+                }
+            }
+
+            this.prevThunder = this.thunder;
+            if (this.data.isThundering()) {
+                this.thunder = (float)(this.thunder + 0.01);
+            } else {
+                this.thunder = (float)(this.thunder - 0.01);
+            }
+
+            this.thunder = MathHelper.clamp(this.thunder, 0.0F, 1.0F);
+            this.prevRain = this.rain;
+            if (this.data.isRaining()) {
+                this.rain = (float)(this.rain + 0.01);
+            } else {
+                this.rain = (float)(this.rain - 0.01);
+            }
+
+            this.rain = MathHelper.clamp(this.rain, 0.0F, 1.0F);
+        }
+
+        if (this.prevRain != this.rain) {
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain), this.dimension.getType());
+        }
+
+        if (this.prevThunder != this.thunder) {
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder), this.dimension.getType());
+        }
+
+        if (bl != this.isRaining()) {
+            if (bl) {
+                this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(2, 0.0F));
+            } else {
+                this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(1, 0.0F));
+            }
+
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain));
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder));
+        }
+
         if (this.getData().isHardcore() && this.getDifficulty() != Difficulty.HARD) {
             this.getData().setDifficulty(Difficulty.HARD);
         }
 
-        if (this.canSkipNight()) {
+        if (this.allPlayersSleeping
+            && this.f_5712471.stream().noneMatch(serverPlayerEntity -> !serverPlayerEntity.isSpectator() && !serverPlayerEntity.isSleepingLongEnough())) {
+            this.allPlayersSleeping = false;
             if (this.getGameRules().getBoolean("doDaylightCycle")) {
                 long l = this.data.getTimeOfDay() + 24000L;
                 this.setTimeOfDay(l - l % 24000L);
             }
 
-            this.wakeSleepingPlayers();
+            this.f_5712471.stream().filter(LivingEntity::isSleeping).forEach(serverPlayerEntity -> serverPlayerEntity.wakeUp(false, false, true));
+            if (this.getGameRules().getBoolean("doWeatherCycle")) {
+                this.clearWeather();
+            }
         }
 
-        int i = this.calculateAmbientDarkness(1.0F);
-        if (i != this.getAmbientDarkness()) {
-            this.setAmbientDarkness(i);
+        int m = this.calculateAmbientDarkness(1.0F);
+        if (m != this.getAmbientDarkness()) {
+            this.setAmbientDarkness(m);
         }
 
         this.tickTime();
-        this.m_6826177().push("chunkSource");
+        c_5142493.swap("chunkSource");
         this.getChunkSource().tick(booleanSupplier);
-        this.m_6826177().swap("tickPending");
-        this.doScheduledTicks();
-        this.m_6826177().swap("village");
+        c_5142493.swap("tickPending");
+        if (this.data.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
+            this.blockTicks.tick();
+            this.fluidTicks.tick();
+        }
+
+        c_5142493.swap("village");
         this.villages.tick();
         this.villageSiege.tick();
-        this.m_6826177().swap("portalForcer");
+        c_5142493.swap("portalForcer");
         this.portalForcer.tick(this.getTime());
-        this.m_6826177().swap("raid");
+        c_5142493.swap("raid");
         this.f_0417735.m_2469882();
-        this.m_6826177().pop();
+        if (this.f_7328872 != null) {
+            this.f_7328872.m_4717644();
+        }
+
+        c_5142493.swap("blockEvents");
         this.doBlockEvents();
         this.ticking = false;
+        c_5142493.swap("entities");
+        boolean bl2 = !this.f_5712471.isEmpty() || !this.m_3021222().isEmpty();
+        if (bl2) {
+            this.resetIdleTimeout();
+        }
+
+        if (bl2 || this.idleTimeout++ < 300) {
+            this.dimension.tick();
+            c_5142493.push("global");
+
+            for (int n = 0; n < this.f_7188919.size(); n++) {
+                Entity entity = this.f_7188919.get(n);
+                this.m_2655572(entityx -> {
+                    entityx.ticks++;
+                    entityx.tick();
+                }, entity);
+                if (entity.removed) {
+                    this.f_7188919.remove(n--);
+                }
+            }
+
+            c_5142493.swap("regular");
+            this.f_5228135 = true;
+            ObjectIterator<Entry<Entity>> objectIterator = this.f_0274293.int2ObjectEntrySet().iterator();
+
+            while (objectIterator.hasNext()) {
+                Entry<Entity> entry = objectIterator.next();
+                Entity entity2 = entry.getValue();
+                Entity entity3 = entity2.getMount();
+                if (!this.server.shouldSpawnAnimals() && (entity2 instanceof AnimalEntity || entity2 instanceof WaterMobEntity)) {
+                    entity2.remove();
+                }
+
+                if (!this.server.shouldSpawnNpcs() && entity2 instanceof Npc) {
+                    entity2.remove();
+                }
+
+                if (entity3 != null) {
+                    if (!entity3.removed && entity3.hasPassenger(entity2)) {
+                        continue;
+                    }
+
+                    entity2.stopRiding();
+                }
+
+                c_5142493.push("tick");
+                if (!entity2.removed && !(entity2 instanceof EnderDragonPart)) {
+                    this.m_2655572(this::m_0353329, entity2);
+                }
+
+                c_5142493.pop();
+                c_5142493.push("remove");
+                if (entity2.removed) {
+                    this.m_6548704(entity2);
+                    objectIterator.remove();
+                    this.m_6513038(entity2);
+                }
+
+                c_5142493.pop();
+            }
+
+            this.f_5228135 = false;
+
+            Entity entity4;
+            while ((entity4 = this.f_8016715.poll()) != null) {
+                this.m_0148025(entity4);
+            }
+
+            c_5142493.pop();
+            this.m_8255722();
+        }
+
+        c_5142493.pop();
     }
 
     public void m_0004286(WorldChunk worldChunk, int i) {
@@ -243,7 +409,7 @@ public class ServerWorld extends World {
                 LocalDifficulty localDifficulty = this.getLocalDifficulty(blockPos);
                 boolean bl2 = this.getGameRules().getBoolean("doMobSpawning") && this.random.nextDouble() < localDifficulty.get() * 0.01;
                 if (bl2) {
-                    SkeletonHorseEntity skeletonHorseEntity = new SkeletonHorseEntity(this);
+                    SkeletonHorseEntity skeletonHorseEntity = EntityType.SKELETON_HORSE.create(this);
                     skeletonHorseEntity.setIsTrap(true);
                     skeletonHorseEntity.setBreedingAge(0);
                     skeletonHorseEntity.setPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
@@ -303,7 +469,7 @@ public class ServerWorld extends World {
     protected BlockPos m_3452485(BlockPos blockPos) {
         BlockPos blockPos2 = this.getHeight(HeightMap.Type.MOTION_BLOCKING, blockPos);
         Box box = new Box(blockPos2, new BlockPos(blockPos2.getX(), this.getHeight(), blockPos2.getZ())).expand(3.0);
-        List<LivingEntity> list = this.getEntities(
+        List<LivingEntity> list = this.m_1263396(
             LivingEntity.class, box, livingEntity -> livingEntity != null && livingEntity.isAlive() && this.hasSkyAccess(livingEntity.getSourceBlockPos())
         );
         if (!list.isEmpty()) {
@@ -323,19 +489,19 @@ public class ServerWorld extends World {
 
     public void m_7705847() {
         this.allPlayersSleeping = false;
-        if (!this.players.isEmpty()) {
+        if (!this.f_5712471.isEmpty()) {
             int i = 0;
             int j = 0;
 
-            for (PlayerEntity playerEntity : this.players) {
-                if (playerEntity.isSpectator()) {
+            for (ServerPlayerEntity serverPlayerEntity : this.f_5712471) {
+                if (serverPlayerEntity.isSpectator()) {
                     i++;
-                } else if (playerEntity.isSleeping()) {
+                } else if (serverPlayerEntity.isSleeping()) {
                     j++;
                 }
             }
 
-            this.allPlayersSleeping = j > 0 && j >= this.players.size() - i;
+            this.allPlayersSleeping = j > 0 && j >= this.f_5712471.size() - i;
         }
     }
 
@@ -343,37 +509,11 @@ public class ServerWorld extends World {
         return this.server.getScoreboard();
     }
 
-    protected void wakeSleepingPlayers() {
-        this.allPlayersSleeping = false;
-
-        for (PlayerEntity playerEntity : this.players.stream().filter(PlayerEntity::isSleeping).collect(Collectors.toList())) {
-            playerEntity.wakeUp(false, false, true);
-        }
-
-        if (this.getGameRules().getBoolean("doWeatherCycle")) {
-            this.clearWeather();
-        }
-    }
-
     private void clearWeather() {
         this.data.setRainTime(0);
         this.data.setRaining(false);
         this.data.setThunderTime(0);
         this.data.setThundering(false);
-    }
-
-    public boolean canSkipNight() {
-        if (this.allPlayersSleeping && !this.isClient) {
-            for (PlayerEntity playerEntity : this.players) {
-                if (!playerEntity.isSpectator() && !playerEntity.isSleepingLongEnough()) {
-                    return false;
-                }
-            }
-
-            return true;
-        } else {
-            return false;
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -399,240 +539,8 @@ public class ServerWorld extends World {
         this.data.setSpawnZ(j);
     }
 
-    public void m_8024290() {
-        if (this.players.isEmpty() && this.m_3021222().isEmpty()) {
-            if (this.idleTimeout++ >= 300) {
-                return;
-            }
-        } else {
-            this.resetIdleTimeout();
-        }
-
-        this.dimension.tick();
-        C_5142493 c_5142493 = this.m_6826177();
-        c_5142493.push("entities");
-        c_5142493.push("global");
-
-        for (int i = 0; i < this.f_7188919.size(); i++) {
-            Entity entity = this.f_7188919.get(i);
-
-            try {
-                entity.ticks++;
-                entity.tick();
-            } catch (Throwable throwable) {
-                CrashReport crashReport = CrashReport.of(throwable, "Ticking entity");
-                CrashReportCategory crashReportCategory = crashReport.addCategory("Entity being ticked");
-                if (entity == null) {
-                    crashReportCategory.add("Entity", "~~NULL~~");
-                } else {
-                    entity.populateCrashReport(crashReportCategory);
-                }
-
-                throw new CrashException(crashReport);
-            }
-
-            if (entity.removed) {
-                this.f_7188919.remove(i--);
-            }
-        }
-
-        c_5142493.swap("remove");
-        this.m_3019798();
-        this.m_0364809();
-        c_5142493.swap("regular");
-
-        for (int j = 0; j < this.f_7558172.size(); j++) {
-            Entity entity2 = this.f_7558172.get(j);
-            Entity entity3 = entity2.getMount();
-            if (entity3 != null) {
-                if (!entity3.removed && entity3.hasPassenger(entity2)) {
-                    continue;
-                }
-
-                entity2.stopRiding();
-            }
-
-            c_5142493.push("tick");
-            if (!entity2.removed && !(entity2 instanceof ServerPlayerEntity)) {
-                try {
-                    this.tickEntity(entity2);
-                } catch (Throwable throwable2) {
-                    CrashReport crashReport2 = CrashReport.of(throwable2, "Ticking entity");
-                    CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Entity being ticked");
-                    entity2.populateCrashReport(crashReportCategory2);
-                    throw new CrashException(crashReport2);
-                }
-            }
-
-            c_5142493.pop();
-            c_5142493.push("remove");
-            if (this.m_2743401(entity2)) {
-                j--;
-            }
-
-            c_5142493.pop();
-        }
-
-        c_5142493.swap("blockEntities");
-        if (!this.f_6564046.isEmpty()) {
-            this.tickingBlockEntities.removeAll(this.f_6564046);
-            this.blockEntities.removeAll(this.f_6564046);
-            this.f_6564046.clear();
-        }
-
-        this.isTickingBlockEntities = true;
-        Iterator<BlockEntity> iterator = this.tickingBlockEntities.iterator();
-
-        while (iterator.hasNext()) {
-            BlockEntity blockEntity = iterator.next();
-            if (!blockEntity.isRemoved() && blockEntity.hasWorld()) {
-                BlockPos blockPos = blockEntity.getPos();
-                if (this.isChunkLoaded(blockPos) && this.getWorldBorder().contains(blockPos)) {
-                    try {
-                        c_5142493.push(() -> String.valueOf(BlockEntityType.getKey(blockEntity.getType())));
-                        ((Tickable)blockEntity).tick();
-                        c_5142493.pop();
-                    } catch (Throwable throwable3) {
-                        CrashReport crashReport3 = CrashReport.of(throwable3, "Ticking block entity");
-                        CrashReportCategory crashReportCategory3 = crashReport3.addCategory("Block entity being ticked");
-                        blockEntity.populateCrashReport(crashReportCategory3);
-                        throw new CrashException(crashReport3);
-                    }
-                }
-            }
-
-            if (blockEntity.isRemoved()) {
-                iterator.remove();
-                this.blockEntities.remove(blockEntity);
-                if (this.isChunkLoaded(blockEntity.getPos())) {
-                    this.getChunk(blockEntity.getPos()).removeBlockEntity(blockEntity.getPos());
-                }
-            }
-        }
-
-        this.isTickingBlockEntities = false;
-        c_5142493.swap("pendingBlockEntities");
-        if (!this.pendingBlockEntities.isEmpty()) {
-            for (int k = 0; k < this.pendingBlockEntities.size(); k++) {
-                BlockEntity blockEntity2 = this.pendingBlockEntities.get(k);
-                if (!blockEntity2.isRemoved()) {
-                    if (!this.blockEntities.contains(blockEntity2)) {
-                        this.addBlockEntity(blockEntity2);
-                    }
-
-                    if (this.isChunkLoaded(blockEntity2.getPos())) {
-                        WorldChunk worldChunk = this.getChunk(blockEntity2.getPos());
-                        BlockState blockState = worldChunk.getBlockState(blockEntity2.getPos());
-                        worldChunk.setBlockEntity(blockEntity2.getPos(), blockEntity2);
-                        this.notifyBlockChanged(blockEntity2.getPos(), blockState, blockState, 3);
-                    }
-                }
-            }
-
-            this.pendingBlockEntities.clear();
-        }
-
-        c_5142493.pop();
-        c_5142493.pop();
-    }
-
-    private boolean m_2743401(Entity entity) {
-        if (entity.removed) {
-            int i = entity.chunkX;
-            int j = entity.chunkZ;
-            if (entity.inChunk && this.isChunkLoaded(i, j)) {
-                this.m_0668165(i, j).removeEntity(entity);
-            }
-
-            this.f_7558172.remove(entity);
-            this.m_7730313(entity);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    private void m_3019798() {
-        this.f_7558172.removeAll(this.f_7400791);
-
-        for (int i = 0; i < this.f_7400791.size(); i++) {
-            Entity entity = this.f_7400791.get(i);
-            int j = entity.chunkX;
-            int k = entity.chunkZ;
-            if (entity.inChunk && this.isChunkLoaded(j, k)) {
-                this.m_0668165(j, k).removeEntity(entity);
-            }
-        }
-
-        for (int l = 0; l < this.f_7400791.size(); l++) {
-            this.m_7730313(this.f_7400791.get(l));
-        }
-
-        this.f_7400791.clear();
-    }
-
-    public void m_7280444(WorldChunk worldChunk) {
-        worldChunk.setLoaded(false);
-
-        for (BlockEntity blockEntity : worldChunk.getBlockEntities().values()) {
-            this.m_9689886(blockEntity);
-        }
-
-        for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : worldChunk.getEntities()) {
-            this.m_5599459(typeInstanceMultiMap);
-        }
-    }
-
-    public void m_5599459(Collection<Entity> collection) {
-        this.f_7400791.addAll(collection);
-    }
-
-    public void m_9689886(BlockEntity blockEntity) {
-        this.f_6564046.add(blockEntity);
-    }
-
-    protected void m_0364809() {
-        this.m_6826177().swap("players");
-
-        for (int i = 0; i < this.players.size(); i++) {
-            Entity entity = this.players.get(i);
-            Entity entity2 = entity.getMount();
-            if (entity2 != null) {
-                if (!entity2.removed && entity2.hasPassenger(entity)) {
-                    continue;
-                }
-
-                entity.stopRiding();
-            }
-
-            this.m_6826177().push("tick");
-            if (!entity.removed) {
-                try {
-                    this.tickEntity(entity);
-                } catch (Throwable throwable) {
-                    CrashReport crashReport = CrashReport.of(throwable, "Ticking player");
-                    CrashReportCategory crashReportCategory = crashReport.addCategory("Player being ticked");
-                    entity.populateCrashReport(crashReportCategory);
-                    throw new CrashException(crashReport);
-                }
-            }
-
-            this.m_6826177().pop();
-            this.m_6826177().push("remove");
-            this.m_2743401(entity);
-            this.m_6826177().pop();
-        }
-    }
-
     public void resetIdleTimeout() {
         this.idleTimeout = 0;
-    }
-
-    public void doScheduledTicks() {
-        if (this.data.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-            this.blockTicks.tick();
-            this.fluidTicks.tick();
-        }
     }
 
     private void tickFluid(ScheduledTick<Fluid> scheduledTick) {
@@ -649,38 +557,70 @@ public class ServerWorld extends World {
         }
     }
 
-    @Override
-    public void tickEntity(Entity entity) {
-        if (!this.shouldSpawnAnimals() && (entity instanceof AnimalEntity || entity instanceof WaterMobEntity)) {
-            entity.remove();
-        }
+    public void m_0353329(Entity entity) {
+        if (entity instanceof PlayerEntity || this.getChunkSource().m_9814056(entity)) {
+            entity.prevX = entity.x;
+            entity.prevY = entity.y;
+            entity.prevZ = entity.z;
+            entity.lastYaw = entity.yaw;
+            entity.lastPitch = entity.pitch;
+            if (entity.inChunk) {
+                entity.ticks++;
+                this.m_6826177().push(() -> Registry.ENTITY_TYPE.getKey(entity.getType()).toString());
+                entity.tick();
+                this.m_6826177().pop();
+            }
 
-        if (!this.shouldSpawnNpcs() && entity instanceof Npc) {
-            entity.remove();
+            this.m_3493995(entity);
+            if (entity.inChunk) {
+                for (Entity entity2 : entity.getPassengers()) {
+                    this.m_2173434(entity, entity2);
+                }
+            }
         }
-
-        super.tickEntity(entity);
     }
 
-    @Override
-    public void m_2810843(Entity entity) {
-        if (!this.shouldSpawnAnimals() && (entity instanceof AnimalEntity || entity instanceof WaterMobEntity)) {
-            entity.remove();
-        }
+    public void m_2173434(Entity entity, Entity entity2) {
+        if (entity2.removed || entity2.getMount() != entity) {
+            entity2.stopRiding();
+        } else if (entity2 instanceof PlayerEntity || this.getChunkSource().m_9814056(entity2)) {
+            entity2.prevX = entity2.x;
+            entity2.prevY = entity2.y;
+            entity2.prevZ = entity2.z;
+            entity2.lastYaw = entity2.yaw;
+            entity2.lastPitch = entity2.pitch;
+            if (entity2.inChunk) {
+                entity2.ticks++;
+                entity2.rideTick();
+            }
 
-        if (!this.shouldSpawnNpcs() && entity instanceof Npc) {
-            entity.remove();
+            this.m_3493995(entity2);
+            if (entity2.inChunk) {
+                for (Entity entity3 : entity2.getPassengers()) {
+                    this.m_2173434(entity2, entity3);
+                }
+            }
         }
-
-        super.m_2810843(entity);
     }
 
-    private boolean shouldSpawnNpcs() {
-        return this.server.shouldSpawnNpcs();
-    }
+    public void m_3493995(Entity entity) {
+        this.m_6826177().push("chunkCheck");
+        int i = MathHelper.floor(entity.x / 16.0);
+        int j = MathHelper.floor(entity.y / 16.0);
+        int k = MathHelper.floor(entity.z / 16.0);
+        if (!entity.inChunk || entity.chunkX != i || entity.chunkY != j || entity.chunkZ != k) {
+            if (entity.inChunk && this.isChunkLoaded(entity.chunkX, entity.chunkZ)) {
+                this.m_0668165(entity.chunkX, entity.chunkZ).removeEntity(entity, entity.chunkY);
+            }
 
-    private boolean shouldSpawnAnimals() {
-        return this.server.shouldSpawnAnimals();
+            if (!entity.resetTeleported() && !this.isChunkLoaded(i, k)) {
+                entity.inChunk = false;
+            } else {
+                this.m_0668165(i, k).addEntity(entity);
+            }
+        }
+
+        this.m_6826177().pop();
     }
 
     @Override
@@ -789,7 +729,7 @@ public class ServerWorld extends World {
     public List<Entity> m_2635271(@Nullable EntityType<?> entityType, Predicate<? super Entity> predicate) {
         List<Entity> list = Lists.newArrayList();
 
-        for (Entity entity : this.f_7558172) {
+        for (Entity entity : this.f_0274293.values()) {
             if ((entityType == null || entity.getType() == entityType) && predicate.test(entity)) {
                 list.add(entity);
             }
@@ -798,22 +738,40 @@ public class ServerWorld extends World {
         return list;
     }
 
-    public <T extends Entity> List<T> m_7831571(Class<? extends T> class_, Predicate<? super T> predicate) {
-        List<T> list = Lists.newArrayList();
+    public List<EnderDragonEntity> m_6656723() {
+        List<EnderDragonEntity> list = Lists.newArrayList();
 
-        for (Entity entity : this.f_7558172) {
-            if (class_.isAssignableFrom(entity.getClass()) && predicate.test((T)entity)) {
-                list.add((T)entity);
+        for (Entity entity : this.f_0274293.values()) {
+            if (entity instanceof EnderDragonEntity && entity.isAlive()) {
+                list.add((EnderDragonEntity)entity);
             }
         }
 
         return list;
     }
 
+    public List<ServerPlayerEntity> m_4312110(Predicate<? super ServerPlayerEntity> predicate) {
+        List<ServerPlayerEntity> list = Lists.newArrayList();
+
+        for (ServerPlayerEntity serverPlayerEntity : this.f_5712471) {
+            if (predicate.test(serverPlayerEntity)) {
+                list.add(serverPlayerEntity);
+            }
+        }
+
+        return list;
+    }
+
+    @Nullable
+    public ServerPlayerEntity m_2083645() {
+        List<ServerPlayerEntity> list = this.m_4312110(LivingEntity::isAlive);
+        return list.isEmpty() ? null : list.get(this.random.nextInt(list.size()));
+    }
+
     public Object2IntMap<MobCategory> m_4786041() {
         Object2IntMap<MobCategory> object2IntMap = new Object2IntOpenHashMap<>();
 
-        for (Entity entity : this.f_7558172) {
+        for (Entity entity : this.f_0274293.values()) {
             if (!(entity instanceof MobEntity) || !((MobEntity)entity).isPersistent()) {
                 MobCategory mobCategory = entity.getType().getType();
                 if (mobCategory != MobCategory.f_4501862) {
@@ -827,79 +785,57 @@ public class ServerWorld extends World {
 
     @Override
     public boolean addEntity(Entity entity) {
-        return this.m_3818482(entity, true);
+        return this.canAddEntity(entity);
     }
 
-    public boolean m_2899463(Entity entity, boolean bl) {
-        return this.m_3818482(entity, bl);
+    public boolean m_9634152(Entity entity) {
+        return this.canAddEntity(entity);
+    }
+
+    public void m_5061525(Entity entity) {
+        boolean bl = entity.teleporting;
+        entity.teleporting = true;
+        this.m_9634152(entity);
+        entity.teleporting = bl;
+        this.m_3493995(entity);
     }
 
     public void m_5206399(ServerPlayerEntity serverPlayerEntity) {
-        this.m_3818482(serverPlayerEntity, true);
+        this.m_7871031(serverPlayerEntity);
+        this.m_3493995(serverPlayerEntity);
     }
 
     public void m_7312114(ServerPlayerEntity serverPlayerEntity) {
-        this.m_3818482(serverPlayerEntity, true);
+        this.m_7871031(serverPlayerEntity);
+        this.m_3493995(serverPlayerEntity);
     }
 
     public void m_1347312(ServerPlayerEntity serverPlayerEntity) {
-        this.m_3818482(serverPlayerEntity, true);
+        this.m_7871031(serverPlayerEntity);
     }
 
     public void m_9622625(ServerPlayerEntity serverPlayerEntity) {
-        this.m_3818482(serverPlayerEntity, true);
+        this.m_7871031(serverPlayerEntity);
     }
 
-    public void m_6413919(Entity entity) {
-        this.m_3818482(entity, true);
-    }
-
-    private boolean m_3818482(Entity entity, boolean bl) {
-        if (!this.canAddEntity(entity)) {
-            return false;
+    private void m_7871031(ServerPlayerEntity serverPlayerEntity) {
+        Entity entity = this.entitiesByUuid.get(serverPlayerEntity.getUuid());
+        if (entity != null) {
+            LOGGER.warn("Force-added player with duplicate UUID {}", serverPlayerEntity.getUuid().toString());
+            entity.m_4210690();
+            this.m_9375965((ServerPlayerEntity)entity);
         }
 
-        ChunkAccess chunkAccess;
-        if (bl) {
-            chunkAccess = this.m_4529093(
-                MathHelper.floor(entity.x / 16.0),
-                MathHelper.floor(entity.z / 16.0),
-                ChunkStatus.FULL_CHUNK,
-                entity.teleporting || entity instanceof PlayerEntity
-            );
-            if (!(chunkAccess instanceof WorldChunk)) {
-                return false;
-            }
-        } else {
-            chunkAccess = null;
+        this.f_5712471.add(serverPlayerEntity);
+        this.m_7705847();
+        ChunkAccess chunkAccess = this.m_4529093(
+            MathHelper.floor(serverPlayerEntity.x / 16.0), MathHelper.floor(serverPlayerEntity.z / 16.0), ChunkStatus.FULL_CHUNK, true
+        );
+        if (chunkAccess instanceof WorldChunk) {
+            chunkAccess.addEntity(serverPlayerEntity);
         }
 
-        if (entity instanceof PlayerEntity) {
-            PlayerEntity playerEntity = (PlayerEntity)entity;
-            this.players.add(playerEntity);
-            this.m_7705847();
-        }
-
-        if (chunkAccess != null) {
-            chunkAccess.addEntity(entity);
-        }
-
-        this.f_7558172.add(entity);
-        this.getEntityMap().onEntityAdded(entity);
-        if (entity instanceof MobEntity) {
-            this.f_7191413.add(((MobEntity)entity).getNavigation());
-        }
-
-        this.f_0274293.put(entity.getNetworkId(), entity);
-        this.entitiesByUuid.put(entity.getUuid(), entity);
-        EnderDragonPart[] enderDragonParts = entity.getParts();
-        if (enderDragonParts != null) {
-            for (Entity entity2 : enderDragonParts) {
-                this.f_0274293.put(entity2.getNetworkId(), entity2);
-            }
-        }
-
-        return true;
+        this.m_0148025(serverPlayerEntity);
     }
 
     private boolean canAddEntity(Entity entity) {
@@ -908,24 +844,132 @@ public class ServerWorld extends World {
             return false;
         }
 
-        UUID uUID = entity.getUuid();
-        if (this.entitiesByUuid.containsKey(uUID)) {
-            Entity entity2 = this.entitiesByUuid.get(uUID);
-            if (this.f_7400791.contains(entity2)) {
-                this.f_7400791.remove(entity2);
-            } else {
-                if (!(entity instanceof PlayerEntity)) {
-                    LOGGER.warn("Keeping entity {} that already exists with UUID {}", EntityType.getKey(entity2.getType()), uUID.toString());
-                    return false;
-                }
-
-                LOGGER.warn("Force-added player with duplicate UUID {}", uUID.toString());
-            }
-
-            this.m_5774914(entity2);
+        if (this.m_1789660(entity)) {
+            return false;
         }
 
+        ChunkAccess chunkAccess = this.m_4529093(
+            MathHelper.floor(entity.x / 16.0), MathHelper.floor(entity.z / 16.0), ChunkStatus.FULL_CHUNK, entity.teleporting
+        );
+        if (!(chunkAccess instanceof WorldChunk)) {
+            return false;
+        }
+
+        chunkAccess.addEntity(entity);
+        this.m_0148025(entity);
         return true;
+    }
+
+    public void m_6413919(Entity entity) {
+        if (!this.m_1789660(entity)) {
+            this.m_0148025(entity);
+        }
+    }
+
+    private boolean m_1789660(Entity entity) {
+        Entity entity2 = this.entitiesByUuid.get(entity.getUuid());
+        if (entity2 == null) {
+            return false;
+        }
+
+        LOGGER.warn("Keeping entity {} that already exists with UUID {}", EntityType.getKey(entity2.getType()), entity.getUuid().toString());
+        return true;
+    }
+
+    public void m_8023272(WorldChunk worldChunk) {
+        this.f_2379447.addAll(worldChunk.getBlockEntities().values());
+        TypeInstanceMultiMap[] var2 = worldChunk.getEntities();
+        int var3 = var2.length;
+
+        for (int var4 = 0; var4 < var3; var4++) {
+            for (Entity entity : var2[var4]) {
+                if (!(entity instanceof ServerPlayerEntity)) {
+                    if (this.f_5228135) {
+                        throw new IllegalStateException("Removing entity while ticking!");
+                    }
+
+                    this.f_0274293.remove(entity.getNetworkId());
+                    this.m_6513038(entity);
+                }
+            }
+        }
+    }
+
+    public void m_6513038(Entity entity) {
+        if (entity instanceof EnderDragonEntity) {
+            for (EnderDragonPart enderDragonPart : ((EnderDragonEntity)entity).m_4042199()) {
+                enderDragonPart.remove();
+            }
+        }
+
+        this.entitiesByUuid.remove(entity.getUuid());
+        this.getChunkSource().m_5449126(entity);
+        if (entity instanceof ServerPlayerEntity) {
+            ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
+            this.f_5712471.remove(serverPlayerEntity);
+        }
+
+        this.getScoreboard().onEntityRemoved(entity);
+        if (entity instanceof MobEntity) {
+            this.f_8239955.remove(((MobEntity)entity).getNavigation());
+        }
+    }
+
+    private void m_0148025(Entity entity) {
+        if (this.f_5228135) {
+            this.f_8016715.add(entity);
+        } else {
+            this.f_0274293.put(entity.getNetworkId(), entity);
+            if (entity instanceof EnderDragonEntity) {
+                for (EnderDragonPart enderDragonPart : ((EnderDragonEntity)entity).m_4042199()) {
+                    this.f_0274293.put(enderDragonPart.getNetworkId(), enderDragonPart);
+                }
+            }
+
+            this.entitiesByUuid.put(entity.getUuid(), entity);
+            this.getChunkSource().m_2128961(entity);
+            if (entity instanceof MobEntity) {
+                this.f_8239955.add(((MobEntity)entity).getNavigation());
+            }
+        }
+    }
+
+    public void m_5094250(Entity entity) {
+        if (this.f_5228135) {
+            throw new IllegalStateException("Removing entity while ticking!");
+        }
+
+        this.m_6548704(entity);
+        this.f_0274293.remove(entity.getNetworkId());
+        this.m_6513038(entity);
+    }
+
+    private void m_6548704(Entity entity) {
+        ChunkAccess chunkAccess = this.m_4529093(entity.chunkX, entity.chunkZ, ChunkStatus.FULL_CHUNK, false);
+        if (chunkAccess instanceof WorldChunk) {
+            ((WorldChunk)chunkAccess).removeEntity(entity);
+        }
+    }
+
+    public void m_9375965(ServerPlayerEntity serverPlayerEntity) {
+        serverPlayerEntity.remove();
+        this.m_7705847();
+        this.m_5094250(serverPlayerEntity);
+    }
+
+    public void m_9623963(LightningBoltEntity lightningBoltEntity) {
+        this.f_7188919.add(lightningBoltEntity);
+        this.server
+            .getPlayerManager()
+            .sendPacket(
+                null,
+                lightningBoltEntity.x,
+                lightningBoltEntity.y,
+                lightningBoltEntity.z,
+                512.0,
+                this.dimension.getType(),
+                new AddGlobalEntityS2CPacket(lightningBoltEntity)
+            );
     }
 
     @Override
@@ -985,96 +1029,24 @@ public class ServerWorld extends World {
     @Override
     public void notifyBlockChanged(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
         this.getChunkSource().m_4669967(blockPos);
-        if (this.m_1243111(blockPos, blockState, blockState2)) {
-            for (PathNavigation pathNavigation : this.f_7191413) {
-                if (pathNavigation != null && !pathNavigation.hasDelayedRecomputation()) {
+        VoxelShape voxelShape = blockState.getCollisionShape(this, blockPos);
+        VoxelShape voxelShape2 = blockState2.getCollisionShape(this, blockPos);
+        if (VoxelShapes.overlap(voxelShape, voxelShape2, BooleanOp.NOT_EQUALS)) {
+            for (PathNavigation pathNavigation : this.f_8239955) {
+                if (!pathNavigation.hasDelayedRecomputation()) {
                     pathNavigation.m_0981076(blockPos);
                 }
             }
         }
     }
 
-    private boolean m_1243111(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
-        VoxelShape voxelShape = blockState.getCollisionShape(this, blockPos);
-        VoxelShape voxelShape2 = blockState2.getCollisionShape(this, blockPos);
-        return VoxelShapes.overlap(voxelShape, voxelShape2, BooleanOp.NOT_EQUALS);
-    }
-
-    public void m_2042679(Entity entity) {
-        if (entity.hasPassengers()) {
-            entity.yeetPassengers();
-        }
-
-        if (entity.isRiding()) {
-            entity.stopRiding();
-        }
-
-        entity.remove();
-        if (entity instanceof PlayerEntity) {
-            this.players.remove(entity);
-            this.m_7705847();
-            this.m_7730313(entity);
-        }
-    }
-
-    public void m_5774914(Entity entity) {
-        entity.setDropContents(false);
-        entity.remove();
-        if (entity instanceof PlayerEntity) {
-            this.players.remove(entity);
-            this.m_7705847();
-        }
-
-        this.m_2743401(entity);
-    }
-
-    protected void m_7730313(Entity entity) {
-        this.getEntityMap().onEntityRemoved(entity);
-        this.getScoreboard().onEntityRemoved(entity);
-        if (entity instanceof MobEntity) {
-            this.f_7191413.remove(((MobEntity)entity).getNavigation());
-        }
-
-        this.f_0274293.remove(entity.getNetworkId());
-        this.entitiesByUuid.remove(entity.getUuid());
-        EnderDragonPart[] enderDragonParts = entity.getParts();
-        if (enderDragonParts != null) {
-            for (Entity entity2 : enderDragonParts) {
-                this.f_0274293.remove(entity2.getNetworkId());
-            }
-        }
-    }
-
-    public boolean m_9623963(LightningBoltEntity lightningBoltEntity) {
-        this.f_7188919.add(lightningBoltEntity);
-        this.server
-            .getPlayerManager()
-            .sendPacket(
-                null,
-                lightningBoltEntity.x,
-                lightningBoltEntity.y,
-                lightningBoltEntity.z,
-                512.0,
-                this.dimension.getType(),
-                new AddGlobalEntityS2CPacket(lightningBoltEntity)
-            );
-        return true;
-    }
-
     @Override
     public void doEntityEvent(Entity entity, byte b) {
-        this.getEntityMap().sendPacketToAll(entity, new EntityEventS2CPacket(entity, b));
+        this.getChunkSource().m_0675996(entity, new EntityEventS2CPacket(entity, b));
     }
 
     public ServerChunkCache getChunkSource() {
         return (ServerChunkCache)super.getChunkSource();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public CompletableFuture<WorldChunk> m_3179829(int i, int j, boolean bl) {
-        return this.getChunkSource()
-            .m_5536108(i, j, ChunkStatus.FULL_CHUNK, bl)
-            .thenApply(either -> either.map(chunkAccess -> (WorldChunk)chunkAccess, c_7867660 -> null));
     }
 
     @Override
@@ -1090,15 +1062,21 @@ public class ServerWorld extends World {
             explosion.clearDamagedBlocks();
         }
 
-        for (PlayerEntity playerEntity : this.players) {
-            if (playerEntity.squaredDistanceTo(d, e, f) < 4096.0) {
-                ((ServerPlayerEntity)playerEntity)
-                    .networkHandler
-                    .sendPacket(new ExplosionS2CPacket(d, e, f, g, explosion.getDamagedBlocks(), explosion.getDamagedPlayers().get(playerEntity)));
+        for (ServerPlayerEntity serverPlayerEntity : this.f_5712471) {
+            if (serverPlayerEntity.squaredDistanceTo(d, e, f) < 4096.0) {
+                serverPlayerEntity.networkHandler
+                    .sendPacket(new ExplosionS2CPacket(d, e, f, g, explosion.getDamagedBlocks(), explosion.getDamagedPlayers().get(serverPlayerEntity)));
             }
         }
 
         return explosion;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public CompletableFuture<WorldChunk> m_3179829(int i, int j, boolean bl) {
+        return this.getChunkSource()
+            .m_5536108(i, j, ChunkStatus.FULL_CHUNK, bl)
+            .thenApply(either -> either.map(chunkAccess -> (WorldChunk)chunkAccess, c_7867660 -> null));
     }
 
     @Override
@@ -1138,30 +1116,6 @@ public class ServerWorld extends World {
         super.close();
     }
 
-    @Override
-    protected void tickWeather() {
-        boolean bl = this.isRaining();
-        super.tickWeather();
-        if (this.prevRain != this.rain) {
-            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain), this.dimension.getType());
-        }
-
-        if (this.prevThunder != this.thunder) {
-            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder), this.dimension.getType());
-        }
-
-        if (bl != this.isRaining()) {
-            if (bl) {
-                this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(2, 0.0F));
-            } else {
-                this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(1, 0.0F));
-            }
-
-            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain));
-            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder));
-        }
-    }
-
     public ServerTickList<Block> getBlockTicks() {
         return this.blockTicks;
     }
@@ -1174,10 +1128,6 @@ public class ServerWorld extends World {
     @Override
     public MinecraftServer getServer() {
         return this.server;
-    }
-
-    public EntityMap getEntityMap() {
-        return this.entityMap;
     }
 
     public PortalForcer getPortalForcer() {
@@ -1194,8 +1144,8 @@ public class ServerWorld extends World {
         );
         int l = 0;
 
-        for (int m = 0; m < this.players.size(); m++) {
-            ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)this.players.get(m);
+        for (int m = 0; m < this.f_5712471.size(); m++) {
+            ServerPlayerEntity serverPlayerEntity = this.f_5712471.get(m);
             if (this.sendParticlePacket(serverPlayerEntity, false, d, e, f, particleS2CPacket)) {
                 l++;
             }
@@ -1325,6 +1275,11 @@ public class ServerWorld extends World {
         }
 
         return bl2;
+    }
+
+    @Override
+    public List<ServerPlayerEntity> m_2450655() {
+        return this.f_5712471;
     }
 }
 

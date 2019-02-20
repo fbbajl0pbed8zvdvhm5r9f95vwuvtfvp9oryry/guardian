@@ -10,6 +10,7 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.monster.illager.EvokerEntity;
 import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -446,13 +447,13 @@ public class MansionPieces {
 
                 this.placeChestWithLoot(worldAccess, structureBox, random, blockPos, BuiltInLootTables.WOODLAND_MANSION, blockState);
             } else if ("Mage".equals(string)) {
-                EvokerEntity evokerEntity = new EvokerEntity(worldAccess.getWorld());
+                EvokerEntity evokerEntity = EntityType.EVOCATION_ILLAGER.create(worldAccess.getWorld());
                 evokerEntity.setPersistent();
                 evokerEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
                 worldAccess.addEntity(evokerEntity);
                 worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
             } else if ("Warrior".equals(string)) {
-                VindicatorEntity vindicatorEntity = new VindicatorEntity(worldAccess.getWorld());
+                VindicatorEntity vindicatorEntity = EntityType.VINDICATION_ILLAGER.create(worldAccess.getWorld());
                 vindicatorEntity.setPersistent();
                 vindicatorEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
                 vindicatorEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(vindicatorEntity)), C_6558498.f_9632671, null, null);

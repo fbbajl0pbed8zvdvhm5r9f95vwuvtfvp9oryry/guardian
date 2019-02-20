@@ -189,7 +189,7 @@ public class EntitySelector {
         } else {
             List<ServerPlayerEntity> list;
             if (this.isRestrictOtherWorlds()) {
-                list = commandSourceStack.getWorld().getPlayers(ServerPlayerEntity.class, predicate::test);
+                list = commandSourceStack.getWorld().m_4312110(predicate::test);
             } else {
                 list = Lists.newArrayList();
 

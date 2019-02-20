@@ -27,6 +27,8 @@ import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
@@ -54,15 +56,15 @@ public class AreaEffectCloudEntity extends Entity {
     private LivingEntity owner;
     private UUID ownerUuid;
 
-    public AreaEffectCloudEntity(World world) {
-        super(EntityType.AREA_EFFECT_CLOUD, world);
+    public AreaEffectCloudEntity(EntityType<? extends AreaEffectCloudEntity> entityType, World world) {
+        super(entityType, world);
         this.noClip = true;
         this.immuneToFire = true;
         this.setRadius(3.0F);
     }
 
     public AreaEffectCloudEntity(World world, double d, double e, double f) {
-        this(world);
+        this(EntityType.AREA_EFFECT_CLOUD, world);
         this.setPosition(d, e, f);
     }
 
@@ -75,14 +77,18 @@ public class AreaEffectCloudEntity extends Entity {
     }
 
     public void setRadius(float f) {
-        double d = this.x;
-        double e = this.y;
-        double g = this.z;
-        this.setSize(f * 2.0F, 0.5F);
-        this.setPosition(d, e, g);
         if (!this.world.isClient) {
             this.getSyncedData().set(RADIUS, f);
         }
+    }
+
+    @Override
+    public void m_3885781() {
+        double d = this.x;
+        double e = this.y;
+        double f = this.z;
+        super.m_3885781();
+        this.setPosition(d, e, f);
     }
 
     public float getRadius() {
@@ -250,7 +256,7 @@ public class AreaEffectCloudEntity extends Entity {
                 if (list.isEmpty()) {
                     this.affectedEntities.clear();
                 } else {
-                    List<LivingEntity> list2 = this.world.getEntities(LivingEntity.class, this.getShape());
+                    List<LivingEntity> list2 = this.world.m_8025410(LivingEntity.class, this.getShape());
                     if (!list2.isEmpty()) {
                         for (LivingEntity livingEntity : list2) {
                             if (!this.affectedEntities.containsKey(livingEntity) && livingEntity.isAffectedBySplashPotions()) {
@@ -401,7 +407,7 @@ public class AreaEffectCloudEntity extends Entity {
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         if (RADIUS.equals(dataAttribute)) {
-            this.setRadius(this.getRadius());
+            this.m_3885781();
         }
 
         super.onDataValueChanged(dataAttribute);
@@ -415,6 +421,11 @@ public class AreaEffectCloudEntity extends Entity {
     @Override
     public Packet<?> m_6528338() {
         return new AddEntityS2CPacket(this);
+    }
+
+    @Override
+    public C_9864909 m_7463743(C_7147563 c_7147563) {
+        return C_9864909.m_5297796(this.getRadius() * 2.0F, 0.5F);
     }
 }
 

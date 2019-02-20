@@ -419,7 +419,7 @@ public class NbtCompound implements NbtElement {
     }
 
     protected static String handleQuotesAndEscapes(String string) {
-        return SIMPLE_VALUE_PATTERN.matcher(string).matches() ? string : NbtString.of(string, true);
+        return SIMPLE_VALUE_PATTERN.matcher(string).matches() ? string : NbtString.of(string);
     }
 
     protected static Text handleQuotesAndEscapesPretty(String string) {
@@ -427,8 +427,10 @@ public class NbtCompound implements NbtElement {
             return new LiteralText(string).setFormatting(SYNTAX_HIGHLIGHT_KEY);
         }
 
-        Text text = new LiteralText(NbtString.of(string, false)).setFormatting(SYNTAX_HIGHLIGHT_KEY);
-        return new LiteralText("\"").append(text).append("\"");
+        String string2 = NbtString.of(string);
+        String string3 = string2.substring(0, 1);
+        Text text = new LiteralText(string2.substring(1, string2.length() - 1)).setFormatting(SYNTAX_HIGHLIGHT_KEY);
+        return new LiteralText(string3).append(text).append(string3);
     }
 
     @Override

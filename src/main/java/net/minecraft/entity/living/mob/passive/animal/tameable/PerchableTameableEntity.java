@@ -8,7 +8,7 @@ import net.minecraft.world.World;
 public abstract class PerchableTameableEntity extends TameableEntity {
     private int ticks;
 
-    protected PerchableTameableEntity(EntityType<?> entityType, World world) {
+    protected PerchableTameableEntity(EntityType<? extends PerchableTameableEntity> entityType, World world) {
         super(entityType, world);
     }
 
@@ -17,7 +17,7 @@ public abstract class PerchableTameableEntity extends TameableEntity {
         nbtCompound.putString("id", this.getTypeId());
         this.writeNbtWithoutId(nbtCompound);
         if (serverPlayerEntity.placeOnShoulder(nbtCompound)) {
-            serverPlayerEntity.getServerWorld().m_2042679(this);
+            this.remove();
             return true;
         } else {
             return false;

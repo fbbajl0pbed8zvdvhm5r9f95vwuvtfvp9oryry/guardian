@@ -3,6 +3,7 @@ package net.minecraft.entity;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.util.Pair;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -43,7 +44,6 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.BlockParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -66,7 +66,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.server.world.PortalForcer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -79,12 +78,15 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.unmapped.C_5953599;
+import net.minecraft.unmapped.C_7147563;
 import net.minecraft.unmapped.C_8075157;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
@@ -138,8 +140,6 @@ public abstract class Entity implements Nameable, CommandSource {
     protected boolean inCobweb;
     protected Vec3d f_8659401;
     public boolean removed;
-    private float width;
-    private float height;
     public float lastWalkDistance;
     public float walkDistance;
     public float distanceMoved;
@@ -168,6 +168,7 @@ public abstract class Entity implements Nameable, CommandSource {
     private static final DataAttribute<Boolean> CUSTOM_NAME_VISIBLE = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> SILENT = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> NO_GRAVITY = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<C_7147563> f_4390582 = SyncedData.registerSerializer(Entity.class, DataSerializers.f_3455605);
     public boolean inChunk;
     public int chunkX;
     public int chunkY;
@@ -195,12 +196,13 @@ public abstract class Entity implements Nameable, CommandSource {
     private boolean teleported;
     private final double[] pistonMovementDelta = new double[]{0.0, 0.0, 0.0};
     private long f_2391772;
+    private C_9864909 f_7700312;
+    private float f_3220851;
 
     public Entity(EntityType<?> entityType, World world) {
         this.type = entityType;
         this.world = world;
-        this.width = entityType.m_2657486();
-        this.height = entityType.m_7219569();
+        this.f_7700312 = entityType.m_5910661();
         this.setPosition(0.0, 0.0, 0.0);
         if (world != null) {
             this.dimension = world.dimension.getType();
@@ -213,12 +215,23 @@ public abstract class Entity implements Nameable, CommandSource {
         this.syncedData.register(CUSTOM_NAME, Optional.empty());
         this.syncedData.register(SILENT, false);
         this.syncedData.register(NO_GRAVITY, false);
+        this.syncedData.register(f_4390582, C_7147563.f_1911355);
         this.registerSyncedData();
-        this.setSize(entityType.m_2657486(), entityType.m_7219569());
+        this.f_3220851 = this.m_8288492(C_7147563.f_1911355, this.f_7700312);
     }
 
     public boolean isSpectator() {
         return false;
+    }
+
+    public final void m_4210690() {
+        if (this.hasPassengers()) {
+            this.yeetPassengers();
+        }
+
+        if (this.isRiding()) {
+            this.stopRiding();
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -295,26 +308,12 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    public void setDropContents(boolean bl) {
+    protected void m_4281816(C_7147563 c_7147563) {
+        this.syncedData.set(f_4390582, c_7147563);
     }
 
-    protected void setSize(float f, float g) {
-        if (f != this.width || g != this.height) {
-            float h = this.width;
-            this.width = f;
-            this.height = g;
-            if (this.width < h) {
-                double d = f / 2.0;
-                this.setShape(new Box(this.x - d, this.y, this.z - d, this.x + d, this.y + this.height, this.z + d));
-                return;
-            }
-
-            Box box = this.getShape();
-            this.setShape(new Box(box.minX, box.minY, box.minZ, box.minX + this.width, box.minY + this.height, box.minZ + this.width));
-            if (this.width > h && !this.firstTick && !this.world.isClient) {
-                this.move(MoverType.SELF, h - this.width, 0.0, h - this.width);
-            }
-        }
+    public C_7147563 m_8104683() {
+        return this.syncedData.get(f_4390582);
     }
 
     protected void setRotation(float f, float g) {
@@ -326,8 +325,8 @@ public abstract class Entity implements Nameable, CommandSource {
         this.x = d;
         this.y = e;
         this.z = f;
-        float g = this.width / 2.0F;
-        float h = this.height;
+        float g = this.f_7700312.f_1239645 / 2.0F;
+        float h = this.f_7700312.f_2243091;
         this.setShape(new Box(d - g, e, f - g, d + g, e + h, f + g));
     }
 
@@ -370,43 +369,7 @@ public abstract class Entity implements Nameable, CommandSource {
         this.lastZ = this.z;
         this.lastPitch = this.pitch;
         this.lastYaw = this.yaw;
-        if (!this.world.isClient && this.world instanceof ServerWorld) {
-            this.world.m_6826177().push("portal");
-            if (this.inPortal) {
-                MinecraftServer minecraftServer = this.world.getServer();
-                if (minecraftServer.isNetherAllowed()) {
-                    if (!this.isRiding()) {
-                        int i = this.getMaxNetherPortalTime();
-                        if (this.portalTime++ >= i) {
-                            this.portalTime = i;
-                            this.portalCooldown = this.getPortalCooldown();
-                            DimensionType dimensionType;
-                            if (this.world.dimension.getType() == DimensionType.NETHER) {
-                                dimensionType = DimensionType.OVERWORLD;
-                            } else {
-                                dimensionType = DimensionType.NETHER;
-                            }
-
-                            this.changeDimension(dimensionType);
-                        }
-                    }
-
-                    this.inPortal = false;
-                }
-            } else {
-                if (this.portalTime > 0) {
-                    this.portalTime -= 4;
-                }
-
-                if (this.portalTime < 0) {
-                    this.portalTime = 0;
-                }
-            }
-
-            this.tickPortalCooldown();
-            this.world.m_6826177().pop();
-        }
-
+        this.m_3878557();
         this.tickSprintingEffect();
         this.m_8392735();
         if (this.world.isClient) {
@@ -917,7 +880,7 @@ public abstract class Entity implements Nameable, CommandSource {
 
     private boolean isInWaterOrRain() {
         try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(this)) {
-            return this.world.isRaining(pooledMutable) || this.world.isRaining(pooledMutable.set(this.x, this.y + this.height, this.z));
+            return this.world.isRaining(pooledMutable) || this.world.isRaining(pooledMutable.set(this.x, this.y + this.f_7700312.f_2243091, this.z));
         }
     }
 
@@ -994,18 +957,18 @@ public abstract class Entity implements Nameable, CommandSource {
 
         float h = MathHelper.floor(this.getShape().minY);
 
-        for (int i = 0; i < 1.0F + this.width * 20.0F; i++) {
-            float j = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-            float k = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+        for (int i = 0; i < 1.0F + this.f_7700312.f_1239645 * 20.0F; i++) {
+            float j = (this.random.nextFloat() * 2.0F - 1.0F) * this.f_7700312.f_1239645;
+            float k = (this.random.nextFloat() * 2.0F - 1.0F) * this.f_7700312.f_1239645;
             this.world
                 .addParticle(
                     ParticleTypes.BUBBLE, this.x + j, h + 1.0F, this.z + k, this.velocityX, this.velocityY - this.random.nextFloat() * 0.2F, this.velocityZ
                 );
         }
 
-        for (int l = 0; l < 1.0F + this.width * 20.0F; l++) {
-            float m = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-            float n = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+        for (int l = 0; l < 1.0F + this.f_7700312.f_1239645 * 20.0F; l++) {
+            float m = (this.random.nextFloat() * 2.0F - 1.0F) * this.f_7700312.f_1239645;
+            float n = (this.random.nextFloat() * 2.0F - 1.0F) * this.f_7700312.f_1239645;
             this.world.addParticle(ParticleTypes.SPLASH, this.x + m, h + 1.0F, this.z + n, this.velocityX, this.velocityY, this.velocityZ);
         }
     }
@@ -1026,9 +989,9 @@ public abstract class Entity implements Nameable, CommandSource {
             this.world
                 .addParticle(
                     new BlockParticleOptions(ParticleTypes.BLOCK, blockState),
-                    this.x + (this.random.nextFloat() - 0.5) * this.width,
+                    this.x + (this.random.nextFloat() - 0.5) * this.f_7700312.f_1239645,
                     this.getShape().minY + 0.1,
-                    this.z + (this.random.nextFloat() - 0.5) * this.width,
+                    this.z + (this.random.nextFloat() - 0.5) * this.f_7700312.f_1239645,
                     -this.velocityX * 4.0,
                     1.5,
                     -this.velocityZ * 4.0
@@ -1561,9 +1524,9 @@ public abstract class Entity implements Nameable, CommandSource {
 
         try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             for (int i = 0; i < 8; i++) {
-                int j = MathHelper.floor(this.y + ((i >> 0) % 2 - 0.5F) * 0.1F + this.getEyeHeight());
-                int k = MathHelper.floor(this.x + ((i >> 1) % 2 - 0.5F) * this.width * 0.8F);
-                int l = MathHelper.floor(this.z + ((i >> 2) % 2 - 0.5F) * this.width * 0.8F);
+                int j = MathHelper.floor(this.y + ((i >> 0) % 2 - 0.5F) * 0.1F + this.f_3220851);
+                int k = MathHelper.floor(this.x + ((i >> 1) % 2 - 0.5F) * this.f_7700312.f_1239645 * 0.8F);
+                int l = MathHelper.floor(this.z + ((i >> 2) % 2 - 0.5F) * this.f_7700312.f_1239645 * 0.8F);
                 if (pooledMutable.getX() != k || pooledMutable.getY() != j || pooledMutable.getZ() != l) {
                     pooledMutable.set(k, j, l);
                     if (this.world.getBlockState(pooledMutable).isViewBlocking(this.world, pooledMutable)) {
@@ -1586,17 +1549,12 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public void rideTick() {
-        Entity entity = this.getMount();
-        if (this.isRiding() && entity.removed) {
-            this.stopRiding();
-        } else {
-            this.velocityX = 0.0;
-            this.velocityY = 0.0;
-            this.velocityZ = 0.0;
-            this.tick();
-            if (this.isRiding()) {
-                entity.updateRiderPositon(this);
-            }
+        this.velocityX = 0.0;
+        this.velocityY = 0.0;
+        this.velocityZ = 0.0;
+        this.tick();
+        if (this.isRiding()) {
+            this.getMount().updateRiderPositon(this);
         }
     }
 
@@ -1615,7 +1573,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public double getMountHeight() {
-        return this.height * 0.75;
+        return this.f_7700312.f_2243091 * 0.75;
     }
 
     public boolean startRiding(Entity entity) {
@@ -1726,10 +1684,12 @@ public abstract class Entity implements Nameable, CommandSource {
                 this.lastPortalPos = new BlockPos(blockPos);
                 BlockPattern.Match match = ((PortalBlock)Blocks.NETHER_PORTAL).findPortalShape(this.world, this.lastPortalPos);
                 double d = match.getForward().getAxis() == Direction.Axis.X ? match.getTopLeftFront().getZ() : match.getTopLeftFront().getX();
-                double e = match.getForward().getAxis() == Direction.Axis.X ? this.z : this.x;
-                e = Math.abs(
+                double e = Math.abs(
                     MathHelper.inverseLerp(
-                        e - (match.getForward().clockwiseY().getAxisDirection() == Direction.AxisDirection.NEGATIVE ? 1 : 0), d, d - match.getWidth()
+                        (match.getForward().getAxis() == Direction.Axis.X ? this.z : this.x)
+                            - (match.getForward().clockwiseY().getAxisDirection() == Direction.AxisDirection.NEGATIVE ? 1 : 0),
+                        d,
+                        d - match.getWidth()
                     )
                 );
                 double f = MathHelper.inverseLerp(this.y - 1.0, match.getTopLeftFront().getY(), match.getTopLeftFront().getY() - match.getHeight());
@@ -1741,8 +1701,39 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
+    protected void m_3878557() {
+        if (this.world instanceof ServerWorld) {
+            int i = this.getMaxNetherPortalTime();
+            if (this.inPortal) {
+                if (this.world.getServer().isNetherAllowed() && !this.isRiding() && this.portalTime++ >= i) {
+                    this.world.m_6826177().push("portal");
+                    this.portalTime = i;
+                    this.portalCooldown = this.getPortalCooldown();
+                    this.changeDimension(this.world.dimension.getType() == DimensionType.NETHER ? DimensionType.OVERWORLD : DimensionType.NETHER);
+                    this.world.m_6826177().pop();
+                }
+
+                this.inPortal = false;
+            } else {
+                if (this.portalTime > 0) {
+                    this.portalTime -= 4;
+                }
+
+                if (this.portalTime < 0) {
+                    this.portalTime = 0;
+                }
+            }
+
+            this.tickPortalCooldown();
+        }
+    }
+
     public int getPortalCooldown() {
         return 300;
+    }
+
+    public Iterable<ItemStack> getItemsInHands() {
+        return EMPTY_LIST;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1758,10 +1749,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
-    }
-
-    public Iterable<ItemStack> getItemsInHands() {
-        return EMPTY_LIST;
     }
 
     public Iterable<ItemStack> getArmor() {
@@ -1831,11 +1818,6 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getFlag(5);
     }
 
-    @Nullable
-    public AbstractTeam getTeam() {
-        return this.world.getScoreboard().getTeamOfMember(this.getScoreboardName());
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
         if (playerEntity.isSpectator()) {
@@ -1846,6 +1828,11 @@ public abstract class Entity implements Nameable, CommandSource {
         return abstractTeam != null && playerEntity != null && playerEntity.getTeam() == abstractTeam && abstractTeam.showFriendlyInvisibles()
             ? false
             : this.isInvisible();
+    }
+
+    @Nullable
+    public AbstractTeam getTeam() {
+        return this.world.getScoreboard().getTeamOfMember(this.getScoreboardName());
     }
 
     public boolean isAlliedTo(Entity entity) {
@@ -1975,11 +1962,6 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    @Nullable
-    public EnderDragonPart[] getParts() {
-        return null;
-    }
-
     public boolean is(Entity entity) {
         return this == entity;
     }
@@ -2052,55 +2034,54 @@ public abstract class Entity implements Nameable, CommandSource {
             ServerWorld serverWorld = minecraftServer.getWorld(dimensionType2);
             ServerWorld serverWorld2 = minecraftServer.getWorld(dimensionType);
             this.dimension = dimensionType;
-            if (dimensionType2 == DimensionType.THE_END && dimensionType == DimensionType.THE_END) {
-                serverWorld2 = minecraftServer.getWorld(DimensionType.OVERWORLD);
-                this.dimension = DimensionType.OVERWORLD;
-            }
-
-            ((ServerWorld)this.world).m_2042679(this);
-            this.removed = false;
+            this.m_4210690();
             this.world.m_6826177().push("reposition");
+            Vec3d vec3d = new Vec3d(this.velocityX, this.velocityY, this.velocityZ);
+            float f = 0.0F;
             BlockPos blockPos;
-            if (dimensionType == DimensionType.THE_END) {
+            if (dimensionType2 == DimensionType.THE_END && dimensionType == DimensionType.OVERWORLD) {
+                blockPos = serverWorld2.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, serverWorld2.getSpawnPoint());
+            } else if (dimensionType == DimensionType.THE_END) {
                 blockPos = serverWorld2.getForcedSpawnPoint();
             } else {
                 double d = this.x;
                 double e = this.z;
-                double f = 8.0;
-                if (dimensionType == DimensionType.NETHER) {
-                    d = MathHelper.clamp(d / 8.0, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
-                    e = MathHelper.clamp(e / 8.0, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
-                } else if (dimensionType == DimensionType.OVERWORLD) {
-                    d = MathHelper.clamp(d * 8.0, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
-                    e = MathHelper.clamp(e * 8.0, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
+                double g = 8.0;
+                if (dimensionType2 == DimensionType.OVERWORLD && dimensionType == DimensionType.NETHER) {
+                    d /= 8.0;
+                    e /= 8.0;
+                } else if (dimensionType2 == DimensionType.NETHER && dimensionType == DimensionType.OVERWORLD) {
+                    d *= 8.0;
+                    e *= 8.0;
                 }
 
-                d = MathHelper.clamp((int)d, -29999872, 29999872);
-                e = MathHelper.clamp((int)e, -29999872, 29999872);
-                float g = this.yaw;
-                this.setPositionAndAngles(d, this.y, e, 90.0F, 0.0F);
-                PortalForcer portalForcer = serverWorld2.getPortalForcer();
-                portalForcer.findNetherPortal(this, g);
-                blockPos = new BlockPos(this);
+                double h = Math.min(-2.9999872E7, serverWorld2.getWorldBorder().getMinX() + 16.0);
+                double i = Math.min(-2.9999872E7, serverWorld2.getWorldBorder().getMinZ() + 16.0);
+                double j = Math.min(2.9999872E7, serverWorld2.getWorldBorder().getMaxX() - 16.0);
+                double k = Math.min(2.9999872E7, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
+                d = MathHelper.clamp(d, h, j);
+                e = MathHelper.clamp(e, i, k);
+                Vec3d vec3d2 = this.getLastPortalOffset();
+                long l = ChunkPos.toLong(MathHelper.floor(d), MathHelper.floor(e));
+                blockPos = new BlockPos(d, this.y, e);
+                Pair<Vec3d, Pair<Vec3d, Integer>> pair = serverWorld2.getPortalForcer()
+                    .m_8635317(blockPos, new Vec3d(this.velocityX, this.velocityY, this.velocityZ), l, this.getLastPortalFacing(), vec3d2.x, vec3d2.y);
+                if (pair != null) {
+                    blockPos = new BlockPos(pair.getFirst());
+                    vec3d = pair.getSecond().getFirst();
+                    f = pair.getSecond().getSecond().intValue();
+                }
             }
 
-            serverWorld.m_2810843(this);
             this.world.m_6826177().swap("reloading");
             Entity entity = this.getType().create(serverWorld2);
             if (entity != null) {
                 entity.copyNbtFrom(this);
-                if (dimensionType2 == DimensionType.THE_END && dimensionType == DimensionType.THE_END) {
-                    BlockPos blockPos3 = serverWorld2.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, serverWorld2.getSpawnPoint());
-                    entity.refreshPositionAndAngles(blockPos3, entity.yaw, entity.pitch);
-                } else {
-                    entity.refreshPositionAndAngles(blockPos, entity.yaw, entity.pitch);
-                }
-
-                boolean bl = entity.teleporting;
-                entity.teleporting = true;
-                serverWorld2.m_6413919(entity);
-                entity.teleporting = bl;
-                serverWorld2.m_2810843(entity);
+                entity.refreshPositionAndAngles(blockPos, entity.yaw + f, entity.pitch);
+                entity.velocityX = vec3d.x;
+                entity.velocityY = vec3d.y;
+                entity.velocityZ = vec3d.z;
+                serverWorld2.m_5061525(entity);
             }
 
             this.removed = true;
@@ -2221,9 +2202,11 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public void teleport(double d, double e, double f) {
-        this.teleported = true;
-        this.setPositionAndAngles(d, e, f, this.yaw, this.pitch);
-        this.world.m_2810843(this);
+        if (this.world instanceof ServerWorld) {
+            this.teleported = true;
+            this.setPositionAndAngles(d, e, f, this.yaw, this.pitch);
+            ((ServerWorld)this.world).m_3493995(this);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -2232,6 +2215,30 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        if (f_4390582.equals(dataAttribute)) {
+            this.m_3885781();
+        }
+    }
+
+    public void m_3885781() {
+        C_9864909 c_9864909 = this.f_7700312;
+        C_7147563 c_7147563 = this.m_8104683();
+        C_9864909 c_98649092 = this.m_7463743(c_7147563);
+        this.f_7700312 = c_98649092;
+        this.f_3220851 = this.m_8288492(c_7147563, c_98649092);
+        if (c_98649092.f_1239645 < c_9864909.f_1239645) {
+            double d = c_98649092.f_1239645 / 2.0;
+            this.setShape(new Box(this.x - d, this.y, this.z - d, this.x + d, this.y + c_98649092.f_2243091, this.z + d));
+        } else {
+            Box box = this.getShape();
+            this.setShape(
+                new Box(box.minX, box.minY, box.minZ, box.minX + c_98649092.f_1239645, box.minY + c_98649092.f_2243091, box.minZ + c_98649092.f_1239645)
+            );
+            if (c_98649092.f_1239645 > c_9864909.f_1239645 && !this.firstTick && !this.world.isClient) {
+                float f = c_9864909.f_1239645 - c_98649092.f_1239645;
+                this.move(MoverType.SELF, f, 0.0, f);
+            }
+        }
     }
 
     public Direction getHorizontalFacing() {
@@ -2262,17 +2269,26 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.shape;
     }
 
+    public void setShape(Box box) {
+        this.shape = box;
+    }
+
     @Environment(EnvType.CLIENT)
     public Box getCullingShape() {
         return this.getShape();
     }
 
-    public void setShape(Box box) {
-        this.shape = box;
+    protected float m_8288492(C_7147563 c_7147563, C_9864909 c_9864909) {
+        return c_9864909.f_2243091 * 0.85F;
     }
 
-    public float getEyeHeight() {
-        return this.height * 0.85F;
+    public final float getEyeHeight() {
+        return this.f_3220851;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float m_9614935(C_7147563 c_7147563) {
+        return this.m_8288492(c_7147563, this.m_7463743(c_7147563));
     }
 
     public boolean replaceItem(int i, ItemStack itemStack) {
@@ -2582,14 +2598,18 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.f_6144386;
     }
 
-    public float m_2698934() {
-        return this.width;
+    public final float m_2698934() {
+        return this.f_7700312.f_1239645;
     }
 
-    public float m_1368493() {
-        return this.height;
+    public final float m_1368493() {
+        return this.f_7700312.f_2243091;
     }
 
     public abstract Packet<?> m_6528338();
+
+    public C_9864909 m_7463743(C_7147563 c_7147563) {
+        return this.type.m_5910661();
+    }
 }
 

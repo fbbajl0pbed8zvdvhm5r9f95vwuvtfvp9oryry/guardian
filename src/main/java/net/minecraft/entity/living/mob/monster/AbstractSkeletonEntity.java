@@ -39,6 +39,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -63,7 +65,7 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
         }
     };
 
-    protected AbstractSkeletonEntity(EntityType<?> entityType, World world) {
+    protected AbstractSkeletonEntity(EntityType<? extends AbstractSkeletonEntity> entityType, World world) {
         super(entityType, world);
         this.updateAttackType();
     }
@@ -221,7 +223,7 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
         return 1.74F;
     }
 

@@ -24,12 +24,12 @@ public class EvokerFangsEntity extends Entity {
     private LivingEntity owner;
     private UUID ownerUuid;
 
-    public EvokerFangsEntity(World world) {
-        super(EntityType.EVOCATION_FANGS, world);
+    public EvokerFangsEntity(EntityType<? extends EvokerFangsEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public EvokerFangsEntity(World world, double d, double e, double f, float g, int i, LivingEntity livingEntity) {
-        this(world);
+        this(EntityType.EVOCATION_FANGS, world);
         this.warmupTicks = i;
         this.setOwner(livingEntity);
         this.yaw = g * (180.0F / (float)Math.PI);
@@ -93,7 +93,7 @@ public class EvokerFangsEntity extends Entity {
             }
         } else if (--this.warmupTicks < 0) {
             if (this.warmupTicks == -8) {
-                for (LivingEntity livingEntity : this.world.getEntities(LivingEntity.class, this.getShape().grown(0.2, 0.0, 0.2))) {
+                for (LivingEntity livingEntity : this.world.m_8025410(LivingEntity.class, this.getShape().grown(0.2, 0.0, 0.2))) {
                     this.damage(livingEntity);
                 }
             }

@@ -38,12 +38,12 @@ public class C_8133245 {
             return 0;
         }
 
-        int i = world.players.size();
+        int i = world.m_2450655().size();
         if (i < 1) {
             return 0;
         }
 
-        PlayerEntity playerEntity = world.players.get(random.nextInt(i));
+        PlayerEntity playerEntity = world.m_2450655().get(random.nextInt(i));
         if (playerEntity.isSpectator()) {
             return 0;
         }

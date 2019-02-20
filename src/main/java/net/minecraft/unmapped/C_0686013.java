@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
@@ -24,9 +25,9 @@ public final class C_0686013 extends C_9800569<C_7132957.C_0119819, C_7132957> {
 
     @Override
     protected int m_4438850(long l, long m, int i) {
-        if (m == -1L) {
+        if (m == Long.MAX_VALUE) {
             return 15;
-        } else if (l == -1L) {
+        } else if (l == Long.MAX_VALUE) {
             return i + 15 - this.m_7295551(m);
         } else {
             return i >= 15 ? i : i + Math.max(1, this.m_6016370(l, m));
@@ -35,11 +36,11 @@ public final class C_0686013 extends C_9800569<C_7132957.C_0119819, C_7132957> {
 
     @Override
     protected void m_9412711(long l, int i, boolean bl) {
-        long m = BlockPos.blockToSectionPos(l);
+        long m = SectionPos.blockToSectionPos(l);
 
         for (Direction direction : f_4148195) {
             long n = BlockPos.offset(l, direction);
-            long o = BlockPos.blockToSectionPos(n);
+            long o = SectionPos.blockToSectionPos(n);
             if (m == o || this.f_5839032.m_3820382(o)) {
                 this.m_5889221(l, n, i, bl);
             }
@@ -49,8 +50,8 @@ public final class C_0686013 extends C_9800569<C_7132957.C_0119819, C_7132957> {
     @Override
     protected int m_4689243(long l, long m, int i) {
         int j = i;
-        if (-1L != m) {
-            int k = this.m_4438850(-1L, l, 0);
+        if (Long.MAX_VALUE != m) {
+            int k = this.m_4438850(Long.MAX_VALUE, l, 0);
             if (j > k) {
                 j = k;
             }
@@ -60,13 +61,13 @@ public final class C_0686013 extends C_9800569<C_7132957.C_0119819, C_7132957> {
             }
         }
 
-        long n = BlockPos.blockToSectionPos(l);
+        long n = SectionPos.blockToSectionPos(l);
         ChunkNibbleStorage chunkNibbleStorage = this.f_5839032.m_3117414(n, true);
 
         for (Direction direction : f_4148195) {
             long o = BlockPos.offset(l, direction);
             if (o != m) {
-                long p = BlockPos.blockToSectionPos(o);
+                long p = SectionPos.blockToSectionPos(o);
                 ChunkNibbleStorage chunkNibbleStorage2;
                 if (n == p) {
                     chunkNibbleStorage2 = chunkNibbleStorage;
@@ -93,7 +94,7 @@ public final class C_0686013 extends C_9800569<C_7132957.C_0119819, C_7132957> {
     @Override
     public void m_2866815(BlockPos blockPos, int i) {
         this.f_5839032.m_7860037();
-        this.m_2385119(-1L, blockPos.toLong(), 15 - i, true);
+        this.m_2385119(Long.MAX_VALUE, blockPos.toLong(), 15 - i, true);
     }
 }
 

@@ -13,7 +13,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -38,8 +38,8 @@ public class ZombiePigmanEntity extends ZombieEntity {
     private int angerSoundDelay;
     private UUID attackerUuid;
 
-    public ZombiePigmanEntity(World world) {
-        super(EntityType.ZOMBIE_PIGMAN, world);
+    public ZombiePigmanEntity(EntityType<? extends ZombiePigmanEntity> entityType, World world) {
+        super(entityType, world);
         this.immuneToFire = true;
     }
 
@@ -206,10 +206,10 @@ public class ZombiePigmanEntity extends ZombieEntity {
         }
 
         @Override
-        protected void setMobEntityTarget(PathFinderMobEntity pathFinderMobEntity, LivingEntity livingEntity) {
-            super.setMobEntityTarget(pathFinderMobEntity, livingEntity);
-            if (pathFinderMobEntity instanceof ZombiePigmanEntity) {
-                ((ZombiePigmanEntity)pathFinderMobEntity).getAngryTo(livingEntity);
+        protected void setMobEntityTarget(MobEntity mobEntity, LivingEntity livingEntity) {
+            super.setMobEntityTarget(mobEntity, livingEntity);
+            if (mobEntity instanceof ZombiePigmanEntity) {
+                ((ZombiePigmanEntity)mobEntity).getAngryTo(livingEntity);
             }
         }
     }

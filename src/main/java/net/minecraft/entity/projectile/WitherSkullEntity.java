@@ -25,8 +25,8 @@ import net.minecraft.world.explosion.Explosion;
 public class WitherSkullEntity extends ProjectileEntity {
     private static final DataAttribute<Boolean> CHARGED = SyncedData.registerSerializer(WitherSkullEntity.class, DataSerializers.BOOLEAN);
 
-    public WitherSkullEntity(World world) {
-        super(EntityType.WITHER_SKULL, world);
+    public WitherSkullEntity(EntityType<? extends WitherSkullEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public WitherSkullEntity(World world, LivingEntity livingEntity, double d, double e, double f) {

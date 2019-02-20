@@ -4,9 +4,8 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.ai.goal.MobEntityActiveTargetGoal;
-import net.minecraft.entity.ai.goal.MobEntityPlayerTargetGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -24,6 +23,8 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -44,13 +45,9 @@ public class SlimeEntity extends MobEntity implements Monster {
     public float lastStretch;
     private boolean wasOnGround;
 
-    protected SlimeEntity(EntityType<?> entityType, World world) {
+    public SlimeEntity(EntityType<? extends SlimeEntity> entityType, World world) {
         super(entityType, world);
         this.movementControl = new SlimeEntity.MovementControl(this);
-    }
-
-    public SlimeEntity(World world) {
-        this(EntityType.SLIME, world);
     }
 
     @Override
@@ -59,8 +56,9 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.goalSelector.addGoal(2, new SlimeEntity.AttackGoal(this));
         this.goalSelector.addGoal(3, new SlimeEntity.RandomDirectionGoal(this));
         this.goalSelector.addGoal(5, new SlimeEntity.JumpAroundGoal(this));
-        this.targetSelector.addGoal(1, new MobEntityPlayerTargetGoal(this));
-        this.targetSelector.addGoal(3, new MobEntityActiveTargetGoal(this, IronGolemEntity.class));
+        this.targetSelector
+            .addGoal(1, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, livingEntity -> Math.abs(livingEntity.y - this.y) <= 4.0));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
     }
 
     @Override
@@ -71,7 +69,6 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     protected void setSize(int i, boolean bl) {
         this.syncedData.set(SIZE, i);
-        this.setSize(0.51F * i, 0.51F * i);
         this.setPosition(this.x, this.y, this.z);
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(i * i);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.2F + 0.1F * i);
@@ -158,8 +155,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         if (SIZE.equals(dataAttribute)) {
-            int i = this.getSize();
-            this.setSize(0.51000005F * i, 0.51000005F * i);
+            this.m_3885781();
             this.yaw = this.headYaw;
             this.bodyYaw = this.headYaw;
             if (this.isInWater() && this.random.nextInt(20) == 0) {
@@ -219,8 +215,8 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     protected void damageTargetEntity(LivingEntity livingEntity) {
         int i = this.getSize();
-        if (this.canSee(livingEntity)
-            && this.squaredDistanceTo(livingEntity) < 0.6 * i * (0.6 * i)
+        if (this.squaredDistanceTo(livingEntity) < 0.6 * i * (0.6 * i)
+            && this.canSee(livingEntity)
             && livingEntity.takeDamage(DamageSource.mob(this), this.getDamageAmount())) {
             this.playSound(SoundEvents.ENTITY_SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.damageEntity(this, livingEntity);
@@ -228,8 +224,8 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public float getEyeHeight() {
-        return 0.625F * this.m_1368493();
+    protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
+        return 0.625F * c_9864909.f_2243091;
     }
 
     protected boolean isBig() {
@@ -324,6 +320,11 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     protected SoundEvent getJumpSound() {
         return this.isTiny() ? SoundEvents.ENTITY_SMALL_SLIME_JUMP : SoundEvents.ENTITY_SLIME_JUMP;
+    }
+
+    @Override
+    public C_9864909 m_7463743(C_7147563 c_7147563) {
+        return super.m_7463743(c_7147563).m_5423039(0.255F * this.getSize());
     }
 
     static class AttackGoal extends Goal {

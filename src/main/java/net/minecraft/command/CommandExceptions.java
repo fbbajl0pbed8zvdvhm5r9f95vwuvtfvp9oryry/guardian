@@ -25,6 +25,12 @@ public class CommandExceptions implements BuiltInExceptionProvider {
     private static final Dynamic2CommandExceptionType INTEGER_TOO_HIGH = new Dynamic2CommandExceptionType(
         (object, object2) -> new TranslatableText("argument.integer.big", object2, object)
     );
+    private static final Dynamic2CommandExceptionType f_7392300 = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableText("argument.long.low", object2, object)
+    );
+    private static final Dynamic2CommandExceptionType f_4350919 = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableText("argument.long.big", object2, object)
+    );
     private static final DynamicCommandExceptionType LITERAL_INCORRECT = new DynamicCommandExceptionType(
         object -> new TranslatableText("argument.literal.incorrect", object)
     );
@@ -44,6 +50,8 @@ public class CommandExceptions implements BuiltInExceptionProvider {
         object -> new TranslatableText("parsing.int.invalid", object)
     );
     private static final SimpleCommandExceptionType READER_EXPECTED_INT = new SimpleCommandExceptionType(new TranslatableText("parsing.int.expected"));
+    private static final DynamicCommandExceptionType f_3644176 = new DynamicCommandExceptionType(object -> new TranslatableText("parsing.long.invalid", object));
+    private static final SimpleCommandExceptionType f_7725442 = new SimpleCommandExceptionType(new TranslatableText("parsing.long.expected"));
     private static final DynamicCommandExceptionType READER_INVALID_DOUBLE = new DynamicCommandExceptionType(
         object -> new TranslatableText("parsing.double.invalid", object)
     );
@@ -98,6 +106,16 @@ public class CommandExceptions implements BuiltInExceptionProvider {
     }
 
     @Override
+    public Dynamic2CommandExceptionType longTooLow() {
+        return f_7392300;
+    }
+
+    @Override
+    public Dynamic2CommandExceptionType longTooHigh() {
+        return f_4350919;
+    }
+
+    @Override
     public DynamicCommandExceptionType literalIncorrect() {
         return LITERAL_INCORRECT;
     }
@@ -130,6 +148,16 @@ public class CommandExceptions implements BuiltInExceptionProvider {
     @Override
     public SimpleCommandExceptionType readerExpectedInt() {
         return READER_EXPECTED_INT;
+    }
+
+    @Override
+    public DynamicCommandExceptionType readerInvalidLong() {
+        return f_3644176;
+    }
+
+    @Override
+    public SimpleCommandExceptionType readerExpectedLong() {
+        return f_7725442;
     }
 
     @Override

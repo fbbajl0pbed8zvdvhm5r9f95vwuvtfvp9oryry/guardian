@@ -21,8 +21,8 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     private int transferCooldown = -1;
     private final BlockPos f_0016592 = BlockPos.ORIGIN;
 
-    public HopperMinecartEntity(World world) {
-        super(EntityType.HOPPER_MINECART, world);
+    public HopperMinecartEntity(EntityType<? extends HopperMinecartEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public HopperMinecartEntity(World world, double d, double e, double f) {
@@ -111,7 +111,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
             return true;
         }
 
-        List<ItemEntity> list = this.world.getEntities(ItemEntity.class, this.getShape().grown(0.25, 0.0, 0.25), EntityFilter.ALIVE);
+        List<ItemEntity> list = this.world.m_1263396(ItemEntity.class, this.getShape().grown(0.25, 0.0, 0.25), EntityFilter.ALIVE);
         if (!list.isEmpty()) {
             HopperBlockEntity.pickUpItem(this, list.get(0));
         }

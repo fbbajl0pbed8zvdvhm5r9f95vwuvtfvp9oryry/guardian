@@ -36,7 +36,9 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_7147563;
 import net.minecraft.unmapped.C_8075157;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -69,16 +71,16 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     private IntOpenHashSet f_6257753;
     private List<Entity> f_1852222;
 
-    protected AbstractArrowEntity(EntityType<?> entityType, World world) {
+    protected AbstractArrowEntity(EntityType<? extends AbstractArrowEntity> entityType, World world) {
         super(entityType, world);
     }
 
-    protected AbstractArrowEntity(EntityType<?> entityType, double d, double e, double f, World world) {
+    protected AbstractArrowEntity(EntityType<? extends AbstractArrowEntity> entityType, double d, double e, double f, World world) {
         this(entityType, world);
         this.setPosition(d, e, f);
     }
 
-    protected AbstractArrowEntity(EntityType<?> entityType, LivingEntity livingEntity, World world) {
+    protected AbstractArrowEntity(EntityType<? extends AbstractArrowEntity> entityType, LivingEntity livingEntity, World world) {
         this(entityType, livingEntity.x, livingEntity.y + livingEntity.getEyeHeight() - 0.1F, livingEntity.z, world);
         this.setOwner(livingEntity);
         if (livingEntity instanceof PlayerEntity) {
@@ -560,7 +562,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
 
         if (nbtCompound.contains("SoundEvent", 8)) {
-            this.f_4276843 = Registry.SOUND_EVENT.m_6375686(new Identifier(nbtCompound.getString("SoundEvent"))).orElse(null);
+            this.f_4276843 = Registry.SOUND_EVENT.m_6375686(new Identifier(nbtCompound.getString("SoundEvent"))).orElse(SoundEvents.ENTITY_ARROW_HIT);
         }
 
         this.m_4742221(nbtCompound.getBoolean("ShotFromCrossbow"));
@@ -620,7 +622,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_8288492(C_7147563 c_7147563, C_9864909 c_9864909) {
         return 0.0F;
     }
 

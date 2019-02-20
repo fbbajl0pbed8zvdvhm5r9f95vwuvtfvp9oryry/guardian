@@ -17,13 +17,15 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class WitherSkeletonEntity extends AbstractSkeletonEntity {
-    public WitherSkeletonEntity(World world) {
-        super(EntityType.WITHER_SKELETON, world);
+    public WitherSkeletonEntity(EntityType<? extends WitherSkeletonEntity> entityType, World world) {
+        super(entityType, world);
         this.immuneToFire = true;
     }
 
@@ -81,7 +83,7 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
         return 2.1F;
     }
 

@@ -18,8 +18,6 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -76,11 +74,9 @@ import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.resource.Identifier;
-import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.unmapped.C_0191314;
 import net.minecraft.unmapped.C_2206606;
-import net.minecraft.unmapped.C_5142493;
+import net.minecraft.unmapped.C_8764643;
 import net.minecraft.unmapped.C_9201077;
 import net.minecraft.unmapped.C_9875924;
 import net.minecraft.util.crash.CrashException;
@@ -94,7 +90,7 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class ParticleManager implements ResourceReloadListener {
+public class ParticleManager extends C_8764643 {
     private static final List<C_2206606> f_8113459 = ImmutableList.of(
         C_2206606.f_7709489, C_2206606.f_2208636, C_2206606.f_4999733, C_2206606.f_0247475, C_2206606.f_5866460
     );
@@ -105,7 +101,6 @@ public class ParticleManager implements ResourceReloadListener {
     private final Random random = new Random();
     private final Int2ObjectMap<ParticleFactory<?>> factories = new Int2ObjectOpenHashMap<>();
     private final Queue<Particle> queue = Queues.newArrayDeque();
-    private final TextureAtlas f_3595450;
     private final Set<Identifier> f_9010453 = Sets.newHashSet();
 
     private C_9875924 m_0341751(Collection<Identifier> collection) {
@@ -115,12 +110,12 @@ public class ParticleManager implements ResourceReloadListener {
             return new C_9875924() {
                 @Override
                 public TextureAtlasSprite m_1741368(int i, int j) {
-                    return ParticleManager.this.f_3595450.getSprite(identifier);
+                    return ParticleManager.this.m_1380731(identifier);
                 }
 
                 @Override
                 public TextureAtlasSprite m_1473339(Random random) {
-                    return ParticleManager.this.f_3595450.getSprite(identifier);
+                    return ParticleManager.this.m_1380731(identifier);
                 }
             };
         } else {
@@ -129,23 +124,22 @@ public class ParticleManager implements ResourceReloadListener {
                 @Override
                 public TextureAtlasSprite m_1741368(int i, int j) {
                     Identifier identifier = list.get(i * (list.size() - 1) / j);
-                    return ParticleManager.this.f_3595450.getSprite(identifier);
+                    return ParticleManager.this.m_1380731(identifier);
                 }
 
                 @Override
                 public TextureAtlasSprite m_1473339(Random random) {
                     Identifier identifier = list.get(random.nextInt(list.size()));
-                    return ParticleManager.this.f_3595450.getSprite(identifier);
+                    return ParticleManager.this.m_1380731(identifier);
                 }
             };
         }
     }
 
     public ParticleManager(World world, TextureManager textureManager) {
+        super(textureManager, TextureAtlas.f_0408333, "textures/particle");
         this.world = world;
         this.textureManager = textureManager;
-        this.f_3595450 = new TextureAtlas("textures/particle");
-        textureManager.register(TextureAtlas.f_0408333, this.f_3595450);
         this.registerFactories(collection -> {
             this.f_9010453.addAll(collection);
             return this.m_0341751(collection);
@@ -153,28 +147,8 @@ public class ParticleManager implements ResourceReloadListener {
     }
 
     @Override
-    public CompletableFuture<Void> m_4229852(
-        ResourceReloadListener.C_4125937 c_4125937,
-        ResourceManager resourceManager,
-        C_5142493 c_5142493,
-        C_5142493 c_51424932,
-        Executor executor,
-        Executor executor2
-    ) {
-        return CompletableFuture.<TextureAtlas.C_5897828>supplyAsync(() -> {
-            c_5142493.start();
-            c_5142493.push("particle_stitching");
-            TextureAtlas.C_5897828 c_5897828 = this.f_3595450.m_7090936(resourceManager, this.f_9010453, c_5142493);
-            c_5142493.pop();
-            c_5142493.stop();
-            return c_5897828;
-        }, executor).thenCompose(c_4125937::m_1060725).thenAcceptAsync(c_5897828 -> {
-            c_51424932.start();
-            c_51424932.push("particle_upload");
-            this.f_3595450.m_3299210(c_5897828);
-            c_51424932.pop();
-            c_51424932.stop();
-        }, executor2);
+    protected Iterable<Identifier> m_3011828() {
+        return this.f_9010453;
     }
 
     private void registerFactories(C_9201077 c_9201077) {

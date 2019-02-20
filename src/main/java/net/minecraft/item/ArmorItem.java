@@ -43,7 +43,7 @@ public class ArmorItem extends Item {
     public static ItemStack dispense(IBlockSource iBlockSource, ItemStack itemStack) {
         BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
         List<LivingEntity> list = iBlockSource.getWorld()
-            .getEntities(LivingEntity.class, new Box(blockPos), EntityFilter.NOT_SPECTATOR.and(new EntityFilter.CanPickUpItemsFilter(itemStack)));
+            .m_1263396(LivingEntity.class, new Box(blockPos), EntityFilter.NOT_SPECTATOR.and(new EntityFilter.CanPickUpItemsFilter(itemStack)));
         if (list.isEmpty()) {
             return ItemStack.EMPTY;
         }

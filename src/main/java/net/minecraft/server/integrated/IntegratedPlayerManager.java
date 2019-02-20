@@ -16,7 +16,7 @@ public class IntegratedPlayerManager extends PlayerManager {
 
     public IntegratedPlayerManager(IntegratedServer integratedServer) {
         super(integratedServer, 8);
-        this.updateViewDistance(10);
+        this.updateViewDistance(10, 8);
     }
 
     @Override

@@ -11,10 +11,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public abstract class PathFinderMobEntity extends MobEntity {
-    private BlockPos pos = BlockPos.ORIGIN;
-    private float villageRadius = -1.0F;
-
-    protected PathFinderMobEntity(EntityType<?> entityType, World world) {
+    protected PathFinderMobEntity(EntityType<? extends PathFinderMobEntity> entityType, World world) {
         super(entityType, world);
     }
 
@@ -35,41 +32,12 @@ public abstract class PathFinderMobEntity extends MobEntity {
         return !this.getNavigation().isDone();
     }
 
-    public boolean isInVillage() {
-        return this.isValidGoalTarget(new BlockPos(this));
-    }
-
-    public boolean isValidGoalTarget(BlockPos blockPos) {
-        return this.villageRadius == -1.0F ? true : this.pos.squaredDistanceTo(blockPos) < this.villageRadius * this.villageRadius;
-    }
-
-    public void setVillagePosAndRadius(BlockPos blockPos, int i) {
-        this.pos = blockPos;
-        this.villageRadius = i;
-    }
-
-    public BlockPos getPos() {
-        return this.pos;
-    }
-
-    public float getVillageRadius() {
-        return this.villageRadius;
-    }
-
-    public void resetVillageRadius() {
-        this.villageRadius = -1.0F;
-    }
-
-    public boolean inVillage() {
-        return this.villageRadius != -1.0F;
-    }
-
     @Override
     protected void updateLeashStatus() {
         super.updateLeashStatus();
         if (this.isLeashed() && this.getLeashHolder() != null && this.getLeashHolder().world == this.world) {
             Entity entity = this.getLeashHolder();
-            this.setVillagePosAndRadius(new BlockPos((int)entity.x, (int)entity.y, (int)entity.z), 5);
+            this.m_0826963(new BlockPos((int)entity.x, (int)entity.y, (int)entity.z), 5);
             float f = this.distanceTo(entity);
             if (this instanceof TameableEntity && ((TameableEntity)this).isSitting()) {
                 if (f > 10.0F) {

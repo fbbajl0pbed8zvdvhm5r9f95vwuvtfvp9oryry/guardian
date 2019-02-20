@@ -32,8 +32,8 @@ public class BlazeEntity extends MonsterEntity {
     private int fireActivation;
     private static final DataAttribute<Byte> BLAZE_FLAGS = SyncedData.registerSerializer(BlazeEntity.class, DataSerializers.BYTE);
 
-    public BlazeEntity(World world) {
-        super(EntityType.BLAZE, world);
+    public BlazeEntity(EntityType<? extends BlazeEntity> entityType, World world) {
+        super(entityType, world);
         this.setPathfindingPenalty(PathBlockingType.WATER, -1.0F);
         this.setPathfindingPenalty(PathBlockingType.LAVA, 8.0F);
         this.setPathfindingPenalty(PathBlockingType.DANGER_FIRE, 0.0F);

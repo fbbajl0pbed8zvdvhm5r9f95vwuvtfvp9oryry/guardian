@@ -12,8 +12,11 @@ import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_1872419;
 import net.minecraft.unmapped.C_3262860;
+import net.minecraft.unmapped.C_4029353;
 import net.minecraft.unmapped.C_7005302;
+import net.minecraft.unmapped.C_7117037;
 import net.minecraft.util.registry.Registry;
 
 public class Items {
@@ -697,17 +700,16 @@ public class Items {
     public static final Item WHEAT = m_9876836("wheat", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     public static final Item BREAD = m_9876836("bread", new FoodItem(5, 0.6F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
     public static final Item LEATHER_HELMET = m_9876836(
-        "leather_helmet", new DyeableArmorItem(BuiltInArmorTiers.LEATHER, EquipmentSlot.HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
+        "leather_helmet", new C_4029353(BuiltInArmorTiers.LEATHER, EquipmentSlot.HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
     );
     public static final Item LEATHER_CHESTPLATE = m_9876836(
-        "leather_chestplate",
-        new DyeableArmorItem(BuiltInArmorTiers.LEATHER, EquipmentSlot.CHEST, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
+        "leather_chestplate", new C_4029353(BuiltInArmorTiers.LEATHER, EquipmentSlot.CHEST, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
     );
     public static final Item LEATHER_LEGGINGS = m_9876836(
-        "leather_leggings", new DyeableArmorItem(BuiltInArmorTiers.LEATHER, EquipmentSlot.LEGS, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
+        "leather_leggings", new C_4029353(BuiltInArmorTiers.LEATHER, EquipmentSlot.LEGS, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
     );
     public static final Item LEATHER_BOOTS = m_9876836(
-        "leather_boots", new DyeableArmorItem(BuiltInArmorTiers.LEATHER, EquipmentSlot.FEET, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
+        "leather_boots", new C_4029353(BuiltInArmorTiers.LEATHER, EquipmentSlot.FEET, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
     );
     public static final Item CHAINMAIL_HELMET = m_9876836(
         "chainmail_helmet", new ArmorItem(BuiltInArmorTiers.CHAIN, EquipmentSlot.HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
@@ -1280,13 +1282,16 @@ public class Items {
         "armor_stand", new ArmorStandItem(new Item.Properties().maxStackSize(16).creativeModeTab(CreativeModeTab.DECORATIONS))
     );
     public static final Item IRON_HORSE_ARMOR = m_9876836(
-        "iron_horse_armor", new Item(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+        "iron_horse_armor", new C_1872419(5, "iron", new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
     );
     public static final Item GOLDEN_HORSE_ARMOR = m_9876836(
-        "golden_horse_armor", new Item(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+        "golden_horse_armor", new C_1872419(7, "gold", new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
     );
     public static final Item DIAMOND_HORSE_ARMOR = m_9876836(
-        "diamond_horse_armor", new Item(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+        "diamond_horse_armor", new C_1872419(11, "diamond", new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+    );
+    public static final Item LEATHER_HORSE_ARMOR = m_9876836(
+        "leather_horse_armor", new C_7117037(3, "leather", new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
     );
     public static final Item LEAD = m_9876836("lead", new LeadItem(new Item.Properties().creativeModeTab(CreativeModeTab.TOOLS)));
     public static final Item NAME_TAG = m_9876836("name_tag", new NameTagItem(new Item.Properties().creativeModeTab(CreativeModeTab.TOOLS)));

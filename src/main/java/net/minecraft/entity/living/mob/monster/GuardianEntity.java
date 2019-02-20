@@ -31,6 +31,8 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -52,16 +54,12 @@ public class GuardianEntity extends MonsterEntity {
     private boolean flopping;
     protected WanderAroundGoal wanderGoal;
 
-    protected GuardianEntity(EntityType<?> entityType, World world) {
+    public GuardianEntity(EntityType<? extends GuardianEntity> entityType, World world) {
         super(entityType, world);
         this.xpDrop = 10;
         this.movementControl = new GuardianEntity.GuardianMovementControl(this);
         this.tailAngle = this.random.nextFloat();
         this.prevTailAngle = this.tailAngle;
-    }
-
-    public GuardianEntity(World world) {
-        this(EntityType.GUARDIAN, world);
     }
 
     @Override
@@ -188,8 +186,8 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     @Override
-    public float getEyeHeight() {
-        return this.m_1368493() * 0.5F;
+    protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
+        return c_9864909.f_2243091 * 0.5F;
     }
 
     @Override

@@ -23,6 +23,7 @@ import net.minecraft.block.state.predicate.BlockPredicate;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhase;
@@ -196,7 +197,7 @@ public class DragonFight {
             this.placeExitPortal(false);
         }
 
-        List<EnderDragonEntity> list = this.world.m_7831571(EnderDragonEntity.class, EntityFilter.ALIVE);
+        List<EnderDragonEntity> list = this.world.m_6656723();
         if (list.isEmpty()) {
             this.dragonKilled = true;
         } else {
@@ -217,7 +218,7 @@ public class DragonFight {
     }
 
     private void findOrRespawnDragon() {
-        List<EnderDragonEntity> list = this.world.m_7831571(EnderDragonEntity.class, EntityFilter.ALIVE);
+        List<EnderDragonEntity> list = this.world.m_6656723();
         if (list.isEmpty()) {
             LOGGER.debug("Haven't seen the dragon, respawning it");
             this.createDragon();
@@ -322,7 +323,7 @@ public class DragonFight {
     private void updatePlayers() {
         Set<ServerPlayerEntity> set = Sets.newHashSet();
 
-        for (ServerPlayerEntity serverPlayerEntity : this.world.getPlayers(ServerPlayerEntity.class, VALID_PLAYER)) {
+        for (ServerPlayerEntity serverPlayerEntity : this.world.m_4312110(VALID_PLAYER)) {
             this.bossEvent.addPlayer(serverPlayerEntity);
             set.add(serverPlayerEntity);
         }
@@ -340,7 +341,7 @@ public class DragonFight {
         this.aliveCrystalCount = 0;
 
         for (EndIslandDecorator.C_2547748 c_2547748 : EndIslandDecorator.getPillars(this.world)) {
-            this.aliveCrystalCount = this.aliveCrystalCount + this.world.getEntities(EnderCrystalEntity.class, c_2547748.m_9269918()).size();
+            this.aliveCrystalCount = this.aliveCrystalCount + this.world.m_8025410(EnderCrystalEntity.class, c_2547748.m_9269918()).size();
         }
 
         LOGGER.debug("Found {} end crystals still alive", this.aliveCrystalCount);
@@ -404,7 +405,7 @@ public class DragonFight {
 
     private EnderDragonEntity createDragon() {
         this.world.getChunk(new BlockPos(0, 128, 0));
-        EnderDragonEntity enderDragonEntity = new EnderDragonEntity(this.world);
+        EnderDragonEntity enderDragonEntity = EntityType.ENDER_DRAGON.create(this.world);
         enderDragonEntity.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
         enderDragonEntity.setPositionAndAngles(0.0, 128.0, 0.0, this.world.random.nextFloat() * 360.0F, 0.0F);
         this.world.addEntity(enderDragonEntity);
@@ -466,7 +467,7 @@ public class DragonFight {
             BlockPos blockPos2 = blockPos.up(1);
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                List<EnderCrystalEntity> list2 = this.world.getEntities(EnderCrystalEntity.class, new Box(blockPos2.offset(direction, 2)));
+                List<EnderCrystalEntity> list2 = this.world.m_8025410(EnderCrystalEntity.class, new Box(blockPos2.offset(direction, 2)));
                 if (list2.isEmpty()) {
                     return;
                 }
@@ -503,7 +504,7 @@ public class DragonFight {
 
     public void resetCrystals() {
         for (EndIslandDecorator.C_2547748 c_2547748 : EndIslandDecorator.getPillars(this.world)) {
-            for (EnderCrystalEntity enderCrystalEntity : this.world.getEntities(EnderCrystalEntity.class, c_2547748.m_9269918())) {
+            for (EnderCrystalEntity enderCrystalEntity : this.world.m_8025410(EnderCrystalEntity.class, c_2547748.m_9269918())) {
                 enderCrystalEntity.setInvulnerable(false);
                 enderCrystalEntity.setBeamTarget(null);
             }

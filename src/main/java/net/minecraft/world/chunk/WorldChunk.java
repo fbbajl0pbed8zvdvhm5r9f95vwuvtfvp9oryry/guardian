@@ -26,15 +26,14 @@ import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.ChunkHolder;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_5079592;
 import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.crash.CrashException;
@@ -462,16 +461,6 @@ public class WorldChunk implements ChunkAccess {
             this.f_7235420.accept(this);
             this.f_7235420 = null;
         }
-
-        this.loaded = true;
-        this.world.loadEntities(this.blockEntities.values());
-        if (this.world instanceof ServerWorld) {
-            for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : this.entities) {
-                typeInstanceMultiMap.stream()
-                    .filter(entity -> !(entity instanceof PlayerEntity))
-                    .forEach(entity -> ((ServerWorld)this.world).m_2899463(entity, false));
-            }
-        }
     }
 
     public void markDirty() {
@@ -492,9 +481,8 @@ public class WorldChunk implements ChunkAccess {
                             list.add(entity2);
                         }
 
-                        EnderDragonPart[] enderDragonParts = entity2.getParts();
-                        if (enderDragonParts != null) {
-                            for (EnderDragonPart enderDragonPart : enderDragonParts) {
+                        if (entity2 instanceof EnderDragonEntity) {
+                            for (EnderDragonPart enderDragonPart : ((EnderDragonEntity)entity2).m_4042199()) {
                                 if (enderDragonPart != entity
                                     && enderDragonPart.getShape().intersects(box)
                                     && (predicate == null || predicate.test(enderDragonPart))) {
@@ -547,22 +535,9 @@ public class WorldChunk implements ChunkAccess {
         return this.pos;
     }
 
-    public boolean isEmpty(int i, int j) {
-        if (i < 0) {
-            i = 0;
-        }
-
-        if (j >= 256) {
-            j = 255;
-        }
-
-        for (int k = i; k <= j; k += 16) {
-            if (!WorldChunkSection.m_4623511(this.sections[k >> 4])) {
-                return false;
-            }
-        }
-
-        return true;
+    @Override
+    public Biome[] getBiomes() {
+        return this.biomes;
     }
 
     @Environment(EnvType.CLIENT)
@@ -602,11 +577,6 @@ public class WorldChunk implements ChunkAccess {
         for (BlockEntity blockEntity : this.blockEntities.values()) {
             blockEntity.clearBlockCache();
         }
-    }
-
-    @Override
-    public Biome[] getBiomes() {
-        return this.biomes;
     }
 
     public boolean isLoaded() {

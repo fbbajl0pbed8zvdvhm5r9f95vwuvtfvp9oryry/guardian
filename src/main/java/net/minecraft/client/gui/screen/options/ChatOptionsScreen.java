@@ -5,31 +5,30 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.DoubleOptionSliderWidget;
-import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class ChatOptionsScreen extends Screen {
-    private static final GameOptions.Option[] CHAT_OPTIONS = new GameOptions.Option[]{
-        GameOptions.Option.CHAT_VISIBILITY,
-        GameOptions.Option.CHAT_COLOR,
-        GameOptions.Option.CHAT_LINKS,
-        GameOptions.Option.CHAT_OPACITY,
-        GameOptions.Option.CHAT_LINKS_PROMPT,
-        GameOptions.Option.CHAT_SCALE,
-        GameOptions.Option.CHAT_HEIGHT_FOCUSED,
-        GameOptions.Option.CHAT_HEIGHT_UNFOCUSED,
-        GameOptions.Option.CHAT_WIDTH,
-        GameOptions.Option.REDUCED_DEBUG_INFO,
-        GameOptions.Option.NARRATOR,
-        GameOptions.Option.AUTO_SUGGESTIONS
+    private static final Option[] CHAT_OPTIONS = new Option[]{
+        Option.CHAT_VISIBILITY,
+        Option.CHAT_COLOR,
+        Option.CHAT_LINKS,
+        Option.CHAT_OPACITY,
+        Option.CHAT_LINKS_PROMPT,
+        Option.CHAT_SCALE,
+        Option.CHAT_HEIGHT_FOCUSED,
+        Option.CHAT_HEIGHT_UNFOCUSED,
+        Option.CHAT_WIDTH,
+        Option.REDUCED_DEBUG_INFO,
+        Option.NARRATOR,
+        Option.AUTO_SUGGESTIONS
     };
     private final Screen parent;
     private final GameOptions options;
     private String chatOptionsTitle;
-    private OptionButtonWidget narratorToggleButton;
+    private ButtonWidget narratorToggleButton;
 
     public ChatOptionsScreen(Screen screen, GameOptions gameOptions) {
         this.parent = screen;
@@ -41,44 +40,30 @@ public class ChatOptionsScreen extends Screen {
         this.chatOptionsTitle = I18n.translate("options.chat.title");
         int i = 0;
 
-        for (GameOptions.Option option : CHAT_OPTIONS) {
-            if (option.isFloat()) {
-                this.addButton(
-                    new DoubleOptionSliderWidget(this.minecraft, option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option)
-                );
-            } else {
-                OptionButtonWidget optionButtonWidget = new OptionButtonWidget(
-                    option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option, this.options.getAsString(option)
-                ) {
-                    @Override
-                    public void click(double d, double e) {
-                        ChatOptionsScreen.this.options.set(this.getOption(), 1);
-                        this.setMessage(ChatOptionsScreen.this.options.getAsString(GameOptions.Option.byId(this.id)));
-                    }
-                };
-                this.addButton(optionButtonWidget);
-                if (option == GameOptions.Option.NARRATOR) {
-                    this.narratorToggleButton = optionButtonWidget;
-                    optionButtonWidget.active = NarratorChatListener.INSTANCE.isActive();
-                }
+        for (Option option : CHAT_OPTIONS) {
+            int j = this.width / 2 - 155 + i % 2 * 160;
+            int k = this.height / 6 + 24 * (i >> 1);
+            ButtonWidget buttonWidget = option.createButton(this.minecraft.options, j, k, 150);
+            this.addButton(buttonWidget);
+            if (option == Option.NARRATOR) {
+                this.narratorToggleButton = buttonWidget;
+                buttonWidget.active = NarratorChatListener.INSTANCE.isActive();
             }
 
             i++;
         }
 
-        this.addButton(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 144, I18n.translate("gui.done")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 6 + 144, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
-                ChatOptionsScreen.this.minecraft.options.save();
                 ChatOptionsScreen.this.minecraft.openScreen(ChatOptionsScreen.this.parent);
             }
         });
     }
 
     @Override
-    public void close() {
+    public void removed() {
         this.minecraft.options.save();
-        super.close();
     }
 
     @Override
@@ -89,7 +74,7 @@ public class ChatOptionsScreen extends Screen {
     }
 
     public void updateNarratorButtonText() {
-        this.narratorToggleButton.setMessage(this.options.getAsString(GameOptions.Option.byId(this.narratorToggleButton.id)));
+        this.narratorToggleButton.setMessage(Option.NARRATOR.m_5005098(this.options));
     }
 }
 

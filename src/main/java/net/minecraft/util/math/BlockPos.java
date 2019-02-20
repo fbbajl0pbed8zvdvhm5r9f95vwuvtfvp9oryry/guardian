@@ -10,12 +10,10 @@ import java.util.stream.StreamSupport;
 import javax.annotation.concurrent.Immutable;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.entity.Entity;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.minecraft.unmapped.C_4589341;
 
 @Immutable
 public class BlockPos extends Vec3i {
-    private static final Logger LOGGER = LogManager.getLogger();
     public static final BlockPos ORIGIN = new BlockPos(0, 0, 0);
     private static final int OFFSET_X = 1 + MathHelper.log2(MathHelper.smallestEncompassingPowerOfTwo(30000000));
     private static final int OFFSET_Z = OFFSET_X;
@@ -25,7 +23,6 @@ public class BlockPos extends Vec3i {
     private static final long MASK_Z = (1L << OFFSET_Z) - 1L;
     private static final int SIZE_X = OFFSET_Y;
     private static final int SIZE_Y = OFFSET_Y + OFFSET_Z;
-    private static final long SECTION_MASK = 15L << SIZE_Y | 15L | 15L << SIZE_X;
 
     public BlockPos(int i, int j, int k) {
         super(i, j, k);
@@ -45,10 +42,6 @@ public class BlockPos extends Vec3i {
 
     public BlockPos(Vec3i vec3i) {
         this(vec3i.getX(), vec3i.getY(), vec3i.getZ());
-    }
-
-    public static long blockToSectionPos(long l) {
-        return l & ~SECTION_MASK;
     }
 
     public static long offset(long l, Direction direction) {
@@ -89,10 +82,6 @@ public class BlockPos extends Vec3i {
 
     public static long m_4079177(long l) {
         return l & -16L;
-    }
-
-    public static long m_7559758(long l) {
-        return l & ~(MASK_Y << 0);
     }
 
     public long toLong() {
@@ -212,12 +201,13 @@ public class BlockPos extends Vec3i {
 
     public static Stream<BlockPos> m_7860863(final int i, final int j, final int k, final int l, final int m, final int n) {
         return StreamSupport.stream(new AbstractSpliterator<BlockPos>((l - i + 1) * (m - j + 1) * (n - k + 1), 64) {
-            final BlockPos.C_3664742 f_2642658 = new BlockPos.C_3664742(i, j, k, l, m, n);
+            final C_4589341 f_2642658 = new C_4589341(i, j, k, l, m, n);
+            final BlockPos.Mutable f_7379048 = new BlockPos.Mutable();
 
             @Override
             public boolean tryAdvance(Consumer<? super BlockPos> consumer) {
                 if (this.f_2642658.m_4681456()) {
-                    consumer.accept(this.f_2642658.f_7176923);
+                    consumer.accept(this.f_7379048.set(this.f_2642658.m_0557017(), this.f_2642658.m_8887246(), this.f_2642658.m_9170752()));
                     return true;
                 } else {
                     return false;
@@ -228,55 +218,15 @@ public class BlockPos extends Vec3i {
 
     public static Iterable<BlockPos> iterateRegion(int i, int j, int k, int l, int m, int n) {
         return () -> new AbstractIterator<BlockPos>() {
-            final BlockPos.C_3664742 f_7413669 = new BlockPos.C_3664742(i, j, k, l, m, n);
+            final C_4589341 f_7413669 = new C_4589341(i, j, k, l, m, n);
+            final BlockPos.Mutable f_3529137 = new BlockPos.Mutable();
 
             protected BlockPos computeNext() {
-                return this.f_7413669.m_4681456() ? this.f_7413669.f_7176923 : this.endOfData();
+                return this.f_7413669.m_4681456()
+                    ? this.f_3529137.set(this.f_7413669.m_0557017(), this.f_7413669.m_8887246(), this.f_7413669.m_9170752())
+                    : this.endOfData();
             }
         };
-    }
-
-    static class C_3664742 {
-        private final int f_7515920;
-        private final int f_3887886;
-        private final int f_3492381;
-        private final int f_0329989;
-        private final int f_9381588;
-        private final int f_6046660;
-        private BlockPos.Mutable f_7176923;
-
-        public C_3664742(int i, int j, int k, int l, int m, int n) {
-            this.f_7515920 = i;
-            this.f_3887886 = j;
-            this.f_3492381 = k;
-            this.f_0329989 = l;
-            this.f_9381588 = m;
-            this.f_6046660 = n;
-        }
-
-        public boolean m_4681456() {
-            if (this.f_7176923 == null) {
-                this.f_7176923 = new BlockPos.Mutable(this.f_7515920, this.f_3887886, this.f_3492381);
-                return true;
-            }
-
-            if (this.f_7176923.posX == this.f_0329989 && this.f_7176923.posY == this.f_9381588 && this.f_7176923.posZ == this.f_6046660) {
-                return false;
-            }
-
-            if (this.f_7176923.posX < this.f_0329989) {
-                this.f_7176923.posX++;
-            } else if (this.f_7176923.posY < this.f_9381588) {
-                this.f_7176923.posX = this.f_7515920;
-                this.f_7176923.posY++;
-            } else if (this.f_7176923.posZ < this.f_6046660) {
-                this.f_7176923.posX = this.f_7515920;
-                this.f_7176923.posY = this.f_3887886;
-                this.f_7176923.posZ++;
-            }
-
-            return true;
-        }
     }
 
     public static class Mutable extends BlockPos {

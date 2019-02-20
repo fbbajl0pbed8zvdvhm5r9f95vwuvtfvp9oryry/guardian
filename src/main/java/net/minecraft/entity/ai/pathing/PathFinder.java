@@ -3,9 +3,7 @@ package net.minecraft.entity.ai.pathing;
 import com.google.common.collect.Sets;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 
 public class PathFinder {
@@ -19,17 +17,7 @@ public class PathFinder {
     }
 
     @Nullable
-    public Path findPath(BlockView blockView, MobEntity mobEntity, Entity entity, float f) {
-        return this.findPath(blockView, mobEntity, entity.x, entity.getShape().minY, entity.z, f);
-    }
-
-    @Nullable
-    public Path findPath(BlockView blockView, MobEntity mobEntity, BlockPos blockPos, float f) {
-        return this.findPath(blockView, mobEntity, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, f);
-    }
-
-    @Nullable
-    private Path findPath(BlockView blockView, MobEntity mobEntity, double d, double e, double f, float g) {
+    public Path findPath(BlockView blockView, MobEntity mobEntity, double d, double e, double f, float g) {
         this.heap.clear();
         this.nodeEvaluator.prepare(blockView, mobEntity);
         PathNode pathNode = this.nodeEvaluator.getStart();

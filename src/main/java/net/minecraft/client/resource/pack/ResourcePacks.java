@@ -191,7 +191,7 @@ public class ResourcePacks implements RepositorySource {
         }
     }
 
-    public CompletableFuture<Object> applyServerPack(File file) {
+    public CompletableFuture<Void> applyServerPack(File file) {
         PackMetadataSection packMetadataSection = null;
         NativeImage nativeImage = null;
 
@@ -206,7 +206,7 @@ public class ResourcePacks implements RepositorySource {
         }
 
         if (packMetadataSection == null) {
-            CompletableFuture<Object> completableFuture = new CompletableFuture<>();
+            CompletableFuture<Void> completableFuture = new CompletableFuture<>();
             completableFuture.completeExceptionally(new RuntimeException("Invalid resourcepack"));
             return completableFuture;
         } else {

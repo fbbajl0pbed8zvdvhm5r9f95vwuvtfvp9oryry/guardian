@@ -37,7 +37,7 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
         super.init();
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
-        this.buttonForward = this.addButton(new VillagerScreen.PaginationButton(1, i + 120 + 27, j + 24 - 1, true) {
+        this.buttonForward = this.addButton(new VillagerScreen.PaginationButton(i + 120 + 27, j + 24 - 1, true) {
             @Override
             public void click(double d, double e) {
                 VillagerScreen.this.currentPage++;
@@ -49,7 +49,7 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
                 VillagerScreen.this.m_8591688();
             }
         });
-        this.buttonBack = this.addButton(new VillagerScreen.PaginationButton(2, i + 36 - 19, j + 24 - 1, false) {
+        this.buttonBack = this.addButton(new VillagerScreen.PaginationButton(i + 36 - 19, j + 24 - 1, false) {
             @Override
             public void click(double d, double e) {
                 VillagerScreen.this.currentPage--;
@@ -158,8 +158,8 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
     abstract static class PaginationButton extends ButtonWidget {
         private final boolean hasHeight;
 
-        public PaginationButton(int i, int j, int k, boolean bl) {
-            super(i, j, k, 12, 19, "");
+        public PaginationButton(int i, int j, boolean bl) {
+            super(i, j, 12, 19, "");
             this.hasHeight = bl;
         }
 

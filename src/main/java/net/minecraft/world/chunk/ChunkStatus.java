@@ -33,9 +33,7 @@ public class ChunkStatus {
         (chunkStatus, world, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
             if (!chunkAccess.getStatus().isAtLeast(m_8131443()) || !chunkAccess.updatesHeightMaps()) {
                 ChunkPos chunkPos = chunkAccess.getPos();
-                int i = chunkPos.x;
-                int j = chunkPos.z;
-                chunkMap.m_0306347(i, j, true);
+                chunkMap.m_0306347(chunkPos, true);
             }
 
             if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
@@ -121,15 +119,12 @@ public class ChunkStatus {
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (chunkStatus, world, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
             chunkAccess.m_0379505(chunkMap);
-            ChunkPos chunkPos = chunkAccess.getPos();
-            int i = chunkPos.x;
-            int j = chunkPos.z;
             boolean bl = chunkAccess.getStatus().isAtLeast(chunkStatus) && chunkAccess.updatesHeightMaps();
             if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
                 ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
             }
 
-            return chunkMap.m_9701677(chunkAccess, i, j, bl);
+            return chunkMap.m_9701677(chunkAccess, bl);
         }
     );
     public static final ChunkStatus MOBS_SPAWNED = m_4232696(

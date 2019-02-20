@@ -1,7 +1,9 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.block.CampfireBlock;
 import net.minecraft.block.FireBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -20,16 +22,25 @@ public class FireChargeItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        BlockPos blockPos = itemUseContext.getPos().offset(itemUseContext.getFace());
-        if (world.getBlockState(blockPos).isAir()) {
-            world.playSound(
-                null, blockPos, SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.BLOCKS, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F
-            );
-            world.setBlockState(blockPos, ((FireBlock)Blocks.FIRE).getPlacementState(world, blockPos));
+        BlockPos blockPos = itemUseContext.getPos();
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getBlock() == Blocks.CAMPFIRE && !blockState.get(CampfireBlock.LIT)) {
+            this.m_8938332(world, blockPos);
+            world.setBlockState(blockPos, blockState.set(CampfireBlock.LIT, true));
+        } else {
+            blockPos = blockPos.offset(itemUseContext.getFace());
+            if (world.getBlockState(blockPos).isAir()) {
+                this.m_8938332(world, blockPos);
+                world.setBlockState(blockPos, ((FireBlock)Blocks.FIRE).getPlacementState(world, blockPos));
+            }
         }
 
         itemUseContext.getItem().decrease(1);
         return InteractionResult.SUCCESS;
+    }
+
+    private void m_8938332(World world, BlockPos blockPos) {
+        world.playSound(null, blockPos, SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.BLOCKS, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
     }
 }
 

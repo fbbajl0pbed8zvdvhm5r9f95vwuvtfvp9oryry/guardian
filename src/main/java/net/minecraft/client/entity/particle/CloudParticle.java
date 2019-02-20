@@ -41,7 +41,7 @@ public class CloudParticle extends C_3465323 {
 
     @Override
     public C_2206606 m_7185001() {
-        return C_2206606.f_2208636;
+        return C_2206606.f_0247475;
     }
 
     @Override
@@ -62,7 +62,7 @@ public class CloudParticle extends C_3465323 {
             this.velocityX *= 0.96F;
             this.velocityY *= 0.96F;
             this.velocityZ *= 0.96F;
-            PlayerEntity playerEntity = this.world.getNearestPlayer(this.x, this.y, this.z, 2.0, false);
+            PlayerEntity playerEntity = this.world.m_4742000(this.x, this.y, this.z, 2.0, false);
             if (playerEntity != null) {
                 Box box = playerEntity.getShape();
                 if (this.y > box.minY) {

@@ -27,7 +27,7 @@ public class DimensionTypeArgument implements ArgumentType<DimensionType> {
         object -> new TranslatableText("argument.dimension.invalid", object)
     );
 
-    public <S> DimensionType parse(StringReader stringReader) throws CommandSyntaxException {
+    public DimensionType parse(StringReader stringReader) throws CommandSyntaxException {
         Identifier identifier = Identifier.parse(stringReader);
         return Registry.DIMENSION_TYPE.m_6375686(identifier).orElseThrow(() -> INVALID_EXCEPTION.create(identifier));
     }

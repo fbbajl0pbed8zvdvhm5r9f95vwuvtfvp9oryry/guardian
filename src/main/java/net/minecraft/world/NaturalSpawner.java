@@ -66,7 +66,7 @@ public final class NaturalSpawner {
                                 mutable.set(n, k, o);
                                 float f = n + 0.5F;
                                 float g = o + 0.5F;
-                                PlayerEntity playerEntity = world.getNearestPlayer(f, g, -1.0);
+                                PlayerEntity playerEntity = world.m_2632594(f, g, -1.0);
                                 if (playerEntity == null) {
                                     break label119;
                                 }

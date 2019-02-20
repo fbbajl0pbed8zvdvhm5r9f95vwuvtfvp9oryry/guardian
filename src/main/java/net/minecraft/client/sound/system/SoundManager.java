@@ -12,8 +12,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -29,20 +27,19 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_0318732;
 import net.minecraft.unmapped.C_5142493;
 import net.minecraft.util.JsonUtils;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.registry.Registry;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class SoundManager implements Tickable, ResourceReloadListener {
+public class SoundManager extends C_0318732<SoundManager.C_6378332> {
     public static final Sound MISSING_SOUND = new Sound("meta:missing_sound", 1.0F, 1.0F, 1, Sound.Type.FILE, false, false, 16);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new GsonBuilder()
@@ -72,73 +69,65 @@ public class SoundManager implements Tickable, ResourceReloadListener {
         this.engine = new SoundEngine(this, gameOptions);
     }
 
-    @Override
-    public CompletableFuture<Void> m_4229852(
-        ResourceReloadListener.C_4125937 c_4125937,
-        ResourceManager resourceManager,
-        C_5142493 c_5142493,
-        C_5142493 c_51424932,
-        Executor executor,
-        Executor executor2
-    ) {
-        return CompletableFuture.<SoundManager.C_6378332>supplyAsync(() -> {
-            SoundManager.C_6378332 c_6378332 = new SoundManager.C_6378332();
-            c_5142493.start();
+    protected SoundManager.C_6378332 m_5568442(ResourceManager resourceManager, C_5142493 c_5142493) {
+        SoundManager.C_6378332 c_6378332 = new SoundManager.C_6378332();
+        c_5142493.start();
 
-            for (String string : resourceManager.getNamespaces()) {
-                c_5142493.push(string);
+        for (String string : resourceManager.getNamespaces()) {
+            c_5142493.push(string);
 
-                try {
-                    for (Resource resource : resourceManager.getResources(new Identifier(string, "sounds.json"))) {
-                        c_5142493.push(resource.getSourceName());
+            try {
+                for (Resource resource : resourceManager.getResources(new Identifier(string, "sounds.json"))) {
+                    c_5142493.push(resource.getSourceName());
 
-                        try {
-                            c_5142493.push("parse");
-                            Map<String, FileSoundContainer> map = loadContainers(resource.asStream());
-                            c_5142493.swap("register");
+                    try {
+                        c_5142493.push("parse");
+                        Map<String, FileSoundContainer> map = loadContainers(resource.asStream());
+                        c_5142493.swap("register");
 
-                            for (Entry<String, FileSoundContainer> entry : map.entrySet()) {
-                                c_6378332.m_1374676(new Identifier(string, entry.getKey()), entry.getValue(), resourceManager);
-                            }
-
-                            c_5142493.pop();
-                        } catch (RuntimeException runtimeException) {
-                            LOGGER.warn("Invalid sounds.json in resourcepack: '{}'", resource.getSourceName(), runtimeException);
+                        for (Entry<String, FileSoundContainer> entry : map.entrySet()) {
+                            c_6378332.m_1374676(new Identifier(string, entry.getKey()), entry.getValue(), resourceManager);
                         }
 
                         c_5142493.pop();
+                    } catch (RuntimeException runtimeException) {
+                        LOGGER.warn("Invalid sounds.json in resourcepack: '{}'", resource.getSourceName(), runtimeException);
                     }
-                } catch (IOException var12) {
-                }
 
-                c_5142493.pop();
+                    c_5142493.pop();
+                }
+            } catch (IOException var13) {
             }
 
-            c_5142493.stop();
-            return c_6378332;
-        }, executor).thenCompose(c_4125937::m_1060725).thenAcceptAsync(c_6378332 -> {
-            c_6378332.m_7955425(this.registry, this.engine);
+            c_5142493.pop();
+        }
 
-            for (Identifier identifier : this.registry.keySet()) {
-                SoundPool soundPool = this.registry.get(identifier);
-                if (soundPool.getSubtitle() instanceof TranslatableText) {
-                    String string = ((TranslatableText)soundPool.getSubtitle()).getKey();
-                    if (!I18n.hasTranslation(string)) {
-                        LOGGER.debug("Missing subtitle {} for event: {}", string, identifier);
-                    }
+        c_5142493.stop();
+        return c_6378332;
+    }
+
+    protected void m_0692734(SoundManager.C_6378332 c_6378332, ResourceManager resourceManager, C_5142493 c_5142493) {
+        c_6378332.m_7955425(this.registry, this.engine);
+
+        for (Identifier identifier : this.registry.keySet()) {
+            SoundPool soundPool = this.registry.get(identifier);
+            if (soundPool.getSubtitle() instanceof TranslatableText) {
+                String string = ((TranslatableText)soundPool.getSubtitle()).getKey();
+                if (!I18n.hasTranslation(string)) {
+                    LOGGER.debug("Missing subtitle {} for event: {}", string, identifier);
                 }
             }
+        }
 
-            if (LOGGER.isDebugEnabled()) {
-                for (Identifier identifier2 : this.registry.keySet()) {
-                    if (!Registry.SOUND_EVENT.containsKey(identifier2)) {
-                        LOGGER.debug("Not having sound event for: {}", identifier2);
-                    }
+        if (LOGGER.isDebugEnabled()) {
+            for (Identifier identifier2 : this.registry.keySet()) {
+                if (!Registry.SOUND_EVENT.containsKey(identifier2)) {
+                    LOGGER.debug("Not having sound event for: {}", identifier2);
                 }
             }
+        }
 
-            this.engine.reload();
-        }, executor2);
+        this.engine.reload();
     }
 
     @Nullable
@@ -193,8 +182,7 @@ public class SoundManager implements Tickable, ResourceReloadListener {
         this.engine.close();
     }
 
-    @Override
-    public void tick() {
+    public void m_1038022() {
         this.engine.tick();
     }
 

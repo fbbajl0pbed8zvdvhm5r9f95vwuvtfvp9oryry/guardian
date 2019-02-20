@@ -16,7 +16,7 @@ public abstract class SchoolingFishEntity extends FishEntity {
     private SchoolingFishEntity leader;
     private int schoolSize = 1;
 
-    public SchoolingFishEntity(EntityType<?> entityType, World world) {
+    public SchoolingFishEntity(EntityType<? extends SchoolingFishEntity> entityType, World world) {
         super(entityType, world);
     }
 
@@ -71,7 +71,7 @@ public abstract class SchoolingFishEntity extends FishEntity {
     public void tick() {
         super.tick();
         if (this.hasFollowers() && this.world.random.nextInt(200) == 1) {
-            List<FishEntity> list = this.world.getEntities((Class<? extends FishEntity>)this.getClass(), this.getShape().grown(8.0, 8.0, 8.0));
+            List<FishEntity> list = this.world.m_8025410((Class<? extends FishEntity>)this.getClass(), this.getShape().grown(8.0, 8.0, 8.0));
             if (list.size() <= 1) {
                 this.schoolSize = 1;
             }

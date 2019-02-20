@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiEventListener;
-import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extends ListWidget {
@@ -42,7 +41,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     @Override
-    public final List<E> children() {
+    public final List<E> getChildren() {
         return this.children;
     }
 
@@ -51,7 +50,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     private E getEntry(int i) {
-        return this.children().get(i);
+        return this.getChildren().get(i);
     }
 
     protected final void add(E entry) {
@@ -59,14 +58,8 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     @Override
-    public void selectEntry(int i) {
-        this.pos = i;
-        this.time = Utils.getTimeMillis();
-    }
-
-    @Override
     protected final int size() {
-        return this.children().size();
+        return this.getChildren().size();
     }
 
     @Environment(EnvType.CLIENT)

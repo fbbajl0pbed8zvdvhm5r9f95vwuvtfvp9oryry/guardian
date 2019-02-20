@@ -11,11 +11,10 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.server.world.chunk.ServerChunkCache;
 import net.minecraft.util.math.ChunkPos;
 
 public class C_2369076<T> {
-    public static final int f_9708739 = ServerChunkCache.f_8714914 + 2;
+    public static final int f_9708739 = C_6792903.f_6981430 + 2;
     private final List<Long2ObjectLinkedOpenHashMap<List<Optional<T>>>> f_0360171 = IntStream.range(0, f_9708739)
         .mapToObj(ix -> new Long2ObjectLinkedOpenHashMap())
         .collect(Collectors.toList());

@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.IronBarsBlock;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.world.gen.Configuration;
@@ -28,6 +29,17 @@ public class C_1658361 {
                     new C_5121313(new C_4232870(Blocks.OAK_PLANKS, 0.1F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
                     new C_5121313(new C_4232870(Blocks.OAK_STAIRS, 0.1F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
                     new C_5121313(new C_4232870(Blocks.STRIPPED_OAK_LOG, 0.02F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
+                    new C_5121313(new C_4232870(Blocks.GLASS_PANE, 0.5F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
+                    new C_5121313(
+                        new C_1316535(Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.NORTH, true).set(IronBarsBlock.SOUTH, true)),
+                        C_3214853.f_0104300,
+                        Blocks.BROWN_STAINED_GLASS_PANE.defaultState().set(IronBarsBlock.NORTH, true).set(IronBarsBlock.SOUTH, true)
+                    ),
+                    new C_5121313(
+                        new C_1316535(Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true)),
+                        C_3214853.f_0104300,
+                        Blocks.BROWN_STAINED_GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true)
+                    ),
                     new C_5121313(new C_4232870(Blocks.WHEAT, 0.3F), C_3214853.f_0104300, Blocks.CARROTS.defaultState()),
                     new C_5121313(new C_4232870(Blocks.WHEAT, 0.2F), C_3214853.f_0104300, Blocks.POTATOES.defaultState()),
                     new C_5121313(new C_4232870(Blocks.WHEAT, 0.1F), C_3214853.f_0104300, Blocks.BEETROOTS.defaultState())
@@ -433,6 +445,15 @@ public class C_1658361 {
                         new Pair<>(new C_2328505("village/common/animals/sheep_1"), 1),
                         new Pair<>(new C_2328505("village/common/animals/sheep_2"), 1)
                     ),
+                    C_6553606.C_2272876.f_0822411
+                )
+            );
+        C_6738509.f_9326759
+            .m_6346789(
+                new C_6553606(
+                    new Identifier("village/common/iron_golem"),
+                    new Identifier("empty"),
+                    ImmutableList.of(new Pair<>(new C_2328505("village/common/iron_golem"), 1)),
                     C_6553606.C_2272876.f_0822411
                 )
             );

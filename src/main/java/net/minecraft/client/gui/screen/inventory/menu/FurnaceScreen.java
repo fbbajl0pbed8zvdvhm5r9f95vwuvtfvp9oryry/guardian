@@ -32,7 +32,7 @@ public abstract class FurnaceScreen<T extends FurnaceMenu> extends InventoryMenu
         this.f_6026182.init(this.width, this.height, this.minecraft, this.f_3292899, this.menu);
         this.x = this.f_6026182.updatePosition(this.f_3292899, this.width, this.backgroundWidth);
         this.addButton(
-            new TexturedButtonWidget(10, this.x + 20, this.height / 2 - 49, 20, 18, 0, 0, 19, f_2178339) {
+            new TexturedButtonWidget(this.x + 20, this.height / 2 - 49, 20, 18, 0, 0, 19, f_2178339) {
                 @Override
                 public void click(double d, double e) {
                     FurnaceScreen.this.f_6026182.initGui(FurnaceScreen.this.f_3292899);

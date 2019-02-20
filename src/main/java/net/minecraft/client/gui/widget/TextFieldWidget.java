@@ -5,8 +5,8 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
-import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -20,8 +20,7 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class TextFieldWidget extends GuiElement implements GuiEventListener {
-    private final int id;
+public class TextFieldWidget extends GuiElement implements Widget, GuiEventListener {
     private final TextRenderer textRenderer;
     private int x;
     private int y;
@@ -42,28 +41,27 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
     private int uneditableColor = 7368816;
     private boolean visible = true;
     private String suggestion;
-    private BiConsumer<Integer, String> responder;
+    private Consumer<String> responder;
     private Predicate<String> filter = Predicates.alwaysTrue();
     private BiFunction<String, Integer, String> formatter = (string, integer) -> string;
 
-    public TextFieldWidget(int i, TextRenderer textRenderer, int j, int k, int l, int m) {
-        this(i, textRenderer, j, k, l, m, null);
+    public TextFieldWidget(TextRenderer textRenderer, int i, int j, int k, int l) {
+        this(textRenderer, i, j, k, l, null);
     }
 
-    public TextFieldWidget(int i, TextRenderer textRenderer, int j, int k, int l, int m, @Nullable TextFieldWidget textFieldWidget) {
-        this.id = i;
+    public TextFieldWidget(TextRenderer textRenderer, int i, int j, int k, int l, @Nullable TextFieldWidget textFieldWidget) {
         this.textRenderer = textRenderer;
-        this.x = j;
-        this.y = k;
-        this.width = l;
-        this.height = m;
+        this.x = i;
+        this.y = j;
+        this.width = k;
+        this.height = l;
         if (textFieldWidget != null) {
             this.setText(textFieldWidget.getText());
         }
     }
 
-    public void setResponder(BiConsumer<Integer, String> biConsumer) {
-        this.responder = biConsumer;
+    public void setResponder(Consumer<String> consumer) {
+        this.responder = consumer;
     }
 
     public void setFormatter(BiFunction<String, Integer, String> biFunction) {
@@ -82,9 +80,9 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
                 this.text = string;
             }
 
-            this.onTextChanged(this.id, string);
             this.setCursorToEnd();
             this.setSelectionEnd(this.selectionStart);
+            this.onTextChanged(string);
         }
     }
 
@@ -129,13 +127,13 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
             this.text = string2;
             this.setSelectionStart(i + l);
             this.setSelectionEnd(this.selectionStart);
-            this.onTextChanged(this.id, this.text);
+            this.onTextChanged(this.text);
         }
     }
 
-    public void onTextChanged(int i, String string) {
+    public void onTextChanged(String string) {
         if (this.responder != null) {
-            this.responder.accept(i, string);
+            this.responder.accept(string);
         }
     }
 
@@ -180,7 +178,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
                         this.moveCursor(i);
                     }
 
-                    this.onTextChanged(this.id, this.text);
+                    this.onTextChanged(this.text);
                 }
             }
         }
@@ -234,7 +232,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
             this.setSelectionEnd(this.selectionStart);
         }
 
-        this.onTextChanged(this.id, this.text);
+        this.onTextChanged(this.text);
     }
 
     public void setSelectionStart(int i) {
@@ -369,6 +367,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
         }
     }
 
+    @Override
     public void render(int i, int j, float f) {
         if (this.isVisible()) {
             if (this.hasBorder()) {
@@ -467,7 +466,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
         this.maxLength = i;
         if (this.text.length() > i) {
             this.text = this.text.substring(0, i);
-            this.onTextChanged(this.id, this.text);
+            this.onTextChanged(this.text);
         }
     }
 

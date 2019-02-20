@@ -9,18 +9,14 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 public class RealmsButtonProxy extends ButtonWidget {
     private final RealmsButton delegate;
 
-    public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, int k, String string) {
-        super(i, j, k, string);
+    public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, String string) {
+        super(i, j, string);
         this.delegate = realmsButton;
     }
 
-    public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, int k, String string, int l, int m) {
-        super(i, j, k, l, m, string);
+    public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, String string, int k, int l) {
+        super(i, j, k, l, string);
         this.delegate = realmsButton;
-    }
-
-    public int m_7391827() {
-        return this.id;
     }
 
     public boolean m_8905958() {

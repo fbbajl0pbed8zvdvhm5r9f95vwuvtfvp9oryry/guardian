@@ -29,6 +29,7 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.living.player.ChatVisibility;
 import net.minecraft.entity.living.player.ItemCooldownManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
@@ -67,7 +68,6 @@ import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
@@ -79,6 +79,7 @@ import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerManager;
 import net.minecraft.server.ServerPlayerInteractionManager;
 import net.minecraft.server.crafting.ServerRecipeBook;
 import net.minecraft.server.network.ServerItemCooldownManager;
@@ -107,6 +108,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
@@ -135,7 +137,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private boolean wasHungry = true;
     private int lastSentXp = -99999999;
     private int spawnProtectionTicks = 60;
-    private PlayerEntity.ChatVisibility chatVisibility;
+    private ChatVisibility chatVisibility;
     private boolean chatColors = true;
     private long lastActionTime = Utils.getTimeMillis();
     private Entity camera;
@@ -145,8 +147,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private Vec3d levitationStartPos;
     private int levitationStartTime;
     private boolean disconnected;
+    @Nullable
     private Vec3d enteredNetherPos;
-    private ChunkPos f_5709556 = new ChunkPos(0, 0);
+    private SectionPos f_5709556 = SectionPos.of(0, 0, 0);
     private int menuId;
     public boolean useItemCooldown;
     public int ping;
@@ -339,7 +342,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         if (entity != this) {
             if (entity.isAlive()) {
                 this.updatePositionAndAngles(entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
-                this.server.getPlayerManager().move(this);
+                this.getServerWorld().getChunkSource().m_2121899(this);
                 if (this.isSneaking()) {
                     this.setCamera(this);
                 }
@@ -474,10 +477,19 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.incrementStat(Stats.KILLED_BY.get(livingEntity.getType()));
             livingEntity.takeKillScore(this, this.score, damageSource);
             if (!this.world.isClient && livingEntity instanceof WitherEntity) {
-                BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
-                BlockState blockState = Blocks.WITHER_ROSE.defaultState();
-                if (this.world.getBlockState(blockPos).isAir() && blockState.canSurvive(this.world, blockPos)) {
-                    this.world.setBlockState(blockPos, blockState, 3);
+                boolean bl2 = false;
+                if (this.world.getGameRules().getBoolean("mobGriefing")) {
+                    BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
+                    BlockState blockState = Blocks.WITHER_ROSE.defaultState();
+                    if (this.world.getBlockState(blockPos).isAir() && blockState.canSurvive(this.world, blockPos)) {
+                        this.world.setBlockState(blockPos, blockState, 3);
+                        bl2 = true;
+                    }
+                }
+
+                if (!bl2) {
+                    ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Items.WITHER_ROSE));
+                    this.world.addEntity(itemEntity);
                 }
             }
         }
@@ -563,14 +575,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public Entity changeDimension(DimensionType dimensionType) {
         this.inTeleportationState = true;
-        if (this.dimension == DimensionType.OVERWORLD && dimensionType == DimensionType.NETHER) {
-            this.enteredNetherPos = new Vec3d(this.x, this.y, this.z);
-        } else if (this.dimension != DimensionType.NETHER && dimensionType != DimensionType.OVERWORLD) {
-            this.enteredNetherPos = null;
-        }
-
-        if (this.dimension == DimensionType.THE_END && dimensionType == DimensionType.THE_END) {
-            this.getServerWorld().m_2042679(this);
+        DimensionType dimensionType2 = this.dimension;
+        if (dimensionType2 == DimensionType.THE_END && dimensionType == DimensionType.OVERWORLD) {
+            this.m_4210690();
+            this.getServerWorld().m_9375965(this);
             if (!this.leavingTheEnd) {
                 this.leavingTheEnd = true;
                 this.networkHandler.sendPacket(new GameEventS2CPacket(4, this.seenCredits ? 0.0F : 1.0F));
@@ -579,16 +587,113 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
             return this;
         } else {
-            if (this.dimension == DimensionType.OVERWORLD && dimensionType == DimensionType.THE_END) {
-                dimensionType = DimensionType.THE_END;
+            ServerWorld serverWorld = this.server.getWorld(dimensionType2);
+            this.dimension = dimensionType;
+            ServerWorld serverWorld2 = this.server.getWorld(dimensionType);
+            this.networkHandler
+                .sendPacket(
+                    new PlayerRespawnS2CPacket(
+                        dimensionType, this.world.getDifficulty(), this.world.getData().getGeneratorType(), this.interactionManager.getGameMode()
+                    )
+                );
+            PlayerManager playerManager = this.server.getPlayerManager();
+            playerManager.updatePermissions(this);
+            serverWorld.m_9375965(this);
+            this.removed = false;
+            double d = this.x;
+            double e = this.y;
+            double f = this.z;
+            float g = this.pitch;
+            float h = this.yaw;
+            double i = 8.0;
+            float j = h;
+            serverWorld.m_6826177().push("moving");
+            if (dimensionType2 == DimensionType.OVERWORLD && dimensionType == DimensionType.NETHER) {
+                this.enteredNetherPos = new Vec3d(this.x, this.y, this.z);
+                d /= 8.0;
+                f /= 8.0;
+            } else if (dimensionType2 == DimensionType.NETHER && dimensionType == DimensionType.OVERWORLD) {
+                d *= 8.0;
+                f *= 8.0;
+            } else if (dimensionType2 == DimensionType.OVERWORLD && dimensionType == DimensionType.THE_END) {
+                BlockPos blockPos = serverWorld2.getForcedSpawnPoint();
+                d = blockPos.getX();
+                e = blockPos.getY();
+                f = blockPos.getZ();
+                h = 90.0F;
+                g = 0.0F;
             }
 
-            this.server.getPlayerManager().changeDimension(this, dimensionType);
+            this.setPositionAndAngles(d, e, f, h, g);
+            serverWorld.m_6826177().pop();
+            serverWorld.m_6826177().push("placing");
+            double k = Math.min(-2.9999872E7, serverWorld2.getWorldBorder().getMinX() + 16.0);
+            double l = Math.min(-2.9999872E7, serverWorld2.getWorldBorder().getMinZ() + 16.0);
+            double m = Math.min(2.9999872E7, serverWorld2.getWorldBorder().getMaxX() - 16.0);
+            double n = Math.min(2.9999872E7, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
+            d = MathHelper.clamp(d, k, m);
+            f = MathHelper.clamp(f, l, n);
+            this.setPositionAndAngles(d, e, f, h, g);
+            if (dimensionType == DimensionType.THE_END) {
+                int o = MathHelper.floor(this.x);
+                int p = MathHelper.floor(this.y) - 1;
+                int q = MathHelper.floor(this.z);
+                int r = 1;
+                int s = 0;
+
+                for (int t = -2; t <= 2; t++) {
+                    for (int u = -2; u <= 2; u++) {
+                        for (int v = -1; v < 3; v++) {
+                            int w = o + u * 1 + t * 0;
+                            int x = p + v;
+                            int y = q + u * 0 - t * 1;
+                            boolean bl = v < 0;
+                            serverWorld2.setBlockState(new BlockPos(w, x, y), bl ? Blocks.OBSIDIAN.defaultState() : Blocks.AIR.defaultState());
+                        }
+                    }
+                }
+
+                this.setPositionAndAngles(o, p, q, h, 0.0F);
+                this.velocityX = 0.0;
+                this.velocityY = 0.0;
+                this.velocityZ = 0.0;
+            } else if (!serverWorld2.getPortalForcer().findNetherPortal(this, j)) {
+                serverWorld2.getPortalForcer().generateNetherPortal(this);
+                serverWorld2.getPortalForcer().findNetherPortal(this, j);
+            }
+
+            serverWorld.m_6826177().pop();
+            this.setWorld(serverWorld2);
+            serverWorld2.m_7312114(this);
+            this.m_2100686(serverWorld);
+            this.networkHandler.teleport(this.x, this.y, this.z, h, g);
+            this.interactionManager.setWorld(serverWorld2);
+            this.networkHandler.sendPacket(new PlayerAbilitiesS2CPacket(this.abilities));
+            playerManager.sendWorldInfo(this, serverWorld2);
+            playerManager.sendPlayerInfo(this);
+
+            for (StatusEffectInstance statusEffectInstance : this.getStatusEffects()) {
+                this.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.getNetworkId(), statusEffectInstance));
+            }
+
             this.networkHandler.sendPacket(new WorldEventS2CPacket(1032, BlockPos.ORIGIN, 0, false));
             this.lastSentXp = -1;
             this.lastHealth = -1.0F;
             this.lastHungerLevel = -1;
             return this;
+        }
+    }
+
+    private void m_2100686(ServerWorld serverWorld) {
+        DimensionType dimensionType = serverWorld.dimension.getType();
+        DimensionType dimensionType2 = this.world.dimension.getType();
+        CriterionTriggers.CHANGED_DIMENSION.run(this, dimensionType, dimensionType2);
+        if (dimensionType == DimensionType.NETHER && dimensionType2 == DimensionType.OVERWORLD && this.enteredNetherPos != null) {
+            CriterionTriggers.NETHER_TRAVEL.run(this, this.enteredNetherPos);
+        }
+
+        if (dimensionType2 != DimensionType.NETHER) {
+            this.enteredNetherPos = null;
         }
     }
 
@@ -621,10 +726,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         PlayerEntity.SleepAllowedStatus sleepAllowedStatus = super.trySleep(blockPos);
         if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.OK) {
             this.incrementStat(Stats.SLEEP_IN_BED);
-            Packet<?> packet = new PlayerSleepS2CPacket(this, blockPos);
-            this.getServerWorld().getEntityMap().sendPacket(this, packet);
-            this.networkHandler.teleport(this.x, this.y, this.z, this.yaw, this.pitch);
-            this.networkHandler.sendPacket(packet);
             CriterionTriggers.SLEPT_IN_BED.run(this);
         }
 
@@ -634,7 +735,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void wakeUp(boolean bl, boolean bl2, boolean bl3) {
         if (this.isSleeping()) {
-            this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(this, 2));
+            this.getServerWorld().getChunkSource().m_0675996(this, new EntityAnimationS2CPacket(this, 2));
         }
 
         super.wakeUp(bl, bl2, bl3);
@@ -878,7 +979,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void onDisconnect() {
         this.disconnected = true;
         this.yeetPassengers();
-        if (this.sleeping) {
+        if (this.isSleeping()) {
             this.wakeUp(true, false, false);
         }
     }
@@ -987,12 +1088,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void addCritParticles(Entity entity) {
-        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(entity, 4));
+        this.getServerWorld().getChunkSource().m_0675996(this, new EntityAnimationS2CPacket(entity, 4));
     }
 
     @Override
     public void addEnchantedCritParticles(Entity entity) {
-        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(entity, 5));
+        this.getServerWorld().getChunkSource().m_0675996(this, new EntityAnimationS2CPacket(entity, 5));
     }
 
     @Override
@@ -1071,7 +1172,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.getSyncedData().set(MAIN_ARM, (byte)(clientSettingsC2SPacket.getMainArm() == Arm.LEFT ? 0 : 1));
     }
 
-    public PlayerEntity.ChatVisibility getChatVisibility() {
+    public ChatVisibility getChatVisibility() {
         return this.chatVisibility;
     }
 
@@ -1116,8 +1217,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         } else {
             super.updateVisibility();
         }
-
-        this.getServerWorld().getEntityMap().updateVisibility(this);
     }
 
     public Entity getCamera() {
@@ -1185,11 +1284,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         return this.advancements;
     }
 
-    @Nullable
-    public Vec3d getEnteredNetherPos() {
-        return this.enteredNetherPos;
-    }
-
     public void teleport(ServerWorld serverWorld, double d, double e, double f, float g, float h) {
         this.setCamera(this);
         this.stopRiding();
@@ -1205,17 +1299,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                     )
                 );
             this.server.getPlayerManager().updatePermissions(this);
-            serverWorld2.m_5774914(this);
+            serverWorld2.m_9375965(this);
             this.removed = false;
             this.setPositionAndAngles(d, e, f, g, h);
-            if (this.isAlive()) {
-                serverWorld2.m_2810843(this);
-                serverWorld.m_5206399(this);
-                serverWorld.m_2810843(this);
-            }
-
             this.setWorld(serverWorld);
-            this.server.getPlayerManager().onChangedDimension(this, serverWorld2);
+            serverWorld.m_5206399(this);
+            this.m_2100686(serverWorld2);
             this.networkHandler.teleport(d, e, f, g, h);
             this.interactionManager.setWorld(serverWorld);
             this.server.getPlayerManager().sendWorldInfo(this, serverWorld);
@@ -1226,19 +1315,18 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void m_0015132(ChunkPos chunkPos, Packet<?> packet, Packet<?> packet2) {
         this.networkHandler.sendPacket(packet);
         this.networkHandler.sendPacket(packet2);
-        this.getServerWorld().getEntityMap().addPlayer(this, chunkPos.x, chunkPos.z);
     }
 
     public void m_1175838(ChunkPos chunkPos) {
         this.networkHandler.sendPacket(new ForgetWorldChunkS2CPacket(chunkPos.x, chunkPos.z));
     }
 
-    public ChunkPos m_7607614() {
+    public SectionPos m_7607614() {
         return this.f_5709556;
     }
 
-    public void m_3712357(ChunkPos chunkPos) {
-        this.f_5709556 = chunkPos;
+    public void m_3712357(SectionPos sectionPos) {
+        this.f_5709556 = sectionPos;
     }
 
     @Override

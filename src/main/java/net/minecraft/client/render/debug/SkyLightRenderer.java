@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
@@ -43,7 +44,7 @@ public class SkyLightRenderer implements DebugRenderer.SimpleDebugRenderer {
             int i = world.getLight(LightType.SKY, blockPos2);
             float h = (15 - i) / 15.0F * 0.5F + 0.16F;
             int j = MathHelper.toRgb(h, 0.9F, 0.9F);
-            long m = BlockPos.blockToSectionPos(blockPos2.toLong());
+            long m = SectionPos.blockToSectionPos(blockPos2.toLong());
             if (longSet.add(m)) {
                 DebugRenderer.renderText(
                     world.getChunkSource().m_4366730().m_1852599(LightType.SKY, BlockPos.fromLong(m)),

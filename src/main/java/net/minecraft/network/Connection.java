@@ -40,10 +40,11 @@ import net.minecraft.network.encryption.PacketEncryptor;
 import net.minecraft.network.handler.PacketHandler;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
+import net.minecraft.server.network.handler.ServerLoginNetworkHandler;
+import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.LazySupplier;
-import net.minecraft.util.Tickable;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -227,8 +228,12 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
     public void tick() {
         this.flushQueue();
-        if (this.listener instanceof Tickable) {
-            ((Tickable)this.listener).tick();
+        if (this.listener instanceof ServerLoginNetworkHandler) {
+            ((ServerLoginNetworkHandler)this.listener).m_6559346();
+        }
+
+        if (this.listener instanceof ServerPlayNetworkHandler) {
+            ((ServerPlayNetworkHandler)this.listener).m_6443996();
         }
 
         if (this.channel != null) {

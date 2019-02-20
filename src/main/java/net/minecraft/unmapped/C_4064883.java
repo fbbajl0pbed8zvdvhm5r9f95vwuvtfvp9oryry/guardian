@@ -107,6 +107,18 @@ public class C_4064883<S> implements C_3804018 {
         return f / g;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean m_9404959() {
+        return this.f_3538713.isDone();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean m_8959263() {
+        return this.f_8870687.isDone();
+    }
+
     public interface C_8485919<S> {
         CompletableFuture<S> create(
             ResourceReloadListener.C_4125937 c_4125937,

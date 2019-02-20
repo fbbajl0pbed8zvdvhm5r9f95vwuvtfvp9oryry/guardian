@@ -67,7 +67,7 @@ public class CustomizeFlatWorldScreen extends Screen {
         this.layers = new CustomizeFlatWorldScreen.LayerListWidget();
         this.children.add(this.layers);
         this.addLayer = this.addButton(
-            new ButtonWidget(2, this.width / 2 - 154, this.height - 52, 100, 20, I18n.translate("createWorld.customize.flat.addLayer") + " (NYI)") {
+            new ButtonWidget(this.width / 2 - 154, this.height - 52, 100, 20, I18n.translate("createWorld.customize.flat.addLayer") + " (NYI)") {
                 @Override
                 public void click(double d, double e) {
                     CustomizeFlatWorldScreen.this.generator.processLayers();
@@ -76,7 +76,7 @@ public class CustomizeFlatWorldScreen extends Screen {
             }
         );
         this.editLayer = this.addButton(
-            new ButtonWidget(3, this.width / 2 - 50, this.height - 52, 100, 20, I18n.translate("createWorld.customize.flat.editLayer") + " (NYI)") {
+            new ButtonWidget(this.width / 2 - 50, this.height - 52, 100, 20, I18n.translate("createWorld.customize.flat.editLayer") + " (NYI)") {
                 @Override
                 public void click(double d, double e) {
                     CustomizeFlatWorldScreen.this.generator.processLayers();
@@ -85,7 +85,7 @@ public class CustomizeFlatWorldScreen extends Screen {
             }
         );
         this.removeLayer = this.addButton(
-            new ButtonWidget(4, this.width / 2 - 155, this.height - 52, 150, 20, I18n.translate("createWorld.customize.flat.removeLayer")) {
+            new ButtonWidget(this.width / 2 - 155, this.height - 52, 150, 20, I18n.translate("createWorld.customize.flat.removeLayer")) {
                 @Override
                 public void click(double d, double e) {
                     if (CustomizeFlatWorldScreen.this.isActive()) {
@@ -99,7 +99,7 @@ public class CustomizeFlatWorldScreen extends Screen {
                 }
             }
         );
-        this.addButton(new ButtonWidget(0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("gui.done")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
                 CustomizeFlatWorldScreen.this.parent.generatorOptions = CustomizeFlatWorldScreen.this.m_3594364();
@@ -108,7 +108,7 @@ public class CustomizeFlatWorldScreen extends Screen {
                 CustomizeFlatWorldScreen.this.setActive();
             }
         });
-        this.addButton(new ButtonWidget(5, this.width / 2 + 5, this.height - 52, 150, 20, I18n.translate("createWorld.customize.presets")) {
+        this.addButton(new ButtonWidget(this.width / 2 + 5, this.height - 52, 150, 20, I18n.translate("createWorld.customize.presets")) {
             @Override
             public void click(double d, double e) {
                 CustomizeFlatWorldScreen.this.minecraft.openScreen(new PresetsScreen(CustomizeFlatWorldScreen.this));
@@ -116,7 +116,7 @@ public class CustomizeFlatWorldScreen extends Screen {
                 CustomizeFlatWorldScreen.this.setActive();
             }
         });
-        this.addButton(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
+        this.addButton(new ButtonWidget(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
             @Override
             public void click(double d, double e) {
                 CustomizeFlatWorldScreen.this.minecraft.openScreen(CustomizeFlatWorldScreen.this.parent);

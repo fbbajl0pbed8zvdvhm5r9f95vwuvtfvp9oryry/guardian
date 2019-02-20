@@ -44,8 +44,8 @@ public class C_0124228 extends C_3178861 {
     private BlockPos f_8659578;
     private int f_3507589;
 
-    public C_0124228(World world) {
-        super(EntityType.f_8836400, world);
+    public C_0124228(EntityType<? extends C_0124228> entityType, World world) {
+        super(entityType, world);
         this.teleporting = true;
     }
 

@@ -26,7 +26,7 @@ public class ExperienceOrbEntity extends Entity {
     private int lastTargetUpdateTick;
 
     public ExperienceOrbEntity(World world, double d, double e, double f, int i) {
-        this(world);
+        this(EntityType.XP_ORB, world);
         this.setPosition(d, e, f);
         this.yaw = (float)(Math.random() * 360.0);
         this.velocityX = (float)(Math.random() * 0.2F - 0.1F) * 2.0F;
@@ -35,8 +35,8 @@ public class ExperienceOrbEntity extends Entity {
         this.xp = i;
     }
 
-    public ExperienceOrbEntity(World world) {
-        super(EntityType.XP_ORB, world);
+    public ExperienceOrbEntity(EntityType<? extends ExperienceOrbEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
@@ -94,7 +94,7 @@ public class ExperienceOrbEntity extends Entity {
         double d = 8.0;
         if (this.lastTargetUpdateTick < this.renderTicks - 20 + this.getNetworkId() % 100) {
             if (this.igniter == null || this.igniter.squaredDistanceTo(this) > 64.0) {
-                this.igniter = this.world.getNearestPlayer(this, 8.0);
+                this.igniter = this.world.m_9062599(this, 8.0);
             }
 
             this.lastTargetUpdateTick = this.renderTicks;

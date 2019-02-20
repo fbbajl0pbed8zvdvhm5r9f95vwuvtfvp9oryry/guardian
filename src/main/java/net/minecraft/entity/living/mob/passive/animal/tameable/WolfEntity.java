@@ -37,8 +37,6 @@ import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
-import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
-import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -52,7 +50,8 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.unmapped.C_6710431;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -62,7 +61,10 @@ public class WolfEntity extends TameableEntity {
     private static final DataAttribute<Float> HEALTH = SyncedData.registerSerializer(WolfEntity.class, DataSerializers.FLOAT);
     private static final DataAttribute<Boolean> BEGGING = SyncedData.registerSerializer(WolfEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> COLLAR_COLOR = SyncedData.registerSerializer(WolfEntity.class, DataSerializers.INTEGER);
-    public static final Predicate<Entity> f_6992229 = entity -> entity instanceof SheepEntity || entity instanceof RabbitEntity || entity instanceof C_6710431;
+    public static final Predicate<LivingEntity> f_6992229 = livingEntity -> {
+        EntityType<?> entityType = livingEntity.getType();
+        return entityType == EntityType.SHEEP || entityType == EntityType.RABBIT || entityType == EntityType.f_5152503;
+    };
     private float headRollAngle;
     private float lastHeadRollAngle;
     private boolean wet;
@@ -70,8 +72,8 @@ public class WolfEntity extends TameableEntity {
     private float shakeProgress;
     private float lastShakeProgress;
 
-    public WolfEntity(World world) {
-        super(EntityType.WOLF, world);
+    public WolfEntity(EntityType<? extends WolfEntity> entityType, World world) {
+        super(entityType, world);
         this.setTamed(false);
     }
 
@@ -265,8 +267,8 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public float getEyeHeight() {
-        return this.m_1368493() * 0.8F;
+    protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
+        return c_9864909.f_2243091 * 0.8F;
     }
 
     @Override
@@ -429,7 +431,7 @@ public class WolfEntity extends TameableEntity {
     }
 
     public WolfEntity makeChild(PassiveEntity passiveEntity) {
-        WolfEntity wolfEntity = new WolfEntity(this.world);
+        WolfEntity wolfEntity = EntityType.WOLF.create(this.world);
         UUID uUID = this.getOwnerUuid();
         if (uUID != null) {
             wolfEntity.setOwnerUuid(uUID);
@@ -490,7 +492,7 @@ public class WolfEntity extends TameableEntity {
         return !this.isAngry() && super.isTameable(playerEntity);
     }
 
-    class AvoidLlamaGoal<T extends Entity> extends FleeEntityGoal<T> {
+    class AvoidLlamaGoal<T extends LivingEntity> extends FleeEntityGoal<T> {
         private final WolfEntity wolf;
 
         public AvoidLlamaGoal(WolfEntity wolfEntity, Class<T> class_, float f, double d, double e) {

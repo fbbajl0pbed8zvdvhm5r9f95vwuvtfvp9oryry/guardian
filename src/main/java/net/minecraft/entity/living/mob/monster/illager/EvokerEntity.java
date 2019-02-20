@@ -1,7 +1,6 @@
 package net.minecraft.entity.living.mob.monster.illager;
 
 import java.util.List;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
@@ -27,6 +26,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_3178861;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_8688443;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -35,8 +35,8 @@ import net.minecraft.world.World;
 public class EvokerEntity extends IllagerSpellcaster {
     private SheepEntity targetSheep;
 
-    public EvokerEntity(World world) {
-        super(EntityType.EVOCATION_ILLAGER, world);
+    public EvokerEntity(EntityType<? extends EvokerEntity> entityType, World world) {
+        super(entityType, world);
         this.xpDrop = 10;
     }
 
@@ -235,6 +235,8 @@ public class EvokerEntity extends IllagerSpellcaster {
     }
 
     class SpawnVexesSpellGoal extends IllagerSpellcaster.SpellGoal {
+        private final C_8688443 f_4501848 = new C_8688443().m_6070274(16.0).m_4720291().m_8555275().m_4883603().m_0961017();
+
         private SpawnVexesSpellGoal() {
         }
 
@@ -244,7 +246,7 @@ public class EvokerEntity extends IllagerSpellcaster {
                 return false;
             }
 
-            int i = EvokerEntity.this.world.getEntities(VexEntity.class, EvokerEntity.this.getShape().expand(16.0)).size();
+            int i = EvokerEntity.this.world.m_8888128(VexEntity.class, this.f_4501848, EvokerEntity.this, EvokerEntity.this.getShape().expand(16.0)).size();
             return EvokerEntity.this.random.nextInt(8) + 1 > i;
         }
 
@@ -262,7 +264,7 @@ public class EvokerEntity extends IllagerSpellcaster {
         protected void useSpell() {
             for (int i = 0; i < 3; i++) {
                 BlockPos blockPos = new BlockPos(EvokerEntity.this).add(-2 + EvokerEntity.this.random.nextInt(5), 1, -2 + EvokerEntity.this.random.nextInt(5));
-                VexEntity vexEntity = new VexEntity(EvokerEntity.this.world);
+                VexEntity vexEntity = EntityType.VEX.create(EvokerEntity.this.world);
                 vexEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
                 vexEntity.initialize(EvokerEntity.this.world, EvokerEntity.this.world.getLocalDifficulty(blockPos), C_6558498.f_2828750, null, null);
                 vexEntity.setSummoner(EvokerEntity.this);
@@ -284,7 +286,10 @@ public class EvokerEntity extends IllagerSpellcaster {
     }
 
     public class WololoSpellGoal extends IllagerSpellcaster.SpellGoal {
-        private final Predicate<SheepEntity> isValidTargetSheep = sheepEntity -> sheepEntity.getColor() == DyeColor.BLUE;
+        private final C_8688443 isValidTargetSheep = new C_8688443()
+            .m_6070274(16.0)
+            .m_4883603()
+            .m_9525494(livingEntity -> ((SheepEntity)livingEntity).getColor() == DyeColor.BLUE);
 
         @Override
         public boolean canStart() {
@@ -305,7 +310,7 @@ public class EvokerEntity extends IllagerSpellcaster {
             }
 
             List<SheepEntity> list = EvokerEntity.this.world
-                .getEntities(SheepEntity.class, EvokerEntity.this.getShape().grown(16.0, 4.0, 16.0), this.isValidTargetSheep);
+                .m_8888128(SheepEntity.class, this.isValidTargetSheep, EvokerEntity.this, EvokerEntity.this.getShape().grown(16.0, 4.0, 16.0));
             if (list.isEmpty()) {
                 return false;
             }

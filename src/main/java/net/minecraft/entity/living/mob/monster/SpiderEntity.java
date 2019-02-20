@@ -32,6 +32,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
@@ -42,12 +44,8 @@ import net.minecraft.world.WorldAccess;
 public class SpiderEntity extends MonsterEntity {
     private static final DataAttribute<Byte> SPIDER_FLAGS = SyncedData.registerSerializer(SpiderEntity.class, DataSerializers.BYTE);
 
-    protected SpiderEntity(EntityType<?> entityType, World world) {
+    public SpiderEntity(EntityType<? extends SpiderEntity> entityType, World world) {
         super(entityType, world);
-    }
-
-    public SpiderEntity(World world) {
-        this(EntityType.SPIDER, world);
     }
 
     @Override
@@ -158,7 +156,7 @@ public class SpiderEntity extends MonsterEntity {
     ) {
         entityData = super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
         if (worldAccess.getRandom().nextInt(100) == 0) {
-            SkeletonEntity skeletonEntity = new SkeletonEntity(this.world);
+            SkeletonEntity skeletonEntity = EntityType.SKELETON.create(this.world);
             skeletonEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
             skeletonEntity.initialize(worldAccess, localDifficulty, c_6558498, null, null);
             worldAccess.addEntity(skeletonEntity);
@@ -183,7 +181,7 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
         return 0.65F;
     }
 

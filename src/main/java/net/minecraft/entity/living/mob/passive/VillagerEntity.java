@@ -70,6 +70,8 @@ import net.minecraft.unmapped.C_5665176;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.unmapped.C_7594746;
 import net.minecraft.unmapped.C_8673367;
+import net.minecraft.unmapped.C_8688443;
+import net.minecraft.unmapped.C_9609197;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.InteractionHand;
@@ -83,6 +85,7 @@ import net.minecraft.world.village.trade.TradeOffers;
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = C_5665176.class))
 public class VillagerEntity extends C_3178861 implements C_3677393, C_5665176 {
     private static final DataAttribute<C_8673367> VILLAGER_DATA = SyncedData.registerSerializer(VillagerEntity.class, DataSerializers.f_9230179);
+    private static final C_8688443 f_3359542 = new C_8688443().m_6070274(16.0);
     private int profession;
     private int levelUpCountdown;
     private boolean levelUp;
@@ -94,12 +97,12 @@ public class VillagerEntity extends C_3178861 implements C_3677393, C_5665176 {
     private boolean convertedZombie;
     private boolean hasAgeDependentGoals;
 
-    public VillagerEntity(World world) {
-        this(world, C_7594746.f_6284939);
+    public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world) {
+        this(entityType, world, C_7594746.f_6284939);
     }
 
-    public VillagerEntity(World world, C_7594746 c_7594746) {
-        super(EntityType.VILLAGER, world);
+    public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world, C_7594746 c_7594746) {
+        super(entityType, world);
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
         this.setCanPickupLoot(true);
         this.setProfession(this.m_4252004().m_7252422(Registry.f_6709405.pick(this.random)));
@@ -114,6 +117,7 @@ public class VillagerEntity extends C_3178861 implements C_3677393, C_5665176 {
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, VexEntity.class, 8.0F, 0.6, 0.6));
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, C_5466985.class, 15.0F, 0.6, 0.6));
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, IllusionerEntity.class, 12.0F, 0.6, 0.6));
+        this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, C_9609197.class, 12.0F, 0.8, 0.8));
         this.goalSelector.addGoal(1, new StopFollowingCustomerGoal(this));
         this.goalSelector.addGoal(1, new LookAtCustomerGoal(this));
         this.goalSelector.addGoal(2, new StayIndoorsGoal(this));
@@ -162,10 +166,10 @@ public class VillagerEntity extends C_3178861 implements C_3677393, C_5665176 {
             this.profession = 70 + this.random.nextInt(50);
             this.village = this.world.getVillages().getNearestVillage(blockPos, 32);
             if (this.village == null) {
-                this.resetVillageRadius();
+                this.m_8279466();
             } else {
                 BlockPos blockPos2 = this.village.getCenter();
-                this.setVillagePosAndRadius(blockPos2, this.village.getRadius());
+                this.m_0826963(blockPos2, this.village.getRadius());
                 if (this.convertedZombie) {
                     this.convertedZombie = false;
                     this.village.updateAllReputations(5);
@@ -362,7 +366,7 @@ public class VillagerEntity extends C_3178861 implements C_3677393, C_5665176 {
                     this.village.stopMating();
                 }
             } else {
-                PlayerEntity playerEntity = this.world.getNearestPlayer(this, 16.0);
+                PlayerEntity playerEntity = this.world.m_2756170(f_3359542, this);
                 if (playerEntity != null) {
                     this.village.stopMating();
                 }
@@ -485,7 +489,7 @@ public class VillagerEntity extends C_3178861 implements C_3677393, C_5665176 {
             c_7594746 = ((VillagerEntity)passiveEntity).m_4252004().m_8333445();
         }
 
-        VillagerEntity villagerEntity = new VillagerEntity(this.world, c_7594746);
+        VillagerEntity villagerEntity = new VillagerEntity(EntityType.VILLAGER, this.world, c_7594746);
         villagerEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(villagerEntity)), C_6558498.f_5980952, null, null);
         return villagerEntity;
     }
@@ -493,7 +497,7 @@ public class VillagerEntity extends C_3178861 implements C_3677393, C_5665176 {
     @Override
     public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
         if (!this.world.isClient && !this.removed) {
-            WitchEntity witchEntity = new WitchEntity(this.world);
+            WitchEntity witchEntity = EntityType.WITCH.create(this.world);
             witchEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
             witchEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(witchEntity)), C_6558498.f_8644224, null, null);
             witchEntity.setNoAi(this.isNoAi());

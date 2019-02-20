@@ -29,12 +29,12 @@ public class EnderEyeEntity extends Entity implements C_5517963 {
     private int lifespan;
     private boolean dropsItem;
 
-    public EnderEyeEntity(World world) {
-        super(EntityType.EYE_OF_ENDER_SIGNAL, world);
+    public EnderEyeEntity(EntityType<? extends EnderEyeEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public EnderEyeEntity(World world, double d, double e, double f) {
-        this(world);
+        this(EntityType.EYE_OF_ENDER_SIGNAL, world);
         this.lifespan = 0;
         this.setPosition(d, e, f);
     }

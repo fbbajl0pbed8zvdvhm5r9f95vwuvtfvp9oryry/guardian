@@ -12,7 +12,7 @@ import net.minecraft.client.gui.ChatMessage;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.render.TextRenderUtils;
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.ChatVisibility;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
@@ -34,7 +34,7 @@ public class ChatGui extends GuiElement {
     }
 
     public void render(int i) {
-        if (this.minecraft.options.chatVisibility != PlayerEntity.ChatVisibility.HIDDEN) {
+        if (this.minecraft.options.chatVisibility != ChatVisibility.HIDDEN) {
             int j = this.getVisibleLineCount();
             int k = this.trimmedMessages.size();
             double d = this.minecraft.options.anaglyph * 0.9F + 0.1F;

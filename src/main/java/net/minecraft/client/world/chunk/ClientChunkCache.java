@@ -12,6 +12,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.unmapped.C_5079592;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
@@ -53,7 +54,9 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     public void unloadChunk(int i, int j) {
-        this.f_7152168.m_5932625(i, j);
+        if (this.f_7152168.m_6930223(i, j)) {
+            this.f_7152168.m_5932625(this.f_7152168.m_2779511(i, j), null);
+        }
     }
 
     @Nullable
@@ -82,21 +85,25 @@ public class ClientChunkCache extends ChunkSource {
         int l = this.f_7152168.m_2779511(i, j);
         WorldChunk worldChunk = this.f_7152168.f_6742984.get(l);
         if (worldChunk == null) {
+            if (!bl) {
+                LOGGER.warn("Ignoring chunk since we don't have complete data: {}, {}", i, j);
+                return null;
+            }
+
             worldChunk = new WorldChunk(world, new ChunkPos(i, j), new Biome[256]);
             worldChunk.update(packetByteBuf, nbtCompound, k, bl);
-            this.f_7152168.f_6742984.set(l, worldChunk);
+            this.f_7152168.m_5932625(l, worldChunk);
             this.f_0919140++;
         } else {
             worldChunk.update(packetByteBuf, nbtCompound, k, bl);
         }
 
-        worldChunk.setLoaded(true);
         WorldChunkSection[] worldChunkSections = worldChunk.getSections();
         C_5079592 c_5079592 = this.m_4366730();
 
         for (int m = 0; m < worldChunkSections.length; m++) {
             WorldChunkSection worldChunkSection = worldChunkSections[m];
-            c_5079592.m_3567210(i, m, j, WorldChunkSection.m_4623511(worldChunkSection));
+            c_5079592.m_3567210(SectionPos.of(i, m, j), WorldChunkSection.m_4623511(worldChunkSection));
         }
 
         return worldChunk;
@@ -135,7 +142,7 @@ public class ClientChunkCache extends ChunkSource {
             for (int o = this.f_5146091 - j; o <= this.f_5146091 + j; o++) {
                 for (int p = this.f_2653356 - j; p <= this.f_2653356 + j; p++) {
                     if (!m_0763203(p, o, m, n, j)) {
-                        this.f_7152168.f_6742984.set(this.f_7152168.m_2779511(p, o), null);
+                        this.f_7152168.m_5932625(this.f_7152168.m_2779511(p, o), null);
                     }
                 }
             }
@@ -156,8 +163,8 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     @Override
-    public void m_9405110(LightType lightType, int i, int j, int k) {
-        Minecraft.getInstance().worldRenderer.m_3074343(i, j, k);
+    public void m_9405110(LightType lightType, SectionPos sectionPos) {
+        Minecraft.getInstance().worldRenderer.m_3074343(sectionPos.x(), sectionPos.y(), sectionPos.z());
     }
 
     @Environment(EnvType.CLIENT)
@@ -176,13 +183,11 @@ public class ClientChunkCache extends ChunkSource {
             return Math.floorMod(j, this.f_3262896) * this.f_3262896 + Math.floorMod(i, this.f_3262896);
         }
 
-        protected void m_5932625(int i, int j) {
-            if (this.m_6930223(i, j)) {
-                WorldChunk worldChunk = this.f_6742984.getAndSet(this.m_2779511(i, j), null);
-                if (worldChunk != null) {
-                    ClientChunkCache.this.f_0919140--;
-                    ClientChunkCache.this.f_0087004.m_6564039(worldChunk);
-                }
+        protected void m_5932625(int i, @Nullable WorldChunk worldChunk) {
+            WorldChunk worldChunk2 = this.f_6742984.getAndSet(i, worldChunk);
+            if (worldChunk2 != null) {
+                ClientChunkCache.this.f_0919140--;
+                ClientChunkCache.this.f_0087004.m_6564039(worldChunk2);
             }
         }
 
@@ -192,14 +197,7 @@ public class ClientChunkCache extends ChunkSource {
 
         @Nullable
         protected WorldChunk m_2529594(int i, int j) {
-            if (this.m_6930223(i, j)) {
-                WorldChunk worldChunk = this.f_6742984.get(this.m_2779511(i, j));
-                if (worldChunk != null) {
-                    return worldChunk;
-                }
-            }
-
-            return null;
+            return this.m_6930223(i, j) ? this.f_6742984.get(this.m_2779511(i, j)) : null;
         }
     }
 }

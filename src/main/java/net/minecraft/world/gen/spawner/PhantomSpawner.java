@@ -3,6 +3,7 @@ package net.minecraft.world.gen.spawner;
 import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.monster.PhantomEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
@@ -37,7 +38,7 @@ public class PhantomSpawner {
 
         int i = 0;
 
-        for (PlayerEntity playerEntity : world.players) {
+        for (PlayerEntity playerEntity : world.m_2450655()) {
             if (!playerEntity.isSpectator()) {
                 BlockPos blockPos = new BlockPos(playerEntity);
                 if (!world.dimension.hasSkyLight() || blockPos.getY() >= world.getSeaLevel() && world.hasSkyAccess(blockPos)) {
@@ -55,7 +56,7 @@ public class PhantomSpawner {
                                 int l = 1 + random.nextInt(localDifficulty.getBase().getId() + 1);
 
                                 for (int m = 0; m < l; m++) {
-                                    PhantomEntity phantomEntity = new PhantomEntity(world);
+                                    PhantomEntity phantomEntity = EntityType.PHANTOM.create(world);
                                     phantomEntity.refreshPositionAndAngles(blockPos2, 0.0F, 0.0F);
                                     entityData = phantomEntity.initialize(world, localDifficulty, C_6558498.f_4203633, entityData, null);
                                     world.addEntity(phantomEntity);

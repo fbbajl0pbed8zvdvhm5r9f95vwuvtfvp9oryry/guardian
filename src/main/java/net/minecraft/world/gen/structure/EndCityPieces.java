@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.entity.LootInventoryBlockEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.item.ItemStack;
@@ -358,7 +359,7 @@ public class EndCityPieces {
                     LootInventoryBlockEntity.setLootTable(worldAccess, random, blockPos2, BuiltInLootTables.END_CITY_TREASURE);
                 }
             } else if (string.startsWith("Sentry")) {
-                ShulkerEntity shulkerEntity = new ShulkerEntity(worldAccess.getWorld());
+                ShulkerEntity shulkerEntity = EntityType.SHULKER.create(worldAccess.getWorld());
                 shulkerEntity.setPosition(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
                 shulkerEntity.setShulkerPos(blockPos);
                 worldAccess.addEntity(shulkerEntity);

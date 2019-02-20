@@ -44,8 +44,8 @@ public class CreeperEntity extends MonsterEntity {
     private int explosionRadius = 3;
     private int mobHeadDropCount;
 
-    public CreeperEntity(World world) {
-        super(EntityType.CREEPER, world);
+    public CreeperEntity(EntityType<? extends CreeperEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override

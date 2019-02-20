@@ -6,6 +6,8 @@ import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
+import it.unimi.dsi.fastutil.ints.Int2ShortMap;
+import it.unimi.dsi.fastutil.ints.Int2ShortOpenHashMap;
 import java.util.Collections;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -31,7 +33,7 @@ import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.ChatVisibility;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -115,8 +117,6 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_8588874;
 import net.minecraft.util.DefaultedList;
-import net.minecraft.util.Int2ObjectHashMap;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -131,7 +131,7 @@ import net.minecraft.world.dimension.DimensionType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickable {
+public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     public final Connection connection;
     private final MinecraftServer server;
@@ -142,7 +142,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     private long lastKeepAliveUpdateTime;
     private int messageCooldown;
     private int dropItemCooldown;
-    private final Int2ObjectHashMap<Short> transactions = new Int2ObjectHashMap<>();
+    private final Int2ShortMap transactions = new Int2ShortOpenHashMap();
     private double firstGoodX;
     private double firstGoodY;
     private double firstGoodZ;
@@ -174,8 +174,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         serverPlayerEntity.networkHandler = this;
     }
 
-    @Override
-    public void tick() {
+    public void m_6443996() {
         this.resetPosition();
         this.player.tickPlayer();
         this.player.updatePositionAndAngles(this.firstGoodX, this.firstGoodY, this.firstGoodZ, this.player.yaw, this.player.pitch);
@@ -352,7 +351,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     return;
                 }
 
-                this.server.getPlayerManager().move(this.player);
+                this.player.getServerWorld().getChunkSource().m_2121899(this.player);
                 this.player.tickNonRidingMovementRelatedStats(this.player.x - d, this.player.y - e, this.player.z - f);
                 this.vehicleFloating = q >= -0.03125
                     && !this.server.isFlightEnabled()
@@ -733,7 +732,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                                 playerMoveC2SPacket.getYaw(this.player.yaw),
                                 playerMoveC2SPacket.getPitch(this.player.pitch)
                             );
-                        this.server.getPlayerManager().move(this.player);
+                        this.player.getServerWorld().getChunkSource().m_2121899(this.player);
                     } else {
                         double d = this.player.x;
                         double e = this.player.y;
@@ -827,7 +826,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                                 && !this.player.isFallFlying()
                                 && !serverWorld.containsNonAir(this.player.getShape().expand(0.0625).expanded(0.0, -0.55, 0.0));
                             this.player.onGround = playerMoveC2SPacket.getOnGround();
-                            this.server.getPlayerManager().move(this.player);
+                            this.player.getServerWorld().getChunkSource().m_2121899(this.player);
                             this.player.handleFall(this.player.y - g, playerMoveC2SPacket.getOnGround());
                             this.lastGoodX = this.player.x;
                             this.lastGoodY = this.player.y;
@@ -971,7 +970,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             for (ServerWorld serverWorld : this.server.getWorlds()) {
                 Entity entity = playerSpectateC2SPacket.getSpectateTarget(serverWorld);
                 if (entity != null) {
-                    this.player.teleport((ServerWorld)entity.world, entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
+                    this.player.teleport(serverWorld, entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
                     return;
                 }
             }
@@ -1013,12 +1012,12 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void sendPacket(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
         if (packet instanceof ChatMessageS2CPacket) {
             ChatMessageS2CPacket chatMessageS2CPacket = (ChatMessageS2CPacket)packet;
-            PlayerEntity.ChatVisibility chatVisibility = this.player.getChatVisibility();
-            if (chatVisibility == PlayerEntity.ChatVisibility.HIDDEN && chatMessageS2CPacket.getType() != MessageType.GAME_INFO) {
+            ChatVisibility chatVisibility = this.player.getChatVisibility();
+            if (chatVisibility == ChatVisibility.HIDDEN && chatMessageS2CPacket.getType() != MessageType.GAME_INFO) {
                 return;
             }
 
-            if (chatVisibility == PlayerEntity.ChatVisibility.SYSTEM && !chatMessageS2CPacket.isSystemMessage()) {
+            if (chatVisibility == ChatVisibility.SYSTEM && !chatMessageS2CPacket.isSystemMessage()) {
                 return;
             }
         }
@@ -1047,7 +1046,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     @Override
     public void handleChatMessage(ChatMessageC2SPacket chatMessageC2SPacket) {
         PacketUtils.m_8824082(chatMessageC2SPacket, this, this.player.getServerWorld());
-        if (this.player.getChatVisibility() == PlayerEntity.ChatVisibility.HIDDEN) {
+        if (this.player.getChatVisibility() == ChatVisibility.HIDDEN) {
             this.sendPacket(new ChatMessageS2CPacket(new TranslatableText("chat.cannotSend").setFormatting(Formatting.RED)));
         } else {
             this.player.updateLastActionTime();
@@ -1333,10 +1332,9 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     @Override
     public void handleInventoryMenuConfirm(InventoryMenuConfirmC2SPacket inventoryMenuConfirmC2SPacket) {
         PacketUtils.m_8824082(inventoryMenuConfirmC2SPacket, this, this.player.getServerWorld());
-        Short short_ = this.transactions.get(this.player.menu.networkId);
-        if (short_ != null
-            && inventoryMenuConfirmC2SPacket.getActionId() == short_
-            && this.player.menu.networkId == inventoryMenuConfirmC2SPacket.getMenuId()
+        int i = this.player.menu.networkId;
+        if (i == inventoryMenuConfirmC2SPacket.getMenuId()
+            && this.transactions.getOrDefault(i, (short)(inventoryMenuConfirmC2SPacket.getActionId() + 1)) == inventoryMenuConfirmC2SPacket.getActionId()
             && !this.player.menu.isSynced(this.player)
             && !this.player.isSpectator()) {
             this.player.menu.setSynced(this.player, true);

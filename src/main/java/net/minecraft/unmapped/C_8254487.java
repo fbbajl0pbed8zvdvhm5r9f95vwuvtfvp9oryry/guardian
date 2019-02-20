@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.IronBarsBlock;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.world.gen.Configuration;
@@ -27,6 +28,17 @@ public class C_8254487 {
                     new C_5121313(new C_4232870(Blocks.ORANGE_TERRACOTTA, 0.05F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
                     new C_5121313(new C_4232870(Blocks.YELLOW_TERRACOTTA, 0.05F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
                     new C_5121313(new C_4232870(Blocks.RED_TERRACOTTA, 0.05F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
+                    new C_5121313(new C_4232870(Blocks.GLASS_PANE, 0.5F), C_3214853.f_0104300, Blocks.WEB.defaultState()),
+                    new C_5121313(
+                        new C_1316535(Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.NORTH, true).set(IronBarsBlock.SOUTH, true)),
+                        C_3214853.f_0104300,
+                        Blocks.BROWN_STAINED_GLASS_PANE.defaultState().set(IronBarsBlock.NORTH, true).set(IronBarsBlock.SOUTH, true)
+                    ),
+                    new C_5121313(
+                        new C_1316535(Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true)),
+                        C_3214853.f_0104300,
+                        Blocks.BROWN_STAINED_GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true)
+                    ),
                     new C_5121313(new C_4232870(Blocks.WHEAT, 0.1F), C_3214853.f_0104300, Blocks.MELON_STEM.defaultState())
                 )
             )

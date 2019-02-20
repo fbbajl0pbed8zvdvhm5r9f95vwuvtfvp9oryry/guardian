@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
-import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.options.Option;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.resource.language.I18n;
 
@@ -24,25 +24,25 @@ public class SkinCustomizationScreen extends Screen {
 
         for (PlayerModelPart playerModelPart : PlayerModelPart.values()) {
             this.addButton(
-                new SkinCustomizationScreen.ModelPartButtonWidget(
-                    playerModelPart.getIndex(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), 150, 20, playerModelPart
-                )
+                new SkinCustomizationScreen.ModelPartButtonWidget(this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), 150, 20, playerModelPart)
             );
             i++;
         }
 
         this.addButton(
             new OptionButtonWidget(
-                199,
                 this.width / 2 - 155 + i % 2 * 160,
                 this.height / 6 + 24 * (i >> 1),
-                GameOptions.Option.MAIN_HAND,
-                this.minecraft.options.getAsString(GameOptions.Option.MAIN_HAND)
+                150,
+                20,
+                Option.MAIN_HAND,
+                Option.MAIN_HAND.m_5005098(this.minecraft.options)
             ) {
                 @Override
                 public void click(double d, double e) {
-                    SkinCustomizationScreen.this.minecraft.options.set(GameOptions.Option.MAIN_HAND, 1);
-                    this.setMessage(SkinCustomizationScreen.this.minecraft.options.getAsString(GameOptions.Option.MAIN_HAND));
+                    Option.MAIN_HAND.m_3547969(SkinCustomizationScreen.this.minecraft.options, 1);
+                    SkinCustomizationScreen.this.minecraft.options.save();
+                    this.setMessage(Option.MAIN_HAND.m_5005098(SkinCustomizationScreen.this.minecraft.options));
                     SkinCustomizationScreen.this.minecraft.options.syncClientSettings();
                 }
             }
@@ -51,19 +51,17 @@ public class SkinCustomizationScreen extends Screen {
             i++;
         }
 
-        this.addButton(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 24 * (i >> 1), I18n.translate("gui.done")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 6 + 24 * (i >> 1), I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
-                SkinCustomizationScreen.this.minecraft.options.save();
                 SkinCustomizationScreen.this.minecraft.openScreen(SkinCustomizationScreen.this.parent);
             }
         });
     }
 
     @Override
-    public void close() {
+    public void removed() {
         this.minecraft.options.save();
-        super.close();
     }
 
     @Override
@@ -88,8 +86,8 @@ public class SkinCustomizationScreen extends Screen {
     class ModelPartButtonWidget extends ButtonWidget {
         private final PlayerModelPart part;
 
-        private ModelPartButtonWidget(int i, int j, int k, int l, int m, PlayerModelPart playerModelPart) {
-            super(i, j, k, l, m, SkinCustomizationScreen.this.getButtonLabel(playerModelPart));
+        private ModelPartButtonWidget(int i, int j, int k, int l, PlayerModelPart playerModelPart) {
+            super(i, j, k, l, SkinCustomizationScreen.this.getButtonLabel(playerModelPart));
             this.part = playerModelPart;
         }
 

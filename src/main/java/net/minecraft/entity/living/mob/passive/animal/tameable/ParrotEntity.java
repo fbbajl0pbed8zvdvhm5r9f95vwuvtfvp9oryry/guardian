@@ -50,6 +50,8 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -107,8 +109,8 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     private boolean party;
     private BlockPos nearbyRecordPos;
 
-    public ParrotEntity(World world) {
-        super(EntityType.PARROT, world);
+    public ParrotEntity(EntityType<? extends ParrotEntity> entityType, World world) {
+        super(entityType, world);
         this.movementControl = new FlyingMovementControl(this);
     }
 
@@ -153,8 +155,8 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     }
 
     @Override
-    public float getEyeHeight() {
-        return this.m_1368493() * 0.6F;
+    protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
+        return c_9864909.f_2243091 * 0.6F;
     }
 
     @Override
@@ -202,7 +204,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
 
     private static boolean shouldImitateNearbyMob(World world, Entity entity) {
         if (!entity.isSilent() && world.random.nextInt(50) == 0) {
-            List<MobEntity> list = world.getEntities(MobEntity.class, entity.getShape().expand(20.0), CAN_IMITATE);
+            List<MobEntity> list = world.m_1263396(MobEntity.class, entity.getShape().expand(20.0), CAN_IMITATE);
             if (!list.isEmpty()) {
                 MobEntity mobEntity = list.get(world.random.nextInt(list.size()));
                 if (!mobEntity.isSilent()) {

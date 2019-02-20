@@ -24,7 +24,7 @@ public class AmbientSoundLoops {
         }
 
         @Override
-        public void tick() {
+        public void m_1976244() {
             if (!this.player.removed && this.player.isSubmergedInWater()) {
                 this.x = (float)this.player.x;
                 this.y = (float)this.player.y;
@@ -50,7 +50,7 @@ public class AmbientSoundLoops {
         }
 
         @Override
-        public void tick() {
+        public void m_1976244() {
             if (!this.player.removed && this.transitionTimer >= 0) {
                 this.x = (float)this.player.x;
                 this.y = (float)this.player.y;

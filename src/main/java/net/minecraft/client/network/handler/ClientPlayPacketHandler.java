@@ -59,7 +59,6 @@ import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RecipeS2CPacket;
 import net.minecraft.network.packet.s2c.play.RecipesS2CPacket;
@@ -142,8 +141,6 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleCustomPayload(CustomPayloadS2CPacket customPayloadS2CPacket);
 
     void handleDisconnect(DisconnectS2CPacket disconnectS2CPacket);
-
-    void handlePlayerSleep(PlayerSleepS2CPacket playerSleepS2CPacket);
 
     void handleEntityEvent(EntityEventS2CPacket entityEventS2CPacket);
 

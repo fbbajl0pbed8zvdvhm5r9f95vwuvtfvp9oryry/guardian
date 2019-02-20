@@ -135,7 +135,7 @@ public class IntegratedServer extends MinecraftServer {
             int i = Math.max(2, this.minecraft.options.viewDistance + -2);
             if (i != this.getPlayerManager().getChunkViewDistance()) {
                 LOGGER.info("Changing view distance to {}, from {}", i, this.getPlayerManager().getChunkViewDistance());
-                this.getPlayerManager().updateViewDistance(i);
+                this.getPlayerManager().updateViewDistance(i, i - 2);
             }
 
             if (this.minecraft.world != null) {

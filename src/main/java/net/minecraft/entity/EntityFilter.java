@@ -3,9 +3,7 @@ package net.minecraft.entity;
 import com.google.common.base.Predicates;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -82,21 +80,14 @@ public final class EntityFilter {
         public boolean test(@Nullable Entity entity) {
             if (!entity.isAlive()) {
                 return false;
-            } else if (!(entity instanceof LivingEntity)) {
-                return false;
-            } else {
-                LivingEntity livingEntity = (LivingEntity)entity;
-                EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(this.item);
-                if (!livingEntity.getEquipment(equipmentSlot).isEmpty()) {
-                    return false;
-                } else if (livingEntity instanceof MobEntity) {
-                    return ((MobEntity)livingEntity).canPickupLoot();
-                } else {
-                    return livingEntity instanceof ArmorStandEntity
-                        ? !((ArmorStandEntity)livingEntity).isDisabled(equipmentSlot)
-                        : livingEntity instanceof PlayerEntity;
-                }
             }
+
+            if (!(entity instanceof LivingEntity)) {
+                return false;
+            }
+
+            LivingEntity livingEntity = (LivingEntity)entity;
+            return livingEntity.m_5148894(this.item);
         }
     }
 }

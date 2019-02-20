@@ -15,9 +15,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ArmorItem;
-import net.minecraft.item.DyeableArmorItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_4029353;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>, A extends HumanoidModel<T>> extends EntityRenderLayer<T, M> {
@@ -60,8 +60,8 @@ public abstract class AbstractArmorLayer<T extends LivingEntity, M extends Human
                 this.setVisible(humanoidModel, equipmentSlot);
                 boolean bl = this.usesInnerModel(equipmentSlot);
                 this.bindTexture(this.getArmorTexture(armorItem, bl));
-                if (armorItem instanceof DyeableArmorItem) {
-                    int m = ((DyeableArmorItem)armorItem).getColor(itemStack);
+                if (armorItem instanceof C_4029353) {
+                    int m = ((C_4029353)armorItem).getColor(itemStack);
                     float n = (m >> 16 & 0xFF) / 255.0F;
                     float o = (m >> 8 & 0xFF) / 255.0F;
                     float p = (m & 0xFF) / 255.0F;

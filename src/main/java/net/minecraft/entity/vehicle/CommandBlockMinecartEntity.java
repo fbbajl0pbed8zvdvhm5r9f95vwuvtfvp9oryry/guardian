@@ -25,8 +25,8 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     private final CommandExecutor executor = new CommandBlockMinecartEntity.CommandBlockExecutor();
     private int lastExecuted;
 
-    public CommandBlockMinecartEntity(World world) {
-        super(EntityType.COMMAND_BLOCK_MINECART, world);
+    public CommandBlockMinecartEntity(EntityType<? extends CommandBlockMinecartEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public CommandBlockMinecartEntity(World world, double d, double e, double f) {

@@ -10,6 +10,7 @@ import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.monster.DrownedEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
@@ -258,7 +259,7 @@ public class OceanRuinPieces {
                         .setLootTable(this.large ? BuiltInLootTables.UNDERWATER_RUIN_BIG : BuiltInLootTables.UNDERWATER_RUIN_SMALL, random.nextLong());
                 }
             } else if ("drowned".equals(string)) {
-                DrownedEntity drownedEntity = new DrownedEntity(worldAccess.getWorld());
+                DrownedEntity drownedEntity = EntityType.DROWNED.create(worldAccess.getWorld());
                 drownedEntity.setPersistent();
                 drownedEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
                 drownedEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(blockPos), C_6558498.f_9632671, null, null);

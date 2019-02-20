@@ -27,11 +27,11 @@ public abstract class ProjectileEntity extends Entity {
     public double accelerationY;
     public double accelerationZ;
 
-    protected ProjectileEntity(EntityType<?> entityType, World world) {
+    protected ProjectileEntity(EntityType<? extends ProjectileEntity> entityType, World world) {
         super(entityType, world);
     }
 
-    public ProjectileEntity(EntityType<?> entityType, double d, double e, double f, double g, double h, double i, World world) {
+    public ProjectileEntity(EntityType<? extends ProjectileEntity> entityType, double d, double e, double f, double g, double h, double i, World world) {
         this(entityType, world);
         this.setPositionAndAngles(d, e, f, this.yaw, this.pitch);
         this.setPosition(d, e, f);
@@ -41,7 +41,7 @@ public abstract class ProjectileEntity extends Entity {
         this.accelerationZ = i / j * 0.1;
     }
 
-    public ProjectileEntity(EntityType<?> entityType, LivingEntity livingEntity, double d, double e, double f, World world) {
+    public ProjectileEntity(EntityType<? extends ProjectileEntity> entityType, LivingEntity livingEntity, double d, double e, double f, World world) {
         this(entityType, world);
         this.shooter = livingEntity;
         this.setPositionAndAngles(livingEntity.x, livingEntity.y, livingEntity.z, livingEntity.yaw, livingEntity.pitch);

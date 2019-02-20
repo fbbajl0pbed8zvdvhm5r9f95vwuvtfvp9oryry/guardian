@@ -3,7 +3,6 @@ package net.minecraft.entity.living.mob.monster.boss.dragon;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -30,6 +29,6 @@ public interface EnderDragonPhaseInstance {
     @Nullable
     Vec3d getTarget();
 
-    float damage(EnderDragonPart enderDragonPart, DamageSource damageSource, float f);
+    float damage(DamageSource damageSource, float f);
 }
 

@@ -4,7 +4,7 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.Arm;
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.ChatVisibility;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
@@ -12,7 +12,7 @@ import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 public class ClientSettingsC2SPacket implements Packet<ServerPlayPacketHandler> {
     private String language;
     private int viewDistance;
-    private PlayerEntity.ChatVisibility chatVisibility;
+    private ChatVisibility chatVisibility;
     private boolean chatColors;
     private int modelParts;
     private Arm mainArm;
@@ -21,7 +21,7 @@ public class ClientSettingsC2SPacket implements Packet<ServerPlayPacketHandler> 
     }
 
     @Environment(EnvType.CLIENT)
-    public ClientSettingsC2SPacket(String string, int i, PlayerEntity.ChatVisibility chatVisibility, boolean bl, int j, Arm arm) {
+    public ClientSettingsC2SPacket(String string, int i, ChatVisibility chatVisibility, boolean bl, int j, Arm arm) {
         this.language = string;
         this.viewDistance = i;
         this.chatVisibility = chatVisibility;
@@ -34,7 +34,7 @@ public class ClientSettingsC2SPacket implements Packet<ServerPlayPacketHandler> 
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.language = packetByteBuf.readString(16);
         this.viewDistance = packetByteBuf.readByte();
-        this.chatVisibility = packetByteBuf.readEnum(PlayerEntity.ChatVisibility.class);
+        this.chatVisibility = packetByteBuf.readEnum(ChatVisibility.class);
         this.chatColors = packetByteBuf.readBoolean();
         this.modelParts = packetByteBuf.readUnsignedByte();
         this.mainArm = packetByteBuf.readEnum(Arm.class);
@@ -58,7 +58,7 @@ public class ClientSettingsC2SPacket implements Packet<ServerPlayPacketHandler> 
         return this.language;
     }
 
-    public PlayerEntity.ChatVisibility getChatVisibility() {
+    public ChatVisibility getChatVisibility() {
         return this.chatVisibility;
     }
 

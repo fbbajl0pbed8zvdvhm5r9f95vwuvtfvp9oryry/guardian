@@ -174,11 +174,11 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     protected void focusOn(RealmsGuiEventListener realmsGuiEventListener) {
-        this.proxy.m_3631247(realmsGuiEventListener.getProxy());
+        this.proxy.m_2748959(realmsGuiEventListener.getProxy());
     }
 
     public void focusNext() {
-        this.proxy.m_0866031();
+        this.proxy.m_6816632();
     }
 
     public RealmsEditBox newEditBox(int i, int j, int k, int l, int m) {

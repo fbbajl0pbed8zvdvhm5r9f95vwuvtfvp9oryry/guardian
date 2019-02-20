@@ -465,6 +465,7 @@ public class FireBlock extends Block {
         fireBlock.setFlammable(Blocks.SCAFFOLDING, 60, 60);
         fireBlock.setFlammable(Blocks.LECTERN, 30, 20);
         fireBlock.setFlammable(Blocks.COMPOSTER, 5, 20);
+        fireBlock.setFlammable(Blocks.SWEET_BERRY_BUSH, 60, 100);
     }
 }
 

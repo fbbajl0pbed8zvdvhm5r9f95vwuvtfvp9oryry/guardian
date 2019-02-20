@@ -48,13 +48,13 @@ public class TargetFinder {
         PathNavigation pathNavigation = pathFinderMobEntity.getNavigation();
         Random random = pathFinderMobEntity.getRandom();
         boolean bl2;
-        if (pathFinderMobEntity.inVillage()) {
-            double e = pathFinderMobEntity.getPos()
+        if (pathFinderMobEntity.m_8231760()) {
+            double e = pathFinderMobEntity.m_2438436()
                     .squaredDistanceTo(
                         MathHelper.floor(pathFinderMobEntity.x), MathHelper.floor(pathFinderMobEntity.y), MathHelper.floor(pathFinderMobEntity.z)
                     )
                 + 4.0;
-            double f = pathFinderMobEntity.getVillageRadius() + i;
+            double f = pathFinderMobEntity.m_4022766() + i;
             bl2 = e < f * f;
         } else {
             bl2 = false;
@@ -72,8 +72,8 @@ public class TargetFinder {
                 int o = blockPos.getX();
                 int p = blockPos.getY();
                 int q = blockPos.getZ();
-                if (pathFinderMobEntity.inVillage() && i > 1) {
-                    BlockPos blockPos2 = pathFinderMobEntity.getPos();
+                if (pathFinderMobEntity.m_8231760() && i > 1) {
+                    BlockPos blockPos2 = pathFinderMobEntity.m_2438436();
                     if (pathFinderMobEntity.x > blockPos2.getX()) {
                         o -= random.nextInt(i / 2);
                     } else {
@@ -88,7 +88,7 @@ public class TargetFinder {
                 }
 
                 BlockPos blockPos3 = new BlockPos(o + pathFinderMobEntity.x, p + pathFinderMobEntity.y, q + pathFinderMobEntity.z);
-                if ((!bl2 || pathFinderMobEntity.isValidGoalTarget(blockPos3)) && pathNavigation.isStableDestination(blockPos3)) {
+                if ((!bl2 || pathFinderMobEntity.m_4210161(blockPos3)) && pathNavigation.isStableDestination(blockPos3)) {
                     if (!bl) {
                         blockPos3 = moveAboveSolid(blockPos3, pathFinderMobEntity);
                         if (isWater(blockPos3, pathFinderMobEntity)) {

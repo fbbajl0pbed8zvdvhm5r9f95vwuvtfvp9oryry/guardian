@@ -15,6 +15,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_8688443;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -22,10 +25,11 @@ import net.minecraft.world.WorldAccess;
 
 public class BatEntity extends AmbientMobEntity {
     private static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(BatEntity.class, DataSerializers.BYTE);
+    private static final C_8688443 f_8739538 = new C_8688443().m_6070274(4.0).m_0961017();
     private BlockPos hangPos;
 
-    public BatEntity(World world) {
-        super(EntityType.BAT, world);
+    public BatEntity(EntityType<? extends BatEntity> entityType, World world) {
+        super(entityType, world);
         this.setRoosting(true);
     }
 
@@ -117,7 +121,7 @@ public class BatEntity extends AmbientMobEntity {
                     this.headYaw = this.random.nextInt(360);
                 }
 
-                if (this.world.getNearestNonCreativePlayer(this, 4.0) != null) {
+                if (this.world.m_2756170(f_8739538, this) != null) {
                     this.setRoosting(false);
                     this.world.doEvent(null, 1025, blockPos, 0);
                 }
@@ -223,8 +227,8 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     @Override
-    public float getEyeHeight() {
-        return this.m_1368493() / 2.0F;
+    protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
+        return c_9864909.f_2243091 / 2.0F;
     }
 }
 

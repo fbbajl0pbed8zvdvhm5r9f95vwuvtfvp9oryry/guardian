@@ -6,55 +6,38 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.resource.manager.ResourceReloadListener;
 
 @Environment(EnvType.CLIENT)
-public class C_0948943 implements ResourceReloadListener {
+public class C_0948943 extends C_0318732<List<String>> {
     private static final Identifier f_7901802 = new Identifier("texts/splashes.txt");
     private static final Random f_1010192 = new Random();
     private final List<String> f_6521034 = Lists.newArrayList();
 
-    @Override
-    public CompletableFuture<Void> m_4229852(
-        ResourceReloadListener.C_4125937 c_4125937,
-        ResourceManager resourceManager,
-        C_5142493 c_5142493,
-        C_5142493 c_51424932,
-        Executor executor,
-        Executor executor2
-    ) {
-        return CompletableFuture.<List<String>>supplyAsync(() -> {
-            List<String> list = Lists.newArrayList();
+    protected List<String> m_5568442(ResourceManager resourceManager, C_5142493 c_5142493) {
+        try (
+            Resource resource = Minecraft.getInstance().getResourceManager().getResource(f_7901802);
+            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(resource.asStream(), StandardCharsets.UTF_8));
+        ) {
+            return bufferedReader.lines().map(String::trim).filter(string -> string.hashCode() != 125780783).collect(Collectors.toList());
+        } catch (IOException iOException) {
+            return Collections.emptyList();
+        }
+    }
 
-            try (Resource resource = Minecraft.getInstance().getResourceManager().getResource(f_7901802)) {
-                BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(resource.asStream(), StandardCharsets.UTF_8));
-
-                String string;
-                while ((string = bufferedReader.readLine()) != null) {
-                    string = string.trim();
-                    if (!string.isEmpty() && string.hashCode() != 125780783) {
-                        list.add(string);
-                    }
-                }
-            } catch (IOException var15) {
-            }
-
-            return list;
-        }, executor).thenCompose(c_4125937::m_1060725).thenAcceptAsync(list -> {
-            this.f_6521034.clear();
-            this.f_6521034.addAll(list);
-        }, executor2);
+    protected void m_0692734(List<String> list, ResourceManager resourceManager, C_5142493 c_5142493) {
+        this.f_6521034.clear();
+        this.f_6521034.addAll(list);
     }
 
     public String m_3683814() {

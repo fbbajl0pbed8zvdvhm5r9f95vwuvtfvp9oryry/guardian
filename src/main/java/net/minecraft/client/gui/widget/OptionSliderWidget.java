@@ -4,18 +4,19 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public abstract class OptionSliderWidget extends ButtonWidget {
-    protected final Minecraft f_1826988;
+    protected final GameOptions options;
     protected double value;
 
-    protected OptionSliderWidget(int i, int j, int k, int l, int m, Minecraft minecraft, float f) {
-        super(i, j, k, l, m, "");
-        this.f_1826988 = minecraft;
+    protected OptionSliderWidget(GameOptions gameOptions, int i, int j, int k, int l, float f) {
+        super(i, j, k, l, "");
+        this.options = gameOptions;
         this.value = f;
     }
 
@@ -64,7 +65,7 @@ public abstract class OptionSliderWidget extends ButtonWidget {
 
     @Override
     public void release(double d, double e) {
-        super.playClickSound(this.f_1826988.getSoundManager());
+        super.playClickSound(Minecraft.getInstance().getSoundManager());
     }
 
     protected abstract void update();

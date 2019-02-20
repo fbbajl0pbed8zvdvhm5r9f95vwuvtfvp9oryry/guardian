@@ -45,8 +45,8 @@ public class C_9609197 extends C_3095931 {
     private int f_4993664;
     private int f_3747974;
 
-    public C_9609197(World world) {
-        super(EntityType.f_1709052, world);
+    public C_9609197(EntityType<? extends C_9609197> entityType, World world) {
+        super(entityType, world);
         this.stepHeight = 1.0F;
         this.xpDrop = 20;
     }
@@ -211,7 +211,7 @@ public class C_9609197 extends C_3095931 {
 
     private void m_5082198() {
         if (this.isAlive()) {
-            for (Entity entity : this.world.getEntities(LivingEntity.class, this.getShape().expand(4.0), f_1385604)) {
+            for (Entity entity : this.world.m_1263396(LivingEntity.class, this.getShape().expand(4.0), f_1385604)) {
                 if (!(entity instanceof IllagerEntity)) {
                     entity.takeDamage(DamageSource.mob(this), 6.0F);
                 }

@@ -42,6 +42,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         this.thread = thread;
     }
 
+    @Override
     public void add(Pack pack) {
         for (String string : pack.getNamespaces(this.type)) {
             this.namespaces.add(string);
@@ -108,14 +109,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
 
     @Override
     public CompletableFuture<C_8987975> reload(Executor executor, Executor executor2, List<Pack> list, CompletableFuture<C_8987975> completableFuture) {
-        this.clear();
-        LOGGER.info("Reloading ResourceManager: {}", list.stream().map(Pack::getName).collect(Collectors.joining(", ")));
-
-        for (Pack pack : list) {
-            this.add(pack);
-        }
-
-        C_3804018 c_3804018 = this.m_1631674(executor, executor2, completableFuture);
+        C_3804018 c_3804018 = this.m_1631674(executor, executor2, completableFuture, list);
         return c_3804018.m_6559868();
     }
 
@@ -137,7 +131,15 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         return c_3804018;
     }
 
-    public C_3804018 m_1631674(Executor executor, Executor executor2, CompletableFuture<C_8987975> completableFuture) {
+    @Override
+    public C_3804018 m_1631674(Executor executor, Executor executor2, CompletableFuture<C_8987975> completableFuture, List<Pack> list) {
+        this.clear();
+        LOGGER.info("Reloading ResourceManager: {}", list.stream().map(Pack::getName).collect(Collectors.joining(", ")));
+
+        for (Pack pack : list) {
+            this.add(pack);
+        }
+
         return this.m_0108250(executor, executor2, this.f_4495338, completableFuture);
     }
 

@@ -1,11 +1,14 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.unmapped.C_8688443;
 import net.minecraft.util.math.Box;
 
 public class RevengeGoal extends TrackTargetGoal {
+    private static final C_8688443 f_7187073 = new C_8688443().m_4720291().m_8555275();
     private boolean callOthersForRevenge;
     private int lastAttackedTime;
     private final Class<?>[] ignoredTypes;
@@ -28,7 +31,7 @@ public class RevengeGoal extends TrackTargetGoal {
                 }
             }
 
-            return this.canTarget(livingEntity, false);
+            return this.canTarget(livingEntity, f_7187073);
         } else {
             return false;
         }
@@ -56,33 +59,31 @@ public class RevengeGoal extends TrackTargetGoal {
     protected void callSameTypeForRevenge() {
         double d = this.getFollowRange();
 
-        for (PathFinderMobEntity pathFinderMobEntity : this.mob
+        for (MobEntity mobEntity : this.mob
             .world
-            .getEntities(
-                this.mob.getClass(), new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).grown(d, 10.0, d)
-            )) {
-            if (this.mob != pathFinderMobEntity
-                && pathFinderMobEntity.getAttackTarget() == null
-                && (!(this.mob instanceof TameableEntity) || ((TameableEntity)this.mob).getOwner() == ((TameableEntity)pathFinderMobEntity).getOwner())
-                && !pathFinderMobEntity.isAlliedTo(this.mob.getAttacker())) {
+            .m_8025410(this.mob.getClass(), new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).grown(d, 10.0, d))) {
+            if (this.mob != mobEntity
+                && mobEntity.getAttackTarget() == null
+                && (!(this.mob instanceof TameableEntity) || ((TameableEntity)this.mob).getOwner() == ((TameableEntity)mobEntity).getOwner())
+                && !mobEntity.isAlliedTo(this.mob.getAttacker())) {
                 boolean bl = false;
 
                 for (Class<?> class_ : this.f_7230441) {
-                    if (pathFinderMobEntity.getClass() == class_) {
+                    if (mobEntity.getClass() == class_) {
                         bl = true;
                         break;
                     }
                 }
 
                 if (!bl) {
-                    this.setMobEntityTarget(pathFinderMobEntity, this.mob.getAttacker());
+                    this.setMobEntityTarget(mobEntity, this.mob.getAttacker());
                 }
             }
         }
     }
 
-    protected void setMobEntityTarget(PathFinderMobEntity pathFinderMobEntity, LivingEntity livingEntity) {
-        pathFinderMobEntity.setAttackTarget(livingEntity);
+    protected void setMobEntityTarget(MobEntity mobEntity, LivingEntity livingEntity) {
+        mobEntity.setAttackTarget(livingEntity);
     }
 }
 

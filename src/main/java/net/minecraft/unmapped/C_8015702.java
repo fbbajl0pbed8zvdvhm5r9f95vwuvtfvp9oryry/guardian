@@ -20,15 +20,15 @@ import net.minecraft.world.World;
 public abstract class C_8015702 extends ThrownEntity implements C_5517963 {
     private static final DataAttribute<ItemStack> f_8821178 = SyncedData.registerSerializer(C_8015702.class, DataSerializers.ITEM_STACK);
 
-    public C_8015702(EntityType<?> entityType, World world) {
+    public C_8015702(EntityType<? extends C_8015702> entityType, World world) {
         super(entityType, world);
     }
 
-    public C_8015702(EntityType<?> entityType, double d, double e, double f, World world) {
+    public C_8015702(EntityType<? extends C_8015702> entityType, double d, double e, double f, World world) {
         super(entityType, d, e, f, world);
     }
 
-    public C_8015702(EntityType<?> entityType, LivingEntity livingEntity, World world) {
+    public C_8015702(EntityType<? extends C_8015702> entityType, LivingEntity livingEntity, World world) {
         super(entityType, livingEntity, world);
     }
 

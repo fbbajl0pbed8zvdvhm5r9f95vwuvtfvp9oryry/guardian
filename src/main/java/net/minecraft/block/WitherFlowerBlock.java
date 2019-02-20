@@ -15,9 +15,9 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class WitherFlowerBlock extends FlowerBlock {
     public WitherFlowerBlock(StatusEffect statusEffect, Block.Properties properties) {
@@ -25,11 +25,9 @@ public class WitherFlowerBlock extends FlowerBlock {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.down();
-        BlockState blockState2 = worldView.getBlockState(blockPos2);
-        Block block = blockState2.getBlock();
-        return blockState2.isFullBlock(worldView, blockPos2) && block != Blocks.END_GATEWAY;
+    protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        Block block = blockState.getBlock();
+        return super.canBePlacedOn(blockState, blockView, blockPos) || block == Blocks.NETHERRACK || block == Blocks.SOUL_SAND;
     }
 
     @Environment(EnvType.CLIENT)

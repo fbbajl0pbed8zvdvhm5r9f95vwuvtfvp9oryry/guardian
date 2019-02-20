@@ -4,10 +4,12 @@ import com.google.common.base.MoreObjects;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import com.mojang.datafixers.util.Pair;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.WorldView;
 
@@ -160,6 +162,46 @@ public class BlockPattern {
         @Override
         public String toString() {
             return MoreObjects.toStringHelper(this).add("up", this.up).add("forwards", this.forward).add("frontTopLeft", this.topLeftFront).toString();
+        }
+
+        public Pair<Vec3d, Pair<Vec3d, Integer>> m_1133133(Direction direction, BlockPos blockPos, double d, Vec3d vec3d, double e) {
+            Direction direction2 = this.getForward();
+            Direction direction3 = direction2.clockwiseY();
+            double f = this.getTopLeftFront().getY() + 1 - d * this.getHeight();
+            double g;
+            double h;
+            if (direction3 == Direction.NORTH) {
+                g = blockPos.getX() + 0.5;
+                h = this.getTopLeftFront().getZ() + 1 - (1.0 - e) * this.getWidth();
+            } else if (direction3 == Direction.SOUTH) {
+                g = blockPos.getX() + 0.5;
+                h = this.getTopLeftFront().getZ() + (1.0 - e) * this.getWidth();
+            } else if (direction3 == Direction.WEST) {
+                g = this.getTopLeftFront().getX() + 1 - (1.0 - e) * this.getWidth();
+                h = blockPos.getZ() + 0.5;
+            } else {
+                g = this.getTopLeftFront().getX() + (1.0 - e) * this.getWidth();
+                h = blockPos.getZ() + 0.5;
+            }
+
+            double o;
+            double p;
+            if (direction2.getOpposite() == direction) {
+                o = vec3d.x;
+                p = vec3d.z;
+            } else if (direction2.getOpposite() == direction.getOpposite()) {
+                o = -vec3d.x;
+                p = -vec3d.z;
+            } else if (direction2.getOpposite() == direction.clockwiseY()) {
+                o = -vec3d.z;
+                p = vec3d.x;
+            } else {
+                o = vec3d.z;
+                p = -vec3d.x;
+            }
+
+            int w = (direction2.getIdHorizontal() - direction.getOpposite().getIdHorizontal()) * 90;
+            return Pair.of(new Vec3d(g, f, h), Pair.of(new Vec3d(o, vec3d.y, p), w));
         }
     }
 }

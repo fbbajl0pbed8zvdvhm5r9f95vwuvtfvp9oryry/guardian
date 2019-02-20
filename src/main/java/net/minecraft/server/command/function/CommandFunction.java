@@ -94,14 +94,7 @@ public class CommandFunction {
         @Override
         public void run(FunctionManager functionManager, CommandSourceStack commandSourceStack, ArrayDeque<FunctionManager.QueuedCommand> arrayDeque, int i) throws CommandSyntaxException {
             functionManager.getCommandDispatcher()
-                .execute(
-                    new ParseResults<>(
-                        this.results.getContext().withSource(commandSourceStack),
-                        this.results.getStartIndex(),
-                        this.results.getReader(),
-                        this.results.getExceptions()
-                    )
-                );
+                .execute(new ParseResults<>(this.results.getContext().withSource(commandSourceStack), this.results.getReader(), this.results.getExceptions()));
         }
 
         @Override

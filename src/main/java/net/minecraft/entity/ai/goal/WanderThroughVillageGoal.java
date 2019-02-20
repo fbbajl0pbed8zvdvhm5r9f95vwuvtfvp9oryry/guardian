@@ -20,11 +20,11 @@ public class WanderThroughVillageGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if (this.entity.isInVillage()) {
+        if (this.entity.m_1659451()) {
             return false;
         }
 
-        BlockPos blockPos = this.entity.getPos();
+        BlockPos blockPos = this.entity.m_2438436();
         Vec3d vec3d = TargetFinder.getTargetAwayFromPosition(this.entity, 16, 7, new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
         if (vec3d == null) {
             return false;

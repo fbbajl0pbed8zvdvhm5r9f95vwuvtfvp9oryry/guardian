@@ -26,7 +26,7 @@ public class C_5766722 extends AbstractTickableSoundInstance {
     }
 
     @Override
-    public void tick() {
+    public void m_1976244() {
         if (this.f_0176269.removed) {
             this.done = true;
         } else {

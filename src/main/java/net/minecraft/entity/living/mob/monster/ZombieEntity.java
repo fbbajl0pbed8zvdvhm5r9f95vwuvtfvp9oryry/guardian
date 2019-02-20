@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoField;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -47,13 +46,14 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_3178861;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -77,7 +77,7 @@ public class ZombieEntity extends MonsterEntity {
     private int inWaterTime;
     private int ticksUntilWaterConversion;
 
-    public ZombieEntity(EntityType<?> entityType, World world) {
+    public ZombieEntity(EntityType<? extends ZombieEntity> entityType, World world) {
         super(entityType, world);
     }
 
@@ -185,14 +185,12 @@ public class ZombieEntity extends MonsterEntity {
                 entityAttributeInstance.addModifier(BABY_SPEED_BOOST_MODIFIER);
             }
         }
-
-        this.updateDimensions(bl);
     }
 
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         if (BABY.equals(dataAttribute)) {
-            this.updateDimensions(this.isBaby());
+            this.m_3885781();
         }
 
         super.onDataValueChanged(dataAttribute);
@@ -256,13 +254,13 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     protected void convertInWater() {
-        this.convertTo(DrownedEntity::new);
+        this.convertTo(EntityType.DROWNED);
         this.world.doEvent(null, 1040, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
     }
 
-    protected void convertTo(Function<? super World, ? extends ZombieEntity> function) {
+    protected void convertTo(EntityType<? extends ZombieEntity> entityType) {
         if (!this.removed) {
-            ZombieEntity zombieEntity = function.apply(this.world);
+            ZombieEntity zombieEntity = entityType.create(this.world);
             zombieEntity.copyPositionAndRotationFrom(this);
             zombieEntity.setCanPickupLoot(this.canPickupLoot());
             zombieEntity.setCanBreakDoors(zombieEntity.shouldBreakDoors() && this.canBreakDoors());
@@ -316,7 +314,7 @@ public class ZombieEntity extends MonsterEntity {
                     BlockPos blockPos = new BlockPos(m, n - 1, o);
                     if (this.world.getBlockState(blockPos).isFullBlock(this.world, blockPos) && this.world.getRawBrightness(new BlockPos(m, n, o)) < 10) {
                         zombieEntity.setPosition(m, n, o);
-                        if (!this.world.isPlayerWithinRange(m, n, o, 7.0)
+                        if (!this.world.m_6908463(m, n, o, 7.0)
                             && this.world.isUnobstructed(zombieEntity)
                             && this.world.m_2450148(zombieEntity)
                             && !this.world.containsFluid(zombieEntity.getShape())) {
@@ -429,9 +427,9 @@ public class ZombieEntity extends MonsterEntity {
             }
 
             VillagerEntity villagerEntity = (VillagerEntity)livingEntity;
-            ZombieVillagerEntity zombieVillagerEntity = new ZombieVillagerEntity(this.world);
+            ZombieVillagerEntity zombieVillagerEntity = EntityType.ZOMBIE_VILLAGER.create(this.world);
             zombieVillagerEntity.copyPositionAndRotationFrom(villagerEntity);
-            ((ServerWorld)this.world).m_2042679(villagerEntity);
+            villagerEntity.remove();
             zombieVillagerEntity.initialize(
                 this.world, this.world.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), C_6558498.f_8644224, new ZombieEntity.Data(false), null
             );
@@ -450,13 +448,8 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     @Override
-    public float getEyeHeight() {
-        float f = 1.74F;
-        if (this.isBaby()) {
-            f = (float)(f - 0.81);
-        }
-
-        return f;
+    protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
+        return this.isBaby() ? 0.93F : 1.74F;
     }
 
     @Override
@@ -481,14 +474,14 @@ public class ZombieEntity extends MonsterEntity {
             if (data.baby) {
                 this.setBaby(true);
                 if (worldAccess.getRandom().nextFloat() < 0.05) {
-                    List<ChickenEntity> list = worldAccess.getEntities(ChickenEntity.class, this.getShape().grown(5.0, 3.0, 5.0), EntityFilter.NOT_RIDING);
+                    List<ChickenEntity> list = worldAccess.m_1263396(ChickenEntity.class, this.getShape().grown(5.0, 3.0, 5.0), EntityFilter.NOT_RIDING);
                     if (!list.isEmpty()) {
                         ChickenEntity chickenEntity = list.get(0);
                         chickenEntity.setHasJockey(true);
                         this.startRiding(chickenEntity);
                     }
                 } else if (worldAccess.getRandom().nextFloat() < 0.05) {
-                    ChickenEntity chickenEntity2 = new ChickenEntity(this.world);
+                    ChickenEntity chickenEntity2 = EntityType.CHICKEN.create(this.world);
                     chickenEntity2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
                     chickenEntity2.initialize(worldAccess, localDifficulty, C_6558498.f_2429976, null, null);
                     chickenEntity2.setHasJockey(true);
@@ -532,12 +525,6 @@ public class ZombieEntity extends MonsterEntity {
                 .addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 3.0 + 1.0, AttributeModifier.C_7000130.f_4395526));
             this.setCanBreakDoors(this.shouldBreakDoors());
         }
-    }
-
-    public void updateDimensions(boolean bl) {
-        float f = bl ? 0.5F : 1.0F;
-        EntityType<?> entityType = this.getType();
-        this.setSize(entityType.m_2657486() * f, entityType.m_7219569() * f);
     }
 
     @Override

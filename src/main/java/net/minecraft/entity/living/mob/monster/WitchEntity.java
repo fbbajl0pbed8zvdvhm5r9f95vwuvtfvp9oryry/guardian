@@ -36,6 +36,8 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_0920805;
 import net.minecraft.unmapped.C_3095931;
 import net.minecraft.unmapped.C_4147749;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -50,14 +52,14 @@ public class WitchEntity extends C_3095931 implements RangedAttackMob {
     private C_0920805<C_3095931> f_2913377;
     private C_4147749<PlayerEntity> f_0996659;
 
-    public WitchEntity(World world) {
-        super(EntityType.WITCH, world);
+    public WitchEntity(EntityType<? extends WitchEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
     protected void initGoals() {
         super.initGoals();
-        this.f_2913377 = new C_0920805<>(this, C_3095931.class, true, c_3095931 -> c_3095931 != null && this.m_7319228());
+        this.f_2913377 = new C_0920805<>(this, C_3095931.class, true, livingEntity -> livingEntity != null && this.m_7319228());
         this.f_0996659 = new C_4147749<>(this, PlayerEntity.class, 10, true, false, null);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 60, 10.0F));
@@ -241,7 +243,7 @@ public class WitchEntity extends C_3095931 implements RangedAttackMob {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
         return 1.62F;
     }
 

@@ -62,13 +62,13 @@ public class C_3887502 extends C_0729582 implements C_0984390<C_7635472> {
     @Override
     protected void m_9521805() {
         if (this.minecraft.player.canModifyWorld()) {
-            this.addButton(new ButtonWidget(0, this.width / 2 - 100, 196, 98, 20, I18n.translate("gui.done")) {
+            this.addButton(new ButtonWidget(this.width / 2 - 100, 196, 98, 20, I18n.translate("gui.done")) {
                 @Override
                 public void click(double d, double e) {
                     C_3887502.this.minecraft.openScreen(null);
                 }
             });
-            this.addButton(new ButtonWidget(3, this.width / 2 + 2, 196, 98, 20, I18n.translate("lectern.take_book")) {
+            this.addButton(new ButtonWidget(this.width / 2 + 2, 196, 98, 20, I18n.translate("lectern.take_book")) {
                 @Override
                 public void click(double d, double e) {
                     C_3887502.this.m_6529492(3);

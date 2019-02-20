@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
 import net.minecraft.entity.particle.SimpleParticleType;
@@ -34,7 +35,7 @@ public class MobAppearanceParticle extends Particle {
     public void tick() {
         super.tick();
         if (this.mob == null) {
-            ElderGuardianEntity elderGuardianEntity = new ElderGuardianEntity(this.world);
+            ElderGuardianEntity elderGuardianEntity = EntityType.ELDER_GUARDIAN.create(this.world);
             elderGuardianEntity.setElderGhost();
             this.mob = elderGuardianEntity;
         }

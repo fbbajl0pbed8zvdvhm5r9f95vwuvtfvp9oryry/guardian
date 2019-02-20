@@ -142,7 +142,7 @@ public class TripwireBlock extends Block {
         BlockState blockState = world.getBlockState(blockPos);
         boolean bl = blockState.get(POWERED);
         boolean bl2 = false;
-        List<? extends Entity> list = world.getEntities((Entity)null, blockState.m_7006476(world, blockPos).bounds().move(blockPos));
+        List<? extends Entity> list = world.getEntities(null, blockState.m_7006476(world, blockPos).bounds().move(blockPos));
         if (!list.isEmpty()) {
             for (Entity entity : list) {
                 if (!entity.canAvoidTraps()) {

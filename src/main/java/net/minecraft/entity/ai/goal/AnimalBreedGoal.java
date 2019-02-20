@@ -10,9 +10,11 @@ import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
+import net.minecraft.unmapped.C_8688443;
 import net.minecraft.world.World;
 
 public class AnimalBreedGoal extends Goal {
+    private static final C_8688443 f_5088078 = new C_8688443().m_6070274(8.0).m_4883603().m_0961017().m_4720291();
     protected final AnimalEntity animal;
     private final Class<? extends AnimalEntity> animalClass;
     protected final World world;
@@ -65,7 +67,7 @@ public class AnimalBreedGoal extends Goal {
 
     @Nullable
     private AnimalEntity findMate() {
-        List<AnimalEntity> list = this.world.getEntities(this.animalClass, this.animal.getShape().expand(8.0));
+        List<AnimalEntity> list = this.world.m_8888128(this.animalClass, f_5088078, this.animal, this.animal.getShape().expand(8.0));
         double d = Double.MAX_VALUE;
         AnimalEntity animalEntity = null;
 

@@ -20,7 +20,7 @@ public class HorseWithChestRenderer<T extends ChestedHorseEntity> extends HorseB
     );
 
     public HorseWithChestRenderer(EntityRenderDispatcher entityRenderDispatcher, float f) {
-        super(entityRenderDispatcher, new HorseWithChestModel<>(), f);
+        super(entityRenderDispatcher, new HorseWithChestModel<>(0.0F), f);
     }
 
     protected Identifier getTextureLocation(T chestedHorseEntity) {

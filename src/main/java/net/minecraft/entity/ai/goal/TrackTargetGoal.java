@@ -7,15 +7,14 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
-import net.minecraft.entity.living.mob.passive.animal.tameable.Tameable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.team.AbstractTeam;
+import net.minecraft.unmapped.C_8688443;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 public abstract class TrackTargetGoal extends Goal {
-    protected final PathFinderMobEntity mob;
+    protected final MobEntity mob;
     protected final boolean checkVisibility;
     private final boolean checkCanNavigate;
     private int canNavigateFlag;
@@ -24,12 +23,12 @@ public abstract class TrackTargetGoal extends Goal {
     protected LivingEntity target;
     protected int maxTimeWithoutVisibility = 60;
 
-    public TrackTargetGoal(PathFinderMobEntity pathFinderMobEntity, boolean bl) {
-        this(pathFinderMobEntity, bl, false);
+    public TrackTargetGoal(MobEntity mobEntity, boolean bl) {
+        this(mobEntity, bl, false);
     }
 
-    public TrackTargetGoal(PathFinderMobEntity pathFinderMobEntity, boolean bl, boolean bl2) {
-        this.mob = pathFinderMobEntity;
+    public TrackTargetGoal(MobEntity mobEntity, boolean bl, boolean bl2) {
+        this.mob = mobEntity;
         this.checkVisibility = bl;
         this.checkCanNavigate = bl2;
     }
@@ -94,48 +93,16 @@ public abstract class TrackTargetGoal extends Goal {
         this.target = null;
     }
 
-    public static boolean isTarget(MobEntity mobEntity, @Nullable LivingEntity livingEntity, boolean bl, boolean bl2) {
+    protected boolean canTarget(@Nullable LivingEntity livingEntity, C_8688443 c_8688443) {
         if (livingEntity == null) {
             return false;
         }
 
-        if (livingEntity == mobEntity) {
+        if (!c_8688443.m_8200193(this.mob, livingEntity)) {
             return false;
         }
 
-        if (!livingEntity.isAlive()) {
-            return false;
-        }
-
-        if (!mobEntity.canAttack((Class<? extends LivingEntity>)livingEntity.getClass())) {
-            return false;
-        }
-
-        if (mobEntity.isAlliedTo(livingEntity)) {
-            return false;
-        }
-
-        if (mobEntity instanceof Tameable && ((Tameable)mobEntity).getOwnerUuid() != null) {
-            if (livingEntity instanceof Tameable && ((Tameable)mobEntity).getOwnerUuid().equals(((Tameable)livingEntity).getOwnerUuid())) {
-                return false;
-            }
-
-            if (livingEntity == ((Tameable)mobEntity).getOwner()) {
-                return false;
-            }
-        } else if (livingEntity instanceof PlayerEntity && !bl && ((PlayerEntity)livingEntity).abilities.invulnerable) {
-            return false;
-        }
-
-        return !bl2 || mobEntity.getMobVisibilityCache().canSee(livingEntity);
-    }
-
-    protected boolean canTarget(@Nullable LivingEntity livingEntity, boolean bl) {
-        if (!isTarget(this.mob, livingEntity, bl, this.checkVisibility)) {
-            return false;
-        }
-
-        if (!this.mob.isValidGoalTarget(new BlockPos(livingEntity))) {
+        if (!this.mob.m_4210161(new BlockPos(livingEntity))) {
             return false;
         }
 

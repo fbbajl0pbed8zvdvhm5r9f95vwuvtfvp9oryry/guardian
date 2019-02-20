@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.OptionSliderWidget;
-import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.sound.SoundCategory;
 
@@ -12,8 +11,8 @@ import net.minecraft.sound.SoundCategory;
 public class C_2750572 extends OptionSliderWidget {
     private final SoundCategory f_1075468;
 
-    public C_2750572(Minecraft minecraft, int i, int j, int k, SoundCategory soundCategory, int l) {
-        super(i, j, k, l, 20, minecraft, minecraft.options.getSoundCategoryVolume(soundCategory));
+    public C_2750572(Minecraft minecraft, int i, int j, SoundCategory soundCategory, int k) {
+        super(minecraft.options, i, j, k, 20, minecraft.options.getSoundCategoryVolume(soundCategory));
         this.f_1075468 = soundCategory;
         this.update();
     }
@@ -26,9 +25,8 @@ public class C_2750572 extends OptionSliderWidget {
 
     @Override
     protected void m_8748433() {
-        GameOptions gameOptions = this.f_1826988.options;
-        gameOptions.setSoundCategoryVolume(this.f_1075468, (float)this.value);
-        gameOptions.save();
+        this.options.setSoundCategoryVolume(this.f_1075468, (float)this.value);
+        this.options.save();
     }
 }
 

@@ -171,6 +171,7 @@ public interface Text extends Message, Iterable<Text> {
     class Serializer implements JsonDeserializer<Text>, JsonSerializer<Text> {
         private static final Gson GSON = Utils.make(() -> {
             GsonBuilder gsonBuilder = new GsonBuilder();
+            gsonBuilder.disableHtmlEscaping();
             gsonBuilder.registerTypeHierarchyAdapter(Text.class, new Text.Serializer());
             gsonBuilder.registerTypeHierarchyAdapter(Style.class, new Style.Serializer());
             gsonBuilder.registerTypeAdapterFactory(new LowercaseEnumTypeAdapterFactory());

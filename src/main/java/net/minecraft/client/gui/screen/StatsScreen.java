@@ -75,25 +75,25 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     public void addButtons() {
-        this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height - 28, I18n.translate("gui.done")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height - 28, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
                 StatsScreen.this.minecraft.openScreen(StatsScreen.this.parent);
             }
         });
-        this.addButton(new ButtonWidget(1, this.width / 2 - 120, this.height - 52, 80, 20, I18n.translate("stat.generalButton")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 120, this.height - 52, 80, 20, I18n.translate("stat.generalButton")) {
             @Override
             public void click(double d, double e) {
                 StatsScreen.this.selectedStatsList = StatsScreen.this.generalStats;
             }
         });
-        ButtonWidget buttonWidget = this.addButton(new ButtonWidget(3, this.width / 2 - 40, this.height - 52, 80, 20, I18n.translate("stat.itemsButton")) {
+        ButtonWidget buttonWidget = this.addButton(new ButtonWidget(this.width / 2 - 40, this.height - 52, 80, 20, I18n.translate("stat.itemsButton")) {
             @Override
             public void click(double d, double e) {
                 StatsScreen.this.selectedStatsList = StatsScreen.this.itemStats;
             }
         });
-        ButtonWidget buttonWidget2 = this.addButton(new ButtonWidget(4, this.width / 2 + 40, this.height - 52, 80, 20, I18n.translate("stat.mobsButton")) {
+        ButtonWidget buttonWidget2 = this.addButton(new ButtonWidget(this.width / 2 + 40, this.height - 52, 80, 20, I18n.translate("stat.mobsButton")) {
             @Override
             public void click(double d, double e) {
                 StatsScreen.this.selectedStatsList = StatsScreen.this.mobStats;

@@ -3,19 +3,17 @@ package net.minecraft.server.dedicated.gui;
 import java.util.Vector;
 import javax.swing.JList;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Tickable;
 
-public class PlayerListGui extends JList<String> implements Tickable {
+public class PlayerListGui extends JList<String> {
     private final MinecraftServer server;
     private int tick;
 
     public PlayerListGui(MinecraftServer minecraftServer) {
         this.server = minecraftServer;
-        minecraftServer.addTickable(this);
+        minecraftServer.addTickable(this::m_1931870);
     }
 
-    @Override
-    public void tick() {
+    public void m_1931870() {
         if (this.tick++ % 20 == 0) {
             Vector<String> vector = new Vector<>();
 

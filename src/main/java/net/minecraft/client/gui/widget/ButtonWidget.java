@@ -20,14 +20,13 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public abstract class ButtonWidget extends GuiElement implements GuiEventListener {
+public abstract class ButtonWidget extends GuiElement implements Widget, GuiEventListener {
     public static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
     protected int width;
     protected int height;
     public int x;
     public int y;
     private String message;
-    public final int id;
     private boolean hovered;
     public boolean active = true;
     public boolean visible = true;
@@ -35,16 +34,15 @@ public abstract class ButtonWidget extends GuiElement implements GuiEventListene
     protected float alpha = 1.0F;
     protected long f_4644638 = Long.MAX_VALUE;
 
-    public ButtonWidget(int i, int j, int k, String string) {
-        this(i, j, k, 200, 20, string);
+    public ButtonWidget(int i, int j, String string) {
+        this(i, j, 200, 20, string);
     }
 
-    public ButtonWidget(int i, int j, int k, int l, int m, String string) {
-        this.id = i;
-        this.x = j;
-        this.y = k;
-        this.width = l;
-        this.height = m;
+    public ButtonWidget(int i, int j, int k, int l, String string) {
+        this.x = i;
+        this.y = j;
+        this.width = k;
+        this.height = l;
         this.message = string;
     }
 
@@ -59,6 +57,7 @@ public abstract class ButtonWidget extends GuiElement implements GuiEventListene
         return i;
     }
 
+    @Override
     public void render(int i, int j, float f) {
         if (this.visible) {
             boolean bl = this.hovered;

@@ -14,6 +14,7 @@ import net.minecraft.unmapped.C_6792903;
 import net.minecraft.unmapped.C_7154685;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
@@ -56,18 +57,18 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
     }
 
     @Override
-    public void m_3567210(int i, int j, int k, boolean bl) {
-        this.m_7301876(i, k, () -> 0, ChunkMap.C_3698642.f_2723406, () -> super.m_3567210(i, j, k, bl));
+    public void m_3567210(SectionPos sectionPos, boolean bl) {
+        this.m_7301876(sectionPos.getX(), sectionPos.getZ(), () -> 0, ChunkMap.C_3698642.f_2723406, () -> super.m_3567210(sectionPos, bl));
     }
 
     @Override
-    public void m_0306347(int i, int j, boolean bl) {
-        this.m_1924295(i, j, ChunkMap.C_3698642.f_2723406, () -> super.m_0306347(i, j, bl));
+    public void m_0306347(ChunkPos chunkPos, boolean bl) {
+        this.m_1924295(chunkPos.x, chunkPos.z, ChunkMap.C_3698642.f_2723406, () -> super.m_0306347(chunkPos, bl));
     }
 
     @Override
-    public void m_2414596(LightType lightType, int i, int j, int k, ChunkNibbleStorage chunkNibbleStorage) {
-        this.m_1924295(i, k, ChunkMap.C_3698642.f_2723406, () -> super.m_2414596(lightType, i, j, k, chunkNibbleStorage));
+    public void m_2414596(LightType lightType, SectionPos sectionPos, ChunkNibbleStorage chunkNibbleStorage) {
+        this.m_1924295(sectionPos.getX(), sectionPos.getZ(), ChunkMap.C_3698642.f_2723406, () -> super.m_2414596(lightType, sectionPos, chunkNibbleStorage));
     }
 
     private void m_1924295(int i, int j, ChunkMap.C_3698642 c_3698642, Runnable runnable) {
@@ -83,18 +84,19 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
         }, ChunkPos.toLong(i, j), intSupplier));
     }
 
-    public CompletableFuture<ChunkAccess> m_9701677(ChunkAccess chunkAccess, int i, int j, boolean bl) {
-        this.m_1924295(i, j, ChunkMap.C_3698642.f_2723406, () -> {
+    public CompletableFuture<ChunkAccess> m_9701677(ChunkAccess chunkAccess, boolean bl) {
+        ChunkPos chunkPos = chunkAccess.getPos();
+        this.m_1924295(chunkPos.x, chunkPos.z, ChunkMap.C_3698642.f_2723406, () -> {
             if (!bl) {
-                super.m_0306347(i, j, false);
+                super.m_0306347(chunkPos, false);
             }
 
             WorldChunkSection[] worldChunkSections = chunkAccess.getSections();
 
-            for (int k = 0; k < 16; k++) {
-                WorldChunkSection worldChunkSection = worldChunkSections[k];
+            for (int i = 0; i < 16; i++) {
+                WorldChunkSection worldChunkSection = worldChunkSections[i];
                 if (!WorldChunkSection.m_4623511(worldChunkSection)) {
-                    super.m_3567210(i, k, j, false);
+                    super.m_3567210(SectionPos.of(chunkPos, i), false);
                 }
             }
 
@@ -104,7 +106,7 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
 
             chunkAccess.setUpdateHeightMaps(true);
         });
-        return CompletableFuture.supplyAsync(() -> chunkAccess, runnable -> this.m_1924295(i, j, ChunkMap.C_3698642.f_2625626, runnable));
+        return CompletableFuture.supplyAsync(() -> chunkAccess, runnable -> this.m_1924295(chunkPos.x, chunkPos.z, ChunkMap.C_3698642.f_2625626, runnable));
     }
 
     public void m_8792114() {

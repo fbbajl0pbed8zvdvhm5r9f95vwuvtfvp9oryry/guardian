@@ -204,7 +204,7 @@ public class SoundEngine {
         this.ticks++;
 
         for (TickableSoundInstance tickableSoundInstance : this.tickableEvents) {
-            tickableSoundInstance.tick();
+            tickableSoundInstance.m_1976244();
             if (tickableSoundInstance.isStopped()) {
                 this.stop(tickableSoundInstance);
             } else {
@@ -258,7 +258,7 @@ public class SoundEngine {
             if (this.ticks >= entry2.getValue()) {
                 SoundInstance soundInstance2 = entry2.getKey();
                 if (soundInstance2 instanceof TickableSoundInstance) {
-                    ((TickableSoundInstance)soundInstance2).tick();
+                    ((TickableSoundInstance)soundInstance2).m_1976244();
                 }
 
                 this.play(soundInstance2);

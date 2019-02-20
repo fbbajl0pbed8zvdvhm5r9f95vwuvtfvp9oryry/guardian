@@ -16,7 +16,6 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -29,12 +28,12 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_0971125;
 import net.minecraft.unmapped.C_1166271;
-import net.minecraft.unmapped.C_3480970;
 import net.minecraft.unmapped.C_6792903;
 import net.minecraft.unmapped.C_9126287;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.NaturalSpawner;
@@ -49,9 +48,8 @@ import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.storage.SavedDataStorage;
 
-public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_0417715 {
+public class ServerChunkCache extends ChunkSource {
     private static final int f_1100845 = (int)Math.pow(17.0, 2.0);
-    public static final int f_8714914 = 33 + ChunkStatus.m_2492549();
     private static final List<ChunkStatus> f_3810208 = ChunkStatus.m_3027297();
     private final C_1166271 f_4870492;
     private final AbstractChunkGenerator<?> generator;
@@ -59,10 +57,8 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_04177
     private final Thread f_4151025;
     private final ChunkMap f_4570328;
     private final Queue<Runnable> f_0359679 = Queues.newConcurrentLinkedQueue();
-    private final C_3480970 f_2275423 = new C_3480970();
-    private final C_6792903 f_0774654;
+    public final C_6792903 f_0774654;
     private final SavedDataStorage f_8923098;
-    private int f_0827215;
     private long f_8151254;
     private boolean f_1416803 = true;
     private boolean f_3340189 = true;
@@ -75,6 +71,7 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_04177
         Executor executor,
         AbstractChunkGenerator<?> abstractChunkGenerator,
         int i,
+        int j,
         C_9126287 c_9126287,
         Supplier<SavedDataStorage> supplier
     ) {
@@ -85,11 +82,10 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_04177
         file2.mkdirs();
         this.f_8923098 = new SavedDataStorage(file2, dataFixer);
         this.f_0774654 = new C_6792903(
-            serverWorld, file, dataFixer, structureManager, executor, this, this.f_0359679::add, this, this.getGenerator(), c_9126287, supplier
+            serverWorld, file, dataFixer, structureManager, executor, this.f_0359679::add, this, this.getGenerator(), c_9126287, supplier, i, j
         );
         this.f_4570328 = this.f_0774654.m_1796994();
         this.f_4870492 = this.f_0774654.m_5233415();
-        this.m_5351683(i);
     }
 
     public ChunkMap m_4366730() {
@@ -99,39 +95,6 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_04177
     @Nullable
     private ChunkHolder m_3511768(long l) {
         return this.f_0774654.m_5505302(l);
-    }
-
-    private static double m_2087241(ChunkPos chunkPos, Entity entity) {
-        double d = chunkPos.x * 16 + 8;
-        double e = chunkPos.z * 16 + 8;
-        double f = d - entity.x;
-        double g = e - entity.z;
-        return f * f + g * g;
-    }
-
-    private static int m_5282748(ChunkPos chunkPos, ServerPlayerEntity serverPlayerEntity, boolean bl) {
-        int i;
-        int j;
-        if (bl) {
-            ChunkPos chunkPos2 = serverPlayerEntity.m_7607614();
-            i = chunkPos2.x;
-            j = chunkPos2.z;
-        } else {
-            i = MathHelper.floor(serverPlayerEntity.x / 16.0);
-            j = MathHelper.floor(serverPlayerEntity.z / 16.0);
-        }
-
-        return m_3024795(chunkPos, i, j);
-    }
-
-    public static int m_7366936(ChunkPos chunkPos, Entity entity) {
-        return m_3024795(chunkPos, MathHelper.floor(entity.x / 16.0), MathHelper.floor(entity.z / 16.0));
-    }
-
-    private static int m_3024795(ChunkPos chunkPos, int i, int j) {
-        int k = chunkPos.x - i;
-        int l = chunkPos.z - j;
-        return Math.max(Math.abs(k), Math.abs(l));
     }
 
     public int m_6205293() {
@@ -175,29 +138,24 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_04177
     private CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> m_4133705(int i, int j, ChunkStatus chunkStatus, boolean bl) {
         ChunkPos chunkPos = new ChunkPos(i, j);
         long l = chunkPos.toLong();
-        ChunkHolder chunkHolder = this.m_3511768(l);
         int k = 33 + ChunkStatus.m_0650033(chunkStatus);
-        if (bl && (chunkHolder == null || chunkHolder.m_1169452() > k)) {
-            this.m_2201764();
-            chunkHolder = this.m_3511768(l);
-            if (chunkHolder == null || chunkHolder.m_1169452() > k) {
-                this.f_4870492.m_9417472(C_0971125.f_4243322, chunkPos, k, chunkPos);
+        ChunkHolder chunkHolder = this.m_3511768(l);
+        if (bl) {
+            this.f_4870492.m_9417472(C_0971125.f_4243322, chunkPos, k, chunkPos);
+            if (this.m_2430761(chunkHolder, k)) {
                 this.m_2201764();
                 chunkHolder = this.m_3511768(l);
-            }
-
-            if (chunkHolder == null || chunkHolder.m_1169452() > k) {
-                throw new IllegalStateException("No chunk holder after ticket has been added");
+                if (this.m_2430761(chunkHolder, k)) {
+                    throw new IllegalStateException("No chunk holder after ticket has been added");
+                }
             }
         }
 
-        if (chunkHolder != null && chunkHolder.m_1169452() <= k) {
-            return chunkHolder.m_7793487(chunkStatus);
-        } else if (bl) {
-            throw new IllegalStateException("No future after ticket has been added");
-        } else {
-            return ChunkHolder.f_8524750;
-        }
+        return this.m_2430761(chunkHolder, k) ? ChunkHolder.f_8524750 : chunkHolder.m_7793487(chunkStatus);
+    }
+
+    private boolean m_2430761(@Nullable ChunkHolder chunkHolder, int i) {
+        return chunkHolder == null || chunkHolder.m_1169452() > i;
     }
 
     @Override
@@ -263,6 +221,10 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_04177
 
     @Override
     public boolean m_9814056(Entity entity) {
+        if (!this.f_4870492.m_6735701(SectionPos.of(entity))) {
+            return false;
+        }
+
         ChunkHolder chunkHolder = this.m_3511768(ChunkPos.toLong(MathHelper.floor(entity.x) >> 4, MathHelper.floor(entity.z) >> 4));
         if (chunkHolder == null) {
             return false;
@@ -320,7 +282,7 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_04177
                 if (worldChunk != null) {
                     chunkHolder.sendChanges(worldChunk);
                     ChunkPos chunkPos = chunkHolder.getPos();
-                    if (!this.f_2275423.m_7910441(chunkPos.toLong()).noneMatch(serverPlayerEntity -> m_2087241(chunkPos, serverPlayerEntity) < 16384.0)) {
+                    if (!this.f_0774654.m_5449505(chunkPos)) {
                         worldChunk.setInhabitedTime(worldChunk.getInhabitedTime() + m);
                         if (bl2 && (this.f_1416803 || this.f_3340189) && this.world.getWorldBorder().contains(worldChunk.getPos())) {
                             this.world.m_6826177().push("spawner");
@@ -350,6 +312,8 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_04177
                 this.generator.m_2645757(this.world, this.f_1416803, this.f_3340189);
             }
         }
+
+        this.f_0774654.m_0387035();
     }
 
     @Override
@@ -376,11 +340,11 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_04177
     }
 
     @Override
-    public void m_9405110(LightType lightType, int i, int j, int k) {
+    public void m_9405110(LightType lightType, SectionPos sectionPos) {
         this.f_0359679.add(() -> {
-            ChunkHolder chunkHolder = this.m_3511768(ChunkPos.toLong(i, k));
+            ChunkHolder chunkHolder = this.m_3511768(sectionPos.toChunkPos().toLong());
             if (chunkHolder != null) {
-                chunkHolder.m_8575060(lightType, j);
+                chunkHolder.m_8575060(lightType, sectionPos.y());
             }
         });
     }
@@ -398,117 +362,28 @@ public class ServerChunkCache extends ChunkSource implements ChunkHolder.C_04177
         this.f_4870492.m_2619693(chunkPos, bl);
     }
 
-    private boolean m_0298208(ServerPlayerEntity serverPlayerEntity) {
-        return serverPlayerEntity.isSpectator() && !this.world.getGameRules().getBoolean("spectatorsGenerateChunks");
+    public void m_2121899(ServerPlayerEntity serverPlayerEntity) {
+        this.f_0774654.m_0311107(serverPlayerEntity);
     }
 
-    public void m_3358979(ServerPlayerEntity serverPlayerEntity) {
-        this.m_2121899(serverPlayerEntity, true);
+    public void m_5449126(Entity entity) {
+        this.f_0774654.m_7923061(entity);
     }
 
-    public void m_2621273(ServerPlayerEntity serverPlayerEntity) {
-        this.m_2121899(serverPlayerEntity, false);
+    public void m_2128961(Entity entity) {
+        this.f_0774654.m_5967801(entity);
     }
 
-    private void m_2121899(ServerPlayerEntity serverPlayerEntity, boolean bl) {
-        boolean bl2 = this.m_0298208(serverPlayerEntity);
-        boolean bl3 = this.f_2275423.m_3925509(serverPlayerEntity);
-        int i = MathHelper.floor(serverPlayerEntity.x) >> 4;
-        int j = MathHelper.floor(serverPlayerEntity.z) >> 4;
-        long l = ChunkPos.toLong(i, j);
-        if (bl) {
-            this.f_2275423.m_2728050(l, serverPlayerEntity, bl2);
-            if (!bl2) {
-                this.f_4870492.m_9883721(l, serverPlayerEntity);
-            }
-        } else {
-            long m = serverPlayerEntity.m_7607614().toLong();
-            this.f_2275423.m_2915508(m, serverPlayerEntity);
-            if (!bl2) {
-                this.f_4870492.m_2005702(m, serverPlayerEntity);
-            }
-        }
-
-        for (int k = i - this.f_0827215; k <= i + this.f_0827215; k++) {
-            for (int n = j - this.f_0827215; n <= j + this.f_0827215; n++) {
-                ChunkPos chunkPos = new ChunkPos(k, n);
-                this.f_0774654.m_7586484(serverPlayerEntity, chunkPos, new Packet[2], !bl && !bl3, bl && !bl2);
-            }
-        }
+    public void m_0675996(Entity entity, Packet<?> packet) {
+        this.f_0774654.m_3656010(entity, packet);
     }
 
-    public void m_5175284(ServerPlayerEntity serverPlayerEntity) {
-        int i = MathHelper.floor(serverPlayerEntity.x) >> 4;
-        int j = MathHelper.floor(serverPlayerEntity.z) >> 4;
-        int k = serverPlayerEntity.m_7607614().x;
-        int l = serverPlayerEntity.m_7607614().z;
-        long m = ChunkPos.toLong(k, l);
-        long n = ChunkPos.toLong(i, j);
-        boolean bl = this.f_2275423.m_3925509(serverPlayerEntity);
-        boolean bl2 = this.m_0298208(serverPlayerEntity);
-        boolean bl3 = m != n;
-        if (bl3 || bl != bl2) {
-            if (!bl && bl2 || bl3) {
-                this.f_4870492.m_2005702(m, serverPlayerEntity);
-            }
-
-            if (bl && !bl2 || bl3) {
-                this.f_4870492.m_9883721(n, serverPlayerEntity);
-            }
-
-            if (!bl && bl2) {
-                this.f_2275423.m_9994339(serverPlayerEntity);
-            }
-
-            if (bl && !bl2) {
-                this.f_2275423.m_7826886(serverPlayerEntity);
-            }
-
-            if (bl3) {
-                this.f_2275423.m_1047081(m, n, serverPlayerEntity);
-            }
-
-            int o = Math.min(i, k) - this.f_0827215;
-            int p = Math.min(j, l) - this.f_0827215;
-            int q = Math.max(i, k) + this.f_0827215;
-            int r = Math.max(j, l) + this.f_0827215;
-
-            for (int s = o; s <= q; s++) {
-                for (int t = p; t <= r; t++) {
-                    ChunkPos chunkPos = new ChunkPos(s, t);
-                    boolean bl4 = !bl && m_3024795(chunkPos, k, l) <= this.f_0827215;
-                    boolean bl5 = !bl2 && m_3024795(chunkPos, i, j) <= this.f_0827215;
-                    this.f_0774654.m_7586484(serverPlayerEntity, chunkPos, new Packet[2], bl4, bl5);
-                }
-            }
-        }
+    public void m_1970912(Entity entity, Packet<?> packet) {
+        this.f_0774654.m_0359543(entity, packet);
     }
 
-    public void m_5351683(int i) {
-        int j = MathHelper.clamp(i + 1, 3, 33);
-        if (j != this.f_0827215) {
-            this.f_0774654.m_0588788(this.f_0827215, j);
-            this.f_0827215 = j;
-            this.f_4870492.m_2338214(j);
-        }
-    }
-
-    public boolean m_8276379(ServerPlayerEntity serverPlayerEntity, int i, int j) {
-        ChunkPos chunkPos = new ChunkPos(i, j);
-        ChunkHolder chunkHolder = this.m_3511768(chunkPos.toLong());
-        if (chunkHolder == null) {
-            return false;
-        } else {
-            return chunkHolder.m_7951067() != null ? m_5282748(chunkPos, serverPlayerEntity, false) <= this.f_0827215 : false;
-        }
-    }
-
-    @Override
-    public Stream<ServerPlayerEntity> m_0671356(ChunkPos chunkPos, boolean bl, boolean bl2) {
-        return this.f_2275423.m_7910441(chunkPos.toLong()).filter(serverPlayerEntity -> {
-            int i = m_5282748(chunkPos, serverPlayerEntity, bl2);
-            return i > this.f_0827215 ? false : !bl || i == this.f_0827215;
-        });
+    public void m_5351683(int i, int j) {
+        this.f_0774654.m_0588788(i, j);
     }
 
     @Override

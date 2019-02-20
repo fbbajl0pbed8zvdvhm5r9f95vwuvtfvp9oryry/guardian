@@ -10,7 +10,8 @@ public class HorseWithChestModel<T extends ChestedHorseEntity> extends HorseMode
     private final ModelPart leftChest = new ModelPart(this, 26, 21);
     private final ModelPart rightChest;
 
-    public HorseWithChestModel() {
+    public HorseWithChestModel(float f) {
+        super(f);
         this.leftChest.addBox(-4.0F, 0.0F, -2.0F, 8, 8, 3);
         this.rightChest = new ModelPart(this, 26, 21);
         this.rightChest.addBox(-4.0F, 0.0F, -2.0F, 8, 8, 3);

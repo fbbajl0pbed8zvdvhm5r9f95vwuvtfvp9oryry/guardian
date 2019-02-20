@@ -75,10 +75,6 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public void load() {
-    }
-
-    @Override
     public void markDirty() {
     }
 
@@ -96,7 +92,7 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public boolean isEmpty(int i, int j) {
+    public boolean m_3541347(int i, int j) {
         return true;
     }
 

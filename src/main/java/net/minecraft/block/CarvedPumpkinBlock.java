@@ -9,6 +9,7 @@ import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.predicate.BlockStatePredicate;
 import net.minecraft.block.state.predicate.MaterialPredicate;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -54,12 +55,12 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
                 world.setBlockState(blockPointer.getPos(), Blocks.AIR.defaultState(), 2);
             }
 
-            SnowGolemEntity snowGolemEntity = new SnowGolemEntity(world);
+            SnowGolemEntity snowGolemEntity = EntityType.SNOWMAN.create(world);
             BlockPos blockPos2 = match.getBlock(0, 2, 0).getPos();
             snowGolemEntity.setPositionAndAngles(blockPos2.getX() + 0.5, blockPos2.getY() + 0.05, blockPos2.getZ() + 0.5, 0.0F, 0.0F);
             world.addEntity(snowGolemEntity);
 
-            for (ServerPlayerEntity serverPlayerEntity : world.getEntities(ServerPlayerEntity.class, snowGolemEntity.getShape().expand(5.0))) {
+            for (ServerPlayerEntity serverPlayerEntity : world.m_8025410(ServerPlayerEntity.class, snowGolemEntity.getShape().expand(5.0))) {
                 CriterionTriggers.SUMMONED_ENTITY.run(serverPlayerEntity, snowGolemEntity);
             }
 
@@ -81,12 +82,12 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
                 }
 
                 BlockPos blockPos3 = match.getBlock(1, 2, 0).getPos();
-                IronGolemEntity ironGolemEntity = new IronGolemEntity(world);
+                IronGolemEntity ironGolemEntity = EntityType.IRON_GOLEM.create(world);
                 ironGolemEntity.setPlayerCreated(true);
                 ironGolemEntity.setPositionAndAngles(blockPos3.getX() + 0.5, blockPos3.getY() + 0.05, blockPos3.getZ() + 0.5, 0.0F, 0.0F);
                 world.addEntity(ironGolemEntity);
 
-                for (ServerPlayerEntity serverPlayerEntity2 : world.getEntities(ServerPlayerEntity.class, ironGolemEntity.getShape().expand(5.0))) {
+                for (ServerPlayerEntity serverPlayerEntity2 : world.m_8025410(ServerPlayerEntity.class, ironGolemEntity.getShape().expand(5.0))) {
                     CriterionTriggers.SUMMONED_ENTITY.run(serverPlayerEntity2, ironGolemEntity);
                 }
 

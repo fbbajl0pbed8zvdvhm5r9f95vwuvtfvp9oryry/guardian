@@ -50,6 +50,9 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_8688443;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
@@ -57,7 +60,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public abstract class HorseBaseEntity extends AnimalEntity implements InventoryListener, JumpingMount {
-    private static final Predicate<Entity> BREED_FILTER = entity -> entity instanceof HorseBaseEntity && ((HorseBaseEntity)entity).isBred();
+    private static final Predicate<LivingEntity> BREED_FILTER = livingEntity -> livingEntity instanceof HorseBaseEntity
+        && ((HorseBaseEntity)livingEntity).isBred();
+    private static final C_8688443 f_7621017 = new C_8688443().m_6070274(16.0).m_4883603().m_0961017().m_4720291().m_9525494(BREED_FILTER);
     protected static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new RangedEntityAttribute(null, "horse.jumpStrength", 0.7, 0.0, 2.0)
         .setDisplayName("Jump Strength")
         .setTrackable(true);
@@ -82,7 +87,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     protected boolean canRun = true;
     protected int soundTicks;
 
-    protected HorseBaseEntity(EntityType<?> entityType, World world) {
+    protected HorseBaseEntity(EntityType<? extends HorseBaseEntity> entityType, World world) {
         super(entityType, world);
         this.stepHeight = 1.0F;
         this.updateInventory();
@@ -292,22 +297,6 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
         if (this.ticks > 20 && !bl && this.isSaddled()) {
             this.playSound(SoundEvents.ENTITY_HORSE_SADDLE, 0.5F, 1.0F);
         }
-    }
-
-    @Nullable
-    protected HorseBaseEntity findNearestEntity(Entity entity, double d) {
-        double e = Double.MAX_VALUE;
-        Entity entity2 = null;
-
-        for (Entity entity3 : this.world.getEntities(entity, entity.getShape().expanded(d, d, d), BREED_FILTER)) {
-            double f = entity3.squaredDistanceTo(entity.x, entity.y, entity.z);
-            if (f < e) {
-                entity2 = entity3;
-                e = f;
-            }
-        }
-
-        return (HorseBaseEntity)entity2;
     }
 
     public double getCustomJumpStrength() {
@@ -560,9 +549,10 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     protected void walkToParent() {
         if (this.isBred() && this.isBaby() && !this.isEatingHay()) {
-            HorseBaseEntity horseBaseEntity = this.findNearestEntity(this, 16.0);
-            if (horseBaseEntity != null && this.squaredDistanceTo(horseBaseEntity) > 4.0) {
-                this.entityNavigation.findPath(horseBaseEntity);
+            LivingEntity livingEntity = this.world
+                .m_0229661(HorseBaseEntity.class, f_7621017, this, this.x, this.y, this.z, this.getShape().expanded(16.0, 16.0, 16.0));
+            if (livingEntity != null && this.squaredDistanceTo(livingEntity) > 4.0) {
+                this.entityNavigation.findPath(livingEntity);
             }
         }
     }
@@ -968,8 +958,8 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     }
 
     @Override
-    public float getEyeHeight() {
-        return this.m_1368493();
+    protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
+        return c_9864909.f_2243091;
     }
 
     public boolean hasArmorSlot() {

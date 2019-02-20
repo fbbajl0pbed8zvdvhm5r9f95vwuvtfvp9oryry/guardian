@@ -155,7 +155,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     private void updatePressed(BlockState blockState, World world, BlockPos blockPos) {
-        List<? extends Entity> list = world.getEntities(AbstractArrowEntity.class, blockState.m_7006476(world, blockPos).bounds().move(blockPos));
+        List<? extends Entity> list = world.m_8025410(AbstractArrowEntity.class, blockState.m_7006476(world, blockPos).bounds().move(blockPos));
         boolean bl = !list.isEmpty();
         boolean bl2 = blockState.get(POWERED);
         if (bl != bl2) {

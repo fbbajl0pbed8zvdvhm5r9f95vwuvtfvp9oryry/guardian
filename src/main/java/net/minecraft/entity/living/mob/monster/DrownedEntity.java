@@ -1,7 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.Random;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
@@ -20,7 +19,6 @@ import net.minecraft.entity.ai.goal.ZombieAttackGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathBlockingType;
-import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.ai.pathing.WaterPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
@@ -54,8 +52,8 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     protected final WaterPathNavigation waterNavigation;
     protected final GroundPathNavigation landNavigation;
 
-    public DrownedEntity(World world) {
-        super(EntityType.DROWNED, world);
+    public DrownedEntity(EntityType<? extends DrownedEntity> entityType, World world) {
+        super(entityType, world);
         this.stepHeight = 1.0F;
         this.movementControl = new DrownedEntity.DrownedMoveControl(this);
         this.setPathfindingPenalty(PathBlockingType.WATER, 0.0F);
@@ -72,15 +70,10 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         this.goalSelector.addGoal(6, new DrownedEntity.TargetAboveWaterGoal(this, 1.0, this.world.getSeaLevel()));
         this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
         this.targetSelector.addGoal(1, new RevengeGoal(this, DrownedEntity.class).m_0133861(ZombiePigmanEntity.class));
-        this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, new DrownedEntity.DrownedAttackPlayerGoal(this)));
+        this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, this::canAttackTarget));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, C_3178861.class, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
         this.targetSelector.addGoal(5, new ActiveTargetGoal<>(this, TurtleEntity.class, 10, true, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER));
-    }
-
-    @Override
-    protected PathNavigation createNavigation(World world) {
-        return super.createNavigation(world);
     }
 
     @Override
@@ -267,18 +260,6 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         @Override
         public boolean shouldContinue() {
             return super.shouldContinue() && this.drowned.canAttackTarget(this.drowned.getAttackTarget());
-        }
-    }
-
-    static class DrownedAttackPlayerGoal implements Predicate<PlayerEntity> {
-        private final DrownedEntity drowned;
-
-        public DrownedAttackPlayerGoal(DrownedEntity drownedEntity) {
-            this.drowned = drownedEntity;
-        }
-
-        public boolean test(@Nullable PlayerEntity playerEntity) {
-            return this.drowned.canAttackTarget(playerEntity);
         }
     }
 

@@ -38,7 +38,7 @@ public class OcelotRenderer extends MobRenderer<OcelotEntity, C_9881543<OcelotEn
             GlStateManager.rotatef(MathHelper.m_4818739(i, 0.0F, 90.0F), 0.0F, 0.0F, 1.0F);
             BlockPos blockPos = new BlockPos(ocelotEntity);
 
-            for (PlayerEntity playerEntity : ocelotEntity.world.getEntities(PlayerEntity.class, new Box(blockPos).grown(2.0, 2.0, 2.0))) {
+            for (PlayerEntity playerEntity : ocelotEntity.world.m_8025410(PlayerEntity.class, new Box(blockPos).grown(2.0, 2.0, 2.0))) {
                 if (playerEntity.isSleeping()) {
                     GlStateManager.translatef(0.15F * i, 0.0F, 0.0F);
                     break;

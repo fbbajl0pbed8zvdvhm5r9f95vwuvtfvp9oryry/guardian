@@ -24,7 +24,7 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
 
     @Override
     protected int calculateOutputSignal(World world, BlockPos blockPos) {
-        int i = Math.min(world.getEntities(Entity.class, COLLISION_SHAPE.move(blockPos)).size(), this.weight);
+        int i = Math.min(world.m_8025410(Entity.class, COLLISION_SHAPE.move(blockPos)).size(), this.weight);
         if (i > 0) {
             float f = (float)Math.min(this.weight, i) / this.weight;
             return MathHelper.ceil(f * 15.0F);

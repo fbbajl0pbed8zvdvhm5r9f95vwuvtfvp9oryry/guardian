@@ -22,9 +22,8 @@ import net.minecraft.world.WorldAccess;
 public class C_0605708 extends LlamaEntity {
     private int f_7677543;
 
-    public C_0605708(World world) {
-        super(EntityType.f_2060672, world);
-        this.teleporting = true;
+    public C_0605708(EntityType<? extends C_0605708> entityType, World world) {
+        super(entityType, world);
     }
 
     @Environment(EnvType.CLIENT)
@@ -35,7 +34,7 @@ public class C_0605708 extends LlamaEntity {
 
     @Override
     protected LlamaEntity m_1576444() {
-        return new C_0605708(this.world);
+        return EntityType.f_2060672.create(this.world);
     }
 
     @Override
@@ -125,7 +124,7 @@ public class C_0605708 extends LlamaEntity {
             C_0124228 c_0124228 = (C_0124228)entity;
             this.f_9880672 = c_0124228.getAttacker();
             int i = c_0124228.getLastAttackedTime();
-            return i != this.f_6285065 && this.canTarget(this.f_9880672, false);
+            return i != this.f_6285065 && this.canTarget(this.f_9880672, C_8688443.f_1903911);
         }
 
         @Override

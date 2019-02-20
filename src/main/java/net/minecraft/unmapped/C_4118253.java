@@ -22,7 +22,7 @@ public abstract class C_4118253 extends MonsterEntity {
     private boolean f_1713474;
     private boolean f_8209375;
 
-    protected C_4118253(EntityType<?> entityType, World world) {
+    protected C_4118253(EntityType<? extends C_4118253> entityType, World world) {
         super(entityType, world);
     }
 
@@ -170,9 +170,7 @@ public abstract class C_4118253 extends MonsterEntity {
                     } else if (bl) {
                         for (C_4118253 c_4118253 : this.f_3451983
                             .world
-                            .getEntities(
-                                C_4118253.class, this.f_3451983.getShape().expand(16.0), c_4118253x -> !c_4118253x.m_5702226() && c_4118253x.m_5378526()
-                            )) {
+                            .m_1263396(C_4118253.class, this.f_3451983.getShape().expand(16.0), c_4118253x -> !c_4118253x.m_5702226() && c_4118253x.m_5378526())) {
                             c_4118253.m_9822580(blockPos);
                         }
                     }

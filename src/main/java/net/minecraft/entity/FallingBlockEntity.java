@@ -48,12 +48,12 @@ public class FallingBlockEntity extends Entity {
     public NbtCompound nbt;
     protected static final DataAttribute<BlockPos> START_POS = SyncedData.registerSerializer(FallingBlockEntity.class, DataSerializers.BLOCK_POS);
 
-    public FallingBlockEntity(World world) {
-        super(EntityType.FALLING_BLOCK, world);
+    public FallingBlockEntity(EntityType<? extends FallingBlockEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public FallingBlockEntity(World world, double d, double e, double f, BlockState blockState) {
-        this(world);
+        this(EntityType.FALLING_BLOCK, world);
         this.state = blockState;
         this.blocksBuilding = true;
         this.setPosition(d, e + (1.0F - this.m_1368493()) / 2.0F, f);

@@ -35,6 +35,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_8688443;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -47,9 +48,10 @@ import net.minecraft.world.gen.feature.EndExitPortalFeature;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster {
+public class EnderDragonEntity extends MobEntity implements Monster {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final DataAttribute<Integer> PHASE_TYPE = SyncedData.registerSerializer(EnderDragonEntity.class, DataSerializers.INTEGER);
+    private static final C_8688443 f_1523338 = new C_8688443().m_6070274(64.0);
     public final double[][] circularSegmentBuffer = new double[64][3];
     public int latestSegment = -1;
     public final EnderDragonPart[] parts;
@@ -74,7 +76,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     private final int[] pathNodeConnections = new int[24];
     private final BinaryHeap pathHeap = new BinaryHeap();
 
-    public EnderDragonEntity(World world) {
+    public EnderDragonEntity(EntityType<? extends EnderDragonEntity> entityType, World world) {
         super(EntityType.ENDER_DRAGON, world);
         this.head = new EnderDragonPart(this, "head", 1.0F, 1.0F);
         this.neck = new EnderDragonPart(this, "neck", 3.0F, 3.0F);
@@ -366,7 +368,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         }
 
         if (this.random.nextInt(10) == 0) {
-            List<EnderCrystalEntity> list = this.world.getEntities(EnderCrystalEntity.class, this.getShape().expand(32.0));
+            List<EnderCrystalEntity> list = this.world.m_8025410(EnderCrystalEntity.class, this.getShape().expand(32.0));
             EnderCrystalEntity enderCrystalEntity = null;
             double d = Double.MAX_VALUE;
 
@@ -451,9 +453,8 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         return bl;
     }
 
-    @Override
-    public boolean takeDamage(EnderDragonPart enderDragonPart, DamageSource damageSource, float f) {
-        f = this.phaseManager.getCurrentPhase().damage(enderDragonPart, damageSource, f);
+    public boolean m_9577332(EnderDragonPart enderDragonPart, DamageSource damageSource, float f) {
+        f = this.phaseManager.getCurrentPhase().damage(damageSource, f);
         if (enderDragonPart != this.head) {
             f = f / 4.0F + Math.min(f, 1.0F);
         }
@@ -485,7 +486,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
         if (damageSource instanceof EntityDamageSource && ((EntityDamageSource)damageSource).hasThorns()) {
-            this.takeDamage(this.body, damageSource, f);
+            this.m_9577332(this.body, damageSource, f);
         }
 
         return false;
@@ -755,19 +756,13 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     protected void checkDespawn() {
     }
 
-    @Override
-    public EnderDragonPart[] getParts() {
+    public EnderDragonPart[] m_4042199() {
         return this.parts;
     }
 
     @Override
     public boolean hasCollision() {
         return false;
-    }
-
-    @Override
-    public World getWorld() {
-        return this.world;
     }
 
     @Override
@@ -841,11 +836,11 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         if (damageSource.getAttacker() instanceof PlayerEntity) {
             playerEntity = (PlayerEntity)damageSource.getAttacker();
         } else {
-            playerEntity = this.world.getNearestPlayer(blockPos, 64.0, 64.0);
+            playerEntity = this.world.m_7177919(f_1523338, blockPos.getX(), blockPos.getY(), blockPos.getZ());
         }
 
         if (enderCrystalEntity == this.connectedCrystal) {
-            this.takeDamage(this.head, DamageSource.explosion(playerEntity), 10.0F);
+            this.m_9577332(this.head, DamageSource.explosion(playerEntity), 10.0F);
         }
 
         this.phaseManager.getCurrentPhase().onCrystalDestroyed(enderCrystalEntity, blockPos, damageSource, playerEntity);

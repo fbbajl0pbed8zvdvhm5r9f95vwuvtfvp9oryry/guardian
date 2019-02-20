@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 public abstract class IllagerEntity extends C_3095931 {
     protected static final DataAttribute<Byte> AGGRESSIVE = SyncedData.registerSerializer(IllagerEntity.class, DataSerializers.BYTE);
 
-    protected IllagerEntity(EntityType<?> entityType, World world) {
+    protected IllagerEntity(EntityType<? extends IllagerEntity> entityType, World world) {
         super(entityType, world);
     }
 

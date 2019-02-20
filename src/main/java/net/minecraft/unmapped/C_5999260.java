@@ -36,7 +36,7 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
@@ -81,12 +81,18 @@ public class C_5999260 extends AnimalEntity {
         return (item == Blocks.BAMBOO.asItem() || item == Blocks.CAKE.asItem()) && itemEntity.isAlive() && !itemEntity.hasPickUpDelay();
     };
 
-    public C_5999260(World world) {
-        super(EntityType.f_2876185, world);
+    public C_5999260(EntityType<? extends C_5999260> entityType, World world) {
+        super(entityType, world);
         this.movementControl = new C_5999260.C_7221784(this);
         if (!this.isBaby()) {
             this.setCanPickupLoot(true);
         }
+    }
+
+    @Override
+    public boolean m_5148894(ItemStack itemStack) {
+        EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
+        return !this.getEquipment(equipmentSlot).isEmpty() ? false : equipmentSlot == EquipmentSlot.MAIN_HAND && super.m_5148894(itemStack);
     }
 
     public int m_9365168() {
@@ -221,7 +227,7 @@ public class C_5999260 extends AnimalEntity {
     @Nullable
     @Override
     public PassiveEntity makeChild(PassiveEntity passiveEntity) {
-        C_5999260 c_5999260 = new C_5999260(this.world);
+        C_5999260 c_5999260 = EntityType.f_2876185.create(this.world);
         if (passiveEntity instanceof C_5999260) {
             c_5999260.m_0152108(this, (C_5999260)passiveEntity);
         }
@@ -235,14 +241,14 @@ public class C_5999260 extends AnimalEntity {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(2, new C_5999260.C_5494795(this, 2.0));
         this.goalSelector.addGoal(2, new C_5999260.C_0285395(this, 1.0));
-        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2F, true));
+        this.goalSelector.addGoal(3, new C_5999260.C_5750526(this, 1.2F, true));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.0, Ingredient.of(Blocks.BAMBOO.asItem()), false));
         this.goalSelector.addGoal(6, new C_5999260.C_6350435<>(this, PlayerEntity.class, 8.0F, 2.0, 2.0));
         this.goalSelector.addGoal(6, new C_5999260.C_6350435<>(this, MonsterEntity.class, 4.0F, 2.0, 2.0));
         this.goalSelector.addGoal(7, new C_5999260.C_9982815());
         this.goalSelector.addGoal(8, new C_5999260.C_7273290(this));
         this.goalSelector.addGoal(8, new C_5999260.C_4784927(this));
-        this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
+        this.goalSelector.addGoal(9, new C_5999260.C_8948353(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(10, new LookAroundGoal(this));
         this.goalSelector.addGoal(12, new C_5999260.C_2736104(this));
         this.goalSelector.addGoal(13, new FollowParentGoal(this, 1.25));
@@ -325,7 +331,7 @@ public class C_5999260 extends AnimalEntity {
             this.m_2117568(this.m_9365168() - 1);
         }
 
-        if (this.m_9152384() && !this.world.isClient()) {
+        if (this.m_9152384()) {
             this.m_1867969(this.m_5667345() + 1);
             if (this.m_5667345() > 20) {
                 this.m_8066523(false);
@@ -493,13 +499,13 @@ public class C_5999260 extends AnimalEntity {
             );
         this.playSound(SoundEvents.f_9389481, 1.0F, 1.0F);
 
-        for (C_5999260 c_5999260 : this.world.getEntities(C_5999260.class, this.getShape().expand(10.0))) {
-            if (!c_5999260.isBaby() && c_5999260.onGround && !c_5999260.isInWater() && !c_5999260.m_0616225()) {
+        for (C_5999260 c_5999260 : this.world.m_8025410(C_5999260.class, this.getShape().expand(10.0))) {
+            if (!c_5999260.isBaby() && c_5999260.onGround && !c_5999260.isInWater() && c_5999260.m_0689644()) {
                 c_5999260.jump();
             }
         }
 
-        if (this.random.nextInt(700) == 0 && this.world.getGameRules().getBoolean("doMobLoot")) {
+        if (!this.world.isClient() && this.random.nextInt(700) == 0 && this.world.getGameRules().getBoolean("doMobLoot")) {
             this.dropItem(Items.SLIME_BALL);
         }
     }
@@ -526,10 +532,19 @@ public class C_5999260 extends AnimalEntity {
     public EntityData initialize(
         WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
     ) {
+        entityData = super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
         this.m_3568564(C_5999260.C_1414314.m_5766328(this.random));
         this.m_8230535(C_5999260.C_1414314.m_5766328(this.random));
         this.m_5525076();
-        return super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
+        if (entityData instanceof C_5999260.C_7799891) {
+            if (this.random.nextInt(5) == 0) {
+                this.setBreedingAge(-24000);
+            }
+        } else {
+            entityData = new C_5999260.C_7799891();
+        }
+
+        return entityData;
     }
 
     public void m_0152108(C_5999260 c_5999260, @Nullable C_5999260 c_59992602) {
@@ -574,6 +589,8 @@ public class C_5999260 extends AnimalEntity {
 
     private void m_7596122() {
         if (!this.isInWater()) {
+            this.setForwardsSpeed(0.0F);
+            this.getNavigation().stop();
             this.m_1233366(true);
         }
     }
@@ -610,7 +627,7 @@ public class C_5999260 extends AnimalEntity {
                     return false;
                 }
 
-                this.m_1233366(true);
+                this.m_7596122();
                 this.m_7746857(true);
                 ItemStack itemStack2 = this.getEquipment(EquipmentSlot.MAIN_HAND);
                 if (!itemStack2.isEmpty() && !playerEntity.abilities.creativeMode) {
@@ -663,7 +680,12 @@ public class C_5999260 extends AnimalEntity {
         return SoundEvents.f_8153158;
     }
 
+    public boolean m_0689644() {
+        return !this.m_0616225() && !this.m_9307756() && !this.m_9037079() && !this.m_9220707() && !this.m_3569526();
+    }
+
     static class C_0285395 extends AnimalBreedGoal {
+        private static final C_8688443 f_1677595 = new C_8688443().m_6070274(8.0).m_0961017().m_4883603();
         private final C_5999260 f_3180757;
         private int f_5336145;
 
@@ -683,7 +705,7 @@ public class C_5999260 extends AnimalEntity {
                     this.f_3180757.m_2117568(32);
                     this.f_5336145 = this.f_3180757.ticks + 600;
                     if (this.f_3180757.isLocallyControlled()) {
-                        PlayerEntity playerEntity = this.world.getNearestPlayer(this.f_3180757, 8.0);
+                        PlayerEntity playerEntity = this.world.m_2756170(f_1677595, this.f_3180757);
                         this.f_3180757.setAttackTarget(playerEntity);
                     }
                 }
@@ -812,9 +834,9 @@ public class C_5999260 extends AnimalEntity {
         }
 
         @Override
-        protected void setMobEntityTarget(PathFinderMobEntity pathFinderMobEntity, LivingEntity livingEntity) {
-            if (pathFinderMobEntity instanceof C_5999260 && ((C_5999260)pathFinderMobEntity).m_5066737()) {
-                pathFinderMobEntity.setAttackTarget(livingEntity);
+        protected void setMobEntityTarget(MobEntity mobEntity, LivingEntity livingEntity) {
+            if (mobEntity instanceof C_5999260 && ((C_5999260)mobEntity).m_5066737()) {
+                mobEntity.setAttackTarget(livingEntity);
             }
         }
     }
@@ -829,10 +851,11 @@ public class C_5999260 extends AnimalEntity {
 
         @Override
         public boolean canStart() {
-            if ((this.f_4201367.isBaby() || this.f_4201367.m_9256107())
-                && this.f_4201367.onGround
-                && !this.f_4201367.m_0616225()
-                && !this.f_4201367.m_9152384()) {
+            if ((this.f_4201367.isBaby() || this.f_4201367.m_9256107()) && this.f_4201367.onGround) {
+                if (!this.f_4201367.m_0689644()) {
+                    return false;
+                }
+
                 float f = this.f_4201367.yaw * (float) (Math.PI / 180.0);
                 int i = 0;
                 int j = 0;
@@ -881,7 +904,7 @@ public class C_5999260 extends AnimalEntity {
 
         @Override
         public boolean canStart() {
-            if (this.f_6230631.isBaby() && !this.f_6230631.m_9220707()) {
+            if (this.f_6230631.isBaby() && this.f_6230631.m_0689644()) {
                 return this.f_6230631.m_4749744() && this.f_6230631.random.nextInt(500) == 1 ? true : this.f_6230631.random.nextInt(6000) == 1;
             } else {
                 return false;
@@ -935,17 +958,31 @@ public class C_5999260 extends AnimalEntity {
         }
     }
 
-    static class C_6350435<T extends Entity> extends FleeEntityGoal<T> {
+    static class C_5750526 extends MeleeAttackGoal {
+        private final C_5999260 f_1817663;
+
+        public C_5750526(C_5999260 c_5999260, double d, boolean bl) {
+            super(c_5999260, d, bl);
+            this.f_1817663 = c_5999260;
+        }
+
+        @Override
+        public boolean canStart() {
+            return this.f_1817663.m_0689644() && super.canStart();
+        }
+    }
+
+    static class C_6350435<T extends LivingEntity> extends FleeEntityGoal<T> {
         private final C_5999260 f_6891173;
 
         public C_6350435(C_5999260 c_5999260, Class<T> class_, float f, double d, double e) {
-            super(c_5999260, class_, f, d, e, EntityFilter.NOT_SPECTATOR);
+            super(c_5999260, class_, f, d, e, EntityFilter.NOT_SPECTATOR::test);
             this.f_6891173 = c_5999260;
         }
 
         @Override
         public boolean canStart() {
-            return this.f_6891173.m_1758979() && super.canStart();
+            return this.f_6891173.m_1758979() && this.f_6891173.m_0689644() && super.canStart();
         }
     }
 
@@ -959,7 +996,7 @@ public class C_5999260 extends AnimalEntity {
 
         @Override
         public void tick() {
-            if (!this.f_7847983.m_3569526() && !this.f_7847983.m_0616225() && !this.f_7847983.m_9307756()) {
+            if (this.f_7847983.m_0689644()) {
                 super.tick();
             }
         }
@@ -975,11 +1012,7 @@ public class C_5999260 extends AnimalEntity {
 
         @Override
         public boolean canStart() {
-            return this.f_9542756 < this.f_5078516.ticks
-                && this.f_5078516.m_0603551()
-                && !this.f_5078516.m_3569526()
-                && !this.f_5078516.m_9220707()
-                && this.f_5078516.random.nextInt(400) == 1;
+            return this.f_9542756 < this.f_5078516.ticks && this.f_5078516.m_0603551() && this.f_5078516.m_0689644() && this.f_5078516.random.nextInt(400) == 1;
         }
 
         @Override
@@ -1002,6 +1035,25 @@ public class C_5999260 extends AnimalEntity {
         }
     }
 
+    static class C_7799891 implements EntityData {
+        private C_7799891() {
+        }
+    }
+
+    static class C_8948353 extends LookAtEntityGoal {
+        private final C_5999260 f_9254939;
+
+        public C_8948353(C_5999260 c_5999260, Class<? extends LivingEntity> class_, float f) {
+            super(c_5999260, class_, f);
+            this.f_9254939 = c_5999260;
+        }
+
+        @Override
+        public boolean canStart() {
+            return this.f_9254939.m_0689644() && super.canStart();
+        }
+    }
+
     class C_9982815 extends Goal {
         private int f_3384432;
 
@@ -1013,11 +1065,10 @@ public class C_5999260 extends AnimalEntity {
         public boolean canStart() {
             if (this.f_3384432 <= C_5999260.this.ticks
                 && !C_5999260.this.isBaby()
-                && !C_5999260.this.m_3569526()
                 && !C_5999260.this.isInWater()
-                && !C_5999260.this.m_0616225()
+                && C_5999260.this.m_0689644()
                 && C_5999260.this.m_9365168() <= 0) {
-                List<ItemEntity> list = C_5999260.this.world.getEntities(ItemEntity.class, C_5999260.this.getShape().grown(6.0, 6.0, 6.0), C_5999260.f_4418669);
+                List<ItemEntity> list = C_5999260.this.world.m_1263396(ItemEntity.class, C_5999260.this.getShape().grown(6.0, 6.0, 6.0), C_5999260.f_4418669);
                 return !list.isEmpty() || !C_5999260.this.getEquipment(EquipmentSlot.MAIN_HAND).isEmpty();
             } else {
                 return false;
@@ -1040,7 +1091,7 @@ public class C_5999260 extends AnimalEntity {
 
         @Override
         public void start() {
-            List<ItemEntity> list = C_5999260.this.world.getEntities(ItemEntity.class, C_5999260.this.getShape().grown(8.0, 8.0, 8.0), C_5999260.f_4418669);
+            List<ItemEntity> list = C_5999260.this.world.m_1263396(ItemEntity.class, C_5999260.this.getShape().grown(8.0, 8.0, 8.0), C_5999260.f_4418669);
             if (!list.isEmpty() && C_5999260.this.getEquipment(EquipmentSlot.MAIN_HAND).isEmpty()) {
                 C_5999260.this.getNavigation().moveTo(list.get(0), 1.2F);
             } else if (!C_5999260.this.getEquipment(EquipmentSlot.MAIN_HAND).isEmpty()) {

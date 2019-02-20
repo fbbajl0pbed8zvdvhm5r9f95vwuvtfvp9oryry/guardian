@@ -30,6 +30,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_8688443;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -45,8 +46,8 @@ public class VexEntity extends MonsterEntity {
     private boolean alive;
     private int ticksToLive;
 
-    public VexEntity(World world) {
-        super(EntityType.VEX, world);
+    public VexEntity(EntityType<? extends VexEntity> entityType, World world) {
+        super(entityType, world);
         this.immuneToFire = true;
         this.movementControl = new VexEntity.VexMoveControl(this);
         this.xpDrop = 3;
@@ -298,6 +299,8 @@ public class VexEntity extends MonsterEntity {
     }
 
     class TrackOwnerTargetGoal extends TrackTargetGoal {
+        private final C_8688443 f_4797458 = new C_8688443().m_4720291().m_8555275();
+
         public TrackOwnerTargetGoal(PathFinderMobEntity pathFinderMobEntity) {
             super(pathFinderMobEntity, false);
         }
@@ -306,7 +309,7 @@ public class VexEntity extends MonsterEntity {
         public boolean canStart() {
             return VexEntity.this.summoner != null
                 && VexEntity.this.summoner.getAttackTarget() != null
-                && this.canTarget(VexEntity.this.summoner.getAttackTarget(), false);
+                && this.canTarget(VexEntity.this.summoner.getAttackTarget(), this.f_4797458);
         }
 
         @Override

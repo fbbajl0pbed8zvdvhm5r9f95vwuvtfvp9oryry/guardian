@@ -13,7 +13,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
 import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.client.options.GameOptions;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.util.Utils;
@@ -111,7 +110,7 @@ public class Realms {
     }
 
     public static boolean getRealmsNotificationsEnabled() {
-        return Minecraft.getInstance().options.getBoolean(GameOptions.Option.REALMS_NOTIFICATIONS);
+        return Minecraft.getInstance().options.realmsNotifications;
     }
 
     public static boolean inTitleScreen() {

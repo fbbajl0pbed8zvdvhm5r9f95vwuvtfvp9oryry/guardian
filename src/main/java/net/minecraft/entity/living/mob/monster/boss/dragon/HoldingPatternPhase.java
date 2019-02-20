@@ -6,6 +6,7 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.unmapped.C_8688443;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -13,6 +14,7 @@ import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
 
 public class HoldingPatternPhase extends AbstractEnderDragonPhaseInstance {
+    private static final C_8688443 f_8052696 = new C_8688443().m_6070274(64.0);
     private Path path;
     private Vec3d target;
     private boolean clockwise;
@@ -56,7 +58,7 @@ public class HoldingPatternPhase extends AbstractEnderDragonPhaseInstance {
             }
 
             double d = 64.0;
-            PlayerEntity playerEntity = this.dragon.world.getNearestPlayer(blockPos, d, d);
+            PlayerEntity playerEntity = this.dragon.world.m_7177919(f_8052696, blockPos.getX(), blockPos.getY(), blockPos.getZ());
             if (playerEntity != null) {
                 d = playerEntity.getSquaredDistanceToCenter(blockPos) / 512.0;
             }

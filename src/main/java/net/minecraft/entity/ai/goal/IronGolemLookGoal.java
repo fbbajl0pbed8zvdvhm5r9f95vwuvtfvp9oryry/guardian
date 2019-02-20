@@ -2,8 +2,10 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
+import net.minecraft.unmapped.C_8688443;
 
 public class IronGolemLookGoal extends Goal {
+    private static final C_8688443 f_0052815 = new C_8688443().m_6070274(6.0).m_0961017().m_4883603();
     private final IronGolemEntity golem;
     private VillagerEntity villager;
     private int lookCountdown;
@@ -23,7 +25,9 @@ public class IronGolemLookGoal extends Goal {
             return false;
         }
 
-        this.villager = this.golem.world.getNearestEntity(VillagerEntity.class, this.golem.getShape().grown(6.0, 2.0, 6.0), this.golem);
+        this.villager = this.golem
+            .world
+            .m_0229661(VillagerEntity.class, f_0052815, this.golem, this.golem.x, this.golem.y, this.golem.z, this.golem.getShape().grown(6.0, 2.0, 6.0));
         return this.villager != null;
     }
 

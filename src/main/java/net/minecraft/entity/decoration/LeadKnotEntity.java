@@ -13,6 +13,8 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -21,8 +23,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class LeadKnotEntity extends DecorationEntity {
-    public LeadKnotEntity(World world) {
-        super(EntityType.LEASH_KNOT, world);
+    public LeadKnotEntity(EntityType<? extends LeadKnotEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public LeadKnotEntity(World world, BlockPos blockPos) {
@@ -62,7 +64,7 @@ public class LeadKnotEntity extends DecorationEntity {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_8288492(C_7147563 c_7147563, C_9864909 c_9864909) {
         return -0.0625F;
     }
 
@@ -94,7 +96,7 @@ public class LeadKnotEntity extends DecorationEntity {
         boolean bl = false;
         double d = 7.0;
         List<MobEntity> list = this.world
-            .getEntities(MobEntity.class, new Box(this.x - 7.0, this.y - 7.0, this.z - 7.0, this.x + 7.0, this.y + 7.0, this.z + 7.0));
+            .m_8025410(MobEntity.class, new Box(this.x - 7.0, this.y - 7.0, this.z - 7.0, this.x + 7.0, this.y + 7.0, this.z + 7.0));
 
         for (MobEntity mobEntity : list) {
             if (mobEntity.isLeashed() && mobEntity.getLeashHolder() == playerEntity) {
@@ -127,7 +129,7 @@ public class LeadKnotEntity extends DecorationEntity {
         int j = blockPos.getY();
         int k = blockPos.getZ();
 
-        for (LeadKnotEntity leadKnotEntity : world.getEntities(LeadKnotEntity.class, new Box(i - 1.0, j - 1.0, k - 1.0, i + 1.0, j + 1.0, k + 1.0))) {
+        for (LeadKnotEntity leadKnotEntity : world.m_8025410(LeadKnotEntity.class, new Box(i - 1.0, j - 1.0, k - 1.0, i + 1.0, j + 1.0, k + 1.0))) {
             if (leadKnotEntity.getBlockPos().equals(blockPos)) {
                 return leadKnotEntity;
             }

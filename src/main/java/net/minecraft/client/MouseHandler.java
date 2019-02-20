@@ -67,29 +67,31 @@ public class MouseHandler {
             }
 
             boolean[] bls = new boolean[]{false};
-            if (this.minecraft.screen == null) {
-                if (!this.mouseGrabbed && bl) {
-                    this.grabMouse();
-                }
-            } else {
-                double d = this.xpos * this.minecraft.window.getGuiScaledWidth() / this.minecraft.window.getScreenWidth();
-                double e = this.ypos * this.minecraft.window.getGuiScaledHeight() / this.minecraft.window.getScreenHeight();
-                if (bl) {
-                    Screen.wrapScreenError(
-                        () -> bls[0] = this.minecraft.screen.mouseClicked(d, e, m),
-                        "mouseClicked event handler",
-                        this.minecraft.screen.getClass().getCanonicalName()
-                    );
+            if (this.minecraft.overlay == null) {
+                if (this.minecraft.screen == null) {
+                    if (!this.mouseGrabbed && bl) {
+                        this.grabMouse();
+                    }
                 } else {
-                    Screen.wrapScreenError(
-                        () -> bls[0] = this.minecraft.screen.mouseReleased(d, e, m),
-                        "mouseReleased event handler",
-                        this.minecraft.screen.getClass().getCanonicalName()
-                    );
+                    double d = this.xpos * this.minecraft.window.getGuiScaledWidth() / this.minecraft.window.getScreenWidth();
+                    double e = this.ypos * this.minecraft.window.getGuiScaledHeight() / this.minecraft.window.getScreenHeight();
+                    if (bl) {
+                        Screen.wrapScreenError(
+                            () -> bls[0] = this.minecraft.screen.mouseClicked(d, e, m),
+                            "mouseClicked event handler",
+                            this.minecraft.screen.getClass().getCanonicalName()
+                        );
+                    } else {
+                        Screen.wrapScreenError(
+                            () -> bls[0] = this.minecraft.screen.mouseReleased(d, e, m),
+                            "mouseReleased event handler",
+                            this.minecraft.screen.getClass().getCanonicalName()
+                        );
+                    }
                 }
             }
 
-            if (!bls[0] && (this.minecraft.screen == null || this.minecraft.screen.passEvents)) {
+            if (!bls[0] && (this.minecraft.screen == null || this.minecraft.screen.passEvents) && this.minecraft.overlay == null) {
                 if (m == 0) {
                     this.isLeftPressed = bl;
                 } else if (m == 2) {
@@ -113,29 +115,31 @@ public class MouseHandler {
     private void onScroll(long l, double d, double e) {
         if (l == Minecraft.getInstance().window.getWindow()) {
             double f = e * this.minecraft.options.discreteMouseScroll;
-            if (this.minecraft.screen != null) {
-                this.minecraft.screen.mouseScrolled(f);
-            } else if (this.minecraft.player != null) {
-                if (this.accumulatedScroll != 0.0 && Math.signum(f) != Math.signum(this.accumulatedScroll)) {
-                    this.accumulatedScroll = 0.0;
-                }
-
-                this.accumulatedScroll += f;
-                double g = (int)this.accumulatedScroll;
-                if (g == 0.0) {
-                    return;
-                }
-
-                this.accumulatedScroll -= g;
-                if (this.minecraft.player.isSpectator()) {
-                    if (this.minecraft.gui.getSpectatorGui().isMenuActive()) {
-                        this.minecraft.gui.getSpectatorGui().mouseScrolled(-g);
-                    } else {
-                        double h = MathHelper.clamp(this.minecraft.player.abilities.getFlySpeed() + g * 0.005F, 0.0, 0.2F);
-                        this.minecraft.player.abilities.setFlySpeed(h);
+            if (this.minecraft.overlay == null) {
+                if (this.minecraft.screen != null) {
+                    this.minecraft.screen.mouseScrolled(f);
+                } else if (this.minecraft.player != null) {
+                    if (this.accumulatedScroll != 0.0 && Math.signum(f) != Math.signum(this.accumulatedScroll)) {
+                        this.accumulatedScroll = 0.0;
                     }
-                } else {
-                    this.minecraft.player.inventory.scrollInHotbar(g);
+
+                    this.accumulatedScroll += f;
+                    double g = (int)this.accumulatedScroll;
+                    if (g == 0.0) {
+                        return;
+                    }
+
+                    this.accumulatedScroll -= g;
+                    if (this.minecraft.player.isSpectator()) {
+                        if (this.minecraft.gui.getSpectatorGui().isMenuActive()) {
+                            this.minecraft.gui.getSpectatorGui().mouseScrolled(-g);
+                        } else {
+                            double h = MathHelper.clamp(this.minecraft.player.abilities.getFlySpeed() + g * 0.005F, 0.0, 0.2F);
+                            this.minecraft.player.abilities.setFlySpeed(h);
+                        }
+                    } else {
+                        this.minecraft.player.inventory.scrollInHotbar(g);
+                    }
                 }
             }
         }
@@ -154,7 +158,7 @@ public class MouseHandler {
             }
 
             GuiEventListener guiEventListener = this.minecraft.screen;
-            if (guiEventListener != null) {
+            if (guiEventListener != null && this.minecraft.overlay == null) {
                 double f = d * this.minecraft.window.getGuiScaledWidth() / this.minecraft.window.getScreenWidth();
                 double g = e * this.minecraft.window.getGuiScaledHeight() / this.minecraft.window.getScreenHeight();
                 Screen.wrapScreenError(() -> guiEventListener.mouseMoved(f, g), "mouseMoved event handler", guiEventListener.getClass().getCanonicalName());

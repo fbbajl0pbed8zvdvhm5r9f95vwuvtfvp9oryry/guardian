@@ -66,7 +66,7 @@ public class SnbtParser {
     protected NbtElement readElement() throws CommandSyntaxException {
         this.reader.skipWhitespace();
         int i = this.reader.getCursor();
-        if (this.reader.peek() == '"') {
+        if (StringReader.isQuotedStringStart(this.reader.peek())) {
             return new NbtString(this.reader.readQuotedString());
         } else {
             String string = this.reader.readUnquotedString();
@@ -137,7 +137,9 @@ public class SnbtParser {
     }
 
     protected NbtElement readListOrArray() throws CommandSyntaxException {
-        return this.reader.canRead(3) && this.reader.peek(1) != '"' && this.reader.peek(2) == ';' ? this.readArray() : this.readList();
+        return this.reader.canRead(3) && !StringReader.isQuotedStringStart(this.reader.peek(1)) && this.reader.peek(2) == ';'
+            ? this.readArray()
+            : this.readList();
     }
 
     public NbtCompound readCompound() throws CommandSyntaxException {

@@ -44,9 +44,9 @@ public class RecipeBookPage {
             this.buttons.get(k).setPosition(i + 11 + 25 * (k % 5), j + 31 + 25 * (k / 5));
         }
 
-        this.forwardButton = new ToggleButton(0, i + 93, j + 137, 12, 17, false);
+        this.forwardButton = new ToggleButton(i + 93, j + 137, 12, 17, false);
         this.forwardButton.setTexture(1, 208, 13, 18, RecipeBookGui.RECIPE_BOOK_LOCATION);
-        this.backwardButton = new ToggleButton(0, i + 38, j + 137, 12, 17, true);
+        this.backwardButton = new ToggleButton(i + 38, j + 137, 12, 17, true);
         this.backwardButton.setTexture(1, 208, 13, 18, RecipeBookGui.RECIPE_BOOK_LOCATION);
     }
 

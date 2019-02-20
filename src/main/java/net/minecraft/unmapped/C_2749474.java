@@ -58,28 +58,28 @@ public class C_2749474 extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addButton(new ButtonWidget(0, this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
                 C_2749474.this.m_5662527();
             }
         });
-        this.addButton(new ButtonWidget(1, this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel")) {
+        this.addButton(new ButtonWidget(this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel")) {
             @Override
             public void click(double d, double e) {
                 C_2749474.this.m_6123542();
             }
         });
         this.f_3121225.clear();
-        this.f_0469753 = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 152, 40, 300, 20);
+        this.f_0469753 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 40, 300, 20);
         this.f_0469753.setMaxLength(128);
         this.f_0469753.setText(this.f_0109473.getTargetPool().toString());
         this.f_3121225.add(this.f_0469753);
-        this.f_2498382 = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 152, 80, 300, 20);
+        this.f_2498382 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 80, 300, 20);
         this.f_2498382.setMaxLength(128);
         this.f_2498382.setText(this.f_0109473.getAttachmentType().toString());
         this.f_3121225.add(this.f_2498382);
-        this.f_6111861 = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 152, 120, 300, 20);
+        this.f_6111861 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 120, 300, 20);
         this.f_6111861.setMaxLength(256);
         this.f_6111861.setText(this.f_0109473.getFinalState());
         this.f_3121225.add(this.f_6111861);

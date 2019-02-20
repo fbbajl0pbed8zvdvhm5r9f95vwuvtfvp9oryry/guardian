@@ -28,7 +28,7 @@ public class RecipeButton extends ButtonWidget {
     private int current;
 
     public RecipeButton() {
-        super(0, 0, 0, 25, 25, "");
+        super(0, 0, 25, 25, "");
     }
 
     public void init(RecipeCollection recipeCollection, RecipeBookPage recipeBookPage) {

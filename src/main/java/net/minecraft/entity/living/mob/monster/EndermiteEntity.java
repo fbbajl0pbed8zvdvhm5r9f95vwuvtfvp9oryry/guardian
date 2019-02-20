@@ -18,16 +18,20 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_8688443;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class EndermiteEntity extends MonsterEntity {
+    private static final C_8688443 f_2273231 = new C_8688443().m_6070274(5.0).m_8555275();
     private int lifeTime;
     private boolean playerSpawned;
 
-    public EndermiteEntity(World world) {
-        super(EntityType.ENDERMITE, world);
+    public EndermiteEntity(EntityType<? extends EndermiteEntity> entityType, World world) {
+        super(entityType, world);
         this.xpDrop = 3;
     }
 
@@ -43,7 +47,7 @@ public class EndermiteEntity extends MonsterEntity {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
         return 0.1F;
     }
 
@@ -154,7 +158,7 @@ public class EndermiteEntity extends MonsterEntity {
     @Override
     public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
         if (super.canSpawn(worldAccess, c_6558498)) {
-            PlayerEntity playerEntity = worldAccess.getNearestPlayer(this, 5.0);
+            PlayerEntity playerEntity = this.world.m_2756170(f_2273231, this);
             return playerEntity == null;
         } else {
             return false;

@@ -97,7 +97,7 @@ public abstract class GoToBlockGoal extends Goal {
                 for (int m = 0; m <= l; m = m > 0 ? -m : 1 - m) {
                     for (int n = m < l && m > -l ? l : 0; n <= l; n = n > 0 ? -n : 1 - n) {
                         mutable.set(blockPos).move(m, k - 1, n);
-                        if (this.entity.isValidGoalTarget(mutable) && this.isValidTarget(this.entity.world, mutable)) {
+                        if (this.entity.m_4210161(mutable) && this.isValidTarget(this.entity.world, mutable)) {
                             this.target = mutable;
                             return true;
                         }

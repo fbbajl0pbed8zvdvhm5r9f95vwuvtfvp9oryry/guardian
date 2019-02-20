@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.monster.illager;
 
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -41,10 +40,9 @@ import net.minecraft.world.WorldAccess;
 
 public class VindicatorEntity extends IllagerEntity {
     private boolean isJohnny;
-    private static final Predicate<Entity> JOHNNY_SELECTOR = entity -> entity instanceof LivingEntity && ((LivingEntity)entity).canAttack();
 
-    public VindicatorEntity(World world) {
-        super(EntityType.VINDICATION_ILLAGER, world);
+    public VindicatorEntity(EntityType<? extends VindicatorEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
@@ -221,7 +219,7 @@ public class VindicatorEntity extends IllagerEntity {
 
     static class TargetGoal extends ActiveTargetGoal<LivingEntity> {
         public TargetGoal(VindicatorEntity vindicatorEntity) {
-            super(vindicatorEntity, LivingEntity.class, 0, true, true, VindicatorEntity.JOHNNY_SELECTOR);
+            super(vindicatorEntity, LivingEntity.class, 0, true, true, LivingEntity::canAttack);
         }
 
         @Override

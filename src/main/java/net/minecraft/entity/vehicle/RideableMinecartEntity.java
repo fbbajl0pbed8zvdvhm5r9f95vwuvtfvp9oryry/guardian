@@ -6,8 +6,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class RideableMinecartEntity extends MinecartEntity {
-    public RideableMinecartEntity(World world) {
-        super(EntityType.MINECART, world);
+    public RideableMinecartEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
     }
 
     public RideableMinecartEntity(World world, double d, double e, double f) {

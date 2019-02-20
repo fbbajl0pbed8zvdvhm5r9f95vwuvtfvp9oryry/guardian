@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionListWidget;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
@@ -15,22 +16,22 @@ public class VideoOptionsScreen extends Screen {
     protected String title = "Video Settings";
     private final GameOptions options;
     private OptionListWidget listWidget;
-    private static final GameOptions.Option[] VIDEO_OPTIONS = new GameOptions.Option[]{
-        GameOptions.Option.GRAPHICS,
-        GameOptions.Option.RENDER_DISTANCE,
-        GameOptions.Option.AMBIENT_OCCLUSION,
-        GameOptions.Option.FRAMERATE_LIMIT,
-        GameOptions.Option.ENABLE_VSYNC,
-        GameOptions.Option.VIEW_BOBBING,
-        GameOptions.Option.GUI_SCALE,
-        GameOptions.Option.ATTACK_INDICATOR,
-        GameOptions.Option.GAMMA,
-        GameOptions.Option.RENDER_CLOUDS,
-        GameOptions.Option.USE_FULLSCREEN,
-        GameOptions.Option.PARTICLES,
-        GameOptions.Option.MAPMAP_LEVELS,
-        GameOptions.Option.ENTITY_SHADOWS,
-        GameOptions.Option.BIOME_BLEND_RADIUS
+    private static final Option[] VIDEO_OPTIONS = new Option[]{
+        Option.GRAPHICS,
+        Option.RENDER_DISTANCE,
+        Option.AMBIENT_OCCLUSION,
+        Option.FRANERATE_LIMIT,
+        Option.ENABLE_VSYNC,
+        Option.VIEW_BOBBING,
+        Option.GUI_SCALE,
+        Option.ATTACK_INDICATOR,
+        Option.GAMMA,
+        Option.RENDER_CLOUDS,
+        Option.USE_FULLSCREEN,
+        Option.PARTICLES,
+        Option.MIPMAP_LEVELS,
+        Option.ENTITY_SHADOWS,
+        Option.BIOME_BLEND_RADIUS
     };
 
     public VideoOptionsScreen(Screen screen, GameOptions gameOptions) {
@@ -47,7 +48,7 @@ public class VideoOptionsScreen extends Screen {
     @Override
     protected void init() {
         this.title = I18n.translate("options.videoTitle");
-        this.addButton(new ButtonWidget(200, this.width / 2 - 100, this.height - 27, I18n.translate("gui.done")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height - 27, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
                 VideoOptionsScreen.this.minecraft.options.save();
@@ -60,9 +61,8 @@ public class VideoOptionsScreen extends Screen {
     }
 
     @Override
-    public void close() {
+    public void removed() {
         this.minecraft.options.save();
-        super.close();
     }
 
     @Override

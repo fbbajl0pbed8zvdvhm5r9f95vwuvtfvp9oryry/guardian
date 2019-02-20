@@ -45,6 +45,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.ChestType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.Particle;
+import net.minecraft.client.options.CloudRenderMode;
+import net.minecraft.client.options.ParticleRenderMode;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.FrustumCuller;
 import net.minecraft.client.render.FrustumData;
@@ -150,7 +152,7 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
     private int f_7433604 = Integer.MIN_VALUE;
     private int f_6342662 = Integer.MIN_VALUE;
     private Vec3d f_0789782 = Vec3d.ZERO;
-    private int f_0824293 = -1;
+    private CloudRenderMode f_0824293;
     private ChunkRenderDispatcher chunkRenderDispatcher;
     private RenderChunkList chunkList;
     private int lastViewDistance = -1;
@@ -1243,7 +1245,7 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
                 GlStateManager.texCoordPointer(2, 5126, 28, 12);
                 GlStateManager.colorPointer(4, 5121, 28, 20);
                 GlStateManager.normalPointer(5120, 28, 24);
-                int u = this.f_0824293 == 2 ? 0 : 1;
+                int u = this.f_0824293 == CloudRenderMode.FANCY ? 0 : 1;
 
                 for (int v = u; v < 2; v++) {
                     if (v == 0) {
@@ -1261,7 +1263,7 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
                 GlStateManager.disableClientState(32886);
                 GlStateManager.disableClientState(32885);
             } else if (this.f_3469360 >= 0) {
-                int w = this.f_0824293 == 2 ? 0 : 1;
+                int w = this.f_0824293 == CloudRenderMode.FANCY ? 0 : 1;
 
                 for (int x = w; x < 2; x++) {
                     if (x == 0) {
@@ -1304,7 +1306,7 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
         float y = p * 0.8F;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
         float z = (float)Math.floor(e / 4.0) * 4.0F;
-        if (this.f_0824293 == 2) {
+        if (this.f_0824293 == CloudRenderMode.FANCY) {
             for (int ab = -3; ab <= 4; ab++) {
                 for (int bb = -3; bb <= 4; bb++) {
                     float cb = ab * 8;
@@ -1899,7 +1901,7 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
     }
 
     private void notifyEntitiesOfRecord(World world, BlockPos blockPos, boolean bl) {
-        for (LivingEntity livingEntity : world.getEntities(LivingEntity.class, new Box(blockPos).expand(3.0))) {
+        for (LivingEntity livingEntity : world.m_8025410(LivingEntity.class, new Box(blockPos).expand(3.0))) {
             livingEntity.setRecordPlayingNearby(blockPos, bl);
         }
     }
@@ -1934,33 +1936,33 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
     private Particle tryAddParticle(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
         Entity entity = this.minecraft.getCamera();
         if (this.minecraft != null && entity != null && this.minecraft.particleManager != null) {
-            int j = this.getParticleStatus(bl2);
-            double k = entity.x - d;
-            double l = entity.y - e;
-            double m = entity.z - f;
+            ParticleRenderMode particleRenderMode = this.getParticleStatus(bl2);
+            double j = entity.x - d;
+            double k = entity.y - e;
+            double l = entity.z - f;
             if (bl) {
                 return this.minecraft.particleManager.addParticle(particleOptions, d, e, f, g, h, i);
-            } else if (k * k + l * l + m * m > 1024.0) {
+            } else if (j * j + k * k + l * l > 1024.0) {
                 return null;
             } else {
-                return j > 1 ? null : this.minecraft.particleManager.addParticle(particleOptions, d, e, f, g, h, i);
+                return particleRenderMode == ParticleRenderMode.MINIMAL ? null : this.minecraft.particleManager.addParticle(particleOptions, d, e, f, g, h, i);
             }
         } else {
             return null;
         }
     }
 
-    private int getParticleStatus(boolean bl) {
-        int i = this.minecraft.options.particles;
-        if (bl && i == 2 && this.world.random.nextInt(10) == 0) {
-            i = 1;
+    private ParticleRenderMode getParticleStatus(boolean bl) {
+        ParticleRenderMode particleRenderMode = this.minecraft.options.particles;
+        if (bl && particleRenderMode == ParticleRenderMode.MINIMAL && this.world.random.nextInt(10) == 0) {
+            particleRenderMode = ParticleRenderMode.DECREASED;
         }
 
-        if (i == 1 && this.world.random.nextInt(3) == 0) {
-            i = 2;
+        if (particleRenderMode == ParticleRenderMode.DECREASED && this.world.random.nextInt(3) == 0) {
+            particleRenderMode = ParticleRenderMode.MINIMAL;
         }
 
-        return i;
+        return particleRenderMode;
     }
 
     public void releaseGlLists() {

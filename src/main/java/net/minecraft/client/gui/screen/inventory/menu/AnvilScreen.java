@@ -38,7 +38,7 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
-        this.renameTextField = new TextFieldWidget(0, this.textRenderer, i + 62, j + 24, 103, 12);
+        this.renameTextField = new TextFieldWidget(this.textRenderer, i + 62, j + 24, 103, 12);
         this.renameTextField.setEditableColor(-1);
         this.renameTextField.setUneditableColor(-1);
         this.renameTextField.setHasBorder(false);
@@ -92,7 +92,7 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         GlStateManager.enableLighting();
     }
 
-    private void m_5013862(int i, String string) {
+    private void m_5013862(String string) {
         if (!string.isEmpty()) {
             String string2 = string;
             InventorySlot inventorySlot = this.menu.getSlot(0);

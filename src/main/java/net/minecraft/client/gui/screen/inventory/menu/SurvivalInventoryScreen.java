@@ -56,7 +56,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen<PlayerMenu> i
             this.x = this.recipeBookGui.updatePosition(this.slim, this.width, this.backgroundWidth);
             this.children.add(this.recipeBookGui);
             this.addButton(
-                new TexturedButtonWidget(10, this.x + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION) {
+                new TexturedButtonWidget(this.x + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION) {
                     @Override
                     public void click(double d, double e) {
                         SurvivalInventoryScreen.this.recipeBookGui.initGui(SurvivalInventoryScreen.this.slim);

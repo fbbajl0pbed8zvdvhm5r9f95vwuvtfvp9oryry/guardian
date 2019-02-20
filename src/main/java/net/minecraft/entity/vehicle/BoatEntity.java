@@ -76,13 +76,13 @@ public class BoatEntity extends Entity {
     private float bubbleWobble;
     private float lastBubbleWobble;
 
-    public BoatEntity(World world) {
-        super(EntityType.BOAT, world);
+    public BoatEntity(EntityType<? extends BoatEntity> entityType, World world) {
+        super(entityType, world);
         this.blocksBuilding = true;
     }
 
     public BoatEntity(World world, double d, double e, double f) {
-        this(world);
+        this(EntityType.BOAT, world);
         this.setPosition(d, e, f);
         this.velocityX = 0.0;
         this.velocityY = 0.0;

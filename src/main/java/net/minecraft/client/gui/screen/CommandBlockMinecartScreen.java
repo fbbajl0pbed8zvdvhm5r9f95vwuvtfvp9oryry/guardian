@@ -1,13 +1,12 @@
 package net.minecraft.client.gui.screen;
 
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.context.CommandContextBuilder;
-import com.mojang.brigadier.context.StringRange;
+import com.mojang.brigadier.context.SuggestionContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -61,19 +60,19 @@ public abstract class CommandBlockMinecartScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")) {
+        this.doneButton = this.addButton(new ButtonWidget(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
                 CommandBlockMinecartScreen.this.updateCommandOutput();
             }
         });
-        this.cancelButton = this.addButton(new ButtonWidget(1, this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")) {
+        this.cancelButton = this.addButton(new ButtonWidget(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")) {
             @Override
             public void click(double d, double e) {
                 CommandBlockMinecartScreen.this.m_2295116();
             }
         });
-        this.toggleOutputButton = this.addButton(new ButtonWidget(4, this.width / 2 + 150 - 20, this.getPrevY(), 20, 20, "O") {
+        this.toggleOutputButton = this.addButton(new ButtonWidget(this.width / 2 + 150 - 20, this.getPrevY(), 20, 20, "O") {
             @Override
             public void click(double d, double e) {
                 CommandExecutor commandExecutor = CommandBlockMinecartScreen.this.getCommandExecutor();
@@ -81,7 +80,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
                 CommandBlockMinecartScreen.this.updateToggleOutputButton();
             }
         });
-        this.input = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 150, 50, 300, 20) {
+        this.input = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 50, 300, 20) {
             @Override
             public void setFocused(boolean bl) {
                 super.setFocused(bl);
@@ -94,7 +93,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
         this.input.setFormatter(this::m_1473961);
         this.input.setResponder(this::m_9212341);
         this.children.add(this.input);
-        this.output = new TextFieldWidget(3, this.textRenderer, this.width / 2 - 150, this.getPrevY(), 276, 20) {
+        this.output = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, this.getPrevY(), 276, 20) {
             @Override
             public void setFocused(boolean bl) {
                 super.setFocused(bl);
@@ -157,7 +156,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
         this.m_2295116();
     }
 
-    private void m_9212341(int i, String string) {
+    private void m_9212341(String string) {
         this.updateCommandInfo();
     }
 
@@ -190,7 +189,11 @@ public abstract class CommandBlockMinecartScreen extends Screen {
     }
 
     protected void updateCommandInfo() {
-        this.currentParse = null;
+        String string = this.input.getText();
+        if (this.currentParse != null && !this.currentParse.getReader().getString().equals(string)) {
+            this.currentParse = null;
+        }
+
         if (!this.keepSuggestions) {
             this.input.setSuggestion(null);
             this.suggestions = null;
@@ -198,21 +201,19 @@ public abstract class CommandBlockMinecartScreen extends Screen {
 
         this.commandUsage.clear();
         CommandDispatcher<SuggestionProvider> commandDispatcher = this.minecraft.player.networkHandler.getCommands();
-        String string = this.input.getText();
         StringReader stringReader = new StringReader(string);
         if (stringReader.canRead() && stringReader.peek() == '/') {
             stringReader.skip();
         }
 
-        this.currentParse = commandDispatcher.parse(stringReader, this.minecraft.player.networkHandler.getSuggestionProvider());
-        if (this.suggestions == null || !this.keepSuggestions) {
-            StringReader stringReader2 = new StringReader(string.substring(0, Math.min(string.length(), this.input.getCursor())));
-            if (stringReader2.canRead() && stringReader2.peek() == '/') {
-                stringReader2.skip();
-            }
+        int i = stringReader.getCursor();
+        if (this.currentParse == null) {
+            this.currentParse = commandDispatcher.parse(stringReader, this.minecraft.player.networkHandler.getSuggestionProvider());
+        }
 
-            ParseResults<SuggestionProvider> parseResults = commandDispatcher.parse(stringReader2, this.minecraft.player.networkHandler.getSuggestionProvider());
-            this.pendingSuggestions = commandDispatcher.getCompletionSuggestions(parseResults);
+        int j = this.input.getCursor();
+        if (j >= i && (this.suggestions == null || !this.keepSuggestions)) {
+            this.pendingSuggestions = commandDispatcher.getCompletionSuggestions(this.currentParse, j);
             this.pendingSuggestions.thenRun(() -> {
                 if (this.pendingSuggestions.isDone()) {
                     this.m_0222231();
@@ -259,54 +260,28 @@ public abstract class CommandBlockMinecartScreen extends Screen {
 
     private void m_5085778(Formatting formatting) {
         CommandContextBuilder<SuggestionProvider> commandContextBuilder = this.currentParse.getContext();
-        CommandContextBuilder<SuggestionProvider> commandContextBuilder2 = commandContextBuilder.getLastChild();
-        if (!commandContextBuilder2.getNodes().isEmpty()) {
-            CommandNode<SuggestionProvider> commandNode;
-            int i;
-            if (this.currentParse.getReader().canRead()) {
-                Entry<CommandNode<SuggestionProvider>, StringRange> entry = Iterables.getLast(commandContextBuilder2.getNodes().entrySet());
-                commandNode = entry.getKey();
-                i = entry.getValue().getEnd() + 1;
-            } else if (commandContextBuilder2.getNodes().size() > 1) {
-                Entry<CommandNode<SuggestionProvider>, StringRange> entry2 = Iterables.get(
-                    commandContextBuilder2.getNodes().entrySet(), commandContextBuilder2.getNodes().size() - 2
-                );
-                commandNode = entry2.getKey();
-                i = entry2.getValue().getEnd() + 1;
-            } else {
-                if (commandContextBuilder == commandContextBuilder2 || commandContextBuilder2.getNodes().isEmpty()) {
-                    return;
-                }
+        SuggestionContext<SuggestionProvider> suggestionContext = commandContextBuilder.findSuggestionContext(this.input.getCursor());
+        Map<CommandNode<SuggestionProvider>, String> map = this.minecraft
+            .player
+            .networkHandler
+            .getCommands()
+            .getSmartUsage(suggestionContext.parent, this.minecraft.player.networkHandler.getSuggestionProvider());
+        List<String> list = Lists.newArrayList();
+        int i = 0;
 
-                Entry<CommandNode<SuggestionProvider>, StringRange> entry3 = Iterables.getLast(commandContextBuilder2.getNodes().entrySet());
-                commandNode = entry3.getKey();
-                i = entry3.getValue().getEnd() + 1;
+        for (Entry<CommandNode<SuggestionProvider>, String> entry : map.entrySet()) {
+            if (!(entry.getKey() instanceof LiteralCommandNode)) {
+                list.add(formatting + entry.getValue());
+                i = Math.max(i, this.textRenderer.getWidth(entry.getValue()));
             }
+        }
 
-            Map<CommandNode<SuggestionProvider>, String> map = this.minecraft
-                .player
-                .networkHandler
-                .getCommands()
-                .getSmartUsage(commandNode, this.minecraft.player.networkHandler.getSuggestionProvider());
-            List<String> list = Lists.newArrayList();
-            int m = 0;
-
-            for (Entry<CommandNode<SuggestionProvider>, String> entry4 : map.entrySet()) {
-                if (!(entry4.getKey() instanceof LiteralCommandNode)) {
-                    list.add(formatting + entry4.getValue());
-                    m = Math.max(m, this.textRenderer.getWidth(entry4.getValue()));
-                }
-            }
-
-            if (!list.isEmpty()) {
-                this.commandUsage.addAll(list);
-                this.commandUsagePosition = MathHelper.clamp(
-                    this.input.getScreenX(i) + this.textRenderer.getWidth(" "),
-                    0,
-                    this.input.getScreenX(0) + this.textRenderer.getWidth(" ") + this.input.getInnerWidth() - m
-                );
-                this.commandUsageWidth = m;
-            }
+        if (!list.isEmpty()) {
+            this.commandUsage.addAll(list);
+            this.commandUsagePosition = MathHelper.clamp(
+                this.input.getScreenX(suggestionContext.startPos), 0, this.input.getScreenX(0) + this.input.getInnerWidth() - i
+            );
+            this.commandUsageWidth = i;
         }
     }
 
@@ -347,11 +322,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
                     i = Math.max(i, this.textRenderer.getWidth(suggestion.getText()));
                 }
 
-                int j = MathHelper.clamp(
-                    this.input.getScreenX(suggestions.getRange().getStart()) + this.textRenderer.getWidth(" "),
-                    0,
-                    this.input.getScreenX(0) + this.textRenderer.getWidth(" ") + this.input.getInnerWidth() - i
-                );
+                int j = MathHelper.clamp(this.input.getScreenX(suggestions.getRange().getStart()), 0, this.input.getScreenX(0) + this.input.getInnerWidth() - i);
                 this.suggestions = new CommandBlockMinecartScreen.SuggestionsList(j, 72, i, suggestions);
             }
         }

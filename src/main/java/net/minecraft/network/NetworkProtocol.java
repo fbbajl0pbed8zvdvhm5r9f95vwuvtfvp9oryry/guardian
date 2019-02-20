@@ -113,7 +113,6 @@ import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RecipeS2CPacket;
 import net.minecraft.network.packet.s2c.play.RecipesS2CPacket;
@@ -207,7 +206,6 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, PlayerInfoS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, LookAtS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlayerMoveS2CPacket.class);
-            this.register(PacketFlow.CLIENTBOUND, PlayerSleepS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, RecipeS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, RemoveEntitiesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityRemoveStatusEffectS2CPacket.class);

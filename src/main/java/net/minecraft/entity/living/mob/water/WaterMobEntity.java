@@ -9,7 +9,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class WaterMobEntity extends PathFinderMobEntity {
-    protected WaterMobEntity(EntityType<?> entityType, World world) {
+    protected WaterMobEntity(EntityType<? extends WaterMobEntity> entityType, World world) {
         super(entityType, world);
     }
 

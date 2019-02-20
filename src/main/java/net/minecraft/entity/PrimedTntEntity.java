@@ -9,6 +9,8 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_9864909;
 import net.minecraft.world.World;
 
 public class PrimedTntEntity extends Entity {
@@ -17,14 +19,14 @@ public class PrimedTntEntity extends Entity {
     private LivingEntity igniter;
     private int fuse = 80;
 
-    public PrimedTntEntity(World world) {
-        super(EntityType.TNT, world);
+    public PrimedTntEntity(EntityType<? extends PrimedTntEntity> entityType, World world) {
+        super(entityType, world);
         this.blocksBuilding = true;
         this.immuneToFire = true;
     }
 
     public PrimedTntEntity(World world, double d, double e, double f, @Nullable LivingEntity livingEntity) {
-        this(world);
+        this(EntityType.TNT, world);
         this.setPosition(d, e, f);
         float g = (float)(Math.random() * (float) (Math.PI * 2));
         this.velocityX = -((float)Math.sin(g)) * 0.02F;
@@ -104,7 +106,7 @@ public class PrimedTntEntity extends Entity {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_8288492(C_7147563 c_7147563, C_9864909 c_9864909) {
         return 0.0F;
     }
 

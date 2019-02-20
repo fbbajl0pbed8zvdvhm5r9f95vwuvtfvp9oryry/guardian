@@ -13,8 +13,8 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class ExperienceBottleEntity extends C_8015702 {
-    public ExperienceBottleEntity(World world) {
-        super(EntityType.XP_BOTTLE, world);
+    public ExperienceBottleEntity(EntityType<? extends ExperienceBottleEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public ExperienceBottleEntity(World world, LivingEntity livingEntity) {

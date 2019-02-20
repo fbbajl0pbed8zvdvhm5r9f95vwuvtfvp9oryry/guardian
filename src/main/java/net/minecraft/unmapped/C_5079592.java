@@ -4,6 +4,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
 
@@ -53,23 +55,23 @@ public class C_5079592 implements C_1531917 {
     }
 
     @Override
-    public void m_3567210(int i, int j, int k, boolean bl) {
+    public void m_3567210(SectionPos sectionPos, boolean bl) {
         if (this.f_4723522 != null) {
-            this.f_4723522.m_3567210(i, j, k, bl);
+            this.f_4723522.m_3567210(sectionPos, bl);
         }
 
         if (this.f_0282087 != null) {
-            this.f_0282087.m_3567210(i, j, k, bl);
+            this.f_0282087.m_3567210(sectionPos, bl);
         }
     }
 
-    public void m_0306347(int i, int j, boolean bl) {
+    public void m_0306347(ChunkPos chunkPos, boolean bl) {
         if (this.f_4723522 != null) {
-            this.f_4723522.m_3077572(i, j, bl);
+            this.f_4723522.m_3077572(chunkPos, bl);
         }
 
         if (this.f_0282087 != null) {
-            this.f_0282087.m_3077572(i, j, bl);
+            this.f_0282087.m_3077572(chunkPos, bl);
         }
     }
 
@@ -85,22 +87,22 @@ public class C_5079592 implements C_1531917 {
     public String m_1852599(LightType lightType, BlockPos blockPos) {
         if (lightType == LightType.BLOCK) {
             if (this.f_4723522 != null) {
-                return this.f_4723522.m_2119320(BlockPos.blockToSectionPos(blockPos.toLong()));
+                return this.f_4723522.m_2119320(SectionPos.blockToSectionPos(blockPos.toLong()));
             }
         } else if (this.f_0282087 != null) {
-            return this.f_0282087.m_2119320(BlockPos.blockToSectionPos(blockPos.toLong()));
+            return this.f_0282087.m_2119320(SectionPos.blockToSectionPos(blockPos.toLong()));
         }
 
         return "n/a";
     }
 
-    public void m_2414596(LightType lightType, int i, int j, int k, ChunkNibbleStorage chunkNibbleStorage) {
+    public void m_2414596(LightType lightType, SectionPos sectionPos, ChunkNibbleStorage chunkNibbleStorage) {
         if (lightType == LightType.BLOCK) {
             if (this.f_4723522 != null) {
-                this.f_4723522.m_8968193(i, j, k, chunkNibbleStorage);
+                this.f_4723522.m_8968193(sectionPos.toLong(), chunkNibbleStorage);
             }
         } else if (this.f_0282087 != null) {
-            this.f_0282087.m_8968193(i, j, k, chunkNibbleStorage);
+            this.f_0282087.m_8968193(sectionPos.toLong(), chunkNibbleStorage);
         }
     }
 }

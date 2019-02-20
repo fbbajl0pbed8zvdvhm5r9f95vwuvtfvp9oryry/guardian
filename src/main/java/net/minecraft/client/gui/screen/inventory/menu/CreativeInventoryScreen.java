@@ -240,7 +240,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
         if (this.minecraft.interactionManager.hasCreativeInventory()) {
             super.init();
             this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-            this.searchField = new TextFieldWidget(0, this.textRenderer, this.x + 82, this.y + 6, 80, 9);
+            this.searchField = new TextFieldWidget(this.textRenderer, this.x + 82, this.y + 6, 80, 9);
             this.searchField.setMaxLength(50);
             this.searchField.setHasBorder(false);
             this.searchField.setVisible(false);

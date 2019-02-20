@@ -7,7 +7,9 @@ public interface DataSerializer<T> {
 
     T read(PacketByteBuf packetByteBuf);
 
-    DataAttribute<T> createAttribute(int i);
+    default DataAttribute<T> createAttribute(int i) {
+        return new DataAttribute<>(i, this);
+    }
 
     T copy(T object);
 }

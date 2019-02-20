@@ -23,7 +23,7 @@ public class MinecartWithPlayerSoundInstance extends AbstractTickableSoundInstan
     }
 
     @Override
-    public void tick() {
+    public void m_1976244() {
         if (!this.minecart.removed && this.player.isRiding() && this.player.getMount() == this.minecart) {
             float f = MathHelper.sqrt(this.minecart.velocityX * this.minecart.velocityX + this.minecart.velocityZ * this.minecart.velocityZ);
             if (f >= 0.01) {

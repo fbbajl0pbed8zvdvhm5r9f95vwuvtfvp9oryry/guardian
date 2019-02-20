@@ -2,20 +2,24 @@ package net.minecraft.entity.living.mob.monster.boss.dragon;
 
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.unmapped.C_8688443;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 public class SittingScanningPhase extends SittingPhase {
+    private static final C_8688443 f_3508909 = new C_8688443().m_6070274(150.0);
+    private final C_8688443 f_3738475;
     private int sittingTime;
 
     public SittingScanningPhase(EnderDragonEntity enderDragonEntity) {
         super(enderDragonEntity);
+        this.f_3738475 = new C_8688443().m_6070274(20.0).m_9525494(livingEntity -> Math.abs(livingEntity.y - enderDragonEntity.y) <= 10.0);
     }
 
     @Override
     public void serverTick() {
         this.sittingTime++;
-        LivingEntity livingEntity = this.dragon.world.getNearestPlayer(this.dragon, 20.0, 10.0);
+        LivingEntity livingEntity = this.dragon.world.m_2295041(this.f_3738475, this.dragon, this.dragon.x, this.dragon.y, this.dragon.z);
         if (livingEntity != null) {
             if (this.sittingTime > 25) {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.SITTING_ATTACKING);
@@ -45,7 +49,7 @@ public class SittingScanningPhase extends SittingPhase {
                 }
             }
         } else if (this.sittingTime >= 100) {
-            livingEntity = this.dragon.world.getNearestPlayer(this.dragon, 150.0, 150.0);
+            livingEntity = this.dragon.world.m_2295041(f_3508909, this.dragon, this.dragon.x, this.dragon.y, this.dragon.z);
             this.dragon.getPhaseManager().setPhase(EnderDragonPhase.TAKEOFF);
             if (livingEntity != null) {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.CHARGING_PLAYER);

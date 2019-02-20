@@ -30,6 +30,7 @@ import net.minecraft.client.gui.overlay.PlayerTabOverlay;
 import net.minecraft.client.gui.overlay.SubtitleOverlay;
 import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
 import net.minecraft.client.gui.spectator.SpectatorGui;
+import net.minecraft.client.options.AttackIndicatorMode;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
@@ -59,6 +60,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.MessageType;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_9771115;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -373,7 +375,7 @@ public class GameGui extends GuiElement {
                     );
                     int i = 15;
                     this.drawTexture((float)(this.f_2748637 / 2.0F - 7.5F), (float)(this.f_0390887 / 2.0F - 7.5F), 0, 0, 15, 15);
-                    if (this.minecraft.options.attackIndicator == 1) {
+                    if (this.minecraft.options.attackIndicator == AttackIndicatorMode.CROSSHAIR) {
                         float g = this.minecraft.player.setAttackSpeed(0.0F);
                         boolean bl = false;
                         if (this.minecraft.targetEntity != null && this.minecraft.targetEntity instanceof LivingEntity && g >= 1.0F) {
@@ -413,21 +415,22 @@ public class GameGui extends GuiElement {
     protected void renderStatusEffects() {
         Collection<StatusEffectInstance> collection = this.minecraft.player.getStatusEffects();
         if (!collection.isEmpty()) {
-            this.minecraft.getTextureManager().bind(InventoryMenuScreen.MENU_LOCATION);
             GlStateManager.enableBlend();
             int i = 0;
             int j = 0;
+            C_9771115 c_9771115 = this.minecraft.m_0678455();
+            List<Runnable> list = Lists.newArrayListWithExpectedSize(collection.size());
+            this.minecraft.getTextureManager().bind(InventoryMenuScreen.MENU_LOCATION);
 
             for (StatusEffectInstance statusEffectInstance : Ordering.natural().reverse().sortedCopy(collection)) {
                 StatusEffect statusEffect = statusEffectInstance.getEffect();
-                if (statusEffect.hasIcon() && statusEffectInstance.hasIcon()) {
+                if (statusEffectInstance.hasIcon()) {
                     int k = this.f_2748637;
                     int l = 1;
                     if (this.minecraft.isDemo()) {
                         l += 15;
                     }
 
-                    int m = statusEffect.getIconIndex();
                     if (statusEffect.isUsable()) {
                         i++;
                         k -= 25 * i;
@@ -444,19 +447,26 @@ public class GameGui extends GuiElement {
                     } else {
                         this.drawTexture(k, l, 141, 166, 24, 24);
                         if (statusEffectInstance.getDuration() <= 200) {
-                            int n = 10 - statusEffectInstance.getDuration() / 20;
+                            int m = 10 - statusEffectInstance.getDuration() / 20;
                             f = MathHelper.clamp(statusEffectInstance.getDuration() / 10.0F / 5.0F * 0.5F, 0.0F, 0.5F)
                                 + MathHelper.cos(statusEffectInstance.getDuration() * (float) Math.PI / 5.0F)
-                                    * MathHelper.clamp(n / 10.0F * 0.25F, 0.0F, 0.25F);
+                                    * MathHelper.clamp(m / 10.0F * 0.25F, 0.0F, 0.25F);
                         }
                     }
 
-                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, f);
-                    int o = m % 12;
-                    int p = m / 12;
-                    this.drawTexture(k + 3, l + 3, o * 18, 198 + p * 18, 18, 18);
+                    TextureAtlasSprite textureAtlasSprite = c_9771115.m_4135379(statusEffect);
+                    int n = k;
+                    int o = l;
+                    float g = f;
+                    list.add(() -> {
+                        GlStateManager.color4f(1.0F, 1.0F, 1.0F, g);
+                        this.drawSprite(n + 3, o + 3, textureAtlasSprite, 18, 18);
+                    });
                 }
             }
+
+            this.minecraft.getTextureManager().bind(TextureAtlas.f_5891195);
+            list.forEach(Runnable::run);
         }
     }
 
@@ -508,7 +518,7 @@ public class GameGui extends GuiElement {
                 }
             }
 
-            if (this.minecraft.options.attackIndicator == 2) {
+            if (this.minecraft.options.attackIndicator == AttackIndicatorMode.HOTBAR) {
                 float h = this.minecraft.player.setAttackSpeed(0.0F);
                 if (h < 1.0F) {
                     int p = this.f_0390887 - 20;

@@ -231,11 +231,11 @@ public class SoundEvents {
     public static final SoundEvent ITEM_FLINTANDSTEEL_USE = m_5166394("item.flintandsteel.use");
     public static final SoundEvent f_1517830 = m_5166394("entity.fox.aggro");
     public static final SoundEvent f_1013815 = m_5166394("entity.fox.ambient");
-    public static final SoundEvent f_1031963 = m_5166394("entity.fox.bark");
     public static final SoundEvent f_9769196 = m_5166394("entity.fox.bite");
     public static final SoundEvent f_8105402 = m_5166394("entity.fox.death");
     public static final SoundEvent f_7592356 = m_5166394("entity.fox.eat");
     public static final SoundEvent f_6664538 = m_5166394("entity.fox.hurt");
+    public static final SoundEvent f_0000380 = m_5166394("entity.fox.screech");
     public static final SoundEvent f_8584511 = m_5166394("entity.fox.sleep");
     public static final SoundEvent f_1954116 = m_5166394("entity.fox.sniff");
     public static final SoundEvent f_7107102 = m_5166394("entity.fox.spit");
@@ -386,6 +386,10 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_METAL_STEP = m_5166394("block.metal.step");
     public static final SoundEvent ENTITY_MINECART_INSIDE = m_5166394("entity.minecart.inside");
     public static final SoundEvent ENTITY_MINECART_RIDING = m_5166394("entity.minecart.riding");
+    public static final SoundEvent f_6074131 = m_5166394("entity.mooshroom.convert");
+    public static final SoundEvent f_2454621 = m_5166394("entity.mooshroom.eat");
+    public static final SoundEvent f_4586331 = m_5166394("entity.mooshroom.milk");
+    public static final SoundEvent f_7179764 = m_5166394("entity.mooshroom.suspicious_milk");
     public static final SoundEvent ENTITY_MOOSHROOM_SHEAR = m_5166394("entity.mooshroom.shear");
     public static final SoundEvent ENTITY_MULE_AMBIENT = m_5166394("entity.mule.ambient");
     public static final SoundEvent ENTITY_MULE_CHEST = m_5166394("entity.mule.chest");

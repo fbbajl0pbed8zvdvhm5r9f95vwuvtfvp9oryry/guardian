@@ -8,8 +8,8 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 
 public class DonkeyEntity extends ChestedHorseEntity {
-    public DonkeyEntity(World world) {
-        super(EntityType.DONKEY, world);
+    public DonkeyEntity(EntityType<? extends DonkeyEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
@@ -43,7 +43,8 @@ public class DonkeyEntity extends ChestedHorseEntity {
 
     @Override
     public PassiveEntity makeChild(PassiveEntity passiveEntity) {
-        HorseBaseEntity horseBaseEntity = passiveEntity instanceof HorseEntity ? new MuleEntity(this.world) : new DonkeyEntity(this.world);
+        EntityType<? extends HorseBaseEntity> entityType = passiveEntity instanceof HorseEntity ? EntityType.MULE : EntityType.DONKEY;
+        HorseBaseEntity horseBaseEntity = entityType.create(this.world);
         this.setChildAttributes(passiveEntity, horseBaseEntity);
         return horseBaseEntity;
     }

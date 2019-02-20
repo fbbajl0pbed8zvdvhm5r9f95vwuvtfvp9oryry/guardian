@@ -24,6 +24,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
@@ -51,8 +52,8 @@ public class C_3981729 extends AnimalEntity {
     private C_3981729.C_5130404<PlayerEntity> f_3378802;
     private C_3981729.C_6064130 f_8798542;
 
-    public C_3981729(World world) {
-        super(EntityType.OCELOT, world);
+    public C_3981729(EntityType<? extends C_3981729> entityType, World world) {
+        super(entityType, world);
         this.m_8598478();
     }
 
@@ -236,7 +237,7 @@ public class C_3981729 extends AnimalEntity {
     }
 
     public C_3981729 makeChild(PassiveEntity passiveEntity) {
-        return new C_3981729(this.world);
+        return EntityType.OCELOT.create(this.world);
     }
 
     @Override
@@ -269,7 +270,7 @@ public class C_3981729 extends AnimalEntity {
 
     protected void m_4246806() {
         for (int i = 0; i < 2; i++) {
-            C_3981729 c_3981729 = new C_3981729(this.world);
+            C_3981729 c_3981729 = EntityType.OCELOT.create(this.world);
             c_3981729.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
             c_3981729.setBreedingAge(-24000);
             this.world.addEntity(c_3981729);
@@ -289,11 +290,11 @@ public class C_3981729 extends AnimalEntity {
         return entityData;
     }
 
-    static class C_5130404<T extends Entity> extends FleeEntityGoal<T> {
+    static class C_5130404<T extends LivingEntity> extends FleeEntityGoal<T> {
         private final C_3981729 f_8971123;
 
         public C_5130404(C_3981729 c_3981729, Class<T> class_, float f, double d, double e) {
-            super(c_3981729, class_, f, d, e, EntityFilter.NOT_SPECTATOR);
+            super(c_3981729, class_, f, d, e, EntityFilter.NOT_SPECTATOR_NOT_CREATIVE::test);
             this.f_8971123 = c_3981729;
         }
 
