@@ -50,14 +50,14 @@ public class PresetsScreen extends Screen {
         this.titleText = I18n.translate("createWorld.customize.presets.title");
         this.shareText = I18n.translate("createWorld.customize.presets.share");
         this.listText = I18n.translate("createWorld.customize.presets.list");
-        this.customPresetField = new TextFieldWidget(2, this.textRenderer, 50, 40, this.width - 100, 20);
+        this.customPresetField = new TextFieldWidget(this.textRenderer, 50, 40, this.width - 100, 20);
         this.listWidget = new PresetsScreen.PresetsListWidget();
         this.children.add(this.listWidget);
         this.customPresetField.setMaxLength(1230);
         this.customPresetField.setText(this.parent.getGeneratorOptions());
         this.children.add(this.customPresetField);
         this.selectButton = this.addButton(
-            new ButtonWidget(0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("createWorld.customize.presets.select")) {
+            new ButtonWidget(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("createWorld.customize.presets.select")) {
                 @Override
                 public void click(double d, double e) {
                     PresetsScreen.this.parent.setGeneratorOptions(PresetsScreen.this.customPresetField.getText());
@@ -65,7 +65,7 @@ public class PresetsScreen extends Screen {
                 }
             }
         );
-        this.addButton(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
+        this.addButton(new ButtonWidget(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
             @Override
             public void click(double d, double e) {
                 PresetsScreen.this.minecraft.openScreen(PresetsScreen.this.parent);

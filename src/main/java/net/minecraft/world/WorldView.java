@@ -14,8 +14,6 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityFilter;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
@@ -68,25 +66,6 @@ public interface WorldView extends BlockBiomeView {
     default float getBrightness(BlockPos blockPos) {
         return this.getDimension().getBrightnessTable()[this.getRawBrightness(blockPos)];
     }
-
-    @Nullable
-    default PlayerEntity getNearestPlayer(Entity entity, double d) {
-        return this.getNearestPlayer(entity.x, entity.y, entity.z, d, false);
-    }
-
-    @Nullable
-    default PlayerEntity getNearestNonCreativePlayer(Entity entity, double d) {
-        return this.getNearestPlayer(entity.x, entity.y, entity.z, d, true);
-    }
-
-    @Nullable
-    default PlayerEntity getNearestPlayer(double d, double e, double f, double g, boolean bl) {
-        Predicate<Entity> predicate = bl ? EntityFilter.NOT_SPECTATOR_NOT_CREATIVE : EntityFilter.NOT_SPECTATOR;
-        return this.getNearestPlayer(d, e, f, g, predicate);
-    }
-
-    @Nullable
-    PlayerEntity getNearestPlayer(double d, double e, double f, double g, Predicate<Entity> predicate);
 
     int getAmbientDarkness();
 

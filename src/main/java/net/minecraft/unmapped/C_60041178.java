@@ -10,10 +10,11 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
 
-public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
+public abstract class C_60041178<M extends C_76216631<M>> extends C_33562525 {
     protected static final ChunkNibbleStorage f_42314034 = new ChunkNibbleStorage();
     private static final Direction[] f_71471792 = Direction.values();
     private final LightType f_20142994;
@@ -55,80 +56,41 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
     protected abstract int m_76184289(long l);
 
     protected int m_20335006(long l) {
-        long m = BlockPos.blockToSectionPos(l);
+        long m = SectionPos.blockToSectionPos(l);
         ChunkNibbleStorage chunkNibbleStorage = this.m_46496608(m, true);
-        return chunkNibbleStorage.get(BlockPos.parseX(l) & 15, BlockPos.parseY(l) & 15, BlockPos.parseZ(l) & 15);
+        return chunkNibbleStorage.get(
+            SectionPos.blockToLocalCoord(BlockPos.parseX(l)),
+            SectionPos.blockToLocalCoord(BlockPos.parseY(l)),
+            SectionPos.blockToLocalCoord(BlockPos.parseZ(l))
+        );
     }
 
     protected void m_25490378(long l, int i) {
-        long m = BlockPos.blockToSectionPos(l);
+        long m = SectionPos.blockToSectionPos(l);
         if (this.f_29105889.add(m)) {
             this.f_28246201.m_75750604(m);
         }
 
         ChunkNibbleStorage chunkNibbleStorage = this.m_46496608(m, true);
-        chunkNibbleStorage.set(BlockPos.parseX(l) & 15, BlockPos.parseY(l) & 15, BlockPos.parseZ(l) & 15, i);
+        chunkNibbleStorage.set(
+            SectionPos.blockToLocalCoord(BlockPos.parseX(l)),
+            SectionPos.blockToLocalCoord(BlockPos.parseY(l)),
+            SectionPos.blockToLocalCoord(BlockPos.parseZ(l)),
+            i
+        );
 
         for (int j = -1; j <= 1; j++) {
             for (int k = -1; k <= 1; k++) {
                 for (int n = -1; n <= 1; n++) {
-                    this.f_48905370.add(BlockPos.blockToSectionPos(BlockPos.offset(l, k, n, j)));
+                    this.f_48905370.add(SectionPos.blockToSectionPos(BlockPos.offset(l, k, n, j)));
                 }
             }
         }
-    }
-
-    @Override
-    protected boolean m_19391488(long l) {
-        return l == -1L;
-    }
-
-    @Override
-    protected void m_43800339(long l, int i, boolean bl) {
-        for (int j = -1; j <= 1; j++) {
-            for (int k = -1; k <= 1; k++) {
-                for (int m = -1; m <= 1; m++) {
-                    long n = BlockPos.offset(l, j * 16, k * 16, m * 16);
-                    if (n != l) {
-                        this.m_50680673(l, n, i, bl);
-                    }
-                }
-            }
-        }
-    }
-
-    @Override
-    protected int m_96527090(long l, long m, int i) {
-        int j = i;
-
-        for (int k = -1; k <= 1; k++) {
-            for (int n = -1; n <= 1; n++) {
-                for (int o = -1; o <= 1; o++) {
-                    long p = BlockPos.offset(l, k * 16, n * 16, o * 16);
-                    if (p == l) {
-                        p = -1L;
-                    }
-
-                    if (p != m) {
-                        int q = this.m_16781641(p, l, this.m_46092813(p));
-                        if (j > q) {
-                            j = q;
-                        }
-
-                        if (j == 0) {
-                            return j;
-                        }
-                    }
-                }
-            }
-        }
-
-        return j;
     }
 
     @Override
     protected int m_46092813(long l) {
-        if (l == -1L) {
+        if (l == Long.MAX_VALUE) {
             return 2;
         } else if (this.f_89740145.contains(l)) {
             return 0;
@@ -138,15 +100,11 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
     }
 
     @Override
-    protected int m_16781641(long l, long m, int i) {
-        if (l == -1L) {
-            if (this.f_61347802.contains(m)) {
-                return 2;
-            } else {
-                return !this.f_89740145.contains(m) && !this.f_83883966.contains(m) ? 2 : 0;
-            }
+    protected int m_38391197(long l) {
+        if (this.f_61347802.contains(l)) {
+            return 2;
         } else {
-            return i + 1;
+            return !this.f_89740145.contains(l) && !this.f_83883966.contains(l) ? 2 : 0;
         }
     }
 
@@ -174,7 +132,7 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
                 for (int k = -1; k <= 1; k++) {
                     for (int m = -1; m <= 1; m++) {
                         for (int n = -1; n <= 1; n++) {
-                            this.f_48905370.add(BlockPos.blockToSectionPos(BlockPos.offset(l, m * 16, n * 16, k * 16)));
+                            this.f_48905370.add(SectionPos.blockToSectionPos(BlockPos.offset(l, m, n, k)));
                         }
                     }
                 }
@@ -194,9 +152,9 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
     }
 
     protected void m_35998296(C_71862855<?, ?> c_71862855, long l) {
-        int i = BlockPos.parseX(l);
-        int j = BlockPos.parseY(l);
-        int k = BlockPos.parseZ(l);
+        int i = SectionPos.sectionToBlockCoord(SectionPos.parseX(l));
+        int j = SectionPos.sectionToBlockCoord(SectionPos.parseY(l));
+        int k = SectionPos.sectionToBlockCoord(SectionPos.parseZ(l));
 
         for (int m = 0; m < 16; m++) {
             for (int n = 0; n < 16; n++) {
@@ -245,12 +203,12 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
             if (!bl2) {
                 for (long o : this.f_69358116.keySet()) {
                     if (this.m_01360377(o)) {
-                        int i = BlockPos.parseX(o);
-                        int j = BlockPos.parseY(o);
-                        int k = BlockPos.parseZ(o);
+                        int i = SectionPos.sectionToBlockCoord(SectionPos.parseX(o));
+                        int j = SectionPos.sectionToBlockCoord(SectionPos.parseY(o));
+                        int k = SectionPos.sectionToBlockCoord(SectionPos.parseZ(o));
 
                         for (Direction direction : f_71471792) {
-                            long p = BlockPos.offset(o, direction.getOffsetX() * 16, direction.getOffsetY() * 16, direction.getOffsetZ() * 16);
+                            long p = SectionPos.offset(o, direction);
                             if (!this.f_69358116.containsKey(p) && this.m_01360377(p)) {
                                 for (int q = 0; q < 16; q++) {
                                     for (int r = 0; r < 16; r++) {
@@ -321,12 +279,12 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
         boolean bl2 = this.f_89740145.contains(l);
         if (!bl2 && !bl) {
             this.f_83883966.add(l);
-            this.m_47654842(-1L, l, 0, true);
+            this.m_47654842(Long.MAX_VALUE, l, 0, true);
         }
 
         if (bl2 && bl) {
             this.f_61347802.add(l);
-            this.m_47654842(-1L, l, 2, false);
+            this.m_47654842(Long.MAX_VALUE, l, 2, false);
         }
     }
 
@@ -349,10 +307,7 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33517948 {
 
             while (longIterator.hasNext()) {
                 long l = longIterator.nextLong();
-                int i = BlockPos.parseX(l);
-                int j = BlockPos.parseY(l);
-                int k = BlockPos.parseZ(l);
-                this.f_79884423.m_52243058(this.f_20142994, i >> 4, j >> 4, k >> 4);
+                this.f_79884423.m_52243058(this.f_20142994, SectionPos.fromLong(l));
             }
 
             this.f_48905370.clear();

@@ -10,9 +10,6 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.BedBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.options.GameOptions;
@@ -132,8 +129,8 @@ import net.minecraft.unmapped.C_93955679;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -304,11 +301,9 @@ public class EntityRenderDispatcher {
         this.targetEntity = entity2;
         this.textRenderer = textRenderer;
         if (entity instanceof LivingEntity && ((LivingEntity)entity).isSleeping()) {
-            BlockState blockState = world.getBlockState(new BlockPos(entity));
-            Block block = blockState.getBlock();
-            if (block instanceof BedBlock) {
-                int i = blockState.get(BedBlock.FACING).getIdHorizontal();
-                this.cameraYaw = i * 90 + 180;
+            Direction direction = ((LivingEntity)entity).m_27021470();
+            if (direction != null) {
+                this.cameraYaw = direction.getOpposite().getRotation();
                 this.cameraPitch = 0.0F;
             }
         } else {
@@ -465,9 +460,8 @@ public class EntityRenderDispatcher {
             1.0F,
             1.0F
         );
-        EnderDragonPart[] enderDragonParts = entity.getParts();
-        if (enderDragonParts != null) {
-            for (EnderDragonPart enderDragonPart : enderDragonParts) {
+        if (entity instanceof EnderDragonEntity) {
+            for (EnderDragonPart enderDragonPart : ((EnderDragonEntity)entity).m_65445817()) {
                 double j = (enderDragonPart.x - enderDragonPart.lastX) * h;
                 double k = (enderDragonPart.y - enderDragonPart.lastY) * h;
                 double l = (enderDragonPart.z - enderDragonPart.lastZ) * h;

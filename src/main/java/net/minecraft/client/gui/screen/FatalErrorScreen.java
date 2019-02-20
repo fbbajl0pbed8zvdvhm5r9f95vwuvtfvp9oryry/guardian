@@ -18,7 +18,7 @@ public class FatalErrorScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.addButton(new ButtonWidget(0, this.width / 2 - 100, 140, I18n.translate("gui.cancel")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 100, 140, I18n.translate("gui.cancel")) {
             @Override
             public void click(double d, double e) {
                 FatalErrorScreen.this.minecraft.openScreen(null);

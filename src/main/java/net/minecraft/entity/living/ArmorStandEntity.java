@@ -29,6 +29,8 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Rotation;
@@ -58,7 +60,6 @@ public class ArmorStandEntity extends LivingEntity {
     private boolean invisible;
     public long lastDamageTime;
     private int getDisabledSlots;
-    private boolean marker;
     private Rotation headRotation = DEFAULT_HEAD_ROTATION;
     private Rotation bodyRotation = DEFAULT_BODY_ROTATION;
     private Rotation leftArmRotation = DEFAULT_LEFT_ARM_ROTATION;
@@ -66,24 +67,23 @@ public class ArmorStandEntity extends LivingEntity {
     private Rotation leftLegRotation = DEFAULT_LEFT_LEG_ROTATION;
     private Rotation rightLegRotation = DEFAULT_RIGHT_LEG_ROTATION;
 
-    public ArmorStandEntity(World world) {
-        super(EntityType.ARMOR_STAND, world);
+    public ArmorStandEntity(EntityType<? extends ArmorStandEntity> entityType, World world) {
+        super(entityType, world);
         this.stepHeight = 0.0F;
     }
 
     public ArmorStandEntity(World world, double d, double e, double f) {
-        this(world);
+        this(EntityType.ARMOR_STAND, world);
         this.setPosition(d, e, f);
     }
 
     @Override
-    protected final void setSize(float f, float g) {
+    public void m_84943753() {
         double d = this.x;
         double e = this.y;
-        double h = this.z;
-        float i = this.isMarker() ? 0.0F : (this.isBaby() ? 0.5F : 1.0F);
-        super.setSize(f * i, g * i);
-        this.setPosition(d, e, h);
+        double f = this.z;
+        super.m_84943753();
+        this.setPosition(d, e, f);
     }
 
     private boolean m_74737518() {
@@ -172,6 +172,12 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
+    public boolean m_98611243(ItemStack itemStack) {
+        EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
+        return this.getEquipment(equipmentSlot).isEmpty() && !this.isDisabled(equipmentSlot);
+    }
+
+    @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
         NbtList nbtList = new NbtList();
@@ -235,7 +241,6 @@ public class ArmorStandEntity extends LivingEntity {
         this.getDisabledSlots = nbtCompound.getInt("DisabledSlots");
         this.setArmsVisible(nbtCompound.getBoolean("NoBasePlate"));
         this.setMarker(nbtCompound.getBoolean("Marker"));
-        this.marker = !this.isMarker();
         this.noClip = !this.m_74737518();
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Pose");
         this.setPose(nbtCompound2);
@@ -541,8 +546,8 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public float getEyeHeight() {
-        return this.isBaby() ? this.m_94915055() * 0.5F : this.m_94915055() * 0.9F;
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
+        return c_40419101.f_84971353 * (this.isBaby() ? 0.5F : 0.9F);
     }
 
     @Override
@@ -601,21 +606,6 @@ public class ArmorStandEntity extends LivingEntity {
         if (!this.rightLegRotation.equals(rotation6)) {
             this.setRightLegRotation(rotation6);
         }
-
-        boolean bl = this.isMarker();
-        if (this.marker != bl) {
-            this.onMarkerStatusUpdate(bl);
-            this.blocksBuilding = !bl;
-            this.marker = bl;
-        }
-    }
-
-    private void onMarkerStatusUpdate(boolean bl) {
-        if (bl) {
-            this.setSize(0.0F, 0.0F);
-        } else {
-            this.setSize(this.getType().m_20079164(), this.getType().m_39357292());
-        }
     }
 
     @Override
@@ -651,7 +641,6 @@ public class ArmorStandEntity extends LivingEntity {
 
     private void setSmall(boolean bl) {
         this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 1, bl));
-        this.setSize(this.getType().m_20079164(), this.getType().m_39357292());
     }
 
     public boolean isSmall() {
@@ -676,7 +665,6 @@ public class ArmorStandEntity extends LivingEntity {
 
     private void setMarker(boolean bl) {
         this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 16, bl));
-        this.setSize(this.getType().m_20079164(), this.getType().m_39357292());
     }
 
     public boolean isMarker() {
@@ -731,6 +719,11 @@ public class ArmorStandEntity extends LivingEntity {
         return this.bodyRotation;
     }
 
+    @Override
+    public boolean hasCollision() {
+        return super.hasCollision() && !this.isMarker();
+    }
+
     @Environment(EnvType.CLIENT)
     public Rotation getLeftArmRotation() {
         return this.leftArmRotation;
@@ -749,11 +742,6 @@ public class ArmorStandEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public Rotation getRightLegRotation() {
         return this.rightLegRotation;
-    }
-
-    @Override
-    public boolean hasCollision() {
-        return super.hasCollision() && !this.isMarker();
     }
 
     @Override
@@ -790,7 +778,8 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         if (SHARED_FLAGS.equals(dataAttribute)) {
-            this.setSize(this.getType().m_20079164(), this.getType().m_39357292());
+            this.m_84943753();
+            this.blocksBuilding = !this.isMarker();
         }
 
         super.onDataValueChanged(dataAttribute);
@@ -799,6 +788,12 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public boolean canAttack() {
         return false;
+    }
+
+    @Override
+    public C_40419101 m_60586373(C_76709098 c_76709098) {
+        float f = this.isMarker() ? 0.0F : (this.isBaby() ? 0.5F : 1.0F);
+        return this.getType().m_75399695().m_49182340(f);
     }
 }
 

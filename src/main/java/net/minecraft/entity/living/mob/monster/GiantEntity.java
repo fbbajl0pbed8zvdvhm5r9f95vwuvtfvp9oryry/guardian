@@ -2,17 +2,19 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class GiantEntity extends MonsterEntity {
-    public GiantEntity(World world) {
-        super(EntityType.GIANT, world);
+    public GiantEntity(EntityType<? extends GiantEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
         return 10.440001F;
     }
 

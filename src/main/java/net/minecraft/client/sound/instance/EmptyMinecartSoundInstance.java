@@ -29,7 +29,7 @@ public class EmptyMinecartSoundInstance extends AbstractTickableSoundInstance {
     }
 
     @Override
-    public void tick() {
+    public void m_65302345() {
         if (this.minecart.removed) {
             this.done = true;
         } else {

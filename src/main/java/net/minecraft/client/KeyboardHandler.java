@@ -12,8 +12,8 @@ import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.options.ChatOptionsScreen;
 import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
-import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
+import net.minecraft.client.options.Option;
 import net.minecraft.command.argument.BlockStateParser;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
@@ -124,7 +124,15 @@ public class KeyboardHandler {
             default:
                 return false;
             case 70:
-                this.minecraft.options.set(GameOptions.Option.RENDER_DISTANCE, Screen.isShiftDown() ? -1 : 1);
+                Option.RENDER_DISTANCE
+                    .m_61639644(
+                        this.minecraft.options,
+                        MathHelper.clamp(
+                            this.minecraft.options.viewDistance + (Screen.isShiftDown() ? -1 : 1),
+                            Option.RENDER_DISTANCE.getMinValue(),
+                            Option.RENDER_DISTANCE.getMaxValue()
+                        )
+                    );
                 this.sendDebugInfo("debug.cycle_renderdistance.message", this.minecraft.options.viewDistance);
                 return true;
             case 71:
@@ -302,7 +310,7 @@ public class KeyboardHandler {
             }
 
             if (k != 0 && i == 66 && Screen.isControlDown()) {
-                this.minecraft.options.set(GameOptions.Option.NARRATOR, 1);
+                Option.NARRATOR.m_43844856(this.minecraft.options, 1);
                 if (guiEventListener instanceof ChatOptionsScreen) {
                     ((ChatOptionsScreen)guiEventListener).updateNarratorButtonText();
                 }
@@ -381,7 +389,7 @@ public class KeyboardHandler {
     private void charTyped(long l, int i, int j) {
         if (l == this.minecraft.window.getWindow()) {
             GuiEventListener guiEventListener = this.minecraft.screen;
-            if (guiEventListener != null) {
+            if (guiEventListener != null && this.minecraft.m_45915379() == null) {
                 if (Character.charCount(i) == 1) {
                     Screen.wrapScreenError(
                         () -> guiEventListener.charTyped((char)i, j), "charTyped event handler", guiEventListener.getClass().getCanonicalName()

@@ -29,6 +29,7 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockHitResult;
@@ -63,6 +64,13 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         return blockState.get(PART) == BedPart.FOOT ? this.color.getMapColor() : MapColor.WEB;
     }
 
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static Direction m_86268873(BlockView blockView, BlockPos blockPos) {
+        BlockState blockState = blockView.getBlockState(blockPos);
+        return blockState.getBlock() instanceof BedBlock ? blockState.get(FACING) : null;
+    }
+
     @Override
     public boolean use(
         BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
@@ -81,8 +89,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
 
         if (world.dimension.hasSpawnPoint() && world.getBiome(blockPos) != Biomes.HELL) {
             if (blockState.get(OCCUPIED)) {
-                PlayerEntity playerEntity2 = this.getOccupant(world, blockPos);
-                if (playerEntity2 != null) {
+                if (!this.m_17030718(world, blockPos)) {
                     playerEntity.addMessage(new TranslatableText("block.minecraft.bed.occupied"), true);
                     return true;
                 }
@@ -93,8 +100,6 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
 
             PlayerEntity.SleepAllowedStatus sleepAllowedStatus = playerEntity.trySleep(blockPos);
             if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.OK) {
-                blockState = blockState.set(OCCUPIED, true);
-                world.setBlockState(blockPos, blockState, 4);
                 return true;
             }
 
@@ -119,15 +124,13 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         }
     }
 
-    @Nullable
-    private PlayerEntity getOccupant(World world, BlockPos blockPos) {
-        for (PlayerEntity playerEntity : world.players) {
-            if (playerEntity.isSleeping() && playerEntity.sleepingPos.equals(blockPos)) {
-                return playerEntity;
-            }
-        }
-
-        return null;
+    private boolean m_17030718(World world, BlockPos blockPos) {
+        return world.m_07436051(
+                LivingEntity.class,
+                new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 2, blockPos.getZ() + 1),
+                LivingEntity::isSleeping
+            )
+            .isEmpty();
     }
 
     @Override

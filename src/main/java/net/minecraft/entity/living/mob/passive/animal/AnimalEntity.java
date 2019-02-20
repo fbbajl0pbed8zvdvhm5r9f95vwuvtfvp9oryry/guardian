@@ -28,7 +28,7 @@ public abstract class AnimalEntity extends PassiveEntity {
     private int inLoveTimer;
     private UUID loveCausingPlayer;
 
-    protected AnimalEntity(EntityType<?> entityType, World world) {
+    protected AnimalEntity(EntityType<? extends AnimalEntity> entityType, World world) {
         super(entityType, world);
     }
 

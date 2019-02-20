@@ -13,6 +13,7 @@ import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.Widget;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.inventory.menu.AbstractRecipeMenu;
@@ -23,7 +24,7 @@ import net.minecraft.unmapped.C_60019681;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class RecipeOverlay extends GuiElement implements GuiEventListener {
+public class RecipeOverlay extends GuiElement implements Widget, GuiEventListener {
     private static final Identifier RECIPE_BOOK_LOCATION = new Identifier("textures/gui/recipe_book.png");
     private final List<RecipeOverlay.RecipeButton> buttons = Lists.newArrayList();
     private boolean visible;
@@ -112,6 +113,7 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
         return false;
     }
 
+    @Override
     public void render(int i, int j, float f) {
         if (this.visible) {
             this.time += f;
@@ -199,7 +201,7 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
         protected final List<RecipeOverlay.RecipeButton.C_70005236> f_75362173 = Lists.newArrayList();
 
         public RecipeButton(int i, int j, Recipe<?> recipe, boolean bl) {
-            super(0, i, j, "");
+            super(i, j, "");
             this.width = 24;
             this.height = 24;
             this.recipe = recipe;

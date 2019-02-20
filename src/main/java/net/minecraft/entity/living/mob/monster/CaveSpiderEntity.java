@@ -10,14 +10,16 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class CaveSpiderEntity extends SpiderEntity {
-    public CaveSpiderEntity(World world) {
-        super(EntityType.CAVE_SPIDER, world);
+    public CaveSpiderEntity(EntityType<? extends CaveSpiderEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
@@ -57,7 +59,7 @@ public class CaveSpiderEntity extends SpiderEntity {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
         return 0.45F;
     }
 }

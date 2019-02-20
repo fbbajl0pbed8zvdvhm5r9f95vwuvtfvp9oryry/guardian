@@ -46,8 +46,8 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
     private int mirrorSpellTimer;
     private final Vec3d[][] mirrorCopyOffsets;
 
-    public IllusionerEntity(World world) {
-        super(EntityType.ILLUSION_ILLAGER, world);
+    public IllusionerEntity(EntityType<? extends IllusionerEntity> entityType, World world) {
+        super(entityType, world);
         this.xpDrop = 5;
         this.mirrorCopyOffsets = new Vec3d[2][4];
 

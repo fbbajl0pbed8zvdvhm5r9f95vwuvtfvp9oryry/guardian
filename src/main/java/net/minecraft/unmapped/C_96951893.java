@@ -5,24 +5,24 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.SpawnPlacement;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.NaturalSpawner;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.HeightMap;
 
 public class C_96951893 {
     private final Random f_55311391 = new Random();
-    private final World f_87752097;
+    private final ServerWorld f_87752097;
     private int f_62778156;
     private int f_86059335;
     private int f_04740090;
 
-    public C_96951893(World world) {
-        this.f_87752097 = world;
+    public C_96951893(ServerWorld serverWorld) {
+        this.f_87752097 = serverWorld;
         this.f_62778156 = 1200;
-        WorldData worldData = world.getData();
+        WorldData worldData = serverWorld.getData();
         this.f_86059335 = worldData.m_20995308();
         this.f_04740090 = worldData.m_63092442();
         if (this.f_86059335 == 0 && this.f_04740090 == 0) {
@@ -54,7 +54,7 @@ public class C_96951893 {
     }
 
     private boolean m_09305353() {
-        PlayerEntity playerEntity = this.f_87752097.m_30993959();
+        PlayerEntity playerEntity = this.f_87752097.m_08543066();
         if (playerEntity == null) {
             return true;
         }

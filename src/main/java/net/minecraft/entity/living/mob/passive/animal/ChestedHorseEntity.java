@@ -20,7 +20,7 @@ import net.minecraft.world.World;
 public abstract class ChestedHorseEntity extends HorseBaseEntity {
     private static final DataAttribute<Boolean> CHEST = SyncedData.registerSerializer(ChestedHorseEntity.class, DataSerializers.BOOLEAN);
 
-    protected ChestedHorseEntity(EntityType<?> entityType, World world) {
+    protected ChestedHorseEntity(EntityType<? extends ChestedHorseEntity> entityType, World world) {
         super(entityType, world);
         this.canRun = false;
     }

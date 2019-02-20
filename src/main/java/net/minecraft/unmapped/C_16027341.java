@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
@@ -35,19 +34,19 @@ public class C_16027341 extends Screen {
         super.init();
         this.f_49425290.clear();
         this.f_49425290.addAll(this.textRenderer.split(this.f_26200851, this.width - 50));
-        this.addButton(new OptionButtonWidget(0, this.width / 2 - 155, 100 + (this.f_49425290.size() + 1) * 9, this.f_21069017) {
+        this.addButton(new ButtonWidget(this.width / 2 - 155, 100 + (this.f_49425290.size() + 1) * 9, 150, 20, this.f_21069017) {
             @Override
             public void click(double d, double e) {
                 C_16027341.this.f_84060129.m_39395317(true);
             }
         });
-        this.addButton(new OptionButtonWidget(1, this.width / 2 - 155 + 160, 100 + (this.f_49425290.size() + 1) * 9, this.f_72866777) {
+        this.addButton(new ButtonWidget(this.width / 2 - 155 + 160, 100 + (this.f_49425290.size() + 1) * 9, 150, 20, this.f_72866777) {
             @Override
             public void click(double d, double e) {
                 C_16027341.this.f_84060129.m_39395317(false);
             }
         });
-        this.addButton(new ButtonWidget(1, this.width / 2 - 155 + 80, 124 + (this.f_49425290.size() + 1) * 9, 150, 20, this.f_37369468) {
+        this.addButton(new ButtonWidget(this.width / 2 - 155 + 80, 124 + (this.f_49425290.size() + 1) * 9, 150, 20, this.f_37369468) {
             @Override
             public void click(double d, double e) {
                 C_16027341.this.minecraft.openScreen(C_16027341.this.f_56211093);

@@ -22,7 +22,7 @@ public class FollowParentGoal extends Goal {
 
         List<AnimalEntity> list = this.childAnimal
             .world
-            .getEntities((Class<? extends AnimalEntity>)this.childAnimal.getClass(), this.childAnimal.getShape().grown(8.0, 4.0, 8.0));
+            .m_64906942((Class<? extends AnimalEntity>)this.childAnimal.getClass(), this.childAnimal.getShape().grown(8.0, 4.0, 8.0));
         AnimalEntity animalEntity = null;
         double d = Double.MAX_VALUE;
 

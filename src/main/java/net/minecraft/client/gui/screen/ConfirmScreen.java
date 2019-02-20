@@ -5,7 +5,6 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
@@ -40,13 +39,13 @@ public class ConfirmScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.addButton(new OptionButtonWidget(0, this.width / 2 - 155, this.height / 6 + 96, this.confirmText) {
+        this.addButton(new ButtonWidget(this.width / 2 - 155, this.height / 6 + 96, 150, 20, this.confirmText) {
             @Override
             public void click(double d, double e) {
                 ConfirmScreen.this.listener.confirmResult(true, ConfirmScreen.this.id);
             }
         });
-        this.addButton(new OptionButtonWidget(1, this.width / 2 - 155 + 160, this.height / 6 + 96, this.abortText) {
+        this.addButton(new ButtonWidget(this.width / 2 - 155 + 160, this.height / 6 + 96, 150, 20, this.abortText) {
             @Override
             public void click(double d, double e) {
                 ConfirmScreen.this.listener.confirmResult(false, ConfirmScreen.this.id);

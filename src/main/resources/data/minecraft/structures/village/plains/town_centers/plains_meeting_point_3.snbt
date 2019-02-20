@@ -106,7 +106,6 @@
         {pos: [5, 8, 6], state: "minecraft:oak_leaves{distance:2,persistent:true}"},
         {pos: [0, 0, 7], state: "minecraft:cobblestone"},
         {pos: [1, 0, 7], state: "minecraft:grass_block{snowy:false}"},
-        {pos: [2, 0, 7], state: "minecraft:grass_block{snowy:false}"},
         {pos: [4, 0, 7], state: "minecraft:grass_block{snowy:false}"},
         {pos: [7, 0, 7], state: "minecraft:grass_block{snowy:false}"},
         {pos: [8, 0, 7], state: "minecraft:cobblestone"},
@@ -142,6 +141,7 @@
         {pos: [2, 0, 4], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:cobblestone", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/cats"}},
         {pos: [0, 1, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
         {pos: [10, 1, 5], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
+        {pos: [2, 0, 7], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/iron_golem"}},
         {pos: [5, 3, 9], state: "minecraft:bell{attachment:ceiling,facing:north}", nbt: {id: "minecraft:bell"}},
         {pos: [5, 1, 10], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
         {pos: [4, 0, 0], state: "minecraft:grass_path"},
@@ -205,7 +205,9 @@
         {pos: [5, 0, 7], state: "minecraft:grass_path"},
         {pos: [6, 0, 7], state: "minecraft:grass_path"},
         {pos: [9, 0, 7], state: "minecraft:grass_path"},
+        {pos: [2, 1, 7], state: "minecraft:air"},
         {pos: [4, 1, 7], state: "minecraft:grass"},
+        {pos: [2, 2, 7], state: "minecraft:air"},
         {pos: [1, 0, 8], state: "minecraft:grass_path"},
         {pos: [5, 0, 8], state: "minecraft:grass_path"},
         {pos: [7, 0, 8], state: "minecraft:grass_path"},
@@ -262,6 +264,7 @@
         "minecraft:cobblestone_stairs{half:bottom,waterlogged:false,shape:outer_right,facing:north}",
         "minecraft:cobblestone_stairs{half:bottom,waterlogged:false,shape:straight,facing:north}",
         "minecraft:cobblestone_stairs{half:bottom,waterlogged:false,shape:outer_right,facing:west}",
-        "minecraft:wall_torch{facing:south}"
+        "minecraft:wall_torch{facing:south}",
+        "minecraft:air"
     ]
 }

@@ -231,11 +231,11 @@ public class SoundEvents {
     public static final SoundEvent ITEM_FLINTANDSTEEL_USE = m_06861784("item.flintandsteel.use");
     public static final SoundEvent ENTITY_FOX_AGGRO = m_06861784("entity.fox.aggro");
     public static final SoundEvent ENTITY_FOX_AMBIENT = m_06861784("entity.fox.ambient");
-    public static final SoundEvent ENTITY_FOX_BARK = m_06861784("entity.fox.bark");
     public static final SoundEvent ENTITY_FOX_BITE = m_06861784("entity.fox.bite");
     public static final SoundEvent ENTITY_FOX_DEATH = m_06861784("entity.fox.death");
     public static final SoundEvent ENTITY_FOX_EAT = m_06861784("entity.fox.eat");
     public static final SoundEvent ENTITY_FOX_HURT = m_06861784("entity.fox.hurt");
+    public static final SoundEvent ENTITY_FOX_SCREECH = m_06861784("entity.fox.screech");
     public static final SoundEvent ENTITY_FOX_SLEEP = m_06861784("entity.fox.sleep");
     public static final SoundEvent ENTITY_FOX_SNIFF = m_06861784("entity.fox.sniff");
     public static final SoundEvent ENTITY_FOX_SPIT = m_06861784("entity.fox.spit");
@@ -386,6 +386,10 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_METAL_STEP = m_06861784("block.metal.step");
     public static final SoundEvent ENTITY_MINECART_INSIDE = m_06861784("entity.minecart.inside");
     public static final SoundEvent ENTITY_MINECART_RIDING = m_06861784("entity.minecart.riding");
+    public static final SoundEvent ENTITY_MOOSHROOM_CONVERT = m_06861784("entity.mooshroom.convert");
+    public static final SoundEvent ENTITY_MOOSHROOM_EAT = m_06861784("entity.mooshroom.eat");
+    public static final SoundEvent ENTITY_MOOSHROOM_MILK = m_06861784("entity.mooshroom.milk");
+    public static final SoundEvent ENTITY_MOOSHROOM_SUSPICIOUS_MILK = m_06861784("entity.mooshroom.suspicious_milk");
     public static final SoundEvent ENTITY_MOOSHROOM_SHEAR = m_06861784("entity.mooshroom.shear");
     public static final SoundEvent ENTITY_MULE_AMBIENT = m_06861784("entity.mule.ambient");
     public static final SoundEvent ENTITY_MULE_CHEST = m_06861784("entity.mule.chest");

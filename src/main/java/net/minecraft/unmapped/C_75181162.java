@@ -67,7 +67,7 @@ public class C_75181162<T extends C_53420757> extends Goal {
         if (village != null) {
             List<C_53420757> list = this.f_86336119
                 .world
-                .getEntities(
+                .m_07436051(
                     C_53420757.class,
                     box == null ? this.f_86336119.getShape().expand(16.0) : box,
                     c_53420757x -> !c_53420757x.m_68664768() && C_21270082.m_99861624(c_53420757x, c_08779115)

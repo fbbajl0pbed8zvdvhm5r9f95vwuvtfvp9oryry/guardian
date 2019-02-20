@@ -12,7 +12,6 @@ import net.minecraft.entity.ai.control.BodyControl;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MovementControl;
 import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.ai.goal.TrackTargetGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -29,8 +28,10 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_33411697;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
@@ -45,8 +46,8 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     private BlockPos circlingCenter = BlockPos.ORIGIN;
     private PhantomEntity.PhantomMovementType movementType = PhantomEntity.PhantomMovementType.CIRCLE;
 
-    public PhantomEntity(World world) {
-        super(EntityType.PHANTOM, world);
+    public PhantomEntity(EntityType<? extends PhantomEntity> entityType, World world) {
+        super(entityType, world);
         this.xpDrop = 5;
         this.movementControl = new PhantomEntity.PhantomMoveControl(this);
         this.lookControl = new PhantomEntity.PhantomLookControl(this);
@@ -79,16 +80,11 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
 
     public void setPhantomSize(int i) {
         this.syncedData.set(SIZE, MathHelper.clamp(i, 0, 64));
-        this.onSizeChanged();
     }
 
-    public void onSizeChanged() {
-        int i = this.syncedData.get(SIZE);
-        EntityType<?> entityType = this.getType();
-        float f = entityType.m_20079164();
-        float g = f + 0.2F * i;
-        this.setSize(g, g / f * entityType.m_39357292());
-        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(6 + i);
+    private void onSizeChanged() {
+        this.m_84943753();
+        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(6 + this.getPhantomSize());
     }
 
     public int getPhantomSize() {
@@ -96,8 +92,8 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
-    public float getEyeHeight() {
-        return this.m_94915055() * 0.35F;
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
+        return c_40419101.f_84971353 * 0.35F;
     }
 
     @Override
@@ -221,8 +217,16 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
-    public boolean canAttack(Class<? extends LivingEntity> class_) {
+    public boolean m_33497769(EntityType<?> entityType) {
         return true;
+    }
+
+    @Override
+    public C_40419101 m_60586373(C_76709098 c_76709098) {
+        int i = this.getPhantomSize();
+        C_40419101 c_40419101 = super.m_60586373(c_76709098);
+        float f = (c_40419101.f_94317505 + 0.2F * i) / c_40419101.f_94317505;
+        return c_40419101.m_49182340(f);
     }
 
     class CircleMovementGoal extends PhantomEntity.MovementGoal {
@@ -293,6 +297,7 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     }
 
     class FindTargetGoal extends Goal {
+        private final C_33411697 f_58664904 = new C_33411697().m_19840068(64.0);
         private int delay = 20;
 
         private FindTargetGoal() {
@@ -306,13 +311,13 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
             }
 
             this.delay = 60;
-            Box box = PhantomEntity.this.getShape().grown(16.0, 64.0, 16.0);
-            List<PlayerEntity> list = PhantomEntity.this.world.getEntities(PlayerEntity.class, box);
+            List<PlayerEntity> list = PhantomEntity.this.world
+                .m_78124974(this.f_58664904, PhantomEntity.this, PhantomEntity.this.getShape().grown(16.0, 64.0, 16.0));
             if (!list.isEmpty()) {
                 list.sort((playerEntityx, playerEntity2) -> playerEntityx.y > playerEntity2.y ? -1 : 1);
 
                 for (PlayerEntity playerEntity : list) {
-                    if (TrackTargetGoal.isTarget(PhantomEntity.this, playerEntity, false, false)) {
+                    if (PhantomEntity.this.m_42581783(playerEntity, C_33411697.f_36661685)) {
                         PhantomEntity.this.setAttackTarget(playerEntity);
                         return true;
                     }
@@ -324,7 +329,8 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
 
         @Override
         public boolean shouldContinue() {
-            return TrackTargetGoal.isTarget(PhantomEntity.this, PhantomEntity.this.getAttackTarget(), false, false);
+            LivingEntity livingEntity = PhantomEntity.this.getAttackTarget();
+            return livingEntity != null ? PhantomEntity.this.m_42581783(livingEntity, C_33411697.f_36661685) : false;
         }
     }
 
@@ -420,7 +426,8 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
 
         @Override
         public boolean canStart() {
-            return TrackTargetGoal.isTarget(PhantomEntity.this, PhantomEntity.this.getAttackTarget(), false, false);
+            LivingEntity livingEntity = PhantomEntity.this.getAttackTarget();
+            return livingEntity != null ? PhantomEntity.this.m_42581783(PhantomEntity.this.getAttackTarget(), C_33411697.f_36661685) : false;
         }
 
         @Override
@@ -487,7 +494,7 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
 
                 if (PhantomEntity.this.ticks % 20 == 0) {
                     List<OcelotEntity> list = PhantomEntity.this.world
-                        .getEntities(OcelotEntity.class, PhantomEntity.this.getShape().expand(16.0), EntityFilter.ALIVE);
+                        .m_07436051(OcelotEntity.class, PhantomEntity.this.getShape().expand(16.0), EntityFilter.ALIVE);
                     if (!list.isEmpty()) {
                         for (OcelotEntity ocelotEntity : list) {
                             ocelotEntity.m_10574102();

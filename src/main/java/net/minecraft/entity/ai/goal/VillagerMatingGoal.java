@@ -2,11 +2,13 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
+import net.minecraft.unmapped.C_33411697;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.village.Village;
 
 public class VillagerMatingGoal extends Goal {
+    private static final C_33411697 f_34399881 = new C_33411697().m_19840068(8.0).m_80974451().m_43016773();
     private final VillagerEntity villager;
     private VillagerEntity mate;
     private final World world;
@@ -35,7 +37,16 @@ public class VillagerMatingGoal extends Goal {
         }
 
         if (this.checkVillageValidity() && this.villager.consumeAvailableFood(true)) {
-            Entity entity = this.world.getNearestEntity(VillagerEntity.class, this.villager.getShape().grown(8.0, 3.0, 8.0), this.villager);
+            Entity entity = this.world
+                .m_51778944(
+                    VillagerEntity.class,
+                    f_34399881,
+                    this.villager,
+                    this.villager.x,
+                    this.villager.y,
+                    this.villager.z,
+                    this.villager.getShape().grown(8.0, 3.0, 8.0)
+                );
             if (entity == null) {
                 return false;
             }

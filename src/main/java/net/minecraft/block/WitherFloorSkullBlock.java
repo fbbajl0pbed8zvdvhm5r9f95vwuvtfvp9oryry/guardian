@@ -11,6 +11,7 @@ import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.predicate.BlockStatePredicate;
 import net.minecraft.block.state.predicate.MaterialPredicate;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -54,7 +55,7 @@ public class WitherFloorSkullBlock extends FloorSkullBlock {
                     }
 
                     BlockPos blockPos2 = match.getBlock(1, 0, 0).getPos();
-                    WitherEntity witherEntity = new WitherEntity(world);
+                    WitherEntity witherEntity = EntityType.WITCHER.create(world);
                     BlockPos blockPos3 = match.getBlock(1, 2, 0).getPos();
                     witherEntity.setPositionAndAngles(
                         blockPos3.getX() + 0.5,
@@ -66,7 +67,7 @@ public class WitherFloorSkullBlock extends FloorSkullBlock {
                     witherEntity.bodyYaw = match.getForward().getAxis() == Direction.Axis.X ? 0.0F : 90.0F;
                     witherEntity.onSummoned();
 
-                    for (ServerPlayerEntity serverPlayerEntity : world.getEntities(ServerPlayerEntity.class, witherEntity.getShape().expand(50.0))) {
+                    for (ServerPlayerEntity serverPlayerEntity : world.m_64906942(ServerPlayerEntity.class, witherEntity.getShape().expand(50.0))) {
                         CriterionTriggers.SUMMONED_ENTITY.run(serverPlayerEntity, witherEntity);
                     }
 

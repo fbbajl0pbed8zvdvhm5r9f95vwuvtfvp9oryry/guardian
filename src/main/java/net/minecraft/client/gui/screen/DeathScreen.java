@@ -33,7 +33,7 @@ public class DeathScreen extends Screen {
             string2 = I18n.translate("deathScreen.titleScreen");
         }
 
-        this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 72, string) {
+        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 72, string) {
             @Override
             public void click(double d, double e) {
                 DeathScreen.this.minecraft.player.respawn();
@@ -41,7 +41,7 @@ public class DeathScreen extends Screen {
             }
         });
         ButtonWidget buttonWidget = this.addButton(
-            new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, string2) {
+            new ButtonWidget(this.width / 2 - 100, this.height / 4 + 96, string2) {
                 @Override
                 public void click(double d, double e) {
                     if (DeathScreen.this.minecraft.world.getData().isHardcore()) {

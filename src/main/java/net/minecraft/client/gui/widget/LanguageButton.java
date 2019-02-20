@@ -7,8 +7,8 @@ import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
 public abstract class LanguageButton extends ButtonWidget {
-    public LanguageButton(int i, int j, int k) {
-        super(i, j, k, 20, 20, "");
+    public LanguageButton(int i, int j) {
+        super(i, j, 20, 20, "");
     }
 
     @Override

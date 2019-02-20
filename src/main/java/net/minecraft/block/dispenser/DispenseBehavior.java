@@ -429,7 +429,7 @@ public interface DispenseBehavior {
                     this.f_18468345 = false;
                     BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
 
-                    for (SheepEntity sheepEntity : world.getEntities(SheepEntity.class, new Box(blockPos))) {
+                    for (SheepEntity sheepEntity : world.m_64906942(SheepEntity.class, new Box(blockPos))) {
                         if (sheepEntity.isAlive() && !sheepEntity.isSheared() && !sheepEntity.isBaby()) {
                             sheepEntity.m_74443117();
                             if (itemStack.takeDamage(1, world.random, null)) {

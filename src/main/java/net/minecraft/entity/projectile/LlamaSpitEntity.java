@@ -23,12 +23,12 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
     public LlamaEntity llama;
     private NbtCompound owner;
 
-    public LlamaSpitEntity(World world) {
-        super(EntityType.LLAMA_SPIT, world);
+    public LlamaSpitEntity(EntityType<? extends LlamaSpitEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public LlamaSpitEntity(World world, LlamaEntity llamaEntity) {
-        this(world);
+        this(EntityType.LLAMA_SPIT, world);
         this.llama = llamaEntity;
         this.setPosition(
             llamaEntity.x - (llamaEntity.m_64705399() + 1.0F) * 0.5 * MathHelper.sin(llamaEntity.bodyYaw * (float) (Math.PI / 180.0)),
@@ -39,7 +39,7 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
 
     @Environment(EnvType.CLIENT)
     public LlamaSpitEntity(World world, double d, double e, double f, double g, double h, double i) {
-        this(world);
+        this(EntityType.LLAMA_SPIT, world);
         this.setPosition(d, e, f);
 
         for (int j = 0; j < 7; j++) {
@@ -185,7 +185,7 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
         if (this.owner != null && this.owner.hasUuid("OwnerUUID")) {
             UUID uUID = this.owner.getUuid("OwnerUUID");
 
-            for (LlamaEntity llamaEntity : this.world.getEntities(LlamaEntity.class, this.getShape().expand(15.0))) {
+            for (LlamaEntity llamaEntity : this.world.m_64906942(LlamaEntity.class, this.getShape().expand(15.0))) {
                 if (llamaEntity.getUuid().equals(uUID)) {
                     this.llama = llamaEntity;
                     break;

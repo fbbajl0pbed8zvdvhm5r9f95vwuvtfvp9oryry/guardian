@@ -19,7 +19,7 @@ public abstract class IllagerSpellcaster extends IllagerEntity {
     protected int spellTicks;
     private IllagerSpellcaster.Spell currentSpell = IllagerSpellcaster.Spell.NONE;
 
-    protected IllagerSpellcaster(EntityType<?> entityType, World world) {
+    protected IllagerSpellcaster(EntityType<? extends IllagerSpellcaster> entityType, World world) {
         super(entityType, world);
     }
 

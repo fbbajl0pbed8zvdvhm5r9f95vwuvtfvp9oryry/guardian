@@ -1,41 +1,31 @@
 package net.minecraft.client.gui.widget;
 
+import com.google.common.collect.ImmutableList;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.options.Option;
+import net.minecraft.unmapped.C_90515743;
 
 @Environment(EnvType.CLIENT)
 public class OptionListWidget extends EntryListWidget<OptionListWidget.Entry> {
-    public OptionListWidget(Minecraft minecraft, int i, int j, int k, int l, int m, GameOptions.Option... options) {
+    public OptionListWidget(Minecraft minecraft, int i, int j, int k, int l, int m, Option... options) {
         super(minecraft, i, j, k, l, m);
         this.centerAlongY = false;
-        this.add(new OptionListWidget.Entry(i, GameOptions.Option.FULLSCREEN_RESOLUTION));
+        this.add(new OptionListWidget.Entry(minecraft.options, i, Option.f_16117511));
 
         for (int n = 0; n < options.length; n += 2) {
-            GameOptions.Option option = options[n];
-            GameOptions.Option option2 = n < options.length - 1 ? options[n + 1] : null;
-            this.add(new OptionListWidget.Entry(i, option, option2));
+            Option option = options[n];
+            if (n < options.length - 1) {
+                this.add(new OptionListWidget.Entry(minecraft.options, i, option, options[n + 1]));
+            } else {
+                this.add(new OptionListWidget.Entry(minecraft.options, i, option));
+            }
         }
-    }
-
-    @Nullable
-    private static ButtonWidget createWidget(final Minecraft minecraft, int i, int j, int k, @Nullable final GameOptions.Option option) {
-        if (option == null) {
-            return null;
-        }
-
-        int l = option.getId();
-        return option.isFloat()
-            ? new DoubleOptionSliderWidget(minecraft, l, i, j, k, 20, option)
-            : new OptionButtonWidget(l, i, j, k, 20, option, minecraft.options.getAsString(option)) {
-                @Override
-                public void click(double d, double e) {
-                    minecraft.options.set(option, 1);
-                    this.setMessage(minecraft.options.getAsString(GameOptions.Option.byId(this.id)));
-                }
-            };
     }
 
     @Override
@@ -49,51 +39,55 @@ public class OptionListWidget extends EntryListWidget<OptionListWidget.Entry> {
     }
 
     @Environment(EnvType.CLIENT)
-    public final class Entry extends EntryListWidget.Entry<OptionListWidget.Entry> {
-        @Nullable
-        private final ButtonWidget left;
-        @Nullable
-        private final ButtonWidget right;
+    public static class Entry extends EntryListWidget.Entry<OptionListWidget.Entry> implements C_90515743 {
+        private boolean f_97129366;
+        private GuiEventListener f_49130349;
+        private List<ButtonWidget> buttons;
 
-        public Entry(ButtonWidget buttonWidget, @Nullable ButtonWidget buttonWidget2) {
-            this.left = buttonWidget;
-            this.right = buttonWidget2;
+        private Entry(List<ButtonWidget> list) {
+            this.buttons = list;
         }
 
-        public Entry(int i, GameOptions.Option option) {
-            this(OptionListWidget.createWidget(OptionListWidget.this.minecraft, i / 2 - 155, 0, 310, option), null);
+        public Entry(GameOptions gameOptions, int i, Option option) {
+            this(ImmutableList.of(option.createButton(gameOptions, i / 2 - 155, 0, 310)));
         }
 
-        public Entry(int i, GameOptions.Option option, GameOptions.Option option2) {
-            this(
-                OptionListWidget.createWidget(OptionListWidget.this.minecraft, i / 2 - 155, 0, 150, option),
-                OptionListWidget.createWidget(OptionListWidget.this.minecraft, i / 2 - 155 + 160, 0, 150, option2)
-            );
+        public Entry(GameOptions gameOptions, int i, Option option, Option option2) {
+            this(ImmutableList.of(option.createButton(gameOptions, i / 2 - 155, 0, 150), option2.createButton(gameOptions, i / 2 - 155 + 160, 0, 150)));
         }
 
         @Override
         public void render(int i, int j, int k, int l, boolean bl, float f) {
-            if (this.left != null) {
-                this.left.y = this.getY();
-                this.left.render(k, l, f);
-            }
-
-            if (this.right != null) {
-                this.right.y = this.getY();
-                this.right.render(k, l, f);
-            }
+            this.buttons.forEach(buttonWidget -> {
+                buttonWidget.y = this.getY();
+                buttonWidget.render(k, l, f);
+            });
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
-            return this.left.mouseClicked(d, e, i) ? true : this.right != null && this.right.mouseClicked(d, e, i);
+        public List<? extends GuiEventListener> getChildren() {
+            return this.buttons;
         }
 
         @Override
-        public boolean mouseReleased(double d, double e, int i) {
-            boolean bl = this.left != null && this.left.mouseReleased(d, e, i);
-            boolean bl2 = this.right != null && this.right.mouseReleased(d, e, i);
-            return bl || bl2;
+        public boolean isDragging() {
+            return this.f_97129366;
+        }
+
+        @Override
+        public void setDragging(boolean bl) {
+            this.f_97129366 = bl;
+        }
+
+        @Override
+        public void setFocused(@Nullable GuiEventListener guiEventListener) {
+            this.f_49130349 = guiEventListener;
+        }
+
+        @Nullable
+        @Override
+        public GuiEventListener getFocused() {
+            return this.f_49130349;
         }
 
         @Override

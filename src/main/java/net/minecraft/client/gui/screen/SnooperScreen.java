@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
@@ -46,18 +47,17 @@ public class SnooperScreen extends Screen {
         this.description = list.toArray(new String[list.size()]);
         this.snooperKeys.clear();
         this.snooperValues.clear();
-        ButtonWidget buttonWidget = new ButtonWidget(
-            1, this.width / 2 - 152, this.height - 30, 150, 20, this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED)
-        ) {
+        ButtonWidget buttonWidget = new ButtonWidget(this.width / 2 - 152, this.height - 30, 150, 20, Option.SNOOPER_ENABLED.m_71416015(this.options)) {
             @Override
             public void click(double d, double e) {
-                SnooperScreen.this.options.set(GameOptions.Option.SNOOPER_ENABLED, 1);
-                SnooperScreen.this.snooperToggleButton.setMessage(SnooperScreen.this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED));
+                Option.SNOOPER_ENABLED.m_79837481(SnooperScreen.this.options);
+                SnooperScreen.this.options.save();
+                SnooperScreen.this.snooperToggleButton.setMessage(Option.SNOOPER_ENABLED.m_71416015(SnooperScreen.this.options));
             }
         };
         buttonWidget.active = false;
         this.snooperToggleButton = this.addButton(buttonWidget);
-        this.addButton(new ButtonWidget(2, this.width / 2 + 2, this.height - 30, 150, 20, I18n.translate("gui.done")) {
+        this.addButton(new ButtonWidget(this.width / 2 + 2, this.height - 30, 150, 20, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
                 SnooperScreen.this.options.save();

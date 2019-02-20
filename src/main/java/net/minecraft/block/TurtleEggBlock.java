@@ -7,6 +7,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
@@ -82,7 +83,7 @@ public class TurtleEggBlock extends Block {
                 if (!world.isClient) {
                     for (int j = 0; j < blockState.get(EGGS); j++) {
                         world.doEvent(2001, blockPos, Block.serialize(blockState));
-                        TurtleEntity turtleEntity = new TurtleEntity(world);
+                        TurtleEntity turtleEntity = EntityType.TURTLE.create(world);
                         turtleEntity.setBreedingAge(-24000);
                         turtleEntity.setHomePos(blockPos);
                         turtleEntity.setPositionAndAngles(blockPos.getX() + 0.3 + j * 0.2, blockPos.getY(), blockPos.getZ() + 0.3, 0.0F, 0.0F);

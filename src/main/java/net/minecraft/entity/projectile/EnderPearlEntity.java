@@ -27,8 +27,8 @@ import net.minecraft.world.dimension.DimensionType;
 public class EnderPearlEntity extends C_17999321 {
     private LivingEntity owner;
 
-    public EnderPearlEntity(World world) {
-        super(EntityType.ENDER_PEARL, world);
+    public EnderPearlEntity(EntityType<? extends EnderPearlEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public EnderPearlEntity(World world, LivingEntity livingEntity) {
@@ -92,7 +92,7 @@ public class EnderPearlEntity extends C_17999321 {
                     && serverPlayerEntity.world == this.world
                     && !serverPlayerEntity.isSleeping()) {
                     if (this.random.nextFloat() < 0.05F && this.world.getGameRules().getBoolean("doMobSpawning")) {
-                        EndermiteEntity endermiteEntity = new EndermiteEntity(this.world);
+                        EndermiteEntity endermiteEntity = EntityType.ENDERMITE.create(this.world);
                         endermiteEntity.setPlayerSpawned(true);
                         endermiteEntity.setPositionAndAngles(livingEntity.x, livingEntity.y, livingEntity.z, livingEntity.yaw, livingEntity.pitch);
                         this.world.addEntity(endermiteEntity);

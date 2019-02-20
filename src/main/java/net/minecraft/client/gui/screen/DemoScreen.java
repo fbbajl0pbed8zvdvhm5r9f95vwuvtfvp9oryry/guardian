@@ -16,14 +16,14 @@ public class DemoScreen extends Screen {
     @Override
     protected void init() {
         int i = -16;
-        this.addButton(new ButtonWidget(1, this.width / 2 - 116, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.buy")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 116, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.buy")) {
             @Override
             public void click(double d, double e) {
                 this.active = false;
                 Utils.getOS().openUri("http://www.minecraft.net/store?source=demo");
             }
         });
-        this.addButton(new ButtonWidget(2, this.width / 2 + 2, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.later")) {
+        this.addButton(new ButtonWidget(this.width / 2 + 2, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.later")) {
             @Override
             public void click(double d, double e) {
                 DemoScreen.this.minecraft.openScreen(null);

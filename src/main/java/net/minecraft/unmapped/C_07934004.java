@@ -45,7 +45,7 @@ public class C_07934004 implements BlockBiomeView {
         for (int p = blockPos.getX() >> 4; p <= blockPos2.getX() >> 4; p++) {
             for (int q = blockPos.getZ() >> 4; q <= blockPos2.getZ() >> 4; q++) {
                 WorldChunk worldChunk = worldChunks[p - j][q - k];
-                if (!worldChunk.isEmpty(blockPos.getY(), blockPos2.getY())) {
+                if (!worldChunk.m_90247949(blockPos.getY(), blockPos2.getY())) {
                     bl = false;
                 }
             }

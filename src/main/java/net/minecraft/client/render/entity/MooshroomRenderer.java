@@ -1,15 +1,21 @@
 package net.minecraft.client.render.entity;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.MushroomLayer;
 import net.minecraft.client.render.model.entity.CowModel;
 import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public class MooshroomRenderer extends MobRenderer<MooshroomEntity, CowModel<MooshroomEntity>> {
-    private static final Identifier MOOSHROOM_LOCATION = new Identifier("textures/entity/cow/mooshroom.png");
+    private static final Map<MooshroomEntity.C_02369381, Identifier> MOOSHROOM_LOCATION = Utils.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put(MooshroomEntity.C_02369381.BROWN, new Identifier("textures/entity/cow/brown_mooshroom.png"));
+        hashMap.put(MooshroomEntity.C_02369381.RED, new Identifier("textures/entity/cow/red_mooshroom.png"));
+    });
 
     public MooshroomRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new CowModel<>(), 0.7F);
@@ -17,7 +23,7 @@ public class MooshroomRenderer extends MobRenderer<MooshroomEntity, CowModel<Moo
     }
 
     protected Identifier getTextureLocation(MooshroomEntity mooshroomEntity) {
-        return MOOSHROOM_LOCATION;
+        return MOOSHROOM_LOCATION.get(mooshroomEntity.m_33043138());
     }
 }
 

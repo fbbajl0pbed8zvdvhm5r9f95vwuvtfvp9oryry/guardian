@@ -20,7 +20,9 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.text.Formatting;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.Utils;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -320,11 +322,39 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Mod
     }
 
     protected void applyTranslation(T livingEntity, double d, double e, double f) {
+        if (livingEntity.m_87790814() == C_76709098.SLEEPING) {
+            Direction direction = livingEntity.m_27021470();
+            if (direction != null) {
+                float g = livingEntity.m_19455073(C_76709098.STANDING) - 0.1F;
+                GlStateManager.translate((float)d - direction.getOffsetX() * g, (float)e, (float)f - direction.getOffsetZ() * g);
+                return;
+            }
+        }
+
         GlStateManager.translate((float)d, (float)e, (float)f);
     }
 
+    private static float m_19789145(Direction direction) {
+        switch (direction) {
+            case SOUTH:
+                return 90.0F;
+            case WEST:
+                return 0.0F;
+            case NORTH:
+                return 270.0F;
+            case EAST:
+                return 180.0F;
+            default:
+                return 0.0F;
+        }
+    }
+
     protected void applyRotation(T livingEntity, float f, float g, float h) {
-        GlStateManager.rotate(180.0F - g, 0.0F, 1.0F, 0.0F);
+        C_76709098 c_76709098 = livingEntity.m_87790814();
+        if (c_76709098 != C_76709098.SLEEPING) {
+            GlStateManager.rotate(180.0F - g, 0.0F, 1.0F, 0.0F);
+        }
+
         if (livingEntity.deathTicks > 0) {
             float i = (livingEntity.deathTicks + h - 1.0F) / 20.0F * 1.6F;
             i = MathHelper.sqrt(i);
@@ -336,6 +366,11 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Mod
         } else if (livingEntity.isDoingSpinAttack()) {
             GlStateManager.rotate(-90.0F - livingEntity.pitch, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotate((livingEntity.ticks + h) * -75.0F, 0.0F, 1.0F, 0.0F);
+        } else if (c_76709098 == C_76709098.SLEEPING) {
+            Direction direction = livingEntity.m_27021470();
+            GlStateManager.rotate(direction != null ? m_19789145(direction) : g, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(this.getDeathYaw(livingEntity), 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotate(270.0F, 0.0F, 1.0F, 0.0F);
         } else if (livingEntity.m_60429993() || livingEntity instanceof PlayerEntity) {
             String string = Formatting.strip(livingEntity.getName().getString());
             if (string != null

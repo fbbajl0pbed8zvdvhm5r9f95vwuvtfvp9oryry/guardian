@@ -50,7 +50,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable,
     public void tick() {
         this.lastPageTurningSpeed = this.pageTurningSpeed;
         this.lastPageRotation = this.pageRotation;
-        PlayerEntity playerEntity = this.world.getNearestPlayer(this.pos.getX() + 0.5F, this.pos.getY() + 0.5F, this.pos.getZ() + 0.5F, 3.0, false);
+        PlayerEntity playerEntity = this.world.m_60743717(this.pos.getX() + 0.5F, this.pos.getY() + 0.5F, this.pos.getZ() + 0.5F, 3.0, false);
         if (playerEntity != null) {
             double d = playerEntity.x - (this.pos.getX() + 0.5F);
             double e = playerEntity.z - (this.pos.getZ() + 0.5F);

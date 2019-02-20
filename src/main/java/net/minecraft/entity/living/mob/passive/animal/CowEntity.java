@@ -19,17 +19,15 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class CowEntity extends AnimalEntity {
-    protected CowEntity(EntityType<?> entityType, World world) {
+    public CowEntity(EntityType<? extends CowEntity> entityType, World world) {
         super(entityType, world);
-    }
-
-    public CowEntity(World world) {
-        this(EntityType.COW, world);
     }
 
     @Override
@@ -95,12 +93,12 @@ public class CowEntity extends AnimalEntity {
     }
 
     public CowEntity makeChild(PassiveEntity passiveEntity) {
-        return new CowEntity(this.world);
+        return EntityType.COW.create(this.world);
     }
 
     @Override
-    public float getEyeHeight() {
-        return this.isBaby() ? this.m_94915055() : 1.3F;
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
+        return this.isBaby() ? c_40419101.f_84971353 : 1.3F;
     }
 }
 

@@ -35,7 +35,7 @@ public class FollowMobGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        List<MobEntity> list = this.entity.world.getEntities(MobEntity.class, this.entity.getShape().expand(this.area), this.targetPredicate);
+        List<MobEntity> list = this.entity.world.m_07436051(MobEntity.class, this.entity.getShape().expand(this.area), this.targetPredicate);
         if (!list.isEmpty()) {
             for (MobEntity mobEntity : list) {
                 if (!mobEntity.isInvisible()) {

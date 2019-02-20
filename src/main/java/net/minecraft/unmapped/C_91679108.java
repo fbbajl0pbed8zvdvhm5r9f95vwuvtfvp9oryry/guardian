@@ -55,8 +55,8 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
     private static final DataAttribute<Boolean> f_76395292 = SyncedData.registerSerializer(C_91679108.class, DataSerializers.BOOLEAN);
     private final SimpleInventory f_49105028 = new SimpleInventory(5);
 
-    public C_91679108(World world) {
-        super(EntityType.PILLAGER, world);
+    public C_91679108(EntityType<? extends C_91679108> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
@@ -77,7 +77,6 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.35F);
-        this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(20.0);
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(24.0);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(5.0);
         this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(32.0);
@@ -102,11 +101,6 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
     @Override
     public void setAggressive(boolean bl) {
         this.setAggressive(1, bl);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean m_73654711() {
-        return this.isAggressive(1);
     }
 
     @Override
@@ -142,7 +136,7 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
     @Environment(EnvType.CLIENT)
     @Override
     public IllagerEntity.ArmPosition getArmPosition() {
-        if (this.m_73654711()) {
+        if (this.isAggressive()) {
             return IllagerEntity.ArmPosition.ATTACKING;
         } else if (this.m_59301958()) {
             return IllagerEntity.ArmPosition.CROSSBOW_CHARGE;
@@ -247,7 +241,7 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isAggressive() {
-        return false;
+        return this.isAggressive(1);
     }
 
     public SimpleInventory m_20193145() {

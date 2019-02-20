@@ -61,11 +61,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     @Nullable
     private LlamaEntity caravanTail;
 
-    public LlamaEntity(World world) {
-        super(EntityType.LLAMA, world);
-    }
-
-    protected LlamaEntity(EntityType<?> entityType, World world) {
+    public LlamaEntity(EntityType<? extends LlamaEntity> entityType, World world) {
         super(entityType, world);
     }
 
@@ -382,7 +378,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     }
 
     protected LlamaEntity m_06625725() {
-        return new LlamaEntity(this.world);
+        return EntityType.LLAMA.create(this.world);
     }
 
     private void spit(LivingEntity livingEntity) {
@@ -510,17 +506,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     static class LlamaAttackWolfGoal extends ActiveTargetGoal<WolfEntity> {
         public LlamaAttackWolfGoal(LlamaEntity llamaEntity) {
-            super(llamaEntity, WolfEntity.class, 16, false, true, null);
-        }
-
-        @Override
-        public boolean canStart() {
-            if (super.canStart() && this.target != null && !this.target.isTamed()) {
-                return true;
-            }
-
-            this.mob.setAttackTarget(null);
-            return false;
+            super(llamaEntity, WolfEntity.class, 16, false, true, livingEntity -> ((WolfEntity)livingEntity).isTamed());
         }
 
         @Override

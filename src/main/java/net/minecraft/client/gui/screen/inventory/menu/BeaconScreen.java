@@ -7,6 +7,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffects;
@@ -55,9 +57,9 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
     @Override
     protected void init() {
         super.init();
-        this.doneButton = new BeaconScreen.DoneButtonWidget(-1, this.x + 164, this.y + 107);
+        this.doneButton = new BeaconScreen.DoneButtonWidget(this.x + 164, this.y + 107);
         this.addButton(this.doneButton);
-        this.addButton(new BeaconScreen.CancelButtonWidget(-2, this.x + 190, this.y + 107));
+        this.addButton(new BeaconScreen.CancelButtonWidget(this.x + 190, this.y + 107));
         this.acceptsPayment = true;
         this.doneButton.active = false;
     }
@@ -68,19 +70,18 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
         int i = this.menu.m_72984128();
         if (this.acceptsPayment && i >= 0) {
             this.acceptsPayment = false;
-            int j = 100;
 
-            for (int k = 0; k <= 2; k++) {
-                int l = BeaconBlockEntity.EFFECTS[k].length;
-                int m = l * 22 + (l - 1) * 2;
+            for (int j = 0; j <= 2; j++) {
+                int k = BeaconBlockEntity.EFFECTS[j].length;
+                int l = k * 22 + (k - 1) * 2;
 
-                for (int n = 0; n < l; n++) {
-                    StatusEffect statusEffect = BeaconBlockEntity.EFFECTS[k][n];
+                for (int m = 0; m < k; m++) {
+                    StatusEffect statusEffect = BeaconBlockEntity.EFFECTS[j][m];
                     BeaconScreen.EffectButtonWidget effectButtonWidget = new BeaconScreen.EffectButtonWidget(
-                        j++, this.x + 76 + n * 24 - m / 2, this.y + 22 + k * 25, statusEffect, true
+                        this.x + 76 + m * 24 - l / 2, this.y + 22 + j * 25, statusEffect, true
                     );
                     this.addButton(effectButtonWidget);
-                    if (k >= i) {
+                    if (j >= i) {
                         effectButtonWidget.active = false;
                     } else if (statusEffect == this.f_12441074) {
                         effectButtonWidget.setDisabled(true);
@@ -88,14 +89,14 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
                 }
             }
 
-            int o = 3;
-            int p = BeaconBlockEntity.EFFECTS[3].length + 1;
-            int q = p * 22 + (p - 1) * 2;
+            int n = 3;
+            int o = BeaconBlockEntity.EFFECTS[3].length + 1;
+            int p = o * 22 + (o - 1) * 2;
 
-            for (int r = 0; r < p - 1; r++) {
-                StatusEffect statusEffect2 = BeaconBlockEntity.EFFECTS[3][r];
+            for (int q = 0; q < o - 1; q++) {
+                StatusEffect statusEffect2 = BeaconBlockEntity.EFFECTS[3][q];
                 BeaconScreen.EffectButtonWidget effectButtonWidget2 = new BeaconScreen.EffectButtonWidget(
-                    j++, this.x + 167 + r * 24 - q / 2, this.y + 47, statusEffect2, false
+                    this.x + 167 + q * 24 - p / 2, this.y + 47, statusEffect2, false
                 );
                 this.addButton(effectButtonWidget2);
                 if (3 >= i) {
@@ -107,7 +108,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
 
             if (this.f_12441074 != null) {
                 BeaconScreen.EffectButtonWidget effectButtonWidget3 = new BeaconScreen.EffectButtonWidget(
-                    j++, this.x + 167 + (p - 1) * 24 - q / 2, this.y + 47, this.f_12441074, false
+                    this.x + 167 + (o - 1) * 24 - p / 2, this.y + 47, this.f_12441074, false
                 );
                 this.addButton(effectButtonWidget3);
                 if (3 >= i) {
@@ -161,16 +162,10 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
 
     @Environment(EnvType.CLIENT)
     abstract static class BeaconButtonWidget extends ButtonWidget {
-        private final Identifier textureLocation;
-        private final int u;
-        private final int v;
         private boolean disabled;
 
-        protected BeaconButtonWidget(int i, int j, int k, Identifier identifier, int l, int m) {
-            super(i, j, k, 22, 22, "");
-            this.textureLocation = identifier;
-            this.u = l;
-            this.v = m;
+        protected BeaconButtonWidget(int i, int j) {
+            super(i, j, 22, 22, "");
         }
 
         @Override
@@ -188,12 +183,10 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
             }
 
             this.drawTexture(this.x, this.y, l, 219, this.width, this.height);
-            if (!BeaconScreen.MENU_LOCATION.equals(this.textureLocation)) {
-                Minecraft.getInstance().getTextureManager().bind(this.textureLocation);
-            }
-
-            this.drawTexture(this.x + 2, this.y + 2, this.u, this.v, 18, 18);
+            this.m_46570779();
         }
+
+        protected abstract void m_46570779();
 
         public boolean isDisabled() {
             return this.disabled;
@@ -205,9 +198,26 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
     }
 
     @Environment(EnvType.CLIENT)
-    class CancelButtonWidget extends BeaconScreen.BeaconButtonWidget {
-        public CancelButtonWidget(int i, int j, int k) {
-            super(i, j, k, BeaconScreen.MENU_LOCATION, 112, 220);
+    abstract static class C_10906873 extends BeaconScreen.BeaconButtonWidget {
+        private final int f_99665351;
+        private final int f_95302417;
+
+        protected C_10906873(int i, int j, int k, int l) {
+            super(i, j);
+            this.f_99665351 = k;
+            this.f_95302417 = l;
+        }
+
+        @Override
+        protected void m_46570779() {
+            this.drawTexture(this.x + 2, this.y + 2, this.f_99665351, this.f_95302417, 18, 18);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class CancelButtonWidget extends BeaconScreen.C_10906873 {
+        public CancelButtonWidget(int i, int j) {
+            super(i, j, 112, 220);
         }
 
         @Override
@@ -223,9 +233,9 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
     }
 
     @Environment(EnvType.CLIENT)
-    class DoneButtonWidget extends BeaconScreen.BeaconButtonWidget {
-        public DoneButtonWidget(int i, int j, int k) {
-            super(i, j, k, BeaconScreen.MENU_LOCATION, 90, 220);
+    class DoneButtonWidget extends BeaconScreen.C_10906873 {
+        public DoneButtonWidget(int i, int j) {
+            super(i, j, 90, 220);
         }
 
         @Override
@@ -246,11 +256,13 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
     @Environment(EnvType.CLIENT)
     class EffectButtonWidget extends BeaconScreen.BeaconButtonWidget {
         private final StatusEffect effectId;
+        private final TextureAtlasSprite f_45111504;
         private final boolean f_77319924;
 
-        public EffectButtonWidget(int i, int j, int k, StatusEffect statusEffect, boolean bl) {
-            super(i, j, k, InventoryMenuScreen.MENU_LOCATION, statusEffect.getIconIndex() % 12 * 18, 198 + statusEffect.getIconIndex() / 12 * 18);
+        public EffectButtonWidget(int i, int j, StatusEffect statusEffect, boolean bl) {
+            super(i, j);
             this.effectId = statusEffect;
+            this.f_45111504 = Minecraft.getInstance().m_02092862().m_16495231(statusEffect);
             this.f_77319924 = bl;
         }
 
@@ -278,6 +290,12 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
             }
 
             BeaconScreen.this.renderTooltip(string, i, j);
+        }
+
+        @Override
+        protected void m_46570779() {
+            Minecraft.getInstance().getTextureManager().bind(TextureAtlas.f_90616538);
+            this.drawSprite(this.x + 2, this.y + 2, this.f_45111504, 18, 18);
         }
     }
 }

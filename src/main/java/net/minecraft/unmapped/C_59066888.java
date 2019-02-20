@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
 
@@ -17,11 +18,11 @@ public final class C_59066888 extends C_71862855<C_48904445.C_64117059, C_489044
 
     @Override
     protected int m_16781641(long l, long m, int i) {
-        if (m == -1L) {
+        if (m == Long.MAX_VALUE) {
             return 15;
         }
 
-        if (l == -1L) {
+        if (l == Long.MAX_VALUE) {
             if (!this.f_09061425.m_37512503(m)) {
                 return 15;
             }
@@ -34,38 +35,38 @@ public final class C_59066888 extends C_71862855<C_48904445.C_64117059, C_489044
         }
 
         int j = this.m_40608457(l, m);
-        boolean bl = l == -1L
+        boolean bl = l == Long.MAX_VALUE
             || BlockPos.parseX(l) == BlockPos.parseX(m) && BlockPos.parseZ(l) == BlockPos.parseZ(m) && BlockPos.parseY(l) > BlockPos.parseY(m);
         return bl && i == 0 && j == 0 ? 0 : i + Math.max(1, j);
     }
 
     @Override
     protected void m_43800339(long l, int i, boolean bl) {
-        long m = BlockPos.blockToSectionPos(l);
+        long m = SectionPos.blockToSectionPos(l);
         int j = BlockPos.parseY(l);
-        int k = j & 15;
-        int n = j & -16;
+        int k = SectionPos.blockToLocalCoord(j);
+        int n = SectionPos.blockToSectionCoord(j);
         int o;
         if (k != 0) {
             o = 0;
         } else {
             int p = 0;
 
-            while (!this.f_09061425.m_01360377(BlockPos.offset(m, 0, -p - 16, 0)) && this.f_09061425.m_12749469(n - p - 16)) {
-                p += 16;
+            while (!this.f_09061425.m_01360377(SectionPos.offset(m, 0, -p - 1, 0)) && this.f_09061425.m_12749469(n - p - 1)) {
+                p++;
             }
 
             o = p;
         }
 
-        long r = BlockPos.offset(l, 0, -1 - o, 0);
-        long s = BlockPos.blockToSectionPos(r);
+        long r = BlockPos.offset(l, 0, -1 - o * 16, 0);
+        long s = SectionPos.blockToSectionPos(r);
         if (m == s || this.f_09061425.m_01360377(s)) {
             this.m_50680673(l, r, i, bl);
         }
 
         long t = BlockPos.offset(l, Direction.UP);
-        long u = BlockPos.blockToSectionPos(t);
+        long u = SectionPos.blockToSectionPos(t);
         if (m == u || this.f_09061425.m_01360377(u)) {
             this.m_50680673(l, t, i, bl);
         }
@@ -75,7 +76,7 @@ public final class C_59066888 extends C_71862855<C_48904445.C_64117059, C_489044
 
             do {
                 long w = BlockPos.offset(l, direction.getOffsetX(), -v, direction.getOffsetZ());
-                long x = BlockPos.blockToSectionPos(w);
+                long x = SectionPos.blockToSectionPos(w);
                 if (m == x) {
                     this.m_50680673(l, w, i, bl);
                     break;
@@ -84,15 +85,15 @@ public final class C_59066888 extends C_71862855<C_48904445.C_64117059, C_489044
                 if (this.f_09061425.m_01360377(x)) {
                     this.m_50680673(l, w, i, bl);
                 }
-            } while (++v < o);
+            } while (++v < o * 16);
         }
     }
 
     @Override
     protected int m_96527090(long l, long m, int i) {
         int j = i;
-        if (-1L != m) {
-            int k = this.m_16781641(-1L, l, 0);
+        if (Long.MAX_VALUE != m) {
+            int k = this.m_16781641(Long.MAX_VALUE, l, 0);
             if (j > k) {
                 j = k;
             }
@@ -102,12 +103,12 @@ public final class C_59066888 extends C_71862855<C_48904445.C_64117059, C_489044
             }
         }
 
-        long n = BlockPos.blockToSectionPos(l);
+        long n = SectionPos.blockToSectionPos(l);
         ChunkNibbleStorage chunkNibbleStorage = this.f_09061425.m_46496608(n, true);
 
         for (Direction direction : f_87469064) {
             long o = BlockPos.offset(l, direction);
-            long p = BlockPos.blockToSectionPos(o);
+            long p = SectionPos.blockToSectionPos(o);
             ChunkNibbleStorage chunkNibbleStorage2;
             if (n == p) {
                 chunkNibbleStorage2 = chunkNibbleStorage;
@@ -128,7 +129,7 @@ public final class C_59066888 extends C_71862855<C_48904445.C_64117059, C_489044
                 }
             } else if (direction != Direction.DOWN) {
                 for (o = BlockPos.m_75178776(o); !this.f_09061425.m_01360377(p) && !this.f_09061425.m_72335368(p); o = BlockPos.offset(o, 0, 16, 0)) {
-                    p = BlockPos.offset(p, 0, 16, 0);
+                    p = SectionPos.offset(p, Direction.UP);
                 }
 
                 ChunkNibbleStorage chunkNibbleStorage4 = this.f_09061425.m_46496608(p, true);
@@ -157,12 +158,12 @@ public final class C_59066888 extends C_71862855<C_48904445.C_64117059, C_489044
     @Override
     protected void m_88520906(long l) {
         this.f_09061425.m_12183393();
-        long m = BlockPos.blockToSectionPos(l);
+        long m = SectionPos.blockToSectionPos(l);
         if (this.f_09061425.m_01360377(m)) {
             super.m_88520906(l);
         } else {
             for (l = BlockPos.m_75178776(l); !this.f_09061425.m_01360377(m) && !this.f_09061425.m_72335368(m); l = BlockPos.offset(l, 0, 16, 0)) {
-                m = BlockPos.offset(m, 0, 16, 0);
+                m = SectionPos.offset(m, Direction.UP);
             }
 
             if (this.f_09061425.m_01360377(m)) {

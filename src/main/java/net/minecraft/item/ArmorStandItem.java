@@ -35,7 +35,7 @@ public class ArmorStandItem extends Item {
             double d = blockPos.getX();
             double e = blockPos.getY();
             double f = blockPos.getZ();
-            List<Entity> list = world.getEntities((Entity)null, new Box(d, e, f, d + 1.0, e + 2.0, f + 1.0));
+            List<Entity> list = world.getEntities(null, new Box(d, e, f, d + 1.0, e + 2.0, f + 1.0));
             if (!list.isEmpty()) {
                 return InteractionResult.FAIL;
             }

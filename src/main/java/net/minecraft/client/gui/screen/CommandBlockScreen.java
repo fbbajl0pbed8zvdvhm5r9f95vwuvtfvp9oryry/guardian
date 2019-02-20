@@ -37,14 +37,14 @@ public class CommandBlockScreen extends CommandBlockMinecartScreen {
     @Override
     protected void init() {
         super.init();
-        this.modeButton = this.addButton(new ButtonWidget(5, this.width / 2 - 50 - 100 - 4, 165, 100, 20, I18n.translate("advMode.mode.sequence")) {
+        this.modeButton = this.addButton(new ButtonWidget(this.width / 2 - 50 - 100 - 4, 165, 100, 20, I18n.translate("advMode.mode.sequence")) {
             @Override
             public void click(double d, double e) {
                 CommandBlockScreen.this.updateMode();
                 CommandBlockScreen.this.updateModeButton();
             }
         });
-        this.toggleConditionalButton = this.addButton(new ButtonWidget(6, this.width / 2 - 50, 165, 100, 20, I18n.translate("advMode.mode.unconditional")) {
+        this.toggleConditionalButton = this.addButton(new ButtonWidget(this.width / 2 - 50, 165, 100, 20, I18n.translate("advMode.mode.unconditional")) {
             @Override
             public void click(double d, double e) {
                 CommandBlockScreen.this.conditional = !CommandBlockScreen.this.conditional;
@@ -52,7 +52,7 @@ public class CommandBlockScreen extends CommandBlockMinecartScreen {
             }
         });
         this.toggleRedstoneTriggeredButton = this.addButton(
-            new ButtonWidget(7, this.width / 2 + 50 + 4, 165, 100, 20, I18n.translate("advMode.mode.redstoneTriggered")) {
+            new ButtonWidget(this.width / 2 + 50 + 4, 165, 100, 20, I18n.translate("advMode.mode.redstoneTriggered")) {
                 @Override
                 public void click(double d, double e) {
                     CommandBlockScreen.this.auto = !CommandBlockScreen.this.auto;

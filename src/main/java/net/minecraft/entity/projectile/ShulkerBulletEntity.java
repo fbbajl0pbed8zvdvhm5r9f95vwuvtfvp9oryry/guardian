@@ -47,14 +47,14 @@ public class ShulkerBulletEntity extends Entity {
     private UUID targetUuid;
     private BlockPos targetPos;
 
-    public ShulkerBulletEntity(World world) {
-        super(EntityType.SHULKER_BULLET, world);
+    public ShulkerBulletEntity(EntityType<? extends ShulkerBulletEntity> entityType, World world) {
+        super(entityType, world);
         this.noClip = true;
     }
 
     @Environment(EnvType.CLIENT)
     public ShulkerBulletEntity(World world, double d, double e, double f, double g, double h, double i) {
-        this(world);
+        this(EntityType.SHULKER_BULLET, world);
         this.setPositionAndAngles(d, e, f, this.yaw, this.pitch);
         this.velocityX = g;
         this.velocityY = h;
@@ -62,7 +62,7 @@ public class ShulkerBulletEntity extends Entity {
     }
 
     public ShulkerBulletEntity(World world, LivingEntity livingEntity, Entity entity, Direction.Axis axis) {
-        this(world);
+        this(EntityType.SHULKER_BULLET, world);
         this.owner = livingEntity;
         BlockPos blockPos = new BlockPos(livingEntity);
         double d = blockPos.getX() + 0.5;
@@ -223,7 +223,7 @@ public class ShulkerBulletEntity extends Entity {
             if (!this.world.isClient) {
                 if (this.target == null && this.targetUuid != null) {
                     for (LivingEntity livingEntity : this.world
-                        .getEntities(LivingEntity.class, new Box(this.targetPos.add(-2, -2, -2), this.targetPos.add(2, 2, 2)))) {
+                        .m_64906942(LivingEntity.class, new Box(this.targetPos.add(-2, -2, -2), this.targetPos.add(2, 2, 2)))) {
                         if (livingEntity.getUuid().equals(this.targetUuid)) {
                             this.target = livingEntity;
                             break;
@@ -235,7 +235,7 @@ public class ShulkerBulletEntity extends Entity {
 
                 if (this.owner == null && this.ownerUuid != null) {
                     for (LivingEntity livingEntity2 : this.world
-                        .getEntities(LivingEntity.class, new Box(this.ownerPos.add(-2, -2, -2), this.ownerPos.add(2, 2, 2)))) {
+                        .m_64906942(LivingEntity.class, new Box(this.ownerPos.add(-2, -2, -2), this.ownerPos.add(2, 2, 2)))) {
                         if (livingEntity2.getUuid().equals(this.ownerUuid)) {
                             this.owner = livingEntity2;
                             break;

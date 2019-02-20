@@ -130,7 +130,7 @@ public class Block implements ItemLike {
             )
             .move(blockPos.getX(), blockPos.getY(), blockPos.getZ());
 
-        for (Entity entity : world.getEntities((Entity)null, voxelShape.bounds())) {
+        for (Entity entity : world.getEntities(null, voxelShape.bounds())) {
             double d = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, entity.getShape().moved(0.0, 1.0, 0.0), Stream.of(voxelShape), -1.0);
             entity.teleport(entity.x, entity.y + 1.0 + d, entity.z);
         }

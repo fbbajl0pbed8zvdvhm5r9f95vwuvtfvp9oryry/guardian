@@ -16,8 +16,6 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.BedBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.block.pattern.BlockPointer;
@@ -27,6 +25,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.options.CloudRenderMode;
+import net.minecraft.client.options.ParticleRenderMode;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -427,11 +427,9 @@ public class GameRenderer implements AutoCloseable, C_75610005 {
             g = (float)(g + 1.0);
             GlStateManager.translate(0.0F, 0.3F, 0.0F);
             if (!this.minecraft.options.debugCamera) {
-                BlockPos blockPos = new BlockPos(entity);
-                BlockState blockState = this.minecraft.world.getBlockState(blockPos);
-                Block block = blockState.getBlock();
-                if (block instanceof BedBlock) {
-                    GlStateManager.rotate(blockState.get(BedBlock.FACING).getRotation(), 0.0F, 1.0F, 0.0F);
+                Direction direction = ((LivingEntity)entity).m_27021470();
+                if (direction != null) {
+                    GlStateManager.rotate(direction.getRotation(), 0.0F, 1.0F, 0.0F);
                 }
 
                 GlStateManager.rotate(MathHelper.m_59757993(f, entity.lastYaw, entity.yaw) + 180.0F, 0.0F, -1.0F, 0.0F);
@@ -653,22 +651,33 @@ public class GameRenderer implements AutoCloseable, C_75610005 {
                 this.minecraft.window.setupGuiState(Minecraft.IS_MAC);
             }
 
-            if (this.minecraft.screen != null) {
+            if (this.minecraft.overlay != null) {
+                GlStateManager.clear(256, Minecraft.IS_MAC);
+
+                try {
+                    this.minecraft.overlay.render(i, j, this.minecraft.getTickDelta());
+                } catch (Throwable throwable) {
+                    CrashReport crashReport = CrashReport.of(throwable, "Rendering overlay");
+                    CrashReportCategory crashReportCategory = crashReport.addCategory("Overlay render details");
+                    crashReportCategory.add("Overlay name", () -> this.minecraft.overlay.getClass().getCanonicalName());
+                    throw new CrashException(crashReport);
+                }
+            } else if (this.minecraft.screen != null) {
                 GlStateManager.clear(256, Minecraft.IS_MAC);
 
                 try {
                     this.minecraft.screen.render(i, j, this.minecraft.getTickDelta());
-                } catch (Throwable throwable) {
-                    CrashReport crashReport = CrashReport.of(throwable, "Rendering screen");
-                    CrashReportCategory crashReportCategory = crashReport.addCategory("Screen render details");
-                    crashReportCategory.add("Screen name", () -> this.minecraft.screen.getClass().getCanonicalName());
-                    crashReportCategory.add(
+                } catch (Throwable throwable2) {
+                    CrashReport crashReport2 = CrashReport.of(throwable2, "Rendering screen");
+                    CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Screen render details");
+                    crashReportCategory2.add("Screen name", () -> this.minecraft.screen.getClass().getCanonicalName());
+                    crashReportCategory2.add(
                         "Mouse location",
                         () -> String.format(
                             Locale.ROOT, "Scaled: (%d, %d). Absolute: (%f, %f)", i, j, this.minecraft.mouseHandler.xpos(), this.minecraft.mouseHandler.ypos()
                         )
                     );
-                    crashReportCategory.add(
+                    crashReportCategory2.add(
                         "Screen size",
                         () -> String.format(
                             Locale.ROOT,
@@ -680,7 +689,7 @@ public class GameRenderer implements AutoCloseable, C_75610005 {
                             this.minecraft.window.getGuiScale()
                         )
                     );
-                    throw new CrashException(crashReport);
+                    throw new CrashException(crashReport2);
                 }
             }
         }
@@ -911,7 +920,7 @@ public class GameRenderer implements AutoCloseable, C_75610005 {
     }
 
     private void renderClouds(WorldRenderer worldRenderer, float f, double d, double e, double g) {
-        if (this.minecraft.options.getCloudRenderMode() != 0) {
+        if (this.minecraft.options.getCloudRenderMode() != CloudRenderMode.OFF) {
             this.minecraft.m_04248554().swap("clouds");
             GlStateManager.matrixMode(5889);
             GlStateManager.loadIdentity();
@@ -957,9 +966,9 @@ public class GameRenderer implements AutoCloseable, C_75610005 {
             double g = 0.0;
             int j = 0;
             int k = (int)(100.0F * f * f);
-            if (this.minecraft.options.particles == 1) {
+            if (this.minecraft.options.particles == ParticleRenderMode.DECREASED) {
                 k >>= 1;
-            } else if (this.minecraft.options.particles == 2) {
+            } else if (this.minecraft.options.particles == ParticleRenderMode.MINIMAL) {
                 k = 0;
             }
 

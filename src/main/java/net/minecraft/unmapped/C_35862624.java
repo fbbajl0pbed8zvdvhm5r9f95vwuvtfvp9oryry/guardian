@@ -29,12 +29,12 @@ public abstract class C_35862624 extends PassiveEntity implements Npc, Trader {
     protected TradeOffers f_05653971;
     private final SimpleInventory f_41862282 = new SimpleInventory(8);
 
-    public C_35862624(EntityType<?> entityType, World world) {
+    public C_35862624(EntityType<? extends C_35862624> entityType, World world) {
         super(entityType, world);
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
         return this.isBaby() ? 0.81F : 1.62F;
     }
 

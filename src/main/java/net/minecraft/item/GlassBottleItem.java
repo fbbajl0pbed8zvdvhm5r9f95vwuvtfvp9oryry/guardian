@@ -26,7 +26,7 @@ public class GlassBottleItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        List<AreaEffectCloudEntity> list = world.getEntities(
+        List<AreaEffectCloudEntity> list = world.m_07436051(
             AreaEffectCloudEntity.class,
             playerEntity.getShape().expand(2.0),
             areaEffectCloudEntity -> areaEffectCloudEntity != null

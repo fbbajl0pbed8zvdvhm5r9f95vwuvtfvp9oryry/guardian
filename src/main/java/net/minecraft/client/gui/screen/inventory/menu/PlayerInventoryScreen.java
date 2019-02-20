@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -12,6 +13,7 @@ import net.minecraft.entity.living.effect.StatusEffectUtils;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_09408996;
 
 @Environment(EnvType.CLIENT)
 public abstract class PlayerInventoryScreen<T extends InventoryMenu> extends InventoryMenuScreen<T> {
@@ -47,37 +49,58 @@ public abstract class PlayerInventoryScreen<T extends InventoryMenu> extends Inv
 
     private void drawStatusEffects() {
         int i = this.x - 124;
-        int j = this.y;
-        int k = 166;
         Collection<StatusEffectInstance> collection = this.minecraft.player.getStatusEffects();
         if (!collection.isEmpty()) {
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.disableLighting();
-            int l = 33;
+            int j = 33;
             if (collection.size() > 5) {
-                l = 132 / (collection.size() - 1);
+                j = 132 / (collection.size() - 1);
             }
 
-            for (StatusEffectInstance statusEffectInstance : Ordering.natural().sortedCopy(collection)) {
-                StatusEffect statusEffect = statusEffectInstance.getEffect();
-                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-                this.minecraft.getTextureManager().bind(MENU_LOCATION);
-                this.drawTexture(i, j, 0, 166, 140, 32);
-                if (statusEffect.hasIcon()) {
-                    int m = statusEffect.getIconIndex();
-                    this.drawTexture(i + 6, j + 7, m % 12 * 18, 198 + m / 12 * 18, 18, 18);
-                }
+            Iterable<StatusEffectInstance> iterable = Ordering.natural().sortedCopy(collection);
+            this.m_18608574(i, j, iterable);
+            this.m_47336946(i, j, iterable);
+            this.m_77236751(i, j, iterable);
+        }
+    }
 
-                String string = I18n.translate(statusEffect.getTranslationKey());
-                if (statusEffectInstance.getAmplifier() >= 1 && statusEffectInstance.getAmplifier() <= 9) {
-                    string = string + ' ' + I18n.translate("enchantment.level." + (statusEffectInstance.getAmplifier() + 1));
-                }
+    private void m_18608574(int i, int j, Iterable<StatusEffectInstance> iterable) {
+        this.minecraft.getTextureManager().bind(MENU_LOCATION);
+        int k = this.y;
 
-                this.textRenderer.drawWithShadow(string, i + 10 + 18, j + 6, 16777215);
-                String string2 = StatusEffectUtils.getDurationText(statusEffectInstance, 1.0F);
-                this.textRenderer.drawWithShadow(string2, i + 10 + 18, j + 6 + 10, 8355711);
-                j += l;
+        for (StatusEffectInstance statusEffectInstance : iterable) {
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            this.drawTexture(i, k, 0, 166, 140, 32);
+            k += j;
+        }
+    }
+
+    private void m_47336946(int i, int j, Iterable<StatusEffectInstance> iterable) {
+        this.minecraft.getTextureManager().bind(TextureAtlas.f_90616538);
+        C_09408996 c_09408996 = this.minecraft.m_02092862();
+        int k = this.y;
+
+        for (StatusEffectInstance statusEffectInstance : iterable) {
+            StatusEffect statusEffect = statusEffectInstance.getEffect();
+            this.drawSprite(i + 6, k + 7, c_09408996.m_16495231(statusEffect), 18, 18);
+            k += j;
+        }
+    }
+
+    private void m_77236751(int i, int j, Iterable<StatusEffectInstance> iterable) {
+        int k = this.y;
+
+        for (StatusEffectInstance statusEffectInstance : iterable) {
+            String string = I18n.translate(statusEffectInstance.getEffect().getTranslationKey());
+            if (statusEffectInstance.getAmplifier() >= 1 && statusEffectInstance.getAmplifier() <= 9) {
+                string = string + ' ' + I18n.translate("enchantment.level." + (statusEffectInstance.getAmplifier() + 1));
             }
+
+            this.textRenderer.drawWithShadow(string, i + 10 + 18, k + 6, 16777215);
+            String string2 = StatusEffectUtils.getDurationText(statusEffectInstance, 1.0F);
+            this.textRenderer.drawWithShadow(string2, i + 10 + 18, k + 6 + 10, 8355711);
+            k += j;
         }
     }
 }

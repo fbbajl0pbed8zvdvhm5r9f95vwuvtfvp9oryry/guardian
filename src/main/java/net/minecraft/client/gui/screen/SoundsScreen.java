@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.unmapped.C_22278918;
@@ -24,58 +25,39 @@ public class SoundsScreen extends Screen {
     protected void init() {
         this.name = I18n.translate("options.sounds.title");
         int i = 0;
-        this.addButton(
-            new C_22278918(
-                this.minecraft,
-                SoundCategory.MASTER.ordinal(),
-                this.width / 2 - 155 + i % 2 * 160,
-                this.height / 6 - 12 + 24 * (i >> 1),
-                SoundCategory.MASTER,
-                310
-            )
-        );
+        this.addButton(new C_22278918(this.minecraft, this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), SoundCategory.MASTER, 310));
         i += 2;
 
         for (SoundCategory soundCategory : SoundCategory.values()) {
             if (soundCategory != SoundCategory.MASTER) {
-                this.addButton(
-                    new C_22278918(
-                        this.minecraft, soundCategory.ordinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), soundCategory, 150
-                    )
-                );
+                this.addButton(new C_22278918(this.minecraft, this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), soundCategory, 150));
                 i++;
             }
         }
 
         this.addButton(
             new OptionButtonWidget(
-                201,
-                this.width / 2 - 75,
-                this.height / 6 - 12 + 24 * (++i >> 1),
-                GameOptions.Option.SHOW_SUBTITLES,
-                this.options.getAsString(GameOptions.Option.SHOW_SUBTITLES)
+                this.width / 2 - 75, this.height / 6 - 12 + 24 * (++i >> 1), 150, 20, Option.SHOW_SUBTITLES, Option.SHOW_SUBTITLES.m_71416015(this.options)
             ) {
                 @Override
                 public void click(double d, double e) {
-                    SoundsScreen.this.minecraft.options.set(GameOptions.Option.SHOW_SUBTITLES, 1);
-                    this.setMessage(SoundsScreen.this.minecraft.options.getAsString(GameOptions.Option.SHOW_SUBTITLES));
+                    Option.SHOW_SUBTITLES.m_79837481(SoundsScreen.this.minecraft.options);
+                    this.setMessage(Option.SHOW_SUBTITLES.m_71416015(SoundsScreen.this.minecraft.options));
                     SoundsScreen.this.minecraft.options.save();
                 }
             }
         );
-        this.addButton(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
-                SoundsScreen.this.minecraft.options.save();
                 SoundsScreen.this.minecraft.openScreen(SoundsScreen.this.parent);
             }
         });
     }
 
     @Override
-    public void close() {
+    public void removed() {
         this.minecraft.options.save();
-        super.close();
     }
 
     @Override

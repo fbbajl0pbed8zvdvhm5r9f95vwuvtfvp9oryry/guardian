@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.unmapped.C_33411697;
 
 public class OwnerHurtGoal extends TrackTargetGoal {
     private final TameableEntity pet;
@@ -27,7 +28,7 @@ public class OwnerHurtGoal extends TrackTargetGoal {
 
         this.target = livingEntity.getLastAttackedMob();
         int i = livingEntity.getLastAttackTime();
-        return i != this.ownerLastAttackedTime && this.canTarget(this.target, false) && this.pet.shouldAttack(this.target, livingEntity);
+        return i != this.ownerLastAttackedTime && this.canTarget(this.target, C_33411697.f_36661685) && this.pet.shouldAttack(this.target, livingEntity);
     }
 
     @Override

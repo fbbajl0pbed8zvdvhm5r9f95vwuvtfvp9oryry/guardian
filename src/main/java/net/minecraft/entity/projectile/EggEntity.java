@@ -16,8 +16,8 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class EggEntity extends C_17999321 {
-    public EggEntity(World world) {
-        super(EntityType.EGG, world);
+    public EggEntity(EntityType<? extends EggEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public EggEntity(World world, LivingEntity livingEntity) {
@@ -63,7 +63,7 @@ public class EggEntity extends C_17999321 {
                 }
 
                 for (int j = 0; j < i; j++) {
-                    ChickenEntity chickenEntity = new ChickenEntity(this.world);
+                    ChickenEntity chickenEntity = EntityType.CHICKEN.create(this.world);
                     chickenEntity.setBreedingAge(-24000);
                     chickenEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
                     this.world.addEntity(chickenEntity);

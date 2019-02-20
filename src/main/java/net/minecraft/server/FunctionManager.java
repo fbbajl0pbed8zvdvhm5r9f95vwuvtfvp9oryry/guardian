@@ -21,12 +21,11 @@ import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.tag.TagCollection;
 import net.minecraft.unmapped.C_75610005;
-import net.minecraft.util.Tickable;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class FunctionManager implements Tickable, C_75610005 {
+public class FunctionManager implements C_75610005 {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier TICK_TAG_LOCATION = new Identifier("tick");
     private static final Identifier LOAD_TAG_LOCATION = new Identifier("load");
@@ -64,8 +63,7 @@ public class FunctionManager implements Tickable, C_75610005 {
         return this.server.getCommandHandler().getDispatcher();
     }
 
-    @Override
-    public void tick() {
+    public void m_12407198() {
         this.server.m_87981447().push(TICK_TAG_LOCATION::toString);
 
         for (CommandFunction commandFunction : this.functions) {

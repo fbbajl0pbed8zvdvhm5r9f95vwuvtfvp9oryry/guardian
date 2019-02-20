@@ -20,8 +20,8 @@ public class RecipeBookTabButton extends ToggleButton {
     private final RecipeBookGroup tab;
     private float animationTime;
 
-    public RecipeBookTabButton(int i, RecipeBookGroup recipeBookGroup) {
-        super(i, 0, 0, 35, 27, false);
+    public RecipeBookTabButton(RecipeBookGroup recipeBookGroup) {
+        super(0, 0, 35, 27, false);
         this.tab = recipeBookGroup;
         this.setTexture(153, 2, 35, 0, RecipeBookGui.RECIPE_BOOK_LOCATION);
     }

@@ -9,6 +9,7 @@ import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.unmapped.C_16447690;
@@ -1396,7 +1397,7 @@ public class OceanMonumentPieces {
             int m = this.transformY(j);
             int n = this.transformZ(i, k);
             if (structureBox.contains(new BlockPos(l, m, n))) {
-                ElderGuardianEntity elderGuardianEntity = new ElderGuardianEntity(worldAccess.getWorld());
+                ElderGuardianEntity elderGuardianEntity = EntityType.ELDER_GUARDIAN.create(worldAccess.getWorld());
                 elderGuardianEntity.heal(elderGuardianEntity.getMaxHealth());
                 elderGuardianEntity.setPositionAndAngles(l + 0.5, m, n + 0.5, 0.0F, 0.0F);
                 elderGuardianEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(elderGuardianEntity)), C_31453009.STRUCTURE, null, null);

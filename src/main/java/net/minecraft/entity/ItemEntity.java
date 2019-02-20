@@ -35,12 +35,12 @@ public class ItemEntity extends Entity {
     private UUID owner;
     public final float bobOffset = (float)(Math.random() * Math.PI * 2.0);
 
-    public ItemEntity(World world) {
-        super(EntityType.ITEM, world);
+    public ItemEntity(EntityType<? extends ItemEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public ItemEntity(World world, double d, double e, double f) {
-        this(world);
+        this(EntityType.ITEM, world);
         this.setPosition(d, e, f);
         this.yaw = (float)(Math.random() * 360.0);
         this.velocityX = (float)(Math.random() * 0.2F - 0.1F);
@@ -152,7 +152,7 @@ public class ItemEntity extends Entity {
     }
 
     private void mergeWithNearbyItems() {
-        List<ItemEntity> list = this.world.getEntities(ItemEntity.class, this.getShape().grown(0.5, 0.0, 0.5));
+        List<ItemEntity> list = this.world.m_64906942(ItemEntity.class, this.getShape().grown(0.5, 0.0, 0.5));
         if (!list.isEmpty()) {
             for (ItemEntity itemEntity : list) {
                 this.mergeWith(itemEntity);

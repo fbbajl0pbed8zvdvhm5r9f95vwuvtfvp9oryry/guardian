@@ -6,7 +6,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public abstract class AmbientMobEntity extends MobEntity {
-    protected AmbientMobEntity(EntityType<?> entityType, World world) {
+    protected AmbientMobEntity(EntityType<? extends AmbientMobEntity> entityType, World world) {
         super(entityType, world);
     }
 

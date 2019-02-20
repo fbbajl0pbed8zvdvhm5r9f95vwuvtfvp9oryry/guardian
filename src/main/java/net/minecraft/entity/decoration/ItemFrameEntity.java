@@ -20,6 +20,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -36,8 +38,8 @@ public class ItemFrameEntity extends DecorationEntity {
     private static final DataAttribute<Integer> ROTATION = SyncedData.registerSerializer(ItemFrameEntity.class, DataSerializers.INTEGER);
     private float setDropChance = 1.0F;
 
-    public ItemFrameEntity(World world) {
-        super(EntityType.ITEM_FRAME, world);
+    public ItemFrameEntity(EntityType<? extends ItemFrameEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public ItemFrameEntity(World world, BlockPos blockPos, Direction direction) {
@@ -46,7 +48,7 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_42089492(C_76709098 c_76709098, C_40419101 c_40419101) {
         return 0.0F;
     }
 

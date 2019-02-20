@@ -24,6 +24,8 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -33,14 +35,14 @@ import net.minecraft.world.WorldAccess;
 public abstract class FishEntity extends WaterMobEntity {
     private static final DataAttribute<Boolean> FROM_BUCKET = SyncedData.registerSerializer(FishEntity.class, DataSerializers.BOOLEAN);
 
-    public FishEntity(EntityType<?> entityType, World world) {
+    public FishEntity(EntityType<? extends FishEntity> entityType, World world) {
         super(entityType, world);
         this.movementControl = new FishEntity.FishMovementControl(this);
     }
 
     @Override
-    public float getEyeHeight() {
-        return this.m_94915055() * 0.65F;
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
+        return c_40419101.f_84971353 * 0.65F;
     }
 
     @Override
@@ -102,7 +104,7 @@ public abstract class FishEntity extends WaterMobEntity {
     protected void initGoals() {
         super.initGoals();
         this.goalSelector.addGoal(0, new EscapeDangerGoal(this, 1.25));
-        this.goalSelector.addGoal(2, new FleeEntityGoal<>(this, PlayerEntity.class, 8.0F, 1.6, 1.4, EntityFilter.NOT_SPECTATOR));
+        this.goalSelector.addGoal(2, new FleeEntityGoal<>(this, PlayerEntity.class, 8.0F, 1.6, 1.4, EntityFilter.NOT_SPECTATOR::test));
         this.goalSelector.addGoal(4, new FishEntity.RandomSwimGoal(this));
     }
 

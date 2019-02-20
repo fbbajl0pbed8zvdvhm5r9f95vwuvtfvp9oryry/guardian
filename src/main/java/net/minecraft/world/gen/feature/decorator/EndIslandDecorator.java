@@ -19,6 +19,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.IronBarsBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderCrystalEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.unmapped.C_24859560;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -109,7 +110,7 @@ public class EndIslandDecorator extends Feature<C_24859560> {
             }
         }
 
-        EnderCrystalEntity enderCrystalEntity = new EnderCrystalEntity(worldAccess.getWorld());
+        EnderCrystalEntity enderCrystalEntity = EntityType.ENDER_CRYSTAL.create(worldAccess.getWorld());
         enderCrystalEntity.setBeamTarget(c_24859560.m_74509942());
         enderCrystalEntity.setInvulnerable(c_24859560.m_51264554());
         enderCrystalEntity.setPositionAndAngles(

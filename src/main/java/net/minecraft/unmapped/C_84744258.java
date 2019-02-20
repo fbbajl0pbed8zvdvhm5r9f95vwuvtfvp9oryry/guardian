@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
+import net.minecraft.block.IronBarsBlock;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.world.gen.Configuration;
@@ -25,6 +26,17 @@ public class C_84744258 {
                     new C_81010548(new C_85519546(Blocks.CAMPFIRE), C_54292313.f_35333305, Blocks.CAMPFIRE.defaultState().set(CampfireBlock.LIT, false)),
                     new C_81010548(new C_50275489(Blocks.COBBLESTONE, 0.08F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
                     new C_81010548(new C_50275489(Blocks.SPRUCE_LOG, 0.08F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.GLASS_PANE, 0.5F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
+                    new C_81010548(
+                        new C_26953397(Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.NORTH, true).set(IronBarsBlock.SOUTH, true)),
+                        C_54292313.f_35333305,
+                        Blocks.BROWN_STAINED_GLASS_PANE.defaultState().set(IronBarsBlock.NORTH, true).set(IronBarsBlock.SOUTH, true)
+                    ),
+                    new C_81010548(
+                        new C_26953397(Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true)),
+                        C_54292313.f_35333305,
+                        Blocks.BROWN_STAINED_GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true)
+                    ),
                     new C_81010548(new C_50275489(Blocks.WHEAT, 0.3F), C_54292313.f_35333305, Blocks.PUMPKIN_STEM.defaultState()),
                     new C_81010548(new C_50275489(Blocks.WHEAT, 0.2F), C_54292313.f_35333305, Blocks.POTATOES.defaultState())
                 )

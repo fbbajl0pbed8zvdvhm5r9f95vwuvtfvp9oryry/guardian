@@ -26,8 +26,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -35,7 +33,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.minecraft.world.dimension.DimensionType;
 
 public abstract class MinecartEntity extends Entity {
     private static final DataAttribute<Integer> DAMAGE_WOBBLE_TICKS = SyncedData.registerSerializer(MinecartEntity.class, DataSerializers.INTEGER);
@@ -204,44 +201,7 @@ public abstract class MinecartEntity extends Entity {
             this.voidTick();
         }
 
-        if (!this.world.isClient && this.world instanceof ServerWorld) {
-            this.world.m_29372137().push("portal");
-            MinecraftServer minecraftServer = this.world.getServer();
-            int i = this.getMaxNetherPortalTime();
-            if (this.inPortal) {
-                if (minecraftServer.isNetherAllowed()) {
-                    if (!this.isRiding() && this.portalTime++ >= i) {
-                        this.portalTime = i;
-                        this.portalCooldown = this.getPortalCooldown();
-                        DimensionType dimensionType;
-                        if (this.world.dimension.getType() == DimensionType.NETHER) {
-                            dimensionType = DimensionType.OVERWORLD;
-                        } else {
-                            dimensionType = DimensionType.NETHER;
-                        }
-
-                        this.changeDimension(dimensionType);
-                    }
-
-                    this.inPortal = false;
-                }
-            } else {
-                if (this.portalTime > 0) {
-                    this.portalTime -= 4;
-                }
-
-                if (this.portalTime < 0) {
-                    this.portalTime = 0;
-                }
-            }
-
-            if (this.portalCooldown > 0) {
-                this.portalCooldown--;
-            }
-
-            this.world.m_29372137().pop();
-        }
-
+        this.m_07400438();
         if (this.world.isClient) {
             if (this.lerpSteps > 0) {
                 double d = this.x + (this.lerpX - this.x) / this.lerpSteps;
@@ -265,19 +225,19 @@ public abstract class MinecartEntity extends Entity {
                 this.velocityY -= 0.04F;
             }
 
-            int j = MathHelper.floor(this.x);
-            int k = MathHelper.floor(this.y);
-            int l = MathHelper.floor(this.z);
-            if (this.world.getBlockState(new BlockPos(j, k - 1, l)).is(BlockTags.RAILS)) {
-                k--;
+            int i = MathHelper.floor(this.x);
+            int j = MathHelper.floor(this.y);
+            int k = MathHelper.floor(this.z);
+            if (this.world.getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
+                j--;
             }
 
-            BlockPos blockPos = new BlockPos(j, k, l);
+            BlockPos blockPos = new BlockPos(i, j, k);
             BlockState blockState = this.world.getBlockState(blockPos);
             if (blockState.is(BlockTags.RAILS)) {
                 this.moveOnRail(blockPos, blockState);
                 if (blockState.getBlock() == Blocks.ACTIVATOR_RAIL) {
-                    this.onActivatorRail(j, k, l, blockState.get(PoweredRailBlock.POWERED));
+                    this.onActivatorRail(i, j, k, blockState.get(PoweredRailBlock.POWERED));
                 }
             } else {
                 this.moveOffRail();
@@ -286,16 +246,16 @@ public abstract class MinecartEntity extends Entity {
             this.checkBlockCollisions();
             this.pitch = 0.0F;
             double h = this.lastX - this.x;
-            double m = this.lastZ - this.z;
-            if (h * h + m * m > 0.001) {
-                this.yaw = (float)(MathHelper.fastAtan2(m, h) * 180.0 / Math.PI);
+            double l = this.lastZ - this.z;
+            if (h * h + l * l > 0.001) {
+                this.yaw = (float)(MathHelper.fastAtan2(l, h) * 180.0 / Math.PI);
                 if (this.flipped) {
                     this.yaw += 180.0F;
                 }
             }
 
-            double n = MathHelper.wrapDegrees(this.yaw - this.lastYaw);
-            if (n < -170.0 || n >= 170.0) {
+            double m = MathHelper.wrapDegrees(this.yaw - this.lastYaw);
+            if (m < -170.0 || m >= 170.0) {
                 this.yaw += 180.0F;
                 this.flipped = !this.flipped;
             }
@@ -304,8 +264,8 @@ public abstract class MinecartEntity extends Entity {
             if (this.getMinecartType() == MinecartEntity.Type.RIDEABLE && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.01) {
                 List<Entity> list = this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F), EntityFilter.canBePushedBy(this));
                 if (!list.isEmpty()) {
-                    for (int o = 0; o < list.size(); o++) {
-                        Entity entity = list.get(o);
+                    for (int n = 0; n < list.size(); n++) {
+                        Entity entity = list.get(n);
                         if (!(entity instanceof PlayerEntity)
                             && !(entity instanceof IronGolemEntity)
                             && !(entity instanceof MinecartEntity)

@@ -142,7 +142,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
             int l = this.pos.getY();
             int m = this.pos.getZ();
             Box box = new Box(k, l, m, k + 1, l + 1, m + 1).expand(d).expanded(0.0, this.world.getHeight(), 0.0);
-            List<PlayerEntity> list = this.world.getEntities(PlayerEntity.class, box);
+            List<PlayerEntity> list = this.world.m_64906942(PlayerEntity.class, box);
 
             for (PlayerEntity playerEntity : list) {
                 playerEntity.addStatusEffect(new StatusEffectInstance(this.primaryEffect, j, i, true, true));
@@ -236,7 +236,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
         }
 
         if (!this.world.isClient && l < this.levels) {
-            for (ServerPlayerEntity serverPlayerEntity : this.world.getEntities(ServerPlayerEntity.class, new Box(i, j, k, i, j - 4, k).grown(10.0, 5.0, 10.0))) {
+            for (ServerPlayerEntity serverPlayerEntity : this.world.m_64906942(ServerPlayerEntity.class, new Box(i, j, k, i, j - 4, k).grown(10.0, 5.0, 10.0))) {
                 CriterionTriggers.CONSTRUCT_BEACON.run(serverPlayerEntity, this);
             }
         }

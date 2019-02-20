@@ -22,8 +22,8 @@ import net.minecraft.world.explosion.Explosion;
 public class TntMinecartEntity extends MinecartEntity {
     private int fuseTicks = -1;
 
-    public TntMinecartEntity(World world) {
-        super(EntityType.TNT_MINECART, world);
+    public TntMinecartEntity(EntityType<? extends TntMinecartEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public TntMinecartEntity(World world, double d, double e, double f) {

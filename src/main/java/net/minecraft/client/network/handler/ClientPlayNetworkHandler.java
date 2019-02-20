@@ -109,6 +109,8 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.living.mob.monster.illager.EvokerFangsEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -217,7 +219,6 @@ import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RecipeS2CPacket;
 import net.minecraft.network.packet.s2c.play.RecipesS2CPacket;
@@ -274,6 +275,7 @@ import net.minecraft.unmapped.C_95129113;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
@@ -487,15 +489,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             entity.m_33357175(d, e, f);
             entity.pitch = addEntityS2CPacket.getPitch() * 360 / 256.0F;
             entity.yaw = addEntityS2CPacket.getYaw() * 360 / 256.0F;
-            Entity[] entitys = entity.getParts();
-            if (entitys != null) {
-                int j = i - entity.getNetworkId();
-
-                for (Entity entity41 : entitys) {
-                    entity41.setNetworkId(entity41.getNetworkId() + j);
-                }
-            }
-
             entity.setNetworkId(i);
             entity.setUuid(addEntityS2CPacket.getUuid());
             this.world.forceEntity(i, entity);
@@ -635,13 +628,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             entity.lastKnownX = entity.lastKnownX + entityMoveS2CPacket.getDx();
             entity.lastKnownY = entity.lastKnownY + entityMoveS2CPacket.getDy();
             entity.lastKnownZ = entity.lastKnownZ + entityMoveS2CPacket.getDz();
-            double d = entity.lastKnownX / 4096.0;
-            double e = entity.lastKnownY / 4096.0;
-            double f = entity.lastKnownZ / 4096.0;
+            Vec3d vec3d = EntityMoveS2CPacket.m_71627173(entity.lastKnownX, entity.lastKnownY, entity.lastKnownZ);
             if (!entity.isLogicalSideForUpdatingMovement()) {
-                float g = entityMoveS2CPacket.hasAngles() ? entityMoveS2CPacket.getYaw() * 360 / 256.0F : entity.yaw;
-                float h = entityMoveS2CPacket.hasAngles() ? entityMoveS2CPacket.getPitch() * 360 / 256.0F : entity.pitch;
-                entity.lerpPositionAndAngles(d, e, f, g, h, 3, false);
+                float f = entityMoveS2CPacket.hasAngles() ? entityMoveS2CPacket.getYaw() * 360 / 256.0F : entity.yaw;
+                float g = entityMoveS2CPacket.hasAngles() ? entityMoveS2CPacket.getPitch() * 360 / 256.0F : entity.pitch;
+                entity.lerpPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, f, g, 3, false);
                 entity.onGround = entityMoveS2CPacket.getOnGround();
             }
         }
@@ -884,12 +875,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
-    public void handlePlayerSleep(PlayerSleepS2CPacket playerSleepS2CPacket) {
-        PacketUtils.ensureOnSameThread(playerSleepS2CPacket, this, this.minecraft);
-        playerSleepS2CPacket.getPlayer(this.world).trySleep(playerSleepS2CPacket.getPos());
-    }
-
-    @Override
     public void handleAddMob(AddMobS2CPacket addMobS2CPacket) {
         PacketUtils.ensureOnSameThread(addMobS2CPacket, this, this.minecraft);
         double d = addMobS2CPacket.getX();
@@ -902,12 +887,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             livingEntity.m_33357175(d, e, f);
             livingEntity.bodyYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
             livingEntity.headYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
-            Entity[] entitys = livingEntity.getParts();
-            if (entitys != null) {
-                int i = addMobS2CPacket.getId() - livingEntity.getNetworkId();
+            if (livingEntity instanceof EnderDragonEntity) {
+                EnderDragonPart[] enderDragonParts = ((EnderDragonEntity)livingEntity).m_65445817();
 
-                for (Entity entity : entitys) {
-                    entity.setNetworkId(entity.getNetworkId() + i);
+                for (int i = 0; i < enderDragonParts.length; i++) {
+                    enderDragonParts[i].setNetworkId(i + addMobS2CPacket.getId());
                 }
             }
 
@@ -2118,7 +2102,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             boolean bl = (k & 1 << m) != 0;
             boolean bl2 = (l & 1 << m) != 0;
             if (bl || bl2) {
-                c_04050123.m_99490266(lightType, i, n, j, bl ? new ChunkNibbleStorage((byte[])iterator.next().clone()) : new ChunkNibbleStorage());
+                c_04050123.m_99490266(
+                    lightType, SectionPos.of(i, n, j), bl ? new ChunkNibbleStorage((byte[])iterator.next().clone()) : new ChunkNibbleStorage()
+                );
                 this.world.m_34980464(i, n, j);
             }
         }

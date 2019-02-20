@@ -11,7 +11,7 @@ public class RealmsEditBox extends RealmsGuiEventListener {
     private final TextFieldWidget proxy;
 
     public RealmsEditBox(int i, int j, int k, int l, int m) {
-        this.proxy = new TextFieldWidget(i, Minecraft.getInstance().textRenderer, j, k, l, m);
+        this.proxy = new TextFieldWidget(Minecraft.getInstance().textRenderer, j, k, l, m);
     }
 
     public String m_22283783() {

@@ -26,13 +26,13 @@ import java.nio.ByteOrder;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
@@ -60,6 +60,7 @@ import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screen.OutOfMemoryScreen;
+import net.minecraft.client.gui.screen.Overlay;
 import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SleepingChatScreen;
@@ -71,8 +72,11 @@ import net.minecraft.client.gui.toast.ToastGui;
 import net.minecraft.client.main.RunArgs;
 import net.minecraft.client.network.handler.ClientLoginNetworkHandler;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
+import net.minecraft.client.options.AmbientOcclusionMode;
+import net.minecraft.client.options.CloudRenderMode;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
+import net.minecraft.client.options.Option;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.ItemInHandRenderer;
@@ -113,7 +117,7 @@ import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.living.ArmorStandEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.ChatVisibility;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -150,6 +154,7 @@ import net.minecraft.tag.ItemTags;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.KeyBindingText;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_09408996;
 import net.minecraft.unmapped.C_22463526;
 import net.minecraft.unmapped.C_25970914;
 import net.minecraft.unmapped.C_26729904;
@@ -237,6 +242,8 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     public TextRenderer textRenderer;
     @Nullable
     public Screen screen;
+    @Nullable
+    public Overlay overlay;
     public GameRenderer gameRenderer;
     public DebugRenderer debugRenderer;
     protected int attackCooldown;
@@ -286,6 +293,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     private ModelManager modelManager;
     private BlockRenderDispatcher blockRenderer;
     private C_52526630 f_86430456;
+    private C_09408996 f_03548195;
     private final ToastGui toasts;
     private final C_56360206 f_46043779 = new C_56360206(this);
     private volatile boolean running = true;
@@ -296,6 +304,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     private final Tutorial tutorial;
     private boolean focussed;
     private final Queue<Runnable> f_34849904 = Queues.newConcurrentLinkedQueue();
+    private CompletableFuture<Void> f_89659111;
     private String openProfilerSection = "root";
 
     public Minecraft(RunArgs runArgs) {
@@ -430,10 +439,17 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.renderTarget = new RenderTarget(this.window.getWidth(), this.window.getHeight(), true, IS_MAC);
         this.renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.resourceManager = new SimpleReloadableResourceManager(PackType.CLIENT_RESOURCES, this.thread);
+        this.options.loadResourcePacks(this.packRepository);
+        this.packRepository.reload();
+        List<Pack> list = this.packRepository.getSelected().stream().map(UnopenedPack::build).collect(Collectors.toList());
+
+        for (Pack pack : list) {
+            this.resourceManager.add(pack);
+        }
+
         this.languageManager = new LanguageManager(this.options.language);
         this.resourceManager.addListener(this.languageManager);
-        this.options.loadResourcePacks(this.packRepository);
-        this.reloadResources();
+        this.languageManager.reload(list);
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.addListener(this.textureManager);
         this.onFramebufferResize();
@@ -445,7 +461,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.resourceManager.addListener(this.f_77560420);
         this.musicManager = new MusicManager(this);
         this.fontManager = new FontManager(this.textureManager, this.isUnicode());
-        this.resourceManager.addListener(this.fontManager);
+        this.resourceManager.addListener(this.fontManager.m_81272309());
         this.textRenderer = this.fontManager.getFont(DEFAULT_FONT_LOCATION);
         if (this.options.language != null) {
             this.textRenderer.setBidirectional(this.languageManager.isBidirectional());
@@ -492,6 +508,8 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.resourceManager.addListener(this.particleManager);
         this.f_86430456 = new C_52526630(this.textureManager);
         this.resourceManager.addListener(this.f_86430456);
+        this.f_03548195 = new C_09408996(this.textureManager);
+        this.resourceManager.addListener(this.f_03548195);
         this.gui = new GameGui(this);
         this.debugRenderer = new DebugRenderer(this);
         GLX.setErrorCallback(this::m_35961997);
@@ -502,18 +520,18 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
 
         this.window.setVsync(this.options.vsync);
         this.window.setDefaultGlErrorCallback();
-        this.openScreen(
-            new C_43624480(this.resourceManager.m_24284863(Utils.m_82786589(), this, CompletableFuture.completedFuture(C_75765617.INSTANCE)), c_43624480 -> {
-                if (this.startupServerAddress != null) {
-                    this.openScreen(new ConnectScreen(new TitleScreen(), this, this.startupServerAddress, this.startupServerPort));
-                } else {
-                    this.openScreen(new TitleScreen(c_43624480.m_68212926(), 1000L));
-                }
+        if (this.startupServerAddress != null) {
+            this.openScreen(new ConnectScreen(new TitleScreen(), this, this.startupServerAddress, this.startupServerPort));
+        } else {
+            this.openScreen(new TitleScreen(true));
+        }
 
+        this.m_63463220(
+            new C_43624480(this, this.resourceManager.m_24284863(Utils.m_82786589(), this, CompletableFuture.completedFuture(C_75765617.INSTANCE)), () -> {
                 if (SharedConstants.isDevelopment) {
                     this.m_09234973();
                 }
-            })
+            }, false)
         );
     }
 
@@ -623,28 +641,27 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         return this.options.forceUnicodeFont;
     }
 
-    public void reloadResources() {
-        this.packRepository.reload();
-        List<Pack> list = this.packRepository.getSelected().stream().map(UnopenedPack::build).collect(Collectors.toList());
-        if (this.server != null) {
-            this.server.reloadResources();
-        }
+    public CompletableFuture<Void> reloadResources() {
+        if (this.f_89659111 != null) {
+            return this.f_89659111;
+        } else {
+            CompletableFuture<Void> completableFuture = new CompletableFuture<>();
+            if (this.overlay instanceof C_43624480) {
+                this.f_89659111 = completableFuture;
+                return completableFuture;
+            } else {
+                this.packRepository.reload();
+                List<Pack> list = this.packRepository.getSelected().stream().map(UnopenedPack::build).collect(Collectors.toList());
+                this.m_63463220(new C_43624480(this, this.resourceManager.m_73356589(Utils.m_82786589(), this, f_18070949, list), () -> {
+                    this.languageManager.reload(list);
+                    if (this.worldRenderer != null) {
+                        this.worldRenderer.reload();
+                    }
 
-        try {
-            this.m_49526158(this.resourceManager.reload(Utils.m_82786589(), this, list, f_18070949));
-        } catch (RuntimeException runtimeException) {
-            LOGGER.info("Caught error stitching, removing all assigned resourcepacks", runtimeException);
-            this.packRepository.select(Collections.emptyList());
-            List<Pack> list2 = this.packRepository.getSelected().stream().map(UnopenedPack::build).collect(Collectors.toList());
-            this.m_49526158(this.resourceManager.reload(Utils.m_82786589(), this, list2, f_18070949));
-            this.options.resourcePacks.clear();
-            this.options.incompatibleResourcePacks.clear();
-            this.options.save();
-        }
-
-        this.languageManager.reload(list);
-        if (this.worldRenderer != null) {
-            this.worldRenderer.reload();
+                    completableFuture.complete(null);
+                }, true));
+                return completableFuture;
+            }
         }
     }
 
@@ -705,7 +722,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     @Nullable
     @Override
     public GuiEventListener getFocused() {
-        return this.screen;
+        return this.overlay == null ? this.screen : null;
     }
 
     public void openScreen(@Nullable Screen screen) {
@@ -734,6 +751,10 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             this.soundManager.resume();
             this.mouseHandler.grabMouse();
         }
+    }
+
+    public void m_63463220(@Nullable Overlay overlay) {
+        this.overlay = overlay;
     }
 
     public void shutdown() {
@@ -772,6 +793,9 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             this.worldRenderer.close();
             this.soundManager.close();
             this.packRepository.close();
+            this.particleManager.close();
+            this.f_03548195.close();
+            this.f_86430456.close();
             Utils.m_29048105();
         } finally {
             this.screenManager.close();
@@ -785,6 +809,12 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         this.profiler.start();
         if (GLX.shouldWindowClose(this.window)) {
             this.stop();
+        }
+
+        if (this.f_89659111 != null && !(this.overlay instanceof C_43624480)) {
+            CompletableFuture<Void> completableFuture = this.f_89659111;
+            this.f_89659111 = null;
+            this.reloadResources().thenRun(() -> completableFuture.complete(null));
         }
 
         Runnable runnable;
@@ -850,7 +880,9 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         Thread.yield();
         this.window.setGlErrorSection("Post render");
         this.fpsCounter++;
-        boolean bl2 = this.isSingleplayer() && this.screen != null && this.screen.shouldPauseGame() && !this.server.isPublished();
+        boolean bl2 = this.isSingleplayer()
+            && (this.screen != null && this.screen.shouldPauseGame() || this.overlay != null && this.overlay.isPauseScreen())
+            && !this.server.isPublished();
         if (this.paused != bl2) {
             if (this.paused) {
                 this.pauseTickDelta = this.timer.partialTick;
@@ -872,10 +904,12 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
                 currentFps,
                 RenderChunk.updateCounter,
                 RenderChunk.updateCounter == 1 ? "" : "s",
-                this.options.fpsLimit == GameOptions.Option.FRAMERATE_LIMIT.getMax() ? "inf" : this.options.fpsLimit,
+                this.options.fpsLimit == Option.FRANERATE_LIMIT.getMaxValue() ? "inf" : this.options.fpsLimit,
                 this.options.vsync ? " vsync" : "",
                 this.options.fancyGraphics ? "" : " fast",
-                this.options.cloudRenderMode == 0 ? "" : (this.options.cloudRenderMode == 1 ? " fast-clouds" : " fancy-clouds"),
+                this.options.cloudRenderMode == CloudRenderMode.OFF
+                    ? ""
+                    : (this.options.cloudRenderMode == CloudRenderMode.FAST ? " fast-clouds" : " fancy-clouds"),
                 GLX.m_14995630() ? " vbo" : ""
             );
             RenderChunk.updateCounter = 0;
@@ -925,11 +959,11 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     }
 
     private int getMaxFps() {
-        return this.world == null && this.screen != null ? 60 : this.window.getMaxFps();
+        return this.world != null || this.screen == null && this.overlay == null ? this.window.getMaxFps() : 60;
     }
 
     private boolean isMaxFpsUnderFramerateLimitOption() {
-        return this.getMaxFps() < GameOptions.Option.FRAMERATE_LIMIT.getMax();
+        return this.getMaxFps() < Option.FRANERATE_LIMIT.getMaxValue();
     }
 
     public void cleanHeap() {
@@ -1243,7 +1277,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             this.gui.m_05966955();
         }
 
-        if (this.screen == null || this.screen.passEvents) {
+        if (this.overlay == null && (this.screen == null || this.screen.passEvents)) {
             this.profiler.swap("GLFW events");
             GLX.m_02537969();
             this.handleKeyBindings();
@@ -1276,8 +1310,8 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         }
 
         if (!this.paused) {
-            this.musicManager.tick();
-            this.soundManager.tick();
+            this.musicManager.m_50878336();
+            this.soundManager.m_92084301();
         }
 
         if (this.world != null) {
@@ -1379,13 +1413,13 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             }
         }
 
-        boolean bl3 = this.options.chatVisibility != PlayerEntity.ChatVisibility.HIDDEN;
+        boolean bl3 = this.options.chatVisibility != ChatVisibility.HIDDEN;
         if (bl3) {
             while (this.options.chatKey.consumeClick()) {
                 this.openScreen(new ChatScreen());
             }
 
-            if (this.screen == null && this.options.commandKey.consumeClick()) {
+            if (this.screen == null && this.overlay == null && this.options.commandKey.consumeClick()) {
                 this.openScreen(new ChatScreen("/"));
             }
         }
@@ -1587,7 +1621,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     }
 
     public static boolean isAmbientOcclusionEnabled() {
-        return INSTANCE != null && INSTANCE.options.ambientOcclusion != 0;
+        return INSTANCE != null && INSTANCE.options.ambientOcclusion != AmbientOcclusionMode.OFF;
     }
 
     private void doPick() {
@@ -1767,8 +1801,8 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         return INSTANCE;
     }
 
-    public CompletableFuture<Object> reloadResourcesAsync() {
-        return this.submitAsync(this::reloadResources);
+    public CompletableFuture<Void> reloadResourcesAsync() {
+        return this.submit(this::reloadResources).thenCompose(completableFuture -> (CompletionStage<Void>)completableFuture);
     }
 
     @Override
@@ -2043,6 +2077,10 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         return this.f_86430456;
     }
 
+    public C_09408996 m_02092862() {
+        return this.f_03548195;
+    }
+
     @Override
     public void onFocusChange(boolean bl) {
         this.focussed = bl;
@@ -2058,6 +2096,11 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
 
     public C_55117267 m_59486877() {
         return this.f_77560420;
+    }
+
+    @Nullable
+    public Overlay m_45915379() {
+        return this.overlay;
     }
 }
 

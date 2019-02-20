@@ -174,11 +174,11 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     protected void m_00099044(RealmsGuiEventListener realmsGuiEventListener) {
-        this.proxy.m_46202380(realmsGuiEventListener.m_32960168());
+        this.proxy.m_79018430(realmsGuiEventListener.m_32960168());
     }
 
     public void m_58164765() {
-        this.proxy.m_71047911();
+        this.proxy.m_24603826();
     }
 
     public RealmsEditBox m_97368964(int i, int j, int k, int l, int m) {

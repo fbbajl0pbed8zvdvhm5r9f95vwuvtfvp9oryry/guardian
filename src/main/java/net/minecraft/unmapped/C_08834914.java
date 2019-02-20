@@ -9,6 +9,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
 
@@ -32,8 +33,8 @@ public class C_08834914 implements Packet<ClientPlayPacketHandler> {
         this.f_56326941 = Lists.newArrayList();
 
         for (int i = 0; i < 18; i++) {
-            ChunkNibbleStorage chunkNibbleStorage = c_04050123.m_29793286(LightType.SKY).m_51678358(this.f_96034083, -1 + i, this.f_15802942);
-            ChunkNibbleStorage chunkNibbleStorage2 = c_04050123.m_29793286(LightType.BLOCK).m_51678358(this.f_96034083, -1 + i, this.f_15802942);
+            ChunkNibbleStorage chunkNibbleStorage = c_04050123.m_29793286(LightType.SKY).m_51678358(SectionPos.of(chunkPos, -1 + i));
+            ChunkNibbleStorage chunkNibbleStorage2 = c_04050123.m_29793286(LightType.BLOCK).m_51678358(SectionPos.of(chunkPos, -1 + i));
             if (chunkNibbleStorage != null) {
                 if (chunkNibbleStorage.m_89775998()) {
                     this.f_27327841 |= 1 << i;
@@ -64,7 +65,7 @@ public class C_08834914 implements Packet<ClientPlayPacketHandler> {
 
         for (int k = 0; k < 18; k++) {
             if ((this.f_96146383 & 1 << k) != 0) {
-                ChunkNibbleStorage chunkNibbleStorage = c_04050123.m_29793286(LightType.SKY).m_51678358(this.f_96034083, -1 + k, this.f_15802942);
+                ChunkNibbleStorage chunkNibbleStorage = c_04050123.m_29793286(LightType.SKY).m_51678358(SectionPos.of(chunkPos, -1 + k));
                 if (chunkNibbleStorage != null && !chunkNibbleStorage.m_89775998()) {
                     this.f_72971596.add((byte[])chunkNibbleStorage.getData().clone());
                 } else {
@@ -76,7 +77,7 @@ public class C_08834914 implements Packet<ClientPlayPacketHandler> {
             }
 
             if ((this.f_35274636 & 1 << k) != 0) {
-                ChunkNibbleStorage chunkNibbleStorage2 = c_04050123.m_29793286(LightType.BLOCK).m_51678358(this.f_96034083, -1 + k, this.f_15802942);
+                ChunkNibbleStorage chunkNibbleStorage2 = c_04050123.m_29793286(LightType.BLOCK).m_51678358(SectionPos.of(chunkPos, -1 + k));
                 if (chunkNibbleStorage2 != null && !chunkNibbleStorage2.m_89775998()) {
                     this.f_56326941.add((byte[])chunkNibbleStorage2.getData().clone());
                 } else {

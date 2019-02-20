@@ -1,55 +1,34 @@
 package net.minecraft.entity.ai.goal;
 
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityFilter;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
-import net.minecraft.entity.living.mob.monster.CreeperEntity;
-import net.minecraft.entity.living.mob.monster.SkeletonEntity;
-import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.unmapped.C_33411697;
 import net.minecraft.util.math.Box;
 
 public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
     protected final Class<T> targetType;
     protected final int chanceToStartGoal;
-    protected final ActiveTargetGoal.EntityDistanceComparator comparator;
-    protected final Predicate<? super T> targetFilter;
-    protected T target;
+    protected LivingEntity target;
+    protected C_33411697 targetFilter;
 
-    public ActiveTargetGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, boolean bl) {
-        this(pathFinderMobEntity, class_, bl, false);
+    public ActiveTargetGoal(MobEntity mobEntity, Class<T> class_, boolean bl) {
+        this(mobEntity, class_, bl, false);
     }
 
-    public ActiveTargetGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, boolean bl, boolean bl2) {
-        this(pathFinderMobEntity, class_, 10, bl, bl2, null);
+    public ActiveTargetGoal(MobEntity mobEntity, Class<T> class_, boolean bl, boolean bl2) {
+        this(mobEntity, class_, 10, bl, bl2, null);
     }
 
-    public ActiveTargetGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, int i, boolean bl, boolean bl2, @Nullable Predicate<? super T> predicate) {
-        super(pathFinderMobEntity, bl, bl2);
+    public ActiveTargetGoal(MobEntity mobEntity, Class<T> class_, int i, boolean bl, boolean bl2, @Nullable Predicate<LivingEntity> predicate) {
+        super(mobEntity, bl, bl2);
         this.targetType = class_;
         this.chanceToStartGoal = i;
-        this.comparator = new ActiveTargetGoal.EntityDistanceComparator(pathFinderMobEntity);
         this.setControls(1);
-        this.targetFilter = livingEntity -> {
-            if (livingEntity == null) {
-                return false;
-            } else if (predicate != null && !predicate.test(livingEntity)) {
-                return false;
-            } else {
-                return !EntityFilter.NOT_SPECTATOR.test(livingEntity) ? false : this.canTarget(livingEntity, false);
-            }
-        };
+        this.targetFilter = new C_33411697().m_19840068(this.getFollowRange()).m_83486930(predicate);
     }
 
     @Override
@@ -58,67 +37,36 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
             return false;
         }
 
-        if (this.targetType != PlayerEntity.class && this.targetType != ServerPlayerEntity.class) {
-            List<T> list = this.mob.world.getEntities(this.targetType, this.getSearchBox(this.getFollowRange()), this.targetFilter);
-            if (list.isEmpty()) {
-                return false;
-            }
-
-            Collections.sort(list, this.comparator);
-            this.target = list.get(0);
-            return true;
-        } else {
-            this.target = (T)this.mob
-                .world
-                .getNearestPlayer(
-                    this.mob.x,
-                    this.mob.y + this.mob.getEyeHeight(),
-                    this.mob.z,
-                    this.getFollowRange(),
-                    this.getFollowRange(),
-                    new Function<PlayerEntity, Double>() {
-                        @Nullable
-                        public Double apply(@Nullable PlayerEntity playerEntity) {
-                            ItemStack itemStack = playerEntity.getEquipment(EquipmentSlot.HEAD);
-                            return (!(ActiveTargetGoal.this.mob instanceof SkeletonEntity) || itemStack.getItem() != Items.SKELETON_SKULL)
-                                    && (!(ActiveTargetGoal.this.mob instanceof ZombieEntity) || itemStack.getItem() != Items.ZOMBIE_HEAD)
-                                    && (!(ActiveTargetGoal.this.mob instanceof CreeperEntity) || itemStack.getItem() != Items.CREEPER_HEAD)
-                                ? 1.0
-                                : 0.5;
-                        }
-                    },
-                    this.targetFilter
-                );
-            return this.target != null;
-        }
+        this.m_81497804();
+        return this.target != null;
     }
 
     protected Box getSearchBox(double d) {
         return this.mob.getShape().grown(d, 4.0, d);
     }
 
+    protected void m_81497804() {
+        if (this.targetType != PlayerEntity.class && this.targetType != ServerPlayerEntity.class) {
+            this.target = this.mob
+                .world
+                .m_51778944(
+                    this.targetType,
+                    this.targetFilter,
+                    this.mob,
+                    this.mob.x,
+                    this.mob.y + this.mob.getEyeHeight(),
+                    this.mob.z,
+                    this.getSearchBox(this.getFollowRange())
+                );
+        } else {
+            this.target = this.mob.world.m_36344344(this.targetFilter, this.mob, this.mob.x, this.mob.y + this.mob.getEyeHeight(), this.mob.z);
+        }
+    }
+
     @Override
     public void start() {
         this.mob.setAttackTarget(this.target);
         super.start();
-    }
-
-    public static class EntityDistanceComparator implements Comparator<Entity> {
-        private final Entity entity;
-
-        public EntityDistanceComparator(Entity entity) {
-            this.entity = entity;
-        }
-
-        public int compare(Entity entity, Entity entity2) {
-            double d = this.entity.squaredDistanceTo(entity);
-            double e = this.entity.squaredDistanceTo(entity2);
-            if (d < e) {
-                return -1;
-            } else {
-                return d > e ? 1 : 0;
-            }
-        }
     }
 }
 

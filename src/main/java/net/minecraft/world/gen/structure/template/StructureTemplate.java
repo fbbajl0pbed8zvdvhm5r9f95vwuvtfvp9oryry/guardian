@@ -103,7 +103,7 @@ public class StructureTemplate {
     }
 
     private void fillEntities(World world, BlockPos blockPos, BlockPos blockPos2) {
-        List<Entity> list = world.getEntities(Entity.class, new Box(blockPos, blockPos2), entityx -> !(entityx instanceof PlayerEntity));
+        List<Entity> list = world.m_07436051(Entity.class, new Box(blockPos, blockPos2), entityx -> !(entityx instanceof PlayerEntity));
         this.entities.clear();
 
         for (Entity entity : list) {

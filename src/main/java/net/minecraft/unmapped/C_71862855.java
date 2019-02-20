@@ -10,6 +10,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
@@ -37,7 +38,7 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
     @Override
     protected void m_88520906(long l) {
         this.f_09061425.m_12183393();
-        if (this.f_09061425.m_01360377(BlockPos.blockToSectionPos(l))) {
+        if (this.f_09061425.m_01360377(SectionPos.blockToSectionPos(l))) {
             super.m_88520906(l);
         }
     }
@@ -74,10 +75,10 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
         if (!BlockPos.m_78903109(l) && !BlockPos.m_78903109(m)) {
             this.f_12982914.set(l);
             this.f_10105491.set(m);
-            int i = this.f_12982914.getX() >> 4;
-            int j = this.f_12982914.getZ() >> 4;
-            int k = this.f_10105491.getX() >> 4;
-            int n = this.f_10105491.getZ() >> 4;
+            int i = SectionPos.blockToSectionCoord(this.f_12982914.getX());
+            int j = SectionPos.blockToSectionCoord(this.f_12982914.getZ());
+            int k = SectionPos.blockToSectionCoord(this.f_10105491.getX());
+            int n = SectionPos.blockToSectionCoord(this.f_10105491.getZ());
             BlockView blockView = this.m_46682929(k, n);
             if (blockView == null) {
                 return 16;
@@ -126,7 +127,7 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
 
     @Override
     protected boolean m_19391488(long l) {
-        return l == -1L;
+        return l == Long.MAX_VALUE;
     }
 
     @Override
@@ -136,11 +137,16 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
 
     @Override
     protected int m_46092813(long l) {
-        return l == -1L ? 0 : 15 - this.f_09061425.m_20335006(l);
+        return l == Long.MAX_VALUE ? 0 : 15 - this.f_09061425.m_20335006(l);
     }
 
     protected int m_69599760(ChunkNibbleStorage chunkNibbleStorage, long l) {
-        return 15 - chunkNibbleStorage.get(BlockPos.parseX(l) & 15, BlockPos.parseY(l) & 15, BlockPos.parseZ(l) & 15);
+        return 15
+            - chunkNibbleStorage.get(
+                SectionPos.blockToLocalCoord(BlockPos.parseX(l)),
+                SectionPos.blockToLocalCoord(BlockPos.parseY(l)),
+                SectionPos.blockToLocalCoord(BlockPos.parseZ(l))
+            );
     }
 
     @Override
@@ -183,16 +189,14 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
         return i;
     }
 
-    protected void m_72142591(int i, int j, int k, ChunkNibbleStorage chunkNibbleStorage) {
-        long l = BlockPos.toLong(i << 4, j << 4, k << 4);
+    protected void m_72142591(long l, ChunkNibbleStorage chunkNibbleStorage) {
         this.f_09061425.m_71452856(l, chunkNibbleStorage);
     }
 
     @Nullable
     @Override
-    public ChunkNibbleStorage m_51678358(int i, int j, int k) {
-        long l = BlockPos.toLong(i << 4, j << 4, k << 4);
-        return this.f_09061425.m_46496608(l, false);
+    public ChunkNibbleStorage m_51678358(SectionPos sectionPos) {
+        return this.f_09061425.m_46496608(sectionPos.toLong(), false);
     }
 
     @Override
@@ -218,13 +222,12 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
     }
 
     @Override
-    public void m_45169760(int i, int j, int k, boolean bl) {
-        long l = BlockPos.toLong(i << 4, j << 4, k << 4);
-        this.f_09061425.m_95147927(l, bl);
+    public void m_45169760(SectionPos sectionPos, boolean bl) {
+        this.f_09061425.m_95147927(sectionPos.toLong(), bl);
     }
 
-    public void m_33580596(int i, int j, boolean bl) {
-        long l = BlockPos.m_09104451(BlockPos.toLong(i << 4, 0, j << 4));
+    public void m_33580596(ChunkPos chunkPos, boolean bl) {
+        long l = SectionPos.m_66878152(SectionPos.toLong(chunkPos.x, 0, chunkPos.z));
         this.f_09061425.m_11807919(l, bl);
     }
 }

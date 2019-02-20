@@ -1950,6 +1950,13 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("X X")
             .m_16651950("has_leather", this.m_04657628(Items.LEATHER))
             .m_41812560(consumer);
+        C_16925493.m_82278975(Items.LEATHER_HORSE_ARMOR)
+            .m_43077635('X', Items.LEATHER)
+            .m_40798787("X X")
+            .m_40798787("XXX")
+            .m_40798787("X X")
+            .m_16651950("has_leather", this.m_04657628(Items.LEATHER))
+            .m_41812560(consumer);
         C_16925493.m_82278975(Blocks.LECTERN)
             .m_13762063('S', ItemTags.WOODEN_SLABS)
             .m_43077635('B', Blocks.BOOKSHELF)

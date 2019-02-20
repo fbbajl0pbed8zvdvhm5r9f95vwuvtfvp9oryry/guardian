@@ -23,7 +23,7 @@ public class UndeadHorseRenderer extends HorseBaseRenderer<HorseBaseEntity, Hors
     );
 
     public UndeadHorseRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new HorseModel<>(), 1.0F);
+        super(entityRenderDispatcher, new HorseModel<>(0.0F), 1.0F);
     }
 
     protected Identifier getTextureLocation(HorseBaseEntity horseBaseEntity) {

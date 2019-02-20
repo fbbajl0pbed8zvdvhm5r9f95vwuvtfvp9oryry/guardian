@@ -46,7 +46,7 @@ public class EndPortalBlock extends BlockWithBlockEntity {
                 blockState.m_61086433(world, blockPos),
                 BooleanOp.AND
             )) {
-            entity.changeDimension(DimensionType.THE_END);
+            entity.changeDimension(world.dimension.getType() == DimensionType.THE_END ? DimensionType.OVERWORLD : DimensionType.THE_END);
         }
     }
 

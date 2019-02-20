@@ -2,26 +2,23 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.options.DoubleOption;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.options.Option;
 
 @Environment(EnvType.CLIENT)
 public class DoubleOptionSliderWidget extends OptionSliderWidget {
-    private final GameOptions.Option option;
+    private final DoubleOption option;
 
-    public DoubleOptionSliderWidget(Minecraft minecraft, int i, int j, int k, GameOptions.Option option) {
-        this(minecraft, i, j, k, 150, 20, option);
-    }
-
-    public DoubleOptionSliderWidget(Minecraft minecraft, int i, int j, int k, int l, int m, GameOptions.Option option) {
-        super(i, j, k, l, m, minecraft, (float)option.normalize(minecraft.options.getFloat(option)));
-        this.option = option;
+    public DoubleOptionSliderWidget(GameOptions gameOptions, int i, int j, int k, int l, DoubleOption doubleOption) {
+        super(gameOptions, i, j, k, l, (float)doubleOption.m_33125844(doubleOption.m_45739383(gameOptions)));
+        this.option = doubleOption;
         this.update();
     }
 
     @Override
     public void renderButton(int i, int j, float f) {
-        if (this.option == GameOptions.Option.FULLSCREEN_RESOLUTION) {
+        if (this.option == Option.f_16117511) {
             this.update();
         }
 
@@ -30,14 +27,13 @@ public class DoubleOptionSliderWidget extends OptionSliderWidget {
 
     @Override
     protected void m_10325391() {
-        GameOptions gameOptions = this.f_53006817.options;
-        gameOptions.set(this.option, this.option.denormalize(this.value));
-        gameOptions.save();
+        this.option.m_61639644(this.options, this.option.m_12116496(this.value));
+        this.options.save();
     }
 
     @Override
     protected void update() {
-        this.setMessage(this.f_53006817.options.getAsString(this.option));
+        this.setMessage(this.option.asString(this.options));
     }
 }
 

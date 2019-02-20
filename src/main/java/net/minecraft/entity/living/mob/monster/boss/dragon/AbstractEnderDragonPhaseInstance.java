@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
-import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -54,7 +53,7 @@ public abstract class AbstractEnderDragonPhaseInstance implements EnderDragonPha
     }
 
     @Override
-    public float damage(EnderDragonPart enderDragonPart, DamageSource damageSource, float f) {
+    public float damage(DamageSource damageSource, float f) {
         return f;
     }
 

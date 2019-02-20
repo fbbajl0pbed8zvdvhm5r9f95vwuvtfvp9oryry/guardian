@@ -11,6 +11,7 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -19,8 +20,8 @@ import net.minecraft.world.World;
 public class ElderGuardianEntity extends GuardianEntity {
     public static final float f_71597251 = EntityType.ELDER_GUARDIAN.m_20079164() / EntityType.GUARDIAN.m_20079164();
 
-    public ElderGuardianEntity(World world) {
-        super(EntityType.ELDER_GUARDIAN, world);
+    public ElderGuardianEntity(EntityType<? extends ElderGuardianEntity> entityType, World world) {
+        super(entityType, world);
         this.setPersistent();
         if (this.wanderGoal != null) {
             this.wanderGoal.setInterval(400);
@@ -72,11 +73,8 @@ public class ElderGuardianEntity extends GuardianEntity {
         int i = 1200;
         if ((this.ticks + this.getNetworkId()) % 1200 == 0) {
             StatusEffect statusEffect = StatusEffects.MINING_FATIGUE;
-            List<ServerPlayerEntity> list = this.world
-                .getPlayers(
-                    ServerPlayerEntity.class,
-                    serverPlayerEntityx -> this.squaredDistanceTo(serverPlayerEntityx) < 2500.0 && serverPlayerEntityx.interactionManager.isSurvival()
-                );
+            List<ServerPlayerEntity> list = ((ServerWorld)this.world)
+                .m_18156285(serverPlayerEntityx -> this.squaredDistanceTo(serverPlayerEntityx) < 2500.0 && serverPlayerEntityx.interactionManager.isSurvival());
             int j = 2;
             int k = 6000;
             int l = 1200;
@@ -91,8 +89,8 @@ public class ElderGuardianEntity extends GuardianEntity {
             }
         }
 
-        if (!this.inVillage()) {
-            this.setVillagePosAndRadius(new BlockPos(this), 16);
+        if (!this.m_75982436()) {
+            this.m_31609154(new BlockPos(this), 16);
         }
     }
 }

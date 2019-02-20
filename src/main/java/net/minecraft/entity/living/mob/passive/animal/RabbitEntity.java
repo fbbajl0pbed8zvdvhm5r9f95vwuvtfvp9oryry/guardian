@@ -61,8 +61,8 @@ public class RabbitEntity extends AnimalEntity {
     private int jumpDelayTicks;
     private int ticksBeforeHungry;
 
-    public RabbitEntity(World world) {
-        super(EntityType.RABBIT, world);
+    public RabbitEntity(EntityType<? extends RabbitEntity> entityType, World world) {
+        super(entityType, world);
         this.jumpControl = new RabbitEntity.JumpControl(this);
         this.movementControl = new RabbitEntity.MovementControl(this);
         this.setSpeed(0.0);
@@ -300,7 +300,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     public RabbitEntity makeChild(PassiveEntity passiveEntity) {
-        RabbitEntity rabbitEntity = new RabbitEntity(this.world);
+        RabbitEntity rabbitEntity = EntityType.RABBIT.create(this.world);
         int i = this.getTypeFromPos(this.world);
         if (this.random.nextInt(20) != 0) {
             if (passiveEntity instanceof RabbitEntity && this.random.nextBoolean()) {
@@ -418,7 +418,7 @@ public class RabbitEntity extends AnimalEntity {
         }
     }
 
-    static class FleeEntityGoal<T extends Entity> extends net.minecraft.entity.ai.goal.FleeEntityGoal<T> {
+    static class FleeEntityGoal<T extends LivingEntity> extends net.minecraft.entity.ai.goal.FleeEntityGoal<T> {
         private final RabbitEntity rabbit;
 
         public FleeEntityGoal(RabbitEntity rabbitEntity, Class<T> class_, float f, double d, double e) {

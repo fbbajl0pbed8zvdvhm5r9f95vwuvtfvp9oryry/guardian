@@ -9,6 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
+import net.minecraft.resource.pack.Pack;
 
 public interface ResourceManager {
     @Environment(EnvType.CLIENT)
@@ -22,5 +23,8 @@ public interface ResourceManager {
     boolean m_12351820(Identifier identifier);
 
     Collection<Identifier> listResources(String string, Predicate<String> predicate);
+
+    @Environment(EnvType.CLIENT)
+    void add(Pack pack);
 }
 

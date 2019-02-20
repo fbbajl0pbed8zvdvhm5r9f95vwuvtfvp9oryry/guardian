@@ -1,12 +1,13 @@
 package net.minecraft.entity.living.player;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -48,7 +49,6 @@ import net.minecraft.entity.living.effect.StatusEffectUtils;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
-import net.minecraft.entity.living.mob.monster.boss.EnderDragon;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
@@ -88,6 +88,8 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -102,6 +104,16 @@ import net.minecraft.world.World;
 import net.minecraft.world.village.trade.TradeOffers;
 
 public abstract class PlayerEntity extends LivingEntity {
+    public static final C_40419101 f_23930182 = C_40419101.m_68431019(0.6F, 1.8F);
+    private static final Map<C_76709098, C_40419101> f_48397842 = ImmutableMap.<C_76709098, C_40419101>builder()
+        .put(C_76709098.STANDING, f_23930182)
+        .put(C_76709098.SLEEPING, f_41643368)
+        .put(C_76709098.FALL_FLYING, C_40419101.m_68431019(0.6F, 0.6F))
+        .put(C_76709098.SWIMMING, C_40419101.m_68431019(0.6F, 0.6F))
+        .put(C_76709098.SPIN_ATTACK, C_40419101.m_68431019(0.6F, 0.6F))
+        .put(C_76709098.SNEAKING, C_40419101.m_68431019(0.6F, 1.65F))
+        .put(C_76709098.DYING, C_40419101.m_41022179(0.2F, 0.2F))
+        .build();
     private static final DataAttribute<Float> ABSORPTION_AMOUNT = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.FLOAT);
     private static final DataAttribute<Integer> SCORE = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.INTEGER);
     protected static final DataAttribute<Byte> MODEL_PARTS = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.BYTE);
@@ -123,13 +135,7 @@ public abstract class PlayerEntity extends LivingEntity {
     public double capeX;
     public double capeY;
     public double capeZ;
-    protected boolean sleeping;
-    public BlockPos sleepingPos;
     private int sleepingTime;
-    public float sleepingCameraOffsetX;
-    @Environment(EnvType.CLIENT)
-    public float sleepingCameraOffsetY;
-    public float sleepingCameraOffsetZ;
     private boolean f_48541506;
     protected boolean isSubmergedInWater;
     private BlockPos spawnPoint;
@@ -142,9 +148,9 @@ public abstract class PlayerEntity extends LivingEntity {
     protected final float flyingSpeed = 0.02F;
     private int lastXpSoundTime;
     private final GameProfile profile;
-    private ItemStack lastItemInMainHand = ItemStack.EMPTY;
     @Environment(EnvType.CLIENT)
     private boolean reducedDebugInfo;
+    private ItemStack lastItemInMainHand = ItemStack.EMPTY;
     private final ItemCooldownManager itemCooldownManager = this.createCooldownManager();
     @Nullable
     public FishingBobberEntity fishingBobber;
@@ -197,12 +203,8 @@ public abstract class PlayerEntity extends LivingEntity {
                 this.sleepingTime = 100;
             }
 
-            if (!this.world.isClient) {
-                if (!this.checkSleepingPosition()) {
-                    this.wakeUp(true, true, false);
-                } else if (this.world.isSunny()) {
-                    this.wakeUp(false, true, true);
-                }
+            if (!this.world.isClient && this.world.isSunny()) {
+                this.wakeUp(false, true, true);
             }
         } else if (this.sleepingTime > 0) {
             this.sleepingTime++;
@@ -340,30 +342,28 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     protected void updatePlayerPose() {
-        float f;
-        float g;
+        C_76709098 c_76709098;
         if (this.isFallFlying()) {
-            f = 0.6F;
-            g = 0.6F;
+            c_76709098 = C_76709098.FALL_FLYING;
         } else if (this.isSleeping()) {
-            f = 0.2F;
-            g = 0.2F;
-        } else if (this.isSwimming() || this.isDoingSpinAttack()) {
-            f = 0.6F;
-            g = 0.6F;
+            c_76709098 = C_76709098.SLEEPING;
+        } else if (this.isSwimming()) {
+            c_76709098 = C_76709098.SWIMMING;
+        } else if (this.isDoingSpinAttack()) {
+            c_76709098 = C_76709098.SPIN_ATTACK;
         } else if (this.isSneaking()) {
-            f = 0.6F;
-            g = 1.65F;
+            c_76709098 = C_76709098.SNEAKING;
         } else {
-            f = 0.6F;
-            g = 1.8F;
+            c_76709098 = C_76709098.STANDING;
         }
 
-        if (f != this.m_64705399() || g != this.m_94915055()) {
+        C_76709098 c_767090987 = this.m_87790814();
+        if (c_767090987 != c_76709098) {
+            C_40419101 c_40419101 = this.m_60586373(c_76709098);
             Box box = this.getShape();
-            box = new Box(box.minX, box.minY, box.minZ, box.minX + f, box.minY + g, box.minZ + f);
+            box = new Box(box.minX, box.minY, box.minZ, box.minX + c_40419101.f_94317505, box.minY + c_40419101.f_84971353, box.minZ + c_40419101.f_94317505);
             if (this.world.hasNoCollisions(this, box)) {
-                this.setSize(f, g);
+                this.m_59065105(c_76709098);
             }
         }
     }
@@ -446,11 +446,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    protected boolean isDead() {
-        return this.getHealth() <= 0.0F || this.isSleeping();
-    }
-
     protected void closeMenu() {
         this.menu = this.playerMenu;
     }
@@ -478,20 +473,20 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void resetPos() {
+        this.m_59065105(C_76709098.STANDING);
+        super.resetPos();
+        this.setHealth(this.getMaxHealth());
+        this.deathTicks = 0;
+    }
+
     @Override
     protected void serverTickAi() {
         super.serverTickAi();
         this.updateArmSwing();
         this.headYaw = this.yaw;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void resetPos() {
-        this.setSize(0.6F, 1.8F);
-        super.resetPos();
-        this.setHealth(this.getMaxHealth());
-        this.deathTicks = 0;
     }
 
     @Override
@@ -594,7 +589,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void die(DamageSource damageSource) {
         super.die(damageSource);
-        this.setSize(0.2F, 0.2F);
         this.setPosition(this.x, this.y, this.z);
         this.velocityY = 0.1F;
         if ("Notch".equals(this.getName().getString())) {
@@ -759,7 +753,6 @@ public abstract class PlayerEntity extends LivingEntity {
         NbtList nbtList = nbtCompound.getList("Inventory", 10);
         this.inventory.readNbt(nbtList);
         this.inventory.selectedSlot = nbtCompound.getInt("SelectedItemSlot");
-        this.sleeping = nbtCompound.getBoolean("Sleeping");
         this.sleepingTime = nbtCompound.getShort("SleepTimer");
         this.xpProgress = nbtCompound.getFloat("XpP");
         this.xpLevel = nbtCompound.getInt("XpLevel");
@@ -770,11 +763,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         this.setScore(nbtCompound.getInt("Score"));
-        if (this.sleeping) {
-            this.sleepingPos = new BlockPos(this);
-            this.wakeUp(true, true, false);
-        }
-
         if (nbtCompound.contains("SpawnX", 99) && nbtCompound.contains("SpawnY", 99) && nbtCompound.contains("SpawnZ", 99)) {
             this.spawnPoint = new BlockPos(nbtCompound.getInt("SpawnX"), nbtCompound.getInt("SpawnY"), nbtCompound.getInt("SpawnZ"));
             this.respawnForced = nbtCompound.getBoolean("SpawnForced");
@@ -794,8 +782,14 @@ public abstract class PlayerEntity extends LivingEntity {
             this.setRightShoulderData(nbtCompound.getCompound("ShoulderEntityRight"));
         }
 
-        if (!this.world.isClient && this.world.m_53677758() != null && this.getEffects().keySet().contains(StatusEffects.BAD_OMEN)) {
-            this.world.m_53677758().m_35888662(this);
+        if (!this.world.isClient) {
+            if (this.world.m_53677758() != null && this.getEffects().keySet().contains(StatusEffects.BAD_OMEN)) {
+                this.world.m_53677758().m_35888662(this);
+            }
+
+            if (this.isSleeping()) {
+                this.stopSleeping();
+            }
         }
     }
 
@@ -805,7 +799,6 @@ public abstract class PlayerEntity extends LivingEntity {
         nbtCompound.putInt("DataVersion", SharedConstants.m_66841122().getWorldVersion());
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
-        nbtCompound.putBoolean("Sleeping", this.sleeping);
         nbtCompound.putShort("SleepTimer", (short)this.sleepingTime);
         nbtCompound.putFloat("XpP", this.xpProgress);
         nbtCompound.putInt("XpLevel", this.xpLevel);
@@ -844,10 +837,6 @@ public abstract class PlayerEntity extends LivingEntity {
         this.farFromPlayerTicks = 0;
         if (this.getHealth() <= 0.0F) {
             return false;
-        }
-
-        if (this.isSleeping() && !this.world.isClient) {
-            this.wakeUp(true, true, false);
         }
 
         this.dropShoulderEntities();
@@ -908,18 +897,6 @@ public abstract class PlayerEntity extends LivingEntity {
                 this.playSound(SoundEvents.ITEM_SHIELD_BREAK, 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
             }
         }
-    }
-
-    public float getArmorEquippedRatio() {
-        int i = 0;
-
-        for (ItemStack itemStack : this.inventory.armor) {
-            if (!itemStack.isEmpty()) {
-                i++;
-            }
-        }
-
-        return (float)i / this.inventory.armor.size();
     }
 
     @Override
@@ -1112,7 +1089,7 @@ public abstract class PlayerEntity extends LivingEntity {
                         if (bl4) {
                             float o = 1.0F + EnchantmentHelper.getSweepingDamageRatio(this) * f;
 
-                            for (LivingEntity livingEntity : this.world.getEntities(LivingEntity.class, entity.getShape().grown(1.0, 0.25, 1.0))) {
+                            for (LivingEntity livingEntity : this.world.m_64906942(LivingEntity.class, entity.getShape().grown(1.0, 0.25, 1.0))) {
                                 if (livingEntity != this
                                     && livingEntity != entity
                                     && !this.isAlliedTo(livingEntity)
@@ -1164,10 +1141,7 @@ public abstract class PlayerEntity extends LivingEntity {
                         ItemStack itemStack2 = this.getItemInMainHand();
                         Entity entity2 = entity;
                         if (entity instanceof EnderDragonPart) {
-                            EnderDragon enderDragon = ((EnderDragonPart)entity).dragon;
-                            if (enderDragon instanceof LivingEntity) {
-                                entity2 = (LivingEntity)enderDragon;
-                            }
+                            entity2 = ((EnderDragonPart)entity).dragon;
                         }
 
                         if (!itemStack2.isEmpty() && entity2 instanceof LivingEntity) {
@@ -1250,11 +1224,6 @@ public abstract class PlayerEntity extends LivingEntity {
     public void respawn() {
     }
 
-    @Override
-    public boolean isInWall() {
-        return !this.sleeping && super.isInWall();
-    }
-
     public boolean isLocal() {
         return false;
     }
@@ -1286,7 +1255,7 @@ public abstract class PlayerEntity extends LivingEntity {
                 double d = 8.0;
                 double e = 5.0;
                 List<MonsterEntity> list = this.world
-                    .getEntities(
+                    .m_07436051(
                         MonsterEntity.class,
                         new Box(
                             blockPos.getX() - 8.0,
@@ -1304,33 +1273,20 @@ public abstract class PlayerEntity extends LivingEntity {
             }
         }
 
-        if (this.isRiding()) {
-            this.stopRiding();
-        }
-
-        this.dropShoulderEntities();
-        this.clearStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
-        this.setSize(0.2F, 0.2F);
-        if (this.world.isChunkLoaded(blockPos)) {
-            float f = 0.5F + direction.getOffsetX() * 0.4F;
-            float g = 0.5F + direction.getOffsetZ() * 0.4F;
-            this.setSleepingCameraOffset(direction);
-            this.setPosition(blockPos.getX() + f, blockPos.getY() + 0.6875F, blockPos.getZ() + g);
-        } else {
-            this.setPosition(blockPos.getX() + 0.5F, blockPos.getY() + 0.6875F, blockPos.getZ() + 0.5F);
-        }
-
-        this.sleeping = true;
+        this.startSleeping(blockPos);
         this.sleepingTime = 0;
-        this.sleepingPos = blockPos;
-        this.velocityX = 0.0;
-        this.velocityY = 0.0;
-        this.velocityZ = 0.0;
         if (this.world instanceof ServerWorld) {
             ((ServerWorld)this.world).m_82212843();
         }
 
         return PlayerEntity.SleepAllowedStatus.OK;
+    }
+
+    @Override
+    public void startSleeping(BlockPos blockPos) {
+        this.clearStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
+        this.dropShoulderEntities();
+        super.startSleeping(blockPos);
     }
 
     private boolean isBedWithinRange(BlockPos blockPos, Direction direction) {
@@ -1342,37 +1298,22 @@ public abstract class PlayerEntity extends LivingEntity {
         return Math.abs(this.x - blockPos2.getX()) <= 3.0 && Math.abs(this.y - blockPos2.getY()) <= 2.0 && Math.abs(this.z - blockPos2.getZ()) <= 3.0;
     }
 
-    private void setSleepingCameraOffset(Direction direction) {
-        this.sleepingCameraOffsetX = -1.8F * direction.getOffsetX();
-        this.sleepingCameraOffsetZ = -1.8F * direction.getOffsetZ();
-    }
-
     public void wakeUp(boolean bl, boolean bl2, boolean bl3) {
-        this.setSize(0.6F, 1.8F);
-        BlockState blockState = this.world.getBlockState(this.sleepingPos);
-        if (this.sleepingPos != null && blockState.getBlock() instanceof BedBlock) {
-            this.world.setBlockState(this.sleepingPos, blockState.set(BedBlock.OCCUPIED, false), 4);
-            BlockPos blockPos = BedBlock.getSpawnPoint(this.world, this.sleepingPos, 0);
-            if (blockPos == null) {
-                blockPos = this.sleepingPos.up();
-            }
-
-            this.setPosition(blockPos.getX() + 0.5F, blockPos.getY() + 0.1F, blockPos.getZ() + 0.5F);
-        }
-
-        this.sleeping = false;
+        Optional<BlockPos> optional = this.getSleepingPos();
+        super.stopSleeping();
         if (this.world instanceof ServerWorld && bl2) {
             ((ServerWorld)this.world).m_82212843();
         }
 
         this.sleepingTime = bl ? 0 : 100;
         if (bl3) {
-            this.setSpawnPoint(this.sleepingPos, false);
+            optional.ifPresent(blockPos -> this.setSpawnPoint(blockPos, false));
         }
     }
 
-    private boolean checkSleepingPosition() {
-        return this.world.getBlockState(this.sleepingPos).getBlock() instanceof BedBlock;
+    @Override
+    public void stopSleeping() {
+        this.wakeUp(true, true, false);
     }
 
     @Nullable
@@ -1391,32 +1332,8 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public boolean isSleeping() {
-        return this.sleeping;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getSleepingCameraAngle() {
-        if (this.sleepingPos != null) {
-            Direction direction = this.world.getBlockState(this.sleepingPos).get(HorizontalFacingBlock.FACING);
-            switch (direction) {
-                case SOUTH:
-                    return 90.0F;
-                case WEST:
-                    return 0.0F;
-                case NORTH:
-                    return 270.0F;
-                case EAST:
-                    return 180.0F;
-            }
-        }
-
-        return 0.0F;
-    }
-
     public boolean isSleepingLongEnough() {
-        return this.sleeping && this.sleepingTime >= 100;
+        return this.isSleeping() && this.sleepingTime >= 100;
     }
 
     public int getSleepingTime() {
@@ -1845,7 +1762,7 @@ public abstract class PlayerEntity extends LivingEntity {
                 }
 
                 entity.setPosition(this.x, this.y + 0.7F, this.z);
-                ((ServerWorld)this.world).m_16914415(entity, true);
+                ((ServerWorld)this.world).m_24207135(entity);
             });
         }
     }
@@ -1909,17 +1826,17 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public float getEyeHeight() {
-        float f = 1.62F;
-        if (this.isSleeping()) {
-            f = 0.2F;
-        } else if (this.isSwimming() || this.isFallFlying() || this.m_94915055() == 0.6F) {
-            f = 0.4F;
-        } else if (this.isSneaking() || this.m_94915055() == 1.65F) {
-            f -= 0.08F;
+    public float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
+        switch (c_76709098) {
+            case SWIMMING:
+                return 0.4F;
+            case FALL_FLYING:
+                return 0.4F;
+            case SNEAKING:
+                return 1.54F;
+            default:
+                return 1.62F;
         }
-
-        return f;
     }
 
     @Override
@@ -2059,13 +1976,6 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.itemCooldownManager;
     }
 
-    @Override
-    public void push(Entity entity) {
-        if (!this.isSleeping()) {
-            super.push(entity);
-        }
-    }
-
     public float getLuck() {
         return (float)this.getAttribute(EntityAttributes.LUCK).get();
     }
@@ -2090,35 +2000,15 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    public enum ChatVisibility {
-        FULL(0, "options.chat.visibility.full"),
-        SYSTEM(1, "options.chat.visibility.system"),
-        HIDDEN(2, "options.chat.visibility.hidden");
+    @Override
+    public boolean m_98611243(ItemStack itemStack) {
+        EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
+        return this.getEquipment(equipmentSlot).isEmpty();
+    }
 
-        private static final PlayerEntity.ChatVisibility[] ALL = Arrays.stream(values())
-            .sorted(Comparator.comparingInt(PlayerEntity.ChatVisibility::getIndex))
-            .toArray(PlayerEntity.ChatVisibility[]::new);
-        private final int index;
-        private final String id;
-
-        ChatVisibility(int i, String string) {
-            this.index = i;
-            this.id = string;
-        }
-
-        public int getIndex() {
-            return this.index;
-        }
-
-        @Environment(EnvType.CLIENT)
-        public static PlayerEntity.ChatVisibility byIndex(int i) {
-            return ALL[i % ALL.length];
-        }
-
-        @Environment(EnvType.CLIENT)
-        public String getId() {
-            return this.id;
-        }
+    @Override
+    public C_40419101 m_60586373(C_76709098 c_76709098) {
+        return f_48397842.getOrDefault(c_76709098, f_23930182);
     }
 
     static class IsAngryAtPlayerPredicate implements Predicate<MonsterEntity> {

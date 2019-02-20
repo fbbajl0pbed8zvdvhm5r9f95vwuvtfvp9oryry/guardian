@@ -18,7 +18,6 @@ import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.server.world.chunk.ServerChunkCache;
 import net.minecraft.unmapped.C_04050123;
 import net.minecraft.unmapped.C_08834914;
 import net.minecraft.unmapped.C_60332046;
@@ -63,7 +62,7 @@ public class ChunkHolder {
         this.f_52229468 = c_04050123;
         this.f_30935340 = c_05324453;
         this.f_07801249 = c_15003952;
-        this.f_55513535 = ServerChunkCache.f_31875654 + 1;
+        this.f_55513535 = C_60332046.f_58123094 + 1;
         this.f_60002653 = this.f_55513535;
         this.f_50194787 = this.f_55513535;
         this.m_80984410(i);
@@ -271,8 +270,16 @@ public class ChunkHolder {
     protected void m_98696975(C_60332046 c_60332046) {
         ChunkStatus chunkStatus = m_18316989(this.f_55513535);
         ChunkStatus chunkStatus2 = m_18316989(this.f_60002653);
-        boolean bl = this.f_55513535 <= ServerChunkCache.f_31875654;
-        boolean bl2 = this.f_60002653 <= ServerChunkCache.f_31875654;
+        boolean bl = this.f_55513535 <= C_60332046.f_58123094;
+        boolean bl2 = this.f_60002653 <= C_60332046.f_58123094;
+        ChunkHolder.C_75441385 c_75441385 = m_60429249(this.f_55513535);
+        ChunkHolder.C_75441385 c_754413852 = m_60429249(this.f_60002653);
+        boolean bl3 = c_75441385.m_68311977(ChunkHolder.C_75441385.TICKING);
+        boolean bl4 = c_754413852.m_68311977(ChunkHolder.C_75441385.TICKING);
+        if (chunkStatus.isAtLeast(ChunkStatus.FULL_CHUNK) && !chunkStatus2.isAtLeast(ChunkStatus.FULL_CHUNK)) {
+            c_60332046.m_35498486(this);
+        }
+
         if (bl2) {
             for (int i = bl ? chunkStatus.m_10947423() + 1 : 0; i <= chunkStatus2.m_10947423(); i++) {
                 this.m_76831749(f_53490783.get(i), c_60332046);
@@ -297,10 +304,6 @@ public class ChunkHolder {
             }
         }
 
-        ChunkHolder.C_75441385 c_75441385 = m_60429249(this.f_55513535);
-        ChunkHolder.C_75441385 c_754413852 = m_60429249(this.f_60002653);
-        boolean bl3 = c_75441385.m_68311977(ChunkHolder.C_75441385.TICKING);
-        boolean bl4 = c_754413852.m_68311977(ChunkHolder.C_75441385.TICKING);
         if (!bl3 && bl4) {
             this.f_51113260 = c_60332046.m_90510736(this);
             this.m_96011250(this.f_51113260);
@@ -344,11 +347,7 @@ public class ChunkHolder {
     }
 
     public interface C_15003952 {
-        default Stream<ServerPlayerEntity> m_99964897(ChunkPos chunkPos, boolean bl) {
-            return this.m_75267705(chunkPos, bl, false);
-        }
-
-        Stream<ServerPlayerEntity> m_75267705(ChunkPos chunkPos, boolean bl, boolean bl2);
+        Stream<ServerPlayerEntity> m_99964897(ChunkPos chunkPos, boolean bl);
     }
 
     public enum C_75441385 {

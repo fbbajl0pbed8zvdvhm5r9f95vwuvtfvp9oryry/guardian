@@ -23,7 +23,7 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -46,13 +46,13 @@ public class PolarBearEntity extends AnimalEntity {
     private float warningAnimationProgress;
     private int warningSoundCooldown;
 
-    public PolarBearEntity(World world) {
-        super(EntityType.POLAR_BEAR, world);
+    public PolarBearEntity(EntityType<? extends PolarBearEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
     public PassiveEntity makeChild(PassiveEntity passiveEntity) {
-        return new PolarBearEntity(this.world);
+        return EntityType.POLAR_BEAR.create(this.world);
     }
 
     @Override
@@ -259,9 +259,9 @@ public class PolarBearEntity extends AnimalEntity {
         }
 
         @Override
-        protected void setMobEntityTarget(PathFinderMobEntity pathFinderMobEntity, LivingEntity livingEntity) {
-            if (pathFinderMobEntity instanceof PolarBearEntity && !pathFinderMobEntity.isBaby()) {
-                super.setMobEntityTarget(pathFinderMobEntity, livingEntity);
+        protected void setMobEntityTarget(MobEntity mobEntity, LivingEntity livingEntity) {
+            if (mobEntity instanceof PolarBearEntity && !mobEntity.isBaby()) {
+                super.setMobEntityTarget(mobEntity, livingEntity);
             }
         }
     }
@@ -279,7 +279,7 @@ public class PolarBearEntity extends AnimalEntity {
 
             if (super.canStart()) {
                 for (PolarBearEntity polarBearEntity : PolarBearEntity.this.world
-                    .getEntities(PolarBearEntity.class, PolarBearEntity.this.getShape().grown(8.0, 4.0, 8.0))) {
+                    .m_64906942(PolarBearEntity.class, PolarBearEntity.this.getShape().grown(8.0, 4.0, 8.0))) {
                     if (polarBearEntity.isBaby()) {
                         return true;
                     }

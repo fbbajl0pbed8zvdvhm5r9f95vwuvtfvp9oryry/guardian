@@ -24,12 +24,12 @@ import net.minecraft.server.UserConverter;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.world.World;
 
-public abstract class TameableEntity extends AnimalEntity implements Tameable {
+public abstract class TameableEntity extends AnimalEntity {
     protected static final DataAttribute<Byte> TAMEABLE_FLAGS = SyncedData.registerSerializer(TameableEntity.class, DataSerializers.BYTE);
     protected static final DataAttribute<Optional<UUID>> OWNER_UUID = SyncedData.registerSerializer(TameableEntity.class, DataSerializers.UUID);
     protected SitGoal sitGoal;
 
-    protected TameableEntity(EntityType<?> entityType, World world) {
+    protected TameableEntity(EntityType<? extends TameableEntity> entityType, World world) {
         super(entityType, world);
         this.onTamedChanged();
     }
@@ -152,7 +152,6 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     }
 
     @Nullable
-    @Override
     public UUID getOwnerUuid() {
         return this.syncedData.get(OWNER_UUID).orElse(null);
     }
@@ -177,6 +176,11 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
         } catch (IllegalArgumentException illegalArgumentException) {
             return null;
         }
+    }
+
+    @Override
+    public boolean m_86340949(LivingEntity livingEntity) {
+        return this.isOwner(livingEntity) ? false : super.m_86340949(livingEntity);
     }
 
     public boolean isOwner(LivingEntity livingEntity) {

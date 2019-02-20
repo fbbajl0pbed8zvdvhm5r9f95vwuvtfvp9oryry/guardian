@@ -27,13 +27,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tickable {
+public class ServerLoginNetworkHandler implements ServerLoginPacketHandler {
     private static final AtomicInteger authenticatorThreadId = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Random RANDOM = new Random();
@@ -53,8 +52,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
         RANDOM.nextBytes(this.nonce);
     }
 
-    @Override
-    public void tick() {
+    public void m_29588093() {
         if (this.stage == ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT) {
             this.acceptLogin();
         } else if (this.stage == ServerLoginNetworkHandler.Stage.DELAY_ACCEPT) {

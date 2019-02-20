@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -36,6 +37,9 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_17247191;
+import net.minecraft.unmapped.C_33411697;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -55,11 +59,13 @@ public class EndermanEntity extends MonsterEntity {
         EndermanEntity.class, DataSerializers.OPTIONAL_BLOCK_STATE
     );
     private static final DataAttribute<Boolean> ANGRY = SyncedData.registerSerializer(EndermanEntity.class, DataSerializers.BOOLEAN);
+    private static final Predicate<LivingEntity> f_56386284 = livingEntity -> livingEntity instanceof EndermiteEntity
+        && ((EndermiteEntity)livingEntity).isPlayerSpawned();
     private int creepySoundTime;
     private int targetChangeTime;
 
-    public EndermanEntity(World world) {
-        super(EntityType.ENDERMAN, world);
+    public EndermanEntity(EntityType<? extends EndermanEntity> entityType, World world) {
+        super(entityType, world);
         this.stepHeight = 1.0F;
         this.setPathfindingPenalty(PathBlockingType.WATER, -1.0F);
     }
@@ -75,7 +81,7 @@ public class EndermanEntity extends MonsterEntity {
         this.goalSelector.addGoal(11, new EndermanEntity.PickUpBlockGoal(this));
         this.targetSelector.addGoal(1, new EndermanEntity.LookAtPlayerGoal(this));
         this.targetSelector.addGoal(2, new RevengeGoal(this));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, EndermiteEntity.class, 10, true, false, EndermiteEntity::isPlayerSpawned));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, EndermiteEntity.class, 10, true, false, f_56386284));
     }
 
     @Override
@@ -170,7 +176,7 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
         return 2.55F;
     }
 
@@ -305,26 +311,19 @@ public class EndermanEntity extends MonsterEntity {
         private PlayerEntity pendingTarget;
         private int creepySoundTimer;
         private int targetFarAwayTicks;
+        private final C_33411697 f_43856314;
 
         public LookAtPlayerGoal(EndermanEntity endermanEntity) {
             super(endermanEntity, PlayerEntity.class, false);
             this.enderman = endermanEntity;
+            this.f_43856314 = new C_33411697()
+                .m_19840068(this.getFollowRange())
+                .m_83486930(livingEntity -> endermanEntity.isLookedAtBy((PlayerEntity)livingEntity));
         }
 
         @Override
         public boolean canStart() {
-            double d = this.getFollowRange();
-            this.pendingTarget = this.enderman
-                .world
-                .getNearestPlayer(
-                    this.enderman.x,
-                    this.enderman.y,
-                    this.enderman.z,
-                    d,
-                    d,
-                    null,
-                    playerEntity -> playerEntity != null && this.enderman.isLookedAtBy(playerEntity)
-                );
+            this.pendingTarget = this.enderman.world.m_92979777(this.f_43856314, this.enderman);
             return this.pendingTarget != null;
         }
 
@@ -364,7 +363,7 @@ public class EndermanEntity extends MonsterEntity {
                 }
             } else {
                 if (this.target != null) {
-                    if (this.enderman.isLookedAtBy(this.target)) {
+                    if (this.enderman.isLookedAtBy((PlayerEntity)this.target)) {
                         if (this.target.squaredDistanceTo(this.enderman) < 16.0) {
                             this.enderman.teleport();
                         }

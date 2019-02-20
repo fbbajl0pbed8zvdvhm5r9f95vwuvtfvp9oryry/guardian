@@ -1,7 +1,5 @@
 package net.minecraft.unmapped;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -10,7 +8,7 @@ import net.minecraft.entity.living.LivingEntity;
 public class C_15209839<T extends LivingEntity> extends ActiveTargetGoal<T> {
     private int f_85667212 = 0;
 
-    public C_15209839(C_53420757 c_53420757, Class<T> class_, boolean bl, @Nullable Predicate<? super T> predicate) {
+    public C_15209839(C_53420757 c_53420757, Class<T> class_, boolean bl, @Nullable Predicate<LivingEntity> predicate) {
         super(c_53420757, class_, 500, bl, false, predicate);
     }
 
@@ -28,18 +26,12 @@ public class C_15209839<T extends LivingEntity> extends ActiveTargetGoal<T> {
             return false;
         }
 
-        if (((C_53420757)this.mob).m_68664768() && this.targetType.isAssignableFrom(C_53420757.class)) {
-            List<T> list = this.mob.world.getEntities(this.targetType, this.getSearchBox(this.getFollowRange()), this.targetFilter);
-            if (list.isEmpty()) {
-                return false;
-            }
-
-            Collections.sort(list, this.comparator);
-            this.target = list.get(0);
-            return true;
-        } else {
+        if (!((C_53420757)this.mob).m_68664768()) {
             return false;
         }
+
+        this.m_81497804();
+        return this.target != null;
     }
 
     @Override

@@ -15,8 +15,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class HuskEntity extends ZombieEntity {
-    public HuskEntity(World world) {
-        super(EntityType.HUSK, world);
+    public HuskEntity(EntityType<? extends HuskEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
@@ -67,7 +67,7 @@ public class HuskEntity extends ZombieEntity {
 
     @Override
     protected void convertInWater() {
-        this.convertTo(ZombieEntity::new);
+        this.convertTo(EntityType.ZOMBIE);
         this.world.doEvent(null, 1041, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
     }
 

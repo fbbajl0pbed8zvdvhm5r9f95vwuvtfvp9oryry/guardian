@@ -21,7 +21,7 @@ public class ElytraOnPlayerSoundInstance extends AbstractTickableSoundInstance {
     }
 
     @Override
-    public void tick() {
+    public void m_65302345() {
         this.ticks++;
         if (!this.player.removed && (this.ticks <= 20 || this.player.isFallFlying())) {
             this.x = (float)this.player.x;

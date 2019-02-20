@@ -26,14 +26,14 @@ public class EnderCrystalEntity extends Entity {
     private static final DataAttribute<Boolean> SHOW_BOTTOM = SyncedData.registerSerializer(EnderCrystalEntity.class, DataSerializers.BOOLEAN);
     public int renderTicks;
 
-    public EnderCrystalEntity(World world) {
-        super(EntityType.ENDER_CRYSTAL, world);
+    public EnderCrystalEntity(EntityType<? extends EnderCrystalEntity> entityType, World world) {
+        super(entityType, world);
         this.blocksBuilding = true;
         this.renderTicks = this.random.nextInt(100000);
     }
 
     public EnderCrystalEntity(World world, double d, double e, double f) {
-        this(world);
+        this(EntityType.ENDER_CRYSTAL, world);
         this.setPosition(d, e, f);
     }
 

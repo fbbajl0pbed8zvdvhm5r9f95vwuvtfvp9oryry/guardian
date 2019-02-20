@@ -30,7 +30,7 @@ public abstract class C_53420757 extends C_83927892 {
     private boolean f_21837298;
     private int f_29823092;
 
-    protected C_53420757(EntityType<?> entityType, World world) {
+    protected C_53420757(EntityType<? extends C_53420757> entityType, World world) {
         super(entityType, world);
     }
 
@@ -240,7 +240,7 @@ public abstract class C_53420757 extends C_83927892 {
 
             List<ItemEntity> list = this.f_77215811
                 .world
-                .getEntities(ItemEntity.class, this.f_77215811.getShape().grown(16.0, 8.0, 16.0), C_53420757.f_00635312);
+                .m_07436051(ItemEntity.class, this.f_77215811.getShape().grown(16.0, 8.0, 16.0), C_53420757.f_00635312);
             if (!list.isEmpty()) {
                 this.f_77215811.getNavigation().moveTo(list.get(0), 1.2F);
             }
@@ -253,7 +253,7 @@ public abstract class C_53420757 extends C_83927892 {
             if (this.f_77215811.getSquaredDistanceTo(this.f_77215811.getNavigation().getTarget()) < 2.0) {
                 List<ItemEntity> list = this.f_77215811
                     .world
-                    .getEntities(ItemEntity.class, this.f_77215811.getShape().grown(4.0, 4.0, 4.0), C_53420757.f_00635312);
+                    .m_07436051(ItemEntity.class, this.f_77215811.getShape().grown(4.0, 4.0, 4.0), C_53420757.f_00635312);
                 if (!list.isEmpty()) {
                     this.f_77215811.updateInventory(list.get(0));
                 }

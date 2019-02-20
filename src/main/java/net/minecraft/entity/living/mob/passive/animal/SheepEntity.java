@@ -43,7 +43,9 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_40419101;
 import net.minecraft.unmapped.C_43668050;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -94,8 +96,8 @@ public class SheepEntity extends AnimalEntity {
         return DYE_COLOR_TO_RGB.get(dyeColor);
     }
 
-    public SheepEntity(World world) {
-        super(EntityType.SHEEP, world);
+    public SheepEntity(EntityType<? extends SheepEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
@@ -316,7 +318,7 @@ public class SheepEntity extends AnimalEntity {
 
     public SheepEntity makeChild(PassiveEntity passiveEntity) {
         SheepEntity sheepEntity = (SheepEntity)passiveEntity;
-        SheepEntity sheepEntity2 = new SheepEntity(this.world);
+        SheepEntity sheepEntity2 = EntityType.SHEEP.create(this.world);
         sheepEntity2.setColor(this.getColorForOffspring(this, sheepEntity));
         return sheepEntity2;
     }
@@ -367,8 +369,8 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    public float getEyeHeight() {
-        return 0.95F * this.m_94915055();
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
+        return 0.95F * c_40419101.f_84971353;
     }
 }
 

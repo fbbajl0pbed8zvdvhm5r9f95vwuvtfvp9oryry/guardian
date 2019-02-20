@@ -8,10 +8,12 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public abstract class RealmsButton {
     protected static final Identifier TEXTURE_LOCATION = new Identifier("textures/gui/widgets.png");
+    private final int f_15338406;
     private final RealmsButtonProxy proxy;
 
     public RealmsButton(int i, int j, int k, String string) {
-        this.proxy = new RealmsButtonProxy(this, i, j, k, string) {
+        this.f_15338406 = i;
+        this.proxy = new RealmsButtonProxy(this, j, k, string) {
             @Override
             public void click(double d, double e) {
                 RealmsButton.this.mouseClicked(d, e);
@@ -20,7 +22,8 @@ public abstract class RealmsButton {
     }
 
     public RealmsButton(int i, int j, int k, int l, int m, String string) {
-        this.proxy = new RealmsButtonProxy(this, i, j, k, string, l, m) {
+        this.f_15338406 = i;
+        this.proxy = new RealmsButtonProxy(this, j, k, string, l, m) {
             @Override
             public void click(double d, double e) {
                 RealmsButton.this.mouseClicked(d, e);
@@ -33,7 +36,7 @@ public abstract class RealmsButton {
     }
 
     public int m_62117189() {
-        return this.proxy.m_49682450();
+        return this.f_15338406;
     }
 
     public boolean m_12793436() {

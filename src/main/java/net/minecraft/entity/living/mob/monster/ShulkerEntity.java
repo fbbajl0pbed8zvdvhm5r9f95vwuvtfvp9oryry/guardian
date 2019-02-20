@@ -37,6 +37,8 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -61,8 +63,8 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     private BlockPos prevAttachedBlock;
     private int teleportLerpTimer;
 
-    public ShulkerEntity(World world) {
-        super(EntityType.SHULKER, world);
+    public ShulkerEntity(EntityType<? extends ShulkerEntity> entityType, World world) {
+        super(entityType, world);
         this.lastBodyYaw = 180.0F;
         this.bodyYaw = 180.0F;
         this.immuneToFire = true;
@@ -492,7 +494,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
         return 0.5F;
     }
 

@@ -8,7 +8,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public abstract class FlyingMobEntity extends MobEntity {
-    protected FlyingMobEntity(EntityType<?> entityType, World world) {
+    protected FlyingMobEntity(EntityType<? extends FlyingMobEntity> entityType, World world) {
         super(entityType, world);
     }
 

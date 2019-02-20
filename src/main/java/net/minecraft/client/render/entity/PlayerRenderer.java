@@ -184,26 +184,9 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity, Pla
         GlStateManager.disableBlend();
     }
 
-    protected void applyTranslation(ClientPlayerEntity clientPlayerEntity, double d, double e, double f) {
-        if (clientPlayerEntity.isAlive() && clientPlayerEntity.isSleeping()) {
-            super.applyTranslation(
-                clientPlayerEntity,
-                d + clientPlayerEntity.sleepingCameraOffsetX,
-                e + clientPlayerEntity.sleepingCameraOffsetY,
-                f + clientPlayerEntity.sleepingCameraOffsetZ
-            );
-        } else {
-            super.applyTranslation(clientPlayerEntity, d, e, f);
-        }
-    }
-
     protected void applyRotation(ClientPlayerEntity clientPlayerEntity, float f, float g, float h) {
         float i = clientPlayerEntity.getSwimAmount(h);
-        if (clientPlayerEntity.isAlive() && clientPlayerEntity.isSleeping()) {
-            GlStateManager.rotate(clientPlayerEntity.getSleepingCameraAngle(), 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotate(this.getDeathYaw(clientPlayerEntity), 0.0F, 0.0F, 1.0F);
-            GlStateManager.rotate(270.0F, 0.0F, 1.0F, 0.0F);
-        } else if (clientPlayerEntity.isFallFlying()) {
+        if (clientPlayerEntity.isFallFlying()) {
             super.applyRotation(clientPlayerEntity, f, g, h);
             float j = clientPlayerEntity.getFlyingTicks() + h;
             float k = MathHelper.clamp(j * j / 100.0F, 0.0F, 1.0F);

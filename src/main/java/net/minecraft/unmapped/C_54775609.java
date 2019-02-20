@@ -58,28 +58,28 @@ public class C_54775609 extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addButton(new ButtonWidget(0, this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
                 C_54775609.this.m_44929168();
             }
         });
-        this.addButton(new ButtonWidget(1, this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel")) {
+        this.addButton(new ButtonWidget(this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel")) {
             @Override
             public void click(double d, double e) {
                 C_54775609.this.m_81756251();
             }
         });
         this.f_39289420.clear();
-        this.f_43216799 = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 152, 40, 300, 20);
+        this.f_43216799 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 40, 300, 20);
         this.f_43216799.setMaxLength(128);
         this.f_43216799.setText(this.f_77950218.getTargetPool().toString());
         this.f_39289420.add(this.f_43216799);
-        this.f_81387755 = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 152, 80, 300, 20);
+        this.f_81387755 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 80, 300, 20);
         this.f_81387755.setMaxLength(128);
         this.f_81387755.setText(this.f_77950218.getAttachmentType().toString());
         this.f_39289420.add(this.f_81387755);
-        this.f_03489587 = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 152, 120, 300, 20);
+        this.f_03489587 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 120, 300, 20);
         this.f_03489587.setMaxLength(256);
         this.f_03489587.setText(this.f_77950218.getFinalState());
         this.f_39289420.add(this.f_03489587);

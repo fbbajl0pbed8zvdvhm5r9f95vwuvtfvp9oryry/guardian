@@ -32,7 +32,7 @@ public class FollowSchoolLeaderGoal extends Goal {
             Predicate<SchoolingFishEntity> predicate = schoolingFishEntityx -> schoolingFishEntityx.canBeFollowed() || !schoolingFishEntityx.isFollower();
             List<SchoolingFishEntity> list = this.leader
                 .world
-                .getEntities((Class<? extends SchoolingFishEntity>)this.leader.getClass(), this.leader.getShape().grown(8.0, 8.0, 8.0), predicate);
+                .m_07436051((Class<? extends SchoolingFishEntity>)this.leader.getClass(), this.leader.getShape().grown(8.0, 8.0, 8.0), predicate);
             SchoolingFishEntity schoolingFishEntity = list.stream().filter(SchoolingFishEntity::canBeFollowed).findAny().orElse(this.leader);
             schoolingFishEntity.addFollowers(list.stream().filter(schoolingFishEntityx -> !schoolingFishEntityx.isFollower()));
             return this.leader.isFollower();

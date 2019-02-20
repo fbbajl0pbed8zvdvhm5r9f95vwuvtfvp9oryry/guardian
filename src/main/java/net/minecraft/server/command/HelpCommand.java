@@ -39,7 +39,7 @@ public class HelpCommand {
                                 }
 
                                 Map<CommandNode<CommandSourceStack>, String> map = commandDispatcher.getSmartUsage(
-                                    Iterables.getLast(parseResults.getContext().getNodes().keySet()), commandContext.getSource()
+                                    Iterables.getLast(parseResults.getContext().getNodes()).getNode(), commandContext.getSource()
                                 );
 
                                 for (String string : map.values()) {

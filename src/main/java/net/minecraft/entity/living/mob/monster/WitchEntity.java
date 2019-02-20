@@ -35,7 +35,9 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_15209839;
 import net.minecraft.unmapped.C_26322000;
+import net.minecraft.unmapped.C_40419101;
 import net.minecraft.unmapped.C_53420757;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -50,14 +52,14 @@ public class WitchEntity extends C_53420757 implements RangedAttackMob {
     private C_15209839<C_53420757> f_10421084;
     private C_26322000<PlayerEntity> f_88061995;
 
-    public WitchEntity(World world) {
-        super(EntityType.WITCH, world);
+    public WitchEntity(EntityType<? extends WitchEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
     protected void initGoals() {
         super.initGoals();
-        this.f_10421084 = new C_15209839<>(this, C_53420757.class, true, c_53420757 -> c_53420757 != null && this.m_68664768());
+        this.f_10421084 = new C_15209839<>(this, C_53420757.class, true, livingEntity -> livingEntity != null && this.m_68664768());
         this.f_88061995 = new C_26322000<>(this, PlayerEntity.class, 10, true, false, null);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 60, 10.0F));
@@ -241,7 +243,7 @@ public class WitchEntity extends C_53420757 implements RangedAttackMob {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
         return 1.62F;
     }
 

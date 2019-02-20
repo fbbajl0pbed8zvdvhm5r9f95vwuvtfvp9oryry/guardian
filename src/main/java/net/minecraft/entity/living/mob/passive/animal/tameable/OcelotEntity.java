@@ -52,7 +52,9 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_09303273;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_40419101;
 import net.minecraft.unmapped.C_70034155;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -96,8 +98,8 @@ public class OcelotEntity extends TameableEntity {
     private float f_87824738;
     private float f_46211003;
 
-    public OcelotEntity(World world) {
-        super(EntityType.CAT, world);
+    public OcelotEntity(EntityType<? extends OcelotEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public Identifier m_24382210() {
@@ -315,7 +317,7 @@ public class OcelotEntity extends TameableEntity {
     }
 
     public OcelotEntity makeChild(PassiveEntity passiveEntity) {
-        OcelotEntity ocelotEntity = new OcelotEntity(this.world);
+        OcelotEntity ocelotEntity = EntityType.CAT.create(this.world);
         if (passiveEntity instanceof OcelotEntity) {
             if (this.random.nextBoolean()) {
                 ocelotEntity.setCatVariant(this.getVariant());
@@ -431,8 +433,8 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public float getEyeHeight() {
-        return this.m_94915055() * 0.5F;
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
+        return c_40419101.f_84971353 * 0.5F;
     }
 
     @Override
@@ -527,7 +529,7 @@ public class OcelotEntity extends TameableEntity {
         }
 
         private boolean m_95295104() {
-            for (OcelotEntity ocelotEntity : this.f_49230918.world.getEntities(OcelotEntity.class, new Box(this.f_18193105).expand(2.0))) {
+            for (OcelotEntity ocelotEntity : this.f_49230918.world.m_64906942(OcelotEntity.class, new Box(this.f_18193105).expand(2.0))) {
                 if (ocelotEntity != this.f_49230918 && (ocelotEntity.m_45950047() || ocelotEntity.m_69776396())) {
                     return true;
                 }
@@ -616,11 +618,11 @@ public class OcelotEntity extends TameableEntity {
         }
     }
 
-    static class C_52952048<T extends Entity> extends FleeEntityGoal<T> {
+    static class C_52952048<T extends LivingEntity> extends FleeEntityGoal<T> {
         private final OcelotEntity f_38616511;
 
         public C_52952048(OcelotEntity ocelotEntity, Class<T> class_, float f, double d, double e) {
-            super(ocelotEntity, class_, f, d, e, EntityFilter.NOT_SPECTATOR);
+            super(ocelotEntity, class_, f, d, e, EntityFilter.NOT_SPECTATOR_NOT_CREATIVE::test);
             this.f_38616511 = ocelotEntity;
         }
 

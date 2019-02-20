@@ -325,7 +325,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             .stream()
             .flatMap(
                 box -> hopper.getWorld()
-                    .getEntities(ItemEntity.class, box.moved(hopper.getX() - 0.5, hopper.getY() - 0.5, hopper.getZ() - 0.5), EntityFilter.ALIVE)
+                    .m_07436051(ItemEntity.class, box.moved(hopper.getX() - 0.5, hopper.getY() - 0.5, hopper.getZ() - 0.5), EntityFilter.ALIVE)
                     .stream()
             )
             .collect(Collectors.toList());

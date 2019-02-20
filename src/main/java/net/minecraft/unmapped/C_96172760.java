@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.IronBarsBlock;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.world.gen.Configuration;
@@ -28,6 +29,17 @@ public class C_96172760 {
                     new C_81010548(new C_50275489(Blocks.OAK_PLANKS, 0.1F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
                     new C_81010548(new C_50275489(Blocks.OAK_STAIRS, 0.1F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
                     new C_81010548(new C_50275489(Blocks.STRIPPED_OAK_LOG, 0.02F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
+                    new C_81010548(new C_50275489(Blocks.GLASS_PANE, 0.5F), C_54292313.f_35333305, Blocks.WEB.defaultState()),
+                    new C_81010548(
+                        new C_26953397(Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.NORTH, true).set(IronBarsBlock.SOUTH, true)),
+                        C_54292313.f_35333305,
+                        Blocks.BROWN_STAINED_GLASS_PANE.defaultState().set(IronBarsBlock.NORTH, true).set(IronBarsBlock.SOUTH, true)
+                    ),
+                    new C_81010548(
+                        new C_26953397(Blocks.GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true)),
+                        C_54292313.f_35333305,
+                        Blocks.BROWN_STAINED_GLASS_PANE.defaultState().set(IronBarsBlock.EAST, true).set(IronBarsBlock.WEST, true)
+                    ),
                     new C_81010548(new C_50275489(Blocks.WHEAT, 0.3F), C_54292313.f_35333305, Blocks.CARROTS.defaultState()),
                     new C_81010548(new C_50275489(Blocks.WHEAT, 0.2F), C_54292313.f_35333305, Blocks.POTATOES.defaultState()),
                     new C_81010548(new C_50275489(Blocks.WHEAT, 0.1F), C_54292313.f_35333305, Blocks.BEETROOTS.defaultState())
@@ -441,6 +453,15 @@ public class C_96172760 {
                         new Pair<>(new C_12705784("village/common/animals/sheep_1"), 1),
                         new Pair<>(new C_12705784("village/common/animals/sheep_2"), 1)
                     ),
+                    C_79288707.C_47227365.RIGID
+                )
+            );
+        C_51272023.f_79681339
+            .m_22534828(
+                new C_79288707(
+                    new Identifier("village/common/iron_golem"),
+                    new Identifier("empty"),
+                    ImmutableList.of(new Pair<>(new C_12705784("village/common/iron_golem"), 1)),
                     C_79288707.C_47227365.RIGID
                 )
             );

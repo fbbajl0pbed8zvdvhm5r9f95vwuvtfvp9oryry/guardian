@@ -7,19 +7,15 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
@@ -49,13 +45,13 @@ import net.minecraft.tag.TagManager;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_03883278;
 import net.minecraft.unmapped.C_74621486;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.LightType;
@@ -73,10 +69,10 @@ import net.minecraft.world.tick.TickList;
 public class ClientWorld extends World {
     private final List<Entity> globalEntities = Lists.newArrayList();
     private final Int2ObjectMap<Entity> entitiesById = new Int2ObjectOpenHashMap<>();
-    private final List<BlockEntity> blockEntities = Lists.newArrayList();
     private final ClientPlayNetworkHandler networkHandler;
     private final WorldRenderer worldRenderer;
     private final Minecraft minecraft = Minecraft.getInstance();
+    private final List<ClientPlayerEntity> players = Lists.newArrayList();
     private int f_96164401;
     private int f_74260179;
     private int ambientSoundDelay = this.random.nextInt(12000);
@@ -100,9 +96,8 @@ public class ClientWorld extends World {
         this.initWeather();
     }
 
-    @Override
     public void tick(BooleanSupplier booleanSupplier) {
-        super.tick(booleanSupplier);
+        this.getWorldBorder().tick();
         this.tickTime();
         this.m_29372137().swap("blocks");
         this.chunkSource.tick(booleanSupplier);
@@ -121,7 +116,7 @@ public class ClientWorld extends World {
 
         for (int i = 0; i < this.globalEntities.size(); i++) {
             Entity entity = this.globalEntities.get(i);
-            this.m_97911892(entityx -> {
+            this.m_99554621(entityx -> {
                 entityx.ticks++;
                 entityx.tick();
             }, entity);
@@ -139,7 +134,7 @@ public class ClientWorld extends World {
             if (!entity2.isRiding()) {
                 c_74621486.push("tick");
                 if (!entity2.removed) {
-                    this.m_97911892(this::tickEntity, entity2);
+                    this.m_99554621(this::m_07416577, entity2);
                 }
 
                 c_74621486.pop();
@@ -154,88 +149,78 @@ public class ClientWorld extends World {
         }
 
         c_74621486.pop();
-        this.m_22115664();
+        this.m_20838912();
         c_74621486.pop();
     }
 
-    public void m_22115664() {
-        C_74621486 c_74621486 = this.m_29372137();
-        c_74621486.push("blockEntities");
-        if (!this.blockEntities.isEmpty()) {
-            this.tickingBlockEntities.removeAll(this.blockEntities);
-            this.blockEntities.removeAll(this.blockEntities);
-            this.blockEntities.clear();
-        }
-
-        this.isTickingBlockEntities = true;
-        Iterator<BlockEntity> iterator = this.tickingBlockEntities.iterator();
-
-        while (iterator.hasNext()) {
-            BlockEntity blockEntity = iterator.next();
-            if (!blockEntity.isRemoved() && blockEntity.hasWorld()) {
-                BlockPos blockPos = blockEntity.getPos();
-                if (this.isChunkLoaded(blockPos) && this.getWorldBorder().contains(blockPos)) {
-                    try {
-                        c_74621486.push(() -> String.valueOf(BlockEntityType.getKey(blockEntity.getType())));
-                        ((Tickable)blockEntity).tick();
-                        c_74621486.pop();
-                    } catch (Throwable throwable) {
-                        CrashReport crashReport = CrashReport.of(throwable, "Ticking block entity");
-                        CrashReportCategory crashReportCategory = crashReport.addCategory("Block entity being ticked");
-                        blockEntity.populateCrashReport(crashReportCategory);
-                        throw new CrashException(crashReport);
-                    }
-                }
+    public void m_07416577(Entity entity) {
+        if (entity instanceof PlayerEntity || this.getChunkSource().m_58065033(entity)) {
+            entity.prevX = entity.x;
+            entity.prevY = entity.y;
+            entity.prevZ = entity.z;
+            entity.lastYaw = entity.yaw;
+            entity.lastPitch = entity.pitch;
+            if (entity.inChunk) {
+                entity.ticks++;
+                this.m_29372137().push(() -> Registry.ENTITY_TYPE.getKey(entity.getType()).toString());
+                entity.tick();
+                this.m_29372137().pop();
             }
 
-            if (blockEntity.isRemoved()) {
-                iterator.remove();
-                this.blockEntities.remove(blockEntity);
-                if (this.isChunkLoaded(blockEntity.getPos())) {
-                    this.getChunk(blockEntity.getPos()).removeBlockEntity(blockEntity.getPos());
+            this.m_23498508(entity);
+            if (entity.inChunk) {
+                for (Entity entity2 : entity.getPassengers()) {
+                    this.m_89721068(entity, entity2);
                 }
             }
         }
-
-        this.isTickingBlockEntities = false;
-        c_74621486.swap("pendingBlockEntities");
-        if (!this.pendingBlockEntities.isEmpty()) {
-            for (int i = 0; i < this.pendingBlockEntities.size(); i++) {
-                BlockEntity blockEntity2 = this.pendingBlockEntities.get(i);
-                if (!blockEntity2.isRemoved()) {
-                    if (!this.blockEntities.contains(blockEntity2)) {
-                        this.addBlockEntity(blockEntity2);
-                    }
-
-                    if (this.isChunkLoaded(blockEntity2.getPos())) {
-                        WorldChunk worldChunk = this.getChunk(blockEntity2.getPos());
-                        BlockState blockState = worldChunk.getBlockState(blockEntity2.getPos());
-                        worldChunk.setBlockEntity(blockEntity2.getPos(), blockEntity2);
-                        this.notifyBlockChanged(blockEntity2.getPos(), blockState, blockState, 3);
-                    }
-                }
-            }
-
-            this.pendingBlockEntities.clear();
-        }
-
-        c_74621486.pop();
     }
 
-    public void m_97911892(Consumer<Entity> consumer, Entity entity) {
-        try {
-            consumer.accept(entity);
-        } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.of(throwable, "Ticking entity");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Entity being ticked");
-            entity.populateCrashReport(crashReportCategory);
-            throw new CrashException(crashReport);
+    public void m_89721068(Entity entity, Entity entity2) {
+        if (entity2.removed || entity2.getMount() != entity) {
+            entity2.stopRiding();
+        } else if (entity2 instanceof PlayerEntity || this.getChunkSource().m_58065033(entity2)) {
+            entity2.prevX = entity2.x;
+            entity2.prevY = entity2.y;
+            entity2.prevZ = entity2.z;
+            entity2.lastYaw = entity2.yaw;
+            entity2.lastPitch = entity2.pitch;
+            if (entity2.inChunk) {
+                entity2.ticks++;
+                entity2.rideTick();
+            }
+
+            this.m_23498508(entity2);
+            if (entity2.inChunk) {
+                for (Entity entity3 : entity2.getPassengers()) {
+                    this.m_89721068(entity2, entity3);
+                }
+            }
         }
+    }
+
+    public void m_23498508(Entity entity) {
+        this.m_29372137().push("chunkCheck");
+        int i = MathHelper.floor(entity.x / 16.0);
+        int j = MathHelper.floor(entity.y / 16.0);
+        int k = MathHelper.floor(entity.z / 16.0);
+        if (!entity.inChunk || entity.chunkX != i || entity.chunkY != j || entity.chunkZ != k) {
+            if (entity.inChunk && this.isChunkLoaded(entity.chunkX, entity.chunkZ)) {
+                this.m_27928573(entity.chunkX, entity.chunkZ).removeEntity(entity, entity.chunkY);
+            }
+
+            if (!entity.resetTeleported() && !this.isChunkLoaded(i, k)) {
+                entity.inChunk = false;
+            } else {
+                this.m_27928573(i, k).addEntity(entity);
+            }
+        }
+
+        this.m_29372137().pop();
     }
 
     public void m_31703470(WorldChunk worldChunk) {
-        worldChunk.setLoaded(false);
-        this.blockEntities.addAll(worldChunk.getBlockEntities().values());
+        this.f_62923584.addAll(worldChunk.getBlockEntities().values());
     }
 
     @Override
@@ -319,14 +304,7 @@ public class ClientWorld extends World {
     }
 
     private void m_71198084(Entity entity) {
-        if (entity.hasPassengers()) {
-            entity.yeetPassengers();
-        }
-
-        if (entity.isRiding()) {
-            entity.stopRiding();
-        }
-
+        entity.m_98350750();
         if (entity.inChunk) {
             this.m_27928573(entity.chunkX, entity.chunkZ).removeEntity(entity);
         }
@@ -358,10 +336,6 @@ public class ClientWorld extends World {
     @Override
     public void disconnect() {
         this.networkHandler.getConnection().disconnect(new TranslatableText("multiplayer.status.quitting"));
-    }
-
-    @Override
-    protected void tickWeather() {
     }
 
     public void doRandomDisplayTicks(int i, int j, int k) {
@@ -629,6 +603,11 @@ public class ClientWorld extends World {
     @Override
     public void m_13125295(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
         this.worldRenderer.m_90456491(particleOptions, particleOptions.getType().ignoreDistance() || bl, true, d, e, f, g, h, i);
+    }
+
+    @Override
+    public List<ClientPlayerEntity> m_82008136() {
+        return this.players;
     }
 }
 

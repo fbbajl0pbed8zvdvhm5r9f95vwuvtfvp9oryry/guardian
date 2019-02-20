@@ -89,7 +89,7 @@ public class C_41700772 extends Screen {
     }
 
     protected void m_84877155() {
-        this.addButton(new ButtonWidget(0, this.width / 2 - 100, 196, 200, 20, I18n.translate("gui.done")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 100, 196, 200, 20, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
                 C_41700772.this.minecraft.openScreen(null);
@@ -100,7 +100,7 @@ public class C_41700772 extends Screen {
     protected void m_53597607() {
         int i = (this.width - 192) / 2;
         int j = 2;
-        this.f_59668411 = this.addButton(new C_62213745(1, i + 116, 159, true) {
+        this.f_59668411 = this.addButton(new C_62213745(i + 116, 159, true) {
             @Override
             public void click(double d, double e) {
                 C_41700772.this.m_52182346();
@@ -111,7 +111,7 @@ public class C_41700772 extends Screen {
                 C_41700772.this.m_30496038();
             }
         });
-        this.f_76739070 = this.addButton(new C_62213745(2, i + 43, 159, false) {
+        this.f_76739070 = this.addButton(new C_62213745(i + 43, 159, false) {
             @Override
             public void click(double d, double e) {
                 C_41700772.this.m_35072391();

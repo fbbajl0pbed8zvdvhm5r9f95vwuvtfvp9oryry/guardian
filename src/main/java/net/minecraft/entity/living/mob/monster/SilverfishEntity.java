@@ -19,6 +19,9 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_33411697;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -26,10 +29,11 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class SilverfishEntity extends MonsterEntity {
+    private static final C_33411697 f_92259942 = new C_33411697().m_19840068(5.0).m_04264265();
     private SilverfishEntity.WakeUpFriendsGoal wakeUpFriendsGoal;
 
-    public SilverfishEntity(World world) {
-        super(EntityType.SILVERFISH, world);
+    public SilverfishEntity(EntityType<? extends SilverfishEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
@@ -49,7 +53,7 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
         return 0.1F;
     }
 
@@ -124,7 +128,7 @@ public class SilverfishEntity extends MonsterEntity {
     @Override
     public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
         if (super.canSpawn(worldAccess, c_31453009)) {
-            PlayerEntity playerEntity = worldAccess.getNearestNonCreativePlayer(this, 5.0);
+            PlayerEntity playerEntity = this.world.m_92979777(f_92259942, this);
             return playerEntity == null;
         } else {
             return false;

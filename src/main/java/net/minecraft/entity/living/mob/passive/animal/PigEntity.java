@@ -41,8 +41,8 @@ public class PigEntity extends AnimalEntity {
     private int boostedTime;
     private int boostTime;
 
-    public PigEntity(World world) {
-        super(EntityType.PIG, world);
+    public PigEntity(EntityType<? extends PigEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
@@ -181,7 +181,7 @@ public class PigEntity extends AnimalEntity {
     @Override
     public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
         if (!this.world.isClient && !this.removed) {
-            ZombiePigmanEntity zombiePigmanEntity = new ZombiePigmanEntity(this.world);
+            ZombiePigmanEntity zombiePigmanEntity = EntityType.ZOMBIE_PIGMAN.create(this.world);
             zombiePigmanEntity.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.GOLDEN_SWORD));
             zombiePigmanEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
             zombiePigmanEntity.setNoAi(this.isNoAi());
@@ -255,7 +255,7 @@ public class PigEntity extends AnimalEntity {
     }
 
     public PigEntity makeChild(PassiveEntity passiveEntity) {
-        return new PigEntity(this.world);
+        return EntityType.PIG.create(this.world);
     }
 
     @Override

@@ -24,6 +24,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
@@ -51,8 +52,8 @@ public class C_45492595 extends AnimalEntity {
     private C_45492595.C_16668629<PlayerEntity> f_14972039;
     private C_45492595.C_23165747 f_50415741;
 
-    public C_45492595(World world) {
-        super(EntityType.OCELOT, world);
+    public C_45492595(EntityType<? extends C_45492595> entityType, World world) {
+        super(entityType, world);
         this.m_96794775();
     }
 
@@ -236,7 +237,7 @@ public class C_45492595 extends AnimalEntity {
     }
 
     public C_45492595 m_63321196(PassiveEntity passiveEntity) {
-        return new C_45492595(this.world);
+        return EntityType.OCELOT.create(this.world);
     }
 
     @Override
@@ -269,7 +270,7 @@ public class C_45492595 extends AnimalEntity {
 
     protected void m_65405204() {
         for (int i = 0; i < 2; i++) {
-            C_45492595 c_45492595 = new C_45492595(this.world);
+            C_45492595 c_45492595 = EntityType.OCELOT.create(this.world);
             c_45492595.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
             c_45492595.setBreedingAge(-24000);
             this.world.addEntity(c_45492595);
@@ -289,11 +290,11 @@ public class C_45492595 extends AnimalEntity {
         return entityData;
     }
 
-    static class C_16668629<T extends Entity> extends FleeEntityGoal<T> {
+    static class C_16668629<T extends LivingEntity> extends FleeEntityGoal<T> {
         private final C_45492595 f_73252515;
 
         public C_16668629(C_45492595 c_45492595, Class<T> class_, float f, double d, double e) {
-            super(c_45492595, class_, f, d, e, EntityFilter.NOT_SPECTATOR);
+            super(c_45492595, class_, f, d, e, EntityFilter.NOT_SPECTATOR_NOT_CREATIVE::test);
             this.f_73252515 = c_45492595;
         }
 

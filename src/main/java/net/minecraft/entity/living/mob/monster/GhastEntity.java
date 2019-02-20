@@ -4,8 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.ai.goal.MobEntityPlayerTargetGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -20,6 +20,8 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -32,8 +34,8 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     private static final DataAttribute<Boolean> CHARGING = SyncedData.registerSerializer(GhastEntity.class, DataSerializers.BOOLEAN);
     private int fireballStrength = 1;
 
-    public GhastEntity(World world) {
-        super(EntityType.GHAST, world);
+    public GhastEntity(EntityType<? extends GhastEntity> entityType, World world) {
+        super(entityType, world);
         this.immuneToFire = true;
         this.xpDrop = 5;
         this.movementControl = new GhastEntity.MovementControl(this);
@@ -44,7 +46,8 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
         this.goalSelector.addGoal(5, new GhastEntity.MoveAroundGoal(this));
         this.goalSelector.addGoal(7, new GhastEntity.LookAroundGoal(this));
         this.goalSelector.addGoal(7, new GhastEntity.ShootFireballGoal(this));
-        this.targetSelector.addGoal(1, new MobEntityPlayerTargetGoal(this));
+        this.targetSelector
+            .addGoal(1, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, livingEntity -> Math.abs(livingEntity.y - this.y) <= 4.0));
     }
 
     @Environment(EnvType.CLIENT)
@@ -143,7 +146,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
         return 2.6F;
     }
 

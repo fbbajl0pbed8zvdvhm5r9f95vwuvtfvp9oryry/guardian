@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.render.TextRenderer;
 
 @Environment(EnvType.CLIENT)
-public class LabelWidget extends GuiElement implements GuiEventListener {
+public class LabelWidget extends GuiElement implements Widget, GuiEventListener {
     protected int width;
     protected int height;
     public final int x;
@@ -25,6 +25,7 @@ public class LabelWidget extends GuiElement implements GuiEventListener {
     private final TextRenderer textRenderer;
     private int offset;
 
+    @Override
     public void render(int i, int j, float f) {
         if (this.visible) {
             GlStateManager.enableBlend();

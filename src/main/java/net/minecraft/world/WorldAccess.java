@@ -1,14 +1,14 @@
 package net.minecraft.world;
 
-import java.util.List;
 import java.util.Random;
-import java.util.function.Predicate;
+import java.util.Set;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.fluid.Fluid;
@@ -16,12 +16,11 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.unmapped.C_97772630;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.tick.TickList;
 
-public interface WorldAccess extends WorldView, C_97772630 {
+public interface WorldAccess extends EntityView, WorldView, C_97772630 {
     long getSeed();
 
     default float getMoonSize() {
@@ -40,12 +39,6 @@ public interface WorldAccess extends WorldView, C_97772630 {
     TickList<Block> getBlockTicks();
 
     TickList<Fluid> getFluidTicks();
-
-    default <T extends Entity> List<T> getEntities(Class<? extends T> class_, Box box) {
-        return this.getEntities(class_, box, EntityFilter.NOT_SPECTATOR);
-    }
-
-    <T extends Entity> List<T> getEntities(Class<? extends T> class_, Box box, @Nullable Predicate<? super T> predicate);
 
     World getWorld();
 
@@ -73,5 +66,15 @@ public interface WorldAccess extends WorldView, C_97772630 {
     void playSound(@Nullable PlayerEntity playerEntity, BlockPos blockPos, SoundEvent soundEvent, SoundCategory soundCategory, float f, float g);
 
     void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i);
+
+    @Override
+    default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, VoxelShape voxelShape, Set<Entity> set) {
+        return EntityView.super.getEntityCollisions(entity, voxelShape, set);
+    }
+
+    @Override
+    default boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape) {
+        return EntityView.super.isUnobstructed(entity, voxelShape);
+    }
 }
 

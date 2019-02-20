@@ -10,7 +10,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.TurtleEggBlock;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -48,6 +47,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_33411697;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -64,12 +64,10 @@ public class TurtleEntity extends AnimalEntity {
     private static final DataAttribute<Boolean> LAND_BOUND = SyncedData.registerSerializer(TurtleEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> ACTIVELY_TRAVELING = SyncedData.registerSerializer(TurtleEntity.class, DataSerializers.BOOLEAN);
     private int sandDiggingCounter;
-    public static final Predicate<Entity> BABY_TURTLE_ON_LAND_FILTER = entity -> !(entity instanceof LivingEntity)
-        ? false
-        : ((LivingEntity)entity).isBaby() && !entity.isInWater();
+    public static final Predicate<LivingEntity> BABY_TURTLE_ON_LAND_FILTER = livingEntity -> livingEntity.isBaby() && !livingEntity.isInWater();
 
-    public TurtleEntity(World world) {
-        super(EntityType.TURTLE, world);
+    public TurtleEntity(EntityType<? extends TurtleEntity> entityType, World world) {
+        super(entityType, world);
         this.movementControl = new TurtleEntity.TurtleMoveControl(this);
         this.spawnableBlock = Blocks.SAND;
         this.stepHeight = 1.0F;
@@ -274,7 +272,7 @@ public class TurtleEntity extends AnimalEntity {
     @Nullable
     @Override
     public PassiveEntity makeChild(PassiveEntity passiveEntity) {
-        return new TurtleEntity(this.world);
+        return EntityType.TURTLE.create(this.world);
     }
 
     @Override
@@ -486,6 +484,7 @@ public class TurtleEntity extends AnimalEntity {
     }
 
     static class TemptGoal extends Goal {
+        private static final C_33411697 f_29845610 = new C_33411697().m_19840068(10.0).m_80974451().m_43016773();
         private final TurtleEntity turtle;
         private final double speed;
         private PlayerEntity nearestPlayer;
@@ -505,7 +504,7 @@ public class TurtleEntity extends AnimalEntity {
                 this.cooldown--;
                 return false;
             } else {
-                this.nearestPlayer = this.turtle.world.getNearestPlayer(this.turtle, 10.0);
+                this.nearestPlayer = this.turtle.world.m_92979777(f_29845610, this.turtle);
                 return this.nearestPlayer == null
                     ? false
                     : this.isTempted(this.nearestPlayer.getItemInMainHand()) || this.isTempted(this.nearestPlayer.getItemInOffHand());

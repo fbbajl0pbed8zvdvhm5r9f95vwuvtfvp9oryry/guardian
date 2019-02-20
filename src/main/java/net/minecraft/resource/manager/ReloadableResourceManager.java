@@ -15,6 +15,9 @@ public interface ReloadableResourceManager extends ResourceManager {
     @Environment(EnvType.CLIENT)
     C_17695012 m_24284863(Executor executor, Executor executor2, CompletableFuture<C_75765617> completableFuture);
 
+    @Environment(EnvType.CLIENT)
+    C_17695012 m_73356589(Executor executor, Executor executor2, CompletableFuture<C_75765617> completableFuture, List<Pack> list);
+
     void addListener(ResourceReloadListener resourceReloadListener);
 }
 

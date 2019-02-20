@@ -13,11 +13,11 @@ public abstract class TexturedButtonWidget extends ButtonWidget {
     private final int v;
     private final int hoveredOffsetV;
 
-    public TexturedButtonWidget(int i, int j, int k, int l, int m, int n, int o, int p, Identifier identifier) {
-        super(i, j, k, l, m, "");
-        this.u = n;
-        this.v = o;
-        this.hoveredOffsetV = p;
+    public TexturedButtonWidget(int i, int j, int k, int l, int m, int n, int o, Identifier identifier) {
+        super(i, j, k, l, "");
+        this.u = m;
+        this.v = n;
+        this.hoveredOffsetV = o;
         this.texture = identifier;
     }
 

@@ -17,7 +17,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public abstract class MonsterEntity extends PathFinderMobEntity implements Monster {
-    protected MonsterEntity(EntityType<?> entityType, World world) {
+    protected MonsterEntity(EntityType<? extends MonsterEntity> entityType, World world) {
         super(entityType, world);
         this.xpDrop = 5;
     }

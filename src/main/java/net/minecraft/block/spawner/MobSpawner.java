@@ -66,7 +66,7 @@ public abstract class MobSpawner {
 
     private boolean isNearPlayer() {
         BlockPos blockPos = this.getPos();
-        return this.getWorld().isAlivePlayerWithinRange(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, this.requiredPlayerRange);
+        return this.getWorld().m_33281895(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, this.requiredPlayerRange);
     }
 
     public void tick() {
@@ -126,7 +126,7 @@ public abstract class MobSpawner {
                             return;
                         }
 
-                        int l = world.getEntities(
+                        int l = world.m_64906942(
                                 entity.getClass(),
                                 new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
                                     .expand(this.spawnRange)

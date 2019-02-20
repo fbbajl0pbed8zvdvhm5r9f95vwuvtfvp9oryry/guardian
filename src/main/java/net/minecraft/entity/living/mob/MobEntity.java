@@ -33,7 +33,6 @@ import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -92,8 +91,10 @@ public abstract class MobEntity extends LivingEntity {
     private boolean leashed;
     private Entity leashHolder;
     private NbtCompound leashNbt;
+    private BlockPos f_70469123 = BlockPos.ORIGIN;
+    private float f_76508779 = -1.0F;
 
-    protected MobEntity(EntityType<?> entityType, World world) {
+    protected MobEntity(EntityType<? extends MobEntity> entityType, World world) {
         super(entityType, world);
         this.goalSelector = new GoalSelector(world != null && world.m_29372137() != null ? world.m_29372137() : null);
         this.targetSelector = new GoalSelector(world != null && world.m_29372137() != null ? world.m_29372137() : null);
@@ -176,8 +177,9 @@ public abstract class MobEntity extends LivingEntity {
         this.attackTarget = livingEntity;
     }
 
-    public boolean canAttack(Class<? extends LivingEntity> class_) {
-        return class_ != GhastEntity.class;
+    @Override
+    public boolean m_33497769(EntityType<?> entityType) {
+        return entityType != EntityType.GHAST;
     }
 
     public void onEatingGrass() {
@@ -473,7 +475,7 @@ public abstract class MobEntity extends LivingEntity {
         super.mobTick();
         this.world.m_29372137().push("looting");
         if (!this.world.isClient && this.canPickupLoot() && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
-            for (ItemEntity itemEntity : this.world.getEntities(ItemEntity.class, this.getShape().grown(1.0, 0.0, 1.0))) {
+            for (ItemEntity itemEntity : this.world.m_64906942(ItemEntity.class, this.getShape().grown(1.0, 0.0, 1.0))) {
                 if (!itemEntity.removed && !itemEntity.getItem().isEmpty() && !itemEntity.hasPickUpDelay()) {
                     this.updateInventory(itemEntity);
                 }
@@ -562,7 +564,7 @@ public abstract class MobEntity extends LivingEntity {
 
     protected void checkDespawn() {
         if (!this.isPersistent() && !this.m_86677722()) {
-            Entity entity = this.world.getNearestPlayer(this, -1.0);
+            Entity entity = this.world.m_82538550(this, -1.0);
             if (entity != null) {
                 double d = entity.squaredDistanceTo(this);
                 if (d > 16384.0 && this.canDespawn(d)) {
@@ -922,6 +924,12 @@ public abstract class MobEntity extends LivingEntity {
         this.canPickupLoot = bl;
     }
 
+    @Override
+    public boolean m_98611243(ItemStack itemStack) {
+        EquipmentSlot equipmentSlot = getEquipmentSlot(itemStack);
+        return this.getEquipment(equipmentSlot).isEmpty() && this.canPickupLoot();
+    }
+
     public boolean isPersistent() {
         return this.persistent;
     }
@@ -945,6 +953,35 @@ public abstract class MobEntity extends LivingEntity {
 
     protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         return false;
+    }
+
+    public boolean m_42514799() {
+        return this.m_73145172(new BlockPos(this));
+    }
+
+    public boolean m_73145172(BlockPos blockPos) {
+        return this.f_76508779 == -1.0F ? true : this.f_70469123.squaredDistanceTo(blockPos) < this.f_76508779 * this.f_76508779;
+    }
+
+    public void m_31609154(BlockPos blockPos, int i) {
+        this.f_70469123 = blockPos;
+        this.f_76508779 = i;
+    }
+
+    public BlockPos m_46941397() {
+        return this.f_70469123;
+    }
+
+    public float m_11384622() {
+        return this.f_76508779;
+    }
+
+    public void m_31807008() {
+        this.f_76508779 = -1.0F;
+    }
+
+    public boolean m_75982436() {
+        return this.f_76508779 != -1.0F;
     }
 
     protected void updateLeashStatus() {
@@ -977,7 +1014,7 @@ public abstract class MobEntity extends LivingEntity {
             }
 
             if (!this.world.isClient && bl && this.world instanceof ServerWorld) {
-                ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityS2CPacket(this, null));
+                ((ServerWorld)this.world).getChunkSource().m_94809627(this, new AttachEntityS2CPacket(this, null));
             }
         }
     }
@@ -1003,7 +1040,7 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         if (!this.world.isClient && bl && this.world instanceof ServerWorld) {
-            ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityS2CPacket(this, this.leashHolder));
+            ((ServerWorld)this.world).getChunkSource().m_94809627(this, new AttachEntityS2CPacket(this, this.leashHolder));
         }
 
         if (this.isRiding()) {
@@ -1026,7 +1063,7 @@ public abstract class MobEntity extends LivingEntity {
             if (this.leashNbt.hasUuid("UUID")) {
                 UUID uUID = this.leashNbt.getUuid("UUID");
 
-                for (LivingEntity livingEntity : this.world.getEntities(LivingEntity.class, this.getShape().expand(10.0))) {
+                for (LivingEntity livingEntity : this.world.m_64906942(LivingEntity.class, this.getShape().expand(10.0))) {
                     if (livingEntity.getUuid().equals(uUID)) {
                         this.attachLeash(livingEntity, true);
                         break;
@@ -1110,6 +1147,11 @@ public abstract class MobEntity extends LivingEntity {
     @Override
     public Arm getMainArm() {
         return this.isLeftHanded() ? Arm.LEFT : Arm.RIGHT;
+    }
+
+    @Override
+    public boolean m_86340949(LivingEntity livingEntity) {
+        return livingEntity.getType() == EntityType.PLAYER && ((PlayerEntity)livingEntity).abilities.invulnerable ? false : super.m_86340949(livingEntity);
     }
 
     @Override

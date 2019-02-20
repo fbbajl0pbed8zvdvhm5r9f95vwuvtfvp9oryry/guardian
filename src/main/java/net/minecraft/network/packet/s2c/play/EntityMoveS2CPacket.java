@@ -8,13 +8,14 @@ import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
     protected int id;
-    protected int dx;
-    protected int dy;
-    protected int dz;
+    protected short dx;
+    protected short dy;
+    protected short dz;
     protected byte yaw;
     protected byte pitch;
     protected boolean onGround;
@@ -22,6 +23,10 @@ public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     public static long m_84703404(double d) {
         return MathHelper.lfloor(d * 4096.0);
+    }
+
+    public static Vec3d m_71627173(long l, long m, long n) {
+        return new Vec3d(l, m, n).scale(2.4414062E-4F);
     }
 
     public EntityMoveS2CPacket() {
@@ -56,17 +61,17 @@ public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getDx() {
+    public short getDx() {
         return this.dx;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getDy() {
+    public short getDy() {
         return this.dy;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getDz() {
+    public short getDz() {
         return this.dz;
     }
 
@@ -124,11 +129,11 @@ public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
         public Position() {
         }
 
-        public Position(int i, long l, long m, long n, boolean bl) {
+        public Position(int i, short s, short t, short u, boolean bl) {
             super(i);
-            this.dx = (int)l;
-            this.dy = (int)m;
-            this.dz = (int)n;
+            this.dx = s;
+            this.dy = t;
+            this.dz = u;
             this.onGround = bl;
         }
 
@@ -156,11 +161,11 @@ public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
             this.hasAngles = true;
         }
 
-        public PositionAndAngles(int i, long l, long m, long n, byte b, byte c, boolean bl) {
+        public PositionAndAngles(int i, short s, short t, short u, byte b, byte c, boolean bl) {
             super(i);
-            this.dx = (int)l;
-            this.dy = (int)m;
-            this.dz = (int)n;
+            this.dx = s;
+            this.dy = t;
+            this.dz = u;
             this.yaw = b;
             this.pitch = c;
             this.onGround = bl;

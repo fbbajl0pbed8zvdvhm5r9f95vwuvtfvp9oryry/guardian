@@ -47,8 +47,9 @@ public class IronGolemEntity extends GolemEntity {
     private int attackTicksLeft;
     private int lookingAtVillagerTicksLeft;
 
-    public IronGolemEntity(World world) {
-        super(EntityType.IRON_GOLEM, world);
+    public IronGolemEntity(EntityType<? extends IronGolemEntity> entityType, World world) {
+        super(entityType, world);
+        this.stepHeight = 1.0F;
     }
 
     @Override
@@ -67,12 +68,7 @@ public class IronGolemEntity extends GolemEntity {
             .addGoal(
                 3,
                 new ActiveTargetGoal<>(
-                    this,
-                    MobEntity.class,
-                    10,
-                    false,
-                    true,
-                    mobEntity -> mobEntity != null && Monster.VISIBLE_MONSTER_FILTER.test(mobEntity) && !(mobEntity instanceof CreeperEntity)
+                    this, MobEntity.class, 5, false, false, livingEntity -> livingEntity instanceof Monster && !(livingEntity instanceof CreeperEntity)
                 )
             );
     }
@@ -89,10 +85,10 @@ public class IronGolemEntity extends GolemEntity {
             this.mobTickCooldown = 70 + this.random.nextInt(50);
             this.village = this.world.getVillages().getNearestVillage(new BlockPos(this), 32);
             if (this.village == null) {
-                this.resetVillageRadius();
+                this.m_31807008();
             } else {
                 BlockPos blockPos = this.village.getCenter();
-                this.setVillagePosAndRadius(blockPos, (int)(this.village.getRadius() * 0.6F));
+                this.m_31609154(blockPos, (int)(this.village.getRadius() * 0.6F));
             }
         }
 
@@ -153,11 +149,11 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     @Override
-    public boolean canAttack(Class<? extends LivingEntity> class_) {
-        if (this.isPlayerCreated() && PlayerEntity.class.isAssignableFrom(class_)) {
+    public boolean m_33497769(EntityType<?> entityType) {
+        if (this.isPlayerCreated() && entityType == EntityType.PLAYER) {
             return false;
         } else {
-            return class_ == CreeperEntity.class ? false : super.canAttack(class_);
+            return entityType == EntityType.CREEPER ? false : super.m_33497769(entityType);
         }
     }
 

@@ -8,11 +8,10 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class MusicManager implements Tickable {
+public class MusicManager {
     private final Random random = new Random();
     private final Minecraft minecraft;
     private SoundInstance currentMusic;
@@ -23,8 +22,7 @@ public class MusicManager implements Tickable {
         this.minecraft = minecraft;
     }
 
-    @Override
-    public void tick() {
+    public void m_50878336() {
         MusicManager.Music music = this.minecraft.getMusicEnvironment();
         if (this.currentMusic != null) {
             if (!music.getEvent().getLocation().equals(this.currentMusic.getLocation())) {

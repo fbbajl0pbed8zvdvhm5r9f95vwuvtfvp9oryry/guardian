@@ -21,8 +21,8 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class MagmaCubeEntity extends SlimeEntity {
-    public MagmaCubeEntity(World world) {
-        super(EntityType.MAGMA_CUBE, world);
+    public MagmaCubeEntity(EntityType<? extends MagmaCubeEntity> entityType, World world) {
+        super(entityType, world);
         this.immuneToFire = true;
     }
 

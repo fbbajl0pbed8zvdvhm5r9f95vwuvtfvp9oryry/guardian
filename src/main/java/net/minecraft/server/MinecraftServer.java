@@ -87,7 +87,6 @@ import net.minecraft.unmapped.C_78821150;
 import net.minecraft.unmapped.C_88680675;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.ProgressListener;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -126,7 +125,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
     private final WorldStorageSource worldStorageSource;
     private final Snooper snooper = new Snooper("server", this, Utils.getTimeMillis());
     private final File gameDirectory;
-    private final List<Tickable> tickables = Lists.newArrayList();
+    private final List<Runnable> tickables = Lists.newArrayList();
     private final C_78821150 profiler = new C_78821150(this::getTicks);
     private final ConnectionListener connection;
     protected final C_88680675 f_52740393;
@@ -800,7 +799,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
 
     protected void tickWorlds(BooleanSupplier booleanSupplier) {
         this.profiler.push("commandFunctions");
-        this.getFunctions().tick();
+        this.getFunctions().m_12407198();
         this.profiler.swap("levels");
 
         for (ServerWorld serverWorld : this.getWorlds()) {
@@ -827,17 +826,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
                     throw new CrashException(crashReport);
                 }
 
-                try {
-                    serverWorld.m_57128635();
-                } catch (Throwable throwable2) {
-                    CrashReport crashReport2 = CrashReport.of(throwable2, "Exception ticking world entities");
-                    serverWorld.populateCrashReport(crashReport2);
-                    throw new CrashException(crashReport2);
-                }
-
-                this.profiler.pop();
-                this.profiler.push("tracker");
-                serverWorld.getEntityMap().tick();
                 this.profiler.pop();
                 this.profiler.pop();
             }
@@ -850,10 +838,10 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         this.getConnection().tick();
         this.profiler.swap("players");
         this.playerManager.tick();
-        this.profiler.swap("tickables");
+        this.profiler.swap("server gui refresh");
 
         for (int i = 0; i < this.tickables.size(); i++) {
-            this.tickables.get(i).tick();
+            this.tickables.get(i).run();
         }
 
         this.profiler.pop();
@@ -863,8 +851,8 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_36465616> imp
         return true;
     }
 
-    public void addTickable(Tickable tickable) {
-        this.tickables.add(tickable);
+    public void addTickable(Runnable runnable) {
+        this.tickables.add(runnable);
     }
 
     public static void main(String[] strings) {

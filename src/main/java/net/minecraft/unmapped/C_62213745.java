@@ -10,8 +10,8 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 abstract class C_62213745 extends ButtonWidget {
     private final boolean f_53639415;
 
-    public C_62213745(int i, int j, int k, boolean bl) {
-        super(i, j, k, 23, 13, "");
+    public C_62213745(int i, int j, boolean bl) {
+        super(i, j, 23, 13, "");
         this.f_53639415 = bl;
     }
 

@@ -8,90 +8,81 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.chunk.ChunkStatus;
 
 public class WorldRegion implements BlockBiomeView {
     protected final int chunkX;
     protected final int chunkZ;
-    protected final WorldChunk[][] chunks;
+    protected final ChunkAccess[][] chunks;
     protected boolean empty;
     protected final World world;
 
-    public WorldRegion(World world, BlockPos blockPos, BlockPos blockPos2, int i) {
+    public WorldRegion(World world, BlockPos blockPos, BlockPos blockPos2) {
         this.world = world;
-        this.chunkX = blockPos.getX() - i >> 4;
-        this.chunkZ = blockPos.getZ() - i >> 4;
-        int j = blockPos2.getX() + i >> 4;
-        int k = blockPos2.getZ() + i >> 4;
-        this.chunks = new WorldChunk[j - this.chunkX + 1][k - this.chunkZ + 1];
+        this.chunkX = blockPos.getX() >> 4;
+        this.chunkZ = blockPos.getZ() >> 4;
+        int i = blockPos2.getX() >> 4;
+        int j = blockPos2.getZ() >> 4;
+        this.chunks = new ChunkAccess[i - this.chunkX + 1][j - this.chunkZ + 1];
         this.empty = true;
 
-        for (int l = this.chunkX; l <= j; l++) {
-            for (int m = this.chunkZ; m <= k; m++) {
-                this.chunks[l - this.chunkX][m - this.chunkZ] = world.m_27928573(l, m);
+        for (int k = this.chunkX; k <= i; k++) {
+            for (int l = this.chunkZ; l <= j; l++) {
+                this.chunks[k - this.chunkX][l - this.chunkZ] = world.m_62555072(k, l, ChunkStatus.FULL_CHUNK, false);
             }
         }
 
-        for (int n = blockPos.getX() >> 4; n <= blockPos2.getX() >> 4; n++) {
-            for (int o = blockPos.getZ() >> 4; o <= blockPos2.getZ() >> 4; o++) {
-                WorldChunk worldChunk = this.chunks[n - this.chunkX][o - this.chunkZ];
-                if (worldChunk != null && !worldChunk.isEmpty(blockPos.getY(), blockPos2.getY())) {
+        for (int m = blockPos.getX() >> 4; m <= blockPos2.getX() >> 4; m++) {
+            for (int n = blockPos.getZ() >> 4; n <= blockPos2.getZ() >> 4; n++) {
+                ChunkAccess chunkAccess = this.chunks[m - this.chunkX][n - this.chunkZ];
+                if (chunkAccess != null && !chunkAccess.m_90247949(blockPos.getY(), blockPos2.getY())) {
                     this.empty = false;
+                    return;
                 }
             }
         }
+    }
+
+    @Nullable
+    private ChunkAccess m_65544352(BlockPos blockPos) {
+        int i = (blockPos.getX() >> 4) - this.chunkX;
+        int j = (blockPos.getZ() >> 4) - this.chunkZ;
+        return i >= 0 && i < this.chunks.length && j >= 0 && j < this.chunks[i].length ? this.chunks[i][j] : null;
     }
 
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos) {
-        return this.getBlockEntity(blockPos, WorldChunk.BlockEntityCreationType.IMMEDIATE);
-    }
-
-    @Nullable
-    public BlockEntity getBlockEntity(BlockPos blockPos, WorldChunk.BlockEntityCreationType blockEntityCreationType) {
-        int i = (blockPos.getX() >> 4) - this.chunkX;
-        int j = (blockPos.getZ() >> 4) - this.chunkZ;
-        return this.chunks[i][j].getBlockEntity(blockPos, blockEntityCreationType);
+        ChunkAccess chunkAccess = this.m_65544352(blockPos);
+        return chunkAccess == null ? null : chunkAccess.getBlockEntity(blockPos);
     }
 
     @Override
     public BlockState getBlockState(BlockPos blockPos) {
-        if (!World.isOutsideWorldHeight(blockPos)) {
-            int i = (blockPos.getX() >> 4) - this.chunkX;
-            int j = (blockPos.getZ() >> 4) - this.chunkZ;
-            if (i >= 0 && i < this.chunks.length && j >= 0 && j < this.chunks[i].length) {
-                WorldChunk worldChunk = this.chunks[i][j];
-                if (worldChunk != null) {
-                    return worldChunk.getBlockState(blockPos);
-                }
-            }
+        if (World.isOutsideWorldHeight(blockPos)) {
+            return Blocks.AIR.defaultState();
         }
 
-        return Blocks.AIR.defaultState();
+        ChunkAccess chunkAccess = this.m_65544352(blockPos);
+        return chunkAccess != null ? chunkAccess.getBlockState(blockPos) : Blocks.BEDROCK.defaultState();
     }
 
     @Override
     public FluidState getFluidState(BlockPos blockPos) {
-        if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
-            int i = (blockPos.getX() >> 4) - this.chunkX;
-            int j = (blockPos.getZ() >> 4) - this.chunkZ;
-            if (i >= 0 && i < this.chunks.length && j >= 0 && j < this.chunks[i].length) {
-                WorldChunk worldChunk = this.chunks[i][j];
-                if (worldChunk != null) {
-                    return worldChunk.getFluidState(blockPos);
-                }
-            }
+        if (World.isOutsideWorldHeight(blockPos)) {
+            return Fluids.EMPTY.defaultState();
         }
 
-        return Fluids.EMPTY.defaultState();
+        ChunkAccess chunkAccess = this.m_65544352(blockPos);
+        return chunkAccess != null ? chunkAccess.getFluidState(blockPos) : Fluids.EMPTY.defaultState();
     }
 
     @Override
     public Biome getBiome(BlockPos blockPos) {
-        int i = (blockPos.getX() >> 4) - this.chunkX;
-        int j = (blockPos.getZ() >> 4) - this.chunkZ;
-        return this.chunks[i][j].m_60829861(blockPos);
+        ChunkAccess chunkAccess = this.m_65544352(blockPos);
+        return chunkAccess == null ? Biomes.PLAINS : chunkAccess.m_60829861(blockPos);
     }
 
     @Override

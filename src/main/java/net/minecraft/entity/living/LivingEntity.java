@@ -7,12 +7,14 @@ import java.util.ConcurrentModificationException;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
+import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LadderBlock;
@@ -76,7 +78,6 @@ import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.Team;
-import net.minecraft.server.EntityMap;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -85,7 +86,10 @@ import net.minecraft.stat.Stats;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.unmapped.C_17247191;
+import net.minecraft.unmapped.C_33411697;
+import net.minecraft.unmapped.C_40419101;
 import net.minecraft.unmapped.C_70034155;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -114,6 +118,8 @@ public abstract class LivingEntity extends Entity {
     private static final DataAttribute<Integer> EFFECT_PARTICLES_COLOR = SyncedData.registerSerializer(LivingEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Boolean> EFFECT_PARTICLES_AMBIENT = SyncedData.registerSerializer(LivingEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> STUCK_ARROWS = SyncedData.registerSerializer(LivingEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Optional<BlockPos>> f_26082167 = SyncedData.registerSerializer(LivingEntity.class, DataSerializers.OPTIONAL_BLOCK_POS);
+    protected static final C_40419101 f_41643368 = C_40419101.m_41022179(0.2F, 0.2F);
     private AbstractEntityAttributeContainer attributes;
     private final DamageTracker damageTracker = new DamageTracker(this);
     private final Map<StatusEffect, StatusEffectInstance> statusEffects = Maps.newHashMap();
@@ -186,7 +192,7 @@ public abstract class LivingEntity extends Entity {
     private float swimAmount;
     private float lastSwimAmount;
 
-    protected LivingEntity(EntityType<?> entityType, World world) {
+    protected LivingEntity(EntityType<? extends LivingEntity> entityType, World world) {
         super(entityType, world);
         this.initAttributes();
         this.setHealth(this.getMaxHealth());
@@ -204,6 +210,10 @@ public abstract class LivingEntity extends Entity {
         this.takeDamage(DamageSource.OUT_OF_WORLD, Float.MAX_VALUE);
     }
 
+    public boolean m_33497769(EntityType<?> entityType) {
+        return true;
+    }
+
     @Override
     protected void registerSyncedData() {
         this.syncedData.register(SHARED_FLAGS, (byte)0);
@@ -211,6 +221,7 @@ public abstract class LivingEntity extends Entity {
         this.syncedData.register(EFFECT_PARTICLES_AMBIENT, false);
         this.syncedData.register(STUCK_ARROWS, 0);
         this.syncedData.register(HEALTH, 1.0F);
+        this.syncedData.register(f_26082167, Optional.empty());
     }
 
     protected void initAttributes() {
@@ -522,6 +533,11 @@ public abstract class LivingEntity extends Entity {
         }
 
         nbtCompound.putBoolean("FallFlying", this.isFallFlying());
+        this.getSleepingPos().ifPresent(blockPos -> {
+            nbtCompound.putInt("SleepingX", blockPos.getX());
+            nbtCompound.putInt("SleepingY", blockPos.getY());
+            nbtCompound.putInt("SleepingZ", blockPos.getZ());
+        });
     }
 
     @Override
@@ -561,6 +577,13 @@ public abstract class LivingEntity extends Entity {
 
         if (nbtCompound.getBoolean("FallFlying")) {
             this.setFlag(7, true);
+        }
+
+        if (nbtCompound.contains("SleepingX", 99) && nbtCompound.contains("SleepingY", 99) && nbtCompound.contains("SleepingZ", 99)) {
+            BlockPos blockPos = new BlockPos(nbtCompound.getInt("SleepingX"), nbtCompound.getInt("SleepingY"), nbtCompound.getInt("SleepingZ"));
+            this.m_29785174(blockPos);
+            this.m_57357409(blockPos);
+            this.m_59065105(C_76709098.SLEEPING);
         }
     }
 
@@ -633,6 +656,43 @@ public abstract class LivingEntity extends Entity {
             this.syncedData.set(EFFECT_PARTICLES_COLOR, PotionUtils.getColor(collection));
             this.setInvisible(this.hasStatusEffect(StatusEffects.INVISIBILITY));
         }
+    }
+
+    public double m_92334041(@Nullable Entity entity) {
+        double d = 1.0;
+        if (this.isSneaking()) {
+            d *= 0.8;
+        }
+
+        if (this.isInvisible()) {
+            float f = this.m_13261009();
+            if (f < 0.1F) {
+                f = 0.1F;
+            }
+
+            d *= 0.7 * f;
+        }
+
+        if (entity != null) {
+            ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
+            Item item = itemStack.getItem();
+            EntityType<?> entityType = entity.getType();
+            if (entityType == EntityType.SKELETON && item == Items.SKELETON_SKULL
+                || entityType == EntityType.ZOMBIE && item == Items.ZOMBIE_HEAD
+                || entityType == EntityType.CREEPER && item == Items.CREEPER_HEAD) {
+                d *= 0.5;
+            }
+        }
+
+        return d;
+    }
+
+    public boolean m_86340949(LivingEntity livingEntity) {
+        return true;
+    }
+
+    public boolean m_42581783(LivingEntity livingEntity, C_33411697 c_33411697) {
+        return c_33411697.m_86801959(this, livingEntity);
     }
 
     public static boolean areAllEffectsAmbient(Collection<StatusEffectInstance> collection) {
@@ -785,6 +845,10 @@ public abstract class LivingEntity extends Entity {
 
         if (damageSource.isFire() && this.hasStatusEffect(StatusEffects.FIRE_RESISTANCE)) {
             return false;
+        }
+
+        if (this.isSleeping() && !this.world.isClient) {
+            this.stopSleeping();
         }
 
         this.farFromPlayerTicks = 0;
@@ -1022,16 +1086,26 @@ public abstract class LivingEntity extends Entity {
             this.getDamageTracker().resetStatus();
             if (!this.world.isClient) {
                 this.m_72373583(damageSource);
-                if (livingEntity instanceof WitherEntity && this.world.getGameRules().getBoolean("mobGriefing")) {
-                    BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
-                    BlockState blockState = Blocks.WITHER_ROSE.defaultState();
-                    if (this.world.getBlockState(blockPos).isAir() && blockState.canSurvive(this.world, blockPos)) {
-                        this.world.setBlockState(blockPos, blockState, 3);
+                boolean bl = false;
+                if (livingEntity instanceof WitherEntity) {
+                    if (this.world.getGameRules().getBoolean("mobGriefing")) {
+                        BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
+                        BlockState blockState = Blocks.WITHER_ROSE.defaultState();
+                        if (this.world.getBlockState(blockPos).isAir() && blockState.canSurvive(this.world, blockPos)) {
+                            this.world.setBlockState(blockPos, blockState, 3);
+                            bl = true;
+                        }
+                    }
+
+                    if (!bl) {
+                        ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Items.WITHER_ROSE));
+                        this.world.addEntity(itemEntity);
                     }
                 }
             }
 
             this.world.doEntityEvent(this, (byte)3);
+            this.m_59065105(C_76709098.DYING);
         }
     }
 
@@ -1169,17 +1243,17 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    public int getArmorProtection() {
-        EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.ARMOR);
-        return MathHelper.floor(entityAttributeInstance.get());
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void animateDamage() {
         this.damagedTime = 10;
         this.damagedTimer = this.damagedTime;
         this.damagedSwingDir = 0.0F;
+    }
+
+    public int getArmorProtection() {
+        EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.ARMOR);
+        return MathHelper.floor(entityAttributeInstance.get());
     }
 
     protected void damageArmor(float f) {
@@ -1293,10 +1367,15 @@ public abstract class LivingEntity extends Entity {
             this.swingingArm = interactionHand;
             if (this.world instanceof ServerWorld) {
                 ((ServerWorld)this.world)
-                    .getEntityMap()
-                    .sendPacket(this, new EntityAnimationS2CPacket(this, interactionHand == InteractionHand.MAIN_HAND ? 0 : 3));
+                    .getChunkSource()
+                    .m_94809627(this, new EntityAnimationS2CPacket(this, interactionHand == InteractionHand.MAIN_HAND ? 0 : 3));
             }
         }
+    }
+
+    @Override
+    protected void voidTick() {
+        this.takeDamage(DamageSource.OUT_OF_WORLD, 4.0F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1348,11 +1427,6 @@ public abstract class LivingEntity extends Entity {
         } else {
             super.doEvent(b);
         }
-    }
-
-    @Override
-    protected void voidTick() {
-        this.takeDamage(DamageSource.OUT_OF_WORLD, 4.0F);
     }
 
     protected void updateArmSwing() {
@@ -1428,6 +1502,22 @@ public abstract class LivingEntity extends Entity {
     @Override
     public abstract void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack);
 
+    public float m_13261009() {
+        Iterable<ItemStack> iterable = this.getArmor();
+        int i = 0;
+        int j = 0;
+
+        for (ItemStack itemStack : iterable) {
+            if (!itemStack.isEmpty()) {
+                j++;
+            }
+
+            i++;
+        }
+
+        return i > 0 ? (float)j / i : 0.0F;
+    }
+
     @Override
     public void setSprinting(boolean bl) {
         super.setSprinting(bl);
@@ -1452,7 +1542,14 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected boolean isDead() {
-        return this.getHealth() <= 0.0F;
+        return this.getHealth() <= 0.0F || this.isSleeping();
+    }
+
+    @Override
+    public void push(Entity entity) {
+        if (!this.isSleeping()) {
+            super.push(entity);
+        }
     }
 
     public void dismountRider(Entity entity) {
@@ -1528,14 +1625,14 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    protected float getJumpStrength() {
+        return 0.42F;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
-    }
-
-    protected float getJumpStrength() {
-        return 0.42F;
     }
 
     protected void jump() {
@@ -1553,13 +1650,13 @@ public abstract class LivingEntity extends Entity {
         this.velocityDirty = true;
     }
 
+    protected void m_74407200(Tag<Fluid> tag) {
+        this.velocityY += 0.04F;
+    }
+
     @Environment(EnvType.CLIENT)
     protected void knockDownwards() {
         this.velocityY -= 0.04F;
-    }
-
-    protected void m_74407200(Tag<Fluid> tag) {
-        this.velocityY += 0.04F;
     }
 
     protected float getBaseMovementSpeedMultiplier() {
@@ -1676,14 +1773,14 @@ public abstract class LivingEntity extends Entity {
                                 this.fallDistance = 0.0F;
                             } else {
                                 pooledMutable.set(this.x, 0.0, this.z);
-                                if (!this.world.isClient || this.world.isChunkLoaded(pooledMutable) && this.world.getChunk(pooledMutable).isLoaded()) {
-                                    if (!this.isNoGravity()) {
-                                        this.velocityY -= d;
+                                if (this.world.isClient && !this.world.isChunkLoaded(pooledMutable)) {
+                                    if (this.y > 0.0) {
+                                        this.velocityY = -0.1;
+                                    } else {
+                                        this.velocityY = 0.0;
                                     }
-                                } else if (this.y > 0.0) {
-                                    this.velocityY = -0.1;
-                                } else {
-                                    this.velocityY = 0.0;
+                                } else if (!this.isNoGravity()) {
+                                    this.velocityY -= d;
                                 }
                             }
 
@@ -1774,10 +1871,6 @@ public abstract class LivingEntity extends Entity {
         return false;
     }
 
-    public boolean isSleeping() {
-        return false;
-    }
-
     @Override
     public void tick() {
         super.tick();
@@ -1811,7 +1904,7 @@ public abstract class LivingEntity extends Entity {
 
                 ItemStack itemStack4 = this.getEquipment(equipmentSlot);
                 if (!ItemStack.matches(itemStack4, itemStack)) {
-                    ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityEquipmentS2CPacket(this.getNetworkId(), equipmentSlot, itemStack4));
+                    ((ServerWorld)this.world).getChunkSource().m_94809627(this, new EntityEquipmentS2CPacket(this.getNetworkId(), equipmentSlot, itemStack4));
                     if (!itemStack.isEmpty()) {
                         this.getAttributes().removeModifiers(itemStack.getAttributeModifiers(equipmentSlot));
                     }
@@ -1839,6 +1932,10 @@ public abstract class LivingEntity extends Entity {
                 if (this.getFlag(6) != bl) {
                     this.setFlag(6, bl);
                 }
+            }
+
+            if (this.isSleeping() && !this.m_42736631()) {
+                this.stopSleeping();
             }
         }
 
@@ -2159,11 +2256,10 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void sendPickup(Entity entity, int i) {
-        if (!entity.removed && !this.world.isClient) {
-            EntityMap entityMap = ((ServerWorld)this.world).getEntityMap();
-            if (entity instanceof ItemEntity || entity instanceof AbstractArrowEntity || entity instanceof ExperienceOrbEntity) {
-                entityMap.sendPacket(entity, new EntityPickupS2CPacket(entity.getNetworkId(), this.getNetworkId(), i));
-            }
+        if (!entity.removed
+            && !this.world.isClient
+            && (entity instanceof ItemEntity || entity instanceof AbstractArrowEntity || entity instanceof ExperienceOrbEntity)) {
+            ((ServerWorld)this.world).getChunkSource().m_94809627(entity, new EntityPickupS2CPacket(entity.getNetworkId(), this.getNetworkId(), i));
         }
     }
 
@@ -2307,7 +2403,11 @@ public abstract class LivingEntity extends Entity {
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         super.onDataValueChanged(dataAttribute);
-        if (SHARED_FLAGS.equals(dataAttribute) && this.world.isClient) {
+        if (f_26082167.equals(dataAttribute)) {
+            if (this.world.isClient) {
+                this.getSleepingPos().ifPresent(this::m_57357409);
+            }
+        } else if (SHARED_FLAGS.equals(dataAttribute) && this.world.isClient) {
             if (this.isUsingItem() && this.itemInUse.isEmpty()) {
                 this.itemInUse = this.getItemInHand(this.getHandInUse());
                 if (!this.itemInUse.isEmpty()) {
@@ -2487,9 +2587,99 @@ public abstract class LivingEntity extends Entity {
     public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
     }
 
+    public boolean m_98611243(ItemStack itemStack) {
+        return false;
+    }
+
     @Override
     public Packet<?> m_00781305() {
         return new AddMobS2CPacket(this);
+    }
+
+    @Override
+    public C_40419101 m_60586373(C_76709098 c_76709098) {
+        return c_76709098 == C_76709098.SLEEPING ? f_41643368 : super.m_60586373(c_76709098).m_49182340(this.m_46868282());
+    }
+
+    public Optional<BlockPos> getSleepingPos() {
+        return this.syncedData.get(f_26082167);
+    }
+
+    public void m_29785174(BlockPos blockPos) {
+        this.syncedData.set(f_26082167, Optional.of(blockPos));
+    }
+
+    public void m_75765239() {
+        this.syncedData.set(f_26082167, Optional.empty());
+    }
+
+    public boolean isSleeping() {
+        return this.getSleepingPos().isPresent();
+    }
+
+    public void startSleeping(BlockPos blockPos) {
+        if (this.isRiding()) {
+            this.stopRiding();
+        }
+
+        BlockState blockState = this.world.getBlockState(blockPos);
+        if (blockState.getBlock() instanceof BedBlock) {
+            this.world.setBlockState(blockPos, blockState.set(BedBlock.OCCUPIED, true), 3);
+        }
+
+        this.m_59065105(C_76709098.SLEEPING);
+        this.m_57357409(blockPos);
+        this.m_29785174(blockPos);
+        this.velocityX = 0.0;
+        this.velocityY = 0.0;
+        this.velocityZ = 0.0;
+        this.velocityDirty = true;
+    }
+
+    private void m_57357409(BlockPos blockPos) {
+        this.setPosition(blockPos.getX() + 0.5, blockPos.getY() + 0.6875F, blockPos.getZ() + 0.5);
+    }
+
+    private boolean m_42736631() {
+        return this.getSleepingPos().map(blockPos -> this.world.getBlockState(blockPos).getBlock() instanceof BedBlock).orElse(false);
+    }
+
+    public void stopSleeping() {
+        this.getSleepingPos().filter(this.world::isChunkLoaded).ifPresent(blockPos -> {
+            BlockState blockState = this.world.getBlockState(blockPos);
+            if (blockState.getBlock() instanceof BedBlock) {
+                this.world.setBlockState(blockPos, blockState.set(BedBlock.OCCUPIED, false), 4);
+                BlockPos blockPos2 = BedBlock.getSpawnPoint(this.world, blockPos, 0);
+                if (blockPos2 == null) {
+                    blockPos2 = blockPos.up();
+                }
+
+                this.setPosition(blockPos2.getX() + 0.5F, blockPos2.getY() + 0.1F, blockPos2.getZ() + 0.5F);
+            }
+        });
+        this.m_59065105(C_76709098.STANDING);
+        this.m_75765239();
+    }
+
+    @Override
+    public boolean isInWall() {
+        return !this.isSleeping() && super.isInWall();
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public Direction m_27021470() {
+        BlockPos blockPos = this.getSleepingPos().orElse(null);
+        return blockPos != null ? BedBlock.m_86268873(this.world, blockPos) : null;
+    }
+
+    @Override
+    protected final float m_42089492(C_76709098 c_76709098, C_40419101 c_40419101) {
+        return c_76709098 == C_76709098.SLEEPING ? 0.2F : this.m_86089714(c_76709098, c_40419101);
+    }
+
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
+        return super.m_42089492(c_76709098, c_40419101);
     }
 }
 

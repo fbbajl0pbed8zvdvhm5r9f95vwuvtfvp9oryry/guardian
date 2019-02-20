@@ -84,7 +84,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     @Nullable
     private ItemFrameEntity getItemFrame(World world, Direction direction, BlockPos blockPos) {
-        List<ItemFrameEntity> list = world.getEntities(
+        List<ItemFrameEntity> list = world.m_07436051(
             ItemFrameEntity.class,
             new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1),
             itemFrameEntity -> itemFrameEntity != null && itemFrameEntity.getHorizontalFacing() == direction

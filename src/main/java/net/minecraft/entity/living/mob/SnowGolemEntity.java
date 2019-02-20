@@ -26,6 +26,8 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -34,8 +36,8 @@ import net.minecraft.world.World;
 public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     private static final DataAttribute<Byte> SHEARED = SyncedData.registerSerializer(SnowGolemEntity.class, DataSerializers.BYTE);
 
-    public SnowGolemEntity(World world) {
-        super(EntityType.SNOWMAN, world);
+    public SnowGolemEntity(EntityType<? extends SnowGolemEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
@@ -44,7 +46,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
         this.goalSelector.addGoal(2, new WaterAvoidingWanderAroundGoal(this, 1.0, 1.0000001E-5F));
         this.goalSelector.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(4, new LookAroundGoal(this));
-        this.targetSelector.addGoal(1, new ActiveTargetGoal<>(this, MobEntity.class, 10, true, false, Monster.FILTER));
+        this.targetSelector.addGoal(1, new ActiveTargetGoal<>(this, MobEntity.class, 10, true, false, livingEntity -> livingEntity instanceof Monster));
     }
 
     @Override
@@ -123,7 +125,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
         return 1.7F;
     }
 

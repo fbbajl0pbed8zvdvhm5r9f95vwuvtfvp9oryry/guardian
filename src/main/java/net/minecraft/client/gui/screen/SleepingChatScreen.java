@@ -12,7 +12,7 @@ public class SleepingChatScreen extends ChatScreen {
     @Override
     protected void init() {
         super.init();
-        this.addButton(new ButtonWidget(1, this.width / 2 - 100, this.height - 40, I18n.translate("multiplayer.stopSleeping")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height - 40, I18n.translate("multiplayer.stopSleeping")) {
             @Override
             public void click(double d, double e) {
                 SleepingChatScreen.this.stopSleeping();

@@ -17,8 +17,8 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class DragonFireballEntity extends ProjectileEntity {
-    public DragonFireballEntity(World world) {
-        super(EntityType.DRAGON_FIREBALL, world);
+    public DragonFireballEntity(EntityType<? extends DragonFireballEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Environment(EnvType.CLIENT)
@@ -34,7 +34,7 @@ public class DragonFireballEntity extends ProjectileEntity {
     protected void onHit(HitResult hitResult) {
         if (hitResult.getType() != HitResult.Type.ENTITY || !((EntityHitResult)hitResult).getEntity().is(this.shooter)) {
             if (!this.world.isClient) {
-                List<LivingEntity> list = this.world.getEntities(LivingEntity.class, this.getShape().grown(4.0, 2.0, 4.0));
+                List<LivingEntity> list = this.world.m_64906942(LivingEntity.class, this.getShape().grown(4.0, 2.0, 4.0));
                 AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.world, this.x, this.y, this.z);
                 areaEffectCloudEntity.setOwner(this.shooter);
                 areaEffectCloudEntity.setParticleType(ParticleTypes.DRAGON_BREATH);

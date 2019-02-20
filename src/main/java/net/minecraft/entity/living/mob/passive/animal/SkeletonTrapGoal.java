@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.global.LightningBoltEntity;
@@ -21,7 +22,7 @@ public class SkeletonTrapGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return this.horse.world.isPlayerWithinRange(this.horse.x, this.horse.y, this.horse.z, 10.0);
+        return this.horse.world.m_33281895(this.horse.x, this.horse.y, this.horse.z, 10.0);
     }
 
     @Override
@@ -43,7 +44,7 @@ public class SkeletonTrapGoal extends Goal {
     }
 
     private HorseBaseEntity createHorse(LocalDifficulty localDifficulty) {
-        SkeletonHorseEntity skeletonHorseEntity = new SkeletonHorseEntity(this.horse.world);
+        SkeletonHorseEntity skeletonHorseEntity = EntityType.SKELETON_HORSE.create(this.horse.world);
         skeletonHorseEntity.initialize(this.horse.world, localDifficulty, C_31453009.TRIGGERED, null, null);
         skeletonHorseEntity.setPosition(this.horse.x, this.horse.y, this.horse.z);
         skeletonHorseEntity.invulnerableTimer = 60;
@@ -55,7 +56,7 @@ public class SkeletonTrapGoal extends Goal {
     }
 
     private SkeletonEntity createSkeleton(LocalDifficulty localDifficulty, HorseBaseEntity horseBaseEntity) {
-        SkeletonEntity skeletonEntity = new SkeletonEntity(horseBaseEntity.world);
+        SkeletonEntity skeletonEntity = EntityType.SKELETON.create(horseBaseEntity.world);
         skeletonEntity.initialize(horseBaseEntity.world, localDifficulty, C_31453009.TRIGGERED, null, null);
         skeletonEntity.setPosition(horseBaseEntity.x, horseBaseEntity.y, horseBaseEntity.z);
         skeletonEntity.invulnerableTimer = 60;

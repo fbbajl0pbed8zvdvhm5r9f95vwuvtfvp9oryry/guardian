@@ -299,7 +299,7 @@ public class ChestBlock extends BlockWithBlockEntity implements C_95330409 {
     }
 
     private static boolean isLockedByOcelot(WorldAccess worldAccess, BlockPos blockPos) {
-        List<OcelotEntity> list = worldAccess.getEntities(
+        List<OcelotEntity> list = worldAccess.m_64906942(
             OcelotEntity.class, new Box(blockPos.getX(), blockPos.getY() + 1, blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 2, blockPos.getZ() + 1)
         );
         if (!list.isEmpty()) {

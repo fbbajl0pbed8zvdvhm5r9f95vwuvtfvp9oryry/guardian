@@ -44,8 +44,8 @@ public class C_19852238 extends C_35862624 {
     private BlockPos f_87345579;
     private int f_10630851;
 
-    public C_19852238(World world) {
-        super(EntityType.WANDERING_TRADER, world);
+    public C_19852238(EntityType<? extends C_19852238> entityType, World world) {
+        super(entityType, world);
         this.teleporting = true;
     }
 

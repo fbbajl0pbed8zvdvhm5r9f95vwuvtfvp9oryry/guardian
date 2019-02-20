@@ -13,6 +13,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_56505508;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -30,11 +31,6 @@ public class DataSerializers {
             return packetByteBuf.readByte();
         }
 
-        @Override
-        public DataAttribute<Byte> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
-        }
-
         public Byte copy(Byte byte_) {
             return byte_;
         }
@@ -46,11 +42,6 @@ public class DataSerializers {
 
         public Integer read(PacketByteBuf packetByteBuf) {
             return packetByteBuf.readVarInt();
-        }
-
-        @Override
-        public DataAttribute<Integer> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
         }
 
         public Integer copy(Integer integer) {
@@ -66,11 +57,6 @@ public class DataSerializers {
             return packetByteBuf.readFloat();
         }
 
-        @Override
-        public DataAttribute<Float> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
-        }
-
         public Float copy(Float float_) {
             return float_;
         }
@@ -84,11 +70,6 @@ public class DataSerializers {
             return packetByteBuf.readString(32767);
         }
 
-        @Override
-        public DataAttribute<String> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
-        }
-
         public String copy(String string) {
             return string;
         }
@@ -100,11 +81,6 @@ public class DataSerializers {
 
         public Text read(PacketByteBuf packetByteBuf) {
             return packetByteBuf.readText();
-        }
-
-        @Override
-        public DataAttribute<Text> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
         }
 
         public Text copy(Text text) {
@@ -125,11 +101,6 @@ public class DataSerializers {
             return packetByteBuf.readBoolean() ? Optional.of(packetByteBuf.readText()) : Optional.empty();
         }
 
-        @Override
-        public DataAttribute<Optional<Text>> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
-        }
-
         public Optional<Text> copy(Optional<Text> optional) {
             return optional.isPresent() ? Optional.of(optional.get().deepCopy()) : Optional.empty();
         }
@@ -141,11 +112,6 @@ public class DataSerializers {
 
         public ItemStack read(PacketByteBuf packetByteBuf) {
             return packetByteBuf.readItem();
-        }
-
-        @Override
-        public DataAttribute<ItemStack> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
         }
 
         public ItemStack copy(ItemStack itemStack) {
@@ -166,11 +132,6 @@ public class DataSerializers {
             return i == 0 ? Optional.empty() : Optional.of(Block.deserialize(i));
         }
 
-        @Override
-        public DataAttribute<Optional<BlockState>> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
-        }
-
         public Optional<BlockState> copy(Optional<BlockState> optional) {
             return optional;
         }
@@ -182,11 +143,6 @@ public class DataSerializers {
 
         public Boolean read(PacketByteBuf packetByteBuf) {
             return packetByteBuf.readBoolean();
-        }
-
-        @Override
-        public DataAttribute<Boolean> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
         }
 
         public Boolean copy(Boolean boolean_) {
@@ -207,11 +163,6 @@ public class DataSerializers {
             return particleType.getDeserializer().fromPacket(particleType, packetByteBuf);
         }
 
-        @Override
-        public DataAttribute<ParticleOptions> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
-        }
-
         public ParticleOptions copy(ParticleOptions particleOptions) {
             return particleOptions;
         }
@@ -227,11 +178,6 @@ public class DataSerializers {
             return new Rotation(packetByteBuf.readFloat(), packetByteBuf.readFloat(), packetByteBuf.readFloat());
         }
 
-        @Override
-        public DataAttribute<Rotation> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
-        }
-
         public Rotation copy(Rotation rotation) {
             return rotation;
         }
@@ -243,11 +189,6 @@ public class DataSerializers {
 
         public BlockPos read(PacketByteBuf packetByteBuf) {
             return packetByteBuf.readBlockPos();
-        }
-
-        @Override
-        public DataAttribute<BlockPos> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
         }
 
         public BlockPos copy(BlockPos blockPos) {
@@ -266,11 +207,6 @@ public class DataSerializers {
             return !packetByteBuf.readBoolean() ? Optional.empty() : Optional.of(packetByteBuf.readBlockPos());
         }
 
-        @Override
-        public DataAttribute<Optional<BlockPos>> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
-        }
-
         public Optional<BlockPos> copy(Optional<BlockPos> optional) {
             return optional;
         }
@@ -282,11 +218,6 @@ public class DataSerializers {
 
         public Direction read(PacketByteBuf packetByteBuf) {
             return packetByteBuf.readEnum(Direction.class);
-        }
-
-        @Override
-        public DataAttribute<Direction> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
         }
 
         public Direction copy(Direction direction) {
@@ -305,11 +236,6 @@ public class DataSerializers {
             return !packetByteBuf.readBoolean() ? Optional.empty() : Optional.of(packetByteBuf.readUuid());
         }
 
-        @Override
-        public DataAttribute<Optional<UUID>> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
-        }
-
         public Optional<UUID> copy(Optional<UUID> optional) {
             return optional;
         }
@@ -321,11 +247,6 @@ public class DataSerializers {
 
         public NbtCompound read(PacketByteBuf packetByteBuf) {
             return packetByteBuf.readNbtCompound();
-        }
-
-        @Override
-        public DataAttribute<NbtCompound> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
         }
 
         public NbtCompound copy(NbtCompound nbtCompound) {
@@ -345,11 +266,6 @@ public class DataSerializers {
             );
         }
 
-        @Override
-        public DataAttribute<C_56505508> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
-        }
-
         public C_56505508 copy(C_56505508 c_56505508) {
             return c_56505508;
         }
@@ -364,13 +280,21 @@ public class DataSerializers {
             return i == 0 ? OptionalInt.empty() : OptionalInt.of(i - 1);
         }
 
-        @Override
-        public DataAttribute<OptionalInt> createAttribute(int i) {
-            return new DataAttribute<>(i, this);
-        }
-
         public OptionalInt copy(OptionalInt optionalInt) {
             return optionalInt;
+        }
+    };
+    public static final DataSerializer<C_76709098> f_52804809 = new DataSerializer<C_76709098>() {
+        public void write(PacketByteBuf packetByteBuf, C_76709098 c_76709098) {
+            packetByteBuf.writeEnum(c_76709098);
+        }
+
+        public C_76709098 read(PacketByteBuf packetByteBuf) {
+            return packetByteBuf.readEnum(C_76709098.class);
+        }
+
+        public C_76709098 copy(C_76709098 c_76709098) {
+            return c_76709098;
         }
     };
 
@@ -406,6 +330,7 @@ public class DataSerializers {
         register(PARTICLE_OPTIONS_SERIALIZER);
         register(f_86631518);
         register(f_81145490);
+        register(f_52804809);
     }
 }
 

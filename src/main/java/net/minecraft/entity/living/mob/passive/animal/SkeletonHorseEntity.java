@@ -22,8 +22,8 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
     private boolean isTrap;
     private int trapTicks;
 
-    public SkeletonHorseEntity(World world) {
-        super(EntityType.SKELETON_HORSE, world);
+    public SkeletonHorseEntity(EntityType<? extends SkeletonHorseEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
@@ -154,7 +154,7 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
     @Nullable
     @Override
     public PassiveEntity makeChild(PassiveEntity passiveEntity) {
-        return new SkeletonHorseEntity(this.world);
+        return EntityType.SKELETON_HORSE.create(this.world);
     }
 
     @Override

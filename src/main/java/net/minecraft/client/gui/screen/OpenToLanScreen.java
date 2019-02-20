@@ -23,7 +23,7 @@ public class OpenToLanScreen extends Screen {
 
     @Override
     protected void init() {
-        this.addButton(new ButtonWidget(101, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("lanServer.start")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("lanServer.start")) {
             @Override
             public void click(double d, double e) {
                 OpenToLanScreen.this.minecraft.openScreen(null);
@@ -38,13 +38,13 @@ public class OpenToLanScreen extends Screen {
                 OpenToLanScreen.this.minecraft.gui.getChat().addMessage(text);
             }
         });
-        this.addButton(new ButtonWidget(102, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
+        this.addButton(new ButtonWidget(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
             @Override
             public void click(double d, double e) {
                 OpenToLanScreen.this.minecraft.openScreen(OpenToLanScreen.this.parent);
             }
         });
-        this.gameModeButton = this.addButton(new ButtonWidget(104, this.width / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.gameMode")) {
+        this.gameModeButton = this.addButton(new ButtonWidget(this.width / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.gameMode")) {
             @Override
             public void click(double d, double e) {
                 if ("spectator".equals(OpenToLanScreen.this.gameMode)) {
@@ -60,7 +60,7 @@ public class OpenToLanScreen extends Screen {
                 OpenToLanScreen.this.updateButtonTexts();
             }
         });
-        this.allowCommandsButton = this.addButton(new ButtonWidget(103, this.width / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.allowCommands")) {
+        this.allowCommandsButton = this.addButton(new ButtonWidget(this.width / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.allowCommands")) {
             @Override
             public void click(double d, double e) {
                 OpenToLanScreen.this.allowCommands = !OpenToLanScreen.this.allowCommands;

@@ -24,6 +24,7 @@ import net.minecraft.client.gui.AbstractContainerEventHandler;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LabelWidget;
+import net.minecraft.client.gui.widget.Widget;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.item.ItemStack;
@@ -43,7 +44,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public abstract class Screen extends AbstractContainerEventHandler implements ConfirmationListener {
+public abstract class Screen extends AbstractContainerEventHandler implements Widget, ConfirmationListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Set<String> HYPERTEXT_TRANSFER_PROTOCOLS = Sets.newHashSet("http", "https");
     protected final List<GuiEventListener> children = Lists.newArrayList();
@@ -57,6 +58,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
     protected TextRenderer textRenderer;
     private URI link;
 
+    @Override
     public void render(int i, int j, float f) {
         for (int k = 0; k < this.buttons.size(); k++) {
             this.buttons.get(k).render(i, j, f);
@@ -305,7 +307,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
     }
 
     @Override
-    public List<? extends GuiEventListener> children() {
+    public List<? extends GuiEventListener> getChildren() {
         return this.children;
     }
 

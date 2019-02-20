@@ -58,13 +58,13 @@ public class AddServerScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.f_67403220 = this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 18, I18n.translate("addServer.add")) {
+        this.f_67403220 = this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 96 + 18, I18n.translate("addServer.add")) {
             @Override
             public void click(double d, double e) {
                 AddServerScreen.this.m_75145233();
             }
         });
-        this.addButton(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 18, I18n.translate("gui.cancel")) {
+        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 120 + 18, I18n.translate("gui.cancel")) {
             @Override
             public void click(double d, double e) {
                 AddServerScreen.this.parent.confirmResult(false, 0);
@@ -72,7 +72,6 @@ public class AddServerScreen extends Screen {
         });
         this.resourcePackButton = this.addButton(
             new ButtonWidget(
-                2,
                 this.width / 2 - 100,
                 this.height / 4 + 72,
                 I18n.translate("addServer.resourcePack") + ": " + this.server.getResourcePackStatus().getMessage().getFormattedString()
@@ -93,7 +92,7 @@ public class AddServerScreen extends Screen {
                 }
             }
         );
-        this.addressField = new TextFieldWidget(1, this.textRenderer, this.width / 2 - 100, 106, 200, 20) {
+        this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 106, 200, 20) {
             @Override
             public void setFocused(boolean bl) {
                 super.setFocused(bl);
@@ -107,7 +106,7 @@ public class AddServerScreen extends Screen {
         this.addressField.setFilter(this.addressFilter);
         this.addressField.setResponder(this::m_61281782);
         this.children.add(this.addressField);
-        this.serverNameField = new TextFieldWidget(0, this.textRenderer, this.width / 2 - 100, 66, 200, 20) {
+        this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20) {
             @Override
             public void setFocused(boolean bl) {
                 super.setFocused(bl);
@@ -132,7 +131,7 @@ public class AddServerScreen extends Screen {
         this.serverNameField.setText(string2);
     }
 
-    private void m_61281782(int i, String string) {
+    private void m_61281782(String string) {
         this.close();
     }
 

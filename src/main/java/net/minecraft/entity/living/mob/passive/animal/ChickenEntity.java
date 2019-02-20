@@ -23,6 +23,8 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -37,8 +39,8 @@ public class ChickenEntity extends AnimalEntity {
     public int layEggCooldown = this.random.nextInt(6000) + 6000;
     public boolean hasJockey;
 
-    public ChickenEntity(World world) {
-        super(EntityType.CHICKEN, world);
+    public ChickenEntity(EntityType<? extends ChickenEntity> entityType, World world) {
+        super(entityType, world);
         this.setPathfindingPenalty(PathBlockingType.WATER, 0.0F);
     }
 
@@ -55,8 +57,8 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    public float getEyeHeight() {
-        return this.m_94915055();
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
+        return c_40419101.f_84971353;
     }
 
     @Override
@@ -115,7 +117,7 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     public ChickenEntity makeChild(PassiveEntity passiveEntity) {
-        return new ChickenEntity(this.world);
+        return EntityType.CHICKEN.create(this.world);
     }
 
     @Override

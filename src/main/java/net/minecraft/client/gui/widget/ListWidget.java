@@ -15,7 +15,7 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public abstract class ListWidget extends AbstractContainerEventHandler {
+public abstract class ListWidget extends AbstractContainerEventHandler implements Widget {
     protected final Minecraft minecraft;
     protected int width;
     protected int height;
@@ -27,8 +27,6 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
     protected boolean centerAlongY = true;
     protected int mouseYStart = -2;
     protected double scrollAmount;
-    protected int pos;
-    protected long time = Long.MIN_VALUE;
     protected boolean visible = true;
     protected boolean renderSelectionHighlight = true;
     protected boolean renderHeader;
@@ -73,11 +71,8 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
 
     protected abstract int size();
 
-    public void selectEntry(int i) {
-    }
-
     @Override
-    protected List<? extends GuiEventListener> children() {
+    public List<? extends GuiEventListener> getChildren() {
         return Collections.emptyList();
     }
 
@@ -137,6 +132,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
         this.mouseYStart = -2;
     }
 
+    @Override
     public void render(int i, int j, float f) {
         if (this.visible) {
             this.renderBackground();
@@ -253,12 +249,11 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
             }
 
             if (j != -1 && this.entryClicked(j, i, d, e)) {
-                if (this.children().size() > j) {
-                    this.setFocused(this.children().get(j));
+                if (this.getChildren().size() > j) {
+                    this.setFocused(this.getChildren().get(j));
                 }
 
                 this.setDragging(true);
-                this.selectEntry(j);
                 return true;
             } else {
                 return this.scrolling;
@@ -274,7 +269,6 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
             this.getFocused().mouseReleased(d, e, i);
         }
 
-        this.children().forEach(guiEventListener -> guiEventListener.mouseReleased(d, e, i));
         return false;
     }
 

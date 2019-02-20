@@ -4,26 +4,29 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.unmapped.C_33411697;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.World;
 
 public class WolfBegGoal extends Goal {
     private final WolfEntity wolfEntity;
     private PlayerEntity playerEntity;
-    private final WorldView world;
+    private final World world;
     private final float begDistance;
     private int timer;
+    private final C_33411697 f_56539484;
 
     public WolfBegGoal(WolfEntity wolfEntity, float f) {
         this.wolfEntity = wolfEntity;
         this.world = wolfEntity.world;
         this.begDistance = f;
+        this.f_56539484 = new C_33411697().m_19840068(f).m_43016773().m_80974451().m_02999360();
         this.setControls(2);
     }
 
     @Override
     public boolean canStart() {
-        this.playerEntity = this.world.getNearestPlayer(this.wolfEntity, this.begDistance);
+        this.playerEntity = this.world.m_92979777(this.f_56539484, this.wolfEntity);
         return this.playerEntity == null ? false : this.isAttractive(this.playerEntity);
     }
 

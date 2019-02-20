@@ -28,7 +28,7 @@ public class FormCaravanGoal extends Goal {
             return false;
         }
 
-        List<VillagerEntity> list = this.villager.world.getEntities(VillagerEntity.class, this.villager.getShape().grown(6.0, 3.0, 6.0));
+        List<VillagerEntity> list = this.villager.world.m_64906942(VillagerEntity.class, this.villager.getShape().grown(6.0, 3.0, 6.0));
         double d = Double.MAX_VALUE;
 
         for (VillagerEntity villagerEntity : list) {

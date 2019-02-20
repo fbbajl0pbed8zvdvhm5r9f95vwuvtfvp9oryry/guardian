@@ -33,6 +33,7 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
@@ -44,6 +45,9 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_33411697;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.unmapped.LookControl;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -58,12 +62,13 @@ public class DolphinEntity extends WaterMobEntity {
     private static final DataAttribute<BlockPos> TREASURE_POS = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.BLOCK_POS);
     private static final DataAttribute<Boolean> GOT_FISH = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> MOISTNESS = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.INTEGER);
+    private static final C_33411697 f_76813560 = new C_33411697().m_19840068(10.0).m_80974451().m_43016773();
     public static final Predicate<ItemEntity> ITEMS_CAN_PLAY_WITH = itemEntity -> !itemEntity.hasPickUpDelay()
         && itemEntity.isAlive()
         && itemEntity.isInWater();
 
-    public DolphinEntity(World world) {
-        super(EntityType.DOLPHIN, world);
+    public DolphinEntity(EntityType<? extends DolphinEntity> entityType, World world) {
+        super(entityType, world);
         this.movementControl = new DolphinEntity.MovementControl(this);
         this.lookControl = new LookControl(this, 10);
         this.setCanPickupLoot(true);
@@ -194,7 +199,7 @@ public class DolphinEntity extends WaterMobEntity {
     }
 
     @Override
-    public float getEyeHeight() {
+    protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
         return 0.3F;
     }
 
@@ -211,6 +216,12 @@ public class DolphinEntity extends WaterMobEntity {
     @Override
     protected boolean canRide(Entity entity) {
         return true;
+    }
+
+    @Override
+    public boolean m_98611243(ItemStack itemStack) {
+        EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
+        return !this.getEquipment(equipmentSlot).isEmpty() ? false : equipmentSlot == EquipmentSlot.MAIN_HAND && super.m_98611243(itemStack);
     }
 
     @Override
@@ -433,14 +444,14 @@ public class DolphinEntity extends WaterMobEntity {
             }
 
             List<ItemEntity> list = DolphinEntity.this.world
-                .getEntities(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
+                .m_07436051(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
             return !list.isEmpty() || !DolphinEntity.this.getEquipment(EquipmentSlot.MAIN_HAND).isEmpty();
         }
 
         @Override
         public void start() {
             List<ItemEntity> list = DolphinEntity.this.world
-                .getEntities(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
+                .m_07436051(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
             if (!list.isEmpty()) {
                 DolphinEntity.this.getNavigation().moveTo(list.get(0), 1.2F);
                 DolphinEntity.this.playSound(SoundEvents.ENTITY_DOLPHIN_PLAY, 1.0F, 1.0F);
@@ -462,7 +473,7 @@ public class DolphinEntity extends WaterMobEntity {
         @Override
         public void tick() {
             List<ItemEntity> list = DolphinEntity.this.world
-                .getEntities(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
+                .m_07436051(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
             ItemStack itemStack = DolphinEntity.this.getEquipment(EquipmentSlot.MAIN_HAND);
             if (!itemStack.isEmpty()) {
                 this.m_68933297(itemStack);
@@ -598,7 +609,7 @@ public class DolphinEntity extends WaterMobEntity {
 
         @Override
         public boolean canStart() {
-            this.player = this.dolphin.world.getNearestPlayer(this.dolphin, 10.0);
+            this.player = this.dolphin.world.m_92979777(DolphinEntity.f_76813560, this.dolphin);
             return this.player == null ? false : this.player.isSwimming();
         }
 

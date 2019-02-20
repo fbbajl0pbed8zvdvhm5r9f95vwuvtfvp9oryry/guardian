@@ -38,8 +38,8 @@ public class FireworksEntity extends Entity implements C_18206840 {
     private int maxAge;
     private LivingEntity attachedEntity;
 
-    public FireworksEntity(World world) {
-        super(EntityType.FIREWORKS_ROCKET, world);
+    public FireworksEntity(EntityType<? extends FireworksEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override
@@ -265,7 +265,7 @@ public class FireworksEntity extends Entity implements C_18206840 {
             double d = 5.0;
             Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
 
-            for (LivingEntity livingEntity : this.world.getEntities(LivingEntity.class, this.getShape().expand(5.0))) {
+            for (LivingEntity livingEntity : this.world.m_64906942(LivingEntity.class, this.getShape().expand(5.0))) {
                 if (livingEntity != this.attachedEntity && !(this.squaredDistanceTo(livingEntity) > 25.0)) {
                     boolean bl = false;
 

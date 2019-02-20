@@ -224,7 +224,7 @@ public class ChorusFlowerBlock extends Block {
     @Override
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
         if (!world.isClient()) {
-            List<? extends Entity> list = world.getEntities(AbstractArrowEntity.class, blockState.m_61086433(world, blockPos).bounds().move(blockPos));
+            List<? extends Entity> list = world.m_64906942(AbstractArrowEntity.class, blockState.m_61086433(world, blockPos).bounds().move(blockPos));
             if (!list.isEmpty()) {
                 dropItem(world, blockPos, new ItemStack(this));
                 world.breakBlock(blockPos, true);

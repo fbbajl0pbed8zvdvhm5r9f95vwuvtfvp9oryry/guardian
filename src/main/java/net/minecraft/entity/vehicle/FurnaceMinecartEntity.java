@@ -27,8 +27,8 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     public double pushZ;
     private static final Ingredient ACCEPTABLE_FUEL = Ingredient.of(Items.COAL, Items.CHARCOAL);
 
-    public FurnaceMinecartEntity(World world) {
-        super(EntityType.FURNACE_MINECART, world);
+    public FurnaceMinecartEntity(EntityType<? extends FurnaceMinecartEntity> entityType, World world) {
+        super(entityType, world);
     }
 
     public FurnaceMinecartEntity(World world, double d, double e, double f) {

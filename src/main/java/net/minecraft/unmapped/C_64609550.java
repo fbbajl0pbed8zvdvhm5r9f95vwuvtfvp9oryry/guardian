@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
 
@@ -12,9 +13,15 @@ public class C_64609550 extends C_60041178<C_64609550.C_49127402> {
 
     @Override
     protected int m_76184289(long l) {
-        long m = BlockPos.blockToSectionPos(l);
+        long m = SectionPos.blockToSectionPos(l);
         ChunkNibbleStorage chunkNibbleStorage = this.m_46496608(m, false);
-        return chunkNibbleStorage == null ? 0 : chunkNibbleStorage.get(BlockPos.parseX(l) & 15, BlockPos.parseY(l) & 15, BlockPos.parseZ(l) & 15);
+        return chunkNibbleStorage == null
+            ? 0
+            : chunkNibbleStorage.get(
+                SectionPos.blockToLocalCoord(BlockPos.parseX(l)),
+                SectionPos.blockToLocalCoord(BlockPos.parseY(l)),
+                SectionPos.blockToLocalCoord(BlockPos.parseZ(l))
+            );
     }
 
     public static final class C_49127402 extends C_76216631<C_64609550.C_49127402> {

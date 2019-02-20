@@ -97,7 +97,7 @@ public class Village {
 
     private void updateIronGolemCount() {
         List<IronGolemEntity> list = this.world
-            .getEntities(
+            .m_64906942(
                 IronGolemEntity.class,
                 new Box(
                     this.center.getX() - this.radius,
@@ -113,7 +113,7 @@ public class Village {
 
     private void updatePopulationSize() {
         List<VillagerEntity> list = this.world
-            .getEntities(
+            .m_64906942(
                 VillagerEntity.class,
                 new Box(
                     this.center.getX() - this.radius,
