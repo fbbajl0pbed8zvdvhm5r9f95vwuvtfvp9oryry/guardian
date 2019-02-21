@@ -2,10 +2,11 @@ package net.minecraft.entity.living.effect;
 
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AbstractEntityAttributeContainer;
+import net.minecraft.unmapped.C_3995554;
 
 public class AbsorptionStatusEffect extends StatusEffect {
-    protected AbsorptionStatusEffect(boolean bl, int i) {
-        super(bl, i);
+    protected AbsorptionStatusEffect(C_3995554 c_3995554, int i) {
+        super(c_3995554, i);
     }
 
     @Override

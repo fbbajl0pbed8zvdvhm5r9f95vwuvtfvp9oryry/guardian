@@ -18,6 +18,7 @@ import net.minecraft.unmapped.C_5517963;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = C_5517963.class))
@@ -99,12 +100,13 @@ public class EnderEyeEntity extends Entity implements C_5517963 {
         this.prevY = this.y;
         this.prevZ = this.z;
         super.tick();
-        this.x = this.x + this.velocityX;
-        this.y = this.y + this.velocityY;
-        this.z = this.z + this.velocityZ;
-        float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, f) * 180.0F / (float)Math.PI);
+        Vec3d vec3d = this.m_9899189();
+        this.x = this.x + vec3d.x;
+        this.y = this.y + vec3d.y;
+        this.z = this.z + vec3d.z;
+        float f = MathHelper.sqrt(m_5371521(vec3d));
+        this.yaw = (float)(MathHelper.fastAtan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(vec3d.y, f) * 180.0F / (float)Math.PI);
 
         while (this.pitch - this.lastPitch < -180.0F) {
             this.lastPitch -= 360.0F;
@@ -130,44 +132,33 @@ public class EnderEyeEntity extends Entity implements C_5517963 {
             float g = (float)Math.sqrt(d * d + e * e);
             float h = (float)MathHelper.fastAtan2(e, d);
             double i = MathHelper.m_4848186(0.0025, f, g);
+            double j = vec3d.y;
             if (g < 1.0F) {
                 i *= 0.8;
-                this.velocityY *= 0.8;
+                j *= 0.8;
             }
 
-            this.velocityX = Math.cos(h) * i;
-            this.velocityZ = Math.sin(h) * i;
-            if (this.y < this.targetY) {
-                this.velocityY = this.velocityY + (1.0 - this.velocityY) * 0.015F;
-            } else {
-                this.velocityY = this.velocityY + (-1.0 - this.velocityY) * 0.015F;
-            }
+            int k = this.y < this.targetY ? 1 : -1;
+            vec3d = new Vec3d(Math.cos(h) * i, j + (k - j) * 0.015F, Math.sin(h) * i);
+            this.m_5189207(vec3d);
         }
 
-        float j = 0.25F;
+        float l = 0.25F;
         if (this.isInWater()) {
-            for (int k = 0; k < 4; k++) {
+            for (int m = 0; m < 4; m++) {
                 this.world
-                    .addParticle(
-                        ParticleTypes.BUBBLE,
-                        this.x - this.velocityX * 0.25,
-                        this.y - this.velocityY * 0.25,
-                        this.z - this.velocityZ * 0.25,
-                        this.velocityX,
-                        this.velocityY,
-                        this.velocityZ
-                    );
+                    .addParticle(ParticleTypes.BUBBLE, this.x - vec3d.x * 0.25, this.y - vec3d.y * 0.25, this.z - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z);
             }
         } else {
             this.world
                 .addParticle(
                     ParticleTypes.PORTAL,
-                    this.x - this.velocityX * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
-                    this.y - this.velocityY * 0.25 - 0.5,
-                    this.z - this.velocityZ * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
-                    this.velocityX,
-                    this.velocityY,
-                    this.velocityZ
+                    this.x - vec3d.x * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
+                    this.y - vec3d.y * 0.25 - 0.5,
+                    this.z - vec3d.z * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
+                    vec3d.x,
+                    vec3d.y,
+                    vec3d.z
                 );
         }
 
@@ -189,9 +180,7 @@ public class EnderEyeEntity extends Entity implements C_5517963 {
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpVelocity(double d, double e, double f) {
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
+        this.m_3016726(d, e, f);
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float g = MathHelper.sqrt(d * d + f * f);
             this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);

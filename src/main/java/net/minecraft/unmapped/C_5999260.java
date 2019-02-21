@@ -68,8 +68,7 @@ public class C_5999260 extends AnimalEntity {
     private boolean f_6254135;
     private boolean f_0535447;
     public int f_3220230;
-    private double f_6113632;
-    private double f_0066365;
+    private Vec3d f_0523186;
     private float f_8509557;
     private float f_3435870;
     private float f_0157335;
@@ -463,39 +462,32 @@ public class C_5999260 extends AnimalEntity {
             this.m_1879699(false);
         } else {
             if (!this.world.isClient) {
+                Vec3d vec3d = this.m_9899189();
                 if (this.f_3220230 == 1) {
-                    this.velocityY = 0.27F;
                     float f = this.yaw * (float) (Math.PI / 180.0);
                     float g = this.isBaby() ? 0.1F : 0.2F;
-                    this.velocityX = this.velocityX - MathHelper.sin(f) * g;
-                    this.velocityZ = this.velocityZ + MathHelper.cos(f) * g;
-                    this.f_6113632 = this.velocityX;
-                    this.f_0066365 = this.velocityZ;
+                    this.f_0523186 = new Vec3d(vec3d.x + -MathHelper.sin(f) * g, 0.0, vec3d.z + MathHelper.cos(f) * g);
+                    this.m_5189207(this.f_0523186.add(0.0, 0.27, 0.0));
                 } else if (this.f_3220230 != 7.0F && this.f_3220230 != 15.0F && this.f_3220230 != 23.0F) {
-                    this.velocityX = this.f_6113632;
-                    this.velocityZ = this.f_0066365;
+                    this.m_3016726(this.f_0523186.x, vec3d.y, this.f_0523186.z);
                 } else {
-                    if (this.onGround) {
-                        this.velocityY = 0.27F;
-                    }
-
-                    this.velocityX = 0.0;
-                    this.velocityZ = 0.0;
+                    this.m_3016726(0.0, this.onGround ? 0.27 : vec3d.y, 0.0);
                 }
             }
         }
     }
 
     private void m_8374905() {
+        Vec3d vec3d = this.m_9899189();
         this.world
             .addParticle(
                 ParticleTypes.f_6323916,
                 this.x - (this.m_2698934() + 1.0F) * 0.5 * MathHelper.sin(this.bodyYaw * (float) (Math.PI / 180.0)),
                 this.y + this.getEyeHeight() - 0.1F,
                 this.z + (this.m_2698934() + 1.0F) * 0.5 * MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0)),
-                this.velocityX,
+                vec3d.x,
                 0.0,
-                this.velocityZ
+                vec3d.z
             );
         this.playSound(SoundEvents.f_9389481, 1.0F, 1.0F);
 

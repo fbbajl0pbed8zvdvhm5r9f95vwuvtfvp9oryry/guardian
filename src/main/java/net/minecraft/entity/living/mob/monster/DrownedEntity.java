@@ -188,15 +188,13 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public void moveRelative(float f, float g, float h) {
+    public void moveRelative(Vec3d vec3d) {
         if (this.isLocallyControlled() && this.isInWater() && this.isTargetingUnderwater()) {
-            this.updateVelocity(f, g, h, 0.01F);
-            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-            this.velocityX *= 0.9F;
-            this.velocityY *= 0.9F;
-            this.velocityZ *= 0.9F;
+            this.updateVelocity(0.01F, vec3d);
+            this.move(MoverType.SELF, this.m_9899189());
+            this.m_5189207(this.m_9899189().scale(0.9));
         } else {
-            super.moveRelative(f, g, h);
+            super.moveRelative(vec3d);
         }
     }
 
@@ -276,7 +274,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
             LivingEntity livingEntity = this.drowned.getAttackTarget();
             if (this.drowned.isTargetingUnderwater() && this.drowned.isInWater()) {
                 if (livingEntity != null && livingEntity.y > this.drowned.y || this.drowned.targetingUnderwater) {
-                    this.drowned.velocityY += 0.002;
+                    this.drowned.m_5189207(this.drowned.m_9899189().add(0.0, 0.002, 0.0));
                 }
 
                 if (this.operation != MovementControl.Operation.MOVE_TO || this.drowned.getNavigation().isDone()) {
@@ -293,13 +291,12 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
                 this.drowned.yaw = this.clampAndWrapAngle(this.drowned.yaw, h, 90.0F);
                 this.drowned.bodyYaw = this.drowned.yaw;
                 float i = (float)(this.speed * this.drowned.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
-                this.drowned.setSpeed(MathHelper.m_0266501(0.125F, this.drowned.getSpeed(), i));
-                this.drowned.velocityY = this.drowned.velocityY + this.drowned.getSpeed() * e * 0.1;
-                this.drowned.velocityX = this.drowned.velocityX + this.drowned.getSpeed() * d * 0.005;
-                this.drowned.velocityZ = this.drowned.velocityZ + this.drowned.getSpeed() * f * 0.005;
+                float j = MathHelper.m_0266501(0.125F, this.drowned.getSpeed(), i);
+                this.drowned.setSpeed(j);
+                this.drowned.m_5189207(this.drowned.m_9899189().add(j * d * 0.005, j * e * 0.1, j * f * 0.005));
             } else {
                 if (!this.drowned.onGround) {
-                    this.drowned.velocityY -= 0.008;
+                    this.drowned.m_5189207(this.drowned.m_9899189().add(0.0, -0.008, 0.0));
                 }
 
                 super.tick();

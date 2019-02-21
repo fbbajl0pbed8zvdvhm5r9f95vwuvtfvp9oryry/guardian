@@ -26,6 +26,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
@@ -56,9 +57,7 @@ public class ShulkerBulletEntity extends Entity {
     public ShulkerBulletEntity(World world, double d, double e, double f, double g, double h, double i) {
         this(EntityType.SHULKER_BULLET, world);
         this.setPositionAndAngles(d, e, f, this.yaw, this.pitch);
-        this.velocityX = g;
-        this.velocityY = h;
-        this.velocityZ = i;
+        this.m_3016726(g, h, i);
     }
 
     public ShulkerBulletEntity(World world, LivingEntity livingEntity, Entity entity, Direction.Axis axis) {
@@ -247,15 +246,14 @@ public class ShulkerBulletEntity extends Entity {
 
                 if (this.target == null || !this.target.isAlive() || this.target instanceof PlayerEntity && ((PlayerEntity)this.target).isSpectator()) {
                     if (!this.isNoGravity()) {
-                        this.velocityY -= 0.04;
+                        this.m_5189207(this.m_9899189().add(0.0, -0.04, 0.0));
                     }
                 } else {
                     this.targetXDelta = MathHelper.clamp(this.targetXDelta * 1.025, -1.0, 1.0);
                     this.targetYDelta = MathHelper.clamp(this.targetYDelta * 1.025, -1.0, 1.0);
                     this.targetZDelta = MathHelper.clamp(this.targetZDelta * 1.025, -1.0, 1.0);
-                    this.velocityX = this.velocityX + (this.targetXDelta - this.velocityX) * 0.2;
-                    this.velocityY = this.velocityY + (this.targetYDelta - this.velocityY) * 0.2;
-                    this.velocityZ = this.velocityZ + (this.targetZDelta - this.velocityZ) * 0.2;
+                    Vec3d vec3d = this.m_9899189();
+                    this.m_5189207(vec3d.add((this.targetXDelta - vec3d.x) * 0.2, (this.targetYDelta - vec3d.y) * 0.2, (this.targetZDelta - vec3d.z) * 0.2));
                 }
 
                 HitResult hitResult = ProjectileUtils.m_8751476(this, true, false, this.owner, C_8075157.C_9353126.f_6681734);
@@ -264,10 +262,11 @@ public class ShulkerBulletEntity extends Entity {
                 }
             }
 
-            this.setPosition(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            Vec3d vec3d2 = this.m_9899189();
+            this.setPosition(this.x + vec3d2.x, this.y + vec3d2.y, this.z + vec3d2.z);
             ProjectileUtils.rotateTowardsMovement(this, 0.5F);
             if (this.world.isClient) {
-                this.world.addParticle(ParticleTypes.END_ROD, this.x - this.velocityX, this.y - this.velocityY + 0.15, this.z - this.velocityZ, 0.0, 0.0, 0.0);
+                this.world.addParticle(ParticleTypes.END_ROD, this.x - vec3d2.x, this.y - vec3d2.y + 0.15, this.z - vec3d2.z, 0.0, 0.0, 0.0);
             } else if (this.target != null && !this.target.removed) {
                 if (this.steps > 0) {
                     this.steps--;

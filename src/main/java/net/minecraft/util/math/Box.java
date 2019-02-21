@@ -110,6 +110,10 @@ public class Box {
         return new Box(g, h, i, j, k, l);
     }
 
+    public Box m_1908384(Vec3d vec3d) {
+        return this.expanded(vec3d.x, vec3d.y, vec3d.z);
+    }
+
     public Box expanded(double d, double e, double f) {
         double g = this.minX;
         double h = this.minY;
@@ -199,10 +203,6 @@ public class Box {
         return this.minX < g && this.maxX > d && this.minY < h && this.maxY > e && this.minZ < i && this.maxZ > f;
     }
 
-    public boolean contains(Vec3d vec3d) {
-        return this.contains(vec3d.x, vec3d.y, vec3d.z);
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean insersects(Vec3d vec3d, Vec3d vec3d2) {
         return this.intersects(
@@ -213,6 +213,10 @@ public class Box {
             Math.max(vec3d.y, vec3d2.y),
             Math.max(vec3d.z, vec3d2.z)
         );
+    }
+
+    public boolean contains(Vec3d vec3d) {
+        return this.contains(vec3d.x, vec3d.y, vec3d.z);
     }
 
     public boolean contains(double d, double e, double f) {
@@ -336,6 +340,12 @@ public class Box {
         return "box[" + this.minX + ", " + this.minY + ", " + this.minZ + " -> " + this.maxX + ", " + this.maxY + ", " + this.maxZ + "]";
     }
 
+    public Vec3d center() {
+        return new Vec3d(
+            MathHelper.m_4848186(0.5, this.minX, this.maxX), MathHelper.m_4848186(0.5, this.minY, this.maxY), MathHelper.m_4848186(0.5, this.minZ, this.maxZ)
+        );
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isInvalid() {
         return Double.isNaN(this.minX)
@@ -344,12 +354,6 @@ public class Box {
             || Double.isNaN(this.maxX)
             || Double.isNaN(this.maxY)
             || Double.isNaN(this.maxZ);
-    }
-
-    public Vec3d center() {
-        return new Vec3d(
-            MathHelper.m_4848186(0.5, this.minX, this.maxX), MathHelper.m_4848186(0.5, this.minY, this.maxY), MathHelper.m_4848186(0.5, this.minZ, this.maxZ)
-        );
     }
 }
 

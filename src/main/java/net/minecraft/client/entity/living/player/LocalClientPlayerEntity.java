@@ -229,8 +229,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             boolean bl3 = d * d + e * e + f * f > 9.0E-4 || this.ticksSinceSentPosition >= 20;
             boolean bl4 = g != 0.0 || h != 0.0;
             if (this.isRiding()) {
-                this.networkHandler
-                    .sendPacket(new PlayerMoveC2SPacket.PositionAndAngles(this.velocityX, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
+                Vec3d vec3d = this.m_9899189();
+                this.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndAngles(vec3d.x, -999.0, vec3d.z, this.yaw, this.pitch, this.onGround));
                 bl3 = false;
             } else if (bl3 && bl4) {
                 this.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndAngles(this.x, box.minY, this.z, this.yaw, this.pitch, this.onGround));
@@ -417,22 +417,28 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                 i = 5;
             }
 
-            float k = 0.1F;
+            Vec3d vec3d = this.m_9899189();
+            double k = vec3d.x;
+            double l = vec3d.y;
+            double m = vec3d.z;
+            float n = 0.1F;
             if (i == 0) {
-                this.velocityX = -0.1F;
+                k = -0.1F;
             }
 
             if (i == 1) {
-                this.velocityX = 0.1F;
+                k = 0.1F;
             }
 
             if (i == 4) {
-                this.velocityZ = -0.1F;
+                m = -0.1F;
             }
 
             if (i == 5) {
-                this.velocityZ = 0.1F;
+                m = 0.1F;
             }
+
+            this.m_3016726(k, l, m);
         }
     }
 
@@ -690,7 +696,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             }
         }
 
-        if (this.input.jumping && !bl && !this.onGround && this.velocityY < 0.0 && !this.isFallFlying() && !this.abilities.flying) {
+        if (this.input.jumping && !bl && !this.onGround && this.m_9899189().y < 0.0 && !this.isFallFlying() && !this.abilities.flying) {
             ItemStack itemStack = this.getEquipment(EquipmentSlot.CHEST);
             if (itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
                 this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.START_FALL_FLYING));
@@ -711,14 +717,19 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
 
         if (this.abilities.flying && this.isCamera()) {
+            int j = 0;
             if (this.input.sneaking) {
                 this.input.movementSideways = (float)(this.input.movementSideways / 0.3);
                 this.input.movementForward = (float)(this.input.movementForward / 0.3);
-                this.velocityY = this.velocityY - this.abilities.getFlySpeed() * 3.0F;
+                j--;
             }
 
             if (this.input.jumping) {
-                this.velocityY = this.velocityY + this.abilities.getFlySpeed() * 3.0F;
+                j++;
+            }
+
+            if (j != 0) {
+                this.m_5189207(this.m_9899189().add(0.0, j * this.abilities.getFlySpeed() * 3.0F, 0.0));
             }
         }
 
@@ -823,11 +834,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void move(MoverType moverType, double d, double e, double f) {
-        double g = this.x;
-        double h = this.z;
-        super.move(moverType, d, e, f);
-        this.autoJump((float)(this.x - g), (float)(this.z - h));
+    public void move(MoverType moverType, Vec3d vec3d) {
+        double d = this.x;
+        double e = this.z;
+        super.move(moverType, vec3d);
+        this.autoJump((float)(this.x - d), (float)(this.z - e));
     }
 
     public boolean isAutoJumpEnabled() {

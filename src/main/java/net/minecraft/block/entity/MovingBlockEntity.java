@@ -22,6 +22,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 
 public class MovingBlockEntity extends BlockEntity implements Tickable {
@@ -118,35 +119,41 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
                     Entity entity = list2.get(i);
                     if (entity.getPistonMoveBehavior() != PistonMoveBehavior.IGNORE) {
                         if (bl) {
+                            Vec3d vec3d = entity.m_9899189();
+                            double e = vec3d.x;
+                            double g = vec3d.y;
+                            double h = vec3d.z;
                             switch (direction.getAxis()) {
                                 case X:
-                                    entity.velocityX = direction.getOffsetX();
+                                    e = direction.getOffsetX();
                                     break;
                                 case Y:
-                                    entity.velocityY = direction.getOffsetY();
+                                    g = direction.getOffsetY();
                                     break;
                                 case Z:
-                                    entity.velocityZ = direction.getOffsetZ();
+                                    h = direction.getOffsetZ();
                             }
+
+                            entity.m_3016726(e, g, h);
                         }
 
-                        double e = 0.0;
+                        double j = 0.0;
 
-                        for (int j = 0; j < list.size(); j++) {
-                            Box box2 = this.getMovementArea(this.moveBox(list.get(j)), direction, d);
+                        for (int k = 0; k < list.size(); k++) {
+                            Box box2 = this.getMovementArea(this.moveBox(list.get(k)), direction, d);
                             Box box3 = entity.getShape();
                             if (box2.intersects(box3)) {
-                                e = Math.max(e, this.getEntityMovement(box2, direction, box3));
-                                if (e >= d) {
+                                j = Math.max(j, this.getEntityMovement(box2, direction, box3));
+                                if (j >= d) {
                                     break;
                                 }
                             }
                         }
 
-                        if (!(e <= 0.0)) {
-                            e = Math.min(e, d) + 0.01;
+                        if (!(j <= 0.0)) {
+                            j = Math.min(j, d) + 0.01;
                             NOCLIP_DIR.set(direction);
-                            entity.move(MoverType.PISTON, e * direction.getOffsetX(), e * direction.getOffsetY(), e * direction.getOffsetZ());
+                            entity.move(MoverType.PISTON, new Vec3d(j * direction.getOffsetX(), j * direction.getOffsetY(), j * direction.getOffsetZ()));
                             NOCLIP_DIR.set(null);
                             if (!this.extending && this.source) {
                                 this.moveEntity(entity, direction, d);
@@ -232,7 +239,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
             if (Math.abs(e - f) < 0.01) {
                 e = Math.min(e, d) + 0.01;
                 NOCLIP_DIR.set(direction);
-                entity.move(MoverType.PISTON, e * direction2.getOffsetX(), e * direction2.getOffsetY(), e * direction2.getOffsetZ());
+                entity.move(MoverType.PISTON, new Vec3d(e * direction2.getOffsetX(), e * direction2.getOffsetY(), e * direction2.getOffsetZ()));
                 NOCLIP_DIR.set(null);
             }
         }

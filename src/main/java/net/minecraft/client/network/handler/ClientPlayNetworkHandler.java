@@ -666,12 +666,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         double f = playerMoveS2CPacket.getZ();
         float g = playerMoveS2CPacket.getYaw();
         float h = playerMoveS2CPacket.getPitch();
+        Vec3d vec3d = playerEntity.m_9899189();
+        double i = vec3d.x;
+        double j = vec3d.y;
+        double k = vec3d.z;
         if (playerMoveS2CPacket.getRelativeArgs().contains(PlayerMoveS2CPacket.Argument.X)) {
             playerEntity.prevX += d;
             d += playerEntity.x;
         } else {
             playerEntity.prevX = d;
-            playerEntity.velocityX = 0.0;
+            i = 0.0;
         }
 
         if (playerMoveS2CPacket.getRelativeArgs().contains(PlayerMoveS2CPacket.Argument.Y)) {
@@ -679,7 +683,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             e += playerEntity.y;
         } else {
             playerEntity.prevY = e;
-            playerEntity.velocityY = 0.0;
+            j = 0.0;
         }
 
         if (playerMoveS2CPacket.getRelativeArgs().contains(PlayerMoveS2CPacket.Argument.Z)) {
@@ -687,9 +691,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             f += playerEntity.z;
         } else {
             playerEntity.prevZ = f;
-            playerEntity.velocityZ = 0.0;
+            k = 0.0;
         }
 
+        playerEntity.m_3016726(i, j, k);
         if (playerMoveS2CPacket.getRelativeArgs().contains(PlayerMoveS2CPacket.Argument.PITCH)) {
             h += playerEntity.pitch;
         }
@@ -898,9 +903,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             livingEntity.setNetworkId(addMobS2CPacket.getId());
             livingEntity.setUuid(addMobS2CPacket.getUuid());
             livingEntity.updatePositionAndAngles(d, e, f, g, h);
-            livingEntity.velocityX = addMobS2CPacket.getVelocityX() / 8000.0F;
-            livingEntity.velocityY = addMobS2CPacket.getVelocityY() / 8000.0F;
-            livingEntity.velocityZ = addMobS2CPacket.getVelocityZ() / 8000.0F;
+            livingEntity.m_3016726(addMobS2CPacket.getVelocityX() / 8000.0F, addMobS2CPacket.getVelocityY() / 8000.0F, addMobS2CPacket.getVelocityZ() / 8000.0F);
             this.world.forceEntity(addMobS2CPacket.getId(), livingEntity);
             List<SyncedData.Entry<?>> list = addMobS2CPacket.getDataEntries();
             if (list != null) {
@@ -1058,9 +1061,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             explosionS2CPacket.getDamagedBlocks()
         );
         explosion.damageBlocks(true);
-        this.minecraft.player.velocityX = this.minecraft.player.velocityX + explosionS2CPacket.getPlayerVelocityX();
-        this.minecraft.player.velocityY = this.minecraft.player.velocityY + explosionS2CPacket.getPlayerVelocityY();
-        this.minecraft.player.velocityZ = this.minecraft.player.velocityZ + explosionS2CPacket.getPlayerVelocityZ();
+        this.minecraft
+            .player
+            .m_5189207(
+                this.minecraft
+                    .player
+                    .m_9899189()
+                    .add(explosionS2CPacket.getPlayerVelocityX(), explosionS2CPacket.getPlayerVelocityY(), explosionS2CPacket.getPlayerVelocityZ())
+            );
     }
 
     @Override

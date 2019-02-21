@@ -71,9 +71,7 @@ public class FireworksEntity extends Entity implements C_5517963 {
             i += itemStack.getOrCreateNbt("Fireworks").getByte("Flight");
         }
 
-        this.velocityX = this.random.nextGaussian() * 0.001;
-        this.velocityZ = this.random.nextGaussian() * 0.001;
-        this.velocityY = 0.05;
+        this.m_3016726(this.random.nextGaussian() * 0.001, 0.05, this.random.nextGaussian() * 0.001);
         this.maxAge = 10 * i + this.random.nextInt(6) + this.random.nextInt(7);
     }
 
@@ -89,36 +87,26 @@ public class FireworksEntity extends Entity implements C_5517963 {
     }
 
     public void m_4250522(Entity entity, float f, float g) {
-        float h = -MathHelper.sin(f * (float) (Math.PI / 180.0)) * MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0));
-        float i = -MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0));
-        float j = MathHelper.cos(f * (float) (Math.PI / 180.0)) * MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0));
-        float k = MathHelper.sqrt(h * h + i * i + j * j);
-        h /= k;
-        i /= k;
-        j /= k;
-        h = (float)(h + this.random.nextGaussian() * 0.0075F * g);
-        i = (float)(i + this.random.nextGaussian() * 0.0075F * g);
-        j = (float)(j + this.random.nextGaussian() * 0.0075F * g);
-        this.velocityX = h;
-        this.velocityY = i;
-        this.velocityZ = j;
-        float l = MathHelper.sqrt(h * h + j * j);
-        this.yaw = (float)(MathHelper.fastAtan2(h, j) * 180.0F / (float)Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(i, l) * 180.0F / (float)Math.PI);
+        Vec3d vec3d = new Vec3d(
+                -MathHelper.sin(f * (float) (Math.PI / 180.0)) * MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0)),
+                -MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0)),
+                MathHelper.cos(f * (float) (Math.PI / 180.0)) * MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0))
+            )
+            .normalize()
+            .add(this.random.nextGaussian() * 0.0075F * g, this.random.nextGaussian() * 0.0075F * g, this.random.nextGaussian() * 0.0075F * g);
+        float h = MathHelper.sqrt(m_5371521(vec3d));
+        this.yaw = (float)(MathHelper.fastAtan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(vec3d.y, h) * 180.0F / (float)Math.PI);
         this.lastYaw = this.yaw;
         this.lastPitch = this.pitch;
         this.age = 0;
-        this.velocityX = this.velocityX + entity.velocityX;
-        this.velocityY = this.velocityY + entity.velocityY;
-        this.velocityZ = this.velocityZ + entity.velocityZ;
+        this.m_5189207(vec3d.add(entity.m_9899189()));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpVelocity(double d, double e, double f) {
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
+        this.m_3016726(d, e, f);
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float g = MathHelper.sqrt(d * d + f * f);
             this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
@@ -149,29 +137,32 @@ public class FireworksEntity extends Entity implements C_5517963 {
                     Vec3d vec3d = this.attachedEntity.getLookVector();
                     double d = 1.5;
                     double e = 0.1;
-                    this.attachedEntity.velocityX = this.attachedEntity.velocityX + (vec3d.x * 0.1 + (vec3d.x * 1.5 - this.attachedEntity.velocityX) * 0.5);
-                    this.attachedEntity.velocityY = this.attachedEntity.velocityY + (vec3d.y * 0.1 + (vec3d.y * 1.5 - this.attachedEntity.velocityY) * 0.5);
-                    this.attachedEntity.velocityZ = this.attachedEntity.velocityZ + (vec3d.z * 0.1 + (vec3d.z * 1.5 - this.attachedEntity.velocityZ) * 0.5);
+                    Vec3d vec3d2 = this.attachedEntity.m_9899189();
+                    this.attachedEntity
+                        .m_5189207(
+                            vec3d2.add(
+                                vec3d.x * 0.1 + (vec3d.x * 1.5 - vec3d2.x) * 0.5,
+                                vec3d.y * 0.1 + (vec3d.y * 1.5 - vec3d2.y) * 0.5,
+                                vec3d.z * 0.1 + (vec3d.z * 1.5 - vec3d2.z) * 0.5
+                            )
+                        );
                 }
 
                 this.setPosition(this.attachedEntity.x, this.attachedEntity.y, this.attachedEntity.z);
-                this.velocityX = this.attachedEntity.velocityX;
-                this.velocityY = this.attachedEntity.velocityY;
-                this.velocityZ = this.attachedEntity.velocityZ;
+                this.m_5189207(this.attachedEntity.m_9899189());
             }
         } else {
             if (!this.m_2132494()) {
-                this.velocityX *= 1.15;
-                this.velocityZ *= 1.15;
-                this.velocityY += 0.04;
+                this.m_5189207(this.m_9899189().m_7068480(1.15, 1.0, 1.15).add(0.0, 0.04, 0.0));
             }
 
-            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
+            this.move(MoverType.SELF, this.m_9899189());
         }
 
+        Vec3d vec3d3 = this.m_9899189();
         HitResult hitResult = ProjectileUtils.m_3682976(
             this,
-            this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0),
+            this.getShape().m_1908384(vec3d3).expand(1.0),
             entity -> !entity.isSpectator() && entity.isAlive() && entity.hasCollision(),
             C_8075157.C_9353126.f_6681734,
             true
@@ -181,9 +172,9 @@ public class FireworksEntity extends Entity implements C_5517963 {
             this.velocityDirty = true;
         }
 
-        float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, f) * 180.0F / (float)Math.PI);
+        float f = MathHelper.sqrt(m_5371521(vec3d3));
+        this.yaw = (float)(MathHelper.fastAtan2(vec3d3.x, vec3d3.z) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(vec3d3.y, f) * 180.0F / (float)Math.PI);
 
         while (this.pitch - this.lastPitch < -180.0F) {
             this.lastPitch -= 360.0F;
@@ -216,7 +207,7 @@ public class FireworksEntity extends Entity implements C_5517963 {
                     this.y - 0.3,
                     this.z,
                     this.random.nextGaussian() * 0.05,
-                    -this.velocityY * 0.5,
+                    -this.m_9899189().y * 0.5,
                     this.random.nextGaussian() * 0.05
                 );
         }
@@ -302,7 +293,8 @@ public class FireworksEntity extends Entity implements C_5517963 {
         if (b == 17 && this.world.isClient) {
             ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
             NbtCompound nbtCompound = itemStack.isEmpty() ? null : itemStack.getNbt("Fireworks");
-            this.world.addFireworksParticle(this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ, nbtCompound);
+            Vec3d vec3d = this.m_9899189();
+            this.world.addFireworksParticle(this.x, this.y, this.z, vec3d.x, vec3d.y, vec3d.z, nbtCompound);
         }
 
         super.doEvent(b);

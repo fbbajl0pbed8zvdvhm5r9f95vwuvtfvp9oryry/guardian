@@ -30,6 +30,7 @@ import net.minecraft.unmapped.C_8075157;
 import net.minecraft.unmapped.C_8477337;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -83,16 +84,16 @@ public class FishingBobberEntity extends Entity {
         double e = this.owner.y + this.owner.getEyeHeight();
         double n = this.owner.z - h * 0.3;
         this.setPositionAndAngles(d, e, n, g, f);
-        this.velocityX = -k;
-        this.velocityY = MathHelper.clamp(-(m / l), -5.0F, 5.0F);
-        this.velocityZ = -h;
-        float o = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-        this.velocityX = this.velocityX * (0.6 / o + 0.5 + this.random.nextGaussian() * 0.0045);
-        this.velocityY = this.velocityY * (0.6 / o + 0.5 + this.random.nextGaussian() * 0.0045);
-        this.velocityZ = this.velocityZ * (0.6 / o + 0.5 + this.random.nextGaussian() * 0.0045);
-        float p = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, p) * 180.0F / (float)Math.PI);
+        Vec3d vec3d = new Vec3d(-k, MathHelper.clamp(-(m / l), -5.0F, 5.0F), -h);
+        double o = vec3d.length();
+        vec3d = vec3d.m_7068480(
+            0.6 / o + 0.5 + this.random.nextGaussian() * 0.0045,
+            0.6 / o + 0.5 + this.random.nextGaussian() * 0.0045,
+            0.6 / o + 0.5 + this.random.nextGaussian() * 0.0045
+        );
+        this.m_5189207(vec3d);
+        this.yaw = (float)(MathHelper.fastAtan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(vec3d.y, MathHelper.sqrt(m_5371521(vec3d))) * 180.0F / (float)Math.PI);
         this.lastYaw = this.yaw;
         this.lastPitch = this.pitch;
     }
@@ -135,17 +136,13 @@ public class FishingBobberEntity extends Entity {
 
             if (this.hookState == FishingBobberEntity.HookState.FLYING) {
                 if (this.hookedEntity != null) {
-                    this.velocityX = 0.0;
-                    this.velocityY = 0.0;
-                    this.velocityZ = 0.0;
+                    this.m_5189207(Vec3d.ZERO);
                     this.hookState = FishingBobberEntity.HookState.HOOKED_IN_ENTITY;
                     return;
                 }
 
                 if (f > 0.0F) {
-                    this.velocityX *= 0.3;
-                    this.velocityY *= 0.2;
-                    this.velocityZ *= 0.3;
+                    this.m_5189207(this.m_9899189().m_7068480(0.3, 0.2, 0.3));
                     this.hookState = FishingBobberEntity.HookState.BOBBING;
                     return;
                 }
@@ -158,9 +155,7 @@ public class FishingBobberEntity extends Entity {
                     this.inAirTicks++;
                 } else {
                     this.inAirTicks = 0;
-                    this.velocityX = 0.0;
-                    this.velocityY = 0.0;
-                    this.velocityZ = 0.0;
+                    this.m_5189207(Vec3d.ZERO);
                 }
             } else {
                 if (this.hookState == FishingBobberEntity.HookState.HOOKED_IN_ENTITY) {
@@ -180,14 +175,13 @@ public class FishingBobberEntity extends Entity {
                 }
 
                 if (this.hookState == FishingBobberEntity.HookState.BOBBING) {
-                    this.velocityX *= 0.9;
-                    this.velocityZ *= 0.9;
-                    double d = this.y + this.velocityY - blockPos.getY() - f;
+                    Vec3d vec3d = this.m_9899189();
+                    double d = this.y + vec3d.y - blockPos.getY() - f;
                     if (Math.abs(d) < 0.01) {
                         d += Math.signum(d) * 0.1;
                     }
 
-                    this.velocityY = this.velocityY - d * this.random.nextFloat() * 0.2;
+                    this.m_3016726(vec3d.x * 0.9, vec3d.y - d * this.random.nextFloat() * 0.2, vec3d.z * 0.9);
                     if (!this.world.isClient && f > 0.0F) {
                         this.catchFish(blockPos);
                     }
@@ -195,15 +189,13 @@ public class FishingBobberEntity extends Entity {
             }
 
             if (!fluidState.is(FluidTags.WATER)) {
-                this.velocityY -= 0.03;
+                this.m_5189207(this.m_9899189().add(0.0, -0.03, 0.0));
             }
 
-            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
+            this.move(MoverType.SELF, this.m_9899189());
             this.updateRotation();
             double e = 0.92;
-            this.velocityX *= 0.92;
-            this.velocityY *= 0.92;
-            this.velocityZ *= 0.92;
+            this.m_5189207(this.m_9899189().scale(0.92));
             this.setPosition(this.x, this.y, this.z);
         }
     }
@@ -234,9 +226,10 @@ public class FishingBobberEntity extends Entity {
     }
 
     private void updateRotation() {
-        float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, f) * 180.0F / (float)Math.PI);
+        Vec3d vec3d = this.m_9899189();
+        float f = MathHelper.sqrt(m_5371521(vec3d));
+        this.yaw = (float)(MathHelper.fastAtan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(vec3d.y, f) * 180.0F / (float)Math.PI);
 
         while (this.pitch - this.lastPitch < -180.0F) {
             this.lastPitch -= 360.0F;
@@ -261,7 +254,7 @@ public class FishingBobberEntity extends Entity {
     private void checkCollision() {
         HitResult hitResult = ProjectileUtils.m_3682976(
             this,
-            this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0),
+            this.getShape().m_1908384(this.m_9899189()).expand(1.0),
             entity -> !entity.isSpectator() && (entity.hasCollision() || entity instanceof ItemEntity) && (entity != this.owner || this.inAirTicks >= 5),
             C_8075157.C_9353126.f_6681734,
             true
@@ -298,7 +291,7 @@ public class FishingBobberEntity extends Entity {
                 this.catchTimer = 0;
                 this.fishTravelTimer = 0;
             } else {
-                this.velocityY = this.velocityY - 0.2 * this.random.nextFloat() * this.random.nextFloat();
+                this.m_5189207(this.m_9899189().add(0.0, -0.2 * this.random.nextFloat() * this.random.nextFloat(), 0.0));
             }
         } else if (this.fishTravelTimer > 0) {
             this.fishTravelTimer -= i;
@@ -322,7 +315,8 @@ public class FishingBobberEntity extends Entity {
                     serverWorld.addParticle(ParticleTypes.FISHING, d, e, j, 0, -l, 0.01, k, 1.0);
                 }
             } else {
-                this.velocityY = -0.4F * MathHelper.nextFloat(this.random, 0.6F, 1.0F);
+                Vec3d vec3d = this.m_9899189();
+                this.m_3016726(vec3d.x, -0.4F * MathHelper.nextFloat(this.random, 0.6F, 1.0F), vec3d.z);
                 this.playSound(SoundEvents.ENTITY_BOBBER_SPLASH, 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                 double m = this.getShape().minY + 0.5;
                 serverWorld.addParticle(
@@ -397,11 +391,8 @@ public class FishingBobberEntity extends Entity {
                     double d = this.owner.x - this.x;
                     double e = this.owner.y - this.y;
                     double f = this.owner.z - this.z;
-                    double g = MathHelper.sqrt(d * d + e * e + f * f);
-                    double h = 0.1;
-                    itemEntity.velocityX = d * 0.1;
-                    itemEntity.velocityY = e * 0.1 + MathHelper.sqrt(g) * 0.08;
-                    itemEntity.velocityZ = f * 0.1;
+                    double g = 0.1;
+                    itemEntity.m_3016726(d * 0.1, e * 0.1 + Math.sqrt(Math.sqrt(d * d + e * e + f * f)) * 0.08, f * 0.1);
                     this.world.addEntity(itemEntity);
                     this.owner
                         .world
@@ -437,13 +428,8 @@ public class FishingBobberEntity extends Entity {
 
     protected void pullHookedEntity() {
         if (this.owner != null) {
-            double d = this.owner.x - this.x;
-            double e = this.owner.y - this.y;
-            double f = this.owner.z - this.z;
-            double g = 0.1;
-            this.hookedEntity.velocityX += d * 0.1;
-            this.hookedEntity.velocityY += e * 0.1;
-            this.hookedEntity.velocityZ += f * 0.1;
+            Vec3d vec3d = new Vec3d(this.owner.x - this.x, this.owner.y - this.y, this.owner.z - this.z).scale(0.1);
+            this.hookedEntity.m_5189207(this.hookedEntity.m_9899189().add(vec3d));
         }
     }
 

@@ -55,9 +55,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
                 double d = (entity.x - this.x) / f;
                 double e = (entity.y - this.y) / f;
                 double g = (entity.z - this.z) / f;
-                this.velocityX = this.velocityX + d * Math.abs(d) * 0.4;
-                this.velocityY = this.velocityY + e * Math.abs(e) * 0.4;
-                this.velocityZ = this.velocityZ + g * Math.abs(g) * 0.4;
+                this.m_5189207(this.m_9899189().add(Math.copySign(d * d * 0.4, d), Math.copySign(e * e * 0.4, e), Math.copySign(g * g * 0.4, g)));
             } else {
                 this.goalSelector.enableControlFlag(1);
                 float h = 2.0F;

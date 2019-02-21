@@ -30,6 +30,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
@@ -196,7 +197,7 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    public void moveRelative(float f, float g, float h) {
+    public void moveRelative(Vec3d vec3d) {
         Entity entity = this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
         if (this.hasPassengers() && this.canBeControlledByRider()) {
             this.yaw = entity.yaw;
@@ -212,33 +213,31 @@ public class PigEntity extends AnimalEntity {
             }
 
             if (this.isLogicalSideForUpdatingMovement()) {
-                float i = (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get() * 0.225F;
+                float f = (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get() * 0.225F;
                 if (this.boosted) {
-                    i += i * 1.15F * MathHelper.sin((float)this.boostedTime / this.boostTime * (float) Math.PI);
+                    f += f * 1.15F * MathHelper.sin((float)this.boostedTime / this.boostTime * (float) Math.PI);
                 }
 
-                this.setSpeed(i);
-                super.moveRelative(0.0F, 0.0F, 1.0F);
+                this.setSpeed(f);
+                super.moveRelative(new Vec3d(0.0, 0.0, 1.0));
             } else {
-                this.velocityX = 0.0;
-                this.velocityY = 0.0;
-                this.velocityZ = 0.0;
+                this.m_5189207(Vec3d.ZERO);
             }
 
             this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
             double d = this.x - this.lastX;
             double e = this.z - this.lastZ;
-            float j = MathHelper.sqrt(d * d + e * e) * 4.0F;
-            if (j > 1.0F) {
-                j = 1.0F;
+            float g = MathHelper.sqrt(d * d + e * e) * 4.0F;
+            if (g > 1.0F) {
+                g = 1.0F;
             }
 
-            this.walkAnimationSpeed = this.walkAnimationSpeed + (j - this.walkAnimationSpeed) * 0.4F;
+            this.walkAnimationSpeed = this.walkAnimationSpeed + (g - this.walkAnimationSpeed) * 0.4F;
             this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
         } else {
             this.stepHeight = 0.5F;
             this.flyingSpeed = 0.02F;
-            super.moveRelative(f, g, h);
+            super.moveRelative(vec3d);
         }
     }
 

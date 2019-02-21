@@ -15,6 +15,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -47,9 +48,7 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
             world.addParticle(ParticleTypes.SPIT, d, e, f, g * k, h, i * k);
         }
 
-        this.velocityX = g;
-        this.velocityY = h;
-        this.velocityZ = i;
+        this.m_3016726(g, h, i);
     }
 
     @Override
@@ -59,23 +58,20 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
             this.tickOwner();
         }
 
+        Vec3d vec3d = this.m_9899189();
         HitResult hitResult = ProjectileUtils.m_3682976(
-            this,
-            this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0),
-            entity -> !entity.isSpectator() && entity != this.llama,
-            C_8075157.C_9353126.f_6257370,
-            true
+            this, this.getShape().m_1908384(vec3d).expand(1.0), entity -> !entity.isSpectator() && entity != this.llama, C_8075157.C_9353126.f_6257370, true
         );
         if (hitResult != null) {
             this.onCollision(hitResult);
         }
 
-        this.x = this.x + this.velocityX;
-        this.y = this.y + this.velocityY;
-        this.z = this.z + this.velocityZ;
-        float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, f) * 180.0F / (float)Math.PI);
+        this.x = this.x + vec3d.x;
+        this.y = this.y + vec3d.y;
+        this.z = this.z + vec3d.z;
+        float f = MathHelper.sqrt(m_5371521(vec3d));
+        this.yaw = (float)(MathHelper.fastAtan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(vec3d.y, f) * 180.0F / (float)Math.PI);
 
         while (this.pitch - this.lastPitch < -180.0F) {
             this.lastPitch -= 360.0F;
@@ -102,11 +98,9 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
         } else if (this.isInWaterOrInBubbleColumn()) {
             this.remove();
         } else {
-            this.velocityX *= 0.99F;
-            this.velocityY *= 0.99F;
-            this.velocityZ *= 0.99F;
+            this.m_5189207(vec3d.scale(0.99F));
             if (!this.isNoGravity()) {
-                this.velocityY -= 0.06F;
+                this.m_5189207(this.m_9899189().add(0.0, -0.06F, 0.0));
             }
 
             this.setPosition(this.x, this.y, this.z);
@@ -115,22 +109,14 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
 
     @Override
     public void dispense(double d, double e, double f, float g, float h) {
-        float i = MathHelper.sqrt(d * d + e * e + f * f);
-        d /= i;
-        e /= i;
-        f /= i;
-        d += this.random.nextGaussian() * 0.0075F * h;
-        e += this.random.nextGaussian() * 0.0075F * h;
-        f += this.random.nextGaussian() * 0.0075F * h;
-        d *= g;
-        e *= g;
-        f *= g;
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
-        float j = MathHelper.sqrt(d * d + f * f);
-        this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0F / (float)Math.PI);
+        Vec3d vec3d = new Vec3d(d, e, f)
+            .normalize()
+            .add(this.random.nextGaussian() * 0.0075F * h, this.random.nextGaussian() * 0.0075F * h, this.random.nextGaussian() * 0.0075F * h)
+            .scale(g);
+        this.m_5189207(vec3d);
+        float i = MathHelper.sqrt(m_5371521(vec3d));
+        this.yaw = (float)(MathHelper.fastAtan2(vec3d.x, f) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(vec3d.y, i) * 180.0F / (float)Math.PI);
         this.lastYaw = this.yaw;
         this.lastPitch = this.pitch;
     }
@@ -138,9 +124,7 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpVelocity(double d, double e, double f) {
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
+        this.m_3016726(d, e, f);
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float g = MathHelper.sqrt(d * d + f * f);
             this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);

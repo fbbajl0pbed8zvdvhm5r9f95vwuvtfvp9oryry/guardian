@@ -116,31 +116,19 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         float l = -MathHelper.sin(f * (float) (Math.PI / 180.0));
         float m = MathHelper.cos(g * (float) (Math.PI / 180.0)) * MathHelper.cos(f * (float) (Math.PI / 180.0));
         this.dispense(k, l, m, i, j);
-        this.velocityX = this.velocityX + entity.velocityX;
-        this.velocityZ = this.velocityZ + entity.velocityZ;
-        if (!entity.onGround) {
-            this.velocityY = this.velocityY + entity.velocityY;
-        }
+        this.m_5189207(this.m_9899189().add(entity.m_9899189().x, entity.onGround ? 0.0 : entity.m_9899189().y, entity.m_9899189().z));
     }
 
     @Override
     public void dispense(double d, double e, double f, float g, float h) {
-        float i = MathHelper.sqrt(d * d + e * e + f * f);
-        d /= i;
-        e /= i;
-        f /= i;
-        d += this.random.nextGaussian() * 0.0075F * h;
-        e += this.random.nextGaussian() * 0.0075F * h;
-        f += this.random.nextGaussian() * 0.0075F * h;
-        d *= g;
-        e *= g;
-        f *= g;
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
-        float j = MathHelper.sqrt(d * d + f * f);
-        this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0F / (float)Math.PI);
+        Vec3d vec3d = new Vec3d(d, e, f)
+            .normalize()
+            .add(this.random.nextGaussian() * 0.0075F * h, this.random.nextGaussian() * 0.0075F * h, this.random.nextGaussian() * 0.0075F * h)
+            .scale(g);
+        this.m_5189207(vec3d);
+        float i = MathHelper.sqrt(m_5371521(vec3d));
+        this.yaw = (float)(MathHelper.fastAtan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(vec3d.y, i) * 180.0F / (float)Math.PI);
         this.lastYaw = this.yaw;
         this.lastPitch = this.pitch;
         this.inBlockTicks = 0;
@@ -150,10 +138,11 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     public void tick() {
         super.tick();
         boolean bl = this.isNoClip();
+        Vec3d vec3d = this.m_9899189();
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
-            float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
-            this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, f) * 180.0F / (float)Math.PI);
+            float f = MathHelper.sqrt(m_5371521(vec3d));
+            this.yaw = (float)(MathHelper.fastAtan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI);
+            this.pitch = (float)(MathHelper.fastAtan2(vec3d.y, f) * 180.0F / (float)Math.PI);
             this.lastYaw = this.yaw;
             this.lastPitch = this.pitch;
         }
@@ -183,9 +172,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         if (this.inGround && !bl) {
             if (this.block != blockState && this.world.m_2361646(this.getShape().expand(0.05))) {
                 this.inGround = false;
-                this.velocityX = this.velocityX * (this.random.nextFloat() * 0.2F);
-                this.velocityY = this.velocityY * (this.random.nextFloat() * 0.2F);
-                this.velocityZ = this.velocityZ * (this.random.nextFloat() * 0.2F);
+                this.m_5189207(vec3d.m_7068480(this.random.nextFloat() * 0.2F, this.random.nextFloat() * 0.2F, this.random.nextFloat() * 0.2F));
                 this.inBlockTicks = 0;
                 this.inAirTicks = 0;
             } else {
@@ -196,17 +183,15 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         } else {
             this.inGroundTicks = 0;
             this.inAirTicks++;
-            Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
-            Vec3d vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-            HitResult hitResult = this.world.m_0211792(new C_8075157(vec3d, vec3d2, C_8075157.C_9353126.f_6681734, C_8075157.C_2235948.f_9620361, this));
-            vec3d = new Vec3d(this.x, this.y, this.z);
-            vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            Vec3d vec3d2 = new Vec3d(this.x, this.y, this.z);
+            Vec3d vec3d3 = vec3d2.add(vec3d);
+            HitResult hitResult = this.world.m_0211792(new C_8075157(vec3d2, vec3d3, C_8075157.C_9353126.f_6681734, C_8075157.C_2235948.f_9620361, this));
             if (hitResult.getType() != HitResult.Type.MISS) {
-                vec3d2 = hitResult.getFacePos();
+                vec3d3 = hitResult.getFacePos();
             }
 
             while (!this.removed) {
-                EntityHitResult entityHitResult = this.getEntityCollision(vec3d, vec3d2);
+                EntityHitResult entityHitResult = this.getEntityCollision(vec3d2, vec3d3);
                 if (entityHitResult != null) {
                     hitResult = entityHitResult;
                 }
@@ -231,32 +216,26 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 hitResult = null;
             }
 
+            double d = vec3d.x;
+            double e = vec3d.y;
+            double g = vec3d.z;
             if (this.isCritical()) {
                 for (int i = 0; i < 4; i++) {
-                    this.world
-                        .addParticle(
-                            ParticleTypes.CRIT,
-                            this.x + this.velocityX * i / 4.0,
-                            this.y + this.velocityY * i / 4.0,
-                            this.z + this.velocityZ * i / 4.0,
-                            -this.velocityX,
-                            -this.velocityY + 0.2,
-                            -this.velocityZ
-                        );
+                    this.world.addParticle(ParticleTypes.CRIT, this.x + d * i / 4.0, this.y + e * i / 4.0, this.z + g * i / 4.0, -d, -e + 0.2, -g);
                 }
             }
 
-            this.x = this.x + this.velocityX;
-            this.y = this.y + this.velocityY;
-            this.z = this.z + this.velocityZ;
-            float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            this.x += d;
+            this.y += e;
+            this.z += g;
+            float h = MathHelper.sqrt(m_5371521(vec3d));
             if (bl) {
-                this.yaw = (float)(MathHelper.fastAtan2(-this.velocityX, -this.velocityZ) * 180.0F / (float)Math.PI);
+                this.yaw = (float)(MathHelper.fastAtan2(-d, -g) * 180.0F / (float)Math.PI);
             } else {
-                this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
+                this.yaw = (float)(MathHelper.fastAtan2(d, g) * 180.0F / (float)Math.PI);
             }
 
-            this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, g) * 180.0F / (float)Math.PI);
+            this.pitch = (float)(MathHelper.fastAtan2(e, h) * 180.0F / (float)Math.PI);
 
             while (this.pitch - this.lastPitch < -180.0F) {
                 this.lastPitch -= 360.0F;
@@ -276,31 +255,21 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
             this.pitch = MathHelper.m_0266501(0.2F, this.lastPitch, this.pitch);
             this.yaw = MathHelper.m_0266501(0.2F, this.lastYaw, this.yaw);
-            float h = 0.99F;
-            float j = 0.05F;
+            float j = 0.99F;
+            float k = 0.05F;
             if (this.isInWater()) {
-                for (int k = 0; k < 4; k++) {
-                    float l = 0.25F;
-                    this.world
-                        .addParticle(
-                            ParticleTypes.BUBBLE,
-                            this.x - this.velocityX * 0.25,
-                            this.y - this.velocityY * 0.25,
-                            this.z - this.velocityZ * 0.25,
-                            this.velocityX,
-                            this.velocityY,
-                            this.velocityZ
-                        );
+                for (int l = 0; l < 4; l++) {
+                    float m = 0.25F;
+                    this.world.addParticle(ParticleTypes.BUBBLE, this.x - d * 0.25, this.y - e * 0.25, this.z - g * 0.25, d, e, g);
                 }
 
-                h = this.getDragInWater();
+                j = this.getDragInWater();
             }
 
-            this.velocityX *= h;
-            this.velocityY *= h;
-            this.velocityZ *= h;
+            this.m_5189207(vec3d.scale(j));
             if (!this.isNoGravity() && !bl) {
-                this.velocityY -= 0.05F;
+                Vec3d vec3d4 = this.m_9899189();
+                this.m_3016726(vec3d4.x, vec3d4.y - 0.05F, vec3d4.z);
             }
 
             this.setPosition(this.x, this.y, this.z);
@@ -318,9 +287,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpVelocity(double d, double e, double f) {
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
+        this.m_3016726(d, e, f);
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float g = MathHelper.sqrt(d * d + f * f);
             this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
@@ -351,14 +318,12 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.blockZ = blockPos.getZ();
             BlockState blockState = this.world.getBlockState(blockPos);
             this.block = blockState;
-            Vec3d vec3d = blockHitResult.getFacePos();
-            this.velocityX = (float)(vec3d.x - this.x);
-            this.velocityY = (float)(vec3d.y - this.y);
-            this.velocityZ = (float)(vec3d.z - this.z);
-            float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ) * 20.0F;
-            this.x = this.x - this.velocityX / f;
-            this.y = this.y - this.velocityY / f;
-            this.z = this.z - this.velocityZ / f;
+            Vec3d vec3d = blockHitResult.getFacePos().subtract(this.x, this.y, this.z);
+            this.m_5189207(vec3d);
+            Vec3d vec3d2 = vec3d.normalize().scale(0.05F);
+            this.x = this.x - vec3d2.x;
+            this.y = this.y - vec3d2.y;
+            this.z = this.z - vec3d2.z;
             this.playSound(this.getHitSound(), 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
             this.inGround = true;
             this.shake = 7;
@@ -385,7 +350,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
     protected void onEntityHit(EntityHitResult entityHitResult) {
         Entity entity = entityHitResult.getEntity();
-        float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+        float f = (float)this.m_9899189().length();
         int i = MathHelper.ceil(f * this.damage);
         if (this.m_2949724() > 0) {
             if (this.f_6257753 == null) {
@@ -428,9 +393,9 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 }
 
                 if (this.punchLevel > 0) {
-                    float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                    if (g > 0.0F) {
-                        livingEntity.addVelocity(this.velocityX * this.punchLevel * 0.6F / g, 0.1, this.velocityZ * this.punchLevel * 0.6F / g);
+                    Vec3d vec3d = this.m_9899189().m_7068480(1.0, 0.0, 1.0).normalize().scale(this.punchLevel * 0.6);
+                    if (vec3d.squaredDistanceToOrigin() > 0.0) {
+                        livingEntity.addVelocity(vec3d.x, 0.1, vec3d.z);
                     }
                 }
 
@@ -460,13 +425,11 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 this.remove();
             }
         } else {
-            this.velocityX *= -0.1F;
-            this.velocityY *= -0.1F;
-            this.velocityZ *= -0.1F;
+            this.m_5189207(this.m_9899189().scale(-0.1));
             this.yaw += 180.0F;
             this.lastYaw += 180.0F;
             this.inAirTicks = 0;
-            if (!this.world.isClient && this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ < 0.001F) {
+            if (!this.world.isClient && this.m_9899189().squaredDistanceToOrigin() < 1.0E-7) {
                 if (this.pickup == AbstractArrowEntity.Pickup.ALLOWED) {
                     this.dropItem(this.asItemStack(), 0.1F);
                 }
@@ -481,8 +444,8 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     }
 
     @Override
-    public void move(MoverType moverType, double d, double e, double f) {
-        super.move(moverType, d, e, f);
+    public void move(MoverType moverType, Vec3d vec3d) {
+        super.move(moverType, vec3d);
         if (this.inGround) {
             this.blockX = MathHelper.floor(this.x);
             this.blockY = MathHelper.floor(this.y);
@@ -500,7 +463,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this,
             vec3d,
             vec3d2,
-            this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0),
+            this.getShape().m_1908384(this.m_9899189()).expand(1.0),
             entity -> !entity.isSpectator()
                 && entity.isAlive()
                 && entity.hasCollision()

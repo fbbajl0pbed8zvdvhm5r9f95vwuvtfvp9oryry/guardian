@@ -124,8 +124,8 @@ public class MouseHandler {
                     }
 
                     this.accumulatedScroll += f;
-                    double g = (int)this.accumulatedScroll;
-                    if (g == 0.0) {
+                    float g = (int)this.accumulatedScroll;
+                    if (g == 0.0F) {
                         return;
                     }
 
@@ -134,7 +134,7 @@ public class MouseHandler {
                         if (this.minecraft.gui.getSpectatorGui().isMenuActive()) {
                             this.minecraft.gui.getSpectatorGui().mouseScrolled(-g);
                         } else {
-                            double h = MathHelper.clamp(this.minecraft.player.abilities.getFlySpeed() + g * 0.005F, 0.0, 0.2F);
+                            float h = MathHelper.clamp(this.minecraft.player.abilities.getFlySpeed() + g * 0.005F, 0.0F, 0.2F);
                             this.minecraft.player.abilities.setFlySpeed(h);
                         }
                     } else {

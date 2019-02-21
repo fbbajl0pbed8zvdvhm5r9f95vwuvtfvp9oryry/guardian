@@ -128,7 +128,7 @@ public class IronGolemEntity extends GolemEntity {
             this.lookingAtVillagerTicksLeft--;
         }
 
-        if (this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 2.5000003E-7F && this.random.nextInt(5) == 0) {
+        if (m_5371521(this.m_9899189()) > 2.5000003E-7F && this.random.nextInt(5) == 0) {
             int i = MathHelper.floor(this.x);
             int j = MathHelper.floor(this.y - 0.2F);
             int k = MathHelper.floor(this.z);
@@ -175,7 +175,7 @@ public class IronGolemEntity extends GolemEntity {
         this.world.doEntityEvent(this, (byte)4);
         boolean bl = entity.takeDamage(DamageSource.mob(this), 7 + this.random.nextInt(15));
         if (bl) {
-            entity.velocityY += 0.4F;
+            entity.m_5189207(entity.m_9899189().add(0.0, 0.4F, 0.0));
             this.damageEntity(this, entity);
         }
 

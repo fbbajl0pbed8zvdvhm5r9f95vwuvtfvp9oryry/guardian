@@ -14,6 +14,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class ExperienceOrbEntity extends Entity {
@@ -28,10 +29,8 @@ public class ExperienceOrbEntity extends Entity {
     public ExperienceOrbEntity(World world, double d, double e, double f, int i) {
         this(EntityType.XP_ORB, world);
         this.setPosition(d, e, f);
-        this.yaw = (float)(Math.random() * 360.0);
-        this.velocityX = (float)(Math.random() * 0.2F - 0.1F) * 2.0F;
-        this.velocityY = (float)(Math.random() * 0.2) * 2.0F;
-        this.velocityZ = (float)(Math.random() * 0.2F - 0.1F) * 2.0F;
+        this.yaw = (float)(this.random.nextDouble() * 360.0);
+        this.m_3016726((this.random.nextDouble() * 0.2F - 0.1F) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2F - 0.1F) * 2.0);
         this.xp = i;
     }
 
@@ -77,13 +76,11 @@ public class ExperienceOrbEntity extends Entity {
         if (this.isSubmergedIn(FluidTags.WATER)) {
             this.m_2049290();
         } else if (!this.isNoGravity()) {
-            this.velocityY -= 0.03F;
+            this.m_5189207(this.m_9899189().add(0.0, -0.03, 0.0));
         }
 
         if (this.world.getFluidState(new BlockPos(this)).is(FluidTags.LAVA)) {
-            this.velocityY = 0.2F;
-            this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
-            this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
+            this.m_3016726((this.random.nextFloat() - this.random.nextFloat()) * 0.2F, 0.2F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
             this.playSound(SoundEvents.ENTITY_GENERIC_BURN, 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
         }
 
@@ -105,30 +102,23 @@ public class ExperienceOrbEntity extends Entity {
         }
 
         if (this.igniter != null) {
-            double e = (this.igniter.x - this.x) / 8.0;
-            double f = (this.igniter.y + this.igniter.getEyeHeight() / 2.0 - this.y) / 8.0;
-            double g = (this.igniter.z - this.z) / 8.0;
-            double h = Math.sqrt(e * e + f * f + g * g);
-            double i = 1.0 - h;
-            if (i > 0.0) {
-                i *= i;
-                this.velocityX += e / h * i * 0.1;
-                this.velocityY += f / h * i * 0.1;
-                this.velocityZ += g / h * i * 0.1;
+            Vec3d vec3d = new Vec3d(this.igniter.x - this.x, this.igniter.y + this.igniter.getEyeHeight() / 2.0 - this.y, this.igniter.z - this.z);
+            double e = vec3d.squaredDistanceToOrigin();
+            if (e < 64.0) {
+                double f = 1.0 - Math.sqrt(e) / 8.0;
+                this.m_5189207(this.m_9899189().add(vec3d.normalize().scale(f * f * 0.1)));
             }
         }
 
-        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-        float j = 0.98F;
+        this.move(MoverType.SELF, this.m_9899189());
+        float g = 0.98F;
         if (this.onGround) {
-            j = this.world.getBlockState(new BlockPos(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness() * 0.98F;
+            g = this.world.getBlockState(new BlockPos(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness() * 0.98F;
         }
 
-        this.velocityX *= j;
-        this.velocityY *= 0.98F;
-        this.velocityZ *= j;
+        this.m_5189207(this.m_9899189().m_7068480(g, 0.98, g));
         if (this.onGround) {
-            this.velocityY *= -0.9F;
+            this.m_5189207(this.m_9899189().m_7068480(1.0, -0.9, 1.0));
         }
 
         this.renderTicks++;
@@ -139,10 +129,8 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     private void m_2049290() {
-        this.velocityY += 5.0E-4F;
-        this.velocityY = Math.min(this.velocityY, 0.06F);
-        this.velocityX *= 0.99F;
-        this.velocityZ *= 0.99F;
+        Vec3d vec3d = this.m_9899189();
+        this.m_3016726(vec3d.x * 0.99F, Math.min(vec3d.y + 5.0E-4F, 0.06F), vec3d.z * 0.99F);
     }
 
     @Override

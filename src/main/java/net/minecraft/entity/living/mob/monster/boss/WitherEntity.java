@@ -135,31 +135,28 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     public void mobTick() {
-        this.velocityY *= 0.6F;
+        Vec3d vec3d = this.m_9899189().m_7068480(1.0, 0.6, 1.0);
         if (!this.world.isClient && this.getTrackedEntityId(0) > 0) {
             Entity entity = this.world.getEntity(this.getTrackedEntityId(0));
             if (entity != null) {
+                double d = vec3d.y;
                 if (this.y < entity.y || !this.isAtHalfHealth() && this.y < entity.y + 5.0) {
-                    if (this.velocityY < 0.0) {
-                        this.velocityY = 0.0;
-                    }
-
-                    this.velocityY = this.velocityY + (0.5 - this.velocityY) * 0.6F;
+                    d = Math.max(0.0, d);
+                    d += 0.3 - d * 0.6F;
                 }
 
-                double d = entity.x - this.x;
-                double e = entity.z - this.z;
-                double f = d * d + e * e;
-                if (f > 9.0) {
-                    double g = MathHelper.sqrt(f);
-                    this.velocityX = this.velocityX + (d / g * 0.5 - this.velocityX) * 0.6F;
-                    this.velocityZ = this.velocityZ + (e / g * 0.5 - this.velocityZ) * 0.6F;
+                vec3d = new Vec3d(vec3d.x, d, vec3d.z);
+                Vec3d vec3d2 = new Vec3d(entity.x - this.x, 0.0, entity.z - this.z);
+                if (m_5371521(vec3d2) > 9.0) {
+                    Vec3d vec3d3 = vec3d2.normalize();
+                    vec3d = vec3d.add(vec3d3.x * 0.3 - vec3d.x * 0.6, 0.0, vec3d3.z * 0.3 - vec3d.z * 0.6);
                 }
             }
         }
 
-        if (this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.05F) {
-            this.yaw = (float)MathHelper.fastAtan2(this.velocityZ, this.velocityX) * (180.0F / (float)Math.PI) - 90.0F;
+        this.m_5189207(vec3d);
+        if (m_5371521(vec3d) > 0.05) {
+            this.yaw = (float)MathHelper.fastAtan2(vec3d.z, vec3d.x) * (180.0F / (float)Math.PI) - 90.0F;
         }
 
         super.mobTick();
@@ -177,17 +174,17 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
             }
 
             if (entity2 != null) {
-                double h = this.getHeadX(j + 1);
-                double l = this.getHeadY(j + 1);
-                double m = this.getHeadZ(j + 1);
-                double n = entity2.x - h;
-                double o = entity2.y + entity2.getEyeHeight() - l;
-                double p = entity2.z - m;
-                double q = MathHelper.sqrt(n * n + p * p);
-                float r = (float)(MathHelper.fastAtan2(p, n) * 180.0F / (float)Math.PI) - 90.0F;
-                float s = (float)(-(MathHelper.fastAtan2(o, q) * 180.0F / (float)Math.PI));
-                this.sideHeadPitches[j] = this.getNextAngle(this.sideHeadPitches[j], s, 40.0F);
-                this.sideHeadYaws[j] = this.getNextAngle(this.sideHeadYaws[j], r, 10.0F);
+                double e = this.getHeadX(j + 1);
+                double f = this.getHeadY(j + 1);
+                double g = this.getHeadZ(j + 1);
+                double h = entity2.x - e;
+                double l = entity2.y + entity2.getEyeHeight() - f;
+                double m = entity2.z - g;
+                double n = MathHelper.sqrt(h * h + m * m);
+                float o = (float)(MathHelper.fastAtan2(m, h) * 180.0F / (float)Math.PI) - 90.0F;
+                float p = (float)(-(MathHelper.fastAtan2(l, n) * 180.0F / (float)Math.PI));
+                this.sideHeadPitches[j] = this.getNextAngle(this.sideHeadPitches[j], p, 40.0F);
+                this.sideHeadYaws[j] = this.getNextAngle(this.sideHeadYaws[j], o, 10.0F);
             } else {
                 this.sideHeadYaws[j] = this.getNextAngle(this.sideHeadYaws[j], this.bodyYaw, 10.0F);
             }
@@ -195,16 +192,16 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
 
         boolean bl = this.isAtHalfHealth();
 
-        for (int t = 0; t < 3; t++) {
-            double u = this.getHeadX(t);
-            double v = this.getHeadY(t);
-            double w = this.getHeadZ(t);
+        for (int q = 0; q < 3; q++) {
+            double r = this.getHeadX(q);
+            double s = this.getHeadY(q);
+            double t = this.getHeadZ(q);
             this.world
                 .addParticle(
                     ParticleTypes.SMOKE,
-                    u + this.random.nextGaussian() * 0.3F,
-                    v + this.random.nextGaussian() * 0.3F,
-                    w + this.random.nextGaussian() * 0.3F,
+                    r + this.random.nextGaussian() * 0.3F,
+                    s + this.random.nextGaussian() * 0.3F,
+                    t + this.random.nextGaussian() * 0.3F,
                     0.0,
                     0.0,
                     0.0
@@ -213,9 +210,9 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
                 this.world
                     .addParticle(
                         ParticleTypes.ENTITY_EFFECT,
-                        u + this.random.nextGaussian() * 0.3F,
-                        v + this.random.nextGaussian() * 0.3F,
-                        w + this.random.nextGaussian() * 0.3F,
+                        r + this.random.nextGaussian() * 0.3F,
+                        s + this.random.nextGaussian() * 0.3F,
+                        t + this.random.nextGaussian() * 0.3F,
                         0.7F,
                         0.7F,
                         0.5
@@ -224,7 +221,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         }
 
         if (this.getInvulnerabilityTimer() > 0) {
-            for (int x = 0; x < 3; x++) {
+            for (int u = 0; u < 3; u++) {
                 this.world
                     .addParticle(
                         ParticleTypes.ENTITY_EFFECT,

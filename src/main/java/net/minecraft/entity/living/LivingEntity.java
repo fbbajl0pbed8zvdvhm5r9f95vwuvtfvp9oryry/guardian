@@ -292,12 +292,13 @@ public abstract class LivingEntity extends Entity {
                     this.setBreath(this.updateBreathUnderwater(this.getBreath()));
                     if (this.getBreath() == -20) {
                         this.setBreath(0);
+                        Vec3d vec3d = this.m_9899189();
 
                         for (int i = 0; i < 8; i++) {
                             float f = this.random.nextFloat() - this.random.nextFloat();
                             float g = this.random.nextFloat() - this.random.nextFloat();
                             float h = this.random.nextFloat() - this.random.nextFloat();
-                            this.world.addParticle(ParticleTypes.BUBBLE, this.x + f, this.y + g, this.z + h, this.velocityX, this.velocityY, this.velocityZ);
+                            this.world.addParticle(ParticleTypes.BUBBLE, this.x + f, this.y + g, this.z + h, vec3d.x, vec3d.y, vec3d.z);
                         }
 
                         this.takeDamage(DamageSource.DROWN, 2.0F);
@@ -1162,18 +1163,9 @@ public abstract class LivingEntity extends Entity {
     public void applyKnockback(Entity entity, float f, double d, double e) {
         if (!(this.random.nextDouble() < this.getAttribute(EntityAttributes.KNOCKBACK_RESISTANCE).get())) {
             this.velocityDirty = true;
-            float g = MathHelper.sqrt(d * d + e * e);
-            this.velocityX /= 2.0;
-            this.velocityZ /= 2.0;
-            this.velocityX -= d / g * f;
-            this.velocityZ -= e / g * f;
-            if (this.onGround) {
-                this.velocityY /= 2.0;
-                this.velocityY += f;
-                if (this.velocityY > 0.4F) {
-                    this.velocityY = 0.4F;
-                }
-            }
+            Vec3d vec3d = this.m_9899189();
+            Vec3d vec3d2 = new Vec3d(d, 0.0, e).normalize().scale(f);
+            this.m_3016726(vec3d.x / 2.0 - vec3d2.x, this.onGround ? Math.min(0.4, vec3d.y / 2.0 + f) : vec3d.y, vec3d.z / 2.0 - vec3d2.z);
         }
     }
 
@@ -1636,37 +1628,41 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void jump() {
-        this.velocityY = this.getJumpStrength();
+        float f;
         if (this.hasStatusEffect(StatusEffects.JUMP_BOOST)) {
-            this.velocityY = this.velocityY + (this.getEffectInstance(StatusEffects.JUMP_BOOST).getAmplifier() + 1) * 0.1F;
+            f = this.getJumpStrength() + 0.1F * (this.getEffectInstance(StatusEffects.JUMP_BOOST).getAmplifier() + 1);
+        } else {
+            f = this.getJumpStrength();
         }
 
+        Vec3d vec3d = this.m_9899189();
+        this.m_3016726(vec3d.x, f, vec3d.z);
         if (this.isSprinting()) {
-            float f = this.yaw * (float) (Math.PI / 180.0);
-            this.velocityX = this.velocityX - MathHelper.sin(f) * 0.2F;
-            this.velocityZ = this.velocityZ + MathHelper.cos(f) * 0.2F;
+            float h = this.yaw * (float) (Math.PI / 180.0);
+            this.m_5189207(this.m_9899189().add(-MathHelper.sin(h) * 0.2F, 0.0, MathHelper.cos(h) * 0.2F));
         }
 
         this.velocityDirty = true;
     }
 
     protected void m_6877816(Tag<Fluid> tag) {
-        this.velocityY += 0.04F;
+        this.m_5189207(this.m_9899189().add(0.0, 0.04F, 0.0));
     }
 
     @Environment(EnvType.CLIENT)
     protected void knockDownwards() {
-        this.velocityY -= 0.04F;
+        this.m_5189207(this.m_9899189().add(0.0, -0.04F, 0.0));
     }
 
     protected float getBaseMovementSpeedMultiplier() {
         return 0.8F;
     }
 
-    public void moveRelative(float f, float g, float h) {
+    public void moveRelative(Vec3d vec3d) {
         if (this.isLocallyControlled() || this.isLogicalSideForUpdatingMovement()) {
             double d = 0.08;
-            if (this.velocityY <= 0.0 && this.hasStatusEffect(StatusEffects.SLOW_FALLING)) {
+            boolean bl = this.m_9899189().y <= 0.0;
+            if (bl && this.hasStatusEffect(StatusEffects.SLOW_FALLING)) {
                 d = 0.01;
                 this.fallDistance = 0.0F;
             }
@@ -1674,48 +1670,42 @@ public abstract class LivingEntity extends Entity {
             if (!this.isInWater() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
                 if (!this.isInLava() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
                     if (this.isFallFlying()) {
-                        if (this.velocityY > -0.5) {
+                        Vec3d vec3d5 = this.m_9899189();
+                        if (vec3d5.y > -0.5) {
                             this.fallDistance = 1.0F;
                         }
 
-                        Vec3d vec3d = this.getLookVector();
-                        float m = this.pitch * (float) (Math.PI / 180.0);
-                        double n = Math.sqrt(vec3d.x * vec3d.x + vec3d.z * vec3d.z);
-                        double o = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                        double p = vec3d.length();
-                        float q = MathHelper.cos(m);
-                        q = (float)(q * (q * Math.min(1.0, p / 0.4)));
-                        this.velocityY += d * (-1.0 + q * 0.75);
-                        if (this.velocityY < 0.0 && n > 0.0) {
-                            double r = this.velocityY * -0.1 * q;
-                            this.velocityY += r;
-                            this.velocityX = this.velocityX + vec3d.x * r / n;
-                            this.velocityZ = this.velocityZ + vec3d.z * r / n;
+                        Vec3d vec3d6 = this.getLookVector();
+                        float l = this.pitch * (float) (Math.PI / 180.0);
+                        double m = Math.sqrt(vec3d6.x * vec3d6.x + vec3d6.z * vec3d6.z);
+                        double n = Math.sqrt(m_5371521(vec3d5));
+                        double o = vec3d6.length();
+                        float p = MathHelper.cos(l);
+                        p = (float)(p * (p * Math.min(1.0, o / 0.4)));
+                        vec3d5 = this.m_9899189().add(0.0, d * (-1.0 + p * 0.75), 0.0);
+                        if (vec3d5.y < 0.0 && m > 0.0) {
+                            double q = vec3d5.y * -0.1 * p;
+                            vec3d5 = vec3d5.add(vec3d6.x * q / m, q, vec3d6.z * q / m);
                         }
 
-                        if (m < 0.0F && n > 0.0) {
-                            double s = o * -MathHelper.sin(m) * 0.04;
-                            this.velocityY += s * 3.2;
-                            this.velocityX = this.velocityX - vec3d.x * s / n;
-                            this.velocityZ = this.velocityZ - vec3d.z * s / n;
+                        if (l < 0.0F && m > 0.0) {
+                            double r = n * -MathHelper.sin(l) * 0.04;
+                            vec3d5 = vec3d5.add(-vec3d6.x * r / m, r * 3.2, -vec3d6.z * r / m);
                         }
 
-                        if (n > 0.0) {
-                            this.velocityX = this.velocityX + (vec3d.x / n * o - this.velocityX) * 0.1;
-                            this.velocityZ = this.velocityZ + (vec3d.z / n * o - this.velocityZ) * 0.1;
+                        if (m > 0.0) {
+                            vec3d5 = vec3d5.add((vec3d6.x / m * n - vec3d5.x) * 0.1, 0.0, (vec3d6.z / m * n - vec3d5.z) * 0.1);
                         }
 
-                        this.velocityX *= 0.99F;
-                        this.velocityY *= 0.98F;
-                        this.velocityZ *= 0.99F;
-                        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
+                        this.m_5189207(vec3d5.m_7068480(0.99F, 0.98F, 0.99F));
+                        this.move(MoverType.SELF, this.m_9899189());
                         if (this.collidingHorizontally && !this.world.isClient) {
-                            double t = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                            double u = o - t;
-                            float v = (float)(u * 10.0 - 3.0);
-                            if (v > 0.0F) {
-                                this.playSound(this.getFallSound((int)v), 1.0F, 1.0F);
-                                this.takeDamage(DamageSource.FLY_INTO_WALL, v);
+                            double s = Math.sqrt(m_5371521(this.m_9899189()));
+                            double t = n - s;
+                            float u = (float)(t * 10.0 - 3.0);
+                            if (u > 0.0F) {
+                                this.playSound(this.getFallSound((int)u), 1.0F, 1.0F);
+                                this.takeDamage(DamageSource.FLY_INTO_WALL, u);
                             }
                         }
 
@@ -1723,139 +1713,123 @@ public abstract class LivingEntity extends Entity {
                             this.setFlag(7, false);
                         }
                     } else {
-                        float w = 0.91F;
-
-                        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(this.x, this.getShape().minY - 1.0, this.z)) {
-                            if (this.onGround) {
-                                w = this.world.getBlockState(pooledMutable).getBlock().getSlipperiness() * 0.91F;
-                            }
-
-                            float x = 0.16277137F / (w * w * w);
-                            float y;
-                            if (this.onGround) {
-                                y = this.getSpeed() * x;
-                            } else {
-                                y = this.flyingSpeed;
-                            }
-
-                            this.updateVelocity(f, g, h, y);
-                            w = 0.91F;
-                            if (this.onGround) {
-                                w = this.world.getBlockState(pooledMutable.set(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness()
-                                    * 0.91F;
-                            }
-
-                            if (this.isClimbing()) {
-                                float ab = 0.15F;
-                                this.velocityX = MathHelper.clamp(this.velocityX, -0.15F, 0.15F);
-                                this.velocityZ = MathHelper.clamp(this.velocityZ, -0.15F, 0.15F);
-                                this.fallDistance = 0.0F;
-                                if (this.velocityY < -0.15) {
-                                    this.velocityY = -0.15;
-                                }
-
-                                if (this.m_9909782().getBlock() != Blocks.SCAFFOLDING) {
-                                    boolean bl = this.isSneaking() && this instanceof PlayerEntity;
-                                    if (bl && this.velocityY < 0.0) {
-                                        this.velocityY = 0.0;
-                                    }
-                                }
-                            }
-
-                            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-                            if ((this.collidingHorizontally || this.jumping) && this.isClimbing()) {
-                                this.velocityY = 0.2;
-                            }
-
-                            if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
-                                this.velocityY = this.velocityY
-                                    + (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - this.velocityY) * 0.2;
-                                this.fallDistance = 0.0F;
-                            } else {
-                                pooledMutable.set(this.x, 0.0, this.z);
-                                if (this.world.isClient && !this.world.isChunkLoaded(pooledMutable)) {
-                                    if (this.y > 0.0) {
-                                        this.velocityY = -0.1;
-                                    } else {
-                                        this.velocityY = 0.0;
-                                    }
-                                } else if (!this.isNoGravity()) {
-                                    this.velocityY -= d;
-                                }
-                            }
-
-                            this.velocityY *= 0.98F;
-                            this.velocityX *= w;
-                            this.velocityZ *= w;
+                        BlockPos blockPos = new BlockPos(this.x, this.getShape().minY - 1.0, this.z);
+                        float v = this.world.getBlockState(blockPos).getBlock().getSlipperiness();
+                        float w = this.onGround ? v * 0.91F : 0.91F;
+                        this.updateVelocity(this.m_1325021(v), vec3d);
+                        this.m_5189207(this.m_9700704(this.m_9899189()));
+                        this.move(MoverType.SELF, this.m_9899189());
+                        Vec3d vec3d7 = this.m_9899189();
+                        if ((this.collidingHorizontally || this.jumping) && this.isClimbing()) {
+                            vec3d7 = new Vec3d(vec3d7.x, 0.2, vec3d7.z);
                         }
+
+                        double x = vec3d7.y;
+                        if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
+                            x += (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - vec3d7.y) * 0.2;
+                            this.fallDistance = 0.0F;
+                        } else if (this.world.isClient && !this.world.isChunkLoaded(blockPos)) {
+                            if (this.y > 0.0) {
+                                x = -0.1;
+                            } else {
+                                x = 0.0;
+                            }
+                        } else if (!this.isNoGravity()) {
+                            x -= d;
+                        }
+
+                        this.m_3016726(vec3d7.x * w, x * 0.98F, vec3d7.z * w);
                     }
                 } else {
-                    double l = this.y;
-                    this.updateVelocity(f, g, h, 0.02F);
-                    this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-                    this.velocityX *= 0.5;
-                    this.velocityY *= 0.5;
-                    this.velocityZ *= 0.5;
+                    double k = this.y;
+                    this.updateVelocity(0.02F, vec3d);
+                    this.move(MoverType.SELF, this.m_9899189());
+                    this.m_5189207(this.m_9899189().scale(0.5));
                     if (!this.isNoGravity()) {
-                        this.velocityY -= d / 4.0;
+                        this.m_5189207(this.m_9899189().add(0.0, -d / 4.0, 0.0));
                     }
 
-                    if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + l, this.velocityZ)) {
-                        this.velocityY = 0.3F;
+                    Vec3d vec3d4 = this.m_9899189();
+                    if (this.collidingHorizontally && this.canMove(vec3d4.x, vec3d4.y + 0.6F - this.y + k, vec3d4.z)) {
+                        this.m_3016726(vec3d4.x, 0.3F, vec3d4.z);
                     }
                 }
             } else {
                 double e = this.y;
-                float i = this.isSprinting() ? 0.9F : this.getBaseMovementSpeedMultiplier();
-                float j = 0.02F;
-                float k = EnchantmentHelper.getDepthStriderLevel(this);
-                if (k > 3.0F) {
-                    k = 3.0F;
+                float f = this.isSprinting() ? 0.9F : this.getBaseMovementSpeedMultiplier();
+                float g = 0.02F;
+                float h = EnchantmentHelper.getDepthStriderLevel(this);
+                if (h > 3.0F) {
+                    h = 3.0F;
                 }
 
                 if (!this.onGround) {
-                    k *= 0.5F;
+                    h *= 0.5F;
                 }
 
-                if (k > 0.0F) {
-                    i += (0.54600006F - i) * k / 3.0F;
-                    j += (this.getSpeed() - j) * k / 3.0F;
+                if (h > 0.0F) {
+                    f += (0.54600006F - f) * h / 3.0F;
+                    g += (this.getSpeed() - g) * h / 3.0F;
                 }
 
                 if (this.hasStatusEffect(StatusEffects.DOLPHINS_GRACE)) {
-                    i = 0.96F;
+                    f = 0.96F;
                 }
 
-                this.updateVelocity(f, g, h, j);
-                this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-                this.velocityX *= i;
-                this.velocityY *= 0.8F;
-                this.velocityZ *= i;
+                this.updateVelocity(g, vec3d);
+                this.move(MoverType.SELF, this.m_9899189());
+                this.m_5189207(this.m_9899189().m_7068480(f, 0.8F, f));
                 if (!this.isNoGravity() && !this.isSprinting()) {
-                    if (this.velocityY <= 0.0 && Math.abs(this.velocityY - 0.005) >= 0.003 && Math.abs(this.velocityY - d / 16.0) < 0.003) {
-                        this.velocityY = -0.003;
+                    Vec3d vec3d2 = this.m_9899189();
+                    double i;
+                    if (bl && Math.abs(vec3d2.y - 0.005) >= 0.003 && Math.abs(vec3d2.y - d / 16.0) < 0.003) {
+                        i = -0.003;
                     } else {
-                        this.velocityY -= d / 16.0;
+                        i = vec3d2.y - d / 16.0;
                     }
+
+                    this.m_3016726(vec3d2.x, i, vec3d2.z);
                 }
 
-                if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + e, this.velocityZ)) {
-                    this.velocityY = 0.3F;
+                Vec3d vec3d3 = this.m_9899189();
+                if (this.collidingHorizontally && this.canMove(vec3d3.x, vec3d3.y + 0.6F - this.y + e, vec3d3.z)) {
+                    this.m_3016726(vec3d3.x, 0.3F, vec3d3.z);
                 }
             }
         }
 
         this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
-        double bb = this.x - this.lastX;
-        double cb = this.z - this.lastZ;
-        double db = this instanceof FlyingAnimal ? this.y - this.lastY : 0.0;
-        float eb = MathHelper.sqrt(bb * bb + db * db + cb * cb) * 4.0F;
-        if (eb > 1.0F) {
-            eb = 1.0F;
+        double y = this.x - this.lastX;
+        double z = this.z - this.lastZ;
+        double ab = this instanceof FlyingAnimal ? this.y - this.lastY : 0.0;
+        float bb = MathHelper.sqrt(y * y + ab * ab + z * z) * 4.0F;
+        if (bb > 1.0F) {
+            bb = 1.0F;
         }
 
-        this.walkAnimationSpeed = this.walkAnimationSpeed + (eb - this.walkAnimationSpeed) * 0.4F;
+        this.walkAnimationSpeed = this.walkAnimationSpeed + (bb - this.walkAnimationSpeed) * 0.4F;
         this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
+    }
+
+    private Vec3d m_9700704(Vec3d vec3d) {
+        if (this.isClimbing()) {
+            this.fallDistance = 0.0F;
+            float f = 0.15F;
+            double d = MathHelper.clamp(vec3d.x, -0.15F, 0.15F);
+            double e = MathHelper.clamp(vec3d.z, -0.15F, 0.15F);
+            double g = Math.max(vec3d.y, -0.15F);
+            if (g < 0.0 && this.m_9909782().getBlock() != Blocks.SCAFFOLDING && this.isSneaking() && this instanceof PlayerEntity) {
+                g = 0.0;
+            }
+
+            vec3d = new Vec3d(d, g, e);
+        }
+
+        return vec3d;
+    }
+
+    private float m_1325021(float f) {
+        return this.onGround ? this.getSpeed() * (0.21600002F / (f * f * f)) : this.flyingSpeed;
     }
 
     public float getSpeed() {
@@ -2055,9 +2029,7 @@ public abstract class LivingEntity extends Entity {
             this.setPosition(d, e, f);
             this.setRotation(this.yaw, this.pitch);
         } else if (!this.isLocallyControlled()) {
-            this.velocityX *= 0.98;
-            this.velocityY *= 0.98;
-            this.velocityZ *= 0.98;
+            this.m_5189207(this.m_9899189().scale(0.98));
         }
 
         if (this.f_6241590 > 0) {
@@ -2065,18 +2037,23 @@ public abstract class LivingEntity extends Entity {
             this.f_6241590--;
         }
 
-        if (Math.abs(this.velocityX) < 0.003) {
-            this.velocityX = 0.0;
+        Vec3d vec3d = this.m_9899189();
+        double h = vec3d.x;
+        double i = vec3d.y;
+        double j = vec3d.z;
+        if (Math.abs(vec3d.x) < 0.003) {
+            h = 0.0;
         }
 
-        if (Math.abs(this.velocityY) < 0.003) {
-            this.velocityY = 0.0;
+        if (Math.abs(vec3d.y) < 0.003) {
+            i = 0.0;
         }
 
-        if (Math.abs(this.velocityZ) < 0.003) {
-            this.velocityZ = 0.0;
+        if (Math.abs(vec3d.z) < 0.003) {
+            j = 0.0;
         }
 
+        this.m_3016726(h, i, j);
         this.world.m_6826177().push("ai");
         if (this.isDead()) {
             this.jumping = false;
@@ -2113,7 +2090,7 @@ public abstract class LivingEntity extends Entity {
         this.rotationSpeed *= 0.9F;
         this.flyingTick();
         Box box = this.getShape();
-        this.moveRelative(this.sidewaysSpeed, this.verticalSpeed, this.forwardSpeed);
+        this.moveRelative(new Vec3d(this.sidewaysSpeed, this.verticalSpeed, this.forwardSpeed));
         this.world.m_6826177().pop();
         this.world.m_6826177().push("push");
         if (this.f_6348897 > 0) {
@@ -2183,9 +2160,7 @@ public abstract class LivingEntity extends Entity {
                 if (entity instanceof LivingEntity) {
                     this.m_8727449((LivingEntity)entity);
                     this.f_6348897 = 0;
-                    this.velocityX *= -0.2;
-                    this.velocityY *= -0.2;
-                    this.velocityZ *= -0.2;
+                    this.m_5189207(this.m_9899189().scale(-0.2));
                     break;
                 }
             }
@@ -2630,9 +2605,7 @@ public abstract class LivingEntity extends Entity {
         this.m_4281816(C_7147563.f_3386155);
         this.m_0410830(blockPos);
         this.m_8559065(blockPos);
-        this.velocityX = 0.0;
-        this.velocityY = 0.0;
-        this.velocityZ = 0.0;
+        this.m_5189207(Vec3d.ZERO);
         this.velocityDirty = true;
     }
 

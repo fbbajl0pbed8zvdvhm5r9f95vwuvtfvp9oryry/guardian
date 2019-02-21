@@ -250,18 +250,14 @@ public class DolphinEntity extends WaterMobEntity {
                 }
 
                 if (this.onGround) {
-                    this.velocityY += 0.5;
-                    this.velocityX = this.velocityX + (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F;
-                    this.velocityZ = this.velocityZ + (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F;
+                    this.m_5189207(this.m_9899189().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.2F, 0.5, (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F));
                     this.yaw = this.random.nextFloat() * 360.0F;
                     this.onGround = false;
                     this.velocityDirty = true;
                 }
             }
 
-            if (this.world.isClient
-                && this.isInWater()
-                && this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ > 0.03) {
+            if (this.world.isClient && this.isInWater() && this.m_9899189().squaredDistanceToOrigin() > 0.03) {
                 Vec3d vec3d = this.getRotationVec(0.0F);
                 float f = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * 0.3F;
                 float g = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * 0.3F;
@@ -362,18 +358,16 @@ public class DolphinEntity extends WaterMobEntity {
     }
 
     @Override
-    public void moveRelative(float f, float g, float h) {
+    public void moveRelative(Vec3d vec3d) {
         if (this.isLocallyControlled() && this.isInWater()) {
-            this.updateVelocity(f, g, h, this.getSpeed());
-            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-            this.velocityX *= 0.9F;
-            this.velocityY *= 0.9F;
-            this.velocityZ *= 0.9F;
+            this.updateVelocity(this.getSpeed(), vec3d);
+            this.move(MoverType.SELF, this.m_9899189());
+            this.m_5189207(this.m_9899189().scale(0.9));
             if (this.getAttackTarget() == null) {
-                this.velocityY -= 0.005;
+                this.m_5189207(this.m_9899189().add(0.0, -0.005, 0.0));
             }
         } else {
-            super.moveRelative(f, g, h);
+            super.moveRelative(vec3d);
         }
     }
 
@@ -393,7 +387,7 @@ public class DolphinEntity extends WaterMobEntity {
         @Override
         public void tick() {
             if (this.dolphin.isInWater()) {
-                this.dolphin.velocityY += 0.005;
+                this.dolphin.m_5189207(this.dolphin.m_9899189().add(0.0, 0.005, 0.0));
             }
 
             if (this.operation == net.minecraft.entity.ai.control.MovementControl.Operation.MOVE_TO && !this.dolphin.getNavigation().isDone()) {
@@ -490,17 +484,19 @@ public class DolphinEntity extends WaterMobEntity {
                 itemEntity.setPickUpDelay(40);
                 itemEntity.setThrower(DolphinEntity.this.getUuid());
                 float f = 0.3F;
-                itemEntity.velocityX = -MathHelper.sin(DolphinEntity.this.yaw * (float) (Math.PI / 180.0))
-                    * MathHelper.cos(DolphinEntity.this.pitch * (float) (Math.PI / 180.0))
-                    * f;
-                itemEntity.velocityY = MathHelper.sin(DolphinEntity.this.pitch * (float) (Math.PI / 180.0)) * f * 1.5F;
-                itemEntity.velocityZ = MathHelper.cos(DolphinEntity.this.yaw * (float) (Math.PI / 180.0))
-                    * MathHelper.cos(DolphinEntity.this.pitch * (float) (Math.PI / 180.0))
-                    * f;
                 float g = DolphinEntity.this.random.nextFloat() * (float) (Math.PI * 2);
-                f = 0.02F * DolphinEntity.this.random.nextFloat();
-                itemEntity.velocityX = itemEntity.velocityX + MathHelper.cos(g) * f;
-                itemEntity.velocityZ = itemEntity.velocityZ + MathHelper.sin(g) * f;
+                float h = 0.02F * DolphinEntity.this.random.nextFloat();
+                itemEntity.m_3016726(
+                    0.3F
+                            * -MathHelper.sin(DolphinEntity.this.yaw * (float) (Math.PI / 180.0))
+                            * MathHelper.cos(DolphinEntity.this.pitch * (float) (Math.PI / 180.0))
+                        + MathHelper.cos(g) * h,
+                    0.3F * MathHelper.sin(DolphinEntity.this.pitch * (float) (Math.PI / 180.0)) * 1.5F,
+                    0.3F
+                            * MathHelper.cos(DolphinEntity.this.yaw * (float) (Math.PI / 180.0))
+                            * MathHelper.cos(DolphinEntity.this.pitch * (float) (Math.PI / 180.0))
+                        + MathHelper.sin(g) * h
+                );
                 DolphinEntity.this.world.addEntity(itemEntity);
             }
         }

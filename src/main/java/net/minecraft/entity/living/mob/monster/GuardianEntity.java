@@ -203,11 +203,12 @@ public class GuardianEntity extends MonsterEntity {
             this.prevTailAngle = this.tailAngle;
             if (!this.isInWater()) {
                 this.spikesExtensionRate = 2.0F;
-                if (this.velocityY > 0.0 && this.flopping && !this.isSilent()) {
+                Vec3d vec3d = this.m_9899189();
+                if (vec3d.y > 0.0 && this.flopping && !this.isSilent()) {
                     this.world.playSound(this.x, this.y, this.z, this.getFlopSoundEvent(), this.getSoundCategory(), 1.0F, 1.0F, false);
                 }
 
-                this.flopping = this.velocityY < 0.0 && this.world.isSolidBlockingCube(new BlockPos(this).down());
+                this.flopping = vec3d.y < 0.0 && this.world.isSolidBlockingCube(new BlockPos(this).down());
             } else if (this.isMoving()) {
                 if (this.spikesExtensionRate < 0.5F) {
                     this.spikesExtensionRate = 4.0F;
@@ -229,15 +230,15 @@ public class GuardianEntity extends MonsterEntity {
             }
 
             if (this.isMoving() && this.isInWater()) {
-                Vec3d vec3d = this.getRotationVec(0.0F);
+                Vec3d vec3d2 = this.getRotationVec(0.0F);
 
                 for (int i = 0; i < 2; i++) {
                     this.world
                         .addParticle(
                             ParticleTypes.BUBBLE,
-                            this.x + (this.random.nextDouble() - 0.5) * this.m_2698934() - vec3d.x * 1.5,
-                            this.y + this.random.nextDouble() * this.m_1368493() - vec3d.y * 1.5,
-                            this.z + (this.random.nextDouble() - 0.5) * this.m_2698934() - vec3d.z * 1.5,
+                            this.x + (this.random.nextDouble() - 0.5) * this.m_2698934() - vec3d2.x * 1.5,
+                            this.y + this.random.nextDouble() * this.m_1368493() - vec3d2.y * 1.5,
+                            this.z + (this.random.nextDouble() - 0.5) * this.m_2698934() - vec3d2.z * 1.5,
                             0.0,
                             0.0,
                             0.0
@@ -275,9 +276,7 @@ public class GuardianEntity extends MonsterEntity {
         if (this.isInWaterOrInBubbleColumn()) {
             this.setBreath(300);
         } else if (this.onGround) {
-            this.velocityY += 0.5;
-            this.velocityX = this.velocityX + (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F;
-            this.velocityZ = this.velocityZ + (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F;
+            this.m_5189207(this.m_9899189().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.4F, 0.5, (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F));
             this.yaw = this.random.nextFloat() * 360.0F;
             this.onGround = false;
             this.velocityDirty = true;
@@ -345,18 +344,16 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     @Override
-    public void moveRelative(float f, float g, float h) {
+    public void moveRelative(Vec3d vec3d) {
         if (this.isLocallyControlled() && this.isInWater()) {
-            this.updateVelocity(f, g, h, 0.1F);
-            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-            this.velocityX *= 0.9F;
-            this.velocityY *= 0.9F;
-            this.velocityZ *= 0.9F;
+            this.updateVelocity(0.1F, vec3d);
+            this.move(MoverType.SELF, this.m_9899189());
+            this.m_5189207(this.m_9899189().scale(0.9));
             if (!this.isMoving() && this.getAttackTarget() == null) {
-                this.velocityY -= 0.005;
+                this.m_5189207(this.m_9899189().add(0.0, -0.005, 0.0));
             }
         } else {
-            super.moveRelative(f, g, h);
+            super.moveRelative(vec3d);
         }
     }
 
@@ -442,40 +439,38 @@ public class GuardianEntity extends MonsterEntity {
         @Override
         public void tick() {
             if (this.operation == MovementControl.Operation.MOVE_TO && !this.guardianEntity.getNavigation().isDone()) {
-                double d = this.x - this.guardianEntity.x;
-                double e = this.y - this.guardianEntity.y;
-                double f = this.z - this.guardianEntity.z;
-                double g = MathHelper.sqrt(d * d + e * e + f * f);
-                e /= g;
-                float h = (float)(MathHelper.fastAtan2(f, d) * 180.0F / (float)Math.PI) - 90.0F;
+                Vec3d vec3d = new Vec3d(this.x - this.guardianEntity.x, this.y - this.guardianEntity.y, this.z - this.guardianEntity.z);
+                double d = vec3d.length();
+                double e = vec3d.x / d;
+                double f = vec3d.y / d;
+                double g = vec3d.z / d;
+                float h = (float)(MathHelper.fastAtan2(vec3d.z, vec3d.x) * 180.0F / (float)Math.PI) - 90.0F;
                 this.guardianEntity.yaw = this.clampAndWrapAngle(this.guardianEntity.yaw, h, 90.0F);
                 this.guardianEntity.bodyYaw = this.guardianEntity.yaw;
                 float i = (float)(this.speed * this.guardianEntity.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
-                this.guardianEntity.setSpeed(MathHelper.m_0266501(0.125F, this.guardianEntity.getSpeed(), i));
-                double j = Math.sin((this.guardianEntity.ticks + this.guardianEntity.getNetworkId()) * 0.5) * 0.05;
-                double k = Math.cos(this.guardianEntity.yaw * (float) (Math.PI / 180.0));
-                double l = Math.sin(this.guardianEntity.yaw * (float) (Math.PI / 180.0));
-                this.guardianEntity.velocityX += j * k;
-                this.guardianEntity.velocityZ += j * l;
-                j = Math.sin((this.guardianEntity.ticks + this.guardianEntity.getNetworkId()) * 0.75) * 0.05;
-                this.guardianEntity.velocityY += j * (l + k) * 0.25;
-                this.guardianEntity.velocityY = this.guardianEntity.velocityY + this.guardianEntity.getSpeed() * e * 0.1;
+                float j = MathHelper.m_0266501(0.125F, this.guardianEntity.getSpeed(), i);
+                this.guardianEntity.setSpeed(j);
+                double k = Math.sin((this.guardianEntity.ticks + this.guardianEntity.getNetworkId()) * 0.5) * 0.05;
+                double l = Math.cos(this.guardianEntity.yaw * (float) (Math.PI / 180.0));
+                double m = Math.sin(this.guardianEntity.yaw * (float) (Math.PI / 180.0));
+                double n = Math.sin((this.guardianEntity.ticks + this.guardianEntity.getNetworkId()) * 0.75) * 0.05;
+                this.guardianEntity.m_5189207(this.guardianEntity.m_9899189().add(k * l, n * (m + l) * 0.25 + j * f * 0.1, k * m));
                 LookControl lookControl = this.guardianEntity.getLookControl();
-                double m = this.guardianEntity.x + d / g * 2.0;
-                double n = this.guardianEntity.getEyeHeight() + this.guardianEntity.y + e / g;
-                double o = this.guardianEntity.z + f / g * 2.0;
-                double p = lookControl.getLookX();
-                double q = lookControl.getLookY();
-                double r = lookControl.getLookZ();
+                double o = this.guardianEntity.x + e * 2.0;
+                double p = this.guardianEntity.getEyeHeight() + this.guardianEntity.y + f / d;
+                double q = this.guardianEntity.z + g * 2.0;
+                double r = lookControl.getLookX();
+                double s = lookControl.getLookY();
+                double t = lookControl.getLookZ();
                 if (!lookControl.isLookingAtSpecificPosition()) {
-                    p = m;
-                    q = n;
                     r = o;
+                    s = p;
+                    t = q;
                 }
 
                 this.guardianEntity
                     .getLookControl()
-                    .lookAt(MathHelper.m_4848186(0.125, p, m), MathHelper.m_4848186(0.125, q, n), MathHelper.m_4848186(0.125, r, o), 10.0F, 40.0F);
+                    .lookAt(MathHelper.m_4848186(0.125, r, o), MathHelper.m_4848186(0.125, s, p), MathHelper.m_4848186(0.125, t, q), 10.0F, 40.0F);
                 this.guardianEntity.setMoving(true);
             } else {
                 this.guardianEntity.setSpeed(0.0F);

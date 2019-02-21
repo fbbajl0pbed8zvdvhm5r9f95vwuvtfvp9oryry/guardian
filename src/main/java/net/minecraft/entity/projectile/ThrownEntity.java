@@ -18,6 +18,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -65,31 +66,20 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         float l = -MathHelper.sin((f + h) * (float) (Math.PI / 180.0));
         float m = MathHelper.cos(g * (float) (Math.PI / 180.0)) * MathHelper.cos(f * (float) (Math.PI / 180.0));
         this.dispense(k, l, m, i, j);
-        this.velocityX = this.velocityX + entity.velocityX;
-        this.velocityZ = this.velocityZ + entity.velocityZ;
-        if (!entity.onGround) {
-            this.velocityY = this.velocityY + entity.velocityY;
-        }
+        Vec3d vec3d = entity.m_9899189();
+        this.m_5189207(this.m_9899189().add(vec3d.x, entity.onGround ? 0.0 : vec3d.y, vec3d.z));
     }
 
     @Override
     public void dispense(double d, double e, double f, float g, float h) {
-        float i = MathHelper.sqrt(d * d + e * e + f * f);
-        d /= i;
-        e /= i;
-        f /= i;
-        d += this.random.nextGaussian() * 0.0075F * h;
-        e += this.random.nextGaussian() * 0.0075F * h;
-        f += this.random.nextGaussian() * 0.0075F * h;
-        d *= g;
-        e *= g;
-        f *= g;
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
-        float j = MathHelper.sqrt(d * d + f * f);
-        this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0F / (float)Math.PI);
+        Vec3d vec3d = new Vec3d(d, e, f)
+            .normalize()
+            .add(this.random.nextGaussian() * 0.0075F * h, this.random.nextGaussian() * 0.0075F * h, this.random.nextGaussian() * 0.0075F * h)
+            .scale(g);
+        this.m_5189207(vec3d);
+        float i = MathHelper.sqrt(m_5371521(vec3d));
+        this.yaw = (float)(MathHelper.fastAtan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(vec3d.y, i) * 180.0F / (float)Math.PI);
         this.lastYaw = this.yaw;
         this.lastPitch = this.pitch;
     }
@@ -97,9 +87,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpVelocity(double d, double e, double f) {
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
+        this.m_3016726(d, e, f);
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float g = MathHelper.sqrt(d * d + f * f);
             this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
@@ -121,12 +109,10 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
         if (this.inGround) {
             this.inGround = false;
-            this.velocityX = this.velocityX * (this.random.nextFloat() * 0.2F);
-            this.velocityY = this.velocityY * (this.random.nextFloat() * 0.2F);
-            this.velocityZ = this.velocityZ * (this.random.nextFloat() * 0.2F);
+            this.m_5189207(this.m_9899189().m_7068480(this.random.nextFloat() * 0.2F, this.random.nextFloat() * 0.2F, this.random.nextFloat() * 0.2F));
         }
 
-        Box box = this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0);
+        Box box = this.getShape().m_1908384(this.m_9899189()).expand(1.0);
 
         for (Entity entity : this.world.getEntities(this, box, entityx -> !entityx.isSpectator() && entityx.hasCollision())) {
             if (entity == this.collidedEntity) {
@@ -157,12 +143,13 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
             }
         }
 
-        this.x = this.x + this.velocityX;
-        this.y = this.y + this.velocityY;
-        this.z = this.z + this.velocityZ;
-        float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, f) * 180.0F / (float)Math.PI);
+        Vec3d vec3d = this.m_9899189();
+        this.x = this.x + vec3d.x;
+        this.y = this.y + vec3d.y;
+        this.z = this.z + vec3d.z;
+        float f = MathHelper.sqrt(m_5371521(vec3d));
+        this.yaw = (float)(MathHelper.fastAtan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(vec3d.y, f) * 180.0F / (float)Math.PI);
 
         while (this.pitch - this.lastPitch < -180.0F) {
             this.lastPitch -= 360.0F;
@@ -182,31 +169,23 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
         this.pitch = MathHelper.m_0266501(0.2F, this.lastPitch, this.pitch);
         this.yaw = MathHelper.m_0266501(0.2F, this.lastYaw, this.yaw);
-        float g = 0.99F;
-        float h = this.getGravity();
+        float h;
         if (this.isInWater()) {
             for (int i = 0; i < 4; i++) {
-                float j = 0.25F;
+                float g = 0.25F;
                 this.world
-                    .addParticle(
-                        ParticleTypes.BUBBLE,
-                        this.x - this.velocityX * 0.25,
-                        this.y - this.velocityY * 0.25,
-                        this.z - this.velocityZ * 0.25,
-                        this.velocityX,
-                        this.velocityY,
-                        this.velocityZ
-                    );
+                    .addParticle(ParticleTypes.BUBBLE, this.x - vec3d.x * 0.25, this.y - vec3d.y * 0.25, this.z - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z);
             }
 
-            g = 0.8F;
+            h = 0.8F;
+        } else {
+            h = 0.99F;
         }
 
-        this.velocityX *= g;
-        this.velocityY *= g;
-        this.velocityZ *= g;
+        this.m_5189207(vec3d.scale(h));
         if (!this.isNoGravity()) {
-            this.velocityY -= h;
+            Vec3d vec3d2 = this.m_9899189();
+            this.m_3016726(vec3d2.x, vec3d2.y - this.getGravity(), vec3d2.z);
         }
 
         this.setPosition(this.x, this.y, this.z);

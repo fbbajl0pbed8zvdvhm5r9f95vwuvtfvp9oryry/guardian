@@ -206,8 +206,8 @@ public abstract class PathNavigation {
 
         this.maxDistanceToWaypoint = this.mob.m_2698934() > 0.75F ? this.mob.m_2698934() / 2.0F : 0.75F - this.mob.m_2698934() / 2.0F;
         Vec3d vec3d2 = this.path.getCurrentPos();
-        if (MathHelper.abs((float)(this.mob.x - (vec3d2.x + 0.5))) < this.maxDistanceToWaypoint
-            && MathHelper.abs((float)(this.mob.z - (vec3d2.z + 0.5))) < this.maxDistanceToWaypoint
+        if (Math.abs(this.mob.x - (vec3d2.x + 0.5)) < this.maxDistanceToWaypoint
+            && Math.abs(this.mob.z - (vec3d2.z + 0.5)) < this.maxDistanceToWaypoint
             && Math.abs(this.mob.y - vec3d2.y) < 1.0) {
             this.path.setCurrentIndex(this.path.getCurrentIndex() + 1);
         }

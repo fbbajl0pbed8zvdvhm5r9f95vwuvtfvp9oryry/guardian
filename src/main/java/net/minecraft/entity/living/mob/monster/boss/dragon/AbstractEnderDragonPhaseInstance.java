@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.monster.boss.dragon;
 
 import javax.annotation.Nullable;
 import net.minecraft.entity.EnderCrystalEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -59,7 +60,7 @@ public abstract class AbstractEnderDragonPhaseInstance implements EnderDragonPha
 
     @Override
     public float getTurningSpeed() {
-        float f = MathHelper.sqrt(this.dragon.velocityX * this.dragon.velocityX + this.dragon.velocityZ * this.dragon.velocityZ) + 1.0F;
+        float f = MathHelper.sqrt(Entity.m_5371521(this.dragon.m_9899189())) + 1.0F;
         float g = Math.min(f, 40.0F);
         return 0.7F / g / f;
     }

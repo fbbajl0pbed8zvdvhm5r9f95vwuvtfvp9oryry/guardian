@@ -32,6 +32,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
@@ -142,10 +143,11 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     public void beforeCollision(BlockView blockView, Entity entity) {
         if (entity.isSneaking()) {
             super.beforeCollision(blockView, entity);
-        } else if (entity.velocityY < 0.0) {
-            entity.velocityY = -entity.velocityY * 0.66F;
-            if (!(entity instanceof LivingEntity)) {
-                entity.velocityY *= 0.8;
+        } else {
+            Vec3d vec3d = entity.m_9899189();
+            if (vec3d.y < 0.0) {
+                double d = entity instanceof LivingEntity ? 1.0 : 0.8;
+                entity.m_3016726(vec3d.x, -vec3d.y * 0.66F * d, vec3d.z);
             }
         }
     }

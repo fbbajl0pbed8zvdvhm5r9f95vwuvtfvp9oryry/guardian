@@ -55,6 +55,7 @@ import net.minecraft.unmapped.C_8688443;
 import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -678,7 +679,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     }
 
     @Override
-    public void moveRelative(float f, float g, float h) {
+    public void moveRelative(Vec3d vec3d) {
         if (this.hasPassengers() && this.canBeControlledByRider() && this.isSaddled()) {
             LivingEntity livingEntity = (LivingEntity)this.getControllingPassenger();
             this.yaw = livingEntity.yaw;
@@ -687,31 +688,35 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             this.setRotation(this.yaw, this.pitch);
             this.bodyYaw = this.yaw;
             this.headYaw = this.bodyYaw;
-            f = livingEntity.sidewaysSpeed * 0.5F;
-            h = livingEntity.forwardSpeed;
-            if (h <= 0.0F) {
-                h *= 0.25F;
+            float f = livingEntity.sidewaysSpeed * 0.5F;
+            float g = livingEntity.forwardSpeed;
+            if (g <= 0.0F) {
+                g *= 0.25F;
                 this.soundTicks = 0;
             }
 
             if (this.onGround && this.jumpStrength == 0.0F && this.isAngry() && !this.jumping) {
                 f = 0.0F;
-                h = 0.0F;
+                g = 0.0F;
             }
 
             if (this.jumpStrength > 0.0F && !this.isInAir() && this.onGround) {
-                this.velocityY = this.getCustomJumpStrength() * this.jumpStrength;
+                double d = this.getCustomJumpStrength() * this.jumpStrength;
+                double e;
                 if (this.hasStatusEffect(StatusEffects.JUMP_BOOST)) {
-                    this.velocityY = this.velocityY + (this.getEffectInstance(StatusEffects.JUMP_BOOST).getAmplifier() + 1) * 0.1F;
+                    e = d + (this.getEffectInstance(StatusEffects.JUMP_BOOST).getAmplifier() + 1) * 0.1F;
+                } else {
+                    e = d;
                 }
 
+                Vec3d vec3d2 = this.m_9899189();
+                this.m_3016726(vec3d2.x, e, vec3d2.z);
                 this.setInAir(true);
                 this.velocityDirty = true;
-                if (h > 0.0F) {
+                if (g > 0.0F) {
                     float i = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
                     float j = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
-                    this.velocityX = this.velocityX + -0.4F * i * this.jumpStrength;
-                    this.velocityZ = this.velocityZ + 0.4F * j * this.jumpStrength;
+                    this.m_5189207(this.m_9899189().add(-0.4F * i * this.jumpStrength, 0.0, 0.4F * j * this.jumpStrength));
                     this.getJumpSound();
                 }
 
@@ -721,11 +726,9 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             this.flyingSpeed = this.getSpeed() * 0.1F;
             if (this.isLogicalSideForUpdatingMovement()) {
                 this.setSpeed((float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
-                super.moveRelative(f, g, h);
+                super.moveRelative(new Vec3d(f, vec3d.y, g));
             } else if (livingEntity instanceof PlayerEntity) {
-                this.velocityX = 0.0;
-                this.velocityY = 0.0;
-                this.velocityZ = 0.0;
+                this.m_5189207(Vec3d.ZERO);
             }
 
             if (this.onGround) {
@@ -734,18 +737,18 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             }
 
             this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
-            double d = this.x - this.lastX;
-            double e = this.z - this.lastZ;
-            float k = MathHelper.sqrt(d * d + e * e) * 4.0F;
-            if (k > 1.0F) {
-                k = 1.0F;
+            double k = this.x - this.lastX;
+            double l = this.z - this.lastZ;
+            float m = MathHelper.sqrt(k * k + l * l) * 4.0F;
+            if (m > 1.0F) {
+                m = 1.0F;
             }
 
-            this.walkAnimationSpeed = this.walkAnimationSpeed + (k - this.walkAnimationSpeed) * 0.4F;
+            this.walkAnimationSpeed = this.walkAnimationSpeed + (m - this.walkAnimationSpeed) * 0.4F;
             this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
         } else {
             this.flyingSpeed = 0.02F;
-            super.moveRelative(f, g, h);
+            super.moveRelative(vec3d);
         }
     }
 

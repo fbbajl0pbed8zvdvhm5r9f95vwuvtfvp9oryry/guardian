@@ -178,7 +178,7 @@ public class PotionUtils {
                     text.append(" (").append(StatusEffectUtils.getDurationText(statusEffectInstance, f)).append(")");
                 }
 
-                list.add(text.setFormatting(statusEffect.isHarmful() ? Formatting.RED : Formatting.BLUE));
+                list.add(text.setFormatting(statusEffect.m_2211500().m_6499093()));
             }
         }
 

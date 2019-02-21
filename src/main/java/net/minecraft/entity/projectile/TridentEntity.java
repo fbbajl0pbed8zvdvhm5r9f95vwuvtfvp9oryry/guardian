@@ -75,11 +75,8 @@ public class TridentEntity extends AbstractArrowEntity {
                     this.prevY = this.y;
                 }
 
-                vec3d = vec3d.normalize();
                 double d = 0.05 * i;
-                this.velocityX = this.velocityX + (vec3d.x * d - this.velocityX * 0.05);
-                this.velocityY = this.velocityY + (vec3d.y * d - this.velocityY * 0.05);
-                this.velocityZ = this.velocityZ + (vec3d.z * d - this.velocityZ * 0.05);
+                this.m_5189207(this.m_9899189().scale(0.95).add(vec3d.normalize().scale(d)));
                 if (this.returnTimer == 0) {
                     this.playSound(SoundEvents.ITEM_TRIDENT_RETURN, 10.0F, 1.0F);
                 }
@@ -130,9 +127,7 @@ public class TridentEntity extends AbstractArrowEntity {
             this.onHit(livingEntity2);
         }
 
-        this.velocityX *= -0.01F;
-        this.velocityY *= -0.1F;
-        this.velocityZ *= -0.01F;
+        this.m_5189207(this.m_9899189().m_7068480(-0.01, -0.1, -0.01));
         float g = 1.0F;
         if (this.world instanceof ServerWorld && this.world.isThundering() && EnchantmentHelper.getChannelingLevel(this.item)) {
             BlockPos blockPos = entity.getSourceBlockPos();

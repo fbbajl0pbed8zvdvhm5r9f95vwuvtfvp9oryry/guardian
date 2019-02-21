@@ -30,6 +30,7 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements SidedInventory, Tickable {
     private static final int[] SLOTS = IntStream.range(0, 27).toArray();
@@ -151,7 +152,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
                                 f += 0.01;
                         }
 
-                        entity.move(MoverType.SHULKER_BOX, d * direction.getOffsetX(), e * direction.getOffsetY(), f * direction.getOffsetZ());
+                        entity.move(MoverType.SHULKER_BOX, new Vec3d(d * direction.getOffsetX(), e * direction.getOffsetY(), f * direction.getOffsetZ()));
                     }
                 }
             }

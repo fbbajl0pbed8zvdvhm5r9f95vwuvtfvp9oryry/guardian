@@ -235,9 +235,14 @@ public class SheepEntity extends AnimalEntity {
             for (int j = 0; j < i; j++) {
                 ItemEntity itemEntity = this.dropItem(DROPS.get(this.getColor()), 1);
                 if (itemEntity != null) {
-                    itemEntity.velocityY = itemEntity.velocityY + this.random.nextFloat() * 0.05F;
-                    itemEntity.velocityX = itemEntity.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
-                    itemEntity.velocityZ = itemEntity.velocityZ + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+                    itemEntity.m_5189207(
+                        itemEntity.m_9899189()
+                            .add(
+                                (this.random.nextFloat() - this.random.nextFloat()) * 0.1F,
+                                this.random.nextFloat() * 0.05F,
+                                (this.random.nextFloat() - this.random.nextFloat()) * 0.1F
+                            )
+                    );
                 }
             }
         }

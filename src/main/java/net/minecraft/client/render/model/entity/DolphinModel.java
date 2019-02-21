@@ -67,7 +67,7 @@ public class DolphinModel<T extends Entity> extends Model<T> {
     public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         this.body.rotationX = j * (float) (Math.PI / 180.0);
         this.body.rotationY = i * (float) (Math.PI / 180.0);
-        if (entity.velocityX != 0.0 || entity.velocityZ != 0.0) {
+        if (Entity.m_5371521(entity.m_9899189()) > 1.0E-7) {
             this.body.rotationX = this.body.rotationX + (-0.05F + -0.05F * MathHelper.cos(h * 0.3F));
             this.tail.rotationX = -0.1F * MathHelper.cos(h * 0.3F);
             this.fin.rotationX = -0.2F * MathHelper.cos(h * 0.3F);

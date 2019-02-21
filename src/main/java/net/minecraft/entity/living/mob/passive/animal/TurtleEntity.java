@@ -305,18 +305,16 @@ public class TurtleEntity extends AnimalEntity {
     }
 
     @Override
-    public void moveRelative(float f, float g, float h) {
+    public void moveRelative(Vec3d vec3d) {
         if (this.isLocallyControlled() && this.isInWater()) {
-            this.updateVelocity(f, g, h, 0.1F);
-            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-            this.velocityX *= 0.9F;
-            this.velocityY *= 0.9F;
-            this.velocityZ *= 0.9F;
+            this.updateVelocity(0.1F, vec3d);
+            this.move(MoverType.SELF, this.m_9899189());
+            this.m_5189207(this.m_9899189().scale(0.9));
             if (this.getAttackTarget() == null && (!this.isLandBound() || !(this.getSquaredDistanceTo(this.getHomePos()) < 400.0))) {
-                this.velocityY -= 0.005;
+                this.m_5189207(this.m_9899189().add(0.0, -0.005, 0.0));
             }
         } else {
-            super.moveRelative(f, g, h);
+            super.moveRelative(vec3d);
         }
     }
 
@@ -643,7 +641,7 @@ public class TurtleEntity extends AnimalEntity {
 
         private void updateVelocity() {
             if (this.turtle.isInWater()) {
-                this.turtle.velocityY += 0.005;
+                this.turtle.m_5189207(this.turtle.m_9899189().add(0.0, 0.005, 0.0));
                 if (this.turtle.getSquaredDistanceTo(this.turtle.getHomePos()) > 256.0) {
                     this.turtle.setSpeed(Math.max(this.turtle.getSpeed() / 2.0F, 0.08F));
                 }
@@ -670,7 +668,7 @@ public class TurtleEntity extends AnimalEntity {
                 this.turtle.bodyYaw = this.turtle.yaw;
                 float i = (float)(this.speed * this.turtle.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
                 this.turtle.setSpeed(MathHelper.m_0266501(0.125F, this.turtle.getSpeed(), i));
-                this.turtle.velocityY = this.turtle.velocityY + this.turtle.getSpeed() * e * 0.1;
+                this.turtle.m_5189207(this.turtle.m_9899189().add(0.0, this.turtle.getSpeed() * e * 0.1, 0.0));
             } else {
                 this.turtle.setSpeed(0.0F);
             }

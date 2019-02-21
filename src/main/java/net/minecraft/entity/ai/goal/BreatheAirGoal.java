@@ -7,6 +7,7 @@ import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldView;
 
 public class BreatheAirGoal extends Goal {
@@ -65,8 +66,8 @@ public class BreatheAirGoal extends Goal {
     @Override
     public void tick() {
         this.findAir();
-        this.mob.updateVelocity(this.mob.sidewaysSpeed, this.mob.verticalSpeed, this.mob.forwardSpeed, 0.02F);
-        this.mob.move(MoverType.SELF, this.mob.velocityX, this.mob.velocityY, this.mob.velocityZ);
+        this.mob.updateVelocity(0.02F, new Vec3d(this.mob.sidewaysSpeed, this.mob.verticalSpeed, this.mob.forwardSpeed));
+        this.mob.move(MoverType.SELF, this.mob.m_9899189());
     }
 
     private boolean givesAir(WorldView worldView, BlockPos blockPos) {

@@ -315,7 +315,7 @@ public class GameRenderer implements AutoCloseable, C_4439974 {
                 Vec3d vec3d2 = entity.getRotationVec(1.0F);
                 Vec3d vec3d3 = vec3d.add(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d);
                 float g = 1.0F;
-                Box box = entity.getShape().expanded(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d).grown(1.0, 1.0, 1.0);
+                Box box = entity.getShape().m_1908384(vec3d2.scale(d)).grown(1.0, 1.0, 1.0);
                 EntityHitResult entityHitResult = ProjectileUtils.m_9196796(
                     entity, vec3d, vec3d3, box, entityx -> !entityx.isSpectator() && entityx.hasCollision(), e
                 );

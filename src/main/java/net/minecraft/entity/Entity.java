@@ -124,9 +124,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public double x;
     public double y;
     public double z;
-    public double velocityX;
-    public double velocityY;
-    public double velocityZ;
+    private Vec3d f_5430803 = Vec3d.ZERO;
     public float yaw;
     public float pitch;
     public float lastYaw;
@@ -137,8 +135,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public boolean collidingVertically;
     public boolean colliding;
     public boolean damaged;
-    protected boolean inCobweb;
-    protected Vec3d f_8659401;
+    protected Vec3d f_8659401 = Vec3d.ZERO;
     public boolean removed;
     public float lastWalkDistance;
     public float walkDistance;
@@ -301,9 +298,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 this.y++;
             }
 
-            this.velocityX = 0.0;
-            this.velocityY = 0.0;
-            this.velocityZ = 0.0;
+            this.m_5189207(Vec3d.ZERO);
             this.pitch = 0.0F;
         }
     }
@@ -450,122 +445,42 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.world.hasNoCollisions(this, box) && !this.world.containsFluid(box);
     }
 
-    public void move(MoverType moverType, double d, double e, double f) {
+    public void move(MoverType moverType, Vec3d vec3d) {
         if (this.noClip) {
-            this.setShape(this.getShape().moved(d, e, f));
+            this.setShape(this.getShape().move(vec3d));
             this.setPositionFromShape();
         } else {
             if (moverType == MoverType.PISTON) {
-                long l = this.world.getTime();
-                if (l != this.f_2391772) {
-                    Arrays.fill(this.pistonMovementDelta, 0.0);
-                    this.f_2391772 = l;
-                }
-
-                if (d != 0.0) {
-                    int i = Direction.Axis.X.ordinal();
-                    double g = MathHelper.clamp(d + this.pistonMovementDelta[i], -0.51, 0.51);
-                    d = g - this.pistonMovementDelta[i];
-                    this.pistonMovementDelta[i] = g;
-                    if (Math.abs(d) <= 1.0E-5F) {
-                        return;
-                    }
-                } else if (e != 0.0) {
-                    int j = Direction.Axis.Y.ordinal();
-                    double h = MathHelper.clamp(e + this.pistonMovementDelta[j], -0.51, 0.51);
-                    e = h - this.pistonMovementDelta[j];
-                    this.pistonMovementDelta[j] = h;
-                    if (Math.abs(e) <= 1.0E-5F) {
-                        return;
-                    }
-                } else {
-                    if (f == 0.0) {
-                        return;
-                    }
-
-                    int k = Direction.Axis.Z.ordinal();
-                    double m = MathHelper.clamp(f + this.pistonMovementDelta[k], -0.51, 0.51);
-                    f = m - this.pistonMovementDelta[k];
-                    this.pistonMovementDelta[k] = m;
-                    if (Math.abs(f) <= 1.0E-5F) {
-                        return;
-                    }
+                vec3d = this.m_8990406(vec3d);
+                if (vec3d.equals(Vec3d.ZERO)) {
+                    return;
                 }
             }
 
             this.world.m_6826177().push("move");
-            double n = this.x;
-            double o = this.y;
-            double p = this.z;
-            if (this.inCobweb) {
-                this.inCobweb = false;
-                d *= this.f_8659401.x;
-                e *= this.f_8659401.y;
-                f *= this.f_8659401.z;
-                this.velocityX = 0.0;
-                this.velocityY = 0.0;
-                this.velocityZ = 0.0;
+            if (this.f_8659401.squaredDistanceToOrigin() > 1.0E-7) {
+                vec3d = vec3d.m_5489562(this.f_8659401);
+                this.f_8659401 = Vec3d.ZERO;
+                this.m_5189207(Vec3d.ZERO);
             }
 
-            if ((moverType == MoverType.SELF || moverType == MoverType.PLAYER) && this.onGround && this.isSneaking() && this instanceof PlayerEntity) {
-                double q = 0.05;
-
-                while (d != 0.0 && this.world.hasNoCollisions(this, this.getShape().moved(d, -this.stepHeight, 0.0))) {
-                    if (d < 0.05 && d >= -0.05) {
-                        d = 0.0;
-                    } else if (d > 0.0) {
-                        d -= 0.05;
-                    } else {
-                        d += 0.05;
-                    }
-                }
-
-                while (f != 0.0 && this.world.hasNoCollisions(this, this.getShape().moved(0.0, -this.stepHeight, f))) {
-                    if (f < 0.05 && f >= -0.05) {
-                        f = 0.0;
-                    } else if (f > 0.0) {
-                        f -= 0.05;
-                    } else {
-                        f += 0.05;
-                    }
-                }
-
-                while (d != 0.0 && f != 0.0 && this.world.hasNoCollisions(this, this.getShape().moved(d, -this.stepHeight, f))) {
-                    if (d < 0.05 && d >= -0.05) {
-                        d = 0.0;
-                    } else if (d > 0.0) {
-                        d -= 0.05;
-                    } else {
-                        d += 0.05;
-                    }
-
-                    if (f < 0.05 && f >= -0.05) {
-                        f = 0.0;
-                    } else if (f > 0.0) {
-                        f -= 0.05;
-                    } else {
-                        f += 0.05;
-                    }
-                }
-            }
-
-            Vec3d vec3d = new Vec3d(d, e, f);
+            vec3d = this.m_6629245(vec3d, moverType);
             Vec3d vec3d2 = this.m_4594339(vec3d);
-            if (vec3d2.squaredDistanceToOrigin() != 0.0) {
+            if (vec3d2.squaredDistanceToOrigin() > 1.0E-7) {
                 this.setShape(this.getShape().move(vec3d2));
+                this.setPositionFromShape();
             }
 
             this.world.m_6826177().pop();
             this.world.m_6826177().push("rest");
-            this.setPositionFromShape();
             this.collidingHorizontally = vec3d.x != vec3d2.x || vec3d.z != vec3d2.z;
             this.collidingVertically = vec3d.y != vec3d2.y;
             this.onGround = this.collidingVertically && vec3d.y < 0.0;
             this.colliding = this.collidingHorizontally || this.collidingVertically;
-            int r = MathHelper.floor(this.x);
-            int s = MathHelper.floor(this.y - 0.2F);
-            int t = MathHelper.floor(this.z);
-            BlockPos blockPos = new BlockPos(r, s, t);
+            int i = MathHelper.floor(this.x);
+            int j = MathHelper.floor(this.y - 0.2F);
+            int k = MathHelper.floor(this.z);
+            BlockPos blockPos = new BlockPos(i, j, k);
             BlockState blockState = this.world.getBlockState(blockPos);
             if (blockState.isAir()) {
                 BlockPos blockPos2 = blockPos.down();
@@ -578,12 +493,13 @@ public abstract class Entity implements Nameable, CommandSource {
             }
 
             this.checkFallDamage(vec3d2.y, this.onGround, blockState, blockPos);
+            Vec3d vec3d3 = this.m_9899189();
             if (vec3d.x != vec3d2.x) {
-                this.velocityX = 0.0;
+                this.m_3016726(0.0, vec3d3.y, vec3d3.z);
             }
 
             if (vec3d.z != vec3d2.z) {
-                this.velocityZ = 0.0;
+                this.m_3016726(vec3d3.x, vec3d3.y, 0.0);
             }
 
             Block block2 = blockState.getBlock();
@@ -592,33 +508,31 @@ public abstract class Entity implements Nameable, CommandSource {
             }
 
             if (this.makesSteps() && (!this.onGround || !this.isSneaking() || !(this instanceof PlayerEntity)) && !this.isRiding()) {
-                double u = this.x - n;
-                double v = this.y - o;
-                double w = this.z - p;
+                double d = vec3d2.x;
+                double e = vec3d2.y;
+                double f = vec3d2.z;
                 if (block2 != Blocks.LADDER && block2 != Blocks.SCAFFOLDING) {
-                    v = 0.0;
+                    e = 0.0;
                 }
 
-                if (block2 != null && this.onGround) {
+                if (this.onGround) {
                     block2.onSteppedOn(this.world, blockPos, this);
                 }
 
-                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(u * u + w * w) * 0.6);
-                this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(u * u + v * v + w * w) * 0.6);
+                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(m_5371521(vec3d2)) * 0.6);
+                this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(d * d + e * e + f * f) * 0.6);
                 if (this.distanceMoved > this.blocksWalkedOn && !blockState.isAir()) {
                     this.blocksWalkedOn = this.calculateNextStepSoundDistance();
                     if (this.isInWater()) {
                         Entity entity = this.hasPassengers() && this.getControllingPassenger() != null ? this.getControllingPassenger() : this;
-                        float x = entity == this ? 0.35F : 0.4F;
-                        float y = MathHelper.sqrt(
-                                entity.velocityX * entity.velocityX * 0.2F + entity.velocityY * entity.velocityY + entity.velocityZ * entity.velocityZ * 0.2F
-                            )
-                            * x;
-                        if (y > 1.0F) {
-                            y = 1.0F;
+                        float g = entity == this ? 0.35F : 0.4F;
+                        Vec3d vec3d4 = entity.m_9899189();
+                        float h = MathHelper.sqrt(vec3d4.x * vec3d4.x * 0.2F + vec3d4.y * vec3d4.y + vec3d4.z * vec3d4.z * 0.2F) * g;
+                        if (h > 1.0F) {
+                            h = 1.0F;
                         }
 
-                        this.playSwimSound(y);
+                        this.playSwimSound(h);
                     } else {
                         this.playStepSound(blockPos, blockState);
                     }
@@ -659,6 +573,89 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
+    protected Vec3d m_6629245(Vec3d vec3d, MoverType moverType) {
+        if (this instanceof PlayerEntity && (moverType == MoverType.SELF || moverType == MoverType.PLAYER) && this.onGround && this.isSneaking()) {
+            double d = vec3d.x;
+            double e = vec3d.z;
+            double f = 0.05;
+
+            while (d != 0.0 && this.world.hasNoCollisions(this, this.getShape().moved(d, -this.stepHeight, 0.0))) {
+                if (d < 0.05 && d >= -0.05) {
+                    d = 0.0;
+                } else if (d > 0.0) {
+                    d -= 0.05;
+                } else {
+                    d += 0.05;
+                }
+            }
+
+            while (e != 0.0 && this.world.hasNoCollisions(this, this.getShape().moved(0.0, -this.stepHeight, e))) {
+                if (e < 0.05 && e >= -0.05) {
+                    e = 0.0;
+                } else if (e > 0.0) {
+                    e -= 0.05;
+                } else {
+                    e += 0.05;
+                }
+            }
+
+            while (d != 0.0 && e != 0.0 && this.world.hasNoCollisions(this, this.getShape().moved(d, -this.stepHeight, e))) {
+                if (d < 0.05 && d >= -0.05) {
+                    d = 0.0;
+                } else if (d > 0.0) {
+                    d -= 0.05;
+                } else {
+                    d += 0.05;
+                }
+
+                if (e < 0.05 && e >= -0.05) {
+                    e = 0.0;
+                } else if (e > 0.0) {
+                    e -= 0.05;
+                } else {
+                    e += 0.05;
+                }
+            }
+
+            vec3d = new Vec3d(d, vec3d.y, e);
+        }
+
+        return vec3d;
+    }
+
+    protected Vec3d m_8990406(Vec3d vec3d) {
+        if (vec3d.squaredDistanceToOrigin() <= 1.0E-7) {
+            return vec3d;
+        }
+
+        long l = this.world.getTime();
+        if (l != this.f_2391772) {
+            Arrays.fill(this.pistonMovementDelta, 0.0);
+            this.f_2391772 = l;
+        }
+
+        if (vec3d.x != 0.0) {
+            double d = this.m_7050065(Direction.Axis.X, vec3d.x);
+            return Math.abs(d) <= 1.0E-5F ? Vec3d.ZERO : new Vec3d(d, 0.0, 0.0);
+        } else if (vec3d.y != 0.0) {
+            double e = this.m_7050065(Direction.Axis.Y, vec3d.y);
+            return Math.abs(e) <= 1.0E-5F ? Vec3d.ZERO : new Vec3d(0.0, e, 0.0);
+        } else if (vec3d.z != 0.0) {
+            double f = this.m_7050065(Direction.Axis.Z, vec3d.z);
+            return Math.abs(f) <= 1.0E-5F ? Vec3d.ZERO : new Vec3d(0.0, 0.0, f);
+        } else {
+            return Vec3d.ZERO;
+        }
+    }
+
+    private double m_7050065(Direction.Axis axis, double d) {
+        int i = axis.ordinal();
+        double e = MathHelper.clamp(d + this.pistonMovementDelta[i], -0.51, 0.51);
+        d = e - this.pistonMovementDelta[i];
+        this.pistonMovementDelta[i] = e;
+        return d;
+    }
+
     private Vec3d m_4594339(Vec3d vec3d) {
         Box box = this.getShape();
         C_2273071 c_2273071 = C_2273071.m_5299361(this);
@@ -666,7 +663,7 @@ public abstract class Entity implements Nameable, CommandSource {
         Stream<VoxelShape> stream = VoxelShapes.overlap(voxelShape, VoxelShapes.block(box.contract(1.0E-7)), BooleanOp.AND)
             ? Stream.empty()
             : Stream.of(voxelShape);
-        Box box2 = box.expanded(vec3d.x, vec3d.y, vec3d.z).expand(1.0E-7);
+        Box box2 = box.m_1908384(vec3d).expand(1.0E-7);
         Stream<VoxelShape> stream2 = this.world
             .getEntities(this, box2)
             .stream()
@@ -699,7 +696,7 @@ public abstract class Entity implements Nameable, CommandSource {
         return vec3d2;
     }
 
-    private static double m_5371521(Vec3d vec3d) {
+    public static double m_5371521(Vec3d vec3d) {
         return vec3d.x * vec3d.x + vec3d.z * vec3d.z;
     }
 
@@ -943,8 +940,8 @@ public abstract class Entity implements Nameable, CommandSource {
     protected void doSplashEffect() {
         Entity entity = this.hasPassengers() && this.getControllingPassenger() != null ? this.getControllingPassenger() : this;
         float f = entity == this ? 0.2F : 0.9F;
-        float g = MathHelper.sqrt(entity.velocityX * entity.velocityX * 0.2F + entity.velocityY * entity.velocityY + entity.velocityZ * entity.velocityZ * 0.2F)
-            * f;
+        Vec3d vec3d = entity.m_9899189();
+        float g = MathHelper.sqrt(vec3d.x * vec3d.x * 0.2F + vec3d.y * vec3d.y + vec3d.z * vec3d.z * 0.2F) * f;
         if (g > 1.0F) {
             g = 1.0F;
         }
@@ -960,16 +957,13 @@ public abstract class Entity implements Nameable, CommandSource {
         for (int i = 0; i < 1.0F + this.f_7700312.f_1239645 * 20.0F; i++) {
             float j = (this.random.nextFloat() * 2.0F - 1.0F) * this.f_7700312.f_1239645;
             float k = (this.random.nextFloat() * 2.0F - 1.0F) * this.f_7700312.f_1239645;
-            this.world
-                .addParticle(
-                    ParticleTypes.BUBBLE, this.x + j, h + 1.0F, this.z + k, this.velocityX, this.velocityY - this.random.nextFloat() * 0.2F, this.velocityZ
-                );
+            this.world.addParticle(ParticleTypes.BUBBLE, this.x + j, h + 1.0F, this.z + k, vec3d.x, vec3d.y - this.random.nextFloat() * 0.2F, vec3d.z);
         }
 
         for (int l = 0; l < 1.0F + this.f_7700312.f_1239645 * 20.0F; l++) {
             float m = (this.random.nextFloat() * 2.0F - 1.0F) * this.f_7700312.f_1239645;
             float n = (this.random.nextFloat() * 2.0F - 1.0F) * this.f_7700312.f_1239645;
-            this.world.addParticle(ParticleTypes.SPLASH, this.x + m, h + 1.0F, this.z + n, this.velocityX, this.velocityY, this.velocityZ);
+            this.world.addParticle(ParticleTypes.SPLASH, this.x + m, h + 1.0F, this.z + n, vec3d.x, vec3d.y, vec3d.z);
         }
     }
 
@@ -986,15 +980,16 @@ public abstract class Entity implements Nameable, CommandSource {
         BlockPos blockPos = new BlockPos(i, j, k);
         BlockState blockState = this.world.getBlockState(blockPos);
         if (blockState.getRenderType() != RenderType.INVISIBLE) {
+            Vec3d vec3d = this.m_9899189();
             this.world
                 .addParticle(
                     new BlockParticleOptions(ParticleTypes.BLOCK, blockState),
                     this.x + (this.random.nextFloat() - 0.5) * this.f_7700312.f_1239645,
-                    this.getShape().minY + 0.1,
+                    this.y + 0.1,
                     this.z + (this.random.nextFloat() - 0.5) * this.f_7700312.f_1239645,
-                    -this.velocityX * 4.0,
+                    vec3d.x * -4.0,
                     1.5,
-                    -this.velocityZ * 4.0
+                    vec3d.z * -4.0
                 );
         }
     }
@@ -1022,24 +1017,21 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.world.containsMaterial(this.getShape().contract(0.1F, 0.4F, 0.1F), Material.LAVA);
     }
 
-    public void updateVelocity(float f, float g, float h, float i) {
-        float j = f * f + g * g + h * h;
-        if (!(j < 1.0E-4F)) {
-            j = MathHelper.sqrt(j);
-            if (j < 1.0F) {
-                j = 1.0F;
-            }
+    public void updateVelocity(float f, Vec3d vec3d) {
+        Vec3d vec3d2 = m_4460124(vec3d, f, this.yaw);
+        this.m_5189207(this.m_9899189().add(vec3d2));
+    }
 
-            j = i / j;
-            f *= j;
-            g *= j;
-            h *= j;
-            float k = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
-            float l = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
-            this.velocityX += f * l - h * k;
-            this.velocityY += g;
-            this.velocityZ += h * l + f * k;
+    protected static Vec3d m_4460124(Vec3d vec3d, float f, float g) {
+        double d = vec3d.squaredDistanceToOrigin();
+        if (d < 1.0E-7) {
+            return Vec3d.ZERO;
         }
+
+        Vec3d vec3d2 = (d > 1.0 ? vec3d.normalize() : vec3d).scale(f);
+        float h = MathHelper.sin(g * (float) (Math.PI / 180.0));
+        float i = MathHelper.cos(g * (float) (Math.PI / 180.0));
+        return new Vec3d(vec3d2.x * i - vec3d2.z * h, vec3d2.y, vec3d2.z * i + vec3d2.x * h);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1186,9 +1178,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public void addVelocity(double d, double e, double f) {
-        this.velocityX += d;
-        this.velocityY += e;
-        this.velocityZ += f;
+        this.m_5189207(this.m_9899189().add(d, e, f));
         this.velocityDirty = true;
     }
 
@@ -1299,7 +1289,8 @@ public abstract class Entity implements Nameable, CommandSource {
     public NbtCompound writeNbtWithoutId(NbtCompound nbtCompound) {
         try {
             nbtCompound.put("Pos", this.toNbtList(this.x, this.y, this.z));
-            nbtCompound.put("Motion", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
+            Vec3d vec3d = this.m_9899189();
+            nbtCompound.put("Motion", this.toNbtList(vec3d.x, vec3d.y, vec3d.z));
             nbtCompound.put("Rotation", this.toNbtList(this.yaw, this.pitch));
             nbtCompound.putFloat("FallDistance", this.fallDistance);
             nbtCompound.putShort("Fire", (short)this.onFireTimer);
@@ -1370,21 +1361,10 @@ public abstract class Entity implements Nameable, CommandSource {
             NbtList nbtList = nbtCompound.getList("Pos", 6);
             NbtList nbtList2 = nbtCompound.getList("Motion", 6);
             NbtList nbtList3 = nbtCompound.getList("Rotation", 5);
-            this.velocityX = nbtList2.getDouble(0);
-            this.velocityY = nbtList2.getDouble(1);
-            this.velocityZ = nbtList2.getDouble(2);
-            if (Math.abs(this.velocityX) > 10.0) {
-                this.velocityX = 0.0;
-            }
-
-            if (Math.abs(this.velocityY) > 10.0) {
-                this.velocityY = 0.0;
-            }
-
-            if (Math.abs(this.velocityZ) > 10.0) {
-                this.velocityZ = 0.0;
-            }
-
+            double d = nbtList2.getDouble(0);
+            double e = nbtList2.getDouble(1);
+            double f = nbtList2.getDouble(2);
+            this.m_3016726(Math.abs(d) > 10.0 ? 0.0 : d, Math.abs(e) > 10.0 ? 0.0 : e, Math.abs(f) > 10.0 ? 0.0 : f);
             this.x = nbtList.getDouble(0);
             this.y = nbtList.getDouble(1);
             this.z = nbtList.getDouble(2);
@@ -1549,9 +1529,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public void rideTick() {
-        this.velocityX = 0.0;
-        this.velocityY = 0.0;
-        this.velocityZ = 0.0;
+        this.m_5189207(Vec3d.ZERO);
         this.tick();
         if (this.isRiding()) {
             this.getMount().updateRiderPositon(this);
@@ -1738,9 +1716,7 @@ public abstract class Entity implements Nameable, CommandSource {
 
     @Environment(EnvType.CLIENT)
     public void lerpVelocity(double d, double e, double f) {
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
+        this.m_3016726(d, e, f);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1882,20 +1858,27 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public void onBubbleColumnSurfaceCollision(boolean bl) {
+        Vec3d vec3d = this.m_9899189();
+        double d;
         if (bl) {
-            this.velocityY = Math.max(-0.9, this.velocityY - 0.03);
+            d = Math.max(-0.9, vec3d.y - 0.03);
         } else {
-            this.velocityY = Math.min(1.8, this.velocityY + 0.1);
+            d = Math.min(1.8, vec3d.y + 0.1);
         }
+
+        this.m_3016726(vec3d.x, d, vec3d.z);
     }
 
     public void onBubbleColumnCollision(boolean bl) {
+        Vec3d vec3d = this.m_9899189();
+        double d;
         if (bl) {
-            this.velocityY = Math.max(-0.3, this.velocityY - 0.03);
+            d = Math.max(-0.3, vec3d.y - 0.03);
         } else {
-            this.velocityY = Math.min(0.7, this.velocityY + 0.06);
+            d = Math.min(0.7, vec3d.y + 0.06);
         }
 
+        this.m_3016726(vec3d.x, d, vec3d.z);
         this.fallDistance = 0.0F;
     }
 
@@ -1924,24 +1907,18 @@ public abstract class Entity implements Nameable, CommandSource {
         if (g != Double.MAX_VALUE) {
             float j = this.random.nextFloat() * 0.2F + 0.1F;
             float k = direction.getAxisDirection().getOffset();
+            Vec3d vec3d2 = this.m_9899189().scale(0.75);
             if (direction.getAxis() == Direction.Axis.X) {
-                this.velocityX = k * j;
-                this.velocityY *= 0.75;
-                this.velocityZ *= 0.75;
+                this.m_3016726(k * j, vec3d2.y, vec3d2.z);
             } else if (direction.getAxis() == Direction.Axis.Y) {
-                this.velocityX *= 0.75;
-                this.velocityY = k * j;
-                this.velocityZ *= 0.75;
+                this.m_3016726(vec3d2.x, k * j, vec3d2.z);
             } else if (direction.getAxis() == Direction.Axis.Z) {
-                this.velocityX *= 0.75;
-                this.velocityY *= 0.75;
-                this.velocityZ = k * j;
+                this.m_3016726(vec3d2.x, vec3d2.y, k * j);
             }
         }
     }
 
     public void onCobwebCollision(BlockState blockState, Vec3d vec3d) {
-        this.inCobweb = true;
         this.fallDistance = 0.0F;
         this.f_8659401 = vec3d;
     }
@@ -2036,7 +2013,7 @@ public abstract class Entity implements Nameable, CommandSource {
             this.dimension = dimensionType;
             this.m_4210690();
             this.world.m_6826177().push("reposition");
-            Vec3d vec3d = new Vec3d(this.velocityX, this.velocityY, this.velocityZ);
+            Vec3d vec3d = this.m_9899189();
             float f = 0.0F;
             BlockPos blockPos;
             if (dimensionType2 == DimensionType.THE_END && dimensionType == DimensionType.OVERWORLD) {
@@ -2065,7 +2042,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 long l = ChunkPos.toLong(MathHelper.floor(d), MathHelper.floor(e));
                 blockPos = new BlockPos(d, this.y, e);
                 Pair<Vec3d, Pair<Vec3d, Integer>> pair = serverWorld2.getPortalForcer()
-                    .m_8635317(blockPos, new Vec3d(this.velocityX, this.velocityY, this.velocityZ), l, this.getLastPortalFacing(), vec3d2.x, vec3d2.y);
+                    .m_8635317(blockPos, vec3d, l, this.getLastPortalFacing(), vec3d2.x, vec3d2.y);
                 if (pair != null) {
                     blockPos = new BlockPos(pair.getFirst());
                     vec3d = pair.getSecond().getFirst();
@@ -2078,9 +2055,7 @@ public abstract class Entity implements Nameable, CommandSource {
             if (entity != null) {
                 entity.copyNbtFrom(this);
                 entity.refreshPositionAndAngles(blockPos, entity.yaw + f, entity.pitch);
-                entity.velocityX = vec3d.x;
-                entity.velocityY = vec3d.y;
-                entity.velocityZ = vec3d.z;
+                this.m_5189207(vec3d);
                 serverWorld2.m_5061525(entity);
             }
 
@@ -2131,7 +2106,8 @@ public abstract class Entity implements Nameable, CommandSource {
         crashReportCategory.add(
             "Entity's Block location", CrashReportCategory.formatPosition(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))
         );
-        crashReportCategory.add("Entity's Momentum", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
+        Vec3d vec3d = this.m_9899189();
+        crashReportCategory.add("Entity's Momentum", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", vec3d.x, vec3d.y, vec3d.z));
         crashReportCategory.add("Entity's Passengers", () -> this.getPassengers().toString());
         crashReportCategory.add("Entity's Vehicle", () -> this.getMount().toString());
     }
@@ -2236,7 +2212,7 @@ public abstract class Entity implements Nameable, CommandSource {
             );
             if (c_98649092.f_1239645 > c_9864909.f_1239645 && !this.firstTick && !this.world.isClient) {
                 float f = c_9864909.f_1239645 - c_98649092.f_1239645;
-                this.move(MoverType.SELF, f, 0.0, f);
+                this.move(MoverType.SELF, new Vec3d(f, 0.0, f));
             }
         }
     }
@@ -2584,10 +2560,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 vec3d = vec3d.normalize();
             }
 
-            double f = 0.014;
-            this.velocityX = this.velocityX + vec3d.x * 0.014;
-            this.velocityY = this.velocityY + vec3d.y * 0.014;
-            this.velocityZ = this.velocityZ + vec3d.z * 0.014;
+            this.m_5189207(this.m_9899189().add(vec3d.scale(0.014)));
         }
 
         this.f_6144386 = d;
@@ -2610,6 +2583,18 @@ public abstract class Entity implements Nameable, CommandSource {
 
     public C_9864909 m_7463743(C_7147563 c_7147563) {
         return this.type.m_5910661();
+    }
+
+    public Vec3d m_9899189() {
+        return this.f_5430803;
+    }
+
+    public void m_5189207(Vec3d vec3d) {
+        this.f_5430803 = vec3d;
+    }
+
+    public void m_3016726(double d, double e, double f) {
+        this.m_5189207(new Vec3d(d, e, f));
     }
 }
 

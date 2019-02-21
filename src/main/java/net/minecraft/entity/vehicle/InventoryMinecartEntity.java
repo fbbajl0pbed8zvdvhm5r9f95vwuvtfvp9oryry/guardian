@@ -166,9 +166,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
             f += i * 0.001F;
         }
 
-        this.velocityX *= f;
-        this.velocityY *= 0.0;
-        this.velocityZ *= f;
+        this.m_5189207(this.m_9899189().m_7068480(f, 0.0, f));
     }
 
     public void generateInventoryLoot(@Nullable PlayerEntity playerEntity) {

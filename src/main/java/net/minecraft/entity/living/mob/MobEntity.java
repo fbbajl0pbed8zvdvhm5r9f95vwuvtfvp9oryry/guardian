@@ -1168,8 +1168,7 @@ public abstract class MobEntity extends LivingEntity {
             if (g > 0.0F && entity instanceof LivingEntity) {
                 ((LivingEntity)entity)
                     .applyKnockback(this, g * 0.5F, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)));
-                this.velocityX *= 0.6;
-                this.velocityZ *= 0.6;
+                this.m_5189207(this.m_9899189().m_7068480(0.6, 1.0, 0.6));
             }
 
             int i = EnchantmentHelper.getFireAspectLevel(this);
@@ -1215,7 +1214,7 @@ public abstract class MobEntity extends LivingEntity {
         if (this.getNavigation().canFloat()) {
             super.m_6877816(tag);
         } else {
-            this.velocityY += 0.3F;
+            this.m_5189207(this.m_9899189().add(0.0, 0.3, 0.0));
         }
     }
 }

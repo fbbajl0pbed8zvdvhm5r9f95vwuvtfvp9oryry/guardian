@@ -16,6 +16,7 @@ import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.model.entity.PlayerModel;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -195,11 +196,12 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity, Pla
             }
 
             Vec3d vec3d = clientPlayerEntity.getRotationVec(h);
-            double d = clientPlayerEntity.velocityX * clientPlayerEntity.velocityX + clientPlayerEntity.velocityZ * clientPlayerEntity.velocityZ;
-            double e = vec3d.x * vec3d.x + vec3d.z * vec3d.z;
+            Vec3d vec3d2 = clientPlayerEntity.m_9899189();
+            double d = Entity.m_5371521(vec3d2);
+            double e = Entity.m_5371521(vec3d);
             if (d > 0.0 && e > 0.0) {
-                double l = (clientPlayerEntity.velocityX * vec3d.x + clientPlayerEntity.velocityZ * vec3d.z) / (Math.sqrt(d) * Math.sqrt(e));
-                double m = clientPlayerEntity.velocityX * vec3d.z - clientPlayerEntity.velocityZ * vec3d.x;
+                double l = (vec3d2.x * vec3d.x + vec3d2.z * vec3d.z) / (Math.sqrt(d) * Math.sqrt(e));
+                double m = vec3d2.x * vec3d.z - vec3d2.z * vec3d.x;
                 GlStateManager.rotatef((float)(Math.signum(m) * Math.acos(l)) * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
             }
         } else if (i > 0.0F) {

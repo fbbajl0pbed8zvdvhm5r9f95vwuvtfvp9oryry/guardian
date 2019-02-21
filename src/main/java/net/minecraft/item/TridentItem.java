@@ -20,6 +20,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -96,7 +97,7 @@ public class TridentItem extends Item {
                         playerEntity.m_4914350(20);
                         if (playerEntity.onGround) {
                             float p = 1.1999999F;
-                            playerEntity.move(MoverType.SELF, 0.0, 1.1999999F, 0.0);
+                            playerEntity.move(MoverType.SELF, new Vec3d(0.0, 1.1999999F, 0.0));
                         }
 
                         SoundEvent soundEvent;

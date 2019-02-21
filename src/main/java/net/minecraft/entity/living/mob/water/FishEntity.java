@@ -28,6 +28,7 @@ import net.minecraft.unmapped.C_7147563;
 import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -114,27 +115,23 @@ public abstract class FishEntity extends WaterMobEntity {
     }
 
     @Override
-    public void moveRelative(float f, float g, float h) {
+    public void moveRelative(Vec3d vec3d) {
         if (this.isLocallyControlled() && this.isInWater()) {
-            this.updateVelocity(f, g, h, 0.01F);
-            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-            this.velocityX *= 0.9F;
-            this.velocityY *= 0.9F;
-            this.velocityZ *= 0.9F;
+            this.updateVelocity(0.01F, vec3d);
+            this.move(MoverType.SELF, this.m_9899189());
+            this.m_5189207(this.m_9899189().scale(0.9));
             if (this.getAttackTarget() == null) {
-                this.velocityY -= 0.005;
+                this.m_5189207(this.m_9899189().add(0.0, -0.005, 0.0));
             }
         } else {
-            super.moveRelative(f, g, h);
+            super.moveRelative(vec3d);
         }
     }
 
     @Override
     public void mobTick() {
         if (!this.isInWater() && this.onGround && this.collidingVertically) {
-            this.velocityY += 0.4F;
-            this.velocityX = this.velocityX + (this.random.nextFloat() * 2.0F - 1.0F) * 0.05F;
-            this.velocityZ = this.velocityZ + (this.random.nextFloat() * 2.0F - 1.0F) * 0.05F;
+            this.m_5189207(this.m_9899189().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.05F, 0.4F, (this.random.nextFloat() * 2.0F - 1.0F) * 0.05F));
             this.onGround = false;
             this.velocityDirty = true;
             this.playSound(this.getFlopSOund(), this.getSoundVolume(), this.getSoundPitch());
@@ -198,7 +195,7 @@ public abstract class FishEntity extends WaterMobEntity {
         @Override
         public void tick() {
             if (this.fish.isSubmergedIn(FluidTags.WATER)) {
-                this.fish.velocityY += 0.005;
+                this.fish.m_5189207(this.fish.m_9899189().add(0.0, 0.005, 0.0));
             }
 
             if (this.operation == MovementControl.Operation.MOVE_TO && !this.fish.getNavigation().isDone()) {
@@ -212,7 +209,7 @@ public abstract class FishEntity extends WaterMobEntity {
                 this.fish.bodyYaw = this.fish.yaw;
                 float i = (float)(this.speed * this.fish.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
                 this.fish.setSpeed(MathHelper.m_0266501(0.125F, this.fish.getSpeed(), i));
-                this.fish.velocityY = this.fish.velocityY + this.fish.getSpeed() * e * 0.1;
+                this.fish.m_5189207(this.fish.m_9899189().add(0.0, this.fish.getSpeed() * e * 0.1, 0.0));
             } else {
                 this.fish.setSpeed(0.0F);
             }

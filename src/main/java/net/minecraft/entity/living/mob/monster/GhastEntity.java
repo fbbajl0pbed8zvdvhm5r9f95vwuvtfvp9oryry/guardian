@@ -166,7 +166,8 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
         @Override
         public void tick() {
             if (this.ghast.getAttackTarget() == null) {
-                this.ghast.yaw = -((float)MathHelper.fastAtan2(this.ghast.velocityX, this.ghast.velocityZ)) * (180.0F / (float)Math.PI);
+                Vec3d vec3d = this.ghast.m_9899189();
+                this.ghast.yaw = -((float)MathHelper.fastAtan2(vec3d.x, vec3d.z)) * (180.0F / (float)Math.PI);
                 this.ghast.bodyYaw = this.ghast.yaw;
             } else {
                 LivingEntity livingEntity = this.ghast.getAttackTarget();
@@ -230,17 +231,13 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
         @Override
         public void tick() {
             if (this.operation == net.minecraft.entity.ai.control.MovementControl.Operation.MOVE_TO) {
-                double d = this.x - this.ghast.x;
-                double e = this.y - this.ghast.y;
-                double f = this.z - this.ghast.z;
-                double g = d * d + e * e + f * f;
                 if (this.cooldown-- <= 0) {
                     this.cooldown = this.cooldown + this.ghast.getRandom().nextInt(5) + 2;
-                    g = MathHelper.sqrt(g);
-                    if (this.hasLineOfSight(this.x, this.y, this.z, g)) {
-                        this.ghast.velocityX += d / g * 0.1;
-                        this.ghast.velocityY += e / g * 0.1;
-                        this.ghast.velocityZ += f / g * 0.1;
+                    Vec3d vec3d = new Vec3d(this.x - this.ghast.x, this.y - this.ghast.y, this.z - this.ghast.z);
+                    double d = vec3d.length();
+                    vec3d = vec3d.normalize();
+                    if (this.hasLineOfSight(vec3d, MathHelper.ceil(d))) {
+                        this.ghast.m_5189207(this.ghast.m_9899189().add(vec3d.scale(0.1)));
                     } else {
                         this.operation = net.minecraft.entity.ai.control.MovementControl.Operation.WAIT;
                     }
@@ -248,14 +245,11 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
             }
         }
 
-        private boolean hasLineOfSight(double d, double e, double f, double g) {
-            double h = (d - this.ghast.x) / g;
-            double i = (e - this.ghast.y) / g;
-            double j = (f - this.ghast.z) / g;
+        private boolean hasLineOfSight(Vec3d vec3d, int i) {
             Box box = this.ghast.getShape();
 
-            for (int k = 1; k < g; k++) {
-                box = box.moved(h, i, j);
+            for (int j = 1; j < i; j++) {
+                box = box.move(vec3d);
                 if (!this.ghast.world.hasNoCollisions(this.ghast, box)) {
                     return false;
                 }

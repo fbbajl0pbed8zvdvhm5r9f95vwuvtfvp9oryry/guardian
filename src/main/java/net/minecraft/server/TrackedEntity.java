@@ -48,9 +48,7 @@ public class TrackedEntity {
     private int lastYaw;
     private int lastPitch;
     private int lastHeadYaw;
-    private double velocityX;
-    private double velocityY;
-    private double velocityZ;
+    private Vec3d f_7833441 = Vec3d.ZERO;
     private int ticks;
     private int ticksWithoutVehicle;
     private List<Entity> passengers = Collections.emptyList();
@@ -145,16 +143,11 @@ public class TrackedEntity {
 
                 if ((this.syncVelocity || this.entity.velocityDirty || this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isFallFlying())
                     && this.ticks > 0) {
-                    double d = this.entity.velocityX - this.velocityX;
-                    double e = this.entity.velocityY - this.velocityY;
-                    double f = this.entity.velocityZ - this.velocityZ;
-                    double g = 0.02;
-                    double h = d * d + e * e + f * f;
-                    if (h > 4.0E-4 || h > 0.0 && this.entity.velocityX == 0.0 && this.entity.velocityY == 0.0 && this.entity.velocityZ == 0.0) {
-                        this.velocityX = this.entity.velocityX;
-                        this.velocityY = this.entity.velocityY;
-                        this.velocityZ = this.entity.velocityZ;
-                        this.f_6157024.accept(new EntityVelocityS2CPacket(this.entity.getNetworkId(), this.velocityX, this.velocityY, this.velocityZ));
+                    Vec3d vec3d2 = this.entity.m_9899189();
+                    double d = vec3d2.squaredDistanceTo(this.f_7833441);
+                    if (d > 1.0E-7 || d > 0.0 && vec3d2.squaredDistanceToOrigin() == 0.0) {
+                        this.f_7833441 = vec3d2;
+                        this.f_6157024.accept(new EntityVelocityS2CPacket(this.entity.getNetworkId(), this.f_7833441));
                     }
                 }
 
@@ -227,11 +220,9 @@ public class TrackedEntity {
             }
         }
 
-        this.velocityX = this.entity.velocityX;
-        this.velocityY = this.entity.velocityY;
-        this.velocityZ = this.entity.velocityZ;
+        this.f_7833441 = this.entity.m_9899189();
         if (bl && !(packet instanceof AddMobS2CPacket)) {
-            consumer.accept(new EntityVelocityS2CPacket(this.entity.getNetworkId(), this.entity.velocityX, this.entity.velocityY, this.entity.velocityZ));
+            consumer.accept(new EntityVelocityS2CPacket(this.entity.getNetworkId(), this.f_7833441));
         }
 
         if (this.entity instanceof LivingEntity) {

@@ -422,7 +422,7 @@ public class WorldChunk implements ChunkAccess {
 
     public void addBlockEntity(BlockEntity blockEntity) {
         this.setBlockEntity(blockEntity.getPos(), blockEntity);
-        if (this.loaded) {
+        if (this.loaded || this.world.isClient()) {
             this.world.addBlockEntity(blockEntity);
         }
     }
@@ -448,7 +448,7 @@ public class WorldChunk implements ChunkAccess {
 
     @Override
     public void removeBlockEntity(BlockPos blockPos) {
-        if (this.loaded) {
+        if (this.loaded || this.world.isClient()) {
             BlockEntity blockEntity = this.blockEntities.remove(blockPos);
             if (blockEntity != null) {
                 blockEntity.markRemoved();

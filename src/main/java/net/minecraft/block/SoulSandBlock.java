@@ -30,8 +30,7 @@ public class SoulSandBlock extends Block {
 
     @Override
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
-        entity.velocityX *= 0.4;
-        entity.velocityZ *= 0.4;
+        entity.m_5189207(entity.m_9899189().m_7068480(0.4, 1.0, 0.4));
     }
 
     @Override

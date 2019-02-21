@@ -57,9 +57,7 @@ public class FallingBlockEntity extends Entity {
         this.state = blockState;
         this.blocksBuilding = true;
         this.setPosition(d, e + (1.0F - this.m_1368493()) / 2.0F, f);
-        this.velocityX = 0.0;
-        this.velocityY = 0.0;
-        this.velocityZ = 0.0;
+        this.m_5189207(Vec3d.ZERO);
         this.lastX = d;
         this.lastY = e;
         this.lastZ = f;
@@ -115,15 +113,15 @@ public class FallingBlockEntity extends Entity {
             }
 
             if (!this.isNoGravity()) {
-                this.velocityY -= 0.04F;
+                this.m_5189207(this.m_9899189().add(0.0, -0.04, 0.0));
             }
 
-            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
+            this.move(MoverType.SELF, this.m_9899189());
             if (!this.world.isClient) {
                 BlockPos blockPos2 = new BlockPos(this);
                 boolean bl = this.state.getBlock() instanceof ConcretePowderBlock;
                 boolean bl2 = bl && this.world.getFluidState(blockPos2).is(FluidTags.WATER);
-                double d = this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ;
+                double d = this.m_9899189().squaredDistanceToOrigin();
                 if (bl && d > 1.0) {
                     BlockHitResult blockHitResult = this.world
                         .m_0211792(
@@ -143,9 +141,7 @@ public class FallingBlockEntity extends Entity {
 
                 if (this.onGround || bl2) {
                     BlockState blockState = this.world.getBlockState(blockPos2);
-                    this.velocityX *= 0.7F;
-                    this.velocityZ *= 0.7F;
-                    this.velocityY *= -0.5;
+                    this.m_5189207(this.m_9899189().m_7068480(0.7, -0.5, 0.7));
                     if (blockState.getBlock() != Blocks.MOVING_BLOCK) {
                         this.remove();
                         if (!this.brokeAnvil) {
@@ -196,9 +192,7 @@ public class FallingBlockEntity extends Entity {
                 }
             }
 
-            this.velocityX *= 0.98F;
-            this.velocityY *= 0.98F;
-            this.velocityZ *= 0.98F;
+            this.m_5189207(this.m_9899189().scale(0.98));
         }
     }
 

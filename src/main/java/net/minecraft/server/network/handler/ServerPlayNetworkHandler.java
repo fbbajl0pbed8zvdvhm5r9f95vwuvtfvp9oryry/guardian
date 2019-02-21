@@ -315,7 +315,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 double l = g - this.vehicleFirstGoodX;
                 double m = h - this.vehicleFirstGoodY;
                 double n = i - this.vehicleFirstGoodZ;
-                double o = entity.velocityX * entity.velocityX + entity.velocityY * entity.velocityY + entity.velocityZ * entity.velocityZ;
+                double o = entity.m_9899189().squaredDistanceToOrigin();
                 double p = l * l + m * m + n * n;
                 if (p - o > 100.0 && (!this.server.isSingleplayer() || !this.server.getUsername().equals(entity.getName().getString()))) {
                     LOGGER.warn("{} (vehicle of {}) moved too quickly! {},{},{}", entity.getName().getString(), this.player.getName().getString(), l, m, n);
@@ -327,7 +327,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 l = g - this.vehicleLastGoodX;
                 m = h - this.vehicleLastGoodY - 1.0E-6;
                 n = i - this.vehicleLastGoodZ;
-                entity.move(MoverType.PLAYER, l, m, n);
+                entity.move(MoverType.PLAYER, new Vec3d(l, m, n));
                 double q = m;
                 l = g - entity.x;
                 m = h - entity.y;
@@ -746,9 +746,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                         double m = h - this.firstGoodX;
                         double n = i - this.firstGoodY;
                         double o = j - this.firstGoodZ;
-                        double p = this.player.velocityX * this.player.velocityX
-                            + this.player.velocityY * this.player.velocityY
-                            + this.player.velocityZ * this.player.velocityZ;
+                        double p = this.player.m_9899189().squaredDistanceToOrigin();
                         double q = m * m + n * n + o * o;
                         if (this.player.isSleeping()) {
                             if (q > 1.0) {
@@ -787,7 +785,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                                 this.player.jump();
                             }
 
-                            this.player.move(MoverType.PLAYER, m, n, o);
+                            this.player.move(MoverType.PLAYER, new Vec3d(m, n, o));
                             this.player.onGround = playerMoveC2SPacket.getOnGround();
                             double t = n;
                             m = h - this.player.x;
@@ -1129,7 +1127,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 }
                 break;
             case START_FALL_FLYING:
-                if (!this.player.onGround && this.player.velocityY < 0.0 && !this.player.isFallFlying() && !this.player.isInWater()) {
+                if (!this.player.onGround && this.player.m_9899189().y < 0.0 && !this.player.isFallFlying() && !this.player.isInWater()) {
                     ItemStack itemStack = this.player.getEquipment(EquipmentSlot.CHEST);
                     if (itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
                         this.player.setFlying();

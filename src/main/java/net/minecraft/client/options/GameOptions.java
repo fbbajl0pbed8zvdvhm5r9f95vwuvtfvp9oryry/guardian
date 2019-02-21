@@ -189,8 +189,8 @@ public class GameOptions {
     public double fov = 70.0;
     public double gamma;
     public int guiScale;
-    public ParticleRenderMode particles;
-    public NarratorMode narrator;
+    public ParticleRenderMode particles = ParticleRenderMode.ALL;
+    public NarratorMode narrator = NarratorMode.OFF;
     public String language = "en_us";
 
     public GameOptions(Minecraft minecraft, File file) {

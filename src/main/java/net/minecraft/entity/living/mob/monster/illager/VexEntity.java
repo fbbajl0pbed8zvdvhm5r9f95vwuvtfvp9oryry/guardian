@@ -54,8 +54,8 @@ public class VexEntity extends MonsterEntity {
     }
 
     @Override
-    public void move(MoverType moverType, double d, double e, double f) {
-        super.move(moverType, d, e, f);
+    public void move(MoverType moverType, Vec3d vec3d) {
+        super.move(moverType, vec3d);
         this.checkBlockCollisions();
     }
 
@@ -327,27 +327,21 @@ public class VexEntity extends MonsterEntity {
         @Override
         public void tick() {
             if (this.operation == MovementControl.Operation.MOVE_TO) {
-                double d = this.x - VexEntity.this.x;
-                double e = this.y - VexEntity.this.y;
-                double f = this.z - VexEntity.this.z;
-                double g = d * d + e * e + f * f;
-                g = MathHelper.sqrt(g);
-                if (g < VexEntity.this.getShape().getAverageSideLength()) {
+                Vec3d vec3d = new Vec3d(this.x - VexEntity.this.x, this.y - VexEntity.this.y, this.z - VexEntity.this.z);
+                double d = vec3d.length();
+                if (d < VexEntity.this.getShape().getAverageSideLength()) {
                     this.operation = MovementControl.Operation.WAIT;
-                    VexEntity.this.velocityX *= 0.5;
-                    VexEntity.this.velocityY *= 0.5;
-                    VexEntity.this.velocityZ *= 0.5;
+                    VexEntity.this.m_5189207(VexEntity.this.m_9899189().scale(0.5));
                 } else {
-                    VexEntity.this.velocityX = VexEntity.this.velocityX + d / g * 0.05 * this.speed;
-                    VexEntity.this.velocityY = VexEntity.this.velocityY + e / g * 0.05 * this.speed;
-                    VexEntity.this.velocityZ = VexEntity.this.velocityZ + f / g * 0.05 * this.speed;
+                    VexEntity.this.m_5189207(VexEntity.this.m_9899189().add(vec3d.scale(this.speed * 0.05 / d)));
                     if (VexEntity.this.getAttackTarget() == null) {
-                        VexEntity.this.yaw = -((float)MathHelper.fastAtan2(VexEntity.this.velocityX, VexEntity.this.velocityZ)) * (180.0F / (float)Math.PI);
+                        Vec3d vec3d2 = VexEntity.this.m_9899189();
+                        VexEntity.this.yaw = -((float)MathHelper.fastAtan2(vec3d2.x, vec3d2.z)) * (180.0F / (float)Math.PI);
                         VexEntity.this.bodyYaw = VexEntity.this.yaw;
                     } else {
-                        double h = VexEntity.this.getAttackTarget().x - VexEntity.this.x;
-                        double i = VexEntity.this.getAttackTarget().z - VexEntity.this.z;
-                        VexEntity.this.yaw = -((float)MathHelper.fastAtan2(h, i)) * (180.0F / (float)Math.PI);
+                        double e = VexEntity.this.getAttackTarget().x - VexEntity.this.x;
+                        double f = VexEntity.this.getAttackTarget().z - VexEntity.this.z;
+                        VexEntity.this.yaw = -((float)MathHelper.fastAtan2(e, f)) * (180.0F / (float)Math.PI);
                         VexEntity.this.bodyYaw = VexEntity.this.yaw;
                     }
                 }

@@ -8,6 +8,7 @@ import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 public class FollowBoatGoal extends Goal {
     private int updatePathCooldown;
@@ -72,8 +73,8 @@ public class FollowBoatGoal extends Goal {
     public void tick() {
         boolean bl = MathHelper.abs(this.following.sidewaysSpeed) > 0.0F || MathHelper.abs(this.following.forwardSpeed) > 0.0F;
         float f = this.goal == BoatGoal.GO_IN_BOAT_DIRECTION ? (bl ? 0.17999999F : 0.0F) : 0.135F;
-        this.mob.updateVelocity(this.mob.sidewaysSpeed, this.mob.verticalSpeed, this.mob.forwardSpeed, f);
-        this.mob.move(MoverType.SELF, this.mob.velocityX, this.mob.velocityY, this.mob.velocityZ);
+        this.mob.updateVelocity(f, new Vec3d(this.mob.sidewaysSpeed, this.mob.verticalSpeed, this.mob.forwardSpeed));
+        this.mob.move(MoverType.SELF, this.mob.m_9899189());
         if (--this.updatePathCooldown <= 0) {
             this.updatePathCooldown = 10;
             if (this.goal == BoatGoal.GO_TO_BOAT) {

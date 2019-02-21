@@ -25,6 +25,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class BlazeEntity extends MonsterEntity {
@@ -95,8 +96,8 @@ public class BlazeEntity extends MonsterEntity {
 
     @Override
     public void mobTick() {
-        if (!this.onGround && this.velocityY < 0.0) {
-            this.velocityY *= 0.6;
+        if (!this.onGround && this.m_9899189().y < 0.0) {
+            this.m_5189207(this.m_9899189().m_7068480(1.0, 0.6, 1.0));
         }
 
         if (this.world.isClient) {
@@ -145,7 +146,8 @@ public class BlazeEntity extends MonsterEntity {
 
         LivingEntity livingEntity = this.getAttackTarget();
         if (livingEntity != null && livingEntity.y + livingEntity.getEyeHeight() > this.y + this.getEyeHeight() + this.eyeOffset) {
-            this.velocityY = this.velocityY + (0.3F - this.velocityY) * 0.3F;
+            Vec3d vec3d = this.m_9899189();
+            this.m_5189207(this.m_9899189().add(0.0, (0.3F - vec3d.y) * 0.3F, 0.0));
             this.velocityDirty = true;
         }
 

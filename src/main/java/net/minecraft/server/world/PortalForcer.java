@@ -33,18 +33,14 @@ public class PortalForcer {
         Vec3d vec3d = entity.getLastPortalOffset();
         Direction direction = entity.getLastPortalFacing();
         long l = ChunkPos.toLong(MathHelper.floor(entity.x), MathHelper.floor(entity.z));
-        Pair<Vec3d, Pair<Vec3d, Integer>> pair = this.m_8635317(
-            new BlockPos(entity), new Vec3d(entity.velocityX, entity.velocityY, entity.velocityZ), l, direction, vec3d.x, vec3d.y
-        );
+        Pair<Vec3d, Pair<Vec3d, Integer>> pair = this.m_8635317(new BlockPos(entity), entity.m_9899189(), l, direction, vec3d.x, vec3d.y);
         if (pair == null) {
             return false;
         }
 
         Vec3d vec3d2 = pair.getFirst();
         Vec3d vec3d3 = pair.getSecond().getFirst();
-        entity.velocityX = vec3d3.x;
-        entity.velocityY = vec3d3.y;
-        entity.velocityZ = vec3d3.z;
+        entity.m_5189207(vec3d3);
         entity.yaw = f + pair.getSecond().getSecond().intValue();
         if (entity instanceof ServerPlayerEntity) {
             ((ServerPlayerEntity)entity).networkHandler.teleport(vec3d2.x, vec3d2.y, vec3d2.z, entity.yaw, entity.pitch);

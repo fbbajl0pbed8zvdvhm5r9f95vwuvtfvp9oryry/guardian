@@ -1,6 +1,8 @@
 package net.minecraft.entity.living.mob.monster.boss.dragon;
 
+import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.math.MathHelper;
@@ -24,20 +26,14 @@ public class LandingPhase extends AbstractEnderDragonPhaseInstance {
         double f = this.dragon.head.z;
 
         for (int i = 0; i < 8; i++) {
-            double g = d + this.dragon.getRandom().nextGaussian() / 2.0;
-            double h = e + this.dragon.getRandom().nextGaussian() / 2.0;
-            double j = f + this.dragon.getRandom().nextGaussian() / 2.0;
+            Random random = this.dragon.getRandom();
+            double g = d + random.nextGaussian() / 2.0;
+            double h = e + random.nextGaussian() / 2.0;
+            double j = f + random.nextGaussian() / 2.0;
+            Vec3d vec3d2 = this.dragon.m_9899189();
             this.dragon
                 .world
-                .addParticle(
-                    ParticleTypes.DRAGON_BREATH,
-                    g,
-                    h,
-                    j,
-                    -vec3d.x * 0.08F + this.dragon.velocityX,
-                    -vec3d.y * 0.3F + this.dragon.velocityY,
-                    -vec3d.z * 0.08F + this.dragon.velocityZ
-                );
+                .addParticle(ParticleTypes.DRAGON_BREATH, g, h, j, -vec3d.x * 0.08F + vec3d2.x, -vec3d.y * 0.3F + vec3d2.y, -vec3d.z * 0.08F + vec3d2.z);
             vec3d.rotateY((float) (Math.PI / 16));
         }
     }
@@ -61,7 +57,7 @@ public class LandingPhase extends AbstractEnderDragonPhaseInstance {
 
     @Override
     public float getTurningSpeed() {
-        float f = MathHelper.sqrt(this.dragon.velocityX * this.dragon.velocityX + this.dragon.velocityZ * this.dragon.velocityZ) + 1.0F;
+        float f = MathHelper.sqrt(Entity.m_5371521(this.dragon.m_9899189())) + 1.0F;
         float g = Math.min(f, 40.0F);
         return g / f;
     }
