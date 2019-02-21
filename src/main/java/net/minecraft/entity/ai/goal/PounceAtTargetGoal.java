@@ -2,7 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 public class PounceAtTargetGoal extends Goal {
     private final MobEntity mob;
@@ -41,15 +41,13 @@ public class PounceAtTargetGoal extends Goal {
 
     @Override
     public void start() {
-        double d = this.targetEntity.x - this.mob.x;
-        double e = this.targetEntity.z - this.mob.z;
-        float f = MathHelper.sqrt(d * d + e * e);
-        if (f >= 1.0E-4) {
-            this.mob.velocityX = this.mob.velocityX + (d / f * 0.5 * 0.8F + this.mob.velocityX * 0.2F);
-            this.mob.velocityZ = this.mob.velocityZ + (e / f * 0.5 * 0.8F + this.mob.velocityZ * 0.2F);
+        Vec3d vec3d = this.mob.m_94091929();
+        Vec3d vec3d2 = new Vec3d(this.targetEntity.x - this.mob.x, 0.0, this.targetEntity.z - this.mob.z);
+        if (vec3d2.squaredDistanceToOrigin() > 1.0E-7) {
+            vec3d2 = vec3d2.normalize().scale(0.4).add(vec3d.scale(0.2));
         }
 
-        this.mob.velocityY = this.speed;
+        this.mob.m_32166403(vec3d2.x, this.speed, vec3d2.y);
     }
 }
 

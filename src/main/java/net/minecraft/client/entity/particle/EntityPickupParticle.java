@@ -10,6 +10,7 @@ import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.entity.Entity;
 import net.minecraft.unmapped.C_47379217;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -22,7 +23,11 @@ public class EntityPickupParticle extends Particle {
     private final EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
 
     public EntityPickupParticle(World world, Entity entity, Entity entity2, float f) {
-        super(world, entity.x, entity.y, entity.z, entity.velocityX, entity.velocityY, entity.velocityZ);
+        this(world, entity, entity2, f, entity.m_94091929());
+    }
+
+    private EntityPickupParticle(World world, Entity entity, Entity entity2, float f, Vec3d vec3d) {
+        super(world, entity.x, entity.y, entity.z, vec3d.x, vec3d.y, vec3d.z);
         this.entity = entity;
         this.collector = entity2;
         this.lifetime = 3;

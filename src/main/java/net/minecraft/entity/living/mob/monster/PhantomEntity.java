@@ -407,9 +407,8 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
             double p = this.targetSpeed * MathHelper.cos(o * (float) (Math.PI / 180.0)) * Math.abs(f / i);
             double q = this.targetSpeed * MathHelper.sin(o * (float) (Math.PI / 180.0)) * Math.abs(h / i);
             double r = this.targetSpeed * MathHelper.sin(n * (float) (Math.PI / 180.0)) * Math.abs(g / i);
-            PhantomEntity.this.velocityX = PhantomEntity.this.velocityX + (p - PhantomEntity.this.velocityX) * 0.2;
-            PhantomEntity.this.velocityY = PhantomEntity.this.velocityY + (r - PhantomEntity.this.velocityY) * 0.2;
-            PhantomEntity.this.velocityZ = PhantomEntity.this.velocityZ + (q - PhantomEntity.this.velocityZ) * 0.2;
+            Vec3d vec3d = PhantomEntity.this.m_94091929();
+            PhantomEntity.this.m_28162558(vec3d.add(new Vec3d(p, r, q).subtract(vec3d).scale(0.2)));
         }
     }
 

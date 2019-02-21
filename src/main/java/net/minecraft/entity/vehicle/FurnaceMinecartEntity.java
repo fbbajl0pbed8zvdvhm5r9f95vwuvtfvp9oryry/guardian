@@ -17,6 +17,7 @@ import net.minecraft.unmapped.C_53340811;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
@@ -81,11 +82,12 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     protected void moveOnRail(BlockPos blockPos, BlockState blockState) {
         super.moveOnRail(blockPos, blockState);
         double d = this.pushX * this.pushX + this.pushZ * this.pushZ;
-        if (d > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
+        Vec3d vec3d = this.m_94091929();
+        if (d > 1.0E-4 && m_23572928(vec3d) > 0.001) {
             d = MathHelper.sqrt(d);
             this.pushX /= d;
             this.pushZ /= d;
-            if (this.pushX * this.velocityX + this.pushZ * this.velocityZ < 0.0) {
+            if (this.pushX * vec3d.x + this.pushZ * vec3d.z < 0.0) {
                 this.pushX = 0.0;
                 this.pushZ = 0.0;
             } else {
@@ -99,20 +101,13 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     @Override
     protected void applySlowdown() {
         double d = this.pushX * this.pushX + this.pushZ * this.pushZ;
-        if (d > 1.0E-4) {
+        if (d > 1.0E-7) {
             d = MathHelper.sqrt(d);
             this.pushX /= d;
             this.pushZ /= d;
-            double e = 1.0;
-            this.velocityX *= 0.8F;
-            this.velocityY *= 0.0;
-            this.velocityZ *= 0.8F;
-            this.velocityX = this.velocityX + this.pushX * 1.0;
-            this.velocityZ = this.velocityZ + this.pushZ * 1.0;
+            this.m_28162558(this.m_94091929().m_17023014(0.8, 0.0, 0.8).add(this.pushX, 0.0, this.pushZ));
         } else {
-            this.velocityX *= 0.98F;
-            this.velocityY *= 0.0;
-            this.velocityZ *= 0.98F;
+            this.m_28162558(this.m_94091929().m_17023014(0.98, 0.0, 0.98));
         }
 
         super.applySlowdown();

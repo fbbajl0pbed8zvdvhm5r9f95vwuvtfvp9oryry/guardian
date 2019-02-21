@@ -46,9 +46,7 @@ public abstract class ProjectileEntity extends Entity {
         this.shooter = livingEntity;
         this.setPositionAndAngles(livingEntity.x, livingEntity.y, livingEntity.z, livingEntity.yaw, livingEntity.pitch);
         this.setPosition(this.x, this.y, this.z);
-        this.velocityX = 0.0;
-        this.velocityY = 0.0;
-        this.velocityZ = 0.0;
+        this.m_28162558(Vec3d.ZERO);
         d += this.random.nextGaussian() * 0.4;
         e += this.random.nextGaussian() * 0.4;
         f += this.random.nextGaussian() * 0.4;
@@ -88,35 +86,23 @@ public abstract class ProjectileEntity extends Entity {
                 this.onHit(hitResult);
             }
 
-            this.x = this.x + this.velocityX;
-            this.y = this.y + this.velocityY;
-            this.z = this.z + this.velocityZ;
+            Vec3d vec3d = this.m_94091929();
+            this.x = this.x + vec3d.x;
+            this.y = this.y + vec3d.y;
+            this.z = this.z + vec3d.z;
             ProjectileUtils.rotateTowardsMovement(this, 0.2F);
             float f = this.getDrag();
             if (this.isInWater()) {
                 for (int i = 0; i < 4; i++) {
                     float g = 0.25F;
                     this.world
-                        .addParticle(
-                            ParticleTypes.BUBBLE,
-                            this.x - this.velocityX * 0.25,
-                            this.y - this.velocityY * 0.25,
-                            this.z - this.velocityZ * 0.25,
-                            this.velocityX,
-                            this.velocityY,
-                            this.velocityZ
-                        );
+                        .addParticle(ParticleTypes.BUBBLE, this.x - vec3d.x * 0.25, this.y - vec3d.y * 0.25, this.z - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z);
                 }
 
                 f = 0.8F;
             }
 
-            this.velocityX = this.velocityX + this.accelerationX;
-            this.velocityY = this.velocityY + this.accelerationY;
-            this.velocityZ = this.velocityZ + this.accelerationZ;
-            this.velocityX *= f;
-            this.velocityY *= f;
-            this.velocityZ *= f;
+            this.m_28162558(vec3d.add(this.accelerationX, this.accelerationY, this.accelerationZ).scale(f));
             this.world.addParticle(this.getParticleType(), this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
             this.setPosition(this.x, this.y, this.z);
         } else {
@@ -140,7 +126,8 @@ public abstract class ProjectileEntity extends Entity {
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.put("direction", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
+        Vec3d vec3d = this.m_94091929();
+        nbtCompound.put("direction", this.toNbtList(vec3d.x, vec3d.y, vec3d.z));
         nbtCompound.put("power", this.toNbtList(this.accelerationX, this.accelerationY, this.accelerationZ));
         nbtCompound.putInt("life", this.inBlockTicks);
     }
@@ -159,9 +146,7 @@ public abstract class ProjectileEntity extends Entity {
         this.inBlockTicks = nbtCompound.getInt("life");
         if (nbtCompound.contains("direction", 9) && nbtCompound.getList("direction", 6).size() == 3) {
             NbtList nbtList2 = nbtCompound.getList("direction", 6);
-            this.velocityX = nbtList2.getDouble(0);
-            this.velocityY = nbtList2.getDouble(1);
-            this.velocityZ = nbtList2.getDouble(2);
+            this.m_32166403(nbtList2.getDouble(0), nbtList2.getDouble(1), nbtList2.getDouble(2));
         } else {
             this.remove();
         }
@@ -186,15 +171,10 @@ public abstract class ProjectileEntity extends Entity {
         this.markDamaged();
         if (damageSource.getAttacker() != null) {
             Vec3d vec3d = damageSource.getAttacker().getLookVector();
-            if (vec3d != null) {
-                this.velocityX = vec3d.x;
-                this.velocityY = vec3d.y;
-                this.velocityZ = vec3d.z;
-                this.accelerationX = this.velocityX * 0.1;
-                this.accelerationY = this.velocityY * 0.1;
-                this.accelerationZ = this.velocityZ * 0.1;
-            }
-
+            this.m_28162558(vec3d);
+            this.accelerationX = vec3d.x * 0.1;
+            this.accelerationY = vec3d.y * 0.1;
+            this.accelerationZ = vec3d.z * 0.1;
             if (damageSource.getAttacker() instanceof LivingEntity) {
                 this.shooter = (LivingEntity)damageSource.getAttacker();
             }
@@ -223,9 +203,7 @@ public abstract class ProjectileEntity extends Entity {
             this.yaw,
             this.getType(),
             i,
-            this.accelerationX,
-            this.accelerationY,
-            this.accelerationZ
+            new Vec3d(this.accelerationX, this.accelerationY, this.accelerationZ)
         );
     }
 

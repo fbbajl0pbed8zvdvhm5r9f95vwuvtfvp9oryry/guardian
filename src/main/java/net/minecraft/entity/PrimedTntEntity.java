@@ -28,10 +28,8 @@ public class PrimedTntEntity extends Entity {
     public PrimedTntEntity(World world, double d, double e, double f, @Nullable LivingEntity livingEntity) {
         this(EntityType.TNT, world);
         this.setPosition(d, e, f);
-        float g = (float)(Math.random() * (float) (Math.PI * 2));
-        this.velocityX = -((float)Math.sin(g)) * 0.02F;
-        this.velocityY = 0.2F;
-        this.velocityZ = -((float)Math.cos(g)) * 0.02F;
+        double g = world.random.nextDouble() * (float) (Math.PI * 2);
+        this.m_32166403(-Math.sin(g) * 0.02, 0.2F, -Math.cos(g) * 0.02);
         this.setFuseTimer(80);
         this.lastX = d;
         this.lastY = e;
@@ -60,17 +58,13 @@ public class PrimedTntEntity extends Entity {
         this.lastY = this.y;
         this.lastZ = this.z;
         if (!this.isNoGravity()) {
-            this.velocityY -= 0.04F;
+            this.m_28162558(this.m_94091929().add(0.0, -0.04, 0.0));
         }
 
-        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-        this.velocityX *= 0.98F;
-        this.velocityY *= 0.98F;
-        this.velocityZ *= 0.98F;
+        this.move(MoverType.SELF, this.m_94091929());
+        this.m_28162558(this.m_94091929().scale(0.98));
         if (this.onGround) {
-            this.velocityX *= 0.7F;
-            this.velocityZ *= 0.7F;
-            this.velocityY *= -0.5;
+            this.m_28162558(this.m_94091929().m_17023014(0.7, -0.5, 0.7));
         }
 
         this.fuse--;

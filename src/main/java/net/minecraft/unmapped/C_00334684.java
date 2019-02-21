@@ -74,7 +74,7 @@ public class C_00334684 implements GlyphProvider {
                     int m = list.get(0).length();
                     if (l != m) {
                         throw new JsonParseException(
-                            "Elements of chars have to be the same lenght (found: " + l + ", expected: " + m + "), pad with space or \\u0000"
+                            "Elements of chars have to be the same length (found: " + l + ", expected: " + m + "), pad with space or \\u0000"
                         );
                     }
                 }

@@ -36,9 +36,9 @@ public class PumpkinBlock extends GrowableBlock {
                     blockPos.getZ() + 0.5 + direction2.getOffsetZ() * 0.65,
                     new ItemStack(Items.PUMPKIN_SEEDS, 4)
                 );
-                itemEntity.velocityX = 0.05 * direction2.getOffsetX() + world.random.nextDouble() * 0.02;
-                itemEntity.velocityY = 0.05;
-                itemEntity.velocityZ = 0.05 * direction2.getOffsetZ() + world.random.nextDouble() * 0.02;
+                itemEntity.m_32166403(
+                    0.05 * direction2.getOffsetX() + world.random.nextDouble() * 0.02, 0.05, 0.05 * direction2.getOffsetZ() + world.random.nextDouble() * 0.02
+                );
                 world.addEntity(itemEntity);
                 itemStack.takeDamageAndBreak(1, playerEntity);
             }

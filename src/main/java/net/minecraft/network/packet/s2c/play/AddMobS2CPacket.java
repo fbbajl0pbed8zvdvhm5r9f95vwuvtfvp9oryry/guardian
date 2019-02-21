@@ -11,6 +11,8 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
 
 public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
@@ -43,33 +45,10 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.pitch = (byte)(livingEntity.pitch * 256.0F / 360.0F);
         this.headYaw = (byte)(livingEntity.headYaw * 256.0F / 360.0F);
         double d = 3.9;
-        double e = livingEntity.velocityX;
-        double f = livingEntity.velocityY;
-        double g = livingEntity.velocityZ;
-        if (e < -3.9) {
-            e = -3.9;
-        }
-
-        if (f < -3.9) {
-            f = -3.9;
-        }
-
-        if (g < -3.9) {
-            g = -3.9;
-        }
-
-        if (e > 3.9) {
-            e = 3.9;
-        }
-
-        if (f > 3.9) {
-            f = 3.9;
-        }
-
-        if (g > 3.9) {
-            g = 3.9;
-        }
-
+        Vec3d vec3d = livingEntity.m_94091929();
+        double e = MathHelper.clamp(vec3d.x, -3.9, 3.9);
+        double f = MathHelper.clamp(vec3d.y, -3.9, 3.9);
+        double g = MathHelper.clamp(vec3d.z, -3.9, 3.9);
         this.velocityX = (int)(e * 8000.0);
         this.velocityY = (int)(f * 8000.0);
         this.velocityZ = (int)(g * 8000.0);

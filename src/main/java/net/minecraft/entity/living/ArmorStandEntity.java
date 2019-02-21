@@ -556,9 +556,9 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public void moveRelative(float f, float g, float h) {
+    public void moveRelative(Vec3d vec3d) {
         if (this.m_74737518()) {
-            super.moveRelative(f, g, h);
+            super.moveRelative(vec3d);
         }
     }
 

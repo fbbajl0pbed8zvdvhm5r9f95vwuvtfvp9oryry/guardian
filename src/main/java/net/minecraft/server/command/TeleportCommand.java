@@ -288,7 +288,7 @@ public class TeleportCommand {
         }
 
         if (!(entity instanceof LivingEntity) || !((LivingEntity)entity).isFallFlying()) {
-            entity.velocityY = 0.0;
+            entity.m_28162558(entity.m_94091929().m_17023014(1.0, 0.0, 1.0));
             entity.onGround = true;
         }
     }

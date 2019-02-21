@@ -27,6 +27,7 @@ import net.minecraft.unmapped.C_40419101;
 import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class ChickenEntity extends AnimalEntity {
@@ -80,8 +81,9 @@ public class ChickenEntity extends AnimalEntity {
         }
 
         this.flapping = (float)(this.flapping * 0.9);
-        if (!this.onGround && this.velocityY < 0.0) {
-            this.velocityY *= 0.6;
+        Vec3d vec3d = this.m_94091929();
+        if (!this.onGround && vec3d.y < 0.0) {
+            this.m_28162558(vec3d.m_17023014(1.0, 0.6, 1.0));
         }
 
         this.flapProgress = this.flapProgress + this.flapping * 2.0F;

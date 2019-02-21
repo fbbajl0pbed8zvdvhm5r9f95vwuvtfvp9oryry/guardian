@@ -39,6 +39,7 @@ import net.minecraft.unmapped.C_40419101;
 import net.minecraft.unmapped.C_53420757;
 import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class WitchEntity extends C_53420757 implements RangedAttackMob {
@@ -210,11 +211,11 @@ public class WitchEntity extends C_53420757 implements RangedAttackMob {
     @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
         if (!this.isAgressive()) {
-            double d = livingEntity.y + livingEntity.getEyeHeight() - 1.1F;
-            double e = livingEntity.x + livingEntity.velocityX - this.x;
-            double g = d - this.y;
-            double h = livingEntity.z + livingEntity.velocityZ - this.z;
-            float i = MathHelper.sqrt(e * e + h * h);
+            Vec3d vec3d = livingEntity.m_94091929();
+            double d = livingEntity.x + vec3d.x - this.x;
+            double e = livingEntity.y + livingEntity.getEyeHeight() - 1.1F - this.y;
+            double g = livingEntity.z + vec3d.z - this.z;
+            float h = MathHelper.sqrt(d * d + g * g);
             Potion potion = Potions.HARMING;
             if (livingEntity instanceof C_53420757) {
                 if (livingEntity.getHealth() <= 4.0F) {
@@ -224,18 +225,18 @@ public class WitchEntity extends C_53420757 implements RangedAttackMob {
                 }
 
                 this.setAttackTarget(null);
-            } else if (i >= 8.0F && !livingEntity.hasStatusEffect(StatusEffects.SLOWNESS)) {
+            } else if (h >= 8.0F && !livingEntity.hasStatusEffect(StatusEffects.SLOWNESS)) {
                 potion = Potions.SLOWNESS;
             } else if (livingEntity.getHealth() >= 8.0F && !livingEntity.hasStatusEffect(StatusEffects.POISON)) {
                 potion = Potions.POISON;
-            } else if (i <= 3.0F && !livingEntity.hasStatusEffect(StatusEffects.WEAKNESS) && this.random.nextFloat() < 0.25F) {
+            } else if (h <= 3.0F && !livingEntity.hasStatusEffect(StatusEffects.WEAKNESS) && this.random.nextFloat() < 0.25F) {
                 potion = Potions.WEAKNESS;
             }
 
             PotionEntity potionEntity = new PotionEntity(this.world, this);
             potionEntity.setItem(PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), potion));
             potionEntity.pitch -= -20.0F;
-            potionEntity.dispense(e, g + i * 0.2F, h, 0.75F, 8.0F);
+            potionEntity.dispense(d, e + h * 0.2F, g, 0.75F, 8.0F);
             this.world
                 .playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_WITCH_THROW, this.getSoundCategory(), 1.0F, 0.8F + this.random.nextFloat() * 0.4F);
             this.world.addEntity(potionEntity);

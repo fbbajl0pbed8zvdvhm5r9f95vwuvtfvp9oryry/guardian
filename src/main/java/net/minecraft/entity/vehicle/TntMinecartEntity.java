@@ -47,11 +47,11 @@ public class TntMinecartEntity extends MinecartEntity {
             this.fuseTicks--;
             this.world.addParticle(ParticleTypes.SMOKE, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
         } else if (this.fuseTicks == 0) {
-            this.explode(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            this.explode(m_23572928(this.m_94091929()));
         }
 
         if (this.collidingHorizontally) {
-            double d = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
+            double d = m_23572928(this.m_94091929());
             if (d >= 0.01F) {
                 this.explode(d);
             }
@@ -64,11 +64,7 @@ public class TntMinecartEntity extends MinecartEntity {
         if (entity instanceof AbstractArrowEntity) {
             AbstractArrowEntity abstractArrowEntity = (AbstractArrowEntity)entity;
             if (abstractArrowEntity.isOnFire()) {
-                this.explode(
-                    abstractArrowEntity.velocityX * abstractArrowEntity.velocityX
-                        + abstractArrowEntity.velocityY * abstractArrowEntity.velocityY
-                        + abstractArrowEntity.velocityZ * abstractArrowEntity.velocityZ
-                );
+                this.explode(abstractArrowEntity.m_94091929().squaredDistanceToOrigin());
             }
         }
 
@@ -77,7 +73,7 @@ public class TntMinecartEntity extends MinecartEntity {
 
     @Override
     public void dropItems(DamageSource damageSource) {
-        double d = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
+        double d = m_23572928(this.m_94091929());
         if (!damageSource.isFire() && !damageSource.isExplosive() && !(d >= 0.01F)) {
             super.dropItems(damageSource);
             if (!damageSource.isExplosive() && this.world.getGameRules().getBoolean("doEntityDrops")) {

@@ -445,6 +445,7 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
             }
 
             this.chunkRenderDispatcher = null;
+            this.globalBlockEntities.clear();
         }
     }
 

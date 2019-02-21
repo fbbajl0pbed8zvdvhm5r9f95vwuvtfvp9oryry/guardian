@@ -1,8 +1,10 @@
 package net.minecraft.entity.living.effect;
 
+import net.minecraft.unmapped.C_54359974;
+
 public class InstantStatusEffect extends StatusEffect {
-    public InstantStatusEffect(boolean bl, int i) {
-        super(bl, i);
+    public InstantStatusEffect(C_54359974 c_54359974, int i) {
+        super(c_54359974, i);
     }
 
     @Override

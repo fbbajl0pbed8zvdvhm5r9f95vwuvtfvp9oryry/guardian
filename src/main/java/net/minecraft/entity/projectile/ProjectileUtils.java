@@ -29,7 +29,7 @@ public final class ProjectileUtils {
             c_72602206,
             true,
             entity2x -> !entity2x.isSpectator() && entity2x.hasCollision() && (bl2 || !entity2x.is(entity2)) && !entity2x.noClip,
-            entity.getShape().expanded(entity.velocityX, entity.velocityY, entity.velocityZ).expand(1.0)
+            entity.getShape().m_78709828(entity.m_94091929()).expand(1.0)
         );
     }
 
@@ -48,23 +48,21 @@ public final class ProjectileUtils {
         double d = entity.x;
         double e = entity.y;
         double f = entity.z;
-        double g = entity.velocityX;
-        double h = entity.velocityY;
-        double i = entity.velocityZ;
+        Vec3d vec3d = entity.m_94091929();
         World world = entity.world;
-        Vec3d vec3d = new Vec3d(d, e, f);
+        Vec3d vec3d2 = new Vec3d(d, e, f);
         if (bl3 && !world.hasNoCollisions(entity, entity.getShape(), !bl2 && entity2 != null ? asSet(entity2) : ImmutableSet.of())) {
-            return new BlockHitResult(vec3d, Direction.getNearest(g, h, i), new BlockPos(entity), false);
+            return new BlockHitResult(vec3d2, Direction.getNearest(vec3d.x, vec3d.y, vec3d.z), new BlockPos(entity), false);
         }
 
-        Vec3d vec3d2 = new Vec3d(d + g, e + h, f + i);
-        HitResult hitResult = world.m_67280428(new C_17247191(vec3d, vec3d2, c_72602206, C_17247191.C_33598565.NONE, entity));
+        Vec3d vec3d3 = vec3d2.add(vec3d);
+        HitResult hitResult = world.m_67280428(new C_17247191(vec3d2, vec3d3, c_72602206, C_17247191.C_33598565.NONE, entity));
         if (bl) {
             if (hitResult.getType() != HitResult.Type.MISS) {
-                vec3d2 = hitResult.getFacePos();
+                vec3d3 = hitResult.getFacePos();
             }
 
-            HitResult hitResult2 = m_79344098(world, entity, vec3d, vec3d2, box, predicate);
+            HitResult hitResult2 = m_79344098(world, entity, vec3d2, vec3d3, box, predicate);
             if (hitResult2 != null) {
                 hitResult = hitResult2;
             }
@@ -137,12 +135,10 @@ public final class ProjectileUtils {
     }
 
     public static final void rotateTowardsMovement(Entity entity, float f) {
-        double d = entity.velocityX;
-        double e = entity.velocityY;
-        double g = entity.velocityZ;
-        float h = MathHelper.sqrt(d * d + g * g);
-        entity.yaw = (float)(MathHelper.fastAtan2(g, d) * 180.0F / (float)Math.PI) + 90.0F;
-        entity.pitch = (float)(MathHelper.fastAtan2(h, e) * 180.0F / (float)Math.PI) - 90.0F;
+        Vec3d vec3d = entity.m_94091929();
+        float g = MathHelper.sqrt(Entity.m_23572928(vec3d));
+        entity.yaw = (float)(MathHelper.fastAtan2(vec3d.z, vec3d.x) * 180.0F / (float)Math.PI) + 90.0F;
+        entity.pitch = (float)(MathHelper.fastAtan2(g, vec3d.y) * 180.0F / (float)Math.PI) - 90.0F;
 
         while (entity.pitch - entity.lastPitch < -180.0F) {
             entity.lastPitch -= 360.0F;

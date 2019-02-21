@@ -1,12 +1,13 @@
 package net.minecraft.entity.living.effect;
 
 import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.unmapped.C_54359974;
 
 public class CombatStatusEffect extends StatusEffect {
     protected final double modifier;
 
-    protected CombatStatusEffect(boolean bl, int i, double d) {
-        super(bl, i);
+    protected CombatStatusEffect(C_54359974 c_54359974, int i, double d) {
+        super(c_54359974, i);
         this.modifier = d;
     }
 

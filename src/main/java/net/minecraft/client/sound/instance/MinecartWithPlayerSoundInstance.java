@@ -2,6 +2,7 @@ package net.minecraft.client.sound.instance;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.sound.SoundCategory;
@@ -25,7 +26,7 @@ public class MinecartWithPlayerSoundInstance extends AbstractTickableSoundInstan
     @Override
     public void m_65302345() {
         if (!this.minecart.removed && this.player.isRiding() && this.player.getMount() == this.minecart) {
-            float f = MathHelper.sqrt(this.minecart.velocityX * this.minecart.velocityX + this.minecart.velocityZ * this.minecart.velocityZ);
+            float f = MathHelper.sqrt(Entity.m_23572928(this.minecart.m_94091929()));
             if (f >= 0.01) {
                 this.pitch = 0.0F + MathHelper.clamp(f, 0.0F, 1.0F) * 0.75F;
             } else {

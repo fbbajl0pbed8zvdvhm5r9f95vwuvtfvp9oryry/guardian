@@ -10,7 +10,7 @@ public class PlayerAbilities {
     public boolean canFly;
     public boolean creativeMode;
     public boolean canModifyWorld = true;
-    private double flySpeed = 0.05F;
+    private float flySpeed = 0.05F;
     private float walkSpeed = 0.1F;
 
     public void writeNbt(NbtCompound nbtCompound) {
@@ -20,7 +20,7 @@ public class PlayerAbilities {
         nbtCompound2.putBoolean("mayfly", this.canFly);
         nbtCompound2.putBoolean("instabuild", this.creativeMode);
         nbtCompound2.putBoolean("mayBuild", this.canModifyWorld);
-        nbtCompound2.putFloat("flySpeed", (float)this.flySpeed);
+        nbtCompound2.putFloat("flySpeed", this.flySpeed);
         nbtCompound2.putFloat("walkSpeed", this.walkSpeed);
         nbtCompound.put("abilities", nbtCompound2);
     }
@@ -44,12 +44,12 @@ public class PlayerAbilities {
     }
 
     public float getFlySpeed() {
-        return (float)this.flySpeed;
+        return this.flySpeed;
     }
 
     @Environment(EnvType.CLIENT)
-    public void setFlySpeed(double d) {
-        this.flySpeed = d;
+    public void setFlySpeed(float f) {
+        this.flySpeed = f;
     }
 
     public float getWalkSpeed() {

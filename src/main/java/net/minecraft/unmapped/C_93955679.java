@@ -68,8 +68,7 @@ public class C_93955679 extends AnimalEntity {
     private boolean f_18333750;
     private boolean f_08613898;
     public int f_44239540;
-    private double f_85929710;
-    private double f_53665410;
+    private Vec3d f_03053641;
     private float f_28508589;
     private float f_67466706;
     private float f_29599271;
@@ -467,39 +466,32 @@ public class C_93955679 extends AnimalEntity {
             this.m_71370287(false);
         } else {
             if (!this.world.isClient) {
+                Vec3d vec3d = this.m_94091929();
                 if (this.f_44239540 == 1) {
-                    this.velocityY = 0.27F;
                     float f = this.yaw * (float) (Math.PI / 180.0);
                     float g = this.isBaby() ? 0.1F : 0.2F;
-                    this.velocityX = this.velocityX - MathHelper.sin(f) * g;
-                    this.velocityZ = this.velocityZ + MathHelper.cos(f) * g;
-                    this.f_85929710 = this.velocityX;
-                    this.f_53665410 = this.velocityZ;
+                    this.f_03053641 = new Vec3d(vec3d.x + -MathHelper.sin(f) * g, 0.0, vec3d.z + MathHelper.cos(f) * g);
+                    this.m_28162558(this.f_03053641.add(0.0, 0.27, 0.0));
                 } else if (this.f_44239540 != 7.0F && this.f_44239540 != 15.0F && this.f_44239540 != 23.0F) {
-                    this.velocityX = this.f_85929710;
-                    this.velocityZ = this.f_53665410;
+                    this.m_32166403(this.f_03053641.x, vec3d.y, this.f_03053641.z);
                 } else {
-                    if (this.onGround) {
-                        this.velocityY = 0.27F;
-                    }
-
-                    this.velocityX = 0.0;
-                    this.velocityZ = 0.0;
+                    this.m_32166403(0.0, this.onGround ? 0.27 : vec3d.y, 0.0);
                 }
             }
         }
     }
 
     private void m_94399635() {
+        Vec3d vec3d = this.m_94091929();
         this.world
             .addParticle(
                 ParticleTypes.SNEEZE,
                 this.x - (this.m_64705399() + 1.0F) * 0.5 * MathHelper.sin(this.bodyYaw * (float) (Math.PI / 180.0)),
                 this.y + this.getEyeHeight() - 0.1F,
                 this.z + (this.m_64705399() + 1.0F) * 0.5 * MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0)),
-                this.velocityX,
+                vec3d.x,
                 0.0,
-                this.velocityZ
+                vec3d.z
             );
         this.playSound(SoundEvents.ENTITY_PANDA_SNEEZE, 1.0F, 1.0F);
 

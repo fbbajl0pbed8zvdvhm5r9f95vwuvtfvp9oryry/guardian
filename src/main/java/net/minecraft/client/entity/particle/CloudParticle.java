@@ -67,7 +67,7 @@ public class CloudParticle extends C_36462708 {
                 Box box = playerEntity.getShape();
                 if (this.y > box.minY) {
                     this.y = this.y + (box.minY - this.y) * 0.2;
-                    this.velocityY = this.velocityY + (playerEntity.velocityY - this.velocityY) * 0.2;
+                    this.velocityY = this.velocityY + (playerEntity.m_94091929().y - this.velocityY) * 0.2;
                     this.setPos(this.x, this.y, this.z);
                 }
             }

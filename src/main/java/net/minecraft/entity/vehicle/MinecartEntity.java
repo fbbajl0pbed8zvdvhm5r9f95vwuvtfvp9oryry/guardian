@@ -75,9 +75,7 @@ public abstract class MinecartEntity extends Entity {
     protected MinecartEntity(EntityType<?> entityType, World world, double d, double e, double f) {
         this(entityType, world);
         this.setPosition(d, e, f);
-        this.velocityX = 0.0;
-        this.velocityY = 0.0;
-        this.velocityZ = 0.0;
+        this.m_28162558(Vec3d.ZERO);
         this.lastX = d;
         this.lastY = e;
         this.lastZ = f;
@@ -222,7 +220,7 @@ public abstract class MinecartEntity extends Entity {
             this.lastY = this.y;
             this.lastZ = this.z;
             if (!this.isNoGravity()) {
-                this.velocityY -= 0.04F;
+                this.m_28162558(this.m_94091929().add(0.0, -0.04, 0.0));
             }
 
             int i = MathHelper.floor(this.x);
@@ -261,7 +259,7 @@ public abstract class MinecartEntity extends Entity {
             }
 
             this.setRotation(this.yaw, this.pitch);
-            if (this.getMinecartType() == MinecartEntity.Type.RIDEABLE && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.01) {
+            if (this.getMinecartType() == MinecartEntity.Type.RIDEABLE && m_23572928(this.m_94091929()) > 0.01) {
                 List<Entity> list = this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F), EntityFilter.canBePushedBy(this));
                 if (!list.isEmpty()) {
                     for (int n = 0; n < list.size(); n++) {
@@ -298,19 +296,15 @@ public abstract class MinecartEntity extends Entity {
 
     protected void moveOffRail() {
         double d = this.getMaxSpeed();
-        this.velocityX = MathHelper.clamp(this.velocityX, -d, d);
-        this.velocityZ = MathHelper.clamp(this.velocityZ, -d, d);
+        Vec3d vec3d = this.m_94091929();
+        this.m_32166403(MathHelper.clamp(vec3d.x, -d, d), vec3d.y, MathHelper.clamp(vec3d.z, -d, d));
         if (this.onGround) {
-            this.velocityX *= 0.5;
-            this.velocityY *= 0.5;
-            this.velocityZ *= 0.5;
+            this.m_28162558(this.m_94091929().scale(0.5));
         }
 
-        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
+        this.move(MoverType.SELF, this.m_94091929());
         if (!this.onGround) {
-            this.velocityX *= 0.95F;
-            this.velocityY *= 0.95F;
-            this.velocityZ *= 0.95F;
+            this.m_28162558(this.m_94091929().scale(0.95));
         }
     }
 
@@ -327,22 +321,23 @@ public abstract class MinecartEntity extends Entity {
         }
 
         double d = 0.0078125;
+        Vec3d vec3d2 = this.m_94091929();
         RailShape railShape = blockState.get(abstractRailBlock.getShapeProperty());
         switch (railShape) {
             case ASCENDING_EAST:
-                this.velocityX -= 0.0078125;
+                this.m_28162558(vec3d2.add(-0.0078125, 0.0, 0.0));
                 this.y++;
                 break;
             case ASCENDING_WEST:
-                this.velocityX += 0.0078125;
+                this.m_28162558(vec3d2.add(0.0078125, 0.0, 0.0));
                 this.y++;
                 break;
             case ASCENDING_NORTH:
-                this.velocityZ += 0.0078125;
+                this.m_28162558(vec3d2.add(0.0, 0.0, 0.0078125));
                 this.y++;
                 break;
             case ASCENDING_SOUTH:
-                this.velocityZ -= 0.0078125;
+                this.m_28162558(vec3d2.add(0.0, 0.0, -0.0078125));
                 this.y++;
         }
 
@@ -350,44 +345,31 @@ public abstract class MinecartEntity extends Entity {
         double e = is[1][0] - is[0][0];
         double f = is[1][2] - is[0][2];
         double g = Math.sqrt(e * e + f * f);
-        double h = this.velocityX * e + this.velocityZ * f;
-        if (h < 0.0) {
-            e = -e;
-            f = -f;
-        }
-
-        double i = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        if (i > 2.0) {
-            i = 2.0;
-        }
-
-        this.velocityX = i * e / g;
-        this.velocityZ = i * f / g;
+        double h = vec3d2.x * e + vec3d2.z * f;
+        double i = Math.min(2.0, Math.sqrt(m_23572928(vec3d2)));
+        vec3d2 = new Vec3d(Math.copySign(e, h) / g * i, vec3d2.y, Math.copySign(f, h) / g * i);
+        this.m_28162558(vec3d2);
         Entity entity = this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
         if (entity instanceof PlayerEntity) {
             double j = ((PlayerEntity)entity).forwardSpeed;
             if (j > 0.0) {
                 double k = -Math.sin(entity.yaw * (float) (Math.PI / 180.0));
                 double l = Math.cos(entity.yaw * (float) (Math.PI / 180.0));
-                double m = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
+                Vec3d vec3d3 = this.m_94091929();
+                double m = m_23572928(vec3d3);
                 if (m < 0.01) {
-                    this.velocityX += k * 0.1;
-                    this.velocityZ += l * 0.1;
+                    this.m_28162558(vec3d3.add(k * 0.1, 0.0, l * 0.1));
                     bl2 = false;
                 }
             }
         }
 
         if (bl2) {
-            double n = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            double n = Math.sqrt(m_23572928(this.m_94091929()));
             if (n < 0.03) {
-                this.velocityX *= 0.0;
-                this.velocityY *= 0.0;
-                this.velocityZ *= 0.0;
+                this.m_28162558(Vec3d.ZERO);
             } else {
-                this.velocityX *= 0.5;
-                this.velocityY *= 0.0;
-                this.velocityZ *= 0.5;
+                this.m_28162558(this.m_94091929().m_17023014(0.5, 0.0, 0.5));
             }
         }
 
@@ -413,17 +395,10 @@ public abstract class MinecartEntity extends Entity {
         this.x = o + e * s;
         this.z = p + f * s;
         this.setPosition(this.x, this.y, this.z);
-        double x = this.velocityX;
-        double y = this.velocityZ;
-        if (this.hasPassengers()) {
-            x *= 0.75;
-            y *= 0.75;
-        }
-
-        double z = this.getMaxSpeed();
-        x = MathHelper.clamp(x, -z, z);
-        y = MathHelper.clamp(y, -z, z);
-        this.move(MoverType.SELF, x, 0.0, y);
+        double x = this.hasPassengers() ? 0.75 : 1.0;
+        double y = this.getMaxSpeed();
+        vec3d2 = this.m_94091929();
+        this.move(MoverType.SELF, new Vec3d(MathHelper.clamp(x * vec3d2.x, -y, y), 0.0, MathHelper.clamp(x * vec3d2.z, -y, y)));
         if (is[0][1] != 0 && MathHelper.floor(this.x) - blockPos.getX() == is[0][0] && MathHelper.floor(this.z) - blockPos.getZ() == is[0][2]) {
             this.setPosition(this.x, this.y + is[0][1], this.z);
         } else if (is[1][1] != 0 && MathHelper.floor(this.x) - blockPos.getX() == is[1][0] && MathHelper.floor(this.z) - blockPos.getZ() == is[1][2]) {
@@ -431,76 +406,66 @@ public abstract class MinecartEntity extends Entity {
         }
 
         this.applySlowdown();
-        Vec3d vec3d2 = this.snapPositionToRail(this.x, this.y, this.z);
-        if (vec3d2 != null && vec3d != null) {
-            double ab = (vec3d.y - vec3d2.y) * 0.05;
-            i = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            if (i > 0.0) {
-                this.velocityX = this.velocityX / i * (i + ab);
-                this.velocityZ = this.velocityZ / i * (i + ab);
+        Vec3d vec3d4 = this.snapPositionToRail(this.x, this.y, this.z);
+        if (vec3d4 != null && vec3d != null) {
+            double z = (vec3d.y - vec3d4.y) * 0.05;
+            Vec3d vec3d5 = this.m_94091929();
+            double ab = Math.sqrt(m_23572928(vec3d5));
+            if (ab > 0.0) {
+                this.m_28162558(vec3d5.m_17023014((ab + z) / ab, 1.0, (ab + z) / ab));
             }
 
-            this.setPosition(this.x, vec3d2.y, this.z);
+            this.setPosition(this.x, vec3d4.y, this.z);
         }
 
         int bb = MathHelper.floor(this.x);
         int cb = MathHelper.floor(this.z);
         if (bb != blockPos.getX() || cb != blockPos.getZ()) {
-            i = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.velocityX = i * (bb - blockPos.getX());
-            this.velocityZ = i * (cb - blockPos.getZ());
+            Vec3d vec3d6 = this.m_94091929();
+            double db = Math.sqrt(m_23572928(vec3d6));
+            this.m_32166403(db * (bb - blockPos.getX()), vec3d6.y, db * (cb - blockPos.getZ()));
         }
 
         if (bl) {
-            double db = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            if (db > 0.01) {
-                double eb = 0.06;
-                this.velocityX = this.velocityX + this.velocityX / db * 0.06;
-                this.velocityZ = this.velocityZ + this.velocityZ / db * 0.06;
-            } else if (railShape == RailShape.EAST_WEST) {
-                BlockPos blockPos2 = blockPos.west();
-                if (this.world.getBlockState(blockPos2).isSolid(this.world, blockPos2)) {
-                    this.velocityX = 0.02;
+            Vec3d vec3d7 = this.m_94091929();
+            double eb = Math.sqrt(m_23572928(vec3d7));
+            if (eb > 0.01) {
+                double fb = 0.06;
+                this.m_28162558(vec3d7.add(vec3d7.x / eb * 0.06, 0.0, vec3d7.z / eb * 0.06));
+            } else {
+                Vec3d vec3d8 = this.m_94091929();
+                double gb = vec3d8.x;
+                double hb = vec3d8.z;
+                if (railShape == RailShape.EAST_WEST) {
+                    if (this.m_15265773(blockPos.west())) {
+                        gb = 0.02;
+                    } else if (this.m_15265773(blockPos.east())) {
+                        gb = -0.02;
+                    }
                 } else {
-                    BlockPos blockPos3 = blockPos.east();
-                    if (this.world.getBlockState(blockPos3).isSolid(this.world, blockPos3)) {
-                        this.velocityX = -0.02;
+                    if (railShape != RailShape.NORTH_SOUTH) {
+                        return;
+                    }
+
+                    if (this.m_15265773(blockPos.north())) {
+                        hb = 0.02;
+                    } else if (this.m_15265773(blockPos.south())) {
+                        hb = -0.02;
                     }
                 }
-            } else if (railShape == RailShape.NORTH_SOUTH) {
-                BlockPos blockPos4 = blockPos.north();
-                if (this.world.getBlockState(blockPos4).isSolid(this.world, blockPos4)) {
-                    this.velocityZ = 0.02;
-                } else {
-                    BlockPos blockPos5 = blockPos.south();
-                    if (this.world.getBlockState(blockPos5).isSolid(this.world, blockPos5)) {
-                        this.velocityZ = -0.02;
-                    }
-                }
+
+                this.m_32166403(gb, vec3d8.y, hb);
             }
         }
     }
 
-    protected void applySlowdown() {
-        if (this.hasPassengers()) {
-            this.velocityX *= 0.997F;
-            this.velocityY *= 0.0;
-            this.velocityZ *= 0.997F;
-        } else {
-            this.velocityX *= 0.96F;
-            this.velocityY *= 0.0;
-            this.velocityZ *= 0.96F;
-        }
+    private boolean m_15265773(BlockPos blockPos) {
+        return this.world.getBlockState(blockPos).isSolid(this.world, blockPos);
     }
 
-    @Override
-    public void setPosition(double d, double e, double f) {
-        this.x = d;
-        this.y = e;
-        this.z = f;
-        float g = this.m_64705399() / 2.0F;
-        float h = this.m_94915055();
-        this.setShape(new Box(d - g, e, f - g, d + g, e + h, f + g));
+    protected void applySlowdown() {
+        double d = this.hasPassengers() ? 0.997 : 0.96;
+        this.m_28162558(this.m_94091929().m_17023014(d, 0.0, d));
     }
 
     @Nullable
@@ -653,30 +618,24 @@ public abstract class MinecartEntity extends Entity {
                                 return;
                             }
 
-                            double k = entity.velocityX + this.velocityX;
-                            double l = entity.velocityZ + this.velocityZ;
+                            Vec3d vec3d3 = this.m_94091929();
+                            Vec3d vec3d4 = entity.m_94091929();
                             if (((MinecartEntity)entity).getMinecartType() == MinecartEntity.Type.FURNACE
                                 && this.getMinecartType() != MinecartEntity.Type.FURNACE) {
-                                this.velocityX *= 0.2F;
-                                this.velocityZ *= 0.2F;
-                                this.addVelocity(entity.velocityX - d, 0.0, entity.velocityZ - e);
-                                entity.velocityX *= 0.95F;
-                                entity.velocityZ *= 0.95F;
+                                this.m_28162558(vec3d3.m_17023014(0.2, 1.0, 0.2));
+                                this.addVelocity(vec3d4.x - d, 0.0, vec3d4.z - e);
+                                entity.m_28162558(vec3d4.m_17023014(0.95, 1.0, 0.95));
                             } else if (((MinecartEntity)entity).getMinecartType() != MinecartEntity.Type.FURNACE
                                 && this.getMinecartType() == MinecartEntity.Type.FURNACE) {
-                                entity.velocityX *= 0.2F;
-                                entity.velocityZ *= 0.2F;
-                                entity.addVelocity(this.velocityX + d, 0.0, this.velocityZ + e);
-                                this.velocityX *= 0.95F;
-                                this.velocityZ *= 0.95F;
+                                entity.m_28162558(vec3d4.m_17023014(0.2, 1.0, 0.2));
+                                entity.addVelocity(vec3d3.x + d, 0.0, vec3d3.z + e);
+                                this.m_28162558(vec3d3.m_17023014(0.95, 1.0, 0.95));
                             } else {
-                                k /= 2.0;
-                                l /= 2.0;
-                                this.velocityX *= 0.2F;
-                                this.velocityZ *= 0.2F;
+                                double k = (vec3d4.x + vec3d3.x) / 2.0;
+                                double l = (vec3d4.z + vec3d3.z) / 2.0;
+                                this.m_28162558(vec3d3.m_17023014(0.2, 1.0, 0.2));
                                 this.addVelocity(k - d, 0.0, l - e);
-                                entity.velocityX *= 0.2F;
-                                entity.velocityZ *= 0.2F;
+                                entity.m_28162558(vec3d4.m_17023014(0.2, 1.0, 0.2));
                                 entity.addVelocity(k + d, 0.0, l + e);
                             }
                         } else {
@@ -702,20 +661,16 @@ public abstract class MinecartEntity extends Entity {
         this.lerpYaw = g;
         this.lerpPitch = h;
         this.lerpSteps = i + 2;
-        this.velocityX = this.lerpVelocityX;
-        this.velocityY = this.lerpVelocityY;
-        this.velocityZ = this.lerpVelocityZ;
+        this.m_32166403(this.lerpVelocityX, this.lerpVelocityY, this.lerpVelocityZ);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpVelocity(double d, double e, double f) {
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
-        this.lerpVelocityX = this.velocityX;
-        this.lerpVelocityY = this.velocityY;
-        this.lerpVelocityZ = this.velocityZ;
+        this.lerpVelocityX = d;
+        this.lerpVelocityY = e;
+        this.lerpVelocityZ = f;
+        this.m_32166403(this.lerpVelocityX, this.lerpVelocityY, this.lerpVelocityZ);
     }
 
     public float getDamage() {

@@ -1260,12 +1260,8 @@ public class C_39394311 extends AnimalEntity {
 
         @Override
         public boolean shouldContinue() {
-            return (
-                    !(C_39394311.this.velocityY * C_39394311.this.velocityY < 0.03F)
-                        || C_39394311.this.pitch == 0.0F
-                        || !(Math.abs(C_39394311.this.pitch) < 10.0F)
-                        || !C_39394311.this.onGround
-                )
+            double d = C_39394311.this.m_94091929().y;
+            return (!(d * d < 0.03F) || C_39394311.this.pitch == 0.0F || !(Math.abs(C_39394311.this.pitch) < 10.0F) || !C_39394311.this.onGround)
                 && !C_39394311.this.m_38387856();
         }
 
@@ -1281,12 +1277,8 @@ public class C_39394311 extends AnimalEntity {
             C_39394311.this.m_16695670(false);
             LivingEntity livingEntity = C_39394311.this.getAttackTarget();
             C_39394311.this.getLookControl().setLookatValues(livingEntity, 30.0F, 30.0F);
-            Vec3d vec3d = new Vec3d(livingEntity.x - C_39394311.this.x, livingEntity.y - C_39394311.this.y, livingEntity.z - C_39394311.this.z);
-            float f = MathHelper.sqrt(vec3d.x * vec3d.x + vec3d.y * vec3d.y + vec3d.z * vec3d.z);
-            vec3d = new Vec3d(vec3d.x / f, vec3d.y / f, vec3d.z / f);
-            C_39394311.this.velocityX = C_39394311.this.velocityX + vec3d.x * 0.8;
-            C_39394311.this.velocityY += 0.9;
-            C_39394311.this.velocityZ = C_39394311.this.velocityZ + vec3d.z * 0.8;
+            Vec3d vec3d = new Vec3d(livingEntity.x - C_39394311.this.x, livingEntity.y - C_39394311.this.y, livingEntity.z - C_39394311.this.z).normalize();
+            C_39394311.this.m_28162558(C_39394311.this.m_94091929().add(vec3d.x * 0.8, 0.9, vec3d.z * 0.8));
             C_39394311.this.getNavigation().stop();
         }
 
@@ -1305,17 +1297,13 @@ public class C_39394311 extends AnimalEntity {
             }
 
             if (!C_39394311.this.m_38387856()) {
-                if (C_39394311.this.velocityY * C_39394311.this.velocityY < 0.03F && C_39394311.this.pitch > 0.0F) {
+                Vec3d vec3d = C_39394311.this.m_94091929();
+                if (vec3d.y * vec3d.y < 0.03F && C_39394311.this.pitch != 0.0F) {
                     C_39394311.this.pitch = this.m_94109508(C_39394311.this.pitch, 0.0F, 0.2F);
                 } else {
-                    double d = Math.sqrt(
-                        C_39394311.this.velocityX * C_39394311.this.velocityX
-                            + C_39394311.this.velocityY * C_39394311.this.velocityY
-                            + C_39394311.this.velocityZ * C_39394311.this.velocityZ
-                    );
-                    double e = Math.sqrt(C_39394311.this.velocityX * C_39394311.this.velocityX + C_39394311.this.velocityZ * C_39394311.this.velocityZ);
-                    double f = Math.signum(-C_39394311.this.velocityY) * Math.acos(e / d) * 180.0F / (float)Math.PI;
-                    C_39394311.this.pitch = (float)f;
+                    double d = Math.sqrt(Entity.m_23572928(vec3d));
+                    double e = Math.signum(-vec3d.y) * Math.acos(d / vec3d.length()) * 180.0F / (float)Math.PI;
+                    C_39394311.this.pitch = (float)e;
                 }
             }
 
@@ -1323,7 +1311,7 @@ public class C_39394311 extends AnimalEntity {
                 C_39394311.this.tryDamage(livingEntity);
             } else if (C_39394311.this.pitch > 0.0F
                 && C_39394311.this.onGround
-                && MathHelper.abs((float)C_39394311.this.velocityY) > 0.0F
+                && C_39394311.this.m_94091929().y != 0.0
                 && C_39394311.this.world.getBlockState(new BlockPos(C_39394311.this)).getBlock() == Blocks.SNOW_LAYER) {
                 if (C_39394311.this.pitch < 0.0F) {
                     C_39394311.this.pitch = 0.0F;

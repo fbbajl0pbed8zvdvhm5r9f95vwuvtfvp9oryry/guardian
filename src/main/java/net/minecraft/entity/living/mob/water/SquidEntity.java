@@ -127,28 +127,26 @@ public class SquidEntity extends WaterMobEntity {
             }
 
             if (!this.world.isClient) {
-                this.velocityX = this.targetX * this.speed;
-                this.velocityY = this.targetY * this.speed;
-                this.velocityZ = this.targetZ * this.speed;
+                this.m_32166403(this.targetX * this.speed, this.targetY * this.speed, this.targetZ * this.speed);
             }
 
-            float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.bodyYaw = this.bodyYaw + (-((float)MathHelper.fastAtan2(this.velocityX, this.velocityZ)) * (180.0F / (float)Math.PI) - this.bodyYaw) * 0.1F;
+            Vec3d vec3d = this.m_94091929();
+            float g = MathHelper.sqrt(m_23572928(vec3d));
+            this.bodyYaw = this.bodyYaw + (-((float)MathHelper.fastAtan2(vec3d.x, vec3d.z)) * (180.0F / (float)Math.PI) - this.bodyYaw) * 0.1F;
             this.yaw = this.bodyYaw;
             this.bodyRoll = (float)(this.bodyRoll + Math.PI * this.rotationSpeed * 1.5);
-            this.bodyPitch = this.bodyPitch + (-((float)MathHelper.fastAtan2(g, this.velocityY)) * (180.0F / (float)Math.PI) - this.bodyPitch) * 0.1F;
+            this.bodyPitch = this.bodyPitch + (-((float)MathHelper.fastAtan2(g, vec3d.y)) * (180.0F / (float)Math.PI) - this.bodyPitch) * 0.1F;
         } else {
             this.tentacleRotation = MathHelper.abs(MathHelper.sin(this.tentacleMovement)) * (float) Math.PI * 0.25F;
             if (!this.world.isClient) {
-                this.velocityX = 0.0;
-                this.velocityZ = 0.0;
+                double d = this.m_94091929().y;
                 if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
-                    this.velocityY = this.velocityY + (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - this.velocityY);
+                    d = 0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1);
                 } else if (!this.isNoGravity()) {
-                    this.velocityY -= 0.08;
+                    d -= 0.08;
                 }
 
-                this.velocityY *= 0.98F;
+                this.m_32166403(0.0, d * 0.98F, 0.0);
             }
 
             this.bodyPitch = (float)(this.bodyPitch + (-90.0F - this.bodyPitch) * 0.02);
@@ -182,8 +180,8 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
-    public void moveRelative(float f, float g, float h) {
-        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
+    public void moveRelative(Vec3d vec3d) {
+        this.move(MoverType.SELF, this.m_94091929());
     }
 
     @Override

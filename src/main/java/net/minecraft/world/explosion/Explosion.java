@@ -187,9 +187,7 @@ public class Explosion {
                             gb = ProtectionEnchantment.modifyExplosionDamage((LivingEntity)entity, fb);
                         }
 
-                        entity.velocityX += ab * gb;
-                        entity.velocityY += bb * gb;
-                        entity.velocityZ += cb * gb;
+                        entity.m_28162558(entity.m_94091929().add(ab * gb, bb * gb, cb * gb));
                         if (entity instanceof PlayerEntity) {
                             PlayerEntity playerEntity = (PlayerEntity)entity;
                             if (!playerEntity.isSpectator() && (!playerEntity.isCreative() || !playerEntity.abilities.flying)) {

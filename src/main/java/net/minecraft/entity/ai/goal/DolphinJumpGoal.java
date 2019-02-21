@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.water.DolphinEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.sound.SoundEvents;
@@ -7,6 +8,7 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_75188721;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 
 public class DolphinJumpGoal extends C_75188721 {
     private static final int[] STEPS_TO_CHECK = new int[]{0, 1, 4, 5, 6, 7};
@@ -51,12 +53,8 @@ public class DolphinJumpGoal extends C_75188721 {
 
     @Override
     public boolean shouldContinue() {
-        return (
-                !(this.dolphin.velocityY * this.dolphin.velocityY < 0.03F)
-                    || this.dolphin.pitch == 0.0F
-                    || !(Math.abs(this.dolphin.pitch) < 10.0F)
-                    || !this.dolphin.isInWater()
-            )
+        double d = this.dolphin.m_94091929().y;
+        return (!(d * d < 0.03F) || this.dolphin.pitch == 0.0F || !(Math.abs(this.dolphin.pitch) < 10.0F) || !this.dolphin.isInWater())
             && !this.dolphin.onGround;
     }
 
@@ -68,9 +66,7 @@ public class DolphinJumpGoal extends C_75188721 {
     @Override
     public void start() {
         Direction direction = this.dolphin.getMovementDirection();
-        this.dolphin.velocityX = this.dolphin.velocityX + direction.getOffsetX() * 0.6;
-        this.dolphin.velocityY += 0.7;
-        this.dolphin.velocityZ = this.dolphin.velocityZ + direction.getOffsetZ() * 0.6;
+        this.dolphin.m_28162558(this.dolphin.m_94091929().add(direction.getOffsetX() * 0.6, 0.7, direction.getOffsetZ() * 0.6));
         this.dolphin.getNavigation().stop();
     }
 
@@ -91,17 +87,13 @@ public class DolphinJumpGoal extends C_75188721 {
             this.dolphin.playSound(SoundEvents.ENTITY_DOLPHIN_JUMP, 1.0F, 1.0F);
         }
 
-        if (this.dolphin.velocityY * this.dolphin.velocityY < 0.03F && this.dolphin.pitch != 0.0F) {
+        Vec3d vec3d = this.dolphin.m_94091929();
+        if (vec3d.y * vec3d.y < 0.03F && this.dolphin.pitch != 0.0F) {
             this.dolphin.pitch = this.m_94109508(this.dolphin.pitch, 0.0F, 0.2F);
         } else {
-            double d = Math.sqrt(
-                this.dolphin.velocityX * this.dolphin.velocityX
-                    + this.dolphin.velocityY * this.dolphin.velocityY
-                    + this.dolphin.velocityZ * this.dolphin.velocityZ
-            );
-            double e = Math.sqrt(this.dolphin.velocityX * this.dolphin.velocityX + this.dolphin.velocityZ * this.dolphin.velocityZ);
-            double f = Math.signum(-this.dolphin.velocityY) * Math.acos(e / d) * 180.0F / (float)Math.PI;
-            this.dolphin.pitch = (float)f;
+            double d = Math.sqrt(Entity.m_23572928(vec3d));
+            double e = Math.signum(-vec3d.y) * Math.acos(d / vec3d.length()) * 180.0F / (float)Math.PI;
+            this.dolphin.pitch = (float)e;
         }
     }
 }

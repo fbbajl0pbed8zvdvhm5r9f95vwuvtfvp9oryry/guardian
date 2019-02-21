@@ -43,6 +43,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -271,43 +272,18 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             this.prevZ = this.z;
             double d = 0.5 - MathHelper.sin((0.5F + this.openProgress) * (float) Math.PI) * 0.5;
             double e = 0.5 - MathHelper.sin((0.5F + this.prevOpenProgress) * (float) Math.PI) * 0.5;
+            Direction direction4 = this.getAttachedFace().getOpposite();
+            this.setShape(
+                new Box(this.x - 0.5, this.y, this.z - 0.5, this.x + 0.5, this.y + 1.0, this.z + 0.5)
+                    .expanded(direction4.getOffsetX() * d, direction4.getOffsetY() * d, direction4.getOffsetZ() * d)
+            );
             double h = d - e;
-            double i = 0.0;
-            double j = 0.0;
-            double k = 0.0;
-            Direction direction4 = this.getAttachedFace();
-            switch (direction4) {
-                case DOWN:
-                    this.setShape(new Box(this.x - 0.5, this.y, this.z - 0.5, this.x + 0.5, this.y + 1.0 + d, this.z + 0.5));
-                    j = h;
-                    break;
-                case UP:
-                    this.setShape(new Box(this.x - 0.5, this.y - d, this.z - 0.5, this.x + 0.5, this.y + 1.0, this.z + 0.5));
-                    j = -h;
-                    break;
-                case NORTH:
-                    this.setShape(new Box(this.x - 0.5, this.y, this.z - 0.5, this.x + 0.5, this.y + 1.0, this.z + 0.5 + d));
-                    k = h;
-                    break;
-                case SOUTH:
-                    this.setShape(new Box(this.x - 0.5, this.y, this.z - 0.5 - d, this.x + 0.5, this.y + 1.0, this.z + 0.5));
-                    k = -h;
-                    break;
-                case WEST:
-                    this.setShape(new Box(this.x - 0.5, this.y, this.z - 0.5, this.x + 0.5 + d, this.y + 1.0, this.z + 0.5));
-                    i = h;
-                    break;
-                case EAST:
-                    this.setShape(new Box(this.x - 0.5 - d, this.y, this.z - 0.5, this.x + 0.5, this.y + 1.0, this.z + 0.5));
-                    i = -h;
-            }
-
             if (h > 0.0) {
                 List<Entity> list = this.world.getEntities(this, this.getShape());
                 if (!list.isEmpty()) {
                     for (Entity entity : list) {
                         if (!(entity instanceof ShulkerEntity) && !entity.noClip) {
-                            entity.move(MoverType.SHULKER, i, j, k);
+                            entity.move(MoverType.SHULKER, new Vec3d(h * direction4.getOffsetX(), h * direction4.getOffsetY(), h * direction4.getOffsetZ()));
                         }
                     }
                 }
@@ -316,11 +292,11 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     @Override
-    public void move(MoverType moverType, double d, double e, double f) {
+    public void move(MoverType moverType, Vec3d vec3d) {
         if (moverType == MoverType.SHULKER_BOX) {
             this.tryTeleport();
         } else {
-            super.move(moverType, d, e, f);
+            super.move(moverType, vec3d);
         }
     }
 
@@ -377,9 +353,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     @Override
     public void mobTick() {
         super.mobTick();
-        this.velocityX = 0.0;
-        this.velocityY = 0.0;
-        this.velocityZ = 0.0;
+        this.m_28162558(Vec3d.ZERO);
         this.lastBodyYaw = 180.0F;
         this.bodyYaw = 180.0F;
         this.yaw = 180.0F;

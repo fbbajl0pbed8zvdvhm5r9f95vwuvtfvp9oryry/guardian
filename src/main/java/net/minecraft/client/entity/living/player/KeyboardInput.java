@@ -14,36 +14,12 @@ public class KeyboardInput extends Input {
 
     @Override
     public void tick() {
-        this.movementSideways = 0.0F;
-        this.movementForward = 0.0F;
-        if (this.options.forwardKey.isPressed()) {
-            this.movementForward++;
-            this.forward = true;
-        } else {
-            this.forward = false;
-        }
-
-        if (this.options.backKey.isPressed()) {
-            this.movementForward--;
-            this.backward = true;
-        } else {
-            this.backward = false;
-        }
-
-        if (this.options.leftKey.isPressed()) {
-            this.movementSideways++;
-            this.left = true;
-        } else {
-            this.left = false;
-        }
-
-        if (this.options.rightKey.isPressed()) {
-            this.movementSideways--;
-            this.right = true;
-        } else {
-            this.right = false;
-        }
-
+        this.forward = this.options.forwardKey.isPressed();
+        this.backward = this.options.backKey.isPressed();
+        this.left = this.options.leftKey.isPressed();
+        this.right = this.options.rightKey.isPressed();
+        this.movementForward = this.forward == this.backward ? 0.0F : (this.forward ? 1 : -1);
+        this.movementSideways = this.left == this.right ? 0.0F : (this.left ? 1 : -1);
         this.jumping = this.options.jumpKey.isPressed();
         this.sneaking = this.options.sneakKey.isPressed();
         if (this.sneaking) {

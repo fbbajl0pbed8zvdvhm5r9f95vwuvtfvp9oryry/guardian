@@ -11,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -73,7 +74,8 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
         Random random = this.f_14720197.getRandom();
         if (this.hasReachedTarget() && blockPos2 != null) {
             if (this.f_47044819 > 0) {
-                this.f_14720197.velocityY = 0.3;
+                Vec3d vec3d = this.f_14720197.m_94091929();
+                this.f_14720197.m_32166403(vec3d.x, 0.3, vec3d.z);
                 if (!world.isClient) {
                     double d = 0.08;
                     ((ServerWorld)world)
@@ -92,7 +94,8 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
             }
 
             if (this.f_47044819 % 2 == 0) {
-                this.f_14720197.velocityY = -0.3;
+                Vec3d vec3d2 = this.f_14720197.m_94091929();
+                this.f_14720197.m_32166403(vec3d2.x, -0.3, vec3d2.z);
                 if (this.f_47044819 % 6 == 0) {
                     this.tickStepping(world, this.target);
                 }

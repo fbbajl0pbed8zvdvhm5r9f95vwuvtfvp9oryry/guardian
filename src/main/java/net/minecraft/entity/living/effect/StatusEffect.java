@@ -17,17 +17,16 @@ import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_54359974;
 import net.minecraft.util.Utils;
 import net.minecraft.util.registry.Registry;
 
 public class StatusEffect {
     private final Map<EntityAttribute, AttributeModifier> modifiers = Maps.newHashMap();
-    private final boolean harmful;
+    private final C_54359974 f_54016225;
     private final int potionColor;
     @Nullable
     private String key;
-    private double durationMultiplier;
-    private boolean usable;
 
     @Nullable
     public static StatusEffect byId(int i) {
@@ -38,14 +37,8 @@ public class StatusEffect {
         return Registry.STATUS_EFFECT.getId(statusEffect);
     }
 
-    protected StatusEffect(boolean bl, int i) {
-        this.harmful = bl;
-        if (bl) {
-            this.durationMultiplier = 0.5;
-        } else {
-            this.durationMultiplier = 1.0;
-        }
-
+    protected StatusEffect(C_54359974 c_54359974, int i) {
+        this.f_54016225 = c_54359974;
         this.potionColor = i;
     }
 
@@ -133,13 +126,8 @@ public class StatusEffect {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean isHarmful() {
-        return this.harmful;
-    }
-
-    protected StatusEffect setDurationMultiplier(double d) {
-        this.durationMultiplier = d;
-        return this;
+    public C_54359974 m_71483312() {
+        return this.f_54016225;
     }
 
     public int getPotionColor() {
@@ -152,6 +140,11 @@ public class StatusEffect {
         return this;
     }
 
+    @Environment(EnvType.CLIENT)
+    public Map<EntityAttribute, AttributeModifier> getModifiers() {
+        return this.modifiers;
+    }
+
     public void removeModifiers(LivingEntity livingEntity, AbstractEntityAttributeContainer abstractEntityAttributeContainer, int i) {
         for (Entry<EntityAttribute, AttributeModifier> entry : this.modifiers.entrySet()) {
             EntityAttributeInstance entityAttributeInstance = abstractEntityAttributeContainer.get(entry.getKey());
@@ -159,11 +152,6 @@ public class StatusEffect {
                 entityAttributeInstance.removeModifier(entry.getValue());
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Map<EntityAttribute, AttributeModifier> getModifiers() {
-        return this.modifiers;
     }
 
     public void addModifiers(LivingEntity livingEntity, AbstractEntityAttributeContainer abstractEntityAttributeContainer, int i) {
@@ -187,12 +175,7 @@ public class StatusEffect {
 
     @Environment(EnvType.CLIENT)
     public boolean isUsable() {
-        return this.usable;
-    }
-
-    public StatusEffect setUsable() {
-        this.usable = true;
-        return this;
+        return this.f_54016225 == C_54359974.BENEFICIAL;
     }
 }
 

@@ -54,6 +54,7 @@ import net.minecraft.unmapped.C_40419101;
 import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
@@ -229,11 +230,12 @@ public class WolfEntity extends TameableEntity {
             if (this.shakeProgress > 0.4F) {
                 float f = (float)this.getShape().minY;
                 int i = (int)(MathHelper.sin((this.shakeProgress - 0.4F) * (float) Math.PI) * 7.0F);
+                Vec3d vec3d = this.m_94091929();
 
                 for (int j = 0; j < i; j++) {
                     float g = (this.random.nextFloat() * 2.0F - 1.0F) * this.m_64705399() * 0.5F;
                     float h = (this.random.nextFloat() * 2.0F - 1.0F) * this.m_64705399() * 0.5F;
-                    this.world.addParticle(ParticleTypes.SPLASH, this.x + g, f + 0.8F, this.z + h, this.velocityX, this.velocityY, this.velocityZ);
+                    this.world.addParticle(ParticleTypes.SPLASH, this.x + g, f + 0.8F, this.z + h, vec3d.x, vec3d.y, vec3d.z);
                 }
             }
         }

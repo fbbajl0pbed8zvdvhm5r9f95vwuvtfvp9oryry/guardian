@@ -27,12 +27,9 @@ public class ElytraOnPlayerSoundInstance extends AbstractTickableSoundInstance {
             this.x = (float)this.player.x;
             this.y = (float)this.player.y;
             this.z = (float)this.player.z;
-            float f = MathHelper.sqrt(
-                this.player.velocityX * this.player.velocityX + this.player.velocityZ * this.player.velocityZ + this.player.velocityY * this.player.velocityY
-            );
-            float g = f / 2.0F;
-            if (f >= 0.01) {
-                this.pitch = MathHelper.clamp(g * g, 0.0F, 1.0F);
+            float f = (float)this.player.m_94091929().squaredDistanceToOrigin();
+            if (f >= 1.0E-7) {
+                this.pitch = MathHelper.clamp(f / 4.0F, 0.0F, 1.0F);
             } else {
                 this.pitch = 0.0F;
             }
@@ -43,7 +40,7 @@ public class ElytraOnPlayerSoundInstance extends AbstractTickableSoundInstance {
                 this.pitch = (float)(this.pitch * ((this.ticks - 20) / 20.0));
             }
 
-            float h = 0.8F;
+            float g = 0.8F;
             if (this.pitch > 0.8F) {
                 this.volume = 1.0F + (this.pitch - 0.8F);
             } else {

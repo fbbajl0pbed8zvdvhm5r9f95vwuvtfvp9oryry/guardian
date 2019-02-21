@@ -28,6 +28,7 @@ import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -299,7 +300,8 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     protected void jump() {
-        this.velocityY = 0.42F;
+        Vec3d vec3d = this.m_94091929();
+        this.m_32166403(vec3d.x, 0.42F, vec3d.z);
         this.velocityDirty = true;
     }
 

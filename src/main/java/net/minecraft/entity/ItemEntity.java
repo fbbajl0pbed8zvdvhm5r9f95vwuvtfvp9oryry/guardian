@@ -23,6 +23,7 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
 
@@ -42,10 +43,8 @@ public class ItemEntity extends Entity {
     public ItemEntity(World world, double d, double e, double f) {
         this(EntityType.ITEM, world);
         this.setPosition(d, e, f);
-        this.yaw = (float)(Math.random() * 360.0);
-        this.velocityX = (float)(Math.random() * 0.2F - 0.1F);
-        this.velocityY = 0.2F;
-        this.velocityZ = (float)(Math.random() * 0.2F - 0.1F);
+        this.yaw = this.random.nextFloat() * 360.0F;
+        this.m_32166403(this.random.nextDouble() * 0.2 - 0.1, 0.2, this.random.nextDouble() * 0.2 - 0.1);
     }
 
     public ItemEntity(World world, double d, double e, double f, ItemStack itemStack) {
@@ -76,13 +75,11 @@ public class ItemEntity extends Entity {
             this.lastX = this.x;
             this.lastY = this.y;
             this.lastZ = this.z;
-            double d = this.velocityX;
-            double e = this.velocityY;
-            double f = this.velocityZ;
+            Vec3d vec3d = this.m_94091929();
             if (this.isSubmergedIn(FluidTags.WATER)) {
                 this.m_17168261();
             } else if (!this.isNoGravity()) {
-                this.velocityY -= 0.04F;
+                this.m_28162558(this.m_94091929().add(0.0, -0.04, 0.0));
             }
 
             if (this.world.isClient) {
@@ -94,13 +91,13 @@ public class ItemEntity extends Entity {
                 }
             }
 
-            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
+            this.move(MoverType.SELF, this.m_94091929());
             boolean bl = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
             if (bl || this.ticks % 25 == 0) {
                 if (this.world.getFluidState(new BlockPos(this)).is(FluidTags.LAVA)) {
-                    this.velocityY = 0.2F;
-                    this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
-                    this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
+                    this.m_32166403(
+                        (this.random.nextFloat() - this.random.nextFloat()) * 0.2F, 0.2F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F
+                    );
                     this.playSound(SoundEvents.ENTITY_GENERIC_BURN, 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
                 }
 
@@ -109,16 +106,14 @@ public class ItemEntity extends Entity {
                 }
             }
 
-            float g = 0.98F;
+            float f = 0.98F;
             if (this.onGround) {
-                g = this.world.getBlockState(new BlockPos(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness() * 0.98F;
+                f = this.world.getBlockState(new BlockPos(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness() * 0.98F;
             }
 
-            this.velocityX *= g;
-            this.velocityY *= 0.98F;
-            this.velocityZ *= g;
+            this.m_28162558(this.m_94091929().m_17023014(f, 0.98, f));
             if (this.onGround) {
-                this.velocityY *= -0.5;
+                this.m_28162558(this.m_94091929().m_17023014(1.0, -0.5, 1.0));
             }
 
             if (this.age != -32768) {
@@ -127,11 +122,8 @@ public class ItemEntity extends Entity {
 
             this.velocityDirty = this.velocityDirty | this.checkWaterState();
             if (!this.world.isClient) {
-                double h = this.velocityX - d;
-                double i = this.velocityY - e;
-                double j = this.velocityZ - f;
-                double k = h * h + i * i + j * j;
-                if (k > 0.01) {
+                double d = this.m_94091929().subtract(vec3d).squaredDistanceToOrigin();
+                if (d > 0.01) {
                     this.velocityDirty = true;
                 }
             }
@@ -143,12 +135,8 @@ public class ItemEntity extends Entity {
     }
 
     private void m_17168261() {
-        if (this.velocityY < 0.06F) {
-            this.velocityY += 5.0E-4F;
-        }
-
-        this.velocityX *= 0.99F;
-        this.velocityZ *= 0.99F;
+        Vec3d vec3d = this.m_94091929();
+        this.m_32166403(vec3d.x * 0.99F, vec3d.y + (vec3d.y < 0.06F ? 5.0E-4F : 0.0F), vec3d.z * 0.99F);
     }
 
     private void mergeWithNearbyItems() {

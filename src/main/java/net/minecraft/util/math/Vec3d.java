@@ -75,7 +75,15 @@ public class Vec3d {
     }
 
     public Vec3d scale(double d) {
-        return new Vec3d(this.x * d, this.y * d, this.z * d);
+        return this.m_17023014(d, d, d);
+    }
+
+    public Vec3d m_24245547(Vec3d vec3d) {
+        return this.m_17023014(vec3d.x, vec3d.y, vec3d.z);
+    }
+
+    public Vec3d m_17023014(double d, double e, double f) {
+        return new Vec3d(this.x * d, this.y * e, this.z * f);
     }
 
     public double length() {

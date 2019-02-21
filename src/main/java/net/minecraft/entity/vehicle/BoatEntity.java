@@ -84,9 +84,7 @@ public class BoatEntity extends Entity {
     public BoatEntity(World world, double d, double e, double f) {
         this(EntityType.BOAT, world);
         this.setPosition(d, e, f);
-        this.velocityX = 0.0;
-        this.velocityY = 0.0;
-        this.velocityZ = 0.0;
+        this.m_28162558(Vec3d.ZERO);
         this.lastX = d;
         this.lastY = e;
         this.lastZ = f;
@@ -272,11 +270,9 @@ public class BoatEntity extends Entity {
                 this.world.sendPacketToServer(new BoatPaddleC2SPacket(this.getPaddleState(0), this.getPaddleState(1)));
             }
 
-            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
+            this.move(MoverType.SELF, this.m_94091929());
         } else {
-            this.velocityX = 0.0;
-            this.velocityY = 0.0;
-            this.velocityZ = 0.0;
+            this.m_28162558(Vec3d.ZERO);
         }
 
         this.handleBubbleColumn();
@@ -349,11 +345,12 @@ public class BoatEntity extends Entity {
                 int k = 60 - j - 1;
                 if (k > 0 && j == 0) {
                     this.setBubbleWobbleTicks(0);
+                    Vec3d vec3d = this.m_94091929();
                     if (this.bubbleColumnIsDrag) {
-                        this.velocityY -= 0.7;
+                        this.m_28162558(vec3d.add(0.0, -0.7, 0.0));
                         this.yeetPassengers();
                     } else {
-                        this.velocityY = this.hasPassenger(PlayerEntity.class) ? 2.7 : 0.6;
+                        this.m_32166403(vec3d.x, this.hasPassenger(PlayerEntity.class) ? 2.7 : 0.6, vec3d.z);
                     }
                 }
 
@@ -564,7 +561,7 @@ public class BoatEntity extends Entity {
         if (this.lastLocation == BoatEntity.Status.IN_AIR && this.location != BoatEntity.Status.IN_AIR && this.location != BoatEntity.Status.ON_LAND) {
             this.waterLevel = this.getShape().minY + this.m_94915055();
             this.setPosition(this.x, this.getWaterHeightBelow() - this.m_94915055() + 0.101, this.z);
-            this.velocityY = 0.0;
+            this.m_28162558(this.m_94091929().m_17023014(1.0, 0.0, 1.0));
             this.fallVelocity = 0.0;
             this.location = BoatEntity.Status.IN_WATER;
         } else {
@@ -586,15 +583,12 @@ public class BoatEntity extends Entity {
                 }
             }
 
-            this.velocityX = this.velocityX * this.velocityDecay;
-            this.velocityZ = this.velocityZ * this.velocityDecay;
+            Vec3d vec3d = this.m_94091929();
+            this.m_32166403(vec3d.x * this.velocityDecay, vec3d.y + e, vec3d.z * this.velocityDecay);
             this.yawVelocity = this.yawVelocity * this.velocityDecay;
-            this.velocityY += e;
             if (f > 0.0) {
-                double g = 0.65;
-                this.velocityY += f * 0.06153846016296973;
-                double h = 0.75;
-                this.velocityY *= 0.75;
+                Vec3d vec3d2 = this.m_94091929();
+                this.m_32166403(vec3d2.x, (vec3d2.y + f * 0.06153846016296973) * 0.75, vec3d2.z);
             }
         }
     }
@@ -603,7 +597,7 @@ public class BoatEntity extends Entity {
         if (this.hasPassengers()) {
             float f = 0.0F;
             if (this.inputDown) {
-                this.yawVelocity += -1.0F;
+                this.yawVelocity--;
             }
 
             if (this.inputRight) {
@@ -623,8 +617,9 @@ public class BoatEntity extends Entity {
                 f -= 0.005F;
             }
 
-            this.velocityX = this.velocityX + MathHelper.sin(-this.yaw * (float) (Math.PI / 180.0)) * f;
-            this.velocityZ = this.velocityZ + MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * f;
+            this.m_28162558(
+                this.m_94091929().add(MathHelper.sin(-this.yaw * (float) (Math.PI / 180.0)) * f, 0.0, MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * f)
+            );
             this.setPaddleMovings(this.inputRight && !this.inputDown || this.inputUp, this.inputDown && !this.inputRight || this.inputUp);
         }
     }
@@ -702,7 +697,7 @@ public class BoatEntity extends Entity {
 
     @Override
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
-        this.fallVelocity = this.velocityY;
+        this.fallVelocity = this.m_94091929().y;
         if (!this.isRiding()) {
             if (bl) {
                 if (this.fallDistance > 3.0F) {

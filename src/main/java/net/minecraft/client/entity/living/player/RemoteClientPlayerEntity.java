@@ -68,22 +68,22 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
 
         this.lastBob = this.bob;
         this.updateArmSwing();
-        float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        float h = (float)Math.atan(-this.velocityY * 0.2F) * 15.0F;
-        if (g > 0.1F) {
-            g = 0.1F;
-        }
-
-        if (!this.onGround || this.getHealth() <= 0.0F) {
-            g = 0.0F;
-        }
-
-        if (this.onGround || this.getHealth() <= 0.0F) {
+        float h;
+        if (this.onGround && !(this.getHealth() <= 0.0F)) {
+            h = Math.min(0.1F, MathHelper.sqrt(m_23572928(this.m_94091929())));
+        } else {
             h = 0.0F;
         }
 
-        this.bob = this.bob + (g - this.bob) * 0.4F;
-        this.tilt = this.tilt + (h - this.tilt) * 0.8F;
+        float j;
+        if (!this.onGround && !(this.getHealth() <= 0.0F)) {
+            j = (float)Math.atan(-this.m_94091929().y * 0.2F) * 15.0F;
+        } else {
+            j = 0.0F;
+        }
+
+        this.bob = this.bob + (h - this.bob) * 0.4F;
+        this.tilt = this.tilt + (j - this.tilt) * 0.8F;
         this.world.m_29372137().push("push");
         this.pushAwayCollidingEntities();
         this.world.m_29372137().pop();

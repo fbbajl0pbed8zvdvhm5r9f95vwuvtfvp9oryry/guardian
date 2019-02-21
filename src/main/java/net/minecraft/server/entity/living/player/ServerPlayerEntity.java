@@ -654,9 +654,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 }
 
                 this.setPositionAndAngles(o, p, q, h, 0.0F);
-                this.velocityX = 0.0;
-                this.velocityY = 0.0;
-                this.velocityZ = 0.0;
+                this.m_28162558(Vec3d.ZERO);
             } else if (!serverWorld2.getPortalForcer().findNetherPortal(this, j)) {
                 serverWorld2.getPortalForcer().generateNetherPortal(this);
                 serverWorld2.getPortalForcer().findNetherPortal(this, j);

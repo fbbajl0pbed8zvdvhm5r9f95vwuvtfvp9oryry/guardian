@@ -19,6 +19,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.Validate;
 
@@ -159,8 +160,8 @@ public abstract class DecorationEntity extends Entity {
     }
 
     @Override
-    public void move(MoverType moverType, double d, double e, double f) {
-        if (!this.world.isClient && !this.removed && d * d + e * e + f * f > 0.0) {
+    public void move(MoverType moverType, Vec3d vec3d) {
+        if (!this.world.isClient && !this.removed && vec3d.squaredDistanceToOrigin() > 0.0) {
             this.remove();
             this.onAttack(null);
         }

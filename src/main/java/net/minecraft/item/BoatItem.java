@@ -35,9 +35,7 @@ public class BoatItem extends Item {
 
         Vec3d vec3d = playerEntity.getRotationVec(1.0F);
         double d = 5.0;
-        List<Entity> list = world.getEntities(
-            playerEntity, playerEntity.getShape().expanded(vec3d.x * 5.0, vec3d.y * 5.0, vec3d.z * 5.0).expand(1.0), f_63298309
-        );
+        List<Entity> list = world.getEntities(playerEntity, playerEntity.getShape().m_78709828(vec3d.scale(5.0)).expand(1.0), f_63298309);
         if (!list.isEmpty()) {
             Vec3d vec3d2 = playerEntity.getEyePosition(1.0F);
 

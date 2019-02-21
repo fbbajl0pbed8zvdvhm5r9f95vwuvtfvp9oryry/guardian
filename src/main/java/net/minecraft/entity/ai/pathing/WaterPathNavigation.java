@@ -65,25 +65,22 @@ public class WaterPathNavigation extends PathNavigation {
     protected void updatePath() {
         if (this.path != null) {
             Vec3d vec3d = this.getTempPos();
-            float f = this.mob.m_64705399() > 0.75F ? this.mob.m_64705399() / 2.0F : 0.75F - this.mob.m_64705399() / 2.0F;
-            if (MathHelper.abs((float)this.mob.velocityX) > 0.2 || MathHelper.abs((float)this.mob.velocityZ) > 0.2) {
-                f *= MathHelper.sqrt(
-                        this.mob.velocityX * this.mob.velocityX + this.mob.velocityY * this.mob.velocityY + this.mob.velocityZ * this.mob.velocityZ
-                    )
-                    * 6.0F;
+            float f = this.mob.m_64705399();
+            float g = f > 0.75F ? f / 2.0F : 0.75F - f / 2.0F;
+            Vec3d vec3d2 = this.mob.m_94091929();
+            if (Math.abs(vec3d2.x) > 0.2 || Math.abs(vec3d2.z) > 0.2) {
+                g = (float)(g * (vec3d2.length() * 6.0));
             }
 
             int i = 6;
-            Vec3d vec3d2 = this.path.getCurrentPos();
-            if (MathHelper.abs((float)(this.mob.x - (vec3d2.x + 0.5))) < f
-                && MathHelper.abs((float)(this.mob.z - (vec3d2.z + 0.5))) < f
-                && Math.abs(this.mob.y - vec3d2.y) < f * 2.0F) {
+            Vec3d vec3d3 = this.path.getCurrentPos();
+            if (Math.abs(this.mob.x - (vec3d3.x + 0.5)) < g && Math.abs(this.mob.z - (vec3d3.z + 0.5)) < g && Math.abs(this.mob.y - vec3d3.y) < g * 2.0F) {
                 this.path.advance();
             }
 
             for (int j = Math.min(this.path.getCurrentIndex() + 6, this.path.length() - 1); j > this.path.getCurrentIndex(); j--) {
-                vec3d2 = this.path.getPos(this.mob, j);
-                if (!(vec3d2.squaredDistanceTo(vec3d) > 36.0) && this.canMoveDirectly(vec3d, vec3d2, 0, 0, 0)) {
+                vec3d3 = this.path.getPos(this.mob, j);
+                if (!(vec3d3.squaredDistanceTo(vec3d) > 36.0) && this.canMoveDirectly(vec3d, vec3d3, 0, 0, 0)) {
                     this.path.setCurrentIndex(j);
                     break;
                 }

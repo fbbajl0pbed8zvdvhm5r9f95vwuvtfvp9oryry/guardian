@@ -14,6 +14,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -86,14 +87,16 @@ public class MagmaCubeEntity extends SlimeEntity {
 
     @Override
     protected void jump() {
-        this.velocityY = 0.42F + this.getSize() * 0.1F;
+        Vec3d vec3d = this.m_94091929();
+        this.m_32166403(vec3d.x, 0.42F + this.getSize() * 0.1F, vec3d.z);
         this.velocityDirty = true;
     }
 
     @Override
     protected void m_74407200(Tag<Fluid> tag) {
         if (tag == FluidTags.LAVA) {
-            this.velocityY = 0.22F + this.getSize() * 0.05F;
+            Vec3d vec3d = this.m_94091929();
+            this.m_32166403(vec3d.x, 0.22F + this.getSize() * 0.05F, vec3d.z);
             this.velocityDirty = true;
         } else {
             super.m_74407200(tag);

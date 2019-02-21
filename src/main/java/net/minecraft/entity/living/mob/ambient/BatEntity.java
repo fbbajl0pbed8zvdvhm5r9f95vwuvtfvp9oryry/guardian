@@ -20,6 +20,7 @@ import net.minecraft.unmapped.C_40419101;
 import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
@@ -101,12 +102,10 @@ public class BatEntity extends AmbientMobEntity {
     public void tick() {
         super.tick();
         if (this.isRoosting()) {
-            this.velocityX = 0.0;
-            this.velocityY = 0.0;
-            this.velocityZ = 0.0;
+            this.m_28162558(Vec3d.ZERO);
             this.y = MathHelper.floor(this.y) + 1.0 - this.m_94915055();
         } else {
-            this.velocityY *= 0.6F;
+            this.m_28162558(this.m_94091929().m_17023014(1.0, 0.6, 1.0));
         }
     }
 
@@ -145,10 +144,10 @@ public class BatEntity extends AmbientMobEntity {
             double d = this.hangPos.getX() + 0.5 - this.x;
             double e = this.hangPos.getY() + 0.1 - this.y;
             double f = this.hangPos.getZ() + 0.5 - this.z;
-            this.velocityX = this.velocityX + (Math.signum(d) * 0.5 - this.velocityX) * 0.1F;
-            this.velocityY = this.velocityY + (Math.signum(e) * 0.7F - this.velocityY) * 0.1F;
-            this.velocityZ = this.velocityZ + (Math.signum(f) * 0.5 - this.velocityZ) * 0.1F;
-            float g = (float)(MathHelper.fastAtan2(this.velocityZ, this.velocityX) * 180.0F / (float)Math.PI) - 90.0F;
+            Vec3d vec3d = this.m_94091929();
+            Vec3d vec3d2 = vec3d.add((Math.signum(d) * 0.5 - vec3d.x) * 0.1F, (Math.signum(e) * 0.7F - vec3d.y) * 0.1F, (Math.signum(f) * 0.5 - vec3d.z) * 0.1F);
+            this.m_28162558(vec3d2);
+            float g = (float)(MathHelper.fastAtan2(vec3d2.z, vec3d2.x) * 180.0F / (float)Math.PI) - 90.0F;
             float h = MathHelper.wrapDegrees(g - this.yaw);
             this.forwardSpeed = 0.5F;
             this.yaw += h;

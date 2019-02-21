@@ -2,10 +2,11 @@ package net.minecraft.entity.living.effect;
 
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AbstractEntityAttributeContainer;
+import net.minecraft.unmapped.C_54359974;
 
 public class HealthBoostStatusEffect extends StatusEffect {
-    public HealthBoostStatusEffect(boolean bl, int i) {
-        super(bl, i);
+    public HealthBoostStatusEffect(C_54359974 c_54359974, int i) {
+        super(c_54359974, i);
     }
 
     @Override
