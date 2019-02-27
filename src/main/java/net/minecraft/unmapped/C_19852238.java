@@ -23,6 +23,7 @@ import net.minecraft.entity.living.mob.monster.illager.VexEntity;
 import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -58,10 +59,20 @@ public class C_19852238 extends C_35862624 {
                 new C_45486138<>(
                     this,
                     PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.INVISIBILITY),
+                    SoundEvents.ENTITY_WANDERING_TRADER_DISAPPEARED,
                     c_19852238 -> !this.world.isSunny() && !c_19852238.isInvisible()
                 )
             );
-        this.goalSelector.addGoal(0, new C_45486138<>(this, new ItemStack(Items.MILK_BUCKET), c_19852238 -> this.world.isSunny() && c_19852238.isInvisible()));
+        this.goalSelector
+            .addGoal(
+                0,
+                new C_45486138<>(
+                    this,
+                    new ItemStack(Items.MILK_BUCKET),
+                    SoundEvents.ENTITY_WANDERING_TRADER_REAPPEARED,
+                    c_19852238 -> this.world.isSunny() && c_19852238.isInvisible()
+                )
+            );
         this.goalSelector.addGoal(1, new StopFollowingCustomerGoal(this));
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, ZombieEntity.class, 8.0F, 0.5, 0.5));
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, EvokerEntity.class, 12.0F, 0.5, 0.5));
@@ -194,6 +205,12 @@ public class C_19852238 extends C_35862624 {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_WANDERING_TRADER_DEATH;
+    }
+
+    @Override
+    protected SoundEvent m_47105887(ItemStack itemStack) {
+        Item item = itemStack.getItem();
+        return item == Items.MILK_BUCKET ? SoundEvents.ENTITY_WANDERING_TRADER_DRINK_MILK : SoundEvents.ENTITY_WANDERING_TRADER_DRINK_POTION;
     }
 
     @Override

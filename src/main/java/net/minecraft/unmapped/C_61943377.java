@@ -1,37 +1,29 @@
 package net.minecraft.unmapped;
 
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ArrowItem;
+import java.util.function.Predicate;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.tag.ItemTags;
 import net.minecraft.world.InteractionHand;
 
 public class C_61943377 extends Item {
+    public static final Predicate<ItemStack> f_08708715 = itemStack -> itemStack.getItem().is(ItemTags.ARROWS);
+    public static final Predicate<ItemStack> f_76695998 = f_08708715.or(itemStack -> itemStack.getItem() == Items.FIREWORKS);
+
     public C_61943377(Item.Properties properties) {
         super(properties);
     }
 
-    protected ItemStack m_15595176(PlayerEntity playerEntity) {
-        if (this.m_95555929(playerEntity.getItemInHand(InteractionHand.OFF_HAND))) {
-            return playerEntity.getItemInHand(InteractionHand.OFF_HAND);
+    public static ItemStack m_57582019(LivingEntity livingEntity, Predicate<ItemStack> predicate) {
+        if (predicate.test(livingEntity.getItemInHand(InteractionHand.OFF_HAND))) {
+            return livingEntity.getItemInHand(InteractionHand.OFF_HAND);
+        } else {
+            return predicate.test(livingEntity.getItemInHand(InteractionHand.MAIN_HAND))
+                ? livingEntity.getItemInHand(InteractionHand.MAIN_HAND)
+                : ItemStack.EMPTY;
         }
-
-        if (this.m_95555929(playerEntity.getItemInHand(InteractionHand.MAIN_HAND))) {
-            return playerEntity.getItemInHand(InteractionHand.MAIN_HAND);
-        }
-
-        for (int i = 0; i < playerEntity.inventory.getSize(); i++) {
-            ItemStack itemStack = playerEntity.inventory.getItem(i);
-            if (this.m_95555929(itemStack)) {
-                return itemStack;
-            }
-        }
-
-        return ItemStack.EMPTY;
-    }
-
-    protected boolean m_95555929(ItemStack itemStack) {
-        return itemStack.getItem() instanceof ArrowItem;
     }
 
     @Override

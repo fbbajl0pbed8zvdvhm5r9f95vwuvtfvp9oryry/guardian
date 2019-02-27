@@ -1,14 +1,11 @@
 package net.minecraft.client.entity.particle;
 
-import com.google.common.collect.Lists;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.particle.SimpleParticleType;
-import net.minecraft.unmapped.C_27478844;
 import net.minecraft.unmapped.C_36462708;
 import net.minecraft.unmapped.C_47379217;
-import net.minecraft.unmapped.C_82176092;
 import net.minecraft.unmapped.C_89347655;
 import net.minecraft.world.World;
 
@@ -67,8 +64,8 @@ public class SpellParticle extends C_36462708 {
     public static class AmbientFactory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_14332739;
 
-        public AmbientFactory(C_82176092 c_82176092) {
-            this.f_14332739 = c_82176092.m_25969236(Lists.reverse(C_27478844.f_23999170));
+        public AmbientFactory(C_89347655 c_89347655) {
+            this.f_14332739 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
@@ -83,8 +80,8 @@ public class SpellParticle extends C_36462708 {
     public static class EffectFactory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_51167745;
 
-        public EffectFactory(C_82176092 c_82176092) {
-            this.f_51167745 = c_82176092.m_25969236(Lists.reverse(C_27478844.f_23999170));
+        public EffectFactory(C_89347655 c_89347655) {
+            this.f_51167745 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
@@ -98,8 +95,8 @@ public class SpellParticle extends C_36462708 {
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_59252388;
 
-        public Factory(C_82176092 c_82176092) {
-            this.f_59252388 = c_82176092.m_25969236(Lists.reverse(C_27478844.f_23999170));
+        public Factory(C_89347655 c_89347655) {
+            this.f_59252388 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
@@ -111,8 +108,8 @@ public class SpellParticle extends C_36462708 {
     public static class InstantEffectFactory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_26009752;
 
-        public InstantEffectFactory(C_82176092 c_82176092) {
-            this.f_26009752 = c_82176092.m_25969236(Lists.reverse(C_27478844.f_50022924));
+        public InstantEffectFactory(C_89347655 c_89347655) {
+            this.f_26009752 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
@@ -124,8 +121,8 @@ public class SpellParticle extends C_36462708 {
     public static class WitchFactory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_51118635;
 
-        public WitchFactory(C_82176092 c_82176092) {
-            this.f_51118635 = c_82176092.m_25969236(Lists.reverse(C_27478844.f_50022924));
+        public WitchFactory(C_89347655 c_89347655) {
+            this.f_51118635 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {

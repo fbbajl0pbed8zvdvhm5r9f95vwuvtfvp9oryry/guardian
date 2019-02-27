@@ -1,8 +1,8 @@
 package net.minecraft.item;
 
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class GoldenAppleItem extends FoodItem {
@@ -11,10 +11,10 @@ public class GoldenAppleItem extends FoodItem {
     }
 
     @Override
-    protected void addEatEffects(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    protected void addEatEffects(ItemStack itemStack, World world, LivingEntity livingEntity) {
         if (!world.isClient) {
-            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 1));
-            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 2400, 0));
+            livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 1));
+            livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 2400, 0));
         }
     }
 }

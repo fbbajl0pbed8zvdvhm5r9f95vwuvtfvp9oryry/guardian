@@ -15,5 +15,8 @@ public interface C_17695012 {
 
     @Environment(EnvType.CLIENT)
     boolean m_77649850();
+
+    @Environment(EnvType.CLIENT)
+    void m_29451477();
 }
 

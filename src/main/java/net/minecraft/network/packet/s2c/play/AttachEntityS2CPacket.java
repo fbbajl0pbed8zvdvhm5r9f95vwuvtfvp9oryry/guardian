@@ -18,7 +18,7 @@ public class AttachEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     public AttachEntityS2CPacket(Entity entity, @Nullable Entity entity2) {
         this.id = entity.getNetworkId();
-        this.leashHolderId = entity2 != null ? entity2.getNetworkId() : -1;
+        this.leashHolderId = entity2 != null ? entity2.getNetworkId() : 0;
     }
 
     @Override

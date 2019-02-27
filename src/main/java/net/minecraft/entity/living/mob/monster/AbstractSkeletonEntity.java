@@ -32,7 +32,7 @@ import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.ProjectileUtils;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -40,6 +40,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_61943377;
 import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -175,7 +176,7 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
         if (this.world != null && !this.world.isClient) {
             this.goalSelector.removeGoal(this.meleeAttackGoal);
             this.goalSelector.removeGoal(this.rangeAttackGoal);
-            ItemStack itemStack = this.getItemInMainHand();
+            ItemStack itemStack = this.getItemInHand(ProjectileUtils.m_40931483(this, Items.BOW));
             if (itemStack.getItem() == Items.BOW) {
                 int i = 20;
                 if (this.world.getDifficulty() != Difficulty.HARD) {
@@ -192,7 +193,8 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
 
     @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
-        AbstractArrowEntity abstractArrowEntity = this.createArrowProjectile(f);
+        ItemStack itemStack = this.m_73736534();
+        AbstractArrowEntity abstractArrowEntity = this.createArrowProjectile(itemStack, f);
         double d = livingEntity.x - this.x;
         double e = livingEntity.getShape().minY + livingEntity.m_94915055() / 3.0F - abstractArrowEntity.y;
         double g = livingEntity.z - this.z;
@@ -202,10 +204,8 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
         this.world.addEntity(abstractArrowEntity);
     }
 
-    protected AbstractArrowEntity createArrowProjectile(float f) {
-        ArrowEntity arrowEntity = new ArrowEntity(this.world, this);
-        arrowEntity.applyEnchantmentEffects(this, f);
-        return arrowEntity;
+    protected AbstractArrowEntity createArrowProjectile(ItemStack itemStack, float f) {
+        return ProjectileUtils.m_26598141(this, itemStack, f);
     }
 
     @Override
@@ -217,7 +217,7 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
     @Override
     public void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack) {
         super.setEquipment(equipmentSlot, itemStack);
-        if (!this.world.isClient && equipmentSlot == EquipmentSlot.MAIN_HAND) {
+        if (!this.world.isClient) {
             this.updateAttackType();
         }
     }
@@ -241,6 +241,12 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
     @Override
     public void setAggressive(boolean bl) {
         this.syncedData.set(AGGRESSIVE, bl);
+    }
+
+    @Override
+    public ItemStack m_73736534() {
+        ItemStack itemStack = C_61943377.m_57582019(this, C_61943377.f_08708715);
+        return itemStack.isEmpty() ? new ItemStack(Items.ARROW) : itemStack;
     }
 }
 

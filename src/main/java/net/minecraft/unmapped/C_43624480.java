@@ -34,9 +34,12 @@ public class C_43624480 extends Overlay {
         this.f_66045331 = bl;
     }
 
+    public static void m_71071465(Minecraft minecraft) {
+        minecraft.getTextureManager().register(f_41876077, new C_43624480.C_27450608());
+    }
+
     @Override
     public void render(int i, int j, float f) {
-        this.f_52331677.getTextureManager().register(f_41876077, new C_43624480.C_27450608());
         int k = this.f_52331677.window.getGuiScaledWidth();
         int l = this.f_52331677.window.getGuiScaledHeight();
         long m = Utils.getTimeMillis();
@@ -85,6 +88,7 @@ public class C_43624480 extends Overlay {
         }
 
         if (this.f_07172125 == -1L && this.f_71851983.m_77649850() && (!this.f_66045331 || h >= 2.0F)) {
+            this.f_71851983.m_29451477();
             this.f_07172125 = Utils.getTimeMillis();
             this.f_95921069.run();
             if (this.f_52331677.screen != null) {

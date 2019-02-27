@@ -1,13 +1,10 @@
 package net.minecraft.client.entity.particle;
 
-import com.google.common.collect.Lists;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.particle.DustParticleOptions;
-import net.minecraft.unmapped.C_27478844;
 import net.minecraft.unmapped.C_36462708;
 import net.minecraft.unmapped.C_47379217;
-import net.minecraft.unmapped.C_82176092;
 import net.minecraft.unmapped.C_89347655;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -73,8 +70,8 @@ public class RedstoneParticle extends C_36462708 {
     public static class Factory implements ParticleFactory<DustParticleOptions> {
         private final C_89347655 f_75130261;
 
-        public Factory(C_82176092 c_82176092) {
-            this.f_75130261 = c_82176092.m_25969236(Lists.reverse(C_27478844.f_43546992));
+        public Factory(C_89347655 c_89347655) {
+            this.f_75130261 = c_89347655;
         }
 
         public Particle create(DustParticleOptions dustParticleOptions, World world, double d, double e, double f, double g, double h, double i) {

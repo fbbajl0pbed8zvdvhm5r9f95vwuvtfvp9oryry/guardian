@@ -1,6 +1,5 @@
 package net.minecraft.client.entity.particle;
 
-import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -17,11 +16,9 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.unmapped.C_27478844;
 import net.minecraft.unmapped.C_36462708;
 import net.minecraft.unmapped.C_47379217;
 import net.minecraft.unmapped.C_53306985;
-import net.minecraft.unmapped.C_82176092;
 import net.minecraft.unmapped.C_89347655;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -32,8 +29,8 @@ public class FireworksParticles {
     public static class C_24635875 implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_66563029;
 
-        public C_24635875(C_82176092 c_82176092) {
-            this.f_66563029 = c_82176092.m_49994395(C_27478844.f_71728451);
+        public C_24635875(C_89347655 c_89347655) {
+            this.f_66563029 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
@@ -47,8 +44,8 @@ public class FireworksParticles {
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_36794581;
 
-        public Factory(C_82176092 c_82176092) {
-            this.f_36794581 = c_82176092.m_25969236(Lists.reverse(C_27478844.f_46708645));
+        public Factory(C_89347655 c_89347655) {
+            this.f_36794581 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {

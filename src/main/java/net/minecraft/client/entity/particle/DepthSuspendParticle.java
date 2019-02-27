@@ -3,10 +3,8 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.particle.SimpleParticleType;
-import net.minecraft.unmapped.C_27478844;
 import net.minecraft.unmapped.C_36462708;
 import net.minecraft.unmapped.C_47379217;
-import net.minecraft.unmapped.C_82176092;
 import net.minecraft.unmapped.C_89347655;
 import net.minecraft.world.World;
 
@@ -56,8 +54,8 @@ public class DepthSuspendParticle extends C_36462708 {
     public static class C_71497934 implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_54136215;
 
-        public C_71497934(C_82176092 c_82176092) {
-            this.f_54136215 = c_82176092.m_49994395(C_27478844.f_33689738);
+        public C_71497934(C_89347655 c_89347655) {
+            this.f_54136215 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
@@ -73,8 +71,8 @@ public class DepthSuspendParticle extends C_36462708 {
     public static class DolphinFactory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_39942373;
 
-        public DolphinFactory(C_82176092 c_82176092) {
-            this.f_39942373 = c_82176092.m_49994395(C_27478844.f_25747752);
+        public DolphinFactory(C_89347655 c_89347655) {
+            this.f_39942373 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
@@ -91,8 +89,8 @@ public class DepthSuspendParticle extends C_36462708 {
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_32308940;
 
-        public Factory(C_82176092 c_82176092) {
-            this.f_32308940 = c_82176092.m_49994395(C_27478844.f_25747752);
+        public Factory(C_89347655 c_89347655) {
+            this.f_32308940 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
@@ -106,8 +104,8 @@ public class DepthSuspendParticle extends C_36462708 {
     public static class HappyFactory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_87332639;
 
-        public HappyFactory(C_82176092 c_82176092) {
-            this.f_87332639 = c_82176092.m_49994395(C_27478844.f_33689738);
+        public HappyFactory(C_89347655 c_89347655) {
+            this.f_87332639 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {

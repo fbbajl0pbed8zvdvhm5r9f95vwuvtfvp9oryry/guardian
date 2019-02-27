@@ -526,6 +526,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             this.openScreen(new TitleScreen(true));
         }
 
+        C_43624480.m_71071465(this);
         this.m_63463220(
             new C_43624480(this, this.resourceManager.m_24284863(Utils.m_82786589(), this, CompletableFuture.completedFuture(C_75765617.INSTANCE)), () -> {
                 if (SharedConstants.isDevelopment) {
@@ -793,7 +794,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
             this.worldRenderer.close();
             this.soundManager.close();
             this.packRepository.close();
-            this.particleManager.close();
+            this.particleManager.m_20124354();
             this.f_03548195.close();
             this.f_86430456.close();
             Utils.m_29048105();

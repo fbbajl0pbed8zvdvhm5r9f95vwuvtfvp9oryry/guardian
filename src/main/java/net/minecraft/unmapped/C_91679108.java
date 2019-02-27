@@ -10,6 +10,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
+import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -32,8 +33,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.entity.living.mob.monster.illager.IllagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.projectile.AbstractArrowEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.ProjectileUtils;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.BannerItem;
 import net.minecraft.item.Item;
@@ -141,9 +141,7 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
         } else if (this.m_59301958()) {
             return IllagerEntity.ArmPosition.CROSSBOW_CHARGE;
         } else {
-            return !this.getItemInMainHand().isEmpty() && this.getItemInMainHand().getItem() == Items.CROSSBOW
-                ? IllagerEntity.ArmPosition.CROSSBOW_HOLD
-                : IllagerEntity.ArmPosition.CROSSED;
+            return this.m_43128918(Items.CROSSBOW) ? IllagerEntity.ArmPosition.CROSSBOW_HOLD : IllagerEntity.ArmPosition.CROSSED;
         }
     }
 
@@ -218,24 +216,23 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
 
     @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
-        AbstractArrowEntity abstractArrowEntity = this.m_04572703(f);
-        double d = livingEntity.x - this.x;
-        double e = livingEntity.getShape().minY + livingEntity.m_94915055() / 3.0F - abstractArrowEntity.y;
-        double g = livingEntity.z - this.z;
-        double h = MathHelper.sqrt(d * d + g * g);
-        abstractArrowEntity.dispense(d, e + h * 0.2F, g, 1.6F, 14 - this.world.getDifficulty().getId() * 4);
-        this.playSound(SoundEvents.ITEM_CROSSBOW_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.world.addEntity(abstractArrowEntity);
+        ItemStack itemStack = this.getItemInHand(ProjectileUtils.m_40931483(this, Items.CROSSBOW));
+        if (this.m_43128918(Items.CROSSBOW)) {
+            C_83676245.m_16715835(this.world, this, itemStack, 1.6F, 14 - this.world.getDifficulty().getId() * 4);
+        }
+
         this.farFromPlayerTicks = 0;
-        C_83676245.m_88175886(this.getItemInMainHand(), false);
     }
 
-    protected AbstractArrowEntity m_04572703(float f) {
-        ArrowEntity arrowEntity = new ArrowEntity(this.world, this);
-        arrowEntity.m_35683353(true);
-        arrowEntity.m_62441230(SoundEvents.ITEM_CROSSBOW_HIT);
-        arrowEntity.applyEnchantmentEffects(this, f);
-        return arrowEntity;
+    @Override
+    public void m_67990380(LivingEntity livingEntity, ItemStack itemStack, Dispensable dispensable) {
+        Entity entity = (Entity)dispensable;
+        double d = livingEntity.x - this.x;
+        double e = livingEntity.getShape().minY + livingEntity.m_94915055() / 3.0F - entity.y;
+        double f = livingEntity.z - this.z;
+        double g = MathHelper.sqrt(d * d + f * f);
+        dispensable.dispense(d, e + g * 0.2F, f, 1.6F, 14 - this.world.getDifficulty().getId() * 4);
+        this.playSound(SoundEvents.ITEM_CROSSBOW_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
     }
 
     @Environment(EnvType.CLIENT)
@@ -311,6 +308,12 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
     @Override
     public boolean canDespawn(double d) {
         return super.canDespawn(d) && this.m_20193145().isEmpty();
+    }
+
+    @Override
+    public ItemStack m_73736534() {
+        ItemStack itemStack = C_61943377.m_57582019(this, C_61943377.f_76695998);
+        return itemStack.isEmpty() ? new ItemStack(Items.ARROW) : itemStack;
     }
 }
 

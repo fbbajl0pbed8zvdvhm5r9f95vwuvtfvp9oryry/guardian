@@ -8,6 +8,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.unmapped.C_39394311;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -44,20 +45,31 @@ public class FoodItem extends Item {
                 0.5F,
                 world.random.nextFloat() * 0.1F + 0.9F
             );
-            this.addEatEffects(itemStack, world, playerEntity);
             playerEntity.incrementStat(Stats.USED.get(this));
             if (playerEntity instanceof ServerPlayerEntity) {
                 CriterionTriggers.CONSUME_ITEM.run((ServerPlayerEntity)playerEntity, itemStack);
             }
+        } else if (livingEntity instanceof C_39394311) {
+            world.playSound(
+                null,
+                livingEntity.x,
+                livingEntity.y,
+                livingEntity.z,
+                SoundEvents.ENTITY_FOX_EAT,
+                SoundCategory.ANIMALS,
+                1.0F,
+                1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.4F
+            );
         }
 
+        this.addEatEffects(itemStack, world, livingEntity);
         itemStack.decrease(1);
         return itemStack;
     }
 
-    protected void addEatEffects(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    protected void addEatEffects(ItemStack itemStack, World world, LivingEntity livingEntity) {
         if (!world.isClient && this.effect != null && world.random.nextFloat() < this.effectChance) {
-            playerEntity.addStatusEffect(new StatusEffectInstance(this.effect));
+            livingEntity.addStatusEffect(new StatusEffectInstance(this.effect));
         }
     }
 

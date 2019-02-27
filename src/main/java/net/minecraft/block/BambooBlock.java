@@ -48,7 +48,7 @@ public class BambooBlock extends Block implements Fertilizable {
 
     @Override
     public boolean propagatesSkyLight(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return false;
+        return true;
     }
 
     @Override

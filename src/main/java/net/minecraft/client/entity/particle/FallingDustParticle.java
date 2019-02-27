@@ -1,6 +1,5 @@
 package net.minecraft.client.entity.particle;
 
-import com.google.common.collect.Lists;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,10 +8,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.particle.BlockParticleOptions;
-import net.minecraft.unmapped.C_27478844;
 import net.minecraft.unmapped.C_36462708;
 import net.minecraft.unmapped.C_47379217;
-import net.minecraft.unmapped.C_82176092;
 import net.minecraft.unmapped.C_89347655;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -73,8 +70,8 @@ public class FallingDustParticle extends C_36462708 {
     public static class Factory implements ParticleFactory<BlockParticleOptions> {
         private final C_89347655 f_15830347;
 
-        public Factory(C_82176092 c_82176092) {
-            this.f_15830347 = c_82176092.m_25969236(Lists.reverse(C_27478844.f_43546992));
+        public Factory(C_89347655 c_89347655) {
+            this.f_15830347 = c_89347655;
         }
 
         @Nullable

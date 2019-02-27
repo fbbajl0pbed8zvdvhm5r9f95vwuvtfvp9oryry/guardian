@@ -1,14 +1,11 @@
 package net.minecraft.client.entity.particle;
 
-import com.google.common.collect.Lists;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.SimpleParticleType;
-import net.minecraft.unmapped.C_27478844;
 import net.minecraft.unmapped.C_36462708;
 import net.minecraft.unmapped.C_47379217;
-import net.minecraft.unmapped.C_82176092;
 import net.minecraft.unmapped.C_89347655;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -83,8 +80,8 @@ public class CloudParticle extends C_36462708 {
     public static class C_76890541 implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_21190444;
 
-        public C_76890541(C_82176092 c_82176092) {
-            this.f_21190444 = c_82176092.m_25969236(Lists.reverse(C_27478844.f_43546992));
+        public C_76890541(C_89347655 c_89347655) {
+            this.f_21190444 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
@@ -99,8 +96,8 @@ public class CloudParticle extends C_36462708 {
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_85931303;
 
-        public Factory(C_82176092 c_82176092) {
-            this.f_85931303 = c_82176092.m_25969236(Lists.reverse(C_27478844.f_43546992));
+        public Factory(C_89347655 c_89347655) {
+            this.f_85931303 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {

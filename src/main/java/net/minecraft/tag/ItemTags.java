@@ -46,6 +46,7 @@ public class ItemTags {
     public static final Tag<Item> SIGNS = register("signs");
     public static final Tag<Item> MUSIC_DISCS = register("music_discs");
     public static final Tag<Item> COALS = register("coals");
+    public static final Tag<Item> ARROWS = register("arrows");
 
     public static void reset(TagCollection<Item> tagCollection) {
         all = tagCollection;

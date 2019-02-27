@@ -230,7 +230,7 @@ public class C_00947821 extends InventoryMenuScreen<C_50530478> {
             || !ItemStack.matches(itemStack3, this.f_71687435)
             || !ItemStack.matches(itemStack4, this.f_01865917)) {
             this.f_78425605 = !itemStack2.isEmpty() && !itemStack3.isEmpty() && itemStack4.isEmpty() && !this.f_15732936;
-            this.f_99580502 = !itemStack4.isEmpty() && !this.f_15732936;
+            this.f_99580502 = !this.f_15732936 && !itemStack4.isEmpty() && !itemStack2.isEmpty() && !itemStack3.isEmpty();
         }
 
         this.f_11478545 = itemStack2.copy();

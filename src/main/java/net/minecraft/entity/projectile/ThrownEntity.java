@@ -61,7 +61,8 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         return d < e * e;
     }
 
-    public void thrown(Entity entity, float f, float g, float h, float i, float j) {
+    @Override
+    public void setVelocity(Entity entity, float f, float g, float h, float i, float j) {
         float k = -MathHelper.sin(g * (float) (Math.PI / 180.0)) * MathHelper.cos(f * (float) (Math.PI / 180.0));
         float l = -MathHelper.sin((f + h) * (float) (Math.PI / 180.0));
         float m = MathHelper.cos(g * (float) (Math.PI / 180.0)) * MathHelper.cos(f * (float) (Math.PI / 180.0));

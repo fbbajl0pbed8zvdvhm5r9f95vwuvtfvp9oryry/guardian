@@ -119,6 +119,14 @@ public class C_77204483<S> implements C_17695012 {
         return this.f_09468671.isDone();
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void m_29451477() {
+        if (this.f_09468671.isCompletedExceptionally()) {
+            this.f_09468671.join();
+        }
+    }
+
     public interface C_12410409<S> {
         CompletableFuture<S> m_15782421(
             ResourceReloadListener.C_61012229 c_61012229,

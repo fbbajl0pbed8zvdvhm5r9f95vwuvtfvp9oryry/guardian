@@ -79,7 +79,10 @@ public class C_50530478 extends InventoryMenu {
             public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
                 C_50530478.this.f_36554556.removeItem(1);
                 C_50530478.this.f_70256630.removeItem(1);
-                C_50530478.this.f_06687106.m_59284026(0);
+                if (!C_50530478.this.f_36554556.hasItem() || !C_50530478.this.f_70256630.hasItem()) {
+                    C_50530478.this.f_06687106.m_59284026(0);
+                }
+
                 c_69568211.m_37657725((world, blockPos) -> world.playSound(null, blockPos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundCategory.BLOCKS, 1.0F, 1.0F));
                 return super.onItemRemoved(playerEntity, itemStack);
             }
@@ -110,9 +113,13 @@ public class C_50530478 extends InventoryMenu {
 
     @Override
     public boolean onButtonClick(PlayerEntity playerEntity, int i) {
-        this.f_06687106.m_59284026(i);
-        this.m_22464663();
-        return true;
+        if (i > 0 && i <= BannerPattern.f_07387760) {
+            this.f_06687106.m_59284026(i);
+            this.m_22464663();
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Override
@@ -209,36 +216,34 @@ public class C_50530478 extends InventoryMenu {
     }
 
     private void m_22464663() {
-        this.f_45167897.m_37657725((world, blockPos) -> {
-            if (this.f_06687106.m_76634887() > 0) {
-                ItemStack itemStack = this.f_36554556.getItem();
-                ItemStack itemStack2 = this.f_70256630.getItem();
-                ItemStack itemStack3 = ItemStack.EMPTY;
-                if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
-                    itemStack3 = itemStack.copy();
-                    itemStack3.setSize(1);
-                    BannerPattern bannerPattern = BannerPattern.values()[this.f_06687106.m_76634887()];
-                    DyeColor dyeColor = ((DyeItem)itemStack2.getItem()).getColor();
-                    NbtCompound nbtCompound = itemStack3.getOrCreateNbt("BlockEntityTag");
-                    NbtList nbtList;
-                    if (nbtCompound.contains("Patterns", 9)) {
-                        nbtList = nbtCompound.getList("Patterns", 10);
-                    } else {
-                        nbtList = new NbtList();
-                        nbtCompound.put("Patterns", nbtList);
-                    }
-
-                    NbtCompound nbtCompound2 = new NbtCompound();
-                    nbtCompound2.putString("Pattern", bannerPattern.getId());
-                    nbtCompound2.putInt("Color", dyeColor.getId());
-                    nbtList.add(nbtCompound2);
+        if (this.f_06687106.m_76634887() > 0) {
+            ItemStack itemStack = this.f_36554556.getItem();
+            ItemStack itemStack2 = this.f_70256630.getItem();
+            ItemStack itemStack3 = ItemStack.EMPTY;
+            if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
+                itemStack3 = itemStack.copy();
+                itemStack3.setSize(1);
+                BannerPattern bannerPattern = BannerPattern.values()[this.f_06687106.m_76634887()];
+                DyeColor dyeColor = ((DyeItem)itemStack2.getItem()).getColor();
+                NbtCompound nbtCompound = itemStack3.getOrCreateNbt("BlockEntityTag");
+                NbtList nbtList;
+                if (nbtCompound.contains("Patterns", 9)) {
+                    nbtList = nbtCompound.getList("Patterns", 10);
+                } else {
+                    nbtList = new NbtList();
+                    nbtCompound.put("Patterns", nbtList);
                 }
 
-                if (!ItemStack.matches(itemStack3, this.f_05084383.getItem())) {
-                    this.f_05084383.setItem(itemStack3);
-                }
+                NbtCompound nbtCompound2 = new NbtCompound();
+                nbtCompound2.putString("Pattern", bannerPattern.getId());
+                nbtCompound2.putInt("Color", dyeColor.getId());
+                nbtList.add(nbtCompound2);
             }
-        });
+
+            if (!ItemStack.matches(itemStack3, this.f_05084383.getItem())) {
+                this.f_05084383.setItem(itemStack3);
+            }
+        }
     }
 
     @Environment(EnvType.CLIENT)

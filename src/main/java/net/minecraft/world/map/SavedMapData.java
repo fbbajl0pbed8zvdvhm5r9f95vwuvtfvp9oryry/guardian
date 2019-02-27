@@ -118,6 +118,16 @@ public class SavedMapData extends SavedData {
         return nbtCompound;
     }
 
+    public void m_75514629(SavedMapData savedMapData) {
+        this.f_40964241 = true;
+        this.centerX = savedMapData.centerX;
+        this.centerZ = savedMapData.centerZ;
+        this.banners.putAll(savedMapData.banners);
+        this.decorations.putAll(savedMapData.decorations);
+        System.arraycopy(savedMapData.colors, 0, this.colors, 0, savedMapData.colors.length);
+        this.markDirty();
+    }
+
     public void tickHolder(PlayerEntity playerEntity, ItemStack itemStack) {
         if (!this.holdersByPlayer.containsKey(playerEntity)) {
             SavedMapData.Holder holder = new SavedMapData.Holder(playerEntity);

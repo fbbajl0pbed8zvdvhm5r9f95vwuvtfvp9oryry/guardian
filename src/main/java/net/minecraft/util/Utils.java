@@ -217,22 +217,21 @@ public class Utils {
     }
 
     public static <V> CompletableFuture<List<V>> m_53647348(List<? extends CompletableFuture<? extends V>> list) {
-        return list.stream()
-            .reduce(
-                CompletableFuture.completedFuture(Lists.newArrayList()),
-                (completableFuture, completableFuture2) -> completableFuture2.thenCombine(completableFuture, (object, listx) -> {
-                    List<V> list2 = Lists.newArrayListWithCapacity(listx.size() + 1);
-                    list2.addAll(listx);
-                    list2.add((V)object);
-                    return list2;
-                }),
-                (completableFuture, completableFuture2) -> completableFuture.thenCombine(completableFuture2, (listx, list2) -> {
-                    List<V> list3 = Lists.newArrayListWithCapacity(listx.size() + list2.size());
-                    list3.addAll(listx);
-                    list3.addAll(list2);
-                    return list3;
-                })
-            );
+        List<V> list2 = Lists.newArrayListWithCapacity(list.size());
+        CompletableFuture<?>[] completableFutures = new CompletableFuture[list.size()];
+        CompletableFuture<Void> completableFuture = new CompletableFuture<>();
+        list.forEach(completableFuture2 -> {
+            int i = list2.size();
+            list2.add(null);
+            completableFutures[i] = completableFuture2.whenComplete((object, throwable) -> {
+                if (throwable != null) {
+                    completableFuture.completeExceptionally(throwable);
+                } else {
+                    list2.set(i, (V)object);
+                }
+            });
+        });
+        return CompletableFuture.allOf(completableFutures).applyToEither(completableFuture, void_ -> list2);
     }
 
     public static <T> Stream<T> m_96782896(Optional<? extends T> optional) {
@@ -247,6 +246,10 @@ public class Utils {
         }
 
         return optional;
+    }
+
+    public static Runnable m_33086432(Runnable runnable, Supplier<String> supplier) {
+        return runnable;
     }
 
     enum IdentityStrategy implements Strategy<Object> {

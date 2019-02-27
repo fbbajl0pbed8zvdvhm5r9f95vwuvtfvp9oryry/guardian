@@ -6,6 +6,7 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.SlabType;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
@@ -102,6 +103,11 @@ public class SlabBlock extends Block implements C_95330409 {
     @Override
     public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
         return blockState.get(HALF) != SlabType.DOUBLE ? C_95330409.super.placeLiquid(worldAccess, blockPos, blockState, fluidState) : false;
+    }
+
+    @Override
+    public boolean canPlaceLiquid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+        return blockState.get(HALF) != SlabType.DOUBLE ? C_95330409.super.canPlaceLiquid(blockView, blockPos, blockState, fluid) : false;
     }
 
     @Override

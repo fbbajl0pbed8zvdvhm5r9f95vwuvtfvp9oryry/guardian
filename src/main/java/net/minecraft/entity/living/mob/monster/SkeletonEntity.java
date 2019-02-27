@@ -2,12 +2,7 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.projectile.AbstractArrowEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
-import net.minecraft.entity.projectile.SpectralArrowEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -49,23 +44,6 @@ public class SkeletonEntity extends AbstractSkeletonEntity {
                 this.dropItem(Items.SKELETON_SKULL);
             }
         }
-    }
-
-    @Override
-    protected AbstractArrowEntity createArrowProjectile(float f) {
-        ItemStack itemStack = this.getEquipment(EquipmentSlot.OFF_HAND);
-        if (itemStack.getItem() == Items.SPECTRAL_ARROW) {
-            SpectralArrowEntity spectralArrowEntity = new SpectralArrowEntity(this.world, this);
-            spectralArrowEntity.applyEnchantmentEffects(this, f);
-            return spectralArrowEntity;
-        }
-
-        AbstractArrowEntity abstractArrowEntity = super.createArrowProjectile(f);
-        if (itemStack.getItem() == Items.TIPPED_ARROW && abstractArrowEntity instanceof ArrowEntity) {
-            ((ArrowEntity)abstractArrowEntity).setEffects(itemStack);
-        }
-
-        return abstractArrowEntity;
     }
 }
 

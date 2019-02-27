@@ -95,6 +95,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
                 Items.RECORD_WAIT
             );
         this.getBuilder(ItemTags.COALS).add(Items.COAL, Items.CHARCOAL);
+        this.getBuilder(ItemTags.ARROWS).add(Items.ARROW, Items.TIPPED_ARROW, Items.SPECTRAL_ARROW);
     }
 
     protected void copy(Tag<Block> tag, Tag<Item> tag2) {

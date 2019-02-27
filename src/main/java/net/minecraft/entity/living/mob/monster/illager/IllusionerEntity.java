@@ -25,7 +25,7 @@ import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.ProjectileUtils;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -201,7 +201,7 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
 
     @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
-        AbstractArrowEntity abstractArrowEntity = this.createArrowProjectile(f);
+        AbstractArrowEntity abstractArrowEntity = ProjectileUtils.m_26598141(this, this.m_73736534(), f);
         double d = livingEntity.x - this.x;
         double e = livingEntity.getShape().minY + livingEntity.m_94915055() / 3.0F - abstractArrowEntity.y;
         double g = livingEntity.z - this.z;
@@ -211,21 +211,15 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
         this.world.addEntity(abstractArrowEntity);
     }
 
-    protected AbstractArrowEntity createArrowProjectile(float f) {
-        ArrowEntity arrowEntity = new ArrowEntity(this.world, this);
-        arrowEntity.applyEnchantmentEffects(this, f);
-        return arrowEntity;
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isAggressive() {
+        return this.isAggressive(1);
     }
 
     @Override
     public void setAggressive(boolean bl) {
         this.setAggressive(1, bl);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isAggressive() {
-        return this.isAggressive(1);
     }
 
     @Environment(EnvType.CLIENT)

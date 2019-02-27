@@ -35,7 +35,7 @@ public class EggItem extends Item {
         if (!world.isClient) {
             EggEntity eggEntity = new EggEntity(world, playerEntity);
             eggEntity.m_49164479(itemStack);
-            eggEntity.thrown(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 1.5F, 1.0F);
+            eggEntity.setVelocity(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 1.5F, 1.0F);
             world.addEntity(eggEntity);
         }
 

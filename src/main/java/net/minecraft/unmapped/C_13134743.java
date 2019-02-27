@@ -49,12 +49,14 @@ public class C_13134743 extends C_36462708 {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class C_53270990 extends C_13134743.C_88538034 {
-        public C_53270990(C_82176092 c_82176092) {
-            super(c_82176092);
+    public static class C_88538034 implements ParticleFactory<SimpleParticleType> {
+        private final C_89347655 f_77045913;
+
+        public C_88538034(C_89347655 c_89347655) {
+            this.f_77045913 = c_89347655;
         }
 
-        public Particle m_82977882(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+        public Particle m_30184232(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
             C_13134743 c_13134743 = new C_13134743(world, d, e, f, g, h, i, true);
             c_13134743.setAlpha(0.95F);
             c_13134743.m_63049113(this.f_77045913);
@@ -63,24 +65,17 @@ public class C_13134743 extends C_36462708 {
     }
 
     @Environment(EnvType.CLIENT)
-    abstract static class C_88538034 implements ParticleFactory<SimpleParticleType> {
-        protected final C_89347655 f_77045913;
+    public static class C_95757717 implements ParticleFactory<SimpleParticleType> {
+        private final C_89347655 f_98917444;
 
-        public C_88538034(C_82176092 c_82176092) {
-            this.f_77045913 = c_82176092.m_25969236(C_27478844.f_63616885);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class C_95757717 extends C_13134743.C_88538034 {
-        public C_95757717(C_82176092 c_82176092) {
-            super(c_82176092);
+        public C_95757717(C_89347655 c_89347655) {
+            this.f_98917444 = c_89347655;
         }
 
         public Particle m_05408751(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
             C_13134743 c_13134743 = new C_13134743(world, d, e, f, g, h, i, false);
             c_13134743.setAlpha(0.9F);
-            c_13134743.m_63049113(this.f_77045913);
+            c_13134743.m_63049113(this.f_98917444);
             return c_13134743;
         }
     }

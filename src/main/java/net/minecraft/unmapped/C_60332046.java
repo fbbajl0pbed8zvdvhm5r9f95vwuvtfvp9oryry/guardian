@@ -2,7 +2,6 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Either;
@@ -19,7 +18,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -76,18 +74,18 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     private static final Logger f_13317690 = LogManager.getLogger();
     public static final int f_58123094 = 33 + ChunkStatus.m_25463468();
     private final Long2ObjectLinkedOpenHashMap<ChunkHolder> f_81853488 = new Long2ObjectLinkedOpenHashMap<>();
+    private volatile Long2ObjectLinkedOpenHashMap<ChunkHolder> f_65841868 = this.f_81853488.clone();
+    private final LongSet f_45432423 = new LongOpenHashSet();
     private final ServerWorld f_90630102;
     private final ChunkMap f_63590765;
     private final Executor f_21090113;
     private final AbstractChunkGenerator<?> f_66075486;
     private final Supplier<SavedDataStorage> f_33846313;
-    private volatile Long2ObjectLinkedOpenHashMap<ChunkHolder> f_65841868 = this.f_81853488.clone();
     private final LongSet f_91766096 = new LongOpenHashSet();
     private boolean f_86418286;
     private final C_27540468 f_97153118;
     private final C_70178026<C_27540468.C_86767446<Runnable>> f_88160012;
     private final C_70178026<C_27540468.C_86767446<Runnable>> f_84918702;
-    private final Queue<Runnable> f_60046844 = Queues.newConcurrentLinkedQueue();
     private final C_27121018 f_62339408;
     private final C_60332046.C_58751600 f_35264413;
     private final AtomicInteger f_84319169 = new AtomicInteger();
@@ -321,6 +319,11 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                     completableFuture.thenAcceptAsync(chunkAccess -> {
                         if (chunkAccess != null) {
                             this.m_12093324(chunkAccess);
+                            if (this.f_45432423.remove(l) && chunkAccess instanceof WorldChunk) {
+                                WorldChunk worldChunk = (WorldChunk)chunkAccess;
+                                worldChunk.setLoaded(false);
+                                this.f_90630102.m_93850012(worldChunk);
+                            }
 
                             for (int ix = 0; ix < 16; ix++) {
                                 this.f_63590765.m_45169760(SectionPos.of(chunkAccess.getPos(), ix), true);
@@ -332,11 +335,6 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                     }, this.f_21090113);
                 }
             }
-        }
-
-        Runnable runnable;
-        while ((runnable = this.f_60046844.poll()) != null) {
-            runnable.run();
         }
     }
 
@@ -428,7 +426,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
 
                 worldChunk.m_26577299(() -> ChunkHolder.m_60429249(chunkHolder.m_45095840()));
                 worldChunk.load();
-                if (!worldChunk.isLoaded()) {
+                if (this.f_45432423.add(chunkPos.toLong())) {
                     worldChunk.setLoaded(true);
                     this.f_90630102.loadEntities(worldChunk.getBlockEntities().values());
 
@@ -457,16 +455,6 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
             return Either.left(worldChunk);
         }), runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, () -> this.f_21090113.execute(runnable))));
         return completableFuture2;
-    }
-
-    public void m_35498486(ChunkHolder chunkHolder) {
-        chunkHolder.m_41494639(ChunkStatus.FULL_CHUNK).thenAcceptAsync(either -> either.ifLeft(chunkAccess -> {
-            WorldChunk worldChunk = (WorldChunk)chunkAccess;
-            if (worldChunk.isLoaded()) {
-                worldChunk.setLoaded(false);
-                this.f_60046844.add(() -> this.f_90630102.m_93850012(worldChunk));
-            }
-        }), runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, () -> this.f_21090113.execute(runnable))));
     }
 
     public int m_79453447() {

@@ -4,8 +4,9 @@ import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
+import net.minecraft.entity.projectile.ProjectileUtils;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.world.InteractionHand;
 
 public class C_87220717<T extends MonsterEntity & RangedAttackMob & C_81770888> extends Goal {
     private final T f_92571406;
@@ -28,7 +29,7 @@ public class C_87220717<T extends MonsterEntity & RangedAttackMob & C_81770888> 
     }
 
     private boolean m_66997111() {
-        return !this.f_92571406.getItemInMainHand().isEmpty() && this.f_92571406.getItemInMainHand().getItem() == Items.CROSSBOW;
+        return this.f_92571406.m_43128918(Items.CROSSBOW);
     }
 
     @Override
@@ -69,14 +70,14 @@ public class C_87220717<T extends MonsterEntity & RangedAttackMob & C_81770888> 
             this.f_92571406.getLookControl().setLookatValues(livingEntity, 30.0F, 30.0F);
             if (this.f_89901410 == C_87220717.C_95958027.UNCHARGED) {
                 if (!bl3) {
-                    this.f_92571406.setHandInUse(InteractionHand.MAIN_HAND);
+                    this.f_92571406.setHandInUse(ProjectileUtils.m_40931483(this.f_92571406, Items.CROSSBOW));
                     this.f_89901410 = C_87220717.C_95958027.CHARGING;
                     this.f_92571406.m_52494842(true);
                 }
             } else if (this.f_89901410 == C_87220717.C_95958027.CHARGING) {
                 int i = this.f_92571406.getTicksUsingItem();
-                if (i >= C_83676245.m_22569727(this.f_92571406.getItemInMainHand())) {
-                    C_83676245.m_88175886(this.f_92571406.getItemInMainHand(), true);
+                ItemStack itemStack = this.f_92571406.getItemInUse();
+                if (i >= C_83676245.m_22569727(itemStack)) {
                     this.f_92571406.stopUsingItem();
                     this.f_89901410 = C_87220717.C_95958027.CHARGED;
                     this.f_16505016 = 20 + this.f_92571406.getRandom().nextInt(20);
@@ -89,7 +90,8 @@ public class C_87220717<T extends MonsterEntity & RangedAttackMob & C_81770888> 
                 }
             } else if (this.f_89901410 == C_87220717.C_95958027.READY_TO_ATTACK && bl) {
                 this.f_92571406.doRangedAttack(livingEntity, 1.0F);
-                C_83676245.m_88175886(this.f_92571406.getItemInMainHand(), false);
+                ItemStack itemStack2 = this.f_92571406.getItemInHand(ProjectileUtils.m_40931483(this.f_92571406, Items.CROSSBOW));
+                C_83676245.m_88175886(itemStack2, false);
                 this.f_89901410 = C_87220717.C_95958027.UNCHARGED;
             }
         }

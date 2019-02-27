@@ -4,10 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.tag.FluidTags;
-import net.minecraft.unmapped.C_27478844;
 import net.minecraft.unmapped.C_36462708;
 import net.minecraft.unmapped.C_47379217;
-import net.minecraft.unmapped.C_82176092;
 import net.minecraft.unmapped.C_89347655;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -60,8 +58,8 @@ public class WaterCurrentDownParticle extends C_36462708 {
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_54778590;
 
-        public Factory(C_82176092 c_82176092) {
-            this.f_54778590 = c_82176092.m_49994395(C_27478844.f_18295686);
+        public Factory(C_89347655 c_89347655) {
+            this.f_54778590 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {

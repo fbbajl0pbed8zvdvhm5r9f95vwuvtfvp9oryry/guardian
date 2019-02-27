@@ -10,7 +10,6 @@ import net.minecraft.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public class DynamicTexture extends AbstractTexture implements AutoCloseable {
-    @Nullable
     private NativeImage pixels;
 
     public DynamicTexture(NativeImage nativeImage) {

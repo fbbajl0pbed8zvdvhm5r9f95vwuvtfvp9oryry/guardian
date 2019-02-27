@@ -3,8 +3,6 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.particle.SimpleParticleType;
-import net.minecraft.unmapped.C_27478844;
-import net.minecraft.unmapped.C_82176092;
 import net.minecraft.unmapped.C_89347655;
 import net.minecraft.world.World;
 
@@ -24,8 +22,8 @@ public class WaterSplashParticle extends RainSplashParticle {
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_52400426;
 
-        public Factory(C_82176092 c_82176092) {
-            this.f_52400426 = c_82176092.m_25969236(C_27478844.f_24838539);
+        public Factory(C_89347655 c_89347655) {
+            this.f_52400426 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {

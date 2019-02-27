@@ -356,11 +356,7 @@ public class FilledMapItem extends NetworkSyncedItem {
             SavedMapData savedMapData2 = create(
                 itemStack2, world, 0, 0, savedMapData.scale, savedMapData.trackingPosition, savedMapData.unlimitedTracking, savedMapData.dimension
             );
-            savedMapData2.centerX = savedMapData.centerX;
-            savedMapData2.centerZ = savedMapData.centerZ;
-            savedMapData2.f_40964241 = true;
-            savedMapData2.markDirty();
-            System.arraycopy(savedMapData.colors, 0, savedMapData2.colors, 0, savedMapData.colors.length);
+            savedMapData2.m_75514629(savedMapData);
             return itemStack2;
         } else {
             return null;

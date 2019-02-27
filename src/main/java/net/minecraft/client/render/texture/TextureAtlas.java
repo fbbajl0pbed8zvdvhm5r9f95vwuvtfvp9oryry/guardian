@@ -21,6 +21,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.unmapped.C_74621486;
+import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -161,7 +162,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
                     }
 
                     concurrentLinkedQueue.add(textureAtlasSprite);
-                }));
+                }, Utils.m_82786589()));
             }
         }
 
@@ -181,7 +182,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
                     if (this.loadSprite(resourceManager, textureAtlasSprite)) {
                         concurrentLinkedQueue.add(textureAtlasSprite);
                     }
-                }));
+                }, Utils.m_82786589()));
             }
         }
 

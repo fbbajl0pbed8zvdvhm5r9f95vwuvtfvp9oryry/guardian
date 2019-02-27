@@ -3,10 +3,8 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.particle.SimpleParticleType;
-import net.minecraft.unmapped.C_27478844;
 import net.minecraft.unmapped.C_36462708;
 import net.minecraft.unmapped.C_47379217;
-import net.minecraft.unmapped.C_82176092;
 import net.minecraft.unmapped.C_89347655;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -64,8 +62,8 @@ public class NoteParticle extends C_36462708 {
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_90499442;
 
-        public Factory(C_82176092 c_82176092) {
-            this.f_90499442 = c_82176092.m_49994395(C_27478844.f_55843152);
+        public Factory(C_89347655 c_89347655) {
+            this.f_90499442 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {

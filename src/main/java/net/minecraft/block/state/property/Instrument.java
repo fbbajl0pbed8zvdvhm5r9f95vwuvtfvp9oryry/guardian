@@ -19,7 +19,13 @@ public enum Instrument implements StringSerializable {
     BELL("bell", SoundEvents.BLOCK_NOTE_BELL),
     GUITAR("guitar", SoundEvents.BLOCK_NOTE_GUITAR),
     CHIME("chime", SoundEvents.BLOCK_NOTE_CHIME),
-    XYLOPHONE("xylophone", SoundEvents.BLOCK_NOTE_XYLOPHONE);
+    XYLOPHONE("xylophone", SoundEvents.BLOCK_NOTE_XYLOPHONE),
+    IRON_XYLOPHONE("iron_xylophone", SoundEvents.BLOCK_NOTE_BLOCK_IRON_XYLOPHONE),
+    COW_BELL("cow_bell", SoundEvents.BLOCK_NOTE_BLOCK_COW_BELL),
+    DIDGERIDOO("didgeridoo", SoundEvents.BLOCK_NOTE_BLOCK_DIDGERIDOO),
+    BIT("bit", SoundEvents.BLOCK_NOTE_BLOCK_BIT),
+    BANJO("banjo", SoundEvents.BLOCK_NOTE_BLOCK_BANJO),
+    PLING("pling", SoundEvents.BLOCK_NOTE_PLING);
 
     private final String name;
     private final SoundEvent sound;
@@ -50,6 +56,18 @@ public enum Instrument implements StringSerializable {
             return CHIME;
         } else if (block == Blocks.BONE_BLOCK) {
             return XYLOPHONE;
+        } else if (block == Blocks.IRON_BLOCK) {
+            return IRON_XYLOPHONE;
+        } else if (block == Blocks.SOUL_SAND) {
+            return COW_BELL;
+        } else if (block == Blocks.PUMPKIN) {
+            return DIDGERIDOO;
+        } else if (block == Blocks.EMERALD_BLOCK) {
+            return BIT;
+        } else if (block == Blocks.HAY) {
+            return BANJO;
+        } else if (block == Blocks.GLOWSTONE) {
+            return PLING;
         } else {
             Material material = blockState.getMaterial();
             if (material == Material.STONE) {

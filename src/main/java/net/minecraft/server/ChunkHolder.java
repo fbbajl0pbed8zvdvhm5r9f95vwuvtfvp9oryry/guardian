@@ -276,10 +276,6 @@ public class ChunkHolder {
         ChunkHolder.C_75441385 c_754413852 = m_60429249(this.f_60002653);
         boolean bl3 = c_75441385.m_68311977(ChunkHolder.C_75441385.TICKING);
         boolean bl4 = c_754413852.m_68311977(ChunkHolder.C_75441385.TICKING);
-        if (chunkStatus.isAtLeast(ChunkStatus.FULL_CHUNK) && !chunkStatus2.isAtLeast(ChunkStatus.FULL_CHUNK)) {
-            c_60332046.m_35498486(this);
-        }
-
         if (bl2) {
             for (int i = bl ? chunkStatus.m_10947423() + 1 : 0; i <= chunkStatus2.m_10947423(); i++) {
                 this.m_76831749(f_53490783.get(i), c_60332046);

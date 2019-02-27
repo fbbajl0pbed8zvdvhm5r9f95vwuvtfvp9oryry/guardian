@@ -26,12 +26,10 @@ public abstract class MobRenderer<T extends MobEntity, M extends Model<T>> exten
     public boolean shouldRender(T mobEntity, Culler culler, double d, double e, double f) {
         if (super.shouldRender(mobEntity, culler, d, e, f)) {
             return true;
-        } else if (mobEntity.isLeashed() && mobEntity.getLeashHolder() != null) {
-            Entity entity = mobEntity.getLeashHolder();
-            return culler.isVisible(entity.getCullingShape());
-        } else {
-            return false;
         }
+
+        Entity entity = mobEntity.getLeashHolder();
+        return entity != null ? culler.isVisible(entity.getCullingShape()) : false;
     }
 
     public void render(T mobEntity, double d, double e, double f, float g, float h) {

@@ -1,11 +1,8 @@
 package net.minecraft.client.entity.particle;
 
-import com.google.common.collect.Lists;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.particle.SimpleParticleType;
-import net.minecraft.unmapped.C_27478844;
-import net.minecraft.unmapped.C_82176092;
 import net.minecraft.unmapped.C_89347655;
 import net.minecraft.world.World;
 
@@ -32,8 +29,8 @@ public class TotemParticle extends AnimatedParticle {
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         private final C_89347655 f_08657666;
 
-        public Factory(C_82176092 c_82176092) {
-            this.f_08657666 = c_82176092.m_25969236(Lists.reverse(C_27478844.f_12288505));
+        public Factory(C_89347655 c_89347655) {
+            this.f_08657666 = c_89347655;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {

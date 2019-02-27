@@ -4,9 +4,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.projectile.AbstractArrowEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
@@ -27,13 +24,6 @@ public class TippedArrowItem extends ArrowItem {
     }
 
     @Override
-    public AbstractArrowEntity asEntity(World world, ItemStack itemStack, LivingEntity livingEntity) {
-        ArrowEntity arrowEntity = new ArrowEntity(world, livingEntity);
-        arrowEntity.setEffects(itemStack);
-        return arrowEntity;
-    }
-
-    @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (this.isInCreativeModeTab(creativeModeTab)) {
             for (Potion potion : Registry.POTION) {
@@ -44,15 +34,15 @@ public class TippedArrowItem extends ArrowItem {
         }
     }
 
+    @Override
+    public String getTranslationKey(ItemStack itemStack) {
+        return PotionUtils.getPotion(itemStack).getName(this.getTranslationKey() + ".effect.");
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
         PotionUtils.buildTooltip(itemStack, list, 0.125F);
-    }
-
-    @Override
-    public String getTranslationKey(ItemStack itemStack) {
-        return PotionUtils.getPotion(itemStack).getName(this.getTranslationKey() + ".effect.");
     }
 }
 

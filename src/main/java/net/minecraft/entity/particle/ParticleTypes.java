@@ -13,7 +13,10 @@ public class ParticleTypes {
     public static final SimpleParticleType DAMAGE_INDICATOR = m_33457524("damage_indicator", true);
     public static final SimpleParticleType DRAGON_BREATH = m_33457524("dragon_breath", false);
     public static final SimpleParticleType DRIPPING_LAVA = m_33457524("dripping_lava", false);
+    public static final SimpleParticleType FALLING_LAVA = m_33457524("falling_lava", false);
+    public static final SimpleParticleType LANDING_LAVA = m_33457524("landing_lava", false);
     public static final SimpleParticleType DRIPPING_WATER = m_33457524("dripping_water", false);
+    public static final SimpleParticleType FALLING_WATER = m_33457524("falling_water", false);
     public static final ParticleType<DustParticleOptions> DUST = m_93178427("dust", DustParticleOptions.DESERIALIZER);
     public static final SimpleParticleType EFFECT = m_33457524("effect", false);
     public static final SimpleParticleType ELDER_GUARDIAN = m_33457524("elder_guardian", true);

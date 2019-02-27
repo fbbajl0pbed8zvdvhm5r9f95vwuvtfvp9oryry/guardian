@@ -99,7 +99,7 @@ public class LeadKnotEntity extends DecorationEntity {
             .m_64906942(MobEntity.class, new Box(this.x - 7.0, this.y - 7.0, this.z - 7.0, this.x + 7.0, this.y + 7.0, this.z + 7.0));
 
         for (MobEntity mobEntity : list) {
-            if (mobEntity.isLeashed() && mobEntity.getLeashHolder() == playerEntity) {
+            if (mobEntity.getLeashHolder() == playerEntity) {
                 mobEntity.attachLeash(this, true);
                 bl = true;
             }
