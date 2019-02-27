@@ -8,6 +8,7 @@ import net.minecraft.client.render.texture.SimpleTexture;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public class C_2001027 extends SimpleTexture {
@@ -35,7 +36,7 @@ public class C_2001027 extends SimpleTexture {
 
     @Override
     public void m_9242679(TextureManager textureManager, ResourceManager resourceManager, Identifier identifier, Executor executor) {
-        this.f_2465824 = CompletableFuture.supplyAsync(() -> SimpleTexture.C_9355505.m_2931065(resourceManager, this.location));
+        this.f_2465824 = CompletableFuture.supplyAsync(() -> SimpleTexture.C_9355505.m_2931065(resourceManager, this.location), Utils.m_5883471());
         this.f_2465824.thenRunAsync(() -> textureManager.register(this.location, this), executor);
     }
 }

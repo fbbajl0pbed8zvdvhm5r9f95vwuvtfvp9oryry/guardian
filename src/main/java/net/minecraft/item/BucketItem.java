@@ -144,11 +144,9 @@ public class BucketItem extends Item {
                     world.addParticle(ParticleTypes.LARGE_SMOKE, i + Math.random(), j + Math.random(), k + Math.random(), 0.0, 0.0, 0.0);
                 }
             } else if (blockState.getBlock() instanceof LiquidBlockContainer) {
-                if (!((LiquidBlockContainer)blockState.getBlock()).placeLiquid(world, blockPos, blockState, ((FlowingFluid)this.liquid).asSource(false))) {
-                    return false;
+                if (((LiquidBlockContainer)blockState.getBlock()).placeLiquid(world, blockPos, blockState, ((FlowingFluid)this.liquid).asSource(false))) {
+                    this.playEmptySound(playerEntity, world, blockPos);
                 }
-
-                this.playEmptySound(playerEntity, world, blockPos);
             } else {
                 if (!world.isClient && (bl || bl2) && !material.isLiquid()) {
                     world.breakBlock(blockPos, true);

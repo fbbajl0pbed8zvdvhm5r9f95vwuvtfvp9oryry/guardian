@@ -36,7 +36,7 @@ public class BowItem extends C_6060177 {
         if (livingEntity instanceof PlayerEntity) {
             PlayerEntity playerEntity = (PlayerEntity)livingEntity;
             boolean bl = playerEntity.abilities.creativeMode || EnchantmentHelper.getLevel(Enchantments.INFINITY, itemStack) > 0;
-            ItemStack itemStack2 = this.m_8671821(playerEntity);
+            ItemStack itemStack2 = playerEntity.m_8796546();
             if (!itemStack2.isEmpty() || bl) {
                 if (itemStack2.isEmpty()) {
                     itemStack2 = new ItemStack(Items.ARROW);
@@ -49,7 +49,7 @@ public class BowItem extends C_6060177 {
                     if (!world.isClient) {
                         ArrowItem arrowItem = (ArrowItem)(itemStack2.getItem() instanceof ArrowItem ? itemStack2.getItem() : Items.ARROW);
                         AbstractArrowEntity abstractArrowEntity = arrowItem.asEntity(world, itemStack2, playerEntity);
-                        abstractArrowEntity.shoot(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, f * 3.0F, 1.0F);
+                        abstractArrowEntity.setVelocity(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, f * 3.0F, 1.0F);
                         if (f == 1.0F) {
                             abstractArrowEntity.setCritical(true);
                         }
@@ -124,7 +124,7 @@ public class BowItem extends C_6060177 {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        boolean bl = !this.m_8671821(playerEntity).isEmpty();
+        boolean bl = !playerEntity.m_8796546().isEmpty();
         if (playerEntity.abilities.creativeMode || bl) {
             playerEntity.setHandInUse(interactionHand);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);

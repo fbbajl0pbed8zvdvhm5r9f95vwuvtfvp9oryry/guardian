@@ -35,8 +35,8 @@ public abstract class PathFinderMobEntity extends MobEntity {
     @Override
     protected void updateLeashStatus() {
         super.updateLeashStatus();
-        if (this.isLeashed() && this.getLeashHolder() != null && this.getLeashHolder().world == this.world) {
-            Entity entity = this.getLeashHolder();
+        Entity entity = this.getLeashHolder();
+        if (entity != null && entity.world == this.world) {
             this.m_0826963(new BlockPos((int)entity.x, (int)entity.y, (int)entity.z), 5);
             float f = this.distanceTo(entity);
             if (this instanceof TameableEntity && ((TameableEntity)this).isSitting()) {

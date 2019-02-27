@@ -49,9 +49,11 @@ public class C_0191314 extends C_3465323 {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class C_4040728 extends C_0191314.C_5835686 {
-        public C_4040728(C_9201077 c_9201077) {
-            super(c_9201077);
+    public static class C_5835686 implements ParticleFactory<SimpleParticleType> {
+        private final C_9875924 f_4613150;
+
+        public C_5835686(C_9875924 c_9875924) {
+            this.f_4613150 = c_9875924;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
@@ -63,24 +65,17 @@ public class C_0191314 extends C_3465323 {
     }
 
     @Environment(EnvType.CLIENT)
-    abstract static class C_5835686 implements ParticleFactory<SimpleParticleType> {
-        protected final C_9875924 f_4613150;
+    public static class C_6716143 implements ParticleFactory<SimpleParticleType> {
+        private final C_9875924 f_1340950;
 
-        public C_5835686(C_9201077 c_9201077) {
-            this.f_4613150 = c_9201077.register(C_3535095.f_3880475);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class C_6716143 extends C_0191314.C_5835686 {
-        public C_6716143(C_9201077 c_9201077) {
-            super(c_9201077);
+        public C_6716143(C_9875924 c_9875924) {
+            this.f_1340950 = c_9875924;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
             C_0191314 c_0191314 = new C_0191314(world, d, e, f, g, h, i, false);
             c_0191314.setAlpha(0.9F);
-            c_0191314.m_2412347(this.f_4613150);
+            c_0191314.m_2412347(this.f_1340950);
             return c_0191314;
         }
     }

@@ -55,6 +55,7 @@ public enum BannerPattern {
     MOJANG("mojang", "moj", new ItemStack(Items.ENCHANTED_GOLDEN_APPLE));
 
     public static final int f_2563250 = values().length;
+    public static final int f_0678379 = f_2563250 - 4 - 1;
     private final String name;
     private final String id;
     private final String[] patterns = new String[3];

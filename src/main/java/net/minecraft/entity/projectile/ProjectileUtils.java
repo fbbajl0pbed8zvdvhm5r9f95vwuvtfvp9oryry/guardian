@@ -8,6 +8,11 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.item.ArrowItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -17,6 +22,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public final class ProjectileUtils {
@@ -158,6 +164,25 @@ public final class ProjectileUtils {
 
         entity.pitch = MathHelper.m_0266501(f, entity.lastPitch, entity.pitch);
         entity.yaw = MathHelper.m_0266501(f, entity.lastYaw, entity.yaw);
+    }
+
+    public static InteractionHand m_2588314(LivingEntity livingEntity, Item item) {
+        return livingEntity.getItemInMainHand().getItem() == item ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+    }
+
+    public static AbstractArrowEntity m_3154237(LivingEntity livingEntity, ItemStack itemStack, float f) {
+        ArrowItem arrowItem = (ArrowItem)(itemStack.getItem() instanceof ArrowItem ? itemStack.getItem() : Items.ARROW);
+        AbstractArrowEntity abstractArrowEntity = arrowItem.asEntity(livingEntity.world, itemStack, livingEntity);
+        if (itemStack.getItem() == Items.SPECTRAL_ARROW) {
+            abstractArrowEntity.applyEnchantmentEffects(livingEntity, f);
+            return abstractArrowEntity;
+        }
+
+        if (itemStack.getItem() == Items.TIPPED_ARROW && abstractArrowEntity instanceof ArrowEntity) {
+            ((ArrowEntity)abstractArrowEntity).setEffects(itemStack);
+        }
+
+        return abstractArrowEntity;
     }
 }
 

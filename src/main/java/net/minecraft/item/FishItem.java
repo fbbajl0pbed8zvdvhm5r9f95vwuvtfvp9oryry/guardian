@@ -1,8 +1,8 @@
 package net.minecraft.item;
 
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class FishItem extends FoodItem {
@@ -27,15 +27,15 @@ public class FishItem extends FoodItem {
     }
 
     @Override
-    protected void addEatEffects(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    protected void addEatEffects(ItemStack itemStack, World world, LivingEntity livingEntity) {
         FishItem.Type type = FishItem.Type.byItem(itemStack);
-        if (type == FishItem.Type.PUFFERFISH) {
-            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 1200, 3));
-            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 300, 2));
-            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 300, 1));
+        if (!world.isClient && type == FishItem.Type.PUFFERFISH) {
+            livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 1200, 3));
+            livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 300, 2));
+            livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 300, 1));
         }
 
-        super.addEatEffects(itemStack, world, playerEntity);
+        super.addEatEffects(itemStack, world, livingEntity);
     }
 
     public enum Type {

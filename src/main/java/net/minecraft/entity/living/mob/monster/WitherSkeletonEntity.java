@@ -101,8 +101,8 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
     }
 
     @Override
-    protected AbstractArrowEntity createArrowProjectile(float f) {
-        AbstractArrowEntity abstractArrowEntity = super.createArrowProjectile(f);
+    protected AbstractArrowEntity createArrowProjectile(ItemStack itemStack, float f) {
+        AbstractArrowEntity abstractArrowEntity = super.createArrowProjectile(itemStack, f);
         abstractArrowEntity.setOnFireFor(100);
         return abstractArrowEntity;
     }

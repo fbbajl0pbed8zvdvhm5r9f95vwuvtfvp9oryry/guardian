@@ -506,7 +506,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     static class LlamaAttackWolfGoal extends ActiveTargetGoal<WolfEntity> {
         public LlamaAttackWolfGoal(LlamaEntity llamaEntity) {
-            super(llamaEntity, WolfEntity.class, 16, false, true, livingEntity -> ((WolfEntity)livingEntity).isTamed());
+            super(llamaEntity, WolfEntity.class, 16, false, true, livingEntity -> !((WolfEntity)livingEntity).isTamed());
         }
 
         @Override

@@ -137,7 +137,7 @@ public class FunctionManager implements C_4439974 {
             Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(PATH_PREFIX_LENGTH, string.length() - PATH_SUFFIX_LENGTH));
             list.add(
                 CompletableFuture.<List<String>>supplyAsync(() -> loadResource(resourceManager, identifier), SimpleResource.RESOURCE_IO)
-                    .thenApplyAsync(listx -> CommandFunction.of(identifier2, this, listx))
+                    .thenApplyAsync(listx -> CommandFunction.of(identifier2, this, listx), this.server.m_5516089())
                     .handle((commandFunction, throwable) -> this.loadFunction(commandFunction, throwable, identifier))
             );
         }

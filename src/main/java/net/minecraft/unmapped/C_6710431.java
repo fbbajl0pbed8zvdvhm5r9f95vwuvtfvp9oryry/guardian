@@ -55,9 +55,8 @@ import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
-import net.minecraft.entity.living.mob.water.CodEntity;
 import net.minecraft.entity.living.mob.water.FishEntity;
-import net.minecraft.entity.living.mob.water.SalmonEntity;
+import net.minecraft.entity.living.mob.water.SchoolingFishEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ItemParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -132,9 +131,7 @@ public class C_6710431 extends AnimalEntity {
             this, AnimalEntity.class, 10, false, false, livingEntity -> livingEntity instanceof ChickenEntity || livingEntity instanceof RabbitEntity
         );
         this.f_5993919 = new ActiveTargetGoal<>(this, TurtleEntity.class, 10, false, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER);
-        this.f_9871305 = new ActiveTargetGoal<>(
-            this, FishEntity.class, 20, false, false, livingEntity -> livingEntity instanceof CodEntity || livingEntity instanceof SalmonEntity
-        );
+        this.f_9871305 = new ActiveTargetGoal<>(this, FishEntity.class, 20, false, false, livingEntity -> livingEntity instanceof SchoolingFishEntity);
         this.goalSelector.addGoal(0, new C_6710431.C_2104111());
         this.goalSelector.addGoal(1, new C_6710431.C_9981121());
         this.goalSelector.addGoal(2, new C_6710431.C_0455928(2.2));
@@ -171,12 +168,12 @@ public class C_6710431 extends AnimalEntity {
 
     @Override
     public void mobTick() {
-        if (!this.world.isClient) {
+        if (!this.world.isClient && this.isLocallyControlled()) {
             this.f_4488338++;
-            if (this.m_3656386(this.getEquipment(EquipmentSlot.MAIN_HAND))) {
+            ItemStack itemStack = this.getEquipment(EquipmentSlot.MAIN_HAND);
+            if (this.m_3656386(itemStack)) {
                 if (this.f_4488338 > 600) {
-                    this.playSound(SoundEvents.f_7592356, 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
-                    this.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.EMPTY);
+                    itemStack.finishUsing(this.world, this);
                     this.f_4488338 = 0;
                 } else if (this.f_4488338 > 560 && this.random.nextFloat() < 0.1F) {
                     this.playSound(SoundEvents.f_7592356, 1.0F, 1.0F);
@@ -487,18 +484,21 @@ public class C_6710431 extends AnimalEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.isInWater() || this.getAttackTarget() != null || this.world.isThundering()) {
-            this.m_7119999();
-        }
+        if (this.isLocallyControlled()) {
+            boolean bl = this.isInWater();
+            if (bl || this.getAttackTarget() != null || this.world.isThundering()) {
+                this.m_7119999();
+            }
 
-        if (this.isSleeping()) {
-            this.m_9323446(false);
-        }
+            if (bl || this.isSleeping()) {
+                this.m_9323446(false);
+            }
 
-        if (this.m_2799996() && this.world.random.nextFloat() < 0.2F) {
-            BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
-            BlockState blockState = this.world.getBlockState(blockPos);
-            this.world.doEvent(2001, blockPos, Block.serialize(blockState));
+            if (this.m_2799996() && this.world.random.nextFloat() < 0.2F) {
+                BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
+                BlockState blockState = this.world.getBlockState(blockPos);
+                this.world.doEvent(2001, blockPos, Block.serialize(blockState));
+            }
         }
 
         this.f_6727829 = this.f_9136742;
@@ -911,6 +911,11 @@ public class C_6710431 extends AnimalEntity {
             super.start();
             C_6710431.this.m_6283300();
         }
+
+        @Override
+        public boolean canStart() {
+            return C_6710431.this.isInWater() && C_6710431.this.m_7604535() > 0.25 || C_6710431.this.isInLava();
+        }
     }
 
     class C_2173880 extends C_6710431.C_1878031 {
@@ -1185,24 +1190,25 @@ public class C_6710431 extends AnimalEntity {
         }
 
         protected void m_4876757() {
-            World world = this.entity.world;
-            BlockState blockState = world.getBlockState(this.target);
-            if (blockState.getBlock() == Blocks.SWEET_BERRY_BUSH) {
-                int i = blockState.get(BerryBushBlock.AGE);
-                blockState.set(BerryBushBlock.AGE, 1);
-                int j = 1 + world.random.nextInt(2) + (i == 3 ? 1 : 0);
-                ItemStack itemStack = C_6710431.this.getEquipment(EquipmentSlot.MAIN_HAND);
-                if (itemStack.isEmpty()) {
-                    C_6710431.this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.SWEET_BERRIES));
-                    j--;
-                }
+            if (C_6710431.this.world.getGameRules().getBoolean("mobGriefing")) {
+                BlockState blockState = C_6710431.this.world.getBlockState(this.target);
+                if (blockState.getBlock() == Blocks.SWEET_BERRY_BUSH) {
+                    int i = blockState.get(BerryBushBlock.AGE);
+                    blockState.set(BerryBushBlock.AGE, 1);
+                    int j = 1 + C_6710431.this.world.random.nextInt(2) + (i == 3 ? 1 : 0);
+                    ItemStack itemStack = C_6710431.this.getEquipment(EquipmentSlot.MAIN_HAND);
+                    if (itemStack.isEmpty()) {
+                        C_6710431.this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.SWEET_BERRIES));
+                        j--;
+                    }
 
-                if (j > 0) {
-                    Block.dropItem(world, this.target, new ItemStack(Items.SWEET_BERRIES, j));
-                }
+                    if (j > 0) {
+                        Block.dropItem(C_6710431.this.world, this.target, new ItemStack(Items.SWEET_BERRIES, j));
+                    }
 
-                C_6710431.this.playSound(SoundEvents.f_2689278, 1.0F, 1.0F);
-                world.setBlockState(this.target, blockState.set(BerryBushBlock.AGE, 1), 2);
+                    C_6710431.this.playSound(SoundEvents.f_2689278, 1.0F, 1.0F);
+                    C_6710431.this.world.setBlockState(this.target, blockState.set(BerryBushBlock.AGE, 1), 2);
+                }
             }
         }
 

@@ -5,8 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.unmapped.C_2206606;
 import net.minecraft.unmapped.C_3465323;
-import net.minecraft.unmapped.C_3535095;
-import net.minecraft.unmapped.C_9201077;
 import net.minecraft.unmapped.C_9875924;
 import net.minecraft.world.World;
 
@@ -89,8 +87,8 @@ public class EnchantingParticle extends C_3465323 {
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         private final C_9875924 f_7669342;
 
-        public Factory(C_9201077 c_9201077) {
-            this.f_7669342 = c_9201077.m_6444482(C_3535095.f_9499022);
+        public Factory(C_9875924 c_9875924) {
+            this.f_7669342 = c_9875924;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
@@ -104,8 +102,8 @@ public class EnchantingParticle extends C_3465323 {
     public static class NautilusFactory implements ParticleFactory<SimpleParticleType> {
         private final C_9875924 f_0440730;
 
-        public NautilusFactory(C_9201077 c_9201077) {
-            this.f_0440730 = c_9201077.register(C_3535095.f_5299641);
+        public NautilusFactory(C_9875924 c_9875924) {
+            this.f_0440730 = c_9875924;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {

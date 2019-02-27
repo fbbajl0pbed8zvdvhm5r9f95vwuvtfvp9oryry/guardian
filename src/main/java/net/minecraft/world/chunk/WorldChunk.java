@@ -579,10 +579,6 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
-    public boolean isLoaded() {
-        return this.loaded;
-    }
-
     public void setLoaded(boolean bl) {
         this.loaded = bl;
     }

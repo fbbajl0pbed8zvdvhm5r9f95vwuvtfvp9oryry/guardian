@@ -79,7 +79,10 @@ public class C_3067825 extends InventoryMenu {
             public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
                 C_3067825.this.f_0165735.removeItem(1);
                 C_3067825.this.f_4067225.removeItem(1);
-                C_3067825.this.f_7075633.m_0562644(0);
+                if (!C_3067825.this.f_0165735.hasItem() || !C_3067825.this.f_4067225.hasItem()) {
+                    C_3067825.this.f_7075633.m_0562644(0);
+                }
+
                 c_3672670.m_1622027((world, blockPos) -> world.playSound(null, blockPos, SoundEvents.f_8177619, SoundCategory.BLOCKS, 1.0F, 1.0F));
                 return super.onItemRemoved(playerEntity, itemStack);
             }
@@ -110,9 +113,13 @@ public class C_3067825 extends InventoryMenu {
 
     @Override
     public boolean onButtonClick(PlayerEntity playerEntity, int i) {
-        this.f_7075633.m_0562644(i);
-        this.m_8956193();
-        return true;
+        if (i > 0 && i <= BannerPattern.f_0678379) {
+            this.f_7075633.m_0562644(i);
+            this.m_8956193();
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Override
@@ -209,36 +216,34 @@ public class C_3067825 extends InventoryMenu {
     }
 
     private void m_8956193() {
-        this.f_1657408.m_1622027((world, blockPos) -> {
-            if (this.f_7075633.m_9095741() > 0) {
-                ItemStack itemStack = this.f_0165735.getItem();
-                ItemStack itemStack2 = this.f_4067225.getItem();
-                ItemStack itemStack3 = ItemStack.EMPTY;
-                if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
-                    itemStack3 = itemStack.copy();
-                    itemStack3.setSize(1);
-                    BannerPattern bannerPattern = BannerPattern.values()[this.f_7075633.m_9095741()];
-                    DyeColor dyeColor = ((DyeItem)itemStack2.getItem()).getColor();
-                    NbtCompound nbtCompound = itemStack3.getOrCreateNbt("BlockEntityTag");
-                    NbtList nbtList;
-                    if (nbtCompound.contains("Patterns", 9)) {
-                        nbtList = nbtCompound.getList("Patterns", 10);
-                    } else {
-                        nbtList = new NbtList();
-                        nbtCompound.put("Patterns", nbtList);
-                    }
-
-                    NbtCompound nbtCompound2 = new NbtCompound();
-                    nbtCompound2.putString("Pattern", bannerPattern.getId());
-                    nbtCompound2.putInt("Color", dyeColor.getId());
-                    nbtList.add(nbtCompound2);
+        if (this.f_7075633.m_9095741() > 0) {
+            ItemStack itemStack = this.f_0165735.getItem();
+            ItemStack itemStack2 = this.f_4067225.getItem();
+            ItemStack itemStack3 = ItemStack.EMPTY;
+            if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
+                itemStack3 = itemStack.copy();
+                itemStack3.setSize(1);
+                BannerPattern bannerPattern = BannerPattern.values()[this.f_7075633.m_9095741()];
+                DyeColor dyeColor = ((DyeItem)itemStack2.getItem()).getColor();
+                NbtCompound nbtCompound = itemStack3.getOrCreateNbt("BlockEntityTag");
+                NbtList nbtList;
+                if (nbtCompound.contains("Patterns", 9)) {
+                    nbtList = nbtCompound.getList("Patterns", 10);
+                } else {
+                    nbtList = new NbtList();
+                    nbtCompound.put("Patterns", nbtList);
                 }
 
-                if (!ItemStack.matches(itemStack3, this.f_4324140.getItem())) {
-                    this.f_4324140.setItem(itemStack3);
-                }
+                NbtCompound nbtCompound2 = new NbtCompound();
+                nbtCompound2.putString("Pattern", bannerPattern.getId());
+                nbtCompound2.putInt("Color", dyeColor.getId());
+                nbtList.add(nbtCompound2);
             }
-        });
+
+            if (!ItemStack.matches(itemStack3, this.f_4324140.getItem())) {
+                this.f_4324140.setItem(itemStack3);
+            }
+        }
     }
 
     @Environment(EnvType.CLIENT)

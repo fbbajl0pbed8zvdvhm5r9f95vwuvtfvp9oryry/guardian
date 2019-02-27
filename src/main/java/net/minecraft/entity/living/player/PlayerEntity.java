@@ -88,6 +88,7 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_6060177;
 import net.minecraft.unmapped.C_7147563;
 import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
@@ -2006,6 +2007,23 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public C_9864909 m_7463743(C_7147563 c_7147563) {
         return f_5969638.getOrDefault(c_7147563, f_4235846);
+    }
+
+    @Override
+    public ItemStack m_8796546() {
+        ItemStack itemStack = C_6060177.m_8583833(this, C_6060177.f_7724846);
+        if (!itemStack.isEmpty()) {
+            return itemStack;
+        }
+
+        for (int i = 0; i < this.inventory.getSize(); i++) {
+            ItemStack itemStack2 = this.inventory.getItem(i);
+            if (C_6060177.f_7724846.test(itemStack2)) {
+                return itemStack2;
+            }
+        }
+
+        return this.abilities.creativeMode ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
     }
 
     static class IsAngryAtPlayerPredicate implements Predicate<MonsterEntity> {

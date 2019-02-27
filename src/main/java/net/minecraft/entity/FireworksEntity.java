@@ -30,7 +30,7 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = C_5517963.class))
-public class FireworksEntity extends Entity implements C_5517963 {
+public class FireworksEntity extends Entity implements C_5517963, Dispensable {
     private static final DataAttribute<ItemStack> FIREWORKS_ITEM = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.ITEM_STACK);
     private static final DataAttribute<OptionalInt> ATTACHED_ENTITY_ID = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.f_3791518);
     private static final DataAttribute<Boolean> f_7887902 = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.BOOLEAN);
@@ -84,36 +84,6 @@ public class FireworksEntity extends Entity implements C_5517963 {
     public FireworksEntity(World world, ItemStack itemStack, double d, double e, double f, boolean bl) {
         this(world, d, e, f, itemStack);
         this.syncedData.set(f_7887902, bl);
-    }
-
-    public void m_4250522(Entity entity, float f, float g) {
-        Vec3d vec3d = new Vec3d(
-                -MathHelper.sin(f * (float) (Math.PI / 180.0)) * MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0)),
-                -MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0)),
-                MathHelper.cos(f * (float) (Math.PI / 180.0)) * MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0))
-            )
-            .normalize()
-            .add(this.random.nextGaussian() * 0.0075F * g, this.random.nextGaussian() * 0.0075F * g, this.random.nextGaussian() * 0.0075F * g);
-        float h = MathHelper.sqrt(m_5371521(vec3d));
-        this.yaw = (float)(MathHelper.fastAtan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(vec3d.y, h) * 180.0F / (float)Math.PI);
-        this.lastYaw = this.yaw;
-        this.lastPitch = this.pitch;
-        this.age = 0;
-        this.m_5189207(vec3d.add(entity.m_9899189()));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void lerpVelocity(double d, double e, double f) {
-        this.m_3016726(d, e, f);
-        if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
-            float g = MathHelper.sqrt(d * d + f * f);
-            this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
-            this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
-            this.lastYaw = this.yaw;
-            this.lastPitch = this.pitch;
-        }
     }
 
     @Override
@@ -217,6 +187,19 @@ public class FireworksEntity extends Entity implements C_5517963 {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void lerpVelocity(double d, double e, double f) {
+        this.m_3016726(d, e, f);
+        if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
+            float g = MathHelper.sqrt(d * d + f * f);
+            this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
+            this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
+            this.lastYaw = this.yaw;
+            this.lastPitch = this.pitch;
+        }
+    }
+
     private void m_7240504() {
         this.world.doEntityEvent(this, (byte)17);
         this.explode();
@@ -287,6 +270,18 @@ public class FireworksEntity extends Entity implements C_5517963 {
         return this.syncedData.get(f_7887902);
     }
 
+    @Override
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        nbtCompound.putInt("Life", this.age);
+        nbtCompound.putInt("LifeTime", this.maxAge);
+        ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
+        if (!itemStack.isEmpty()) {
+            nbtCompound.put("FireworksItem", itemStack.writeNbt(new NbtCompound()));
+        }
+
+        nbtCompound.putBoolean("ShotAtAngle", this.syncedData.get(f_7887902));
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -298,18 +293,6 @@ public class FireworksEntity extends Entity implements C_5517963 {
         }
 
         super.doEvent(b);
-    }
-
-    @Override
-    public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putInt("Life", this.age);
-        nbtCompound.putInt("LifeTime", this.maxAge);
-        ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
-        if (!itemStack.isEmpty()) {
-            nbtCompound.put("FireworksItem", itemStack.writeNbt(new NbtCompound()));
-        }
-
-        nbtCompound.putBoolean("ShotAtAngle", this.syncedData.get(f_7887902));
     }
 
     @Override
@@ -326,6 +309,11 @@ public class FireworksEntity extends Entity implements C_5517963 {
         }
     }
 
+    @Override
+    public boolean canBePunched() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getStatusEffect() {
@@ -334,13 +322,41 @@ public class FireworksEntity extends Entity implements C_5517963 {
     }
 
     @Override
-    public boolean canBePunched() {
-        return false;
+    public Packet<?> m_6528338() {
+        return new AddEntityS2CPacket(this);
     }
 
     @Override
-    public Packet<?> m_6528338() {
-        return new AddEntityS2CPacket(this);
+    public void dispense(double d, double e, double f, float g, float h) {
+        float i = MathHelper.sqrt(d * d + e * e + f * f);
+        d /= i;
+        e /= i;
+        f /= i;
+        d += this.random.nextGaussian() * 0.0075F * h;
+        e += this.random.nextGaussian() * 0.0075F * h;
+        f += this.random.nextGaussian() * 0.0075F * h;
+        d *= g;
+        e *= g;
+        f *= g;
+        this.m_3016726(d, e, f);
+    }
+
+    @Override
+    public void setVelocity(Entity entity, float f, float g, float h, float i, float j) {
+        Vec3d vec3d = new Vec3d(
+                -MathHelper.sin(g * (float) (Math.PI / 180.0)) * MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0)),
+                -MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0)),
+                MathHelper.cos(g * (float) (Math.PI / 180.0)) * MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0))
+            )
+            .normalize()
+            .add(this.random.nextGaussian() * 0.0075F * j, this.random.nextGaussian() * 0.0075F * j, this.random.nextGaussian() * 0.0075F * j);
+        float k = MathHelper.sqrt(m_5371521(vec3d));
+        this.yaw = (float)(MathHelper.fastAtan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(vec3d.y, k) * 180.0F / (float)Math.PI);
+        this.lastYaw = this.yaw;
+        this.lastPitch = this.pitch;
+        this.age = 0;
+        this.m_5189207(vec3d.add(entity.m_9899189()));
     }
 }
 

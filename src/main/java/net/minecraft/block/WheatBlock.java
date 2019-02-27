@@ -70,7 +70,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         super.tick(blockState, world, blockPos, random);
-        if (world.getLight(blockPos.up(), 0) >= 9) {
+        if (world.getLight(blockPos, 0) >= 9) {
             int i = this.getAge(blockState);
             if (i < this.getMaxAge()) {
                 float f = getGrowthSpeed(this, world, blockPos);

@@ -7,7 +7,6 @@ import com.mojang.datafixers.DataFixerBuilder;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import java.util.Objects;
-import java.util.concurrent.ForkJoinPool;
 import java.util.function.BiFunction;
 import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.TypeReferences;
@@ -113,6 +112,7 @@ import net.minecraft.unmapped.C_9521115;
 import net.minecraft.unmapped.C_9548373;
 import net.minecraft.unmapped.C_9587901;
 import net.minecraft.unmapped.C_9930848;
+import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.fixes.ArmorStandSilentFix;
 import net.minecraft.util.datafix.fixes.BannerColorFix;
 import net.minecraft.util.datafix.fixes.BedBlockEntityFix;
@@ -153,7 +153,7 @@ public class DataFixes {
     private static DataFixer buildDataFixer() {
         DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(SharedConstants.m_0171173().getWorldVersion());
         addFixes(dataFixerBuilder);
-        return dataFixerBuilder.build(ForkJoinPool.commonPool());
+        return dataFixerBuilder.build(Utils.m_5883471());
     }
 
     public static DataFixer getDataFixer() {

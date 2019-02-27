@@ -3,9 +3,9 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
+import net.minecraft.entity.projectile.ProjectileUtils;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.Items;
-import net.minecraft.world.InteractionHand;
 
 public class BowAttackGoal<T extends MonsterEntity & RangedAttackMob> extends Goal {
     private final T mobEntity;
@@ -36,7 +36,7 @@ public class BowAttackGoal<T extends MonsterEntity & RangedAttackMob> extends Go
     }
 
     protected boolean canDoRangedAttack() {
-        return !this.mobEntity.getItemInMainHand().isEmpty() && this.mobEntity.getItemInMainHand().getItem() == Items.BOW;
+        return this.mobEntity.m_8680917(Items.BOW);
     }
 
     @Override
@@ -121,7 +121,7 @@ public class BowAttackGoal<T extends MonsterEntity & RangedAttackMob> extends Go
                     }
                 }
             } else if (--this.attackCountdown <= 0 && this.targetVisibleTicks >= -60) {
-                this.mobEntity.setHandInUse(InteractionHand.MAIN_HAND);
+                this.mobEntity.setHandInUse(ProjectileUtils.m_2588314(this.mobEntity, Items.BOW));
             }
         }
     }

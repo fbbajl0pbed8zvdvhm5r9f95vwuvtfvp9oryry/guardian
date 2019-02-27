@@ -67,7 +67,7 @@ public class C_0605708 extends LlamaEntity {
     @Override
     protected void putPlayerOnBack(PlayerEntity playerEntity) {
         Entity entity = this.getLeashHolder();
-        if (!this.isLeashed() || !(entity instanceof C_0124228)) {
+        if (!(entity instanceof C_0124228)) {
             super.putPlayerOnBack(playerEntity);
         }
     }
@@ -75,7 +75,7 @@ public class C_0605708 extends LlamaEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.f_7677543 > 0 && --this.f_7677543 == 0 && this.isLeashed() && this.getLeashHolder() instanceof C_0124228) {
+        if (this.f_7677543 > 0 && --this.f_7677543 == 0 && this.getLeashHolder() instanceof C_0124228) {
             C_0124228 c_0124228 = (C_0124228)this.getLeashHolder();
             int i = c_0124228.m_3372540();
             if (i > 0) {
@@ -131,7 +131,7 @@ public class C_0605708 extends LlamaEntity {
         public void start() {
             this.mob.setAttackTarget(this.f_9880672);
             Entity entity = this.f_9834014.getLeashHolder();
-            if (C_0605708.this.isLeashed() && entity instanceof C_0124228) {
+            if (entity instanceof C_0124228) {
                 this.f_6285065 = ((C_0124228)entity).getLastAttackedTime();
             }
 

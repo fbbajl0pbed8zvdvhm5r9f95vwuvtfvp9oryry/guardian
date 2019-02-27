@@ -5,8 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.unmapped.C_2206606;
 import net.minecraft.unmapped.C_3465323;
-import net.minecraft.unmapped.C_3535095;
-import net.minecraft.unmapped.C_9201077;
 import net.minecraft.unmapped.C_9875924;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -64,11 +62,26 @@ public class CriticalHitParticle extends C_3465323 {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class C_4040728 implements ParticleFactory<SimpleParticleType> {
+        private final C_9875924 f_4060369;
+
+        public C_4040728(C_9875924 c_9875924) {
+            this.f_4060369 = c_9875924;
+        }
+
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            CriticalHitParticle criticalHitParticle = new CriticalHitParticle(world, d, e, f, g, h, i);
+            criticalHitParticle.m_2412347(this.f_4060369);
+            return criticalHitParticle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class DamageFactory implements ParticleFactory<SimpleParticleType> {
         private final C_9875924 f_3384087;
 
-        public DamageFactory(C_9201077 c_9201077) {
-            this.f_3384087 = c_9201077.m_6444482(C_3535095.f_0814309);
+        public DamageFactory(C_9875924 c_9875924) {
+            this.f_3384087 = c_9875924;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
@@ -80,26 +93,11 @@ public class CriticalHitParticle extends C_3465323 {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory<SimpleParticleType> {
-        private final C_9875924 f_5143798;
-
-        public Factory(C_9201077 c_9201077) {
-            this.f_5143798 = c_9201077.m_6444482(C_3535095.f_7890856);
-        }
-
-        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
-            CriticalHitParticle criticalHitParticle = new CriticalHitParticle(world, d, e, f, g, h, i);
-            criticalHitParticle.m_2412347(this.f_5143798);
-            return criticalHitParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     public static class MagicFactory implements ParticleFactory<SimpleParticleType> {
         private final C_9875924 f_8637765;
 
-        public MagicFactory(C_9201077 c_9201077) {
-            this.f_8637765 = c_9201077.m_6444482(C_3535095.f_9979254);
+        public MagicFactory(C_9875924 c_9875924) {
+            this.f_8637765 = c_9875924;
         }
 
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {

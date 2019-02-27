@@ -41,7 +41,7 @@ public class LeadItem extends Item {
         int k = blockPos.getZ();
 
         for (MobEntity mobEntity : world.m_8025410(MobEntity.class, new Box(i - 7.0, j - 7.0, k - 7.0, i + 7.0, j + 7.0, k + 7.0))) {
-            if (mobEntity.isLeashed() && mobEntity.getLeashHolder() == playerEntity) {
+            if (mobEntity.getLeashHolder() == playerEntity) {
                 if (leadKnotEntity == null) {
                     leadKnotEntity = LeadKnotEntity.getOrCreate(world, blockPos);
                 }

@@ -416,6 +416,11 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_NOTE_PLING = m_5166394("block.note_block.pling");
     public static final SoundEvent BLOCK_NOTE_SNARE = m_5166394("block.note_block.snare");
     public static final SoundEvent BLOCK_NOTE_XYLOPHONE = m_5166394("block.note_block.xylophone");
+    public static final SoundEvent f_8757726 = m_5166394("block.note_block.iron_xylophone");
+    public static final SoundEvent f_9105188 = m_5166394("block.note_block.cow_bell");
+    public static final SoundEvent f_1225753 = m_5166394("block.note_block.didgeridoo");
+    public static final SoundEvent f_1069254 = m_5166394("block.note_block.bit");
+    public static final SoundEvent f_6337584 = m_5166394("block.note_block.banjo");
     public static final SoundEvent f_7196974 = m_5166394("entity.ocelot.hurt");
     public static final SoundEvent f_9348792 = m_5166394("entity.ocelot.ambient");
     public static final SoundEvent f_7135389 = m_5166394("entity.ocelot.death");
@@ -699,8 +704,12 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_WATERLILY_PLACE = m_5166394("block.lily_pad.place");
     public static final SoundEvent f_3830947 = m_5166394("entity.wandering_trader.ambient");
     public static final SoundEvent f_1200243 = m_5166394("entity.wandering_trader.death");
+    public static final SoundEvent f_8646377 = m_5166394("entity.wandering_trader.disappeared");
+    public static final SoundEvent f_4837057 = m_5166394("entity.wandering_trader.drink_milk");
+    public static final SoundEvent f_5544401 = m_5166394("entity.wandering_trader.drink_potion");
     public static final SoundEvent f_5409720 = m_5166394("entity.wandering_trader.hurt");
     public static final SoundEvent f_2223700 = m_5166394("entity.wandering_trader.no");
+    public static final SoundEvent f_9394315 = m_5166394("entity.wandering_trader.reappeared");
     public static final SoundEvent f_3058631 = m_5166394("entity.wandering_trader.trade");
     public static final SoundEvent f_1867307 = m_5166394("entity.wandering_trader.yes");
     public static final SoundEvent BLOCK_WATER_AMBIENT = m_5166394("block.water.ambient");

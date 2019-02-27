@@ -88,8 +88,10 @@ public abstract class MobEntity extends LivingEntity {
     private final Map<PathBlockingType, Float> pathfindingPenalties = Maps.newEnumMap(PathBlockingType.class);
     private Identifier lootTable;
     private long lootTableSeed;
-    private boolean leashed;
+    @Nullable
     private Entity leashHolder;
+    private int f_5986856;
+    @Nullable
     private NbtCompound leashNbt;
     private BlockPos f_3360393 = BlockPos.ORIGIN;
     private float f_5981580 = -1.0F;
@@ -349,7 +351,6 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         nbtCompound.put("HandDropChances", nbtList4);
-        nbtCompound.putBoolean("Leashed", this.leashed);
         if (this.leashHolder != null) {
             NbtCompound nbtCompound4 = new NbtCompound();
             if (this.leashHolder instanceof LivingEntity) {
@@ -418,8 +419,7 @@ public abstract class MobEntity extends LivingEntity {
             }
         }
 
-        this.leashed = nbtCompound.getBoolean("Leashed");
-        if (this.leashed && nbtCompound.contains("Leash", 10)) {
+        if (nbtCompound.contains("Leash", 10)) {
             this.leashNbt = nbtCompound.getCompound("Leash");
         }
 
@@ -936,7 +936,7 @@ public abstract class MobEntity extends LivingEntity {
 
     @Override
     public final boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
-        if (this.isLeashed() && this.getLeashHolder() == playerEntity) {
+        if (this.getLeashHolder() == playerEntity) {
             this.detachLeash(true, !playerEntity.abilities.creativeMode);
             return true;
         } else {
@@ -989,20 +989,15 @@ public abstract class MobEntity extends LivingEntity {
             this.readLeashNbt();
         }
 
-        if (this.leashed) {
-            if (!this.isAlive()) {
-                this.detachLeash(true, true);
-            }
-
-            if (this.leashHolder == null || this.leashHolder.removed) {
+        if (this.leashHolder != null) {
+            if (!this.isAlive() || !this.leashHolder.isAlive()) {
                 this.detachLeash(true, true);
             }
         }
     }
 
     public void detachLeash(boolean bl, boolean bl2) {
-        if (this.leashed) {
-            this.leashed = false;
+        if (this.leashHolder != null) {
             this.teleporting = false;
             if (!(this.leashHolder instanceof PlayerEntity)) {
                 this.leashHolder.teleporting = false;
@@ -1024,15 +1019,19 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public boolean isLeashed() {
-        return this.leashed;
+        return this.leashHolder != null;
     }
 
+    @Nullable
     public Entity getLeashHolder() {
+        if (this.leashHolder == null && this.f_5986856 != 0 && this.world.isClient) {
+            this.leashHolder = this.world.getEntity(this.f_5986856);
+        }
+
         return this.leashHolder;
     }
 
     public void attachLeash(Entity entity, boolean bl) {
-        this.leashed = true;
         this.leashHolder = entity;
         this.teleporting = true;
         if (!(this.leashHolder instanceof PlayerEntity)) {
@@ -1048,6 +1047,12 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void m_5473890(int i) {
+        this.f_5986856 = i;
+        this.detachLeash(false, false);
+    }
+
     @Override
     public boolean startRiding(Entity entity, boolean bl) {
         boolean bl2 = super.startRiding(entity, bl);
@@ -1059,15 +1064,12 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     private void readLeashNbt() {
-        if (this.leashed && this.leashNbt != null) {
+        if (this.leashNbt != null && this.world instanceof ServerWorld) {
             if (this.leashNbt.hasUuid("UUID")) {
                 UUID uUID = this.leashNbt.getUuid("UUID");
-
-                for (LivingEntity livingEntity : this.world.m_8025410(LivingEntity.class, this.getShape().expand(10.0))) {
-                    if (livingEntity.getUuid().equals(uUID)) {
-                        this.attachLeash(livingEntity, true);
-                        break;
-                    }
+                Entity entity = ((ServerWorld)this.world).getEntity(uUID);
+                if (entity != null) {
+                    this.attachLeash(entity, true);
                 }
             } else if (this.leashNbt.contains("X", 99) && this.leashNbt.contains("Y", 99) && this.leashNbt.contains("Z", 99)) {
                 BlockPos blockPos = new BlockPos(this.leashNbt.getInt("X"), this.leashNbt.getInt("Y"), this.leashNbt.getInt("Z"));
@@ -1075,9 +1077,9 @@ public abstract class MobEntity extends LivingEntity {
             } else {
                 this.detachLeash(false, true);
             }
-        }
 
-        this.leashNbt = null;
+            this.leashNbt = null;
+        }
     }
 
     @Override
@@ -1163,17 +1165,17 @@ public abstract class MobEntity extends LivingEntity {
             g += EnchantmentHelper.getKnockbackLevel(this);
         }
 
+        int i = EnchantmentHelper.getFireAspectLevel(this);
+        if (i > 0) {
+            entity.setOnFireFor(i * 4);
+        }
+
         boolean bl = entity.takeDamage(DamageSource.mob(this), f);
         if (bl) {
             if (g > 0.0F && entity instanceof LivingEntity) {
                 ((LivingEntity)entity)
                     .applyKnockback(this, g * 0.5F, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)));
                 this.m_5189207(this.m_9899189().m_7068480(0.6, 1.0, 0.6));
-            }
-
-            int i = EnchantmentHelper.getFireAspectLevel(this);
-            if (i > 0) {
-                entity.setOnFireFor(i * 4);
             }
 
             if (entity instanceof PlayerEntity) {
@@ -1216,6 +1218,10 @@ public abstract class MobEntity extends LivingEntity {
         } else {
             this.m_5189207(this.m_9899189().add(0.0, 0.3, 0.0));
         }
+    }
+
+    public boolean m_8680917(Item item) {
+        return this.getItemInMainHand().getItem() == item || this.getItemInOffHand().getItem() == item;
     }
 }
 

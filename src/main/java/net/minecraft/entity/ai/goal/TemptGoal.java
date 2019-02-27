@@ -8,7 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.unmapped.C_8688443;
 
 public class TemptGoal extends Goal {
-    private static final C_8688443 f_2367293 = new C_8688443().m_6070274(10.0).m_4883603().m_0961017();
+    private static final C_8688443 f_2367293 = new C_8688443().m_6070274(10.0).m_4883603().m_0961017().m_5465426();
     protected final PathFinderMobEntity mob;
     private final double speed;
     private double targetX;

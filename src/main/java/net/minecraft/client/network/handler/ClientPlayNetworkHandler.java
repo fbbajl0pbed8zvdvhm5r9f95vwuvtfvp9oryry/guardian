@@ -954,13 +954,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleAttachEntity(AttachEntityS2CPacket attachEntityS2CPacket) {
         PacketUtils.ensureOnSameThread(attachEntityS2CPacket, this, this.minecraft);
         Entity entity = this.world.getEntity(attachEntityS2CPacket.getId());
-        Entity entity2 = this.world.getEntity(attachEntityS2CPacket.getLeashHolderId());
         if (entity instanceof MobEntity) {
-            if (entity2 != null) {
-                ((MobEntity)entity).attachLeash(entity2, false);
-            } else {
-                ((MobEntity)entity).detachLeash(false, false);
-            }
+            ((MobEntity)entity).m_5473890(attachEntityS2CPacket.getLeashHolderId());
         }
     }
 

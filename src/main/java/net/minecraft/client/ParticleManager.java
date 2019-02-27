@@ -1,16 +1,19 @@
 package net.minecraft.client;
 
+import com.google.common.base.Charsets;
 import com.google.common.collect.EvictingQueue;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
-import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.Tessellator;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -18,6 +21,9 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -74,11 +80,15 @@ import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.unmapped.C_0191314;
 import net.minecraft.unmapped.C_2206606;
-import net.minecraft.unmapped.C_8764643;
-import net.minecraft.unmapped.C_9201077;
+import net.minecraft.unmapped.C_5142493;
+import net.minecraft.unmapped.C_6493950;
 import net.minecraft.unmapped.C_9875924;
+import net.minecraft.util.JsonUtils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -90,7 +100,7 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class ParticleManager extends C_8764643 {
+public class ParticleManager implements ResourceReloadListener {
     private static final List<C_2206606> f_8113459 = ImmutableList.of(
         C_2206606.f_7709489, C_2206606.f_2208636, C_2206606.f_4999733, C_2206606.f_0247475, C_2206606.f_5866460
     );
@@ -101,116 +111,163 @@ public class ParticleManager extends C_8764643 {
     private final Random random = new Random();
     private final Int2ObjectMap<ParticleFactory<?>> factories = new Int2ObjectOpenHashMap<>();
     private final Queue<Particle> queue = Queues.newArrayDeque();
-    private final Set<Identifier> f_9010453 = Sets.newHashSet();
-
-    private C_9875924 m_0341751(Collection<Identifier> collection) {
-        if (collection.size() <= 1) {
-            Iterator<Identifier> iterator = collection.iterator();
-            final Identifier identifier = iterator.hasNext() ? iterator.next() : MissingTextureAtlasSprite.getLocation();
-            return new C_9875924() {
-                @Override
-                public TextureAtlasSprite m_1741368(int i, int j) {
-                    return ParticleManager.this.m_1380731(identifier);
-                }
-
-                @Override
-                public TextureAtlasSprite m_1473339(Random random) {
-                    return ParticleManager.this.m_1380731(identifier);
-                }
-            };
-        } else {
-            final List<Identifier> list = ImmutableList.copyOf(collection);
-            return new C_9875924() {
-                @Override
-                public TextureAtlasSprite m_1741368(int i, int j) {
-                    Identifier identifier = list.get(i * (list.size() - 1) / j);
-                    return ParticleManager.this.m_1380731(identifier);
-                }
-
-                @Override
-                public TextureAtlasSprite m_1473339(Random random) {
-                    Identifier identifier = list.get(random.nextInt(list.size()));
-                    return ParticleManager.this.m_1380731(identifier);
-                }
-            };
-        }
-    }
+    private final Map<Identifier, ParticleManager.C_5529309> f_4228922 = Maps.newHashMap();
+    private final TextureAtlas f_9857394 = new TextureAtlas("textures/particle");
 
     public ParticleManager(World world, TextureManager textureManager) {
-        super(textureManager, TextureAtlas.f_0408333, "textures/particle");
+        textureManager.register(TextureAtlas.f_0408333, this.f_9857394);
         this.world = world;
         this.textureManager = textureManager;
-        this.registerFactories(collection -> {
-            this.f_9010453.addAll(collection);
-            return this.m_0341751(collection);
-        });
+        this.registerFactories();
     }
 
-    @Override
-    protected Iterable<Identifier> m_3011828() {
-        return this.f_9010453;
-    }
-
-    private void registerFactories(C_9201077 c_9201077) {
-        this.register(ParticleTypes.AMBIENT_ENTITY_EFFECT, new SpellParticle.AmbientFactory(c_9201077));
-        this.register(ParticleTypes.ANGRY_VILLAGER, new EmotionParticle.AngryFactory(c_9201077));
+    private void registerFactories() {
+        this.m_7971707(ParticleTypes.AMBIENT_ENTITY_EFFECT, SpellParticle.AmbientFactory::new);
+        this.m_7971707(ParticleTypes.ANGRY_VILLAGER, EmotionParticle.AngryFactory::new);
         this.register(ParticleTypes.BARRIER, new BarrierParticle.Factory());
         this.register(ParticleTypes.BLOCK, new BlockParticle.Factory());
-        this.register(ParticleTypes.BUBBLE, new BubbleParticle.Factory(c_9201077));
-        this.register(ParticleTypes.BUBBLE_COLUMN_UP, new BubbleColumnParticle.Factory(c_9201077));
-        this.register(ParticleTypes.BUBBLE_POP, new BubblePopParticle.Factory(c_9201077));
-        this.register(ParticleTypes.f_4350464, new C_0191314.C_6716143(c_9201077));
-        this.register(ParticleTypes.f_6390083, new C_0191314.C_4040728(c_9201077));
-        this.register(ParticleTypes.CLOUD, new CloudParticle.Factory(c_9201077));
-        this.register(ParticleTypes.f_9081291, new DepthSuspendParticle.C_7791630(c_9201077));
-        this.register(ParticleTypes.CRIT, new CriticalHitParticle.Factory(c_9201077));
-        this.register(ParticleTypes.CURRENT_DOWN, new WaterCurrentDownParticle.Factory(c_9201077));
-        this.register(ParticleTypes.DAMAGE_INDICATOR, new CriticalHitParticle.DamageFactory(c_9201077));
-        this.register(ParticleTypes.DRAGON_BREATH, new DragonBreathParticle.Factory(c_9201077));
-        this.register(ParticleTypes.DOLPHIN, new DepthSuspendParticle.DolphinFactory(c_9201077));
-        this.register(ParticleTypes.DRIPPING_LAVA, new LiquidDripParticle.LavaFactory(c_9201077));
-        this.register(ParticleTypes.DRIPPING_WATER, new LiquidDripParticle.WaterFactory(c_9201077));
-        this.register(ParticleTypes.DUST, new RedstoneParticle.Factory(c_9201077));
-        this.register(ParticleTypes.EFFECT, new SpellParticle.Factory(c_9201077));
+        this.m_7971707(ParticleTypes.BUBBLE, BubbleParticle.Factory::new);
+        this.m_7971707(ParticleTypes.BUBBLE_COLUMN_UP, BubbleColumnParticle.Factory::new);
+        this.m_7971707(ParticleTypes.BUBBLE_POP, BubblePopParticle.Factory::new);
+        this.m_7971707(ParticleTypes.f_4350464, C_0191314.C_6716143::new);
+        this.m_7971707(ParticleTypes.f_6390083, C_0191314.C_5835686::new);
+        this.m_7971707(ParticleTypes.CLOUD, CloudParticle.Factory::new);
+        this.m_7971707(ParticleTypes.f_9081291, DepthSuspendParticle.C_7791630::new);
+        this.m_7971707(ParticleTypes.CRIT, CriticalHitParticle.C_4040728::new);
+        this.m_7971707(ParticleTypes.CURRENT_DOWN, WaterCurrentDownParticle.Factory::new);
+        this.m_7971707(ParticleTypes.DAMAGE_INDICATOR, CriticalHitParticle.DamageFactory::new);
+        this.m_7971707(ParticleTypes.DRAGON_BREATH, DragonBreathParticle.Factory::new);
+        this.m_7971707(ParticleTypes.DOLPHIN, DepthSuspendParticle.DolphinFactory::new);
+        this.m_7971707(ParticleTypes.DRIPPING_LAVA, LiquidDripParticle.LavaFactory::new);
+        this.m_7971707(ParticleTypes.f_6625501, LiquidDripParticle.C_1962217::new);
+        this.m_7971707(ParticleTypes.f_1413568, LiquidDripParticle.C_8789889::new);
+        this.m_7971707(ParticleTypes.DRIPPING_WATER, LiquidDripParticle.C_2260961::new);
+        this.m_7971707(ParticleTypes.f_8162066, LiquidDripParticle.WaterFactory::new);
+        this.m_7971707(ParticleTypes.DUST, RedstoneParticle.Factory::new);
+        this.m_7971707(ParticleTypes.EFFECT, SpellParticle.Factory::new);
         this.register(ParticleTypes.ELDER_GUARDIAN, new MobAppearanceParticle.Factory());
-        this.register(ParticleTypes.ENCHANTED_HIT, new CriticalHitParticle.MagicFactory(c_9201077));
-        this.register(ParticleTypes.ENCHANT, new EnchantingParticle.NautilusFactory(c_9201077));
-        this.register(ParticleTypes.END_ROD, new EndRodParticle.Factory(c_9201077));
-        this.register(ParticleTypes.ENTITY_EFFECT, new SpellParticle.EffectFactory(c_9201077));
+        this.m_7971707(ParticleTypes.ENCHANTED_HIT, CriticalHitParticle.MagicFactory::new);
+        this.m_7971707(ParticleTypes.ENCHANT, EnchantingParticle.NautilusFactory::new);
+        this.m_7971707(ParticleTypes.END_ROD, EndRodParticle.Factory::new);
+        this.m_7971707(ParticleTypes.ENTITY_EFFECT, SpellParticle.EffectFactory::new);
         this.register(ParticleTypes.EXPLOSION_EMITTER, new HugeExplosionParticle.Factory());
-        this.register(ParticleTypes.EXPLOSION, new LargeExplosionParticle.Factory(c_9201077));
-        this.register(ParticleTypes.FALLING_DUST, new FallingDustParticle.Factory(c_9201077));
-        this.register(ParticleTypes.FIREWORK, new FireworksParticles.Factory(c_9201077));
-        this.register(ParticleTypes.FISHING, new WakeParticle.Factory(c_9201077));
-        this.register(ParticleTypes.FLAME, new FlameParticle.Factory(c_9201077));
-        this.register(ParticleTypes.f_7844762, new FireworksParticles.C_4660324(c_9201077));
-        this.register(ParticleTypes.HAPPY_VILLAGER, new DepthSuspendParticle.HappyFactory(c_9201077));
-        this.register(ParticleTypes.HEART, new EmotionParticle.Factory(c_9201077));
-        this.register(ParticleTypes.INSTANT_EFFECT, new SpellParticle.InstantEffectFactory(c_9201077));
+        this.m_7971707(ParticleTypes.EXPLOSION, LargeExplosionParticle.Factory::new);
+        this.m_7971707(ParticleTypes.FALLING_DUST, FallingDustParticle.Factory::new);
+        this.m_7971707(ParticleTypes.FIREWORK, FireworksParticles.Factory::new);
+        this.m_7971707(ParticleTypes.FISHING, WakeParticle.Factory::new);
+        this.m_7971707(ParticleTypes.FLAME, FlameParticle.Factory::new);
+        this.m_7971707(ParticleTypes.f_7844762, FireworksParticles.C_4660324::new);
+        this.m_7971707(ParticleTypes.HAPPY_VILLAGER, DepthSuspendParticle.HappyFactory::new);
+        this.m_7971707(ParticleTypes.HEART, EmotionParticle.Factory::new);
+        this.m_7971707(ParticleTypes.INSTANT_EFFECT, SpellParticle.InstantEffectFactory::new);
         this.register(ParticleTypes.ITEM, new ItemParticle.Factory());
         this.register(ParticleTypes.ITEM_SLIME, new ItemParticle.SlimeBallFactory());
         this.register(ParticleTypes.ITEM_SNOWBALL, new ItemParticle.SnowballFactory());
-        this.register(ParticleTypes.LARGE_SMOKE, new LargeSmokeParticle.Factory(c_9201077));
-        this.register(ParticleTypes.LAVA, new LavaParticle.Factory(c_9201077));
-        this.register(ParticleTypes.MYCELIUM, new DepthSuspendParticle.Factory(c_9201077));
-        this.register(ParticleTypes.NAUTILUS, new EnchantingParticle.Factory(c_9201077));
-        this.register(ParticleTypes.NOTE, new NoteParticle.Factory(c_9201077));
-        this.register(ParticleTypes.POOF, new ExplosionParticle.Factory(c_9201077));
-        this.register(ParticleTypes.PORTAL, new PortalParticle.Factory(c_9201077));
-        this.register(ParticleTypes.RAIN, new RainSplashParticle.Factory(c_9201077));
-        this.register(ParticleTypes.SMOKE, new SmokeParticle.Factory(c_9201077));
-        this.register(ParticleTypes.f_6323916, new CloudParticle.C_5388741(c_9201077));
-        this.register(ParticleTypes.SPIT, new SpitParticle.Factory(c_9201077));
-        this.register(ParticleTypes.SWEEP_ATTACK, new SweepAttackParticle.Factory(c_9201077));
-        this.register(ParticleTypes.TOTEM_OF_UNDYING, new TotemParticle.Factory(c_9201077));
-        this.register(ParticleTypes.SQUID_INK, new SquidInkParticle.Factory(c_9201077));
-        this.register(ParticleTypes.SUSPENDED, new UnderwaterParticle.Factory(c_9201077));
-        this.register(ParticleTypes.SPLASH, new WaterSplashParticle.Factory(c_9201077));
-        this.register(ParticleTypes.WITCH, new SpellParticle.WitchFactory(c_9201077));
+        this.m_7971707(ParticleTypes.LARGE_SMOKE, LargeSmokeParticle.Factory::new);
+        this.m_7971707(ParticleTypes.LAVA, LavaParticle.Factory::new);
+        this.m_7971707(ParticleTypes.MYCELIUM, DepthSuspendParticle.Factory::new);
+        this.m_7971707(ParticleTypes.NAUTILUS, EnchantingParticle.Factory::new);
+        this.m_7971707(ParticleTypes.NOTE, NoteParticle.Factory::new);
+        this.m_7971707(ParticleTypes.POOF, ExplosionParticle.Factory::new);
+        this.m_7971707(ParticleTypes.PORTAL, PortalParticle.Factory::new);
+        this.m_7971707(ParticleTypes.RAIN, RainSplashParticle.Factory::new);
+        this.m_7971707(ParticleTypes.SMOKE, SmokeParticle.Factory::new);
+        this.m_7971707(ParticleTypes.f_6323916, CloudParticle.C_5388741::new);
+        this.m_7971707(ParticleTypes.SPIT, SpitParticle.Factory::new);
+        this.m_7971707(ParticleTypes.SWEEP_ATTACK, SweepAttackParticle.Factory::new);
+        this.m_7971707(ParticleTypes.TOTEM_OF_UNDYING, TotemParticle.Factory::new);
+        this.m_7971707(ParticleTypes.SQUID_INK, SquidInkParticle.Factory::new);
+        this.m_7971707(ParticleTypes.SUSPENDED, UnderwaterParticle.Factory::new);
+        this.m_7971707(ParticleTypes.SPLASH, WaterSplashParticle.Factory::new);
+        this.m_7971707(ParticleTypes.WITCH, SpellParticle.WitchFactory::new);
     }
 
-    public <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleFactory<T> particleFactory) {
+    private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleFactory<T> particleFactory) {
         this.factories.put(Registry.PARTICLE_TYPE.getId(particleType), particleFactory);
+    }
+
+    private <T extends ParticleOptions> void m_7971707(ParticleType<T> particleType, ParticleManager.C_7517929<T> c_7517929) {
+        ParticleManager.C_5529309 c_5529309 = new ParticleManager.C_5529309();
+        this.f_4228922.put(Registry.PARTICLE_TYPE.getKey(particleType), c_5529309);
+        this.factories.put(Registry.PARTICLE_TYPE.getId(particleType), c_7517929.create(c_5529309));
+    }
+
+    @Override
+    public CompletableFuture<Void> m_4229852(
+        ResourceReloadListener.C_4125937 c_4125937,
+        ResourceManager resourceManager,
+        C_5142493 c_5142493,
+        C_5142493 c_51424932,
+        Executor executor,
+        Executor executor2
+    ) {
+        Map<Identifier, List<Identifier>> map = Maps.newConcurrentMap();
+        CompletableFuture<?>[] completableFutures = Registry.PARTICLE_TYPE
+            .keySet()
+            .stream()
+            .map(identifier -> CompletableFuture.runAsync(() -> this.m_2368352(resourceManager, identifier, map), executor))
+            .toArray(CompletableFuture[]::new);
+        return CompletableFuture.allOf(completableFutures)
+            .thenApplyAsync(void_ -> {
+                c_5142493.start();
+                c_5142493.push("stitching");
+                Set<Identifier> set = map.values().stream().flatMap(Collection::stream).collect(Collectors.toSet());
+                TextureAtlas.C_5897828 c_5897828 = this.f_9857394.m_7090936(resourceManager, set, c_5142493);
+                c_5142493.pop();
+                c_5142493.stop();
+                return c_5897828;
+            }, executor)
+            .thenCompose(c_4125937::m_1060725)
+            .thenAcceptAsync(
+                c_5897828 -> {
+                    c_51424932.start();
+                    c_51424932.push("upload");
+                    this.f_9857394.m_3299210(c_5897828);
+                    c_51424932.swap("bindSpriteSets");
+                    TextureAtlasSprite textureAtlasSprite = this.f_9857394.getSprite(MissingTextureAtlasSprite.getLocation());
+                    map.forEach(
+                        (identifier, list) -> {
+                            ImmutableList<TextureAtlasSprite> immutableList = list.isEmpty()
+                                ? ImmutableList.of(textureAtlasSprite)
+                                : list.stream().map(this.f_9857394::getSprite).collect(ImmutableList.toImmutableList());
+                            this.f_4228922.get(identifier).m_5503881(immutableList);
+                        }
+                    );
+                    c_51424932.pop();
+                    c_51424932.stop();
+                },
+                executor2
+            );
+    }
+
+    public void m_4343355() {
+        this.f_9857394.clear();
+    }
+
+    private void m_2368352(ResourceManager resourceManager, Identifier identifier, Map<Identifier, List<Identifier>> map) {
+        Identifier identifier2 = new Identifier(identifier.getNamespace(), "particles/" + identifier.getPath() + ".json");
+
+        try (
+            Resource resource = resourceManager.getResource(identifier2);
+            Reader reader = new InputStreamReader(resource.asStream(), Charsets.UTF_8);
+        ) {
+            C_6493950 c_6493950 = C_6493950.m_9558484(JsonUtils.getJsonObject(reader));
+            List<Identifier> list = c_6493950.m_0431285();
+            boolean bl = this.f_4228922.containsKey(identifier);
+            if (list == null) {
+                if (bl) {
+                    throw new IllegalStateException("Missing texture list for particle " + identifier);
+                }
+            } else {
+                if (!bl) {
+                    throw new IllegalStateException("Redundant texture list for particle " + identifier);
+                }
+
+                map.put(identifier, list);
+            }
+        } catch (IOException iOException) {
+            throw new IllegalStateException("Failed to load description for particle " + identifier, iOException);
+        }
     }
 
     public void addEmitter(Entity entity, ParticleOptions particleOptions) {
@@ -419,6 +476,34 @@ public class ParticleManager extends C_8764643 {
 
     public String getDebugInfo() {
         return String.valueOf(this.particles.values().stream().mapToInt(Collection::size).sum());
+    }
+
+    @Environment(EnvType.CLIENT)
+    class C_5529309 implements C_9875924 {
+        private List<TextureAtlasSprite> f_6148917;
+
+        private C_5529309() {
+        }
+
+        @Override
+        public TextureAtlasSprite m_1741368(int i, int j) {
+            return this.f_6148917.get(i * (this.f_6148917.size() - 1) / j);
+        }
+
+        @Override
+        public TextureAtlasSprite m_1473339(Random random) {
+            return this.f_6148917.get(random.nextInt(this.f_6148917.size()));
+        }
+
+        public void m_5503881(List<TextureAtlasSprite> list) {
+            this.f_6148917 = ImmutableList.copyOf(list);
+        }
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    interface C_7517929<T extends ParticleOptions> {
+        ParticleFactory<T> create(C_9875924 c_9875924);
     }
 }
 
