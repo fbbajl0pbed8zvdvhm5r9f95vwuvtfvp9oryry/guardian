@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster.illager;
 
+import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -92,7 +93,7 @@ public abstract class IllagerSpellcaster extends IllagerEntity {
 
     public class LookAtTargetGoal extends Goal {
         public LookAtTargetGoal() {
-            this.setControls(3);
+            this.setControls(EnumSet.of(Goal.C_33472295.MOVE, Goal.C_33472295.LOOK));
         }
 
         @Override

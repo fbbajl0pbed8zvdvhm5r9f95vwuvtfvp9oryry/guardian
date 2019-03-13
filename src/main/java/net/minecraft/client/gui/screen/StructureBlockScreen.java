@@ -1,9 +1,7 @@
 package net.minecraft.client.gui.screen;
 
-import com.google.common.collect.Lists;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
-import java.util.List;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,17 +11,14 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.property.StructureBlockMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.StructureBlockC2SPacket;
+import net.minecraft.unmapped.C_01559903;
 import net.minecraft.util.math.BlockPos;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class StructureBlockScreen extends Screen {
-    private static final Logger LOGGER = LogManager.getLogger();
     private final StructureBlockEntity structureBlock;
     private BlockMirror initialMirror = BlockMirror.NONE;
     private BlockRotation initialRotation = BlockRotation.NONE;
@@ -41,21 +36,20 @@ public class StructureBlockScreen extends Screen {
     private TextFieldWidget integrityField;
     private TextFieldWidget seedField;
     private TextFieldWidget dataField;
-    private ButtonWidget doneButton;
-    private ButtonWidget cancelButton;
-    private ButtonWidget saveButton;
-    private ButtonWidget loadButton;
-    private ButtonWidget rot0Button;
-    private ButtonWidget rot90Button;
-    private ButtonWidget rot180Button;
-    private ButtonWidget rot270Button;
-    private ButtonWidget modeButton;
-    private ButtonWidget detectSizeButton;
-    private ButtonWidget ignoreEntitiesButton;
-    private ButtonWidget mirrorButton;
-    private ButtonWidget showAirToggle;
-    private ButtonWidget boundingBoxToggle;
-    private final List<TextFieldWidget> textFields = Lists.newArrayList();
+    private C_01559903 doneButton;
+    private C_01559903 cancelButton;
+    private C_01559903 saveButton;
+    private C_01559903 loadButton;
+    private C_01559903 rot0Button;
+    private C_01559903 rot90Button;
+    private C_01559903 rot180Button;
+    private C_01559903 rot270Button;
+    private C_01559903 modeButton;
+    private C_01559903 detectSizeButton;
+    private C_01559903 ignoreEntitiesButton;
+    private C_01559903 mirrorButton;
+    private C_01559903 showAirToggle;
+    private C_01559903 boundingBoxToggle;
     private final DecimalFormat decimalFormat = new DecimalFormat("0.0###");
 
     public StructureBlockScreen(StructureBlockEntity structureBlockEntity) {
@@ -96,62 +90,62 @@ public class StructureBlockScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.doneButton = this.addButton(new ButtonWidget(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done")) {
+        this.doneButton = this.addButton(new C_01559903(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 StructureBlockScreen.this.m_12491263();
             }
         });
-        this.cancelButton = this.addButton(new ButtonWidget(this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel")) {
+        this.cancelButton = this.addButton(new C_01559903(this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 StructureBlockScreen.this.m_70539593();
             }
         });
-        this.saveButton = this.addButton(new ButtonWidget(this.width / 2 + 4 + 100, 185, 50, 20, I18n.translate("structure_block.button.save")) {
+        this.saveButton = this.addButton(new C_01559903(this.width / 2 + 4 + 100, 185, 50, 20, I18n.translate("structure_block.button.save")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockMode.SAVE) {
                     StructureBlockScreen.this.m_05107985(StructureBlockEntity.UpdateType.SAVE_AREA);
                     StructureBlockScreen.this.minecraft.openScreen(null);
                 }
             }
         });
-        this.loadButton = this.addButton(new ButtonWidget(this.width / 2 + 4 + 100, 185, 50, 20, I18n.translate("structure_block.button.load")) {
+        this.loadButton = this.addButton(new C_01559903(this.width / 2 + 4 + 100, 185, 50, 20, I18n.translate("structure_block.button.load")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockMode.LOAD) {
                     StructureBlockScreen.this.m_05107985(StructureBlockEntity.UpdateType.LOAD_AREA);
                     StructureBlockScreen.this.minecraft.openScreen(null);
                 }
             }
         });
-        this.modeButton = this.addButton(new ButtonWidget(this.width / 2 - 4 - 150, 185, 50, 20, "MODE") {
+        this.modeButton = this.addButton(new C_01559903(this.width / 2 - 4 - 150, 185, 50, 20, "MODE") {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 StructureBlockScreen.this.structureBlock.cycleMode();
                 StructureBlockScreen.this.modeChanged();
             }
         });
-        this.detectSizeButton = this.addButton(new ButtonWidget(this.width / 2 + 4 + 100, 120, 50, 20, I18n.translate("structure_block.button.detect_size")) {
+        this.detectSizeButton = this.addButton(new C_01559903(this.width / 2 + 4 + 100, 120, 50, 20, I18n.translate("structure_block.button.detect_size")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockMode.SAVE) {
                     StructureBlockScreen.this.m_05107985(StructureBlockEntity.UpdateType.SCAN_AREA);
                     StructureBlockScreen.this.minecraft.openScreen(null);
                 }
             }
         });
-        this.ignoreEntitiesButton = this.addButton(new ButtonWidget(this.width / 2 + 4 + 100, 160, 50, 20, "ENTITIES") {
+        this.ignoreEntitiesButton = this.addButton(new C_01559903(this.width / 2 + 4 + 100, 160, 50, 20, "ENTITIES") {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 StructureBlockScreen.this.structureBlock.setIgnoreEntities(!StructureBlockScreen.this.structureBlock.ignoreEntities());
                 StructureBlockScreen.this.toggleIgnoreEntities();
             }
         });
-        this.mirrorButton = this.addButton(new ButtonWidget(this.width / 2 - 20, 185, 40, 20, "MIRROR") {
+        this.mirrorButton = this.addButton(new C_01559903(this.width / 2 - 20, 185, 40, 20, "MIRROR") {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 switch (StructureBlockScreen.this.structureBlock.getMirror()) {
                     case NONE:
                         StructureBlockScreen.this.structureBlock.setMirror(BlockMirror.LEFT_RIGHT);
@@ -166,49 +160,48 @@ public class StructureBlockScreen extends Screen {
                 StructureBlockScreen.this.cycleMirror();
             }
         });
-        this.showAirToggle = this.addButton(new ButtonWidget(this.width / 2 + 4 + 100, 80, 50, 20, "SHOWAIR") {
+        this.showAirToggle = this.addButton(new C_01559903(this.width / 2 + 4 + 100, 80, 50, 20, "SHOWAIR") {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 StructureBlockScreen.this.structureBlock.setShowAir(!StructureBlockScreen.this.structureBlock.showAir());
                 StructureBlockScreen.this.toggleShowAir();
             }
         });
-        this.boundingBoxToggle = this.addButton(new ButtonWidget(this.width / 2 + 4 + 100, 80, 50, 20, "SHOWBB") {
+        this.boundingBoxToggle = this.addButton(new C_01559903(this.width / 2 + 4 + 100, 80, 50, 20, "SHOWBB") {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 StructureBlockScreen.this.structureBlock.setShowBoundingBox(!StructureBlockScreen.this.structureBlock.showBoundingBox());
                 StructureBlockScreen.this.toggleBoundingBox();
             }
         });
-        this.rot0Button = this.addButton(new ButtonWidget(this.width / 2 - 1 - 40 - 1 - 40 - 20, 185, 40, 20, "0") {
+        this.rot0Button = this.addButton(new C_01559903(this.width / 2 - 1 - 40 - 1 - 40 - 20, 185, 40, 20, "0") {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 StructureBlockScreen.this.structureBlock.setRotation(BlockRotation.NONE);
                 StructureBlockScreen.this.updateRotationButtons();
             }
         });
-        this.rot90Button = this.addButton(new ButtonWidget(this.width / 2 - 1 - 40 - 20, 185, 40, 20, "90") {
+        this.rot90Button = this.addButton(new C_01559903(this.width / 2 - 1 - 40 - 20, 185, 40, 20, "90") {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 StructureBlockScreen.this.structureBlock.setRotation(BlockRotation.CLOCKWISE_90);
                 StructureBlockScreen.this.updateRotationButtons();
             }
         });
-        this.rot180Button = this.addButton(new ButtonWidget(this.width / 2 + 1 + 20, 185, 40, 20, "180") {
+        this.rot180Button = this.addButton(new C_01559903(this.width / 2 + 1 + 20, 185, 40, 20, "180") {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 StructureBlockScreen.this.structureBlock.setRotation(BlockRotation.CLOCKWISE_180);
                 StructureBlockScreen.this.updateRotationButtons();
             }
         });
-        this.rot270Button = this.addButton(new ButtonWidget(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20, "270") {
+        this.rot270Button = this.addButton(new C_01559903(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20, "270") {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 StructureBlockScreen.this.structureBlock.setRotation(BlockRotation.COUNTERCLOCKWISE_90);
                 StructureBlockScreen.this.updateRotationButtons();
             }
         });
-        this.textFields.clear();
         this.nameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 40, 300, 20) {
             @Override
             public boolean charTyped(char c, int i) {
@@ -217,46 +210,45 @@ public class StructureBlockScreen extends Screen {
         };
         this.nameField.setMaxLength(64);
         this.nameField.setText(this.structureBlock.getName());
-        this.textFields.add(this.nameField);
+        this.children.add(this.nameField);
         BlockPos blockPos = this.structureBlock.getStructurePos();
         this.posXField = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 80, 80, 20);
         this.posXField.setMaxLength(15);
         this.posXField.setText(Integer.toString(blockPos.getX()));
-        this.textFields.add(this.posXField);
+        this.children.add(this.posXField);
         this.posYField = new TextFieldWidget(this.textRenderer, this.width / 2 - 72, 80, 80, 20);
         this.posYField.setMaxLength(15);
         this.posYField.setText(Integer.toString(blockPos.getY()));
-        this.textFields.add(this.posYField);
+        this.children.add(this.posYField);
         this.posZField = new TextFieldWidget(this.textRenderer, this.width / 2 + 8, 80, 80, 20);
         this.posZField.setMaxLength(15);
         this.posZField.setText(Integer.toString(blockPos.getZ()));
-        this.textFields.add(this.posZField);
+        this.children.add(this.posZField);
         BlockPos blockPos2 = this.structureBlock.getSize();
         this.sizeXField = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 120, 80, 20);
         this.sizeXField.setMaxLength(15);
         this.sizeXField.setText(Integer.toString(blockPos2.getX()));
-        this.textFields.add(this.sizeXField);
+        this.children.add(this.sizeXField);
         this.sizeYField = new TextFieldWidget(this.textRenderer, this.width / 2 - 72, 120, 80, 20);
         this.sizeYField.setMaxLength(15);
         this.sizeYField.setText(Integer.toString(blockPos2.getY()));
-        this.textFields.add(this.sizeYField);
+        this.children.add(this.sizeYField);
         this.sizeZField = new TextFieldWidget(this.textRenderer, this.width / 2 + 8, 120, 80, 20);
         this.sizeZField.setMaxLength(15);
         this.sizeZField.setText(Integer.toString(blockPos2.getZ()));
-        this.textFields.add(this.sizeZField);
+        this.children.add(this.sizeZField);
         this.integrityField = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 120, 80, 20);
         this.integrityField.setMaxLength(15);
         this.integrityField.setText(this.decimalFormat.format(this.structureBlock.getIntegrity()));
-        this.textFields.add(this.integrityField);
+        this.children.add(this.integrityField);
         this.seedField = new TextFieldWidget(this.textRenderer, this.width / 2 - 72, 120, 80, 20);
         this.seedField.setMaxLength(31);
         this.seedField.setText(Long.toString(this.structureBlock.getSeed()));
-        this.textFields.add(this.seedField);
+        this.children.add(this.seedField);
         this.dataField = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 120, 240, 20);
         this.dataField.setMaxLength(128);
         this.dataField.setText(this.structureBlock.getStructureMetadata());
-        this.textFields.add(this.dataField);
-        this.children.addAll(this.textFields);
+        this.children.add(this.dataField);
         this.initialMirror = this.structureBlock.getMirror();
         this.cycleMirror();
         this.initialRotation = this.structureBlock.getRotation();
@@ -269,8 +261,7 @@ public class StructureBlockScreen extends Screen {
         this.toggleShowAir();
         this.initialShowBoundingBox = this.structureBlock.showBoundingBox();
         this.toggleBoundingBox();
-        this.nameField.setFocused(true);
-        this.setFocused(this.nameField);
+        this.m_79018430(this.nameField);
     }
 
     @Override
@@ -365,18 +356,7 @@ public class StructureBlockScreen extends Screen {
     }
 
     private void modeChanged() {
-        this.nameField.setFocused(false);
-        this.posXField.setFocused(false);
-        this.posYField.setFocused(false);
-        this.posZField.setFocused(false);
-        this.sizeXField.setFocused(false);
-        this.sizeYField.setFocused(false);
-        this.sizeZField.setFocused(false);
-        this.integrityField.setFocused(false);
-        this.seedField.setFocused(false);
-        this.dataField.setFocused(false);
         this.nameField.setVisible(false);
-        this.nameField.setFocused(false);
         this.posXField.setVisible(false);
         this.posYField.setVisible(false);
         this.posZField.setVisible(false);
@@ -500,59 +480,17 @@ public class StructureBlockScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (super.mouseClicked(d, e, i)) {
-            for (TextFieldWidget textFieldWidget : this.textFields) {
-                textFieldWidget.setFocused(this.getFocused() == textFieldWidget);
-            }
-
+    public boolean keyPressed(int i, int j, int k) {
+        if (super.keyPressed(i, j, k)) {
             return true;
-        } else {
+        }
+
+        if (i != 257 && i != 335) {
             return false;
         }
-    }
 
-    @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (i != 258) {
-            if (i != 257 && i != 335) {
-                return super.keyPressed(i, j, k);
-            }
-
-            this.m_12491263();
-            return true;
-        } else {
-            TextFieldWidget textFieldWidget = null;
-            TextFieldWidget textFieldWidget2 = null;
-
-            for (TextFieldWidget textFieldWidget3 : this.textFields) {
-                if (textFieldWidget != null && textFieldWidget3.isVisible()) {
-                    textFieldWidget2 = textFieldWidget3;
-                    break;
-                }
-
-                if (textFieldWidget3.isFocused() && textFieldWidget3.isVisible()) {
-                    textFieldWidget = textFieldWidget3;
-                }
-            }
-
-            if (textFieldWidget != null && textFieldWidget2 == null) {
-                for (TextFieldWidget textFieldWidget4 : this.textFields) {
-                    if (textFieldWidget4.isVisible() && textFieldWidget4 != textFieldWidget) {
-                        textFieldWidget2 = textFieldWidget4;
-                        break;
-                    }
-                }
-            }
-
-            if (textFieldWidget2 != null && textFieldWidget2 != textFieldWidget) {
-                textFieldWidget.setFocused(false);
-                textFieldWidget2.setFocused(true);
-                this.setFocused(textFieldWidget2);
-            }
-
-            return true;
-        }
+        this.m_12491263();
+        return true;
     }
 
     @Override

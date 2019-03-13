@@ -81,12 +81,16 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         hashMap.put(EntityType.ENDERMITE, SoundEvents.ENTITY_PARROT_IMITATE_ENDERMITE);
         hashMap.put(EntityType.EVOCATION_ILLAGER, SoundEvents.ENTITY_PARROT_IMITATE_EVOCATION_ILLAGER);
         hashMap.put(EntityType.GHAST, SoundEvents.ENTITY_PARROT_IMITATE_GHAST);
+        hashMap.put(EntityType.GUARDIAN, SoundEvents.ENTITY_PARROT_IMITATE_GUARDIAN);
         hashMap.put(EntityType.HUSK, SoundEvents.ENTITY_PARROT_IMITATE_HUSK);
         hashMap.put(EntityType.ILLUSION_ILLAGER, SoundEvents.ENTITY_PARROT_IMITATE_ILLUSION_ILLAGER);
         hashMap.put(EntityType.MAGMA_CUBE, SoundEvents.ENTITY_PARROT_IMITATE_MAGMACUBE);
         hashMap.put(EntityType.ZOMBIE_PIGMAN, SoundEvents.ENTITY_PARROT_IMITATE_ZOMBIE_PIGMAN);
+        hashMap.put(EntityType.PANDA, SoundEvents.ENTITY_PARROT_IMITATE_PANDA);
         hashMap.put(EntityType.PHANTOM, SoundEvents.ENTITY_PARROT_IMITATE_PHANTOM);
+        hashMap.put(EntityType.PILLAGER, SoundEvents.ENTITY_PARROT_IMITATE_PILLAGER);
         hashMap.put(EntityType.POLAR_BEAR, SoundEvents.ENTITY_PARROT_IMITATE_POLAR_BEAR);
+        hashMap.put(EntityType.RAVAGER, SoundEvents.ENTITY_PARROT_IMITATE_RAVAGER);
         hashMap.put(EntityType.SHULKER, SoundEvents.ENTITY_PARROT_IMITATE_SHULKER);
         hashMap.put(EntityType.SILVERFISH, SoundEvents.ENTITY_PARROT_IMITATE_SILVERFISH);
         hashMap.put(EntityType.SKELETON, SoundEvents.ENTITY_PARROT_IMITATE_SKELETON);
@@ -205,7 +209,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     }
 
     private static boolean shouldImitateNearbyMob(World world, Entity entity) {
-        if (!entity.isSilent() && world.random.nextInt(50) == 0) {
+        if (entity.isAlive() && !entity.isSilent() && world.random.nextInt(50) == 0) {
             List<MobEntity> list = world.m_07436051(MobEntity.class, entity.getShape().expand(20.0), CAN_IMITATE);
             if (!list.isEmpty()) {
                 MobEntity mobEntity = list.get(world.random.nextInt(list.size()));

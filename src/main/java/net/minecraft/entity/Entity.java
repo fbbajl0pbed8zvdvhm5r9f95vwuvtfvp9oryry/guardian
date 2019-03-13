@@ -1217,6 +1217,14 @@ public abstract class Entity implements Nameable, CommandSource {
         return new Vec3d(k * l, -m, j * l);
     }
 
+    public final Vec3d m_83872954(float f) {
+        return this.m_36712981(this.getPitch(f), this.getYaw(f));
+    }
+
+    protected final Vec3d m_36712981(float f, float g) {
+        return this.getRotationVector(f - 90.0F, g);
+    }
+
     public Vec3d getEyePosition(float f) {
         if (f == 1.0F) {
             return new Vec3d(this.x, this.y + this.getEyeHeight(), this.z);
@@ -2055,7 +2063,7 @@ public abstract class Entity implements Nameable, CommandSource {
             if (entity != null) {
                 entity.copyNbtFrom(this);
                 entity.refreshPositionAndAngles(blockPos, entity.yaw + f, entity.pitch);
-                this.m_28162558(vec3d);
+                entity.m_28162558(vec3d);
                 serverWorld2.m_20529987(entity);
             }
 

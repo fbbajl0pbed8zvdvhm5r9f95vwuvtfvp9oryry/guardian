@@ -18,7 +18,7 @@ public abstract class RealmsGuiEventListener {
         return false;
     }
 
-    public boolean m_71516961(double d) {
+    public boolean m_71516961(double d, double e, double f) {
         return false;
     }
 

@@ -135,10 +135,6 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
         }
     }
 
-    @Override
-    public void setVelocity(Entity entity, float f, float g, float h, float i, float j) {
-    }
-
     public void onCollision(HitResult hitResult) {
         HitResult.Type type = hitResult.getType();
         if (type == HitResult.Type.ENTITY && this.llama != null) {

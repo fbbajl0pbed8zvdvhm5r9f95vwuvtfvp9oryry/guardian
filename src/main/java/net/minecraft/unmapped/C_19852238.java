@@ -1,7 +1,6 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.Sets;
-import java.util.Set;
+import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -95,6 +94,11 @@ public class C_19852238 extends C_35862624 {
     }
 
     @Override
+    public boolean m_90346234() {
+        return false;
+    }
+
+    @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         boolean bl = itemStack.getItem() == Items.NAME_TAG;
@@ -114,7 +118,7 @@ public class C_19852238 extends C_35862624 {
 
             if (!this.world.isClient) {
                 this.setCustomer(playerEntity);
-                this.m_52922416(playerEntity, this.getDisplayName());
+                this.m_52922416(playerEntity, this.getDisplayName(), 1);
             }
 
             return true;
@@ -128,32 +132,13 @@ public class C_19852238 extends C_35862624 {
         C_15205734.C_45502249[] c_45502249s = C_15205734.f_19059951.get(1);
         C_15205734.C_45502249[] c_45502249s2 = C_15205734.f_19059951.get(2);
         if (c_45502249s != null && c_45502249s2 != null) {
-            Set<Integer> set = Sets.newHashSet();
-            if (c_45502249s.length > 5) {
-                while (set.size() < 5) {
-                    set.add(this.random.nextInt(c_45502249s.length));
-                }
-            } else {
-                for (int i = 0; i < c_45502249s.length; i++) {
-                    set.add(i);
-                }
-            }
-
             TradeOffers tradeOffers = this.getOffers();
-
-            for (Integer integer : set) {
-                C_15205734.C_45502249 c_45502249 = c_45502249s[integer];
-                TradeOffer tradeOffer = c_45502249.m_90671168(this, this.random);
-                if (tradeOffer != null) {
-                    tradeOffers.add(tradeOffer);
-                }
-            }
-
-            int j = this.random.nextInt(c_45502249s2.length);
-            C_15205734.C_45502249 c_455022492 = c_45502249s2[j];
-            TradeOffer tradeOffer2 = c_455022492.m_90671168(this, this.random);
-            if (tradeOffer2 != null) {
-                tradeOffers.add(tradeOffer2);
+            this.m_83547624(tradeOffers, c_45502249s, 5);
+            int i = this.random.nextInt(c_45502249s2.length);
+            C_15205734.C_45502249 c_45502249 = c_45502249s2[i];
+            TradeOffer tradeOffer = c_45502249.m_90671168(this, this.random);
+            if (tradeOffer != null) {
+                tradeOffers.add(tradeOffer);
             }
         }
     }
@@ -257,7 +242,7 @@ public class C_19852238 extends C_35862624 {
             this.f_12588684 = c_19852238;
             this.f_65201505 = d;
             this.f_45522987 = e;
-            this.setControls(1);
+            this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
         }
 
         @Override

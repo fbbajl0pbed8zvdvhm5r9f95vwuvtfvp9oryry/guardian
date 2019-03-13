@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
@@ -73,6 +74,7 @@ public class EndermanEntity extends MonsterEntity {
     @Override
     protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
+        this.goalSelector.addGoal(1, new EndermanEntity.C_97210515(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(7, new WaterAvoidingWanderAroundGoal(this, 1.0, 0.0F));
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
@@ -284,7 +286,14 @@ public class EndermanEntity extends MonsterEntity {
             return false;
         }
 
-        if (damageSource instanceof ProjectileDamageSource) {
+        if (!(damageSource instanceof ProjectileDamageSource) && damageSource != DamageSource.FIREWORKS) {
+            boolean bl = super.takeDamage(damageSource, f);
+            if (damageSource.bypassesArmor() && this.random.nextInt(10) != 0) {
+                this.teleport();
+            }
+
+            return bl;
+        } else {
             for (int i = 0; i < 64; i++) {
                 if (this.teleport()) {
                     return true;
@@ -292,18 +301,36 @@ public class EndermanEntity extends MonsterEntity {
             }
 
             return false;
-        } else {
-            boolean bl = super.takeDamage(damageSource, f);
-            if (damageSource.bypassesArmor() && this.random.nextInt(10) != 0) {
-                this.teleport();
-            }
-
-            return bl;
         }
     }
 
     public boolean isAngry() {
         return this.syncedData.get(ANGRY);
+    }
+
+    static class C_97210515 extends Goal {
+        private final EndermanEntity f_40754751;
+
+        public C_97210515(EndermanEntity endermanEntity) {
+            this.f_40754751 = endermanEntity;
+            this.setControls(EnumSet.of(Goal.C_33472295.JUMP, Goal.C_33472295.MOVE));
+        }
+
+        @Override
+        public boolean canStart() {
+            LivingEntity livingEntity = this.f_40754751.getAttackTarget();
+            if (!(livingEntity instanceof PlayerEntity)) {
+                return false;
+            }
+
+            double d = livingEntity.squaredDistanceTo(this.f_40754751);
+            return d > 256.0 ? false : this.f_40754751.isLookedAtBy((PlayerEntity)livingEntity);
+        }
+
+        @Override
+        public void start() {
+            this.f_40754751.getNavigation().stop();
+        }
     }
 
     static class LookAtPlayerGoal extends ActiveTargetGoal<PlayerEntity> {

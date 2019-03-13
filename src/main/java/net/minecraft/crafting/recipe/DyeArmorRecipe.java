@@ -44,70 +44,30 @@ public class DyeArmorRecipe extends CustomRecipe {
     }
 
     public ItemStack getResult(CraftingInventory craftingInventory) {
+        List<DyeItem> list = Lists.newArrayList();
         ItemStack itemStack = ItemStack.EMPTY;
-        int[] is = new int[3];
-        int i = 0;
-        int j = 0;
-        DyeableArmorItem dyeableArmorItem = null;
 
-        for (int k = 0; k < craftingInventory.getSize(); k++) {
-            ItemStack itemStack2 = craftingInventory.getItem(k);
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack2 = craftingInventory.getItem(i);
             if (!itemStack2.isEmpty()) {
                 Item item = itemStack2.getItem();
                 if (item instanceof DyeableArmorItem) {
-                    dyeableArmorItem = (DyeableArmorItem)item;
                     if (!itemStack.isEmpty()) {
                         return ItemStack.EMPTY;
                     }
 
                     itemStack = itemStack2.copy();
-                    itemStack.setSize(1);
-                    if (dyeableArmorItem.hasColor(itemStack2)) {
-                        int l = dyeableArmorItem.getColor(itemStack);
-                        float f = (l >> 16 & 0xFF) / 255.0F;
-                        float g = (l >> 8 & 0xFF) / 255.0F;
-                        float h = (l & 0xFF) / 255.0F;
-                        i = (int)(i + Math.max(f, Math.max(g, h)) * 255.0F);
-                        is[0] = (int)(is[0] + f * 255.0F);
-                        is[1] = (int)(is[1] + g * 255.0F);
-                        is[2] = (int)(is[2] + h * 255.0F);
-                        j++;
-                    }
                 } else {
                     if (!(item instanceof DyeItem)) {
                         return ItemStack.EMPTY;
                     }
 
-                    float[] fs = ((DyeItem)item).getColor().getTextureDiffuseColors();
-                    int m = (int)(fs[0] * 255.0F);
-                    int n = (int)(fs[1] * 255.0F);
-                    int o = (int)(fs[2] * 255.0F);
-                    i += Math.max(m, Math.max(n, o));
-                    is[0] += m;
-                    is[1] += n;
-                    is[2] += o;
-                    j++;
+                    list.add((DyeItem)item);
                 }
             }
         }
 
-        if (dyeableArmorItem == null) {
-            return ItemStack.EMPTY;
-        }
-
-        int p = is[0] / j;
-        int q = is[1] / j;
-        int r = is[2] / j;
-        float s = (float)i / j;
-        float t = Math.max(p, Math.max(q, r));
-        p = (int)(p * s / t);
-        q = (int)(q * s / t);
-        r = (int)(r * s / t);
-        int u = p;
-        u = (u << 8) + q;
-        u = (u << 8) + r;
-        dyeableArmorItem.setColor(itemStack, u);
-        return itemStack;
+        return !itemStack.isEmpty() && !list.isEmpty() ? DyeableArmorItem.m_12247440(itemStack, list) : ItemStack.EMPTY;
     }
 
     @Environment(EnvType.CLIENT)

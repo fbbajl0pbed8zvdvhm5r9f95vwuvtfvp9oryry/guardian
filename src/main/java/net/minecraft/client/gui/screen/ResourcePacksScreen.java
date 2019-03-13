@@ -8,10 +8,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.resourcepack.AppliedResourcePackListWidget;
 import net.minecraft.client.gui.screen.resourcepack.AvailableResourcePackListWidget;
 import net.minecraft.client.gui.screen.resourcepack.ResourcePackEntry;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.pack.UnopenedResourcePack;
 import net.minecraft.resource.pack.repository.PackRepository;
+import net.minecraft.unmapped.C_01559903;
 import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
@@ -27,15 +27,15 @@ public class ResourcePacksScreen extends Screen {
 
     @Override
     protected void init() {
-        this.addButton(new ButtonWidget(this.width / 2 - 154, this.height - 48, 150, 20, I18n.translate("resourcePack.openFolder")) {
+        this.addButton(new C_01559903(this.width / 2 - 154, this.height - 48, 150, 20, I18n.translate("resourcePack.openFolder")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 Utils.getOS().openFile(ResourcePacksScreen.this.minecraft.m_48041393());
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 + 4, this.height - 48, 150, 20, I18n.translate("gui.done")) {
+        this.addButton(new C_01559903(this.width / 2 + 4, this.height - 48, 150, 20, I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 if (ResourcePacksScreen.this.changed) {
                     List<UnopenedResourcePack> list = Lists.newArrayList();
 
@@ -96,15 +96,6 @@ public class ResourcePacksScreen extends Screen {
             for (UnopenedResourcePack unopenedResourcePack2 : Lists.reverse(Lists.newArrayList(packRepository.getSelected()))) {
                 this.appliedPacksWidget.m_37843945(new ResourcePackEntry(this, unopenedResourcePack2));
             }
-        }
-    }
-
-    @Override
-    public void mouseMoved(double d, double e) {
-        if (this.f_43461157.isMouseInList(d, e)) {
-            this.setFocused(this.f_43461157);
-        } else if (this.appliedPacksWidget.isMouseInList(d, e)) {
-            this.setFocused(this.appliedPacksWidget);
         }
     }
 

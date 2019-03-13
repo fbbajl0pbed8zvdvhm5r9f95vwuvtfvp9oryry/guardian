@@ -3,9 +3,10 @@ package net.minecraft.entity.living.player;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.item.FoodItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_98660750;
 import net.minecraft.world.Difficulty;
 
 public class HungerManager {
@@ -24,8 +25,11 @@ public class HungerManager {
         this.saturationLevel = Math.min(this.saturationLevel + i * f * 2.0F, this.foodLevel);
     }
 
-    public void add(FoodItem foodItem, ItemStack itemStack) {
-        this.add(foodItem.getHungerPoints(itemStack), foodItem.getSaturation(itemStack));
+    public void add(Item item, ItemStack itemStack) {
+        if (item.m_12968870()) {
+            C_98660750 c_98660750 = item.m_17558683();
+            this.add(c_98660750.m_57930200(), c_98660750.m_01216436());
+        }
     }
 
     public void tick(PlayerEntity playerEntity) {

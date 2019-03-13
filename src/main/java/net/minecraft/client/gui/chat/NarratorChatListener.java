@@ -28,25 +28,25 @@ public class NarratorChatListener implements ChatListener {
                 || narratorMode == NarratorMode.CHAT && messageType == MessageType.CHAT
                 || narratorMode == NarratorMode.SYSTEM && messageType == MessageType.SYSTEM) {
                 if (text instanceof TranslatableText && "chat.type.text".equals(((TranslatableText)text).getKey())) {
-                    this.m_44343934(new TranslatableText("chat.type.text.narrate", ((TranslatableText)text).getArgs()));
+                    this.m_44343934(new TranslatableText("chat.type.text.narrate", ((TranslatableText)text).getArgs()), messageType.m_58142419());
                 } else {
-                    this.m_44343934(text);
+                    this.m_44343934(text, messageType.m_58142419());
                 }
             }
         }
     }
 
-    private void m_44343934(Text text) {
+    private void m_44343934(Text text, boolean bl) {
         if (SharedConstants.isDevelopment) {
             f_26448857.debug("Narrating: {}", text.getString());
         }
 
-        this.narrator.say(text.getString());
+        this.narrator.say(text.getString(), bl);
     }
 
     public void updateStatus(NarratorMode narratorMode) {
         this.narrator.clear();
-        this.narrator.say(new TranslatableText("options.narrator").getString() + " : " + new TranslatableText(narratorMode.getKey()).getString());
+        this.narrator.say(new TranslatableText("options.narrator").getString() + " : " + new TranslatableText(narratorMode.getKey()).getString(), true);
         ToastGui toastGui = Minecraft.getInstance().getToasts();
         if (this.narrator.active()) {
             if (narratorMode == NarratorMode.OFF) {

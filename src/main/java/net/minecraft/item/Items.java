@@ -5,8 +5,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.living.effect.StatusEffectInstance;
-import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.fluid.Fluids;
@@ -14,8 +12,11 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31649886;
 import net.minecraft.unmapped.C_47293892;
+import net.minecraft.unmapped.C_56151295;
 import net.minecraft.unmapped.C_63588017;
 import net.minecraft.unmapped.C_83676245;
+import net.minecraft.unmapped.C_85101534;
+import net.minecraft.unmapped.C_88890461;
 import net.minecraft.unmapped.C_98104865;
 import net.minecraft.util.registry.Registry;
 
@@ -269,6 +270,18 @@ public class Items {
     public static final Item BEACON = m_62370236(new BlockItem(Blocks.BEACON, new Item.Properties().creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE)));
     public static final Item COBBLESTONE_WALL = m_36770979(Blocks.COBBLESTONE_WALL, CreativeModeTab.DECORATIONS);
     public static final Item MOSSY_COBBLESTONE_WALL = m_36770979(Blocks.MOSSY_COBBLESTONE_WALL, CreativeModeTab.DECORATIONS);
+    public static final Item BRICK_WALL = m_36770979(Blocks.BRICK_WALL, CreativeModeTab.DECORATIONS);
+    public static final Item PRISMARINE_WALL = m_36770979(Blocks.PRISMARINE_WALL, CreativeModeTab.DECORATIONS);
+    public static final Item RED_SANDSTONE_WALL = m_36770979(Blocks.RED_SANDSTONE_WALL, CreativeModeTab.DECORATIONS);
+    public static final Item MOSSY_STONE_BRICK_WALL = m_36770979(Blocks.MOSSY_STONE_BRICK_WALL, CreativeModeTab.DECORATIONS);
+    public static final Item GRANITE_WALL = m_36770979(Blocks.GRANITE_WALL, CreativeModeTab.DECORATIONS);
+    public static final Item STONE_BRICK_WALL = m_36770979(Blocks.STONE_BRICK_WALL, CreativeModeTab.DECORATIONS);
+    public static final Item NETHER_BRICK_WALL = m_36770979(Blocks.NETHER_BRICK_WALL, CreativeModeTab.DECORATIONS);
+    public static final Item ANDESITE_WALL = m_36770979(Blocks.ANDESITE_WALL, CreativeModeTab.DECORATIONS);
+    public static final Item RED_NETHER_BRICK_WALL = m_36770979(Blocks.RED_NETHER_BRICK_WALL, CreativeModeTab.DECORATIONS);
+    public static final Item SANDSTONE_WALL = m_36770979(Blocks.SANDSTONE_WALL, CreativeModeTab.DECORATIONS);
+    public static final Item END_STONE_BRICK_WALL = m_36770979(Blocks.END_STONE_BRICK_WALL, CreativeModeTab.DECORATIONS);
+    public static final Item DIORITE_WALL = m_36770979(Blocks.DIORITE_WALL, CreativeModeTab.DECORATIONS);
     public static final Item OAK_BUTTON = m_36770979(Blocks.OAK_BUTTON, CreativeModeTab.REDSTONE);
     public static final Item SPRUCE_BUTTON = m_36770979(Blocks.SPRUCE_BUTTON, CreativeModeTab.REDSTONE);
     public static final Item BIRCH_BUTTON = m_36770979(Blocks.BIRCH_BUTTON, CreativeModeTab.REDSTONE);
@@ -571,18 +584,6 @@ public class Items {
     public static final Item RED_NETHER_BRICK_SLAB = m_36770979(Blocks.RED_NETHER_BRICK_SLAB, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item POLISHED_ANDESITE_SLAB = m_36770979(Blocks.POLISHED_ANDESITE_SLAB, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item DIORITE_SLAB = m_36770979(Blocks.DIORITE_SLAB, CreativeModeTab.BUILDING_BLOCKS);
-    public static final Item BRICK_WALL = m_36770979(Blocks.BRICK_WALL, CreativeModeTab.BUILDING_BLOCKS);
-    public static final Item PRISMARINE_WALL = m_36770979(Blocks.PRISMARINE_WALL, CreativeModeTab.BUILDING_BLOCKS);
-    public static final Item RED_SANDSTONE_WALL = m_36770979(Blocks.RED_SANDSTONE_WALL, CreativeModeTab.BUILDING_BLOCKS);
-    public static final Item MOSSY_STONE_BRICK_WALL = m_36770979(Blocks.MOSSY_STONE_BRICK_WALL, CreativeModeTab.BUILDING_BLOCKS);
-    public static final Item GRANITE_WALL = m_36770979(Blocks.GRANITE_WALL, CreativeModeTab.BUILDING_BLOCKS);
-    public static final Item STONE_BRICK_WALL = m_36770979(Blocks.STONE_BRICK_WALL, CreativeModeTab.BUILDING_BLOCKS);
-    public static final Item NETHER_BRICK_WALL = m_36770979(Blocks.NETHER_BRICK_WALL, CreativeModeTab.BUILDING_BLOCKS);
-    public static final Item ANDESITE_WALL = m_36770979(Blocks.ANDESITE_WALL, CreativeModeTab.BUILDING_BLOCKS);
-    public static final Item RED_NETHER_BRICK_WALL = m_36770979(Blocks.RED_NETHER_BRICK_WALL, CreativeModeTab.BUILDING_BLOCKS);
-    public static final Item SANDSTONE_WALL = m_36770979(Blocks.SANDSTONE_WALL, CreativeModeTab.BUILDING_BLOCKS);
-    public static final Item END_STONE_BRICK_WALL = m_36770979(Blocks.END_STONE_BRICK_WALL, CreativeModeTab.BUILDING_BLOCKS);
-    public static final Item DIORITE_WALL = m_36770979(Blocks.DIORITE_WALL, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item SCAFFOLDING = m_62370236(new C_98104865(Blocks.SCAFFOLDING, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
     public static final Item IRON_DOOR = m_62370236(new DoubleBlockItem(Blocks.IRON_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
     public static final Item OAK_DOOR = m_62370236(new DoubleBlockItem(Blocks.WOODEN_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
@@ -614,7 +615,9 @@ public class Items {
     public static final Item FLINT_AND_STEEL = m_15523418(
         "flint_and_steel", new FlintAndSteelItem(new Item.Properties().maxDamageUnstackable(64).creativeModeTab(CreativeModeTab.TOOLS))
     );
-    public static final Item APPLE = m_15523418("apple", new FoodItem(4, 0.3F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+    public static final Item APPLE = m_15523418(
+        "apple", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_95830197))
+    );
     public static final Item BOW = m_15523418("bow", new BowItem(new Item.Properties().maxDamageUnstackable(384).creativeModeTab(CreativeModeTab.COMBAT)));
     public static final Item ARROW = m_15523418("arrow", new ArrowItem(new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT)));
     public static final Item COAL = m_15523418("coal", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
@@ -664,7 +667,7 @@ public class Items {
     public static final Item STICK = m_15523418("stick", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     public static final Item BOWL = m_15523418("bowl", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     public static final Item MUSHROOM_STEW = m_15523418(
-        "mushroom_stew", new StewItem(6, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.FOOD))
+        "mushroom_stew", new StewItem(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_23360775))
     );
     public static final Item GOLDEN_SWORD = m_15523418(
         "golden_sword", new SwordItem(BuiltInTiers.GOLD, 3, -2.4F, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
@@ -697,10 +700,12 @@ public class Items {
         "golden_hoe", new HoeItem(BuiltInTiers.GOLD, -3.0F, new Item.Properties().creativeModeTab(CreativeModeTab.TOOLS))
     );
     public static final Item WHEAT_SEEDS = m_15523418(
-        "wheat_seeds", new PlaceableItem(Blocks.WHEAT, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
+        "wheat_seeds", new C_56151295(Blocks.WHEAT, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
     );
     public static final Item WHEAT = m_15523418("wheat", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
-    public static final Item BREAD = m_15523418("bread", new FoodItem(5, 0.6F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+    public static final Item BREAD = m_15523418(
+        "bread", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_66037909))
+    );
     public static final Item LEATHER_HELMET = m_15523418(
         "leather_helmet", new C_31649886(BuiltInArmorTiers.LEATHER, EquipmentSlot.HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
     );
@@ -762,19 +767,21 @@ public class Items {
         "golden_boots", new ArmorItem(BuiltInArmorTiers.GOLD, EquipmentSlot.FEET, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT))
     );
     public static final Item FLINT = m_15523418("flint", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
-    public static final Item PORKCHOP = m_15523418("porkchop", new FoodItem(3, 0.3F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+    public static final Item PORKCHOP = m_15523418(
+        "porkchop", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_05525205))
+    );
     public static final Item COOKED_PORKCHOP = m_15523418(
-        "cooked_porkchop", new FoodItem(8, 0.8F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        "cooked_porkchop", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_63332655))
     );
     public static final Item PAINTING = m_15523418(
         "painting", new DecorationItem(EntityType.PAINTING, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS))
     );
     public static final Item GOLDEN_APPLE = m_15523418(
-        "golden_apple", new GoldenAppleItem(4, 1.2F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).rarity(Rarity.RARE)).setAlwaysEdible()
+        "golden_apple", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).rarity(Rarity.RARE).m_20914725(C_88890461.f_07562649))
     );
     public static final Item ENCHANTED_GOLDEN_APPLE = m_15523418(
         "enchanted_golden_apple",
-        new EnchantedGoldenAppleItem(4, 1.2F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).rarity(Rarity.EPIC)).setAlwaysEdible()
+        new EnchantedGoldenAppleItem(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).rarity(Rarity.EPIC).m_20914725(C_88890461.f_04792685))
     );
     public static final Item OAK_SIGN = m_15523418(
         "oak_sign",
@@ -788,13 +795,13 @@ public class Items {
         "birch_sign",
         new SignItem(new Item.Properties().maxStackSize(16).creativeModeTab(CreativeModeTab.DECORATIONS), Blocks.BIRCH_STANDING_SIGN, Blocks.BIRCH_WALL_SIGN)
     );
-    public static final Item ACACIA_SIGN = m_15523418(
-        "acacia_sign",
-        new SignItem(new Item.Properties().maxStackSize(16).creativeModeTab(CreativeModeTab.DECORATIONS), Blocks.ACACIA_STANDING_SIGN, Blocks.ACACIA_WALL_SIGN)
-    );
     public static final Item JUNGLE_SIGN = m_15523418(
         "jungle_sign",
         new SignItem(new Item.Properties().maxStackSize(16).creativeModeTab(CreativeModeTab.DECORATIONS), Blocks.JUNGLE_STANDING_SIGN, Blocks.JUNGLE_WALL_SIGN)
+    );
+    public static final Item ACACIA_SIGN = m_15523418(
+        "acacia_sign",
+        new SignItem(new Item.Properties().maxStackSize(16).creativeModeTab(CreativeModeTab.DECORATIONS), Blocks.ACACIA_STANDING_SIGN, Blocks.ACACIA_WALL_SIGN)
     );
     public static final Item DARK_OAK_SIGN = m_15523418(
         "dark_oak_sign",
@@ -865,21 +872,21 @@ public class Items {
     );
     public static final Item CLOCK = m_15523418("clock", new ClockItem(new Item.Properties().creativeModeTab(CreativeModeTab.TOOLS)));
     public static final Item GLOWSTONE_DUST = m_15523418("glowstone_dust", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
-    public static final Item COD = m_15523418("cod", new FishItem(FishItem.Type.COD, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+    public static final Item COD = m_15523418("cod", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_21574187)));
     public static final Item SALMON = m_15523418(
-        "salmon", new FishItem(FishItem.Type.SALMON, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        "salmon", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_40507673))
     );
     public static final Item TROPICAL_FISH = m_15523418(
-        "tropical_fish", new FishItem(FishItem.Type.CLOWNFISH, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        "tropical_fish", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_34542706))
     );
     public static final Item PUFFERFISH = m_15523418(
-        "pufferfish", new FishItem(FishItem.Type.PUFFERFISH, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        "pufferfish", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_90956155))
     );
     public static final Item COOKED_COD = m_15523418(
-        "cooked_cod", new FishItem(FishItem.Type.COD, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        "cooked_cod", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_08160484))
     );
     public static final Item COOKED_SALMON = m_15523418(
-        "cooked_salmon", new FishItem(FishItem.Type.SALMON, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        "cooked_salmon", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_55863067))
     );
     public static final Item INK_SAC = m_15523418("ink_sac", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     public static final Item RED_DYE = m_15523418("red_dye", new DyeItem(DyeColor.RED, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
@@ -966,35 +973,37 @@ public class Items {
     public static final Item BLACK_BED = m_62370236(
         new BedItem(Blocks.BLACK_BED, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.DECORATIONS))
     );
-    public static final Item COOKIE = m_15523418("cookie", new FoodItem(2, 0.1F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+    public static final Item COOKIE = m_15523418(
+        "cookie", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_13552740))
+    );
     public static final Item FILLED_MAP = m_15523418("filled_map", new FilledMapItem(new Item.Properties()));
     public static final Item SHEARS = m_15523418(
         "shears", new ShearsItem(new Item.Properties().maxDamageUnstackable(238).creativeModeTab(CreativeModeTab.TOOLS))
     );
-    public static final Item MELON_SLICE = m_15523418("melon_slice", new FoodItem(2, 0.3F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+    public static final Item MELON_SLICE = m_15523418(
+        "melon_slice", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_00227007))
+    );
     public static final Item DRIED_KELP = m_15523418(
-        "dried_kelp", new FoodItem(1, 0.3F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)).setLarge()
+        "dried_kelp", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_34422601))
     );
     public static final Item PUMPKIN_SEEDS = m_15523418(
-        "pumpkin_seeds", new PlaceableItem(Blocks.PUMPKIN_STEM, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
+        "pumpkin_seeds", new C_56151295(Blocks.PUMPKIN_STEM, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
     );
     public static final Item MELON_SEEDS = m_15523418(
-        "melon_seeds", new PlaceableItem(Blocks.MELON_STEM, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
+        "melon_seeds", new C_56151295(Blocks.MELON_STEM, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
     );
-    public static final Item BEEF = m_15523418("beef", new FoodItem(3, 0.3F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
-    public static final Item COOKED_BEEF = m_15523418("cooked_beef", new FoodItem(8, 0.8F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+    public static final Item BEEF = m_15523418("beef", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_12181681)));
+    public static final Item COOKED_BEEF = m_15523418(
+        "cooked_beef", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_54964444))
+    );
     public static final Item CHICKEN = m_15523418(
-        "chicken",
-        new FoodItem(2, 0.3F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
-            .setStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 600, 0), 0.3F)
+        "chicken", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_51705548))
     );
     public static final Item COOKED_CHICKEN = m_15523418(
-        "cooked_chicken", new FoodItem(6, 0.6F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        "cooked_chicken", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_94550506))
     );
     public static final Item ROTTEN_FLESH = m_15523418(
-        "rotten_flesh",
-        new FoodItem(4, 0.1F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
-            .setStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 600, 0), 0.8F)
+        "rotten_flesh", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_94261029))
     );
     public static final Item ENDER_PEARL = m_15523418(
         "ender_pearl", new EnderPearlItem(new Item.Properties().maxStackSize(16).creativeModeTab(CreativeModeTab.MISC))
@@ -1003,15 +1012,12 @@ public class Items {
     public static final Item GHAST_TEAR = m_15523418("ghast_tear", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
     public static final Item GOLD_NUGGET = m_15523418("gold_nugget", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     public static final Item NETHER_WART = m_15523418(
-        "nether_wart",
-        new PlaceableItem(Blocks.NETHER_WART, SoundEvents.ITEM_NETHER_WART_PLANT, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
+        "nether_wart", new C_56151295(Blocks.NETHER_WART, SoundEvents.ITEM_NETHER_WART_PLANT, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
     );
     public static final Item POTION = m_15523418("potion", new PotionItem(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.BREWING)));
     public static final Item GLASS_BOTTLE = m_15523418("glass_bottle", new GlassBottleItem(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
     public static final Item SPIDER_EYE = m_15523418(
-        "spider_eye",
-        new FoodItem(2, 0.8F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
-            .setStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100, 0), 1.0F)
+        "spider_eye", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_72475488))
     );
     public static final Item FERMENTED_SPIDER_EYE = m_15523418("fermented_spider_eye", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
     public static final Item BLAZE_POWDER = m_15523418("blaze_powder", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
@@ -1209,22 +1215,26 @@ public class Items {
     public static final Item ITEM_FRAME = m_15523418("item_frame", new ItemFrameItem(new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
     public static final Item FLOWER_POT = m_36770979(Blocks.FLOWER_POT, CreativeModeTab.DECORATIONS);
     public static final Item CARROT = m_15523418(
-        "carrot", new CropItem(3, 0.6F, Blocks.CARROTS, SoundEvents.ITEM_CROP_PLANT, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        "carrot",
+        new C_85101534(
+            Blocks.CARROTS, SoundEvents.ITEM_CROP_PLANT, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_29853779)
+        )
     );
     public static final Item POTATO = m_15523418(
-        "potato", new CropItem(1, 0.3F, Blocks.POTATOES, SoundEvents.ITEM_CROP_PLANT, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        "potato",
+        new C_85101534(
+            Blocks.POTATOES, SoundEvents.ITEM_CROP_PLANT, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_44472451)
+        )
     );
     public static final Item BAKED_POTATO = m_15523418(
-        "baked_potato", new FoodItem(5, 0.6F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        "baked_potato", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_52931612))
     );
     public static final Item POISONOUS_POTATO = m_15523418(
-        "poisonous_potato",
-        new FoodItem(2, 0.3F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
-            .setStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100, 0), 0.6F)
+        "poisonous_potato", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_31638730))
     );
     public static final Item EMPTY_MAP = m_15523418("map", new EmptyMapItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
     public static final Item GOLDEN_CARROT = m_15523418(
-        "golden_carrot", new FoodItem(6, 1.2F, false, new Item.Properties().creativeModeTab(CreativeModeTab.BREWING))
+        "golden_carrot", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING).m_20914725(C_88890461.f_06648257))
     );
     public static final Item SKELETON_SKULL = m_62370236(
         new WheatSeedsItem(
@@ -1262,7 +1272,9 @@ public class Items {
     public static final Item NETHER_STAR = m_15523418(
         "nether_star", new NetherStarItem(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS).rarity(Rarity.UNCOMMON))
     );
-    public static final Item PUMPKIN_PIE = m_15523418("pumpkin_pie", new FoodItem(8, 0.3F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+    public static final Item PUMPKIN_PIE = m_15523418(
+        "pumpkin_pie", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_22743092))
+    );
     public static final Item FIREWORKS = m_15523418("firework_rocket", new FireworksItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
     public static final Item FIREWORKS_CHARGE = m_15523418(
         "firework_star", new FireworksChargeItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
@@ -1278,12 +1290,14 @@ public class Items {
     );
     public static final Item PRISMARINE_SHARD = m_15523418("prismarine_shard", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     public static final Item PRISMARINE_CRYSTALS = m_15523418("prismarine_crystals", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
-    public static final Item RABBIT = m_15523418("rabbit", new FoodItem(3, 0.3F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+    public static final Item RABBIT = m_15523418(
+        "rabbit", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_06599037))
+    );
     public static final Item COOKED_RABBIT = m_15523418(
-        "cooked_rabbit", new FoodItem(5, 0.6F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        "cooked_rabbit", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_74209103))
     );
     public static final Item RABBIT_STEW = m_15523418(
-        "rabbit_stew", new StewItem(10, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.FOOD))
+        "rabbit_stew", new StewItem(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_67203890))
     );
     public static final Item RABBIT_FOOT = m_15523418("rabbit_foot", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
     public static final Item RABBIT_HIDE = m_15523418("rabbit_hide", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
@@ -1307,9 +1321,11 @@ public class Items {
     public static final Item COMMAND_BLOCK_MINECART = m_15523418(
         "command_block_minecart", new MinecartItem(MinecartEntity.Type.COMMAND_BLOCK, new Item.Properties().maxStackSize(1))
     );
-    public static final Item MUTTON = m_15523418("mutton", new FoodItem(2, 0.3F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+    public static final Item MUTTON = m_15523418(
+        "mutton", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_06449288))
+    );
     public static final Item COOKED_MUTTON = m_15523418(
-        "cooked_mutton", new FoodItem(6, 0.8F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        "cooked_mutton", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_14466461))
     );
     public static final Item WHITE_BANNER = m_15523418(
         "white_banner",
@@ -1383,15 +1399,17 @@ public class Items {
         "end_crystal", new EndCrystalItem(new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS).rarity(Rarity.RARE))
     );
     public static final Item CHORUS_FRUIT = m_15523418(
-        "chorus_fruit", new ChorusFruitItem(4, 0.3F, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)).setAlwaysEdible()
+        "chorus_fruit", new ChorusFruitItem(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS).m_20914725(C_88890461.f_10547834))
     );
     public static final Item CHORUS_FRUIT_POPPED = m_15523418("popped_chorus_fruit", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
-    public static final Item BEETROOT = m_15523418("beetroot", new FoodItem(1, 0.6F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+    public static final Item BEETROOT = m_15523418(
+        "beetroot", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_63044730))
+    );
     public static final Item BEETROOT_SEEDS = m_15523418(
-        "beetroot_seeds", new PlaceableItem(Blocks.BEETROOTS, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
+        "beetroot_seeds", new C_56151295(Blocks.BEETROOTS, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
     );
     public static final Item BEETROOT_SOUP = m_15523418(
-        "beetroot_soup", new StewItem(6, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.FOOD))
+        "beetroot_soup", new StewItem(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_75880194))
     );
     public static final Item DRAGON_BREATH = m_15523418(
         "dragon_breath", new Item(new Item.Properties().recipeRemainder(GLASS_BOTTLE).creativeModeTab(CreativeModeTab.BREWING).rarity(Rarity.UNCOMMON))
@@ -1491,7 +1509,9 @@ public class Items {
     public static final Item CROSSBOW = m_15523418(
         "crossbow", new C_83676245(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.COMBAT).maxDamageUnstackable(326))
     );
-    public static final Item SUSPICIOUS_STEW = m_15523418("suspicious_stew", new SuspiciousStewItem(6, new Item.Properties().maxStackSize(1)));
+    public static final Item SUSPICIOUS_STEW = m_15523418(
+        "suspicious_stew", new SuspiciousStewItem(new Item.Properties().maxStackSize(1).m_20914725(C_88890461.f_53454875))
+    );
     public static final Item LOOM = m_36770979(Blocks.LOOM, CreativeModeTab.DECORATIONS);
     public static final Item FLOWER_BANNER_PATTERN = m_15523418(
         "flower_banner_pattern", new BannerPatternItem(BannerPattern.FLOWER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
@@ -1508,6 +1528,9 @@ public class Items {
         "mojang_banner_pattern",
         new BannerPatternItem(BannerPattern.MOJANG, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.EPIC))
     );
+    public static final Item GLOBE_BANNER_PATTERN = m_15523418(
+        "globe_banner_pattern", new BannerPatternItem(BannerPattern.GLOBE, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+    );
     public static final Item BARREL = m_36770979(Blocks.BARREL, CreativeModeTab.DECORATIONS);
     public static final Item SMOKER = m_36770979(Blocks.SMOKER, CreativeModeTab.DECORATIONS);
     public static final Item BLAST_FURNACE = m_36770979(Blocks.BLAST_FURNACE, CreativeModeTab.DECORATIONS);
@@ -1521,7 +1544,11 @@ public class Items {
     public static final Item LANTERN = m_36770979(Blocks.LANTERN, CreativeModeTab.DECORATIONS);
     public static final Item SWEET_BERRIES = m_15523418(
         "sweet_berries",
-        new CropItem(2, 0.1F, Blocks.SWEET_BERRY_BUSH, SoundEvents.BLOCK_SWEET_BERRY_BUSH_PLACE, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD))
+        new C_85101534(
+            Blocks.SWEET_BERRY_BUSH,
+            SoundEvents.BLOCK_SWEET_BERRY_BUSH_PLACE,
+            new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_03302870)
+        )
     );
     public static final Item CAMPFIRE = m_36770979(Blocks.CAMPFIRE, CreativeModeTab.DECORATIONS);
 

@@ -2,7 +2,6 @@ package net.minecraft.unmapped;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -62,15 +61,15 @@ public class C_33440622 extends C_41700772 implements C_20060509<C_78554740> {
     @Override
     protected void m_84877155() {
         if (this.minecraft.player.canModifyWorld()) {
-            this.addButton(new ButtonWidget(this.width / 2 - 100, 196, 98, 20, I18n.translate("gui.done")) {
+            this.addButton(new C_01559903(this.width / 2 - 100, 196, 98, 20, I18n.translate("gui.done")) {
                 @Override
-                public void click(double d, double e) {
+                public void m_83430595() {
                     C_33440622.this.minecraft.openScreen(null);
                 }
             });
-            this.addButton(new ButtonWidget(this.width / 2 + 2, 196, 98, 20, I18n.translate("lectern.take_book")) {
+            this.addButton(new C_01559903(this.width / 2 + 2, 196, 98, 20, I18n.translate("lectern.take_book")) {
                 @Override
-                public void click(double d, double e) {
+                public void m_83430595() {
                     C_33440622.this.m_57305111(3);
                 }
             });

@@ -4,11 +4,11 @@ import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Formatting;
+import net.minecraft.unmapped.C_01559903;
 import org.apache.commons.lang3.ArrayUtils;
 
 @Environment(EnvType.CLIENT)
@@ -77,21 +77,21 @@ public class ControlsListWidget extends EntryListWidget<ControlsListWidget.C_739
     public class KeyBindingEntry extends ControlsListWidget.C_73990869 {
         private final KeyBinding keyBinding;
         private final String name;
-        private final ButtonWidget keyBindingButton;
-        private final ButtonWidget resetButton;
+        private final C_01559903 keyBindingButton;
+        private final C_01559903 resetButton;
 
         private KeyBindingEntry(final KeyBinding keyBinding) {
             this.keyBinding = keyBinding;
             this.name = I18n.translate(keyBinding.getName());
-            this.keyBindingButton = new ButtonWidget(0, 0, 75, 20, I18n.translate(keyBinding.getName())) {
+            this.keyBindingButton = new C_01559903(0, 0, 75, 20, I18n.translate(keyBinding.getName())) {
                 @Override
-                public void click(double d, double e) {
+                public void m_83430595() {
                     ControlsListWidget.this.parent.selectedKeyBinding = keyBinding;
                 }
             };
-            this.resetButton = new ButtonWidget(0, 0, 50, 20, I18n.translate("controls.reset")) {
+            this.resetButton = new C_01559903(0, 0, 50, 20, I18n.translate("controls.reset")) {
                 @Override
-                public void click(double d, double e) {
+                public void m_83430595() {
                     ControlsListWidget.this.minecraft.options.setKeyCode(keyBinding, keyBinding.getDefaultKey());
                     KeyBinding.resetMapping();
                 }

@@ -4,11 +4,13 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.unmapped.C_43995598;
+import net.minecraft.unmapped.C_75775536;
+import net.minecraft.unmapped.C_91716703;
 import net.minecraft.unmapped.C_94774494;
-import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class DebugRenderer {
@@ -24,6 +26,9 @@ public class DebugRenderer {
     public final DebugRenderer.SimpleDebugRenderer worldGenAttemptRenderer;
     public final DebugRenderer.SimpleDebugRenderer solidFaceRenderer;
     public final DebugRenderer.SimpleDebugRenderer f_12526196;
+    public final C_43995598 f_15612677;
+    public final C_75775536 f_76302569;
+    public final C_91716703 f_29637303;
     private boolean renderChunkBorders;
     private boolean renderPathfinding;
     private boolean renderWater;
@@ -35,6 +40,8 @@ public class DebugRenderer {
     private boolean renderSkyLight;
     private boolean renderWorldGenAttempts;
     private boolean renderSolidFaces;
+    private boolean f_85013030;
+    private boolean f_30391511;
 
     public DebugRenderer(Minecraft minecraft) {
         this.pathfindingRenderer = new PathfindingRenderer(minecraft);
@@ -49,6 +56,9 @@ public class DebugRenderer {
         this.worldGenAttemptRenderer = new WorldGenAttemptRenderer(minecraft);
         this.solidFaceRenderer = new SolidFaceRenderer(minecraft);
         this.f_12526196 = new C_94774494(minecraft);
+        this.f_15612677 = new C_43995598(minecraft);
+        this.f_76302569 = new C_75775536(minecraft);
+        this.f_29637303 = new C_91716703(minecraft);
     }
 
     public boolean shouldRender() {
@@ -60,7 +70,9 @@ public class DebugRenderer {
             || this.renderBlockUpdates
             || this.renderSkyLight
             || this.renderWorldGenAttempts
-            || this.renderSolidFaces;
+            || this.renderSolidFaces
+            || this.f_85013030
+            || this.f_30391511;
     }
 
     public boolean toggleRenderChunkBorders() {
@@ -68,90 +80,114 @@ public class DebugRenderer {
         return this.renderChunkBorders;
     }
 
-    public void render(float f, long l) {
+    public void render(long l) {
         if (this.renderPathfinding) {
-            this.pathfindingRenderer.render(f, l);
+            this.pathfindingRenderer.render(l);
         }
 
         if (this.renderChunkBorders && !Minecraft.getInstance().hasReducedDebugInfo()) {
-            this.chunkBorderRenderer.render(f, l);
+            this.chunkBorderRenderer.render(l);
         }
 
         if (this.renderWater) {
-            this.waterRenderer.render(f, l);
+            this.waterRenderer.render(l);
         }
 
         if (this.renderHeightMap) {
-            this.heightMapRenderer.render(f, l);
+            this.heightMapRenderer.render(l);
         }
 
         if (this.renderCollisions) {
-            this.collisionRenderer.render(f, l);
+            this.collisionRenderer.render(l);
         }
 
         if (this.renderBlockUpdates) {
-            this.blockUpdateRenderer.render(f, l);
+            this.blockUpdateRenderer.render(l);
         }
 
         if (this.renderCaves) {
-            this.caveRenderer.render(f, l);
+            this.caveRenderer.render(l);
         }
 
         if (this.renderStructures) {
-            this.structureRenderer.render(f, l);
+            this.structureRenderer.render(l);
         }
 
         if (this.renderSkyLight) {
-            this.skyLightRenderer.render(f, l);
+            this.skyLightRenderer.render(l);
         }
 
         if (this.renderWorldGenAttempts) {
-            this.worldGenAttemptRenderer.render(f, l);
+            this.worldGenAttemptRenderer.render(l);
         }
 
         if (this.renderSolidFaces) {
-            this.solidFaceRenderer.render(f, l);
+            this.solidFaceRenderer.render(l);
+        }
+
+        if (this.f_85013030) {
+            this.f_15612677.render(l);
+        }
+
+        if (this.f_30391511) {
+            this.f_76302569.render(l);
+        }
+
+        if (this.f_30391511) {
+            this.f_29637303.render(l);
         }
     }
 
-    public static void renderText(String string, int i, int j, int k, float f, int l) {
-        m_47639228(string, i + 0.5, j + 0.5, k + 0.5, f, l);
+    public static void renderText(String string, int i, int j, int k, int l) {
+        m_47639228(string, i + 0.5, j + 0.5, k + 0.5, l);
     }
 
-    public static void m_47639228(String string, double d, double e, double f, float g, int i) {
-        renderText(string, d, e, f, g, i, 0.02F);
+    public static void m_47639228(String string, double d, double e, double f, int i) {
+        m_05333228(string, d, e, f, i, 0.02F);
     }
 
-    public static void renderText(String string, double d, double e, double f, float g, int i, float h) {
+    public static void m_05333228(String string, double d, double e, double f, int i, float g) {
+        renderText(string, d, e, f, i, g, true, 0.0F, false);
+    }
+
+    public static void renderText(String string, double d, double e, double f, int i, float g, boolean bl, float h, boolean bl2) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player != null && minecraft.getEntityRenderDispatcher() != null && minecraft.getEntityRenderDispatcher().options != null) {
+        Camera camera = minecraft.gameRenderer.m_96156592();
+        if (camera.m_51558078() && minecraft.getEntityRenderDispatcher() != null && minecraft.getEntityRenderDispatcher().options != null) {
             TextRenderer textRenderer = minecraft.textRenderer;
-            PlayerEntity playerEntity = minecraft.player;
-            double j = MathHelper.m_23874002(g, playerEntity.prevX, playerEntity.x);
-            double k = MathHelper.m_23874002(g, playerEntity.prevY, playerEntity.y);
-            double l = MathHelper.m_23874002(g, playerEntity.prevZ, playerEntity.z);
+            double j = camera.m_10610650().x;
+            double k = camera.m_10610650().y;
+            double l = camera.m_10610650().z;
             GlStateManager.pushMatrix();
             GlStateManager.translate((float)(d - j), (float)(e - k) + 0.07F, (float)(f - l));
             GlStateManager.normal(0.0F, 1.0F, 0.0F);
-            GlStateManager.scale(h, -h, h);
+            GlStateManager.scale(g, -g, g);
             EntityRenderDispatcher entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
             GlStateManager.rotate(-entityRenderDispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotate((entityRenderDispatcher.options.perspective == 2 ? 1 : -1) * entityRenderDispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(-entityRenderDispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
             GlStateManager.disableLighting();
             GlStateManager.enableBoundTexture();
-            GlStateManager.enableDepth();
+            if (bl2) {
+                GlStateManager.disableDepth();
+            } else {
+                GlStateManager.enableDepth();
+            }
+
             GlStateManager.depthMask(true);
             GlStateManager.scale(-1.0F, 1.0F, 1.0F);
-            textRenderer.draw(string, -textRenderer.getWidth(string) / 2, 0.0F, i);
+            float m = bl ? -textRenderer.getWidth(string) / 2.0F : 0.0F;
+            m -= h / g;
+            textRenderer.draw(string, m, 0.0F, i);
             GlStateManager.enableLighting();
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.popMatrix();
+            GlStateManager.enableDepth();
         }
     }
 
     @Environment(EnvType.CLIENT)
     public interface SimpleDebugRenderer {
-        void render(float f, long l);
+        void render(long l);
     }
 }
 

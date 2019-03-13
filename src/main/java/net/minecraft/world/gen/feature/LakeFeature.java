@@ -8,10 +8,12 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class LakeFeature extends Feature<LakeConfiguration> {
@@ -37,6 +39,11 @@ public class LakeFeature extends Feature<LakeConfiguration> {
         }
 
         blockPos = blockPos.down(4);
+        ChunkPos chunkPos = new ChunkPos(blockPos);
+        if (!worldAccess.m_55663379(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_REFERENCES).getStructureReferences(Feature.VILLAGE.getName()).isEmpty()) {
+            return false;
+        }
+
         boolean[] bls = new boolean[2048];
         int i = random.nextInt(4) + 4;
 

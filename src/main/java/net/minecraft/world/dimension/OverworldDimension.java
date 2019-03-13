@@ -221,19 +221,9 @@ public class OverworldDimension extends Dimension {
 
     @Override
     public float getTimeOfDay(long l, float f) {
-        int i = (int)(l % 24000L);
-        float g = (i + f) / 24000.0F - 0.25F;
-        if (g < 0.0F) {
-            g++;
-        }
-
-        if (g > 1.0F) {
-            g--;
-        }
-
-        float h = g;
-        g = 1.0F - (float)((Math.cos(g * Math.PI) + 1.0) / 2.0);
-        return h + (g - h) / 3.0F;
+        double d = MathHelper.fractionalPart(l / 24000.0 - 0.25);
+        double e = 0.5 - Math.cos(d * Math.PI) / 2.0;
+        return (float)(d * 2.0 + e) / 3.0F;
     }
 
     @Override

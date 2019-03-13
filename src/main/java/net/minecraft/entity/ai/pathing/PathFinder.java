@@ -10,10 +10,12 @@ public class PathFinder {
     private final BinaryHeap heap = new BinaryHeap();
     private final Set<PathNode> nodes = Sets.newHashSet();
     private final PathNode[] neighbors = new PathNode[32];
+    private final int f_48395483;
     private NodeEvaluator nodeEvaluator;
 
-    public PathFinder(NodeEvaluator nodeEvaluator) {
+    public PathFinder(NodeEvaluator nodeEvaluator, int i) {
         this.nodeEvaluator = nodeEvaluator;
+        this.f_48395483 = i;
     }
 
     @Nullable
@@ -38,7 +40,7 @@ public class PathFinder {
         PathNode pathNode3 = pathNode;
         int i = 0;
 
-        while (!this.heap.isEmpty() && ++i < 200) {
+        while (!this.heap.isEmpty() && ++i < this.f_48395483) {
             PathNode pathNode4 = this.heap.pop();
             if (pathNode4.equals(pathNode2)) {
                 pathNode3 = pathNode2;

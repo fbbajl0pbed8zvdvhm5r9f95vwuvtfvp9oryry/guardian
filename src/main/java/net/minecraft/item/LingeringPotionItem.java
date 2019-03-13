@@ -44,7 +44,7 @@ public class LingeringPotionItem extends PotionItem {
         if (!world.isClient) {
             PotionEntity potionEntity = new PotionEntity(world, playerEntity);
             potionEntity.setItem(itemStack2);
-            potionEntity.setVelocity(playerEntity, playerEntity.pitch, playerEntity.yaw, -20.0F, 0.5F, 1.0F);
+            potionEntity.m_68064586(playerEntity, playerEntity.pitch, playerEntity.yaw, -20.0F, 0.5F, 1.0F);
             world.addEntity(potionEntity);
         }
 

@@ -201,7 +201,8 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
 
     @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
-        AbstractArrowEntity abstractArrowEntity = ProjectileUtils.m_26598141(this, this.m_73736534(), f);
+        ItemStack itemStack = this.m_73736534(this.getItemInHand(ProjectileUtils.m_40931483(this, Items.BOW)));
+        AbstractArrowEntity abstractArrowEntity = ProjectileUtils.m_26598141(this, itemStack, f);
         double d = livingEntity.x - this.x;
         double e = livingEntity.getShape().minY + livingEntity.m_94915055() / 3.0F - abstractArrowEntity.y;
         double g = livingEntity.z - this.z;

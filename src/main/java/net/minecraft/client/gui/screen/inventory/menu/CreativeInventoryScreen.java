@@ -325,7 +325,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
 
                 return true;
             } else {
-                return super.keyPressed(i, j, k);
+                return this.searchField.isFocused() && this.searchField.isVisible() && i != 256 ? true : super.keyPressed(i, j, k);
             }
         }
     }
@@ -528,13 +528,13 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
     }
 
     @Override
-    public boolean mouseScrolled(double d) {
+    public boolean mouseScrolled(double d, double e, double f) {
         if (!this.hasScrollbar()) {
             return false;
         }
 
         int i = (this.menu.items.size() + 9 - 1) / 9 - 5;
-        this.scrollPosition = (float)(this.scrollPosition - d / i);
+        this.scrollPosition = (float)(this.scrollPosition - f / i);
         this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
         this.menu.scrollItems(this.scrollPosition);
         return true;

@@ -1,10 +1,16 @@
 package net.minecraft.client.gui;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface GuiEventListener {
+    @Nullable
+    default GuiEventListener m_60825575(double d, double e) {
+        return null;
+    }
+
     default void mouseMoved(double d, double e) {
     }
 
@@ -20,7 +26,7 @@ public interface GuiEventListener {
         return false;
     }
 
-    default boolean mouseScrolled(double d) {
+    default boolean mouseScrolled(double d, double e, double f) {
         return false;
     }
 
@@ -40,6 +46,10 @@ public interface GuiEventListener {
     }
 
     default boolean m_09071144() {
+        return false;
+    }
+
+    default boolean m_74503738(double d, double e) {
         return false;
     }
 }

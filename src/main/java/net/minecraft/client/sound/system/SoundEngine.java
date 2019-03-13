@@ -24,17 +24,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.sound.Sound;
 import net.minecraft.client.sound.SoundEventListener;
 import net.minecraft.client.sound.SoundPool;
 import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.client.sound.instance.TickableSoundInstance;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -439,27 +440,15 @@ public class SoundEngine {
         }
     }
 
-    public void update(PlayerEntity playerEntity, float f) {
-        if (this.started && playerEntity != null) {
-            float g = MathHelper.m_59757993(f, playerEntity.lastPitch, playerEntity.pitch);
-            float h = MathHelper.m_59757993(f, playerEntity.lastYaw, playerEntity.yaw);
-            double d = MathHelper.m_23874002(f, playerEntity.lastX, playerEntity.x);
-            double e = MathHelper.m_23874002(f, playerEntity.lastY, playerEntity.y) + playerEntity.getEyeHeight();
-            double i = MathHelper.m_23874002(f, playerEntity.lastZ, playerEntity.z);
-            float j = MathHelper.cos((h + 90.0F) * (float) (Math.PI / 180.0));
-            float k = MathHelper.sin((h + 90.0F) * (float) (Math.PI / 180.0));
-            float l = MathHelper.cos(-g * (float) (Math.PI / 180.0));
-            float m = MathHelper.sin(-g * (float) (Math.PI / 180.0));
-            float n = MathHelper.cos((-g + 90.0F) * (float) (Math.PI / 180.0));
-            float o = MathHelper.sin((-g + 90.0F) * (float) (Math.PI / 180.0));
-            float p = j * l;
-            float q = m;
-            float r = k * l;
-            float s = j * n;
-            float t = o;
-            float u = k * n;
-            this.system.setListenerPosition((float)d, (float)e, (float)i);
-            this.system.setListenerOrientation(p, q, r, s, t, u);
+    public void update(Camera camera) {
+        if (this.started && camera.m_51558078()) {
+            double d = camera.m_10610650().x;
+            double e = camera.m_10610650().y;
+            double f = camera.m_10610650().z;
+            Vec3d vec3d = camera.m_49958644();
+            Vec3d vec3d2 = camera.m_04977857();
+            this.system.setListenerPosition((float)d, (float)e, (float)f);
+            this.system.setListenerOrientation((float)vec3d.x, (float)vec3d.y, (float)vec3d.z, (float)vec3d2.x, (float)vec3d2.y, (float)vec3d2.z);
         }
     }
 

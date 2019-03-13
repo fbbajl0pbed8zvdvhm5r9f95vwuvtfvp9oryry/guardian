@@ -5,11 +5,11 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.resource.model.ModelBakery;
-import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.HitResult;
@@ -79,13 +79,12 @@ public abstract class BlockEntityRenderer<T extends BlockEntity> {
     }
 
     protected void renderNameTag(T blockEntity, String string, double d, double e, double f, int i) {
-        Entity entity = this.dispatcher.camera;
-        double g = blockEntity.squaredDistanceTo(entity.x, entity.y, entity.z);
+        Camera camera = this.dispatcher.camera;
+        double g = blockEntity.squaredDistanceTo(camera.m_10610650().x, camera.m_10610650().y, camera.m_10610650().z);
         if (!(g > i * i)) {
-            float h = this.dispatcher.cameraYaw;
-            float j = this.dispatcher.cameraPitch;
-            boolean bl = false;
-            GameRenderer.renderNameTag(this.getTextRenderer(), string, (float)d + 0.5F, (float)e + 1.5F, (float)f + 0.5F, 0, h, j, false, false);
+            float h = camera.m_90927093();
+            float j = camera.m_82030914();
+            GameRenderer.renderNameTag(this.getTextRenderer(), string, (float)d + 0.5F, (float)e + 1.5F, (float)f + 0.5F, 0, h, j, false);
         }
     }
 }

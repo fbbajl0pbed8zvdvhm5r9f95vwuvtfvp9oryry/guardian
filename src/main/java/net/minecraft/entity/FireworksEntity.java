@@ -340,23 +340,5 @@ public class FireworksEntity extends Entity implements C_18206840, Dispensable {
         f *= g;
         this.m_32166403(d, e, f);
     }
-
-    @Override
-    public void setVelocity(Entity entity, float f, float g, float h, float i, float j) {
-        Vec3d vec3d = new Vec3d(
-                -MathHelper.sin(g * (float) (Math.PI / 180.0)) * MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0)),
-                -MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0)),
-                MathHelper.cos(g * (float) (Math.PI / 180.0)) * MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0))
-            )
-            .normalize()
-            .add(this.random.nextGaussian() * 0.0075F * j, this.random.nextGaussian() * 0.0075F * j, this.random.nextGaussian() * 0.0075F * j);
-        float k = MathHelper.sqrt(m_23572928(vec3d));
-        this.yaw = (float)(MathHelper.fastAtan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(vec3d.y, k) * 180.0F / (float)Math.PI);
-        this.lastYaw = this.yaw;
-        this.lastPitch = this.pitch;
-        this.age = 0;
-        this.m_28162558(vec3d.add(entity.m_94091929()));
-    }
 }
 

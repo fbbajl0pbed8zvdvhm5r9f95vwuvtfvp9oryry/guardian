@@ -285,15 +285,23 @@ public class ItemInHandRenderer {
                 bl = clientPlayerEntity.getHandInUse() == InteractionHand.MAIN_HAND;
                 bl2 = !bl;
             }
+
+            InteractionHand interactionHand2 = clientPlayerEntity.getHandInUse();
+            if (interactionHand2 == InteractionHand.MAIN_HAND) {
+                ItemStack itemStack2 = clientPlayerEntity.getItemInOffHand();
+                if (itemStack2.getItem() == Items.CROSSBOW && C_83676245.m_02860178(itemStack2)) {
+                    bl2 = false;
+                }
+            }
         } else {
-            ItemStack itemStack2 = clientPlayerEntity.getItemInMainHand();
-            ItemStack itemStack3 = clientPlayerEntity.getItemInOffHand();
-            if (itemStack2.getItem() == Items.CROSSBOW && C_83676245.m_02860178(itemStack2)) {
+            ItemStack itemStack3 = clientPlayerEntity.getItemInMainHand();
+            ItemStack itemStack4 = clientPlayerEntity.getItemInOffHand();
+            if (itemStack3.getItem() == Items.CROSSBOW && C_83676245.m_02860178(itemStack3)) {
                 bl2 = !bl;
             }
 
-            if (itemStack3.getItem() == Items.CROSSBOW && C_83676245.m_02860178(itemStack3)) {
-                bl = !itemStack2.isEmpty();
+            if (itemStack4.getItem() == Items.CROSSBOW && C_83676245.m_02860178(itemStack4)) {
+                bl = !itemStack3.isEmpty();
                 bl2 = !bl;
             }
         }

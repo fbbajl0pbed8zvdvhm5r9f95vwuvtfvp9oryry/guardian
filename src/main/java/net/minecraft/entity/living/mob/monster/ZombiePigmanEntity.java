@@ -8,6 +8,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.goal.ZombieAttackGoal;
+import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
@@ -41,6 +42,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     public ZombiePigmanEntity(EntityType<? extends ZombiePigmanEntity> entityType, World world) {
         super(entityType, world);
         this.immuneToFire = true;
+        this.setPathfindingPenalty(PathBlockingType.LAVA, 8.0F);
     }
 
     @Override

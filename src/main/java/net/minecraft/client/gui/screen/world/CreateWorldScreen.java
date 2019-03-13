@@ -8,11 +8,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.screen.CustomizeFlatWorldScreen;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.unmapped.C_01559903;
 import net.minecraft.unmapped.C_68193274;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldData;
@@ -36,14 +36,14 @@ public class CreateWorldScreen extends Screen {
     private boolean hardcore;
     private boolean creatingLevel;
     private boolean moreOptionsOpen;
-    private ButtonWidget f_20344201;
-    private ButtonWidget gameMode;
-    private ButtonWidget moreWorldOptions;
-    private ButtonWidget generateStructures;
-    private ButtonWidget bonusChestButton;
-    private ButtonWidget mapTypeButton;
-    private ButtonWidget allowCommandsButton;
-    private ButtonWidget customizeButton;
+    private C_01559903 f_20344201;
+    private C_01559903 gameMode;
+    private C_01559903 moreWorldOptions;
+    private C_01559903 generateStructures;
+    private C_01559903 bonusChestButton;
+    private C_01559903 mapTypeButton;
+    private C_01559903 allowCommandsButton;
+    private C_01559903 customizeButton;
     private String firstGameModeDescriptionLine;
     private String secondGameModeDescriptionLine;
     private String seed;
@@ -92,21 +92,17 @@ public class CreateWorldScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.f_20344201 = this.addButton(new ButtonWidget(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("selectWorld.create")) {
-            @Override
-            public void click(double d, double e) {
-                CreateWorldScreen.this.m_24676922();
-            }
+        this.displayNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
+        this.displayNameField.setText(this.worldName);
+        this.displayNameField.setResponder(string -> {
+            this.worldName = string;
+            this.f_20344201.active = !this.displayNameField.getText().isEmpty();
+            this.getSaveDirectoryName();
         });
-        this.addButton(new ButtonWidget(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
+        this.children.add(this.displayNameField);
+        this.gameMode = this.addButton(new C_01559903(this.width / 2 - 75, 115, 150, 20, I18n.translate("selectWorld.gameMode")) {
             @Override
-            public void click(double d, double e) {
-                CreateWorldScreen.this.minecraft.openScreen(CreateWorldScreen.this.parent);
-            }
-        });
-        this.gameMode = this.addButton(new ButtonWidget(this.width / 2 - 75, 115, 150, 20, I18n.translate("selectWorld.gameMode")) {
-            @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 if ("survival".equals(CreateWorldScreen.this.gameModeName)) {
                     if (!CreateWorldScreen.this.cheatsEnabled) {
                         CreateWorldScreen.this.allowCommands = false;
@@ -144,31 +140,21 @@ public class CreateWorldScreen extends Screen {
                 CreateWorldScreen.this.updateSettingsLabels();
             }
         });
-        this.moreWorldOptions = this.addButton(new ButtonWidget(this.width / 2 - 75, 187, 150, 20, I18n.translate("selectWorld.moreWorldOptions")) {
+        this.seedField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
+        this.seedField.setText(this.seed);
+        this.seedField.setResponder(string -> this.seed = this.seedField.getText());
+        this.children.add(this.seedField);
+        this.generateStructures = this.addButton(new C_01559903(this.width / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.mapFeatures")) {
             @Override
-            public void click(double d, double e) {
-                CreateWorldScreen.this.toggleMoreOptions();
-            }
-        });
-        this.generateStructures = this.addButton(new ButtonWidget(this.width / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.mapFeatures")) {
-            @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 CreateWorldScreen.this.structures = !CreateWorldScreen.this.structures;
                 CreateWorldScreen.this.updateSettingsLabels();
             }
         });
         this.generateStructures.visible = false;
-        this.bonusChestButton = this.addButton(new ButtonWidget(this.width / 2 + 5, 151, 150, 20, I18n.translate("selectWorld.bonusItems")) {
+        this.mapTypeButton = this.addButton(new C_01559903(this.width / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.mapType")) {
             @Override
-            public void click(double d, double e) {
-                CreateWorldScreen.this.bonusChest = !CreateWorldScreen.this.bonusChest;
-                CreateWorldScreen.this.updateSettingsLabels();
-            }
-        });
-        this.bonusChestButton.visible = false;
-        this.mapTypeButton = this.addButton(new ButtonWidget(this.width / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.mapType")) {
-            @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 CreateWorldScreen.this.generatorType++;
                 if (CreateWorldScreen.this.generatorType >= WorldGeneratorType.BY_ID.length) {
                     CreateWorldScreen.this.generatorType = 0;
@@ -187,18 +173,9 @@ public class CreateWorldScreen extends Screen {
             }
         });
         this.mapTypeButton.visible = false;
-        this.allowCommandsButton = this.addButton(new ButtonWidget(this.width / 2 - 155, 151, 150, 20, I18n.translate("selectWorld.allowCommands")) {
+        this.customizeButton = this.addButton(new C_01559903(this.width / 2 + 5, 120, 150, 20, I18n.translate("selectWorld.customizeType")) {
             @Override
-            public void click(double d, double e) {
-                CreateWorldScreen.this.cheatsEnabled = true;
-                CreateWorldScreen.this.allowCommands = !CreateWorldScreen.this.allowCommands;
-                CreateWorldScreen.this.updateSettingsLabels();
-            }
-        });
-        this.allowCommandsButton.visible = false;
-        this.customizeButton = this.addButton(new ButtonWidget(this.width / 2 + 5, 120, 150, 20, I18n.translate("selectWorld.customizeType")) {
-            @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 if (WorldGeneratorType.BY_ID[CreateWorldScreen.this.generatorType] == WorldGeneratorType.FLAT) {
                     CreateWorldScreen.this.minecraft.openScreen(new CustomizeFlatWorldScreen(CreateWorldScreen.this, CreateWorldScreen.this.generatorOptions));
                 }
@@ -209,12 +186,43 @@ public class CreateWorldScreen extends Screen {
             }
         });
         this.customizeButton.visible = false;
-        this.displayNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
-        this.displayNameField.setFocused(true);
-        this.displayNameField.setText(this.worldName);
-        this.seedField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
-        this.seedField.setText(this.seed);
+        this.allowCommandsButton = this.addButton(new C_01559903(this.width / 2 - 155, 151, 150, 20, I18n.translate("selectWorld.allowCommands")) {
+            @Override
+            public void m_83430595() {
+                CreateWorldScreen.this.cheatsEnabled = true;
+                CreateWorldScreen.this.allowCommands = !CreateWorldScreen.this.allowCommands;
+                CreateWorldScreen.this.updateSettingsLabels();
+            }
+        });
+        this.allowCommandsButton.visible = false;
+        this.bonusChestButton = this.addButton(new C_01559903(this.width / 2 + 5, 151, 150, 20, I18n.translate("selectWorld.bonusItems")) {
+            @Override
+            public void m_83430595() {
+                CreateWorldScreen.this.bonusChest = !CreateWorldScreen.this.bonusChest;
+                CreateWorldScreen.this.updateSettingsLabels();
+            }
+        });
+        this.bonusChestButton.visible = false;
+        this.moreWorldOptions = this.addButton(new C_01559903(this.width / 2 - 75, 187, 150, 20, I18n.translate("selectWorld.moreWorldOptions")) {
+            @Override
+            public void m_83430595() {
+                CreateWorldScreen.this.toggleMoreOptions();
+            }
+        });
+        this.f_20344201 = this.addButton(new C_01559903(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("selectWorld.create")) {
+            @Override
+            public void m_83430595() {
+                CreateWorldScreen.this.m_24676922();
+            }
+        });
+        this.addButton(new C_01559903(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
+            @Override
+            public void m_83430595() {
+                CreateWorldScreen.this.minecraft.openScreen(CreateWorldScreen.this.parent);
+            }
+        });
         this.setScreen(this.moreOptionsOpen);
+        this.m_79018430(this.displayNameField);
         this.getSaveDirectoryName();
         this.updateSettingsLabels();
     }
@@ -344,55 +352,12 @@ public class CreateWorldScreen extends Screen {
         }
 
         this.updateSettingsLabels();
+        this.seedField.setVisible(this.moreOptionsOpen);
+        this.displayNameField.setVisible(!this.moreOptionsOpen);
         if (this.moreOptionsOpen) {
             this.moreWorldOptions.setMessage(I18n.translate("gui.done"));
         } else {
             this.moreWorldOptions.setMessage(I18n.translate("selectWorld.moreWorldOptions"));
-        }
-    }
-
-    @Override
-    public boolean charTyped(char c, int i) {
-        if (this.displayNameField.isFocused() && !this.moreOptionsOpen) {
-            this.displayNameField.charTyped(c, i);
-            this.worldName = this.displayNameField.getText();
-            this.f_20344201.active = !this.displayNameField.getText().isEmpty();
-            this.getSaveDirectoryName();
-            return true;
-        } else if (this.seedField.isFocused() && this.moreOptionsOpen) {
-            this.seedField.charTyped(c, i);
-            this.seed = this.seedField.getText();
-            return true;
-        } else {
-            return super.charTyped(c, i);
-        }
-    }
-
-    @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (this.displayNameField.isFocused() && !this.moreOptionsOpen) {
-            this.displayNameField.keyPressed(i, j, k);
-            this.worldName = this.displayNameField.getText();
-            this.f_20344201.active = !this.displayNameField.getText().isEmpty();
-            this.getSaveDirectoryName();
-        } else if (this.seedField.isFocused() && this.moreOptionsOpen) {
-            this.seedField.keyPressed(i, j, k);
-            this.seed = this.seedField.getText();
-        }
-
-        if (this.f_20344201.active && (i == 257 || i == 335)) {
-            this.m_24676922();
-        }
-
-        return true;
-    }
-
-    @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (super.mouseClicked(d, e, i)) {
-            return true;
-        } else {
-            return this.moreOptionsOpen ? this.seedField.mouseClicked(d, e, i) : this.displayNameField.mouseClicked(d, e, i);
         }
     }
 

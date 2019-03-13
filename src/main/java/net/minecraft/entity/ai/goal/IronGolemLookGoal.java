@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.unmapped.C_33411697;
@@ -12,7 +13,7 @@ public class IronGolemLookGoal extends Goal {
 
     public IronGolemLookGoal(IronGolemEntity ironGolemEntity) {
         this.golem = ironGolemEntity;
-        this.setControls(3);
+        this.setControls(EnumSet.of(Goal.C_33472295.MOVE, Goal.C_33472295.LOOK));
     }
 
     @Override

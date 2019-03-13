@@ -15,6 +15,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.Property;
 import net.minecraft.text.Text;
@@ -74,10 +75,14 @@ public class BlockItem extends Item {
 
         BlockSounds blockSounds = blockState2.m_40112543();
         world.playSound(
-            playerEntity, blockPos, blockSounds.getPlacing(), SoundCategory.BLOCKS, (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F
+            playerEntity, blockPos, this.m_16894458(blockState2), SoundCategory.BLOCKS, (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F
         );
         itemStack.decrease(1);
         return InteractionResult.SUCCESS;
+    }
+
+    protected SoundEvent m_16894458(BlockState blockState) {
+        return blockState.m_40112543().getPlacing();
     }
 
     @Nullable

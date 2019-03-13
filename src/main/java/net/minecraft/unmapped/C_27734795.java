@@ -12,6 +12,7 @@ import net.minecraft.block.JigsawBlock;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
@@ -23,16 +24,29 @@ public class C_27734795 extends C_63984096 {
     private final C_62232938<?> f_55672445;
     private final NbtCompound f_46979592;
 
+    @Deprecated
     public C_27734795(C_62232938<?> c_62232938) {
+        this(c_62232938, C_79288707.C_47227365.RIGID);
+    }
+
+    public C_27734795(C_62232938<?> c_62232938, C_79288707.C_47227365 c_47227365) {
+        super(c_47227365);
         this.f_55672445 = c_62232938;
-        this.f_46979592 = new NbtCompound();
-        this.f_46979592.putString("target_pool", "minecraft:empty");
-        this.f_46979592.putString("attachement_type", "minecraft:bottom");
-        this.f_46979592.putString("final_state", "minecraft:air");
+        this.f_46979592 = this.m_55041854();
     }
 
     public <T> C_27734795(Dynamic<T> dynamic) {
-        this(C_62232938.m_87897846(dynamic.get("feature").orElseEmptyMap()));
+        super(dynamic);
+        this.f_55672445 = C_62232938.m_87897846(dynamic.get("feature").orElseEmptyMap());
+        this.f_46979592 = this.m_55041854();
+    }
+
+    public NbtCompound m_55041854() {
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putString("target_pool", "minecraft:empty");
+        nbtCompound.putString("attachement_type", "minecraft:bottom");
+        nbtCompound.putString("final_state", "minecraft:air");
+        return nbtCompound;
     }
 
     public BlockPos m_49703991(StructureManager structureManager, BlockRotation blockRotation) {
@@ -77,6 +91,11 @@ public class C_27734795 extends C_63984096 {
     @Override
     public C_83888515 m_88585108() {
         return C_83888515.f_85062386;
+    }
+
+    @Override
+    public String toString() {
+        return "Feature[" + Registry.FEATURE.getKey(this.f_55672445.f_72759072) + "]";
     }
 }
 

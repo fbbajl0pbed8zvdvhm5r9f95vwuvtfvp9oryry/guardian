@@ -5,8 +5,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.api.EnvironmentInterface;
-import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
@@ -31,6 +29,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_12106340;
 import net.minecraft.unmapped.C_21963375;
+import net.minecraft.unmapped.C_29700699;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.unmapped.C_56505508;
 import net.minecraft.unmapped.C_79834421;
@@ -42,7 +41,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.village.trade.TradeOffers;
 
-@EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = C_79834421.class))
 public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
     private static final DataAttribute<Boolean> CONVERTING = SyncedData.registerSerializer(ZombieVillagerEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<C_56505508> PROFESSION = SyncedData.registerSerializer(ZombieVillagerEntity.class, DataSerializers.f_86631518);
@@ -94,7 +92,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
 
     @Override
     public void tick() {
-        if (!this.world.isClient && this.isConverting()) {
+        if (!this.world.isClient && this.isAlive() && this.isConverting()) {
             int i = this.getConversionRate();
             this.conversionTicks -= i;
             if (this.conversionTicks <= 0) {
@@ -177,7 +175,6 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
         }
 
         villagerEntity.initialize(serverWorld, serverWorld.getLocalDifficulty(new BlockPos(villagerEntity)), C_31453009.CONVERSION, null, null);
-        villagerEntity.setConvertedZombie();
         if (this.isBaby()) {
             villagerEntity.setBreedingAge(-24000);
         }
@@ -194,6 +191,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
             PlayerEntity playerEntity = serverWorld.getPlayer(this.converter);
             if (playerEntity instanceof ServerPlayerEntity) {
                 CriterionTriggers.CURED_ZOMBIE_VILLAGER.run((ServerPlayerEntity)playerEntity, this, villagerEntity);
+                serverWorld.m_13262732(C_29700699.ZOMBIE_VILLAGER_CURED, playerEntity, villagerEntity);
             }
         }
 

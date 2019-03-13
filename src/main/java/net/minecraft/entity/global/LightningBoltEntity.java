@@ -83,10 +83,9 @@ public class LightningBoltEntity extends Entity {
             } else if (!this.trap) {
                 double d = 3.0;
                 List<Entity> list = this.world
-                    .getEntities(this, new Box(this.x - 3.0, this.y - 3.0, this.z - 3.0, this.x + 3.0, this.y + 6.0 + 3.0, this.z + 3.0));
+                    .getEntities(this, new Box(this.x - 3.0, this.y - 3.0, this.z - 3.0, this.x + 3.0, this.y + 6.0 + 3.0, this.z + 3.0), Entity::isAlive);
 
-                for (int i = 0; i < list.size(); i++) {
-                    Entity entity = list.get(i);
+                for (Entity entity : list) {
                     entity.struckByLightning(this);
                 }
 

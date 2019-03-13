@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.unmapped.C_35862624;
 
@@ -8,7 +9,7 @@ public class StopFollowingCustomerGoal extends Goal {
 
     public StopFollowingCustomerGoal(C_35862624 c_35862624) {
         this.villager = c_35862624;
-        this.setControls(5);
+        this.setControls(EnumSet.of(Goal.C_33472295.JUMP, Goal.C_33472295.MOVE));
     }
 
     @Override

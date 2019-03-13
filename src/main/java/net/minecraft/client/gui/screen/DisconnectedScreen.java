@@ -3,9 +3,9 @@ package net.minecraft.client.gui.screen;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_01559903;
 
 @Environment(EnvType.CLIENT)
 public class DisconnectedScreen extends Screen {
@@ -31,9 +31,9 @@ public class DisconnectedScreen extends Screen {
         this.textLines = this.textRenderer.split(this.reason.getFormattedString(), this.width - 50);
         this.textHeight = this.textLines.size() * 9;
         this.addButton(
-            new ButtonWidget(this.width / 2 - 100, Math.min(this.height / 2 + this.textHeight / 2 + 9, this.height - 30), I18n.translate("gui.toMenu")) {
+            new C_01559903(this.width / 2 - 100, Math.min(this.height / 2 + this.textHeight / 2 + 9, this.height - 30), I18n.translate("gui.toMenu")) {
                 @Override
-                public void click(double d, double e) {
+                public void m_83430595() {
                     DisconnectedScreen.this.minecraft.openScreen(DisconnectedScreen.this.parent);
                 }
             }

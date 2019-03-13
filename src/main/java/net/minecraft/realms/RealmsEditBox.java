@@ -61,8 +61,8 @@ public class RealmsEditBox extends RealmsGuiEventListener {
     }
 
     @Override
-    public boolean m_71516961(double d) {
-        return this.proxy.mouseScrolled(d);
+    public boolean m_71516961(double d, double e, double f) {
+        return this.proxy.mouseScrolled(d, e, f);
     }
 
     public void m_87648692(int i, int j, float f) {

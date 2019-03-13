@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.unmapped.C_33411697;
@@ -12,7 +13,7 @@ public class AttackWithOwnerGoal extends TrackTargetGoal {
     public AttackWithOwnerGoal(TameableEntity tameableEntity) {
         super(tameableEntity, false);
         this.pet = tameableEntity;
-        this.setControls(1);
+        this.setControls(EnumSet.of(Goal.C_33472295.TARGET));
     }
 
     @Override

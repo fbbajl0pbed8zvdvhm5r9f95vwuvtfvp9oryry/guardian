@@ -1,14 +1,18 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.function.Predicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_61943377;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LightType;
@@ -112,6 +116,17 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
 
     public boolean isAngryAt(PlayerEntity playerEntity) {
         return true;
+    }
+
+    @Override
+    public ItemStack m_73736534(ItemStack itemStack) {
+        if (itemStack.getItem() instanceof C_61943377) {
+            Predicate<ItemStack> predicate = ((C_61943377)itemStack.getItem()).m_08494918();
+            ItemStack itemStack2 = C_61943377.m_57582019(this, predicate);
+            return itemStack2.isEmpty() ? new ItemStack(Items.ARROW) : itemStack2;
+        } else {
+            return ItemStack.EMPTY;
+        }
     }
 }
 

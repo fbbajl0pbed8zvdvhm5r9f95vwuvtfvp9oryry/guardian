@@ -22,7 +22,7 @@ public class BoatRenderer extends EntityRenderer<BoatEntity> {
 
     public BoatRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);
-        this.shadowSize = 0.5F;
+        this.shadowSize = 0.8F;
     }
 
     public void render(BoatEntity boatEntity, double d, double e, double f, float g, float h) {

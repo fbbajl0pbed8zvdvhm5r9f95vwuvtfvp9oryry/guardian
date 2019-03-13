@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.render.Camera;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.item.DyeColor;
@@ -68,9 +68,9 @@ public class FireworksParticles {
         }
 
         @Override
-        public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+        public void render(BufferBuilder bufferBuilder, Camera camera, float f, float g, float h, float i, float j, float k) {
             this.setAlpha(0.6F - (this.age + f - 1.0F) * 0.25F * 0.5F);
-            super.render(bufferBuilder, entity, f, g, h, i, j, k);
+            super.render(bufferBuilder, camera, f, g, h, i, j, k);
         }
 
         @Override
@@ -109,9 +109,9 @@ public class FireworksParticles {
         }
 
         @Override
-        public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+        public void render(BufferBuilder bufferBuilder, Camera camera, float f, float g, float h, float i, float j, float k) {
             if (!this.flicker || this.age < this.lifetime / 3 || (this.age + this.lifetime) / 3 % 2 == 0) {
-                super.render(bufferBuilder, entity, f, g, h, i, j, k);
+                super.render(bufferBuilder, camera, f, g, h, i, j, k);
             }
         }
 
@@ -286,7 +286,7 @@ public class FireworksParticles {
 
         private boolean isFarAway() {
             Minecraft minecraft = Minecraft.getInstance();
-            return minecraft.getCamera() == null || !(minecraft.getCamera().squaredDistanceTo(this.x, this.y, this.z) < 256.0);
+            return minecraft.gameRenderer.m_96156592().m_10610650().squaredDistanceTo(this.x, this.y, this.z) >= 256.0;
         }
 
         private void create(double d, double e, double f, double g, double h, double i, int[] is, int[] js, boolean bl, boolean bl2) {

@@ -19,7 +19,6 @@ import net.minecraft.inventory.menu.CraftingTableMenu;
 import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.FoodItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.unmapped.C_15220194;
 import net.minecraft.unmapped.C_55596534;
@@ -90,7 +89,7 @@ public class ClientRecipeBook extends RecipeBook {
     private static RecipeBookGroup getTab(Recipe<?> recipe) {
         RecipeType<?> recipeType = recipe.getRecipeType();
         if (recipeType == RecipeType.SMELTING) {
-            if (recipe.getResult().getItem() instanceof FoodItem) {
+            if (recipe.getResult().getItem().m_12968870()) {
                 return RecipeBookGroup.FURNACE_FOOD;
             } else {
                 return recipe.getResult().getItem() instanceof BlockItem ? RecipeBookGroup.FURNACE_BLOCKS : RecipeBookGroup.FURNACE_MISC;

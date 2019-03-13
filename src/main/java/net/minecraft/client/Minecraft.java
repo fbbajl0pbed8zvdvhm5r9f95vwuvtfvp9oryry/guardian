@@ -154,6 +154,7 @@ import net.minecraft.tag.ItemTags;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.KeyBindingText;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_08114195;
 import net.minecraft.unmapped.C_09408996;
 import net.minecraft.unmapped.C_22463526;
 import net.minecraft.unmapped.C_25970914;
@@ -172,7 +173,6 @@ import net.minecraft.unmapped.C_77704617;
 import net.minecraft.unmapped.C_78821150;
 import net.minecraft.unmapped.C_85689233;
 import net.minecraft.unmapped.C_94984965;
-import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
@@ -201,7 +201,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPopulator, WindowCallbacks, ContainerEventHandler, AutoCloseable {
+public class Minecraft extends C_08114195<Runnable> implements SnooperPopulator, WindowCallbacks, ContainerEventHandler, AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final boolean IS_MAC = Utils.getOS() == Utils.OperatingSystem.MAC_OS_X;
     public static final Identifier DEFAULT_FONT_LOCATION = new Identifier("default");
@@ -308,6 +308,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     private String openProfilerSection = "root";
 
     public Minecraft(RunArgs runArgs) {
+        super("Client");
         this.display = runArgs.display;
         INSTANCE = this;
         this.gameDir = runArgs.location.gameDir;
@@ -726,6 +727,12 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         return this.overlay == null ? this.screen : null;
     }
 
+    @Nullable
+    @Override
+    public GuiEventListener m_60825575(double d, double e) {
+        return this.overlay == null && this.screen != null && d >= 0.0 && d < this.screen.width && e >= 0.0 && e < this.screen.height ? this.screen : null;
+    }
+
     public void openScreen(@Nullable Screen screen) {
         if (this.screen != null) {
             this.screen.removed();
@@ -843,7 +850,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         GLX.m_02537969();
         long n = Utils.getTimeNanos() - m;
         this.profiler.swap("sound");
-        this.soundManager.updateListener(this.player, this.timer.partialTick);
+        this.soundManager.updateListener(this.gameRenderer.m_96156592());
         this.profiler.pop();
         this.profiler.push("render");
         GlStateManager.pushMatrix();
@@ -872,9 +879,6 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
         GlStateManager.popMatrix();
         GlStateManager.pushMatrix();
         this.renderTarget.draw(this.window.getWidth(), this.window.getHeight());
-        GlStateManager.popMatrix();
-        GlStateManager.pushMatrix();
-        this.gameRenderer.renderStreamOverlay(this.timer.partialTick);
         GlStateManager.popMatrix();
         this.profiler.start();
         this.onFullscreenChange(true);
@@ -1554,7 +1558,7 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     public void m_62273487(Screen screen) {
         ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
         if (clientPlayNetworkHandler != null) {
-            this.tasks.clear();
+            this.clearTasks();
             clientPlayNetworkHandler.closeWorld();
         }
 
@@ -1985,13 +1989,18 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     }
 
     @Override
-    public boolean isOnSameThread() {
-        return Thread.currentThread() == this.thread;
+    protected Thread getThread() {
+        return this.thread;
     }
 
     @Override
     protected Runnable wrapTask(Runnable runnable) {
         return runnable;
+    }
+
+    @Override
+    protected boolean shouldRun(Runnable runnable) {
+        return true;
     }
 
     public BlockRenderDispatcher getBlockRenderDispatcher() {
@@ -2102,6 +2111,11 @@ public class Minecraft extends BlockableEventLoop<Runnable> implements SnooperPo
     @Nullable
     public Overlay m_45915379() {
         return this.overlay;
+    }
+
+    @Override
+    public boolean m_74503738(double d, double e) {
+        return true;
     }
 }
 

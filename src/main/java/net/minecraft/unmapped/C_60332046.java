@@ -75,12 +75,14 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     public static final int f_58123094 = 33 + ChunkStatus.m_25463468();
     private final Long2ObjectLinkedOpenHashMap<ChunkHolder> f_81853488 = new Long2ObjectLinkedOpenHashMap<>();
     private volatile Long2ObjectLinkedOpenHashMap<ChunkHolder> f_65841868 = this.f_81853488.clone();
+    private final Long2ObjectLinkedOpenHashMap<ChunkHolder> f_96910717 = new Long2ObjectLinkedOpenHashMap<>();
     private final LongSet f_45432423 = new LongOpenHashSet();
     private final ServerWorld f_90630102;
     private final ChunkMap f_63590765;
     private final Executor f_21090113;
     private final AbstractChunkGenerator<?> f_66075486;
     private final Supplier<SavedDataStorage> f_33846313;
+    private final C_94545702 f_63310451;
     private final LongSet f_91766096 = new LongOpenHashSet();
     private boolean f_86418286;
     private final C_27540468 f_97153118;
@@ -110,7 +112,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         int i,
         int j
     ) {
-        super(dataFixer);
+        super(new File(serverWorld.getDimension().getType().getDir(file), "region"), dataFixer);
         this.f_47017268 = structureManager;
         this.f_67384067 = serverWorld.getDimension().getType().getDir(file);
         this.f_90630102 = serverWorld;
@@ -128,6 +130,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         );
         this.f_35264413 = new C_60332046.C_58751600(executor, executor2);
         this.f_33846313 = supplier;
+        this.f_63310451 = new C_94545702(new File(this.f_67384067, "poi"));
         this.m_77213616(i, j);
     }
 
@@ -283,7 +286,13 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         }
 
         if (i <= f_58123094 && chunkHolder == null) {
-            chunkHolder = new ChunkHolder(new ChunkPos(l), i, this.f_63590765, this.f_97153118, this);
+            chunkHolder = this.f_96910717.remove(l);
+            if (chunkHolder != null) {
+                chunkHolder.m_80984410(i);
+            } else {
+                chunkHolder = new ChunkHolder(new ChunkPos(l), i, this.f_63590765, this.f_97153118, this);
+            }
+
             this.f_81853488.put(l, chunkHolder);
             this.f_86418286 = true;
         }
@@ -295,6 +304,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     public void close() throws IOException {
         this.f_97153118.close();
         this.m_31625480(true);
+        this.f_63310451.close();
         super.close();
     }
 
@@ -306,18 +316,23 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     }
 
     protected void m_28798491(BooleanSupplier booleanSupplier) {
+        C_74621486 c_74621486 = this.f_90630102.m_29372137();
+        c_74621486.push("poi");
+        this.f_63310451.m_60023528(booleanSupplier);
+        c_74621486.swap("chunk_unload");
         if (!this.f_90630102.m_20316284()) {
             LongIterator longIterator = this.f_91766096.iterator();
 
             for (int i = 0; longIterator.hasNext() && (booleanSupplier.getAsBoolean() || i < 200 || this.f_91766096.size() > 2000); longIterator.remove()) {
                 long l = longIterator.nextLong();
                 ChunkHolder chunkHolder = this.f_81853488.remove(l);
+                this.f_96910717.put(l, chunkHolder);
                 if (chunkHolder != null) {
                     this.f_86418286 = true;
                     i++;
                     CompletableFuture<ChunkAccess> completableFuture = chunkHolder.m_49953931();
                     completableFuture.thenAcceptAsync(chunkAccess -> {
-                        if (chunkAccess != null) {
+                        if (this.f_96910717.remove(l, chunkHolder) && chunkAccess != null) {
                             this.m_12093324(chunkAccess);
                             if (this.f_45432423.remove(l) && chunkAccess instanceof WorldChunk) {
                                 WorldChunk worldChunk = (WorldChunk)chunkAccess;
@@ -336,6 +351,8 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                 }
             }
         }
+
+        c_74621486.pop();
     }
 
     protected void m_51303436() {
@@ -436,7 +453,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                 }
 
                 return worldChunk;
-            }, runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, () -> this.f_21090113.execute(runnable))));
+            }, runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, runnable)));
         }
     }
 
@@ -447,13 +464,13 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
             WorldChunk worldChunk = (WorldChunk)list.get(list.size() / 2);
             worldChunk.doPostProcessing();
             return Either.left(worldChunk);
-        }), runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, () -> this.f_21090113.execute(runnable))));
+        }), runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, runnable)));
         completableFuture2.thenAcceptAsync(either -> either.mapLeft(worldChunk -> {
             this.f_84319169.getAndIncrement();
             Packet<?>[] packets = new Packet[2];
             this.m_99964897(chunkPos, false).forEach(serverPlayerEntity -> this.m_14750652(serverPlayerEntity, packets, worldChunk));
             return Either.left(worldChunk);
-        }), runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, () -> this.f_21090113.execute(runnable))));
+        }), runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, runnable)));
         return completableFuture2;
     }
 
@@ -530,6 +547,8 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                     if (worldChunk != null) {
                         this.m_14750652(serverPlayerEntity, packets, worldChunk);
                     }
+
+                    C_58640458.m_27545961(this.f_90630102, this.f_63310451, chunkPos, serverPlayerEntity);
                 }
             }
 
@@ -555,11 +574,6 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     private NbtCompound m_12768904(ChunkPos chunkPos) throws IOException {
         NbtCompound nbtCompound = this.m_46246189(chunkPos);
         return nbtCompound == null ? null : this.m_34071739(this.f_90630102.getDimension().getType(), this.f_33846313, nbtCompound);
-    }
-
-    @Override
-    protected File m_26301975() {
-        return new File(this.f_67384067, "region");
     }
 
     boolean m_31313483(ChunkPos chunkPos) {
@@ -750,6 +764,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         }
 
         serverPlayerEntity.m_93900877(worldChunk.getPos(), packets[0], packets[1]);
+        C_58640458.m_27545961(this.f_90630102, this.f_63310451, worldChunk.getPos(), serverPlayerEntity);
         List<Entity> list = Lists.newArrayList();
         List<Entity> list2 = Lists.newArrayList();
 
@@ -778,6 +793,10 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                 serverPlayerEntity.networkHandler.sendPacket(new EntityPassengersS2CPacket(entity3));
             }
         }
+    }
+
+    protected C_94545702 m_47486040() {
+        return this.f_63310451;
     }
 
     class C_42042215 {

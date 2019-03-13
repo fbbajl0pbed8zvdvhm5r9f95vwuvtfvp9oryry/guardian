@@ -70,7 +70,11 @@ public class C_46236334 {
     }
 
     static {
+        m_20709210(C_43668050.f_80070632, ChestScreen::new);
+        m_20709210(C_43668050.f_75948734, ChestScreen::new);
         m_20709210(C_43668050.f_91508518, ChestScreen::new);
+        m_20709210(C_43668050.f_90960867, ChestScreen::new);
+        m_20709210(C_43668050.f_82180523, ChestScreen::new);
         m_20709210(C_43668050.f_72526479, ChestScreen::new);
         m_20709210(C_43668050.f_18762741, DispenserScreen::new);
         m_20709210(C_43668050.f_15993649, AnvilScreen::new);

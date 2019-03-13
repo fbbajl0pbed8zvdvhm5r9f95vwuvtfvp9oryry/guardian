@@ -1,5 +1,8 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
+import java.util.Iterator;
+import java.util.List;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -17,7 +20,7 @@ public class RevengeGoal extends TrackTargetGoal {
     public RevengeGoal(PathFinderMobEntity pathFinderMobEntity, Class<?>... classs) {
         super(pathFinderMobEntity, true);
         this.ignoredTypes = classs;
-        this.setControls(1);
+        this.setControls(EnumSet.of(Goal.C_33472295.TARGET));
     }
 
     @Override
@@ -58,29 +61,46 @@ public class RevengeGoal extends TrackTargetGoal {
 
     protected void callSameTypeForRevenge() {
         double d = this.getFollowRange();
-
-        for (MobEntity mobEntity : this.mob
+        List<MobEntity> list = this.mob
             .world
             .m_64906942(
-                this.mob.getClass(), new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).grown(d, 10.0, d)
-            )) {
-            if (this.mob != mobEntity
-                && mobEntity.getAttackTarget() == null
-                && (!(this.mob instanceof TameableEntity) || ((TameableEntity)this.mob).getOwner() == ((TameableEntity)mobEntity).getOwner())
-                && !mobEntity.isAlliedTo(this.mob.getAttacker())) {
-                boolean bl = false;
+                (Class<? extends MobEntity>)this.mob.getClass(),
+                new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).grown(d, 10.0, d)
+            );
+        Iterator var4 = list.iterator();
 
-                for (Class<?> class_ : this.f_37167106) {
-                    if (mobEntity.getClass() == class_) {
-                        bl = true;
+        while (true) {
+            MobEntity mobEntity;
+            while (true) {
+                if (!var4.hasNext()) {
+                    return;
+                }
+
+                mobEntity = (MobEntity)var4.next();
+                if (this.mob != mobEntity
+                    && mobEntity.getAttackTarget() == null
+                    && (!(this.mob instanceof TameableEntity) || ((TameableEntity)this.mob).getOwner() == ((TameableEntity)mobEntity).getOwner())
+                    && !mobEntity.isAlliedTo(this.mob.getAttacker())) {
+                    if (this.f_37167106 == null) {
+                        break;
+                    }
+
+                    boolean bl = false;
+
+                    for (Class<?> class_ : this.f_37167106) {
+                        if (mobEntity.getClass() == class_) {
+                            bl = true;
+                            break;
+                        }
+                    }
+
+                    if (!bl) {
                         break;
                     }
                 }
-
-                if (!bl) {
-                    this.setMobEntityTarget(mobEntity, this.mob.getAttacker());
-                }
             }
+
+            this.setMobEntityTarget(mobEntity, this.mob.getAttacker());
         }
     }
 

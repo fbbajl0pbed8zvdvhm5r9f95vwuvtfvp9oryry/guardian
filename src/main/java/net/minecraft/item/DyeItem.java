@@ -21,7 +21,7 @@ public class DyeItem extends Item {
     public boolean interact(ItemStack itemStack, PlayerEntity playerEntity, LivingEntity livingEntity, InteractionHand interactionHand) {
         if (livingEntity instanceof SheepEntity) {
             SheepEntity sheepEntity = (SheepEntity)livingEntity;
-            if (!sheepEntity.isSheared() && sheepEntity.getColor() != this.color) {
+            if (sheepEntity.isAlive() && !sheepEntity.isSheared() && sheepEntity.getColor() != this.color) {
                 sheepEntity.setColor(this.color);
                 itemStack.decrease(1);
             }

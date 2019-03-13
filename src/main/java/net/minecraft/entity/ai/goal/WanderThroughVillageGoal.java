@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
@@ -15,7 +16,7 @@ public class WanderThroughVillageGoal extends Goal {
     public WanderThroughVillageGoal(PathFinderMobEntity pathFinderMobEntity, double d) {
         this.entity = pathFinderMobEntity;
         this.speed = d;
-        this.setControls(1);
+        this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
     }
 
     @Override

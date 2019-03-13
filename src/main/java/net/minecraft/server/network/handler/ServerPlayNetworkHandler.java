@@ -115,6 +115,8 @@ import net.minecraft.text.MessageType;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_06708326;
+import net.minecraft.unmapped.C_42092314;
 import net.minecraft.unmapped.C_83417865;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Utils;
@@ -257,6 +259,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         return this.connection;
     }
 
+    private boolean m_01589785() {
+        return this.server.m_98789226(this.player.getGameProfile());
+    }
+
     public void sendDisconnect(Text text) {
         this.connection.send(new DisconnectS2CPacket(text), future -> this.connection.disconnect(text));
         this.connection.disableAutoRead();
@@ -317,7 +323,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 double n = i - this.vehicleFirstGoodZ;
                 double o = entity.m_94091929().squaredDistanceToOrigin();
                 double p = l * l + m * m + n * n;
-                if (p - o > 100.0 && (!this.server.isSingleplayer() || !this.server.getUsername().equals(entity.getName().getString()))) {
+                if (p - o > 100.0 && !this.m_01589785()) {
                     LOGGER.warn("{} (vehicle of {}) moved too quickly! {},{},{}", entity.getName().getString(), this.player.getName().getString(), l, m, n);
                     this.connection.send(new VehicleMoveS2CPacket(entity));
                     return;
@@ -769,8 +775,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                             if (!this.player.isInTeleportationState()
                                 && (!this.player.getServerWorld().getGameRules().getBoolean("disableElytraMovementCheck") || !this.player.isFallFlying())) {
                                 float s = this.player.isFallFlying() ? 300.0F : 100.0F;
-                                if (q - p > s * r
-                                    && (!this.server.isSingleplayer() || !this.server.getUsername().equals(this.player.getGameProfile().getName()))) {
+                                if (q - p > s * r && !this.m_01589785()) {
                                     LOGGER.warn("{} moved too quickly! {},{},{}", this.player.getName().getString(), m, n, o);
                                     this.teleport(this.player.x, this.player.y, this.player.z, this.player.yaw, this.player.pitch);
                                     return;
@@ -997,7 +1002,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
             .sendSystemMessage(new TranslatableText("multiplayer.player.left", this.player.getDisplayName()).setFormatting(Formatting.YELLOW));
         this.player.onDisconnect();
         this.server.getPlayerManager().remove(this.player);
-        if (this.server.isSingleplayer() && this.player.getName().getString().equals(this.server.getUsername())) {
+        if (this.m_01589785()) {
             LOGGER.info("Stopping singleplayer server as player logged out");
             this.server.stop(false);
         }
@@ -1375,7 +1380,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
             int i = (int)(Utils.getTimeMillis() - this.keepAliveTime);
             this.player.ping = (this.player.ping * 3 + i) / 4;
             this.keepAlivePending = false;
-        } else if (!this.player.getName().getString().equals(this.server.getUsername())) {
+        } else if (!this.m_01589785()) {
             this.sendDisconnect(new TranslatableText("disconnect.timeout"));
         }
     }
@@ -1394,6 +1399,22 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
 
     @Override
     public void handleCustomPayload(CustomPayloadC2SPacket customPayloadC2SPacket) {
+    }
+
+    @Override
+    public void m_18154206(C_42092314 c_42092314) {
+        PacketUtils.m_36694669(c_42092314, this, this.player.getServerWorld());
+        if (this.player.hasPermissions(2) || this.m_01589785()) {
+            this.server.setDifficulty(c_42092314.m_13497982(), false);
+        }
+    }
+
+    @Override
+    public void m_20002956(C_06708326 c_06708326) {
+        PacketUtils.m_36694669(c_06708326, this, this.player.getServerWorld());
+        if (this.player.hasPermissions(2) || this.m_01589785()) {
+            this.server.m_84234086(c_06708326.m_31334426());
+        }
     }
 }
 

@@ -1,6 +1,5 @@
 package net.minecraft.server.world.chunk;
 
-import com.google.common.collect.Queues;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
@@ -10,7 +9,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
-import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
@@ -30,10 +28,13 @@ import net.minecraft.unmapped.C_27121018;
 import net.minecraft.unmapped.C_41155727;
 import net.minecraft.unmapped.C_60332046;
 import net.minecraft.unmapped.C_61669465;
+import net.minecraft.unmapped.C_94545702;
+import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.SectionPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.NaturalSpawner;
@@ -56,7 +57,7 @@ public class ServerChunkCache extends ChunkSource {
     private final ServerWorld world;
     private final Thread f_50264301;
     private final ChunkMap f_30559579;
-    private final Queue<Runnable> f_19995933 = Queues.newConcurrentLinkedQueue();
+    private final ServerChunkCache.C_93634876 f_87754918;
     public final C_60332046 f_66201429;
     private final SavedDataStorage f_66959253;
     private long f_86752768;
@@ -76,13 +77,15 @@ public class ServerChunkCache extends ChunkSource {
         Supplier<SavedDataStorage> supplier
     ) {
         this.world = serverWorld;
+        this.f_87754918 = new ServerChunkCache.C_93634876(serverWorld);
         this.generator = abstractChunkGenerator;
         this.f_50264301 = Thread.currentThread();
-        File file2 = new File(serverWorld.getDimension().getType().getDir(file), "data");
-        file2.mkdirs();
-        this.f_66959253 = new SavedDataStorage(file2, dataFixer);
+        File file2 = serverWorld.getDimension().getType().getDir(file);
+        File file3 = new File(file2, "data");
+        file3.mkdirs();
+        this.f_66959253 = new SavedDataStorage(file3, dataFixer);
         this.f_66201429 = new C_60332046(
-            serverWorld, file, dataFixer, structureManager, executor, this.f_19995933::add, this, this.getGenerator(), c_27121018, supplier, i, j
+            serverWorld, file, dataFixer, structureManager, executor, this.f_87754918, this, this.getGenerator(), c_27121018, supplier, i, j
         );
         this.f_30559579 = this.f_66201429.m_77331163();
         this.f_68956462 = this.f_66201429.m_64107165();
@@ -119,15 +122,10 @@ public class ServerChunkCache extends ChunkSource {
         CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> completableFuture;
         if (bl2) {
             completableFuture = this.m_12466789(i, j, chunkStatus, bl);
-
-            while (!completableFuture.isDone()) {
-                if (!this.m_72234618()) {
-                    Thread.yield();
-                }
-            }
+            this.f_87754918.managedBlock(completableFuture::isDone);
         } else {
             completableFuture = CompletableFuture.<CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>>>supplyAsync(
-                    () -> this.m_12466789(i, j, chunkStatus, bl), this.f_19995933::add
+                    () -> this.m_12466789(i, j, chunkStatus, bl), this.f_87754918
                 )
                 .thenCompose(completableFuturex -> (CompletionStage<Either<ChunkAccess, ChunkHolder.C_79647026>>)completableFuturex);
         }
@@ -196,18 +194,8 @@ public class ServerChunkCache extends ChunkSource {
         return this.world;
     }
 
-    public boolean m_72234618() {
-        if (this.m_42307027()) {
-            return true;
-        } else {
-            Runnable runnable = this.f_19995933.poll();
-            if (runnable != null) {
-                runnable.run();
-                return true;
-            } else {
-                return false;
-            }
-        }
+    public boolean m_76590268() {
+        return this.f_87754918.runNextTask();
     }
 
     private boolean m_42307027() {
@@ -249,8 +237,6 @@ public class ServerChunkCache extends ChunkSource {
         this.world.m_29372137().push("purge");
         this.f_68956462.m_81131323();
         this.m_42307027();
-        this.world.m_29372137().swap("light");
-        this.f_30559579.m_20819690();
         this.world.m_29372137().swap("chunks");
         this.m_24692602();
         this.world.m_29372137().swap("unload");
@@ -341,7 +327,7 @@ public class ServerChunkCache extends ChunkSource {
 
     @Override
     public void m_52243058(LightType lightType, SectionPos sectionPos) {
-        this.f_19995933.add(() -> {
+        this.f_87754918.execute(() -> {
             ChunkHolder chunkHolder = this.m_59150326(sectionPos.toChunkPos().toLong());
             if (chunkHolder != null) {
                 chunkHolder.m_88239860(lightType, sectionPos.y());
@@ -399,6 +385,46 @@ public class ServerChunkCache extends ChunkSource {
 
     public SavedDataStorage m_09238577() {
         return this.f_66959253;
+    }
+
+    public C_94545702 m_16643113() {
+        return this.f_66201429.m_47486040();
+    }
+
+    final class C_93634876 extends BlockableEventLoop<Runnable> {
+        private C_93634876(World world) {
+            super("Chunk source main thread executor for " + Registry.DIMENSION_TYPE.getKey(world.getDimension().getType()));
+        }
+
+        @Override
+        protected Runnable wrapTask(Runnable runnable) {
+            return runnable;
+        }
+
+        @Override
+        protected boolean shouldRun(Runnable runnable) {
+            return true;
+        }
+
+        @Override
+        protected boolean shouldScheduleTasks() {
+            return true;
+        }
+
+        @Override
+        protected Thread getThread() {
+            return ServerChunkCache.this.f_50264301;
+        }
+
+        @Override
+        protected boolean runNextTask() {
+            if (ServerChunkCache.this.m_42307027()) {
+                return true;
+            }
+
+            ServerChunkCache.this.f_30559579.m_20819690();
+            return super.runNextTask();
+        }
     }
 }
 

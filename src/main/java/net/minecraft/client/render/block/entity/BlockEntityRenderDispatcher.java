@@ -27,10 +27,10 @@ import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.entity.ShulkerModel;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.entity.Entity;
 import net.minecraft.unmapped.C_09337827;
 import net.minecraft.unmapped.C_71834696;
 import net.minecraft.unmapped.C_95624390;
@@ -38,7 +38,6 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -52,13 +51,8 @@ public class BlockEntityRenderDispatcher {
     public static double offsetZ;
     public TextureManager textureManager;
     public World world;
-    public Entity camera;
-    public float cameraYaw;
-    public float cameraPitch;
+    public Camera camera;
     public HitResult crosshairTarget;
-    public double cameraX;
-    public double cameraY;
-    public double cameraZ;
 
     private BlockEntityRenderDispatcher() {
         this.renderers.put(SignBlockEntity.class, new SignRenderer());
@@ -100,24 +94,20 @@ public class BlockEntityRenderDispatcher {
         return blockEntity == null ? null : this.getRenderer((Class<? extends BlockEntity>)blockEntity.getClass());
     }
 
-    public void prepare(World world, TextureManager textureManager, TextRenderer textRenderer, Entity entity, HitResult hitResult, float f) {
+    public void prepare(World world, TextureManager textureManager, TextRenderer textRenderer, Camera camera, HitResult hitResult) {
         if (this.world != world) {
             this.setWorld(world);
         }
 
         this.textureManager = textureManager;
-        this.camera = entity;
+        this.camera = camera;
         this.textRenderer = textRenderer;
         this.crosshairTarget = hitResult;
-        this.cameraYaw = MathHelper.m_59757993(f, entity.lastYaw, entity.yaw);
-        this.cameraPitch = MathHelper.m_59757993(f, entity.lastPitch, entity.pitch);
-        this.cameraX = MathHelper.m_23874002(f, entity.prevX, entity.x);
-        this.cameraY = MathHelper.m_23874002(f, entity.prevY, entity.y);
-        this.cameraZ = MathHelper.m_23874002(f, entity.prevZ, entity.z);
     }
 
     public void render(BlockEntity blockEntity, float f, int i) {
-        if (blockEntity.squaredDistanceTo(this.cameraX, this.cameraY, this.cameraZ) < blockEntity.getSquaredViewDistance()) {
+        if (blockEntity.squaredDistanceTo(this.camera.m_10610650().x, this.camera.m_10610650().y, this.camera.m_10610650().z)
+            < blockEntity.getSquaredViewDistance()) {
             Lighting.turnOn();
             int j = this.world.getLightColor(blockEntity.getPos(), 0);
             int k = j % 65536;

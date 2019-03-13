@@ -88,7 +88,7 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
                     this.minecraft.window.getGuiScaledWidth() - l * 1.0F - 2.0F, this.minecraft.window.getGuiScaledHeight() - 30 - i * (m + 1) * 1.0F, 0.0F
                 );
                 GlStateManager.scale(1.0F, 1.0F, 1.0F);
-                fill(-l - 1, -n - 1, l + 1, n + 1, -872415232);
+                fill(-l - 1, -n - 1, l + 1, n + 1, this.minecraft.options.m_00983458(0.8F));
                 GlStateManager.enableBlend();
                 if (!bl) {
                     if (d > 0.0) {

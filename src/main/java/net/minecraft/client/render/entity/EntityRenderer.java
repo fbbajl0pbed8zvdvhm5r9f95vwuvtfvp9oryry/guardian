@@ -302,15 +302,14 @@ public abstract class EntityRenderer<T extends Entity> {
     }
 
     protected void renderNameTag(T entity, String string, double d, double e, double f, int i) {
-        double g = entity.squaredDistanceTo(this.dispatcher.camera);
+        double g = entity.squaredDistanceTo(this.dispatcher.camera.m_10610650());
         if (!(g > i * i)) {
             boolean bl = entity.isSneaking();
             float h = this.dispatcher.cameraYaw;
             float j = this.dispatcher.cameraPitch;
-            boolean bl2 = this.dispatcher.options.perspective == 2;
             float k = entity.m_94915055() + 0.5F - (bl ? 0.25F : 0.0F);
             int l = "deadmau5".equals(string) ? -10 : 0;
-            GameRenderer.renderNameTag(this.getTextRenderer(), string, (float)d, (float)e + k, (float)f, l, h, j, bl2, bl);
+            GameRenderer.renderNameTag(this.getTextRenderer(), string, (float)d, (float)e + k, (float)f, l, h, j, bl);
         }
     }
 

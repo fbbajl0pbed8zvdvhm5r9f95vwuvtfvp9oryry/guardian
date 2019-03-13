@@ -2,6 +2,7 @@ package net.minecraft.server.entity.living.player;
 
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
+import com.mojang.datafixers.util.Either;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -52,6 +53,7 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
+import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityRemoveStatusEffectS2CPacket;
@@ -99,6 +101,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_24077952;
 import net.minecraft.unmapped.C_64420968;
+import net.minecraft.unmapped.C_75765617;
 import net.minecraft.unmapped.C_95129113;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Utils;
@@ -112,6 +115,7 @@ import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.WorldData;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.village.trade.TradeOffers;
 import org.apache.logging.log4j.LogManager;
@@ -230,6 +234,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.seenCredits = nbtCompound.getBoolean("seenCredits");
         if (nbtCompound.contains("recipeBook", 10)) {
             this.recipeBook.readNbt(nbtCompound.getCompound("recipeBook"));
+        }
+
+        if (this.isSleeping()) {
+            this.stopSleeping();
         }
     }
 
@@ -590,12 +598,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             ServerWorld serverWorld = this.server.getWorld(dimensionType2);
             this.dimension = dimensionType;
             ServerWorld serverWorld2 = this.server.getWorld(dimensionType);
-            this.networkHandler
-                .sendPacket(
-                    new PlayerRespawnS2CPacket(
-                        dimensionType, this.world.getDifficulty(), this.world.getData().getGeneratorType(), this.interactionManager.getGameMode()
-                    )
-                );
+            WorldData worldData = this.world.getData();
+            this.networkHandler.sendPacket(new PlayerRespawnS2CPacket(dimensionType, worldData.getGeneratorType(), this.interactionManager.getGameMode()));
+            this.networkHandler.sendPacket(new DifficultyS2CPacket(worldData.getDifficulty(), worldData.isDifficultyLocked()));
             PlayerManager playerManager = this.server.getPlayerManager();
             playerManager.updatePermissions(this);
             serverWorld.m_84329225(this);
@@ -720,14 +725,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public PlayerEntity.SleepAllowedStatus trySleep(BlockPos blockPos) {
-        PlayerEntity.SleepAllowedStatus sleepAllowedStatus = super.trySleep(blockPos);
-        if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.OK) {
+    public Either<PlayerEntity.SleepAllowedStatus, C_75765617> trySleep(BlockPos blockPos) {
+        return super.trySleep(blockPos).ifRight(c_75765617 -> {
             this.incrementStat(Stats.SLEEP_IN_BED);
             CriterionTriggers.SLEPT_IN_BED.run(this);
-        }
-
-        return sleepAllowedStatus;
+        });
     }
 
     @Override
@@ -841,8 +843,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void m_71098426(int i, TradeOffers tradeOffers) {
-        this.networkHandler.sendPacket(new C_24077952(i, tradeOffers));
+    public void m_71098426(int i, TradeOffers tradeOffers, int j, int k, boolean bl) {
+        this.networkHandler.sendPacket(new C_24077952(i, tradeOffers, j, k, bl));
     }
 
     @Override
@@ -1290,12 +1292,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         } else {
             ServerWorld serverWorld2 = this.getServerWorld();
             this.dimension = serverWorld.dimension.getType();
-            this.networkHandler
-                .sendPacket(
-                    new PlayerRespawnS2CPacket(
-                        this.dimension, serverWorld2.getDifficulty(), serverWorld2.getData().getGeneratorType(), this.interactionManager.getGameMode()
-                    )
-                );
+            WorldData worldData = serverWorld.getData();
+            this.networkHandler.sendPacket(new PlayerRespawnS2CPacket(this.dimension, worldData.getGeneratorType(), this.interactionManager.getGameMode()));
+            this.networkHandler.sendPacket(new DifficultyS2CPacket(worldData.getDifficulty(), worldData.isDifficultyLocked()));
             this.server.getPlayerManager().updatePermissions(this);
             serverWorld2.m_84329225(this);
             this.removed = false;

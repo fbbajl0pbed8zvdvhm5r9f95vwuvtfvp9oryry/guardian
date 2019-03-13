@@ -16,6 +16,7 @@ public class C_81259507 extends C_63984096 {
     public static final C_81259507 f_31301275 = new C_81259507();
 
     private C_81259507() {
+        super(C_79288707.C_47227365.TERRAIN_MATCHING);
     }
 
     @Override
@@ -43,6 +44,11 @@ public class C_81259507 extends C_63984096 {
     @Override
     public <T> Dynamic<T> m_35565132(DynamicOps<T> dynamicOps) {
         return new Dynamic<>(dynamicOps, dynamicOps.emptyMap());
+    }
+
+    @Override
+    public String toString() {
+        return "Empty";
     }
 }
 

@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ContainerEventHandler;
 import net.minecraft.client.gui.GuiEventListener;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public interface C_90515743 extends ContainerEventHandler {
@@ -16,6 +17,18 @@ public interface C_90515743 extends ContainerEventHandler {
     void setDragging(boolean bl);
 
     void setFocused(@Nullable GuiEventListener guiEventListener);
+
+    @Nullable
+    @Override
+    default GuiEventListener m_60825575(double d, double e) {
+        for (GuiEventListener guiEventListener : this.getChildren()) {
+            if (guiEventListener.m_74503738(d, e)) {
+                return guiEventListener;
+            }
+        }
+
+        return null;
+    }
 
     @Override
     default boolean mouseClicked(double d, double e, int i) {
@@ -60,6 +73,12 @@ public interface C_90515743 extends ContainerEventHandler {
         this.m_51324479(this.m_98554198(j), i);
     }
 
+    default void m_59243414() {
+        int i = this.getChildren().indexOf(this.getFocused());
+        int j = i == -1 ? this.getChildren().size() - 1 : MathHelper.floorMod(i - 1, this.getChildren().size());
+        this.m_51324479(this.m_39041461(j), i);
+    }
+
     @Nullable
     default GuiEventListener m_98554198(int i) {
         List<? extends GuiEventListener> list = this.getChildren();
@@ -67,6 +86,21 @@ public interface C_90515743 extends ContainerEventHandler {
 
         for (int k = 0; k < j; k++) {
             GuiEventListener guiEventListener = list.get((i + k) % j);
+            if (guiEventListener.m_09071144()) {
+                return guiEventListener;
+            }
+        }
+
+        return null;
+    }
+
+    @Nullable
+    default GuiEventListener m_39041461(int i) {
+        List<? extends GuiEventListener> list = this.getChildren();
+        int j = list.size();
+
+        for (int k = 0; k < j; k++) {
+            GuiEventListener guiEventListener = list.get(MathHelper.floorMod(i - k, j));
             if (guiEventListener.m_09071144()) {
                 return guiEventListener;
             }

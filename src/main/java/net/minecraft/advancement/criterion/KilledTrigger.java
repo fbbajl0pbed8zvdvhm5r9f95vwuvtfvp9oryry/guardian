@@ -68,29 +68,6 @@ public class KilledTrigger implements CriterionTrigger<KilledTrigger.Instance> {
         }
     }
 
-    public static class C_22268524 extends AbstractCriterionTriggerInstance {
-        private final EntityPredicate f_98275912;
-        private final DamageSourcePredicate f_35417761;
-
-        public C_22268524(Identifier identifier, EntityPredicate entityPredicate, DamageSourcePredicate damageSourcePredicate) {
-            super(identifier);
-            this.f_98275912 = entityPredicate;
-            this.f_35417761 = damageSourcePredicate;
-        }
-
-        public static KilledTrigger.C_22268524 m_59506633(EntityPredicate.Builder builder, DamageSourcePredicate.Instance instance) {
-            return new KilledTrigger.C_22268524(CriterionTriggers.PLAYER_KILLED_ENTITY.id, builder.build(), instance.build());
-        }
-
-        @Override
-        public JsonElement toJson() {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.add("entity", this.f_98275912.toJson());
-            jsonObject.add("killing_blow", this.f_35417761.toJson());
-            return jsonObject;
-        }
-    }
-
     public static class Instance extends AbstractCriterionTriggerInstance {
         private final EntityPredicate predicate;
         private final DamageSourcePredicate killingBlow;

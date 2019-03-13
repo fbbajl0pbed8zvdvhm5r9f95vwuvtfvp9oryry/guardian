@@ -68,7 +68,7 @@ dependencies {
     implementation("org.lwjgl:lwjgl-opengl:3.2.1")
     implementation("org.lwjgl:lwjgl-glfw:3.2.1")
     implementation("org.lwjgl:lwjgl-stb:3.2.1")
-    implementation("com.mojang:text2speech:1.10.3")
+    implementation("com.mojang:text2speech:1.11.2")
 
     if (os_name == "osx") {
         implementation("ca.weblite:java-objc-bridge:1.0.0")

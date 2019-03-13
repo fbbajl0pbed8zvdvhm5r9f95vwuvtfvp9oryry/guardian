@@ -1,8 +1,14 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Lists;
+import com.mojang.math.Quaternion;
+import com.mojang.math.Vector3f;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
@@ -16,6 +22,7 @@ import net.minecraft.item.ArrowItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.TooltipFlag;
 import net.minecraft.item.UseAction;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -25,6 +32,11 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -60,6 +72,11 @@ public class C_83676245 extends C_61943377 {
     }
 
     @Override
+    public Predicate<ItemStack> m_08494918() {
+        return f_76695998;
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (m_02860178(itemStack)) {
@@ -68,7 +85,7 @@ public class C_83676245 extends C_61943377 {
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         }
 
-        if (!playerEntity.m_73736534().isEmpty()) {
+        if (!playerEntity.m_73736534(itemStack).isEmpty()) {
             if (!m_02860178(itemStack)) {
                 this.f_75300116 = false;
                 this.f_30052241 = false;
@@ -106,7 +123,7 @@ public class C_83676245 extends C_61943377 {
         int i = EnchantmentHelper.getLevel(Enchantments.MULTISHOT, itemStack);
         int j = i == 0 ? 1 : 3;
         boolean bl = livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).abilities.creativeMode;
-        ItemStack itemStack2 = livingEntity.m_73736534();
+        ItemStack itemStack2 = livingEntity.m_73736534(itemStack);
         ItemStack itemStack3 = itemStack2.copy();
 
         for (int k = 0; k < j; k++) {
@@ -193,30 +210,35 @@ public class C_83676245 extends C_61943377 {
     }
 
     private static void m_86590664(
-        World world, LivingEntity livingEntity, ItemStack itemStack, ItemStack itemStack2, float f, float g, boolean bl, boolean bl2, float h, float i
+        World world, LivingEntity livingEntity, ItemStack itemStack, ItemStack itemStack2, float f, boolean bl, float g, float h, float i
     ) {
         if (!world.isClient) {
-            boolean bl3 = itemStack2.getItem() == Items.FIREWORKS;
+            boolean bl2 = itemStack2.getItem() == Items.FIREWORKS;
             Dispensable dispensable;
-            if (bl3) {
+            if (bl2) {
                 dispensable = new FireworksEntity(world, itemStack2, livingEntity.x, livingEntity.y + livingEntity.getEyeHeight() - 0.15F, livingEntity.z, true);
             } else {
                 dispensable = m_45444682(world, livingEntity, itemStack, itemStack2);
-                if (bl2 || bl) {
+                if (bl || i != 0.0F) {
                     ((AbstractArrowEntity)dispensable).pickup = AbstractArrowEntity.Pickup.CREATIVE_ONLY;
                 }
             }
 
             if (livingEntity instanceof C_81770888) {
                 C_81770888 c_81770888 = (C_81770888)livingEntity;
-                c_81770888.m_67990380(c_81770888.m_88061487(), itemStack, dispensable);
+                c_81770888.m_67990380(c_81770888.m_88061487(), itemStack, dispensable, i);
             } else {
-                dispensable.setVelocity(livingEntity, livingEntity.pitch, f, 0.0F, h, i);
+                Vec3d vec3d = livingEntity.m_83872954(1.0F);
+                Quaternion quaternion = new Quaternion(new Vector3f(vec3d), i, true);
+                Vec3d vec3d2 = livingEntity.getRotationVec(1.0F);
+                Vector3f vector3f = new Vector3f(vec3d2);
+                vector3f.m_36583626(quaternion);
+                dispensable.dispense(vector3f.x(), vector3f.y(), vector3f.z(), g, h);
             }
 
-            itemStack.takeDamageAndBreak(bl3 ? 3 : 1, livingEntity);
+            itemStack.takeDamageAndBreak(bl2 ? 3 : 1, livingEntity);
             world.addEntity((Entity)dispensable);
-            world.playSound(null, livingEntity.x, livingEntity.y, livingEntity.z, SoundEvents.ITEM_CROSSBOW_SHOOT, SoundCategory.PLAYERS, 1.0F, g);
+            world.playSound(null, livingEntity.x, livingEntity.y, livingEntity.z, SoundEvents.ITEM_CROSSBOW_SHOOT, SoundCategory.PLAYERS, 1.0F, f);
         }
     }
 
@@ -239,7 +261,6 @@ public class C_83676245 extends C_61943377 {
 
     public static void m_16715835(World world, LivingEntity livingEntity, ItemStack itemStack, float f, float g) {
         List<ItemStack> list = m_42804193(itemStack);
-        float h = 10.0F;
         float[] fs = m_49069871(livingEntity.getRandom());
 
         for (int i = 0; i < list.size(); i++) {
@@ -247,11 +268,11 @@ public class C_83676245 extends C_61943377 {
             boolean bl = livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).abilities.creativeMode;
             if (!itemStack2.isEmpty()) {
                 if (i == 0) {
-                    m_86590664(world, livingEntity, itemStack, itemStack2, livingEntity.yaw, fs[i], false, bl, f, g);
+                    m_86590664(world, livingEntity, itemStack, itemStack2, fs[i], bl, f, g, 0.0F);
                 } else if (i == 1) {
-                    m_86590664(world, livingEntity, itemStack, itemStack2, livingEntity.yaw - 10.0F, fs[i], true, bl, f, g);
+                    m_86590664(world, livingEntity, itemStack, itemStack2, fs[i], bl, f, g, -10.0F);
                 } else if (i == 2) {
-                    m_86590664(world, livingEntity, itemStack, itemStack2, livingEntity.yaw + 10.0F, fs[i], true, bl, f, g);
+                    m_86590664(world, livingEntity, itemStack, itemStack2, fs[i], bl, f, g, 10.0F);
                 }
             }
         }
@@ -341,6 +362,26 @@ public class C_83676245 extends C_61943377 {
         }
 
         return f;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
+        if (m_02860178(itemStack)) {
+            ItemStack itemStack2 = m_42804193(itemStack).get(0);
+            list.add(new TranslatableText("item.minecraft.crossbow.projectile").append(" ").append(itemStack2.getDisplayName()));
+            if (tooltipFlag.isAdvanced() && itemStack2.getItem() == Items.FIREWORKS) {
+                List<Text> list2 = Lists.newArrayList();
+                Items.FIREWORKS.addHoverText(itemStack2, world, list2, tooltipFlag);
+                if (!list2.isEmpty()) {
+                    for (int i = 0; i < list2.size(); i++) {
+                        list2.set(i, new LiteralText("  ").append(list2.get(i)).setFormatting(Formatting.GRAY));
+                    }
+
+                    list.addAll(list2);
+                }
+            }
+        }
     }
 }
 

@@ -41,7 +41,7 @@ public class TradeOffers extends ArrayList<TradeOffer> {
 
         for (int i = 0; i < this.size(); i++) {
             TradeOffer tradeOffer = this.get(i);
-            packetByteBuf.writeItem(tradeOffer.getPrimaryPayment());
+            packetByteBuf.writeItem(tradeOffer.m_41068099());
             packetByteBuf.writeItem(tradeOffer.getResult());
             ItemStack itemStack = tradeOffer.getSecondaryPayment();
             packetByteBuf.writeBoolean(!itemStack.isEmpty());
@@ -52,6 +52,9 @@ public class TradeOffers extends ArrayList<TradeOffer> {
             packetByteBuf.writeBoolean(tradeOffer.isDisabled());
             packetByteBuf.writeInt(tradeOffer.getUses());
             packetByteBuf.writeInt(tradeOffer.getMaxUses());
+            packetByteBuf.writeInt(tradeOffer.m_38277586());
+            packetByteBuf.writeInt(tradeOffer.m_38016539());
+            packetByteBuf.writeFloat(tradeOffer.m_95281353());
         }
     }
 
@@ -70,11 +73,15 @@ public class TradeOffers extends ArrayList<TradeOffer> {
             boolean bl = packetByteBuf.readBoolean();
             int k = packetByteBuf.readInt();
             int l = packetByteBuf.readInt();
-            TradeOffer tradeOffer = new TradeOffer(itemStack, itemStack3, itemStack2, k, l);
+            int m = packetByteBuf.readInt();
+            int n = packetByteBuf.readInt();
+            float f = packetByteBuf.readFloat();
+            TradeOffer tradeOffer = new TradeOffer(itemStack, itemStack3, itemStack2, k, l, m, f);
             if (bl) {
                 tradeOffer.clearUses();
             }
 
+            tradeOffer.m_75197814(n);
             tradeOffers.add(tradeOffer);
         }
 

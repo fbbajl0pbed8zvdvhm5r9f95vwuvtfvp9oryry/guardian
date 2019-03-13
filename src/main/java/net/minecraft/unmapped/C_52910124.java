@@ -32,9 +32,9 @@ public class C_52910124 extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 6 + 168, this.f_82497030) {
+        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 6 + 168, this.f_82497030) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 C_52910124.this.f_65307484.run();
             }
         });

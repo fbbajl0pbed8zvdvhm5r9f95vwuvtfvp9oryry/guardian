@@ -1,17 +1,16 @@
 package net.minecraft.block;
 
-import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -222,14 +221,10 @@ public class ChorusFlowerBlock extends Block {
     }
 
     @Override
-    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
-        if (!world.isClient()) {
-            List<? extends Entity> list = world.m_64906942(AbstractArrowEntity.class, blockState.m_61086433(world, blockPos).bounds().move(blockPos));
-            if (!list.isEmpty()) {
-                dropItem(world, blockPos, new ItemStack(this));
-                world.breakBlock(blockPos, true);
-            }
-        }
+    public void m_58009607(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
+        BlockPos blockPos = blockHitResult.getPos();
+        dropItem(world, blockPos, new ItemStack(this));
+        world.breakBlock(blockPos, true);
     }
 }
 

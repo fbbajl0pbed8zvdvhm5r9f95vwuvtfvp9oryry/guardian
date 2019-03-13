@@ -19,7 +19,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 
 public class ScaffoldingBlock extends Block implements C_95330409 {
     private static final VoxelShape f_05599460;
@@ -62,11 +61,6 @@ public class ScaffoldingBlock extends Block implements C_95330409 {
     @Override
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
         return blockPlaceContext.getItem().getItem() == this.asItem();
-    }
-
-    @Override
-    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return this.m_05650157(worldView, blockPos) < 7;
     }
 
     @Override

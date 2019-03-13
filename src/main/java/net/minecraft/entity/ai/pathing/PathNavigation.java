@@ -8,6 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.unmapped.C_58640458;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -41,14 +42,14 @@ public abstract class PathNavigation {
         this.mob = mobEntity;
         this.world = world;
         this.followRange = mobEntity.getAttribute(EntityAttributes.FOLLOW_RANGE);
-        this.pathFinder = this.createPathFinder();
+        this.pathFinder = this.createPathFinder(MathHelper.floor(this.followRange.get() * 16.0));
     }
 
     public BlockPos getTarget() {
         return this.target;
     }
 
-    protected abstract PathFinder createPathFinder();
+    protected abstract PathFinder createPathFinder(int i);
 
     public void setSpeed(double d) {
         this.speed = d;
@@ -174,7 +175,7 @@ public abstract class PathNavigation {
                 }
             }
 
-            this.sendPathFindingPacket();
+            C_58640458.m_13177546(this.world, this.mob, this.path, this.maxDistanceToWaypoint);
             if (!this.isDone()) {
                 Vec3d vec3d3 = this.path.getCurrentPos(this.mob);
                 BlockPos blockPos = new BlockPos(vec3d3);
@@ -188,9 +189,6 @@ public abstract class PathNavigation {
                     );
             }
         }
-    }
-
-    protected void sendPathFindingPacket() {
     }
 
     protected void updatePath() {

@@ -4,26 +4,50 @@ import com.google.common.collect.Queues;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.concurrent.locks.LockSupport;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.apache.commons.lang3.Validate;
+import net.minecraft.unmapped.C_70178026;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class BlockableEventLoop<R extends Runnable> implements Executor {
+public abstract class BlockableEventLoop<R extends Runnable> implements C_70178026<R>, Executor {
+    private final String name;
     private static final Logger LOGGER = LogManager.getLogger();
-    protected final Queue<R> tasks = Queues.newConcurrentLinkedQueue();
-    private boolean f_98664911 = false;
+    private final Queue<R> tasks = Queues.newConcurrentLinkedQueue();
+    private int blockingCount;
+
+    protected BlockableEventLoop(String string) {
+        this.name = string;
+    }
+
+    protected abstract R wrapTask(Runnable runnable);
+
+    protected abstract boolean shouldRun(R runnable);
+
+    public boolean isOnSameThread() {
+        return Thread.currentThread() == this.getThread();
+    }
+
+    protected abstract Thread getThread();
+
+    protected boolean shouldScheduleTasks() {
+        return !this.isOnSameThread();
+    }
+
+    @Override
+    public String getName() {
+        return this.name;
+    }
 
     @Environment(EnvType.CLIENT)
     public <V> CompletableFuture<V> submit(Supplier<V> supplier) {
-        Validate.notNull(supplier);
         return this.shouldScheduleTasks() ? CompletableFuture.supplyAsync(supplier, this) : CompletableFuture.completedFuture(supplier.get());
     }
 
     public CompletableFuture<Object> submitAsync(Runnable runnable) {
-        Validate.notNull(runnable);
         if (this.shouldScheduleTasks()) {
             return CompletableFuture.supplyAsync(() -> {
                 runnable.run();
@@ -35,55 +59,64 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Executor
         return CompletableFuture.completedFuture(null);
     }
 
+    public void tell(R runnable) {
+        this.tasks.add(runnable);
+        LockSupport.unpark(this.getThread());
+    }
+
     @Override
     public void execute(Runnable runnable) {
         if (this.shouldScheduleTasks()) {
-            this.tasks.add(this.wrapTask(runnable));
+            this.tell(this.wrapTask(runnable));
         } else {
             runnable.run();
         }
     }
 
-    protected abstract R wrapTask(Runnable runnable);
-
-    protected boolean runNextTask() {
-        R runnable = this.tasks.poll();
-        if (runnable == null) {
-            return false;
-        }
-
-        this.f_98664911 = true;
-
-        try {
-            runnable.run();
-        } catch (Exception exception) {
-            LOGGER.fatal("Error executing task", exception);
-        } finally {
-            this.f_98664911 = false;
-        }
-
-        return true;
-    }
-
-    @Environment(EnvType.CLIENT)
     protected void runAllTasks() {
         while (this.runNextTask()) {
         }
     }
 
-    protected <T> T m_49526158(CompletableFuture<T> completableFuture) {
-        while (!completableFuture.isDone()) {
-            this.runNextTask();
-            Thread.yield();
+    @Environment(EnvType.CLIENT)
+    protected void clearTasks() {
+        this.tasks.clear();
+    }
+
+    protected boolean runNextTask() {
+        R runnable = this.tasks.peek();
+        if (runnable == null) {
+            return false;
         }
 
-        return completableFuture.join();
+        if (this.blockingCount == 0 && !this.shouldRun(runnable)) {
+            return false;
+        }
+
+        this.runTask(this.tasks.remove());
+        return true;
     }
 
-    public boolean shouldScheduleTasks() {
-        return this.f_98664911 || !this.isOnSameThread();
+    public void managedBlock(BooleanSupplier booleanSupplier) {
+        this.blockingCount++;
+
+        try {
+            while (!booleanSupplier.getAsBoolean()) {
+                if (!this.runNextTask()) {
+                    LockSupport.parkNanos("waiting for tasks", 1000L);
+                }
+            }
+        } finally {
+            this.blockingCount--;
+        }
     }
 
-    public abstract boolean isOnSameThread();
+    protected void runTask(R runnable) {
+        try {
+            runnable.run();
+        } catch (Exception exception) {
+            LOGGER.fatal("Error executing task on {}", this.getName(), exception);
+        }
+    }
 }
 

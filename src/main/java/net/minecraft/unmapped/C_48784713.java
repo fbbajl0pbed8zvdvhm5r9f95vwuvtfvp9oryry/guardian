@@ -1,0 +1,132 @@
+package net.minecraft.unmapped;
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
+import com.mojang.datafixers.util.Pair;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
+
+public class C_48784713 {
+    public static ImmutableList<Pair<Integer, ? extends C_87953623<? super VillagerEntity>>> m_56970261(C_12106340 c_12106340, float f) {
+        float g = f * 1.5F;
+        return ImmutableList.of(
+            Pair.of(0, new C_95703459(0.4F, 0.8F)),
+            Pair.of(0, new C_73592572()),
+            Pair.of(0, new C_19178216()),
+            Pair.of(0, new C_58348797(45, 90)),
+            Pair.of(0, new C_29667500()),
+            Pair.of(2, new C_37826773(f)),
+            Pair.of(
+                5,
+                new C_24374794<>(
+                    ImmutableList.of(
+                        Pair.of(new C_38237980(EntityType.CAT, 8.0F), 5),
+                        Pair.of(new C_38237980(EntityType.VILLAGER, 8.0F), 1),
+                        Pair.of(new C_38237980(EntityType.PLAYER, 8.0F), 1),
+                        Pair.of(new C_85071511(30, 60), 1)
+                    )
+                )
+            ),
+            Pair.of(10, new C_49584911(c_12106340.m_64651906(), C_72847347.JOB_SITE)),
+            Pair.of(10, new C_49584911(C_99937716.HOME, C_72847347.HOME)),
+            Pair.of(10, new C_49584911(C_99937716.MEETING, C_72847347.MEETING_POINT)),
+            Pair.of(10, new C_24973314())
+        );
+    }
+
+    public static ImmutableList<Pair<Integer, ? extends C_87953623<? super VillagerEntity>>> m_81037304(C_12106340 c_12106340, float f) {
+        return ImmutableList.of(
+            Pair.of(5, new C_24374794<>(ImmutableList.of(Pair.of(new C_28091158(), 5), Pair.of(new C_42211010(C_72847347.JOB_SITE, 16), 2)))),
+            Pair.of(10, new C_38181437(400, 1600)),
+            Pair.of(10, new C_23380547(EntityType.PLAYER, 4)),
+            Pair.of(2, new C_89870476(C_72847347.JOB_SITE, f, 3, 100)),
+            Pair.of(3, new C_81686750(c_12106340.m_64651906(), C_72847347.JOB_SITE)),
+            Pair.of(99, new C_21648890())
+        );
+    }
+
+    public static ImmutableList<Pair<Integer, ? extends C_87953623<? super VillagerEntity>>> m_26060570(C_12106340 c_12106340, float f) {
+        return ImmutableList.of(
+            Pair.of(2, new C_89870476(C_72847347.HOME, f, 2, 150)),
+            Pair.of(3, new C_81686750(C_99937716.HOME, C_72847347.HOME)),
+            Pair.of(3, new C_98534968()),
+            Pair.of(99, new C_21648890())
+        );
+    }
+
+    public static ImmutableList<Pair<Integer, ? extends C_87953623<? super VillagerEntity>>> m_32727224(C_12106340 c_12106340, float f) {
+        return ImmutableList.of(
+            Pair.of(2, new C_24374794<>(ImmutableList.of(Pair.of(new C_42211010(C_72847347.MEETING_POINT, 40), 2), Pair.of(new C_41104820(), 2)))),
+            Pair.of(10, new C_38181437(400, 1600)),
+            Pair.of(10, new C_23380547(EntityType.PLAYER, 4)),
+            Pair.of(2, new C_89870476(C_72847347.MEETING_POINT, f, 6, 100)),
+            Pair.of(3, new C_81686750(C_99937716.MEETING, C_72847347.MEETING_POINT)),
+            Pair.of(
+                3,
+                new C_07149230<>(
+                    ImmutableSet.of(),
+                    ImmutableSet.of(C_72847347.INTERACTION_TARGET),
+                    C_07149230.C_61213305.ORDERED,
+                    C_07149230.C_38821694.RUN_ONE,
+                    ImmutableList.of(Pair.of(new C_93929312(), 1))
+                )
+            ),
+            Pair.of(99, new C_21648890())
+        );
+    }
+
+    public static ImmutableList<Pair<Integer, ? extends C_87953623<? super VillagerEntity>>> m_66036259(C_12106340 c_12106340, float f) {
+        return ImmutableList.of(
+            Pair.of(
+                2,
+                new C_24374794<>(
+                    ImmutableList.of(
+                        Pair.of(C_57575521.m_07176830(EntityType.VILLAGER, 8, C_72847347.INTERACTION_TARGET, f, 2), 2),
+                        Pair.of(
+                            new C_57575521<>(EntityType.VILLAGER, 8, VillagerEntity::m_88209898, VillagerEntity::m_88209898, C_72847347.BREED_TARGET, f, 2), 1
+                        ),
+                        Pair.of(C_57575521.m_07176830(EntityType.CAT, 8, C_72847347.INTERACTION_TARGET, f, 2), 1),
+                        Pair.of(new C_73431503(f), 1),
+                        Pair.of(new C_89296359(f, 2.0F), 1),
+                        Pair.of(new C_85071511(30, 60), 1)
+                    )
+                )
+            ),
+            Pair.of(3, new C_23380547(EntityType.PLAYER, 4)),
+            Pair.of(3, new C_38181437(400, 1600)),
+            Pair.of(3, new C_69624926()),
+            Pair.of(
+                3,
+                new C_07149230<>(
+                    ImmutableSet.of(),
+                    ImmutableSet.of(C_72847347.INTERACTION_TARGET),
+                    C_07149230.C_61213305.ORDERED,
+                    C_07149230.C_38821694.RUN_ONE,
+                    ImmutableList.of(Pair.of(new C_93929312(), 1))
+                )
+            ),
+            Pair.of(
+                3,
+                new C_07149230<>(
+                    ImmutableSet.of(),
+                    ImmutableSet.of(C_72847347.BREED_TARGET),
+                    C_07149230.C_61213305.ORDERED,
+                    C_07149230.C_38821694.RUN_ONE,
+                    ImmutableList.of(Pair.of(new C_69624926(), 1))
+                )
+            ),
+            Pair.of(99, new C_21648890())
+        );
+    }
+
+    public static ImmutableList<Pair<Integer, ? extends C_87953623<? super VillagerEntity>>> m_73287206(C_12106340 c_12106340, float f) {
+        float g = f * 1.5F;
+        return ImmutableList.of(
+            Pair.of(0, new C_37975174()),
+            Pair.of(1, new C_98302246(C_72847347.NEAREST_HOSTILE, g)),
+            Pair.of(1, new C_98302246(C_72847347.HURT_BY_ENTITY, g)),
+            Pair.of(3, new C_73431503(g))
+        );
+    }
+}
+

@@ -1,7 +1,9 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
+
 public abstract class Goal {
-    private int controls;
+    private final EnumSet<Goal.C_33472295> controls = EnumSet.noneOf(Goal.C_33472295.class);
 
     public abstract boolean canStart();
 
@@ -22,12 +24,20 @@ public abstract class Goal {
     public void tick() {
     }
 
-    public void setControls(int i) {
-        this.controls = i;
+    public void setControls(EnumSet<Goal.C_33472295> enumSet) {
+        this.controls.clear();
+        this.controls.addAll(enumSet);
     }
 
-    public int getControls() {
+    public EnumSet<Goal.C_33472295> getControls() {
         return this.controls;
+    }
+
+    public enum C_33472295 {
+        MOVE,
+        LOOK,
+        JUMP,
+        TARGET;
     }
 }
 

@@ -22,6 +22,7 @@ import net.minecraft.unmapped.C_06708521;
 import net.minecraft.unmapped.C_07048070;
 import net.minecraft.unmapped.C_07284136;
 import net.minecraft.unmapped.C_07669841;
+import net.minecraft.unmapped.C_08195868;
 import net.minecraft.unmapped.C_08277653;
 import net.minecraft.unmapped.C_08875158;
 import net.minecraft.unmapped.C_10261311;
@@ -502,6 +503,8 @@ public class DataFixes {
         dataFixerBuilder.addFixer(new C_08277653(schema89, "Add Wandering Trader and Trader Llama", TypeReferences.ENTITY));
         Schema schema90 = dataFixerBuilder.addSchema(1931, C_80255718::new);
         dataFixerBuilder.addFixer(new C_08277653(schema90, "Added Fox", TypeReferences.ENTITY));
+        Schema schema91 = dataFixerBuilder.addSchema(1936, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_08195868(schema91, false));
     }
 }
 

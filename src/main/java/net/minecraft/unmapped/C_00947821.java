@@ -25,7 +25,7 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class C_00947821 extends InventoryMenuScreen<C_50530478> {
     private static final Identifier f_25550497 = new Identifier("textures/gui/container/loom.png");
-    private static final int f_37465951 = (BannerPattern.f_35818285 - 4 - 1 + 4 - 1) / 4;
+    private static final int f_37465951 = (BannerPattern.f_35818285 - 5 - 1 + 4 - 1) / 4;
     private static final DyeColor f_55789200 = DyeColor.GRAY;
     private static final DyeColor f_52218663 = DyeColor.WHITE;
     private static final List<DyeColor> f_65671567 = Lists.newArrayList(f_55789200, f_52218663);
@@ -110,7 +110,7 @@ public class C_00947821 extends InventoryMenuScreen<C_50530478> {
             int o = l + 13;
             int p = this.f_64420161 + 16;
 
-            for (int q = this.f_64420161; q < p && q < this.f_43978583.length - 4; q++) {
+            for (int q = this.f_64420161; q < p && q < this.f_43978583.length - 5; q++) {
                 int r = q - this.f_64420161;
                 int s = n + r % 4 * 14;
                 int t = o + r / 4 * 14;
@@ -191,10 +191,10 @@ public class C_00947821 extends InventoryMenuScreen<C_50530478> {
     }
 
     @Override
-    public boolean mouseScrolled(double d) {
+    public boolean mouseScrolled(double d, double e, double f) {
         if (this.f_78425605) {
             int i = f_37465951 - 4;
-            this.f_22918411 = (float)(this.f_22918411 - d / i);
+            this.f_22918411 = (float)(this.f_22918411 - f / i);
             this.f_22918411 = MathHelper.clamp(this.f_22918411, 0.0F, 1.0F);
             this.f_64420161 = 1 + (int)(this.f_22918411 * i + 0.5) * 4;
         }

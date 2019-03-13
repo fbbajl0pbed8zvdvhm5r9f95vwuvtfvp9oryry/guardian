@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.storage.WorldSaveInfo;
 import net.minecraft.world.storage.WorldStorageSource;
 import net.minecraft.world.storage.exception.WorldStorageException;
@@ -79,9 +80,29 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
         return super.getRowWidth() + 50;
     }
 
+    @Override
+    protected boolean m_19054968() {
+        return this.screen.getFocused() == this;
+    }
+
     public void select(int i) {
         this.selected = i;
         this.screen.updateButtons(this.getSelected());
+    }
+
+    @Override
+    protected void m_59847856(int i) {
+        this.selected = MathHelper.clamp(this.selected + i, 0, this.size() - 1);
+        if (this.getSelected() != null) {
+            this.m_05038732(this.getSelected());
+        }
+
+        this.screen.updateButtons(this.getSelected());
+    }
+
+    @Override
+    public boolean m_09071144() {
+        return true;
     }
 
     @Override
@@ -96,6 +117,14 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
 
     public SelectWorldScreen getScreen() {
         return this.screen;
+    }
+
+    @Override
+    public void changeFocus(boolean bl) {
+        if (bl && this.getSelected() == null && this.size() > 0) {
+            this.selected = 0;
+            this.screen.updateButtons(this.getSelected());
+        }
     }
 }
 

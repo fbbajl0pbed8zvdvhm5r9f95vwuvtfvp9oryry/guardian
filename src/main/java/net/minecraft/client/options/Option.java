@@ -184,6 +184,12 @@ public abstract class Option {
             }
         }
     );
+    public static final DoubleOption TEXT_BACKGROUND_OPACITY = new DoubleOption(
+        "options.accessibility.text_background_opacity", 0.0, 1.0, 0.0F, gameOptions -> gameOptions.f_14851997, (gameOptions, double_) -> {
+            gameOptions.f_14851997 = double_;
+            Minecraft.getInstance().gui.getChat().reset();
+        }, (gameOptions, doubleOption) -> doubleOption.getDisplayPrefix() + (int)(doubleOption.m_33125844(doubleOption.m_45739383(gameOptions)) * 100.0) + "%"
+    );
     public static final CycleOption AMBIENT_OCCLUSION = new CycleOption("options.ao", (gameOptions, integer) -> {
         gameOptions.ambientOcclusion = AmbientOcclusionMode.byId(gameOptions.ambientOcclusion.getId() + integer);
         Minecraft.getInstance().worldRenderer.reload();
@@ -245,6 +251,12 @@ public abstract class Option {
         "options.renderClouds",
         (gameOptions, integer) -> gameOptions.cloudRenderMode = CloudRenderMode.byId(gameOptions.cloudRenderMode.getId() + integer),
         (gameOptions, cycleOption) -> cycleOption.getDisplayPrefix() + I18n.translate(gameOptions.cloudRenderMode.getKey())
+    );
+    public static final CycleOption TEXT_BACKGROUND = new CycleOption(
+        "options.accessibility.text_background",
+        (gameOptions, integer) -> gameOptions.f_60056753 = !gameOptions.f_60056753,
+        (gameOptions, cycleOption) -> cycleOption.getDisplayPrefix()
+            + I18n.translate(gameOptions.f_60056753 ? "options.accessibility.text_background.chat" : "options.accessibility.text_background.everywhere")
     );
     public static final BooleanOption AUTO_JUMP = new BooleanOption(
         "options.autoJump", gameOptions -> gameOptions.autoJump, (gameOptions, boolean_) -> gameOptions.autoJump = boolean_

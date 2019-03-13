@@ -78,7 +78,9 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
         Items.CHORUS_FRUIT,
         Items.BEETROOT,
         Items.BEETROOT_SOUP,
-        Items.DRIED_KELP
+        Items.DRIED_KELP,
+        Items.SUSPICIOUS_STEW,
+        Items.SWEET_BERRIES
     };
 
     public void accept(Consumer<Advancement> consumer) {

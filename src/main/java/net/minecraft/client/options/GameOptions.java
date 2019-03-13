@@ -73,6 +73,7 @@ public class GameOptions {
     public List<String> incompatibleResourcePacks = Lists.newArrayList();
     public ChatVisibility chatVisibility = ChatVisibility.FULL;
     public double anaglyph = 1.0;
+    public double f_14851997 = 0.5;
     @Nullable
     public String fullscreenResolution;
     public boolean hideServerAddress;
@@ -108,6 +109,7 @@ public class GameOptions {
     public boolean reducedDebugInfo;
     public boolean snooperEnabled = true;
     public boolean showSubtitles;
+    public boolean f_60056753 = true;
     public boolean touchscreen;
     public boolean fullscreen;
     public boolean viewBobbing = true;
@@ -185,7 +187,6 @@ public class GameOptions {
     public boolean debugTpsEnabled;
     public String lastServer = "";
     public boolean smoothCamera;
-    public boolean debugCamera;
     public double fov = 70.0;
     public double gamma;
     public int guiScale;
@@ -204,6 +205,18 @@ public class GameOptions {
 
         this.viewDistance = minecraft.is64Bit() ? 12 : 8;
         this.load();
+    }
+
+    public float m_12599646(float f) {
+        return this.f_60056753 ? f : (float)this.f_14851997;
+    }
+
+    public int m_00983458(float f) {
+        return (int)(this.m_12599646(f) * 255.0F) << 24 & 0xFF000000;
+    }
+
+    public int m_62743916(int i) {
+        return this.f_60056753 ? i : (int)(this.f_14851997 * 255.0) << 24 & 0xFF000000;
     }
 
     public void setKeyCode(KeyBinding keyBinding, InputConstants.Key key) {
@@ -395,6 +408,14 @@ public class GameOptions {
                         this.anaglyph = parseFloat(string3);
                     }
 
+                    if ("textBackgroundOpacity".equals(string2)) {
+                        this.f_14851997 = parseFloat(string3);
+                    }
+
+                    if ("backgroundForChatOnly".equals(string2)) {
+                        this.f_60056753 = "true".equals(string3);
+                    }
+
                     if ("fullscreenResolution".equals(string2)) {
                         this.fullscreenResolution = string3;
                     }
@@ -561,6 +582,8 @@ public class GameOptions {
             printWriter.println("lang:" + this.language);
             printWriter.println("chatVisibility:" + this.chatVisibility.getId());
             printWriter.println("chatOpacity:" + this.anaglyph);
+            printWriter.println("textBackgroundOpacity:" + this.f_14851997);
+            printWriter.println("backgroundForChatOnly:" + this.f_60056753);
             if (this.minecraft.window.getPreferredFullscreenVideoMode().isPresent()) {
                 printWriter.println("fullscreenResolution:" + this.minecraft.window.getPreferredFullscreenVideoMode().get().write());
             }

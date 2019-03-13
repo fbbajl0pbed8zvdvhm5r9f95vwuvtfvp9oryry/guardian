@@ -320,13 +320,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
                 true,
                 false
             )
-            .criterion(
-                "kill_pillager",
-                KilledTrigger.C_22268524.m_59506633(
-                    EntityPredicate.Builder.create().type(EntityType.PILLAGER),
-                    DamageSourcePredicate.Instance.damageType().projectile(true).direct(EntityPredicate.Builder.create().type(EntityType.ARROW))
-                )
-            )
+            .criterion("kill_pillager", C_63270582.C_07911462.m_57482179(EntityPredicate.Builder.create().type(EntityType.PILLAGER)))
             .build(consumer, "adventure/whos_the_pillager_now");
         Advancement advancement15 = Advancement.Builder.create()
             .parent(advancement13)

@@ -94,7 +94,7 @@ public class TntMinecartEntity extends MinecartEntity {
                 e = 5.0;
             }
 
-            this.world.explode(this, this.x, this.y, this.z, (float)(4.0 + this.random.nextDouble() * 1.5 * e), true);
+            this.world.explode(this, this.x, this.y, this.z, (float)(4.0 + this.random.nextDouble() * 1.5 * e), Explosion.C_95624445.BREAK);
             this.remove();
         }
     }

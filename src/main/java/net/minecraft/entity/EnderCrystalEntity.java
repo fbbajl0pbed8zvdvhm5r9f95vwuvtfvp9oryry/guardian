@@ -18,6 +18,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.dimension.end.DragonFight;
+import net.minecraft.world.explosion.Explosion;
 
 public class EnderCrystalEntity extends Entity {
     private static final DataAttribute<Optional<BlockPos>> BEAM_TARGET = SyncedData.registerSerializer(
@@ -101,7 +102,7 @@ public class EnderCrystalEntity extends Entity {
             this.remove();
             if (!this.world.isClient) {
                 if (!damageSource.isExplosive()) {
-                    this.world.explode(null, this.x, this.y, this.z, 6.0F, true);
+                    this.world.explode(null, this.x, this.y, this.z, 6.0F, Explosion.C_95624445.DESTROY);
                 }
 
                 this.removed(damageSource);

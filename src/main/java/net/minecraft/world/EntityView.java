@@ -187,18 +187,6 @@ public interface EntityView {
     }
 
     @Nullable
-    default PlayerEntity getPlayer(String string) {
-        for (int i = 0; i < this.m_82008136().size(); i++) {
-            PlayerEntity playerEntity = this.m_82008136().get(i);
-            if (string.equals(playerEntity.getName().getString())) {
-                return playerEntity;
-            }
-        }
-
-        return null;
-    }
-
-    @Nullable
     default PlayerEntity getPlayer(UUID uUID) {
         for (int i = 0; i < this.m_82008136().size(); i++) {
             PlayerEntity playerEntity = this.m_82008136().get(i);

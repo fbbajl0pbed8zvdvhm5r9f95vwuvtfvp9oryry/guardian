@@ -84,7 +84,7 @@ public class EnderChestBlock extends BlockWithBlockEntity implements C_95330409 
             EnderChestBlockEntity enderChestBlockEntity = (EnderChestBlockEntity)blockEntity;
             enderChestInventory.setCurrentBlockEntity(enderChestBlockEntity);
             playerEntity.m_82890790(
-                new EmptyMenuProvider((i, playerInventory, playerEntityx) -> new ChestMenu.C_57900379(i, playerInventory, enderChestInventory), f_48995633)
+                new EmptyMenuProvider((i, playerInventory, playerEntityx) -> ChestMenu.m_65819724(i, playerInventory, enderChestInventory), f_48995633)
             );
             playerEntity.incrementStat(Stats.ENDER_CHESTS_OPENED);
             return true;

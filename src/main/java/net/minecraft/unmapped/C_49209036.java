@@ -13,7 +13,6 @@ import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.StructureFeature;
-import net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.world.gen.structure.TempleFeature;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
@@ -68,7 +67,7 @@ public class C_49209036 extends TempleFeature<C_00684922> {
         return 165745296;
     }
 
-    public static class C_14466323 extends StructureStart {
+    public static class C_14466323 extends C_79766216 {
         public C_14466323(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l) {
             super(structureFeature, i, j, biome, structureBox, k, l);
         }

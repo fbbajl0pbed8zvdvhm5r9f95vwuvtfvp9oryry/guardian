@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster.illager;
 
+import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -213,7 +214,7 @@ public class VexEntity extends MonsterEntity {
 
     class ChargeTargetGoal extends Goal {
         public ChargeTargetGoal() {
-            this.setControls(1);
+            this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
         }
 
         @Override
@@ -263,7 +264,7 @@ public class VexEntity extends MonsterEntity {
 
     class LookAtTargetGoal extends Goal {
         public LookAtTargetGoal() {
-            this.setControls(1);
+            this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
         }
 
         @Override

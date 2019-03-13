@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import java.util.function.Predicate;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ai.TargetFinder;
@@ -44,7 +45,7 @@ public class FleeEntityGoal<T extends LivingEntity> extends Goal {
         this.speedWhenClose = e;
         this.f_64177404 = predicate2;
         this.navigation = pathFinderMobEntity.getNavigation();
-        this.setControls(1);
+        this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
         this.f_20262232 = new C_33411697().m_19840068(f).m_83486930(predicate2.and(predicate));
     }
 

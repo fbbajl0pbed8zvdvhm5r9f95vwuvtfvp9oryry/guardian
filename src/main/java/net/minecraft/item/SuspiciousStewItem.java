@@ -7,9 +7,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.world.World;
 
-public class SuspiciousStewItem extends FoodItem {
-    public SuspiciousStewItem(int i, Item.Properties properties) {
-        super(i, 0.6F, false, properties);
+public class SuspiciousStewItem extends Item {
+    public SuspiciousStewItem(Item.Properties properties) {
+        super(properties);
     }
 
     public static void addEffectToItem(ItemStack itemStack, StatusEffect statusEffect, int i) {

@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.TargetFinder;
@@ -19,7 +20,7 @@ public class EscapeDangerGoal extends Goal {
     public EscapeDangerGoal(PathFinderMobEntity pathFinderMobEntity, double d) {
         this.entity = pathFinderMobEntity;
         this.speed = d;
-        this.setControls(1);
+        this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
     }
 
     @Override

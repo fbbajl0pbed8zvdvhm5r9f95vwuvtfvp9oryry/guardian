@@ -21,7 +21,7 @@ public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T
 
     public MinecartRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);
-        this.shadowSize = 0.5F;
+        this.shadowSize = 0.7F;
     }
 
     public void render(T minecartEntity, double d, double e, double f, float g, float h) {

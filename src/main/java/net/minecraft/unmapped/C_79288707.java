@@ -3,14 +3,17 @@ package net.minecraft.unmapped;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
-import it.unimi.dsi.fastutil.ints.IntArrays;
+import it.unimi.dsi.fastutil.objects.ObjectArrays;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.stream.Collectors;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructureProcessor;
 
 public class C_79288707 {
@@ -25,6 +28,7 @@ public class C_79288707 {
     private final List<C_63984096> f_08312371;
     private final Identifier f_49787879;
     private final C_79288707.C_47227365 f_42293531;
+    private int f_37990804 = Integer.MIN_VALUE;
 
     public C_79288707(Identifier identifier, Identifier identifier2, List<Pair<C_63984096, Integer>> list, C_79288707.C_47227365 c_47227365) {
         this.f_10463994 = identifier;
@@ -41,8 +45,16 @@ public class C_79288707 {
         this.f_42293531 = c_47227365;
     }
 
-    public C_63984096 m_24477907(int i) {
-        return this.f_08312371.get(i);
+    public int m_07326062(StructureManager structureManager) {
+        if (this.f_37990804 == Integer.MIN_VALUE) {
+            this.f_37990804 = this.f_08312371
+                .stream()
+                .mapToInt(c_63984096 -> c_63984096.m_66276247(structureManager, BlockPos.ORIGIN, BlockRotation.NONE).getSpanY())
+                .max()
+                .orElse(0);
+        }
+
+        return this.f_37990804;
     }
 
     public Identifier m_64637527() {
@@ -53,16 +65,8 @@ public class C_79288707 {
         return this.f_08312371.get(random.nextInt(this.f_08312371.size()));
     }
 
-    public int[] m_55996845(Random random) {
-        int[] is = new int[this.f_08312371.size()];
-        int i = 0;
-
-        while (i < is.length) {
-            is[i] = i++;
-        }
-
-        IntArrays.shuffle(is, random);
-        return is;
+    public List<C_63984096> m_55996845(Random random) {
+        return ImmutableList.copyOf(ObjectArrays.shuffle(this.f_08312371.toArray(new C_63984096[0]), random));
     }
 
     public Identifier m_82500398() {

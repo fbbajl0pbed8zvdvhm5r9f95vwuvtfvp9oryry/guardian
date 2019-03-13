@@ -10,12 +10,12 @@ import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.toast.SystemToast;
 import net.minecraft.client.gui.toast.ToastGui;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_01559903;
 import net.minecraft.unmapped.C_16027341;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
@@ -25,7 +25,7 @@ import org.apache.commons.io.FileUtils;
 
 @Environment(EnvType.CLIENT)
 public class EditWorldScreen extends Screen {
-    private ButtonWidget f_70498418;
+    private C_01559903 f_70498418;
     private final ConfirmationListener parent;
     private TextFieldWidget searchField;
     private final String worldName;
@@ -43,34 +43,32 @@ public class EditWorldScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        ButtonWidget buttonWidget = this.addButton(
-            new ButtonWidget(this.width / 2 - 100, this.height / 4 + 24 + 5, I18n.translate("selectWorld.edit.resetIcon")) {
-                @Override
-                public void click(double d, double e) {
-                    WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
-                    FileUtils.deleteQuietly(worldStorageSource.getFile(EditWorldScreen.this.worldName, "icon.png"));
-                    this.active = false;
-                }
-            }
-        );
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 48 + 5, I18n.translate("selectWorld.edit.openFolder")) {
+        C_01559903 c_01559903 = this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 24 + 5, I18n.translate("selectWorld.edit.resetIcon")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
+                WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
+                FileUtils.deleteQuietly(worldStorageSource.getFile(EditWorldScreen.this.worldName, "icon.png"));
+                this.active = false;
+            }
+        });
+        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 48 + 5, I18n.translate("selectWorld.edit.openFolder")) {
+            @Override
+            public void m_83430595() {
                 WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
                 Utils.getOS().openFile(worldStorageSource.getFile(EditWorldScreen.this.worldName, "icon.png").getParentFile());
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 72 + 5, I18n.translate("selectWorld.edit.backup")) {
+        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 72 + 5, I18n.translate("selectWorld.edit.backup")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
                 EditWorldScreen.m_32128473(worldStorageSource, EditWorldScreen.this.worldName);
                 EditWorldScreen.this.parent.confirmResult(false, 0);
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 96 + 5, I18n.translate("selectWorld.edit.backupFolder")) {
+        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 96 + 5, I18n.translate("selectWorld.edit.backupFolder")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
                 Path path = worldStorageSource.getBackupDir();
 
@@ -84,9 +82,9 @@ public class EditWorldScreen extends Screen {
             }
         });
         this.addButton(
-            new ButtonWidget(this.width / 2 - 100, this.height / 4 + 120 + 5, I18n.translate("selectWorld.edit.optimize")) {
+            new C_01559903(this.width / 2 - 100, this.height / 4 + 120 + 5, I18n.translate("selectWorld.edit.optimize")) {
                 @Override
-                public void click(double d, double e) {
+                public void m_83430595() {
                     EditWorldScreen.this.minecraft
                         .openScreen(
                             new C_16027341(
@@ -112,26 +110,27 @@ public class EditWorldScreen extends Screen {
                 }
             }
         );
-        this.f_70498418 = this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 144 + 5, 98, 20, I18n.translate("selectWorld.edit.save")) {
+        this.f_70498418 = this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 144 + 5, 98, 20, I18n.translate("selectWorld.edit.save")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 EditWorldScreen.this.m_48983206();
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, I18n.translate("gui.cancel")) {
+        this.addButton(new C_01559903(this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 EditWorldScreen.this.parent.confirmResult(false, 0);
             }
         });
-        buttonWidget.active = this.minecraft.getWorldStorageSource().getFile(this.worldName, "icon.png").isFile();
+        c_01559903.active = this.minecraft.getWorldStorageSource().getFile(this.worldName, "icon.png").isFile();
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
         WorldData worldData = worldStorageSource.needsConversion(this.worldName);
         String string = worldData == null ? "" : worldData.getName();
         this.searchField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 53, 200, 20);
-        this.searchField.setFocused(true);
         this.searchField.setText(string);
+        this.searchField.setResponder(stringx -> this.f_70498418.active = !stringx.trim().isEmpty());
         this.children.add(this.searchField);
+        this.m_79018430(this.searchField);
     }
 
     @Override
@@ -174,31 +173,6 @@ public class EditWorldScreen extends Screen {
         }
 
         toastGui.add(new SystemToast(SystemToast.Type.WORLD_BACKUP, text, text2));
-    }
-
-    @Override
-    public boolean charTyped(char c, int i) {
-        if (this.searchField.charTyped(c, i)) {
-            this.f_70498418.active = !this.searchField.getText().trim().isEmpty();
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (this.searchField.keyPressed(i, j, k)) {
-            this.f_70498418.active = !this.searchField.getText().trim().isEmpty();
-            return true;
-        }
-
-        if (i != 257 && i != 335) {
-            return false;
-        }
-
-        this.m_48983206();
-        return true;
     }
 
     @Override

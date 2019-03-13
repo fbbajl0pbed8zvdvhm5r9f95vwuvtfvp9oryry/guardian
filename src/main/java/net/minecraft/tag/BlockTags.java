@@ -58,6 +58,24 @@ public class BlockTags {
     public static final Tag<Block> SIGNS = register("signs");
     public static final Tag<Block> DRAGON_IMMUNE = register("dragon_immune");
     public static final Tag<Block> WITHER_IMMUNE = register("wither_immune");
+    public static final Tag<Block> UNEMPLOYED_POI = register("unemployed_poi");
+    public static final Tag<Block> ARMORER_POI = register("armorer_poi");
+    public static final Tag<Block> BUTCHER_POI = register("butcher_poi");
+    public static final Tag<Block> CARTOGRAPHER_POI = register("cartographer_poi");
+    public static final Tag<Block> CLERIC_POI = register("cleric_poi");
+    public static final Tag<Block> FARMER_POI = register("farmer_poi");
+    public static final Tag<Block> FISHERMAN_POI = register("fisherman_poi");
+    public static final Tag<Block> FLETCHER_POI = register("fletcher_poi");
+    public static final Tag<Block> LEATHERWORKER_POI = register("leatherworker_poi");
+    public static final Tag<Block> LIBRARIAN_POI = register("librarian_poi");
+    public static final Tag<Block> MASON_POI = register("mason_poi");
+    public static final Tag<Block> NITWIT_POI = register("nitwit_poi");
+    public static final Tag<Block> SHEPHERD_POI = register("shepherd_poi");
+    public static final Tag<Block> TOOLSMITH_POI = register("toolsmith_poi");
+    public static final Tag<Block> WEAPONSMITH_POI = register("weaponsmith_poi");
+    public static final Tag<Block> JOB_SITE_POI = register("job_site_poi");
+    public static final Tag<Block> MEETING_SITE_POI = register("meeting_site_poi");
+    public static final Tag<Block> POINTS_OF_INTEREST = register("points_of_interest");
 
     public static void reset(TagCollection<Block> tagCollection) {
         all = tagCollection;

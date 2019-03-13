@@ -1,14 +1,12 @@
 package net.minecraft.client.gui.screen;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiEventListener;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionListWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_01559903;
 
 @Environment(EnvType.CLIENT)
 public class VideoOptionsScreen extends Screen {
@@ -39,18 +37,12 @@ public class VideoOptionsScreen extends Screen {
         this.options = gameOptions;
     }
 
-    @Nullable
-    @Override
-    public GuiEventListener getFocused() {
-        return this.listWidget;
-    }
-
     @Override
     protected void init() {
         this.title = I18n.translate("options.videoTitle");
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height - 27, I18n.translate("gui.done")) {
+        this.addButton(new C_01559903(this.width / 2 - 100, this.height - 27, I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 VideoOptionsScreen.this.minecraft.options.save();
                 VideoOptionsScreen.this.minecraft.window.changeFullscreenVideoMode();
                 VideoOptionsScreen.this.minecraft.openScreen(VideoOptionsScreen.this.parent);

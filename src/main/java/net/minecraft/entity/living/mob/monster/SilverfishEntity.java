@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.EnumSet;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.InfestedBlock;
@@ -146,7 +147,7 @@ public class SilverfishEntity extends MonsterEntity {
 
         public InfestStoneGoal(SilverfishEntity silverfishEntity) {
             super(silverfishEntity, 1.0, 10);
-            this.setControls(1);
+            this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
         }
 
         @Override

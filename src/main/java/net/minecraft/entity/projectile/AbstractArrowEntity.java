@@ -2,6 +2,7 @@ package net.minecraft.entity.projectile;
 
 import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -111,8 +112,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         this.syncedData.register(f_03607080, (byte)0);
     }
 
-    @Override
-    public void setVelocity(Entity entity, float f, float g, float h, float i, float j) {
+    public void m_65349631(Entity entity, float f, float g, float h, float i, float j) {
         float k = -MathHelper.sin(g * (float) (Math.PI / 180.0)) * MathHelper.cos(f * (float) (Math.PI / 180.0));
         float l = -MathHelper.sin(f * (float) (Math.PI / 180.0));
         float m = MathHelper.cos(g * (float) (Math.PI / 180.0)) * MathHelper.cos(f * (float) (Math.PI / 180.0));
@@ -217,6 +217,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 hitResult = null;
             }
 
+            vec3d = this.m_94091929();
             double d = vec3d.x;
             double e = vec3d.y;
             double g = vec3d.z;
@@ -333,9 +334,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.m_62441230(SoundEvents.ENTITY_ARROW_HIT);
             this.m_35683353(false);
             this.m_35061611();
-            if (!blockState.isAir()) {
-                this.block.onEntityCollision(this.world, blockPos, this);
-            }
+            blockState.m_73139051(this.world, blockState, blockHitResult, this);
         }
     }
 
@@ -380,6 +379,9 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             damageSource = DamageSource.arrow(this, this);
         } else {
             damageSource = DamageSource.arrow(this, entity2);
+            if (entity2 instanceof LivingEntity) {
+                ((LivingEntity)entity2).setLastAttackedMob(entity);
+            }
         }
 
         if (this.isOnFire() && !(entity instanceof EndermanEntity)) {
@@ -414,10 +416,13 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                     this.f_04230145.add(livingEntity);
                 }
 
-                if (!this.world.isClient && this.f_04230145 != null && entity2 instanceof ServerPlayerEntity) {
-                    int j = this.f_04230145.size();
+                if (!this.world.isClient && entity2 instanceof ServerPlayerEntity) {
                     ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity2;
-                    CriterionTriggers.f_62870089.m_02102013(serverPlayerEntity, this.f_04230145, j);
+                    if (this.f_04230145 != null && this.m_22128904()) {
+                        CriterionTriggers.f_62870089.m_02102013(serverPlayerEntity, this.f_04230145, this.f_04230145.size());
+                    } else if (!entity.isAlive() && this.m_22128904()) {
+                        CriterionTriggers.f_62870089.m_02102013(serverPlayerEntity, Arrays.asList(entity), 0);
+                    }
                 }
             }
 

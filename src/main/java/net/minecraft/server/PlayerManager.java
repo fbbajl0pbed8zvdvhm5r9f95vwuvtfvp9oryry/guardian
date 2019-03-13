@@ -130,7 +130,6 @@ public abstract class PlayerManager {
                 serverPlayerEntity.interactionManager.getGameMode(),
                 worldData.isHardcore(),
                 serverWorld.dimension.getType(),
-                serverWorld.getDifficulty(),
                 this.getMaxCount(),
                 worldData.getGeneratorType(),
                 serverWorld.getGameRules().getBoolean("reducedDebugInfo")
@@ -429,19 +428,16 @@ public abstract class PlayerManager {
             serverPlayerEntity2.setPosition(serverPlayerEntity2.x, serverPlayerEntity2.y + 1.0, serverPlayerEntity2.z);
         }
 
+        WorldData worldData = serverPlayerEntity2.world.getData();
         serverPlayerEntity2.networkHandler
             .sendPacket(
-                new PlayerRespawnS2CPacket(
-                    serverPlayerEntity2.dimension,
-                    serverPlayerEntity2.world.getDifficulty(),
-                    serverPlayerEntity2.world.getData().getGeneratorType(),
-                    serverPlayerEntity2.interactionManager.getGameMode()
-                )
+                new PlayerRespawnS2CPacket(serverPlayerEntity2.dimension, worldData.getGeneratorType(), serverPlayerEntity2.interactionManager.getGameMode())
             );
         BlockPos blockPos3 = serverWorld.getSpawnPoint();
         serverPlayerEntity2.networkHandler
             .teleport(serverPlayerEntity2.x, serverPlayerEntity2.y, serverPlayerEntity2.z, serverPlayerEntity2.yaw, serverPlayerEntity2.pitch);
         serverPlayerEntity2.networkHandler.sendPacket(new SpawnPointS2CPacket(blockPos3));
+        serverPlayerEntity2.networkHandler.sendPacket(new DifficultyS2CPacket(worldData.getDifficulty(), worldData.isDifficultyLocked()));
         serverPlayerEntity2.networkHandler
             .sendPacket(new PlayerXpS2CPacket(serverPlayerEntity2.xpProgress, serverPlayerEntity2.xp, serverPlayerEntity2.xpLevel));
         this.sendWorldInfo(serverPlayerEntity2, serverWorld);
@@ -565,9 +561,7 @@ public abstract class PlayerManager {
 
     public boolean isOp(GameProfile gameProfile) {
         return this.ops.contains(gameProfile)
-            || this.server.isSingleplayer()
-                && this.server.getWorld(DimensionType.OVERWORLD).getData().allowCommands()
-                && this.server.getUsername().equalsIgnoreCase(gameProfile.getName())
+            || this.server.m_98789226(gameProfile) && this.server.getWorld(DimensionType.OVERWORLD).getData().allowCommands()
             || this.allowCommands;
     }
 

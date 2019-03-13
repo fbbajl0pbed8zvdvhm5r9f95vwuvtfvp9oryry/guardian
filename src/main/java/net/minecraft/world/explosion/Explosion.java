@@ -38,7 +38,7 @@ import net.minecraft.world.gen.loot.LootContextParameters;
 
 public class Explosion {
     private final boolean createFire;
-    private final boolean destructive;
+    private final Explosion.C_95624445 destructive;
     private final Random random = new Random();
     private final World world;
     private final double x;
@@ -52,16 +52,18 @@ public class Explosion {
 
     @Environment(EnvType.CLIENT)
     public Explosion(World world, @Nullable Entity entity, double d, double e, double f, float g, List<BlockPos> list) {
-        this(world, entity, d, e, f, g, false, true, list);
+        this(world, entity, d, e, f, g, false, Explosion.C_95624445.DESTROY, list);
     }
 
     @Environment(EnvType.CLIENT)
-    public Explosion(World world, @Nullable Entity entity, double d, double e, double f, float g, boolean bl, boolean bl2, List<BlockPos> list) {
-        this(world, entity, d, e, f, g, bl, bl2);
+    public Explosion(
+        World world, @Nullable Entity entity, double d, double e, double f, float g, boolean bl, Explosion.C_95624445 c_95624445, List<BlockPos> list
+    ) {
+        this(world, entity, d, e, f, g, bl, c_95624445);
         this.damagedBlocks.addAll(list);
     }
 
-    public Explosion(World world, @Nullable Entity entity, double d, double e, double f, float g, boolean bl, boolean bl2) {
+    public Explosion(World world, @Nullable Entity entity, double d, double e, double f, float g, boolean bl, Explosion.C_95624445 c_95624445) {
         this.world = world;
         this.source = entity;
         this.power = g;
@@ -69,7 +71,7 @@ public class Explosion {
         this.y = e;
         this.z = f;
         this.createFire = bl;
-        this.destructive = bl2;
+        this.destructive = c_95624445;
         this.damageSource = DamageSource.explosion(this);
     }
 
@@ -212,13 +214,14 @@ public class Explosion {
                 4.0F,
                 (1.0F + (this.world.random.nextFloat() - this.world.random.nextFloat()) * 0.2F) * 0.7F
             );
-        if (!(this.power < 2.0F) && this.destructive) {
+        boolean bl2 = this.destructive != Explosion.C_95624445.NONE;
+        if (!(this.power < 2.0F) && bl2) {
             this.world.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.x, this.y, this.z, 1.0, 0.0, 0.0);
         } else {
             this.world.addParticle(ParticleTypes.EXPLOSION, this.x, this.y, this.z, 1.0, 0.0, 0.0);
         }
 
-        if (this.destructive) {
+        if (bl2) {
             for (BlockPos blockPos : this.damagedBlocks) {
                 BlockState blockState = this.world.getBlockState(blockPos);
                 Block block = blockState.getBlock();
@@ -249,8 +252,11 @@ public class Explosion {
                             .setRandom(this.world.random)
                             .setParameter(LootContextParameters.POSITION, blockPos)
                             .setParameter(LootContextParameters.TOOL, ItemStack.EMPTY)
-                            .setParameter(LootContextParameters.EXPLOSION_RADIUS, this.power)
                             .setOptionalParameter(LootContextParameters.BLOCK_ENTITY, blockEntity);
+                        if (this.destructive == Explosion.C_95624445.DESTROY) {
+                            builder.setParameter(LootContextParameters.EXPLOSION_RADIUS, this.power);
+                        }
+
                         Block.dropItems(blockState, builder);
                     }
 
@@ -300,6 +306,12 @@ public class Explosion {
 
     public List<BlockPos> getDamagedBlocks() {
         return this.damagedBlocks;
+    }
+
+    public enum C_95624445 {
+        NONE,
+        BREAK,
+        DESTROY;
     }
 }
 

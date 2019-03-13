@@ -11,10 +11,9 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.StructureBox;
 
@@ -30,13 +29,13 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(float f, long l) {
-        PlayerEntity playerEntity = this.minecraft.player;
+    public void render(long l) {
+        Camera camera = this.minecraft.gameRenderer.m_96156592();
         WorldAccess worldAccess = this.minecraft.world;
         int i = worldAccess.getData().getDimension();
-        double d = MathHelper.m_23874002(f, playerEntity.prevX, playerEntity.x);
-        double e = MathHelper.m_23874002(f, playerEntity.prevY, playerEntity.y);
-        double g = MathHelper.m_23874002(f, playerEntity.prevZ, playerEntity.z);
+        double d = camera.m_10610650().x;
+        double e = camera.m_10610650().y;
+        double f = camera.m_10610650().z;
         GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(
@@ -47,7 +46,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
         );
         GlStateManager.disableBoundTexture();
         GlStateManager.disableDepth();
-        BlockPos blockPos = new BlockPos(playerEntity.x, 0.0, playerEntity.z);
+        BlockPos blockPos = new BlockPos(camera.m_10610650().x, 0.0, camera.m_10610650().z);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
@@ -59,10 +58,10 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                         bufferBuilder,
                         structureBox.minX - d,
                         structureBox.minY - e,
-                        structureBox.minZ - g,
+                        structureBox.minZ - f,
                         structureBox.maxX + 1 - d,
                         structureBox.maxY + 1 - e,
-                        structureBox.maxZ + 1 - g,
+                        structureBox.maxZ + 1 - f,
                         1.0F,
                         1.0F,
                         1.0F,
@@ -83,10 +82,10 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                             bufferBuilder,
                             structureBox2.minX - d,
                             structureBox2.minY - e,
-                            structureBox2.minZ - g,
+                            structureBox2.minZ - f,
                             structureBox2.maxX + 1 - d,
                             structureBox2.maxY + 1 - e,
-                            structureBox2.maxZ + 1 - g,
+                            structureBox2.maxZ + 1 - f,
                             0.0F,
                             1.0F,
                             0.0F,
@@ -97,10 +96,10 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                             bufferBuilder,
                             structureBox2.minX - d,
                             structureBox2.minY - e,
-                            structureBox2.minZ - g,
+                            structureBox2.minZ - f,
                             structureBox2.maxX + 1 - d,
                             structureBox2.maxY + 1 - e,
-                            structureBox2.maxZ + 1 - g,
+                            structureBox2.maxZ + 1 - f,
                             0.0F,
                             0.0F,
                             1.0F,

@@ -2,18 +2,18 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_01559903;
 import net.minecraft.util.HttpUtil;
 import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
 public class OpenToLanScreen extends Screen {
     private final Screen parent;
-    private ButtonWidget allowCommandsButton;
-    private ButtonWidget gameModeButton;
+    private C_01559903 allowCommandsButton;
+    private C_01559903 gameModeButton;
     private String gameMode = "survival";
     private boolean allowCommands;
 
@@ -23,9 +23,9 @@ public class OpenToLanScreen extends Screen {
 
     @Override
     protected void init() {
-        this.addButton(new ButtonWidget(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("lanServer.start")) {
+        this.addButton(new C_01559903(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("lanServer.start")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 OpenToLanScreen.this.minecraft.openScreen(null);
                 int i = HttpUtil.getLocalPort();
                 Text text;
@@ -38,15 +38,15 @@ public class OpenToLanScreen extends Screen {
                 OpenToLanScreen.this.minecraft.gui.getChat().addMessage(text);
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
+        this.addButton(new C_01559903(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 OpenToLanScreen.this.minecraft.openScreen(OpenToLanScreen.this.parent);
             }
         });
-        this.gameModeButton = this.addButton(new ButtonWidget(this.width / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.gameMode")) {
+        this.gameModeButton = this.addButton(new C_01559903(this.width / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.gameMode")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 if ("spectator".equals(OpenToLanScreen.this.gameMode)) {
                     OpenToLanScreen.this.gameMode = "creative";
                 } else if ("creative".equals(OpenToLanScreen.this.gameMode)) {
@@ -60,9 +60,9 @@ public class OpenToLanScreen extends Screen {
                 OpenToLanScreen.this.updateButtonTexts();
             }
         });
-        this.allowCommandsButton = this.addButton(new ButtonWidget(this.width / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.allowCommands")) {
+        this.allowCommandsButton = this.addButton(new C_01559903(this.width / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.allowCommands")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 OpenToLanScreen.this.allowCommands = !OpenToLanScreen.this.allowCommands;
                 OpenToLanScreen.this.updateButtonTexts();
             }

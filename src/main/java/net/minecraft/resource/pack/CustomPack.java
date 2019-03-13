@@ -64,7 +64,9 @@ public abstract class CustomPack implements Pack {
     @Nullable
     @Override
     public <T> T getMetadataSection(ResourceMetadataSerializer<T> resourceMetadataSerializer) throws IOException {
-        return getMetadataSection(resourceMetadataSerializer, this.openResource("pack.mcmeta"));
+        try (InputStream inputStream = this.openResource("pack.mcmeta")) {
+            return getMetadataSection(resourceMetadataSerializer, inputStream);
+        }
     }
 
     @Nullable

@@ -3,10 +3,11 @@ package net.minecraft.realms;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.unmapped.C_01559903;
+import net.minecraft.unmapped.C_40362503;
 
 @Environment(EnvType.CLIENT)
-public class RealmsButtonProxy extends ButtonWidget {
+public class RealmsButtonProxy extends C_01559903 implements C_40362503<RealmsButton> {
     private final RealmsButton delegate;
 
     public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, String string) {
@@ -19,12 +20,24 @@ public class RealmsButtonProxy extends ButtonWidget {
         this.delegate = realmsButton;
     }
 
+    @Override
     public boolean m_35809149() {
         return this.active;
     }
 
+    @Override
     public void m_74182679(boolean bl) {
         this.active = bl;
+    }
+
+    @Override
+    public boolean m_27545598() {
+        return this.visible;
+    }
+
+    @Override
+    public void m_03063377(boolean bl) {
+        this.visible = bl;
     }
 
     @Override
@@ -37,13 +50,13 @@ public class RealmsButtonProxy extends ButtonWidget {
         return super.getWidth();
     }
 
-    public int m_71845070() {
+    public int m_32786324() {
         return this.y;
     }
 
     @Override
-    public void click(double d, double e) {
-        this.delegate.mouseClicked(d, e);
+    public void m_83430595() {
+        this.delegate.mouseClicked();
     }
 
     @Override
@@ -69,7 +82,7 @@ public class RealmsButtonProxy extends ButtonWidget {
         return super.getYImage(bl);
     }
 
-    public int m_32786324() {
+    public int m_71845070() {
         return this.height;
     }
 }

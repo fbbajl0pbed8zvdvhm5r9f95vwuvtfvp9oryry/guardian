@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -215,12 +216,14 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     protected void damageTargetEntity(LivingEntity livingEntity) {
-        int i = this.getSize();
-        if (this.squaredDistanceTo(livingEntity) < 0.6 * i * (0.6 * i)
-            && this.canSee(livingEntity)
-            && livingEntity.takeDamage(DamageSource.mob(this), this.getDamageAmount())) {
-            this.playSound(SoundEvents.ENTITY_SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-            this.damageEntity(this, livingEntity);
+        if (this.isAlive()) {
+            int i = this.getSize();
+            if (this.squaredDistanceTo(livingEntity) < 0.6 * i * (0.6 * i)
+                && this.canSee(livingEntity)
+                && livingEntity.takeDamage(DamageSource.mob(this), this.getDamageAmount())) {
+                this.playSound(SoundEvents.ENTITY_SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.damageEntity(this, livingEntity);
+            }
         }
     }
 
@@ -335,7 +338,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         public AttackGoal(SlimeEntity slimeEntity) {
             this.slime = slimeEntity;
-            this.setControls(2);
+            this.setControls(EnumSet.of(Goal.C_33472295.LOOK));
         }
 
         @Override
@@ -382,7 +385,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         public JumpAroundGoal(SlimeEntity slimeEntity) {
             this.slime = slimeEntity;
-            this.setControls(5);
+            this.setControls(EnumSet.of(Goal.C_33472295.JUMP, Goal.C_33472295.MOVE));
         }
 
         @Override
@@ -463,7 +466,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         public RandomDirectionGoal(SlimeEntity slimeEntity) {
             this.entity = slimeEntity;
-            this.setControls(2);
+            this.setControls(EnumSet.of(Goal.C_33472295.LOOK));
         }
 
         @Override
@@ -489,7 +492,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         public SwimAroundGoal(SlimeEntity slimeEntity) {
             this.slime = slimeEntity;
-            this.setControls(5);
+            this.setControls(EnumSet.of(Goal.C_33472295.JUMP, Goal.C_33472295.MOVE));
             slimeEntity.getNavigation().setCanFloat(true);
         }
 

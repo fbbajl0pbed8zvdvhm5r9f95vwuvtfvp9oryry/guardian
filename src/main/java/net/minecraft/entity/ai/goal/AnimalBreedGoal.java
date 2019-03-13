@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -31,7 +32,7 @@ public class AnimalBreedGoal extends Goal {
         this.world = animalEntity.world;
         this.animalClass = class_;
         this.speedModifier = d;
-        this.setControls(3);
+        this.setControls(EnumSet.of(Goal.C_33472295.MOVE, Goal.C_33472295.LOOK));
     }
 
     @Override

@@ -22,6 +22,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.StringUtils;
+import net.minecraft.unmapped.C_01559903;
 import net.minecraft.unmapped.C_21878629;
 import net.minecraft.unmapped.C_95787742;
 import net.minecraft.util.Utils;
@@ -35,8 +36,8 @@ public class TitleScreen extends Screen {
     private static final Identifier f_14911031 = new Identifier("textures/gui/title/background/panorama_overlay.png");
     private final boolean f_99269075;
     private String splashText;
-    private ButtonWidget f_19177554;
-    private ButtonWidget buttonResetDemo;
+    private C_01559903 f_19177554;
+    private C_01559903 buttonResetDemo;
     private final Object threadedLock = new Object();
     public static final String MORE_INFO = "Please click " + Formatting.UNDERLINE + "here" + Formatting.RESET + " for more information.";
     private int warningTextWidth;
@@ -116,22 +117,10 @@ public class TitleScreen extends Screen {
             this.initWidgetsNormal(j, 24);
         }
 
-        this.f_19177554 = this.addButton(new ButtonWidget(this.width / 2 - 100, j + 72 + 12, 98, 20, I18n.translate("menu.options")) {
-            @Override
-            public void click(double d, double e) {
-                TitleScreen.this.minecraft.openScreen(new OptionsScreen(TitleScreen.this, TitleScreen.this.minecraft.options));
-            }
-        });
-        this.addButton(new ButtonWidget(this.width / 2 + 2, j + 72 + 12, 98, 20, I18n.translate("menu.quit")) {
-            @Override
-            public void click(double d, double e) {
-                TitleScreen.this.minecraft.stop();
-            }
-        });
         this.addButton(
             new LanguageButton(this.width / 2 - 124, j + 72 + 12) {
                 @Override
-                public void click(double d, double e) {
+                public void m_83430595() {
                     TitleScreen.this.minecraft
                         .openScreen(
                             new LanguageOptionsScreen(TitleScreen.this, TitleScreen.this.minecraft.options, TitleScreen.this.minecraft.getLanguageManager())
@@ -139,6 +128,18 @@ public class TitleScreen extends Screen {
                 }
             }
         );
+        this.f_19177554 = this.addButton(new C_01559903(this.width / 2 - 100, j + 72 + 12, 98, 20, I18n.translate("menu.options")) {
+            @Override
+            public void m_83430595() {
+                TitleScreen.this.minecraft.openScreen(new OptionsScreen(TitleScreen.this, TitleScreen.this.minecraft.options));
+            }
+        });
+        this.addButton(new C_01559903(this.width / 2 + 2, j + 72 + 12, 98, 20, I18n.translate("menu.quit")) {
+            @Override
+            public void m_83430595() {
+                TitleScreen.this.minecraft.stop();
+            }
+        });
         synchronized (this.threadedLock) {
             this.outdatedGpuTextWidth = this.textRenderer.getWidth(this.outdatedGpuWarning);
             this.warningTextWidth = this.textRenderer.getWidth(this.warningInfo);
@@ -162,37 +163,37 @@ public class TitleScreen extends Screen {
     }
 
     private void initWidgetsNormal(int i, int j) {
-        this.addButton(new ButtonWidget(this.width / 2 - 100, i, I18n.translate("menu.singleplayer")) {
+        this.addButton(new C_01559903(this.width / 2 - 100, i, I18n.translate("menu.singleplayer")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 TitleScreen.this.minecraft.openScreen(new SelectWorldScreen(TitleScreen.this));
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 100, i + j * 1, I18n.translate("menu.multiplayer")) {
+        this.addButton(new C_01559903(this.width / 2 - 100, i + j * 1, I18n.translate("menu.multiplayer")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 TitleScreen.this.minecraft.openScreen(new MultiplayerScreen(TitleScreen.this));
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 100, i + j * 2, I18n.translate("menu.online")) {
+        this.addButton(new C_01559903(this.width / 2 - 100, i + j * 2, I18n.translate("menu.online")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 TitleScreen.this.switchToRealms();
             }
         });
     }
 
     private void initWidgetsDemo(int i, int j) {
-        this.addButton(new ButtonWidget(this.width / 2 - 100, i, I18n.translate("menu.playdemo")) {
+        this.addButton(new C_01559903(this.width / 2 - 100, i, I18n.translate("menu.playdemo")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 TitleScreen.this.minecraft.startGame("Demo_World", "Demo_World", MinecraftServer.f_99517375);
             }
         });
         this.buttonResetDemo = this.addButton(
-            new ButtonWidget(this.width / 2 - 100, i + j * 1, I18n.translate("menu.resetdemo")) {
+            new C_01559903(this.width / 2 - 100, i + j * 1, I18n.translate("menu.resetdemo")) {
                 @Override
-                public void click(double d, double e) {
+                public void m_83430595() {
                     WorldStorageSource worldStorageSource = TitleScreen.this.minecraft.getWorldStorageSource();
                     WorldData worldData = worldStorageSource.needsConversion("Demo_World");
                     if (worldData != null) {

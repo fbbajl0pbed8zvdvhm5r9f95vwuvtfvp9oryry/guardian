@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.LivingEntity;
@@ -27,7 +28,7 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
         super(mobEntity, bl, bl2);
         this.targetType = class_;
         this.chanceToStartGoal = i;
-        this.setControls(1);
+        this.setControls(EnumSet.of(Goal.C_33472295.TARGET));
         this.targetFilter = new C_33411697().m_19840068(this.getFollowRange()).m_83486930(predicate);
     }
 

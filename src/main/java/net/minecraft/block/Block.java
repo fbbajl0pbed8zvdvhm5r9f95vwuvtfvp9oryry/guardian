@@ -47,6 +47,7 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_58640458;
 import net.minecraft.unmapped.C_70034155;
 import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.DefaultedList;
@@ -458,6 +459,7 @@ public class Block implements ItemLike {
 
     @Deprecated
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+        C_58640458.m_62029002(world, blockPos);
     }
 
     public int getTickRate(WorldView worldView) {
@@ -722,6 +724,9 @@ public class Block implements ItemLike {
         return MathHelper.hashCode(blockPos);
     }
 
+    public void m_58009607(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
+    }
+
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         world.doEvent(playerEntity, 2001, blockPos, serialize(blockState));
     }
@@ -799,12 +804,12 @@ public class Block implements ItemLike {
         return "Block{" + Registry.BLOCK.getKey(this) + "}";
     }
 
-    public static boolean isStone(Block block) {
-        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
-    }
-
     @Environment(EnvType.CLIENT)
     public void addHoverText(ItemStack itemStack, @Nullable BlockView blockView, List<Text> list, TooltipFlag tooltipFlag) {
+    }
+
+    public static boolean isStone(Block block) {
+        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
     }
 
     public static boolean isDirt(Block block) {

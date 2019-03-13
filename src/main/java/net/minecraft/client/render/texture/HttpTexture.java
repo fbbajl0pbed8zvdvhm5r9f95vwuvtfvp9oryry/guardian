@@ -124,8 +124,7 @@ public class HttpTexture extends SimpleTexture {
                                     nativeImage = HttpTexture.this.processor.process(nativeImage);
                                 }
 
-                                NativeImage nativeImage2 = nativeImage;
-                                Minecraft.getInstance().execute(() -> HttpTexture.this.setImage(nativeImage2));
+                                HttpTexture.this.setImage(nativeImage);
                             } catch (IOException iOException) {
                                 HttpTexture.LOGGER.warn("Error while loading the skin texture", iOException);
                             } finally {

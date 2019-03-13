@@ -890,5 +890,9 @@ public final class ItemStack {
     public void m_32551016(World world, LivingEntity livingEntity, int i) {
         this.getItem().m_47139440(world, livingEntity, this, i);
     }
+
+    public boolean m_25277804() {
+        return this.getItem().m_12968870();
+    }
 }
 

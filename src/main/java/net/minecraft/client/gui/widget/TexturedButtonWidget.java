@@ -5,9 +5,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_01559903;
 
 @Environment(EnvType.CLIENT)
-public abstract class TexturedButtonWidget extends ButtonWidget {
+public abstract class TexturedButtonWidget extends C_01559903 {
     private final Identifier texture;
     private final int u;
     private final int v;

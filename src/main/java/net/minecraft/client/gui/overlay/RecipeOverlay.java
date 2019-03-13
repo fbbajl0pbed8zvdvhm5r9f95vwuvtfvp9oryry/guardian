@@ -114,6 +114,11 @@ public class RecipeOverlay extends GuiElement implements Widget, GuiEventListene
     }
 
     @Override
+    public boolean m_74503738(double d, double e) {
+        return false;
+    }
+
+    @Override
     public void render(int i, int j, float f) {
         if (this.visible) {
             this.time += f;

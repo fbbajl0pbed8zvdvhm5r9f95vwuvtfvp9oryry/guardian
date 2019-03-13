@@ -1,8 +1,10 @@
 package net.minecraft.unmapped;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
@@ -12,19 +14,20 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.GolemEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.village.SavedVillageData;
-import net.minecraft.world.village.Village;
 
 public abstract class C_53420757 extends C_83927892 {
     private static final Predicate<ItemEntity> f_00635312 = itemEntity -> !itemEntity.hasPickUpDelay()
         && itemEntity.isAlive()
         && ItemStack.matches(itemEntity.getItem(), C_08779115.f_23281850);
+    @Nullable
     protected C_08779115 f_81606332;
     private int f_79037119;
     private boolean f_21837298;
@@ -46,12 +49,12 @@ public abstract class C_53420757 extends C_83927892 {
 
     @Override
     public void mobTick() {
-        if (!this.world.isClient) {
+        if (this.world instanceof ServerWorld && this.isAlive()) {
             C_08779115 c_08779115 = this.m_69952107();
             if (c_08779115 == null) {
                 if (this.world.getTime() % 20L == 0L) {
-                    C_08779115 c_087791152 = this.m_36995964();
-                    if (c_087791152 != null && C_21270082.m_99861624(this, this.f_81606332)) {
+                    C_08779115 c_087791152 = ((ServerWorld)this.world).m_94621343(new BlockPos(this));
+                    if (c_087791152 != null && C_21270082.m_99861624(this, c_087791152)) {
                         c_087791152.m_87564583(c_087791152.m_75460739(), this, null, true);
                     }
                 }
@@ -73,7 +76,7 @@ public abstract class C_53420757 extends C_83927892 {
 
     @Override
     public void die(DamageSource damageSource) {
-        if (!this.world.isClient) {
+        if (this.world instanceof ServerWorld) {
             if (this.m_69952107() != null) {
                 if (this.m_02004831()) {
                     this.m_69952107().m_04660367(this.m_41289701());
@@ -82,10 +85,21 @@ public abstract class C_53420757 extends C_83927892 {
                 this.m_69952107().m_53871735(this, false);
             }
 
-            if (this.m_02004831() && this.m_69952107() == null && this.m_36995964() == null) {
+            if (this.m_02004831() && this.m_69952107() == null && ((ServerWorld)this.world).m_94621343(new BlockPos(this)) == null) {
                 ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
-                if (!itemStack.isEmpty() && ItemStack.matches(itemStack, C_08779115.f_23281850) && damageSource.getAttacker() instanceof PlayerEntity) {
-                    PlayerEntity playerEntity = (PlayerEntity)damageSource.getAttacker();
+                PlayerEntity playerEntity = null;
+                Entity entity = damageSource.getAttacker();
+                if (entity instanceof PlayerEntity) {
+                    playerEntity = (PlayerEntity)entity;
+                } else if (entity instanceof WolfEntity) {
+                    WolfEntity wolfEntity = (WolfEntity)entity;
+                    LivingEntity livingEntity = wolfEntity.getOwner();
+                    if (wolfEntity.isTamed() && livingEntity instanceof PlayerEntity) {
+                        playerEntity = (PlayerEntity)livingEntity;
+                    }
+                }
+
+                if (!itemStack.isEmpty() && ItemStack.matches(itemStack, C_08779115.f_23281850) && playerEntity != null) {
                     StatusEffectInstance statusEffectInstance = playerEntity.getEffectInstance(StatusEffects.BAD_OMEN);
                     int i = C_08779115.m_95125818(this.random, this.m_31319746());
                     if (statusEffectInstance != null) {
@@ -105,20 +119,6 @@ public abstract class C_53420757 extends C_83927892 {
         super.die(damageSource);
     }
 
-    @Nullable
-    private C_08779115 m_36995964() {
-        SavedVillageData savedVillageData = this.world.getVillages();
-        C_08779115 c_08779115 = null;
-        if (savedVillageData != null) {
-            Village village = savedVillageData.getNearestVillage(new BlockPos(this.x, this.y, this.z), 0);
-            if (village != null) {
-                c_08779115 = village.m_63063032();
-            }
-        }
-
-        return c_08779115 != null && c_08779115.m_28392676() ? c_08779115 : null;
-    }
-
     @Override
     protected void initGoals() {
         super.initGoals();
@@ -135,6 +135,7 @@ public abstract class C_53420757 extends C_83927892 {
         this.f_81606332 = c_08779115;
     }
 
+    @Nullable
     public C_08779115 m_69952107() {
         return this.f_81606332;
     }
@@ -167,7 +168,10 @@ public abstract class C_53420757 extends C_83927892 {
         this.f_79037119 = nbtCompound.getInt("Wave");
         this.f_21837298 = nbtCompound.getBoolean("HasRaidGoal");
         if (nbtCompound.contains("RaidId", 3)) {
-            this.f_81606332 = this.world.m_53677758().m_32574934(nbtCompound.getInt("RaidId"));
+            if (this.world instanceof ServerWorld) {
+                this.f_81606332 = ((ServerWorld)this.world).m_19812646().m_32574934(nbtCompound.getInt("RaidId"));
+            }
+
             if (this.f_81606332 != null) {
                 this.f_81606332.m_99647473(this.f_79037119, this, false);
                 if (this.m_02004831()) {
@@ -222,7 +226,7 @@ public abstract class C_53420757 extends C_83927892 {
 
         public C_35567021(T c_534207572) {
             this.f_77215811 = c_534207572;
-            this.setControls(1);
+            this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
         }
 
         @Override

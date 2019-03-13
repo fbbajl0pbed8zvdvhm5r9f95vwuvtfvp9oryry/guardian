@@ -271,10 +271,14 @@ import net.minecraft.unmapped.C_46236334;
 import net.minecraft.unmapped.C_46916402;
 import net.minecraft.unmapped.C_58202347;
 import net.minecraft.unmapped.C_64420968;
+import net.minecraft.unmapped.C_75775536;
+import net.minecraft.unmapped.C_91716703;
 import net.minecraft.unmapped.C_95129113;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.IPosition;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Position;
 import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
@@ -338,11 +342,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this,
             new WorldSettings(0L, loginS2CPacket.getGameMode(), false, loginS2CPacket.getHardcore(), loginS2CPacket.getGeneratorType()),
             loginS2CPacket.getDimension(),
-            loginS2CPacket.getDifficulty(),
             this.minecraft.m_04248554(),
             this.minecraft.worldRenderer
         );
-        this.minecraft.options.difficulty = loginS2CPacket.getDifficulty();
         this.minecraft.setWorld(this.world);
         if (this.minecraft.player == null) {
             this.minecraft.player = this.minecraft
@@ -1010,7 +1012,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     0L, playerRespawnS2CPacket.getGameMode(), false, this.minecraft.world.getData().isHardcore(), playerRespawnS2CPacket.getGeneratorType()
                 ),
                 playerRespawnS2CPacket.getDimension(),
-                playerRespawnS2CPacket.getDifficulty(),
                 this.minecraft.m_04248554(),
                 this.minecraft.worldRenderer
             );
@@ -1879,7 +1880,65 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                         packetByteBuf.readFloat(),
                         packetByteBuf.readFloat()
                     );
-                LOGGER.warn("Unknown custom packed identifier: {}", identifier);
+            } else if (CustomPayloadS2CPacket.f_54390283.equals(identifier)) {
+                BlockPos blockPos3 = packetByteBuf.readBlockPos();
+                Identifier identifier2 = packetByteBuf.readIdentifier();
+                boolean bl = packetByteBuf.readBoolean();
+                if (bl) {
+                    this.minecraft.debugRenderer.f_15612677.m_16750555(blockPos3, identifier2);
+                } else {
+                    this.minecraft.debugRenderer.f_15612677.m_34795915(blockPos3, identifier2);
+                }
+
+                int p = packetByteBuf.readInt();
+
+                for (int q = 0; q < p; q++) {
+                    this.minecraft.debugRenderer.f_15612677.m_77134721(packetByteBuf.readSectionPos());
+                }
+
+                int r = packetByteBuf.readInt();
+
+                for (int s = 0; s < r; s++) {
+                    this.minecraft.debugRenderer.f_15612677.m_64885292(packetByteBuf.readSectionPos());
+                }
+            } else if (CustomPayloadS2CPacket.f_68345230.equals(identifier)) {
+                int t = packetByteBuf.readInt();
+                BlockPos blockPos4 = packetByteBuf.readBlockPos();
+                String string = packetByteBuf.readString(255);
+                int u = packetByteBuf.readInt();
+                List<C_75775536.C_52051088> list5 = Lists.newArrayList();
+
+                for (int v = 0; v < u; v++) {
+                    int w = packetByteBuf.readInt();
+                    boolean bl2 = packetByteBuf.readBoolean();
+                    String string2 = packetByteBuf.readString(255);
+                    list5.add(new C_75775536.C_52051088(blockPos4, w, string2, bl2));
+                }
+
+                this.minecraft.debugRenderer.f_76302569.m_41244966(t, string, blockPos4, list5);
+            } else if (CustomPayloadS2CPacket.f_08572583.equals(identifier)) {
+                double d = packetByteBuf.readDouble();
+                double e = packetByteBuf.readDouble();
+                double g = packetByteBuf.readDouble();
+                IPosition iPosition = new Position(d, e, g);
+                String string3 = packetByteBuf.readString(255);
+                String string4 = packetByteBuf.readString(255);
+                C_91716703.C_78750393 c_78750393 = new C_91716703.C_78750393(string3, string4, iPosition);
+                int x = packetByteBuf.readInt();
+
+                for (int y = 0; y < x; y++) {
+                    String string5 = packetByteBuf.readString(255);
+                    c_78750393.f_05509279.add(string5);
+                }
+
+                int z = packetByteBuf.readInt();
+
+                for (int ab = 0; ab < z; ab++) {
+                    String string6 = packetByteBuf.readString(255);
+                    c_78750393.f_82361731.add(string6);
+                }
+
+                this.minecraft.debugRenderer.f_29637303.m_79091941(c_78750393);
             } else {
                 LOGGER.warn("Unknown custom packed identifier: {}", identifier);
             }
@@ -2098,6 +2157,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         InventoryMenu inventoryMenu = this.minecraft.player.menu;
         if (c_24077952.m_13064826() == inventoryMenu.networkId && inventoryMenu instanceof TraderMenu) {
             ((TraderMenu)inventoryMenu).m_75479114(c_24077952.m_10364896());
+            ((TraderMenu)inventoryMenu).m_46505131(c_24077952.m_76995605());
+            ((TraderMenu)inventoryMenu).m_41715457(c_24077952.m_52271318());
+            ((TraderMenu)inventoryMenu).m_03592499(c_24077952.m_36122627());
         }
     }
 

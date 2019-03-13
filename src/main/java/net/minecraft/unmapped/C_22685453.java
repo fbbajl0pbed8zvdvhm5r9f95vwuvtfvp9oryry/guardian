@@ -121,55 +121,57 @@ public class C_22685453 extends C_53420757 {
     @Override
     public void mobTick() {
         super.mobTick();
-        if (this.isDead()) {
-            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.0);
-        } else {
-            double d = this.getAttackTarget() != null ? 0.35 : 0.3;
-            double e = this.getAttribute(EntityAttributes.MOVEMENT_SPEED).getBase();
-            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(MathHelper.m_23874002(0.1, e, d));
-        }
+        if (this.isAlive()) {
+            if (this.isDead()) {
+                this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.0);
+            } else {
+                double d = this.getAttackTarget() != null ? 0.35 : 0.3;
+                double e = this.getAttribute(EntityAttributes.MOVEMENT_SPEED).getBase();
+                this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(MathHelper.m_23874002(0.1, e, d));
+            }
 
-        if (this.collidingHorizontally && this.world.getGameRules().getBoolean("mobGriefing")) {
-            boolean bl = false;
-            Box box = this.getShape().expand(0.2);
+            if (this.collidingHorizontally && this.world.getGameRules().getBoolean("mobGriefing")) {
+                boolean bl = false;
+                Box box = this.getShape().expand(0.2);
 
-            for (BlockPos blockPos : BlockPos.iterateRegion(
-                MathHelper.floor(box.minX),
-                MathHelper.floor(box.minY),
-                MathHelper.floor(box.minZ),
-                MathHelper.floor(box.maxX),
-                MathHelper.floor(box.maxY),
-                MathHelper.floor(box.maxZ)
-            )) {
-                BlockState blockState = this.world.getBlockState(blockPos);
-                Block block = blockState.getBlock();
-                if (block instanceof LeavesBlock) {
-                    bl = this.world.breakBlock(blockPos, true) || bl;
+                for (BlockPos blockPos : BlockPos.iterateRegion(
+                    MathHelper.floor(box.minX),
+                    MathHelper.floor(box.minY),
+                    MathHelper.floor(box.minZ),
+                    MathHelper.floor(box.maxX),
+                    MathHelper.floor(box.maxY),
+                    MathHelper.floor(box.maxZ)
+                )) {
+                    BlockState blockState = this.world.getBlockState(blockPos);
+                    Block block = blockState.getBlock();
+                    if (block instanceof LeavesBlock) {
+                        bl = this.world.breakBlock(blockPos, true) || bl;
+                    }
+                }
+
+                if (!bl && this.onGround) {
+                    this.jump();
                 }
             }
 
-            if (!bl && this.onGround) {
-                this.jump();
+            if (this.f_54717482 > 0) {
+                this.f_54717482--;
+                if (this.f_54717482 == 10) {
+                    this.m_56897252();
+                }
             }
-        }
 
-        if (this.f_54717482 > 0) {
-            this.f_54717482--;
-            if (this.f_54717482 == 10) {
-                this.m_56897252();
+            if (this.f_54644473 > 0) {
+                this.f_54644473--;
             }
-        }
 
-        if (this.f_54644473 > 0) {
-            this.f_54644473--;
-        }
-
-        if (this.f_25047401 > 0) {
-            this.f_25047401--;
-            this.m_25032882();
-            if (this.f_25047401 == 0) {
-                this.playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 1.0F, 1.0F);
-                this.f_54717482 = 20;
+            if (this.f_25047401 > 0) {
+                this.f_25047401--;
+                this.m_25032882();
+                if (this.f_25047401 == 0) {
+                    this.playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 1.0F, 1.0F);
+                    this.f_54717482 = 20;
+                }
             }
         }
     }
@@ -336,9 +338,9 @@ public class C_22685453 extends C_53420757 {
         }
 
         @Override
-        protected PathFinder createPathFinder() {
+        protected PathFinder createPathFinder(int i) {
             this.nodeEvaluator = new C_22685453.C_54303514();
-            return new PathFinder(this.nodeEvaluator);
+            return new PathFinder(this.nodeEvaluator, i);
         }
     }
 }

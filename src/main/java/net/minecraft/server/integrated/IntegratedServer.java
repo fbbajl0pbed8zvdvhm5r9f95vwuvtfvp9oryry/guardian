@@ -2,6 +2,7 @@ package net.minecraft.server.integrated;
 
 import com.google.common.collect.Lists;
 import com.google.gson.JsonElement;
+import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
@@ -19,7 +20,6 @@ import net.minecraft.server.GameProfileCache;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.unmapped.C_27121018;
 import net.minecraft.unmapped.C_78821150;
@@ -94,7 +94,7 @@ public class IntegratedServer extends MinecraftServer {
         C_27121018 c_27121018 = this.f_52740393.m_23126523(11);
         this.initWorlds(alphaWorldStorage, worldData, this.settings, c_27121018);
         if (this.getWorld(DimensionType.OVERWORLD).getData().getDifficulty() == null) {
-            this.setDifficulty(this.minecraft.options.difficulty);
+            this.setDifficulty(this.minecraft.options.difficulty, true);
         }
 
         this.prepareWorlds(c_27121018);
@@ -136,23 +136,6 @@ public class IntegratedServer extends MinecraftServer {
             if (i != this.getPlayerManager().getChunkViewDistance()) {
                 LOGGER.info("Changing view distance to {}, from {}", i, this.getPlayerManager().getChunkViewDistance());
                 this.getPlayerManager().updateViewDistance(i, i - 2);
-            }
-
-            if (this.minecraft.world != null) {
-                WorldData worldData = this.getWorld(DimensionType.OVERWORLD).getData();
-                WorldData worldData2 = this.minecraft.world.getData();
-                if (!worldData.isDifficultyLocked() && worldData2.getDifficulty() != worldData.getDifficulty()) {
-                    LOGGER.info("Changing difficulty to {}, from {}", worldData2.getDifficulty(), worldData.getDifficulty());
-                    this.setDifficulty(worldData2.getDifficulty());
-                } else if (worldData2.isDifficultyLocked() && !worldData.isDifficultyLocked()) {
-                    LOGGER.info("Locking difficulty to {}", worldData2.getDifficulty());
-
-                    for (ServerWorld serverWorld : this.getWorlds()) {
-                        if (serverWorld != null) {
-                            serverWorld.getData().setDifficultyLocked(true);
-                        }
-                    }
-                }
             }
         }
     }
@@ -231,14 +214,6 @@ public class IntegratedServer extends MinecraftServer {
                 }
             );
         return crashReport;
-    }
-
-    @Override
-    public void setDifficulty(Difficulty difficulty) {
-        super.setDifficulty(difficulty);
-        if (this.minecraft.world != null) {
-            this.minecraft.world.getData().setDifficulty(difficulty);
-        }
     }
 
     @Override
@@ -323,6 +298,11 @@ public class IntegratedServer extends MinecraftServer {
 
     public void setLocalPlayerUuid(UUID uUID) {
         this.localPlayerUuid = uUID;
+    }
+
+    @Override
+    public boolean m_98789226(GameProfile gameProfile) {
+        return gameProfile.getName().equalsIgnoreCase(this.getUsername());
     }
 }
 

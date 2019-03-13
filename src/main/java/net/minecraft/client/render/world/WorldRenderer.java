@@ -17,7 +17,6 @@ import com.mojang.blaze3d.vertex.Tessellator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
-import com.mojang.math.Vector3f;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Iterator;
@@ -47,6 +46,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.Particle;
 import net.minecraft.client.options.CloudRenderMode;
 import net.minecraft.client.options.ParticleRenderMode;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.FrustumCuller;
 import net.minecraft.client.render.FrustumData;
@@ -510,23 +510,22 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
         }
     }
 
-    public void renderEntities(Entity entity, Culler culler, float f) {
+    public void renderEntities(Camera camera, Culler culler, float f) {
         if (this.entityRenderCooldown > 0) {
             this.entityRenderCooldown--;
         } else {
-            double d = MathHelper.m_23874002(f, entity.lastX, entity.x);
-            double e = MathHelper.m_23874002(f, entity.lastY, entity.y);
-            double g = MathHelper.m_23874002(f, entity.lastZ, entity.z);
+            double d = camera.m_10610650().x;
+            double e = camera.m_10610650().y;
+            double g = camera.m_10610650().z;
             this.world.m_29372137().push("prepare");
-            Entity entity2 = this.minecraft.getCamera();
             BlockEntityRenderDispatcher.INSTANCE
-                .prepare(this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, entity2, this.minecraft.crosshairTarget, f);
-            this.entityRenderDispatcher.prepare(this.world, this.minecraft.textRenderer, entity2, this.minecraft.targetEntity, this.minecraft.options, f);
+                .prepare(this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, camera, this.minecraft.crosshairTarget);
+            this.entityRenderDispatcher.prepare(this.world, this.minecraft.textRenderer, camera, this.minecraft.targetEntity, this.minecraft.options);
             this.renderedEntityCount = 0;
             this.culledEntityCount = 0;
-            double h = MathHelper.m_23874002(f, entity2.prevX, entity2.x);
-            double i = MathHelper.m_23874002(f, entity2.prevY, entity2.y);
-            double j = MathHelper.m_23874002(f, entity2.prevZ, entity2.z);
+            double h = camera.m_10610650().x;
+            double i = camera.m_10610650().y;
+            double j = camera.m_10610650().z;
             BlockEntityRenderDispatcher.offsetX = h;
             BlockEntityRenderDispatcher.offsetY = i;
             BlockEntityRenderDispatcher.offsetZ = j;
@@ -536,29 +535,29 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
             List<Entity> list = Lists.newArrayList();
             List<Entity> list2 = Lists.newArrayList();
 
-            for (Entity entity3 : this.world.m_95018451()) {
-                if ((this.entityRenderDispatcher.shouldRender(entity3, culler, d, e, g) || entity3.isPassenger(this.minecraft.player))
+            for (Entity entity : this.world.m_95018451()) {
+                if ((this.entityRenderDispatcher.shouldRender(entity, culler, d, e, g) || entity.isPassenger(this.minecraft.player))
                     && (
-                        entity3 != entity2
-                            || this.minecraft.options.perspective != 0
-                            || entity2 instanceof LivingEntity && ((LivingEntity)entity2).isSleeping()
+                        entity != camera.m_09950619()
+                            || camera.m_77103837()
+                            || camera.m_09950619() instanceof LivingEntity && ((LivingEntity)camera.m_09950619()).isSleeping()
                     )) {
                     this.renderedEntityCount++;
-                    this.entityRenderDispatcher.render(entity3, f, false);
-                    if (entity3.isGlowing()
-                        || entity3 instanceof PlayerEntity && this.minecraft.player.isSpectator() && this.minecraft.options.spectatorOutlinesKey.isPressed()) {
-                        list.add(entity3);
+                    this.entityRenderDispatcher.render(entity, f, false);
+                    if (entity.isGlowing()
+                        || entity instanceof PlayerEntity && this.minecraft.player.isSpectator() && this.minecraft.options.spectatorOutlinesKey.isPressed()) {
+                        list.add(entity);
                     }
 
-                    if (this.entityRenderDispatcher.shouldRenderSecondPass(entity3)) {
-                        list2.add(entity3);
+                    if (this.entityRenderDispatcher.shouldRenderSecondPass(entity)) {
+                        list2.add(entity);
                     }
                 }
             }
 
             if (!list2.isEmpty()) {
-                for (Entity entity4 : list2) {
-                    this.entityRenderDispatcher.renderSecondPass(entity4, f);
+                for (Entity entity2 : list2) {
+                    this.entityRenderDispatcher.renderSecondPass(entity2, f);
                 }
             }
 
@@ -666,33 +665,31 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
         return "E: " + this.renderedEntityCount + "/" + this.world.m_59492290() + ", B: " + this.culledEntityCount;
     }
 
-    public void setupRender(Entity entity, float f, Culler culler, int i, boolean bl) {
+    public void setupRender(Camera camera, Culler culler, int i, boolean bl) {
         if (this.minecraft.options.viewDistance != this.lastViewDistance) {
             this.reload();
         }
 
         this.world.m_29372137().push("camera");
-        double d = entity.x - this.prevCameraX;
-        double e = entity.y - this.prevCameraY;
-        double g = entity.z - this.prevCameraZ;
-        if (this.prevCameraChunkX != entity.chunkX
-            || this.prevCameraChunkZ != entity.chunkY
-            || this.prevCameraChunkY != entity.chunkZ
-            || d * d + e * e + g * g > 16.0) {
-            this.prevCameraX = entity.x;
-            this.prevCameraY = entity.y;
-            this.prevCameraZ = entity.z;
-            this.prevCameraChunkX = entity.chunkX;
-            this.prevCameraChunkZ = entity.chunkY;
-            this.prevCameraChunkY = entity.chunkZ;
-            this.chunkStorage.updateCameraPos(entity.x, entity.z);
+        double d = this.minecraft.player.x - this.prevCameraX;
+        double e = this.minecraft.player.y - this.prevCameraY;
+        double f = this.minecraft.player.z - this.prevCameraZ;
+        if (this.prevCameraChunkX != this.minecraft.player.chunkX
+            || this.prevCameraChunkZ != this.minecraft.player.chunkY
+            || this.prevCameraChunkY != this.minecraft.player.chunkZ
+            || d * d + e * e + f * f > 16.0) {
+            this.prevCameraX = this.minecraft.player.x;
+            this.prevCameraY = this.minecraft.player.y;
+            this.prevCameraZ = this.minecraft.player.z;
+            this.prevCameraChunkX = this.minecraft.player.chunkX;
+            this.prevCameraChunkZ = this.minecraft.player.chunkY;
+            this.prevCameraChunkY = this.minecraft.player.chunkZ;
+            this.chunkStorage.updateCameraPos(this.minecraft.player.x, this.minecraft.player.z);
         }
 
         this.world.m_29372137().swap("renderlistcamera");
-        double h = MathHelper.m_23874002(f, entity.prevX, entity.x);
-        double j = MathHelper.m_23874002(f, entity.prevY, entity.y);
-        double k = MathHelper.m_23874002(f, entity.prevZ, entity.z);
-        this.chunkList.setCameraPos(h, j, k);
+        this.chunkList.setCameraPos(camera.m_10610650().x, camera.m_10610650().y, camera.m_10610650().z);
+        this.chunkRenderDispatcher.m_68973051(camera.m_10610650());
         this.world.m_29372137().swap("cull");
         if (this.capturedFrustum != null) {
             FrustumCuller frustumCuller = new FrustumCuller(this.capturedFrustum);
@@ -701,23 +698,27 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
         }
 
         this.minecraft.m_04248554().swap("culling");
-        BlockPos blockPos = new BlockPos(h, j + entity.getEyeHeight(), k);
+        BlockPos blockPos = camera.m_80425967();
         RenderChunk renderChunk = this.chunkStorage.getChunk(blockPos);
-        BlockPos blockPos2 = new BlockPos(MathHelper.floor(h / 16.0) * 16, MathHelper.floor(j / 16.0) * 16, MathHelper.floor(k / 16.0) * 16);
-        float l = entity.getPitch(f);
-        float m = entity.getYaw(f);
+        BlockPos blockPos2 = new BlockPos(
+            MathHelper.floor(camera.m_10610650().x / 16.0) * 16,
+            MathHelper.floor(camera.m_10610650().y / 16.0) * 16,
+            MathHelper.floor(camera.m_10610650().z / 16.0) * 16
+        );
+        float g = camera.m_82030914();
+        float h = camera.m_90927093();
         this.viewChanged = this.viewChanged
             || !this.dirtyChunks.isEmpty()
-            || entity.x != this.cameraPitch
-            || entity.y != this.cameraYaw
-            || entity.z != this.cameraX
-            || l != this.cameraY
-            || m != this.cameraZ;
-        this.cameraPitch = entity.x;
-        this.cameraYaw = entity.y;
-        this.cameraX = entity.z;
-        this.cameraY = l;
-        this.cameraZ = m;
+            || camera.m_10610650().x != this.cameraPitch
+            || camera.m_10610650().y != this.cameraYaw
+            || camera.m_10610650().z != this.cameraX
+            || g != this.cameraY
+            || h != this.cameraZ;
+        this.cameraPitch = camera.m_10610650().x;
+        this.cameraYaw = camera.m_10610650().y;
+        this.cameraX = camera.m_10610650().z;
+        this.cameraY = g;
+        this.cameraZ = h;
         boolean bl2 = this.capturedFrustum != null;
         this.minecraft.m_04248554().swap("update");
         if (!bl2 && this.viewChanged) {
@@ -731,8 +732,8 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
                 WorldRenderer.RenderChunkInfo renderChunkInfo = new WorldRenderer.RenderChunkInfo(renderChunk, null, 0);
                 Set<Direction> set = this.getOpenChunkFaces(blockPos);
                 if (set.size() == 1) {
-                    Vector3f vector3f = this.getLookVector(entity, f);
-                    Direction direction = Direction.getNearest(vector3f.x(), vector3f.y(), vector3f.z()).getOpposite();
+                    Vec3d vec3d = camera.m_49958644();
+                    Direction direction = Direction.getNearest(vec3d.x, vec3d.y, vec3d.z).getOpposite();
                     set.remove(direction);
                 }
 
@@ -751,11 +752,11 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
                     queue.add(renderChunkInfo);
                 }
             } else {
-                int n = blockPos.getY() > 0 ? 248 : 8;
+                int j = blockPos.getY() > 0 ? 248 : 8;
 
-                for (int o = -this.lastViewDistance; o <= this.lastViewDistance; o++) {
-                    for (int p = -this.lastViewDistance; p <= this.lastViewDistance; p++) {
-                        RenderChunk renderChunk2 = this.chunkStorage.getChunk(new BlockPos((o << 4) + 8, n, (p << 4) + 8));
+                for (int k = -this.lastViewDistance; k <= this.lastViewDistance; k++) {
+                    for (int l = -this.lastViewDistance; l <= this.lastViewDistance; l++) {
+                        RenderChunk renderChunk2 = this.chunkStorage.getChunk(new BlockPos((k << 4) + 8, j, (l << 4) + 8));
                         if (renderChunk2 != null && culler.isVisible(renderChunk2.bounds)) {
                             renderChunk2.setFrame(i);
                             queue.add(new WorldRenderer.RenderChunkInfo(renderChunk2, null, 0));
@@ -792,7 +793,7 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
 
         this.minecraft.m_04248554().swap("captureFrustum");
         if (this.captureFrustum) {
-            this.captureFrustum(h, j, k);
+            this.captureFrustum(camera.m_10610650().x, camera.m_10610650().y, camera.m_10610650().z);
             this.captureFrustum = false;
         }
 
@@ -850,31 +851,17 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
     private void captureFrustum(double d, double e, double f) {
     }
 
-    protected Vector3f getLookVector(Entity entity, double d) {
-        float f = (float)MathHelper.m_23874002(d, entity.lastPitch, entity.pitch);
-        float g = (float)MathHelper.m_23874002(d, entity.lastYaw, entity.yaw);
-        if (Minecraft.getInstance().options.perspective == 2) {
-            f += 180.0F;
-        }
-
-        float h = MathHelper.cos(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float i = MathHelper.sin(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float j = -MathHelper.cos(-f * (float) (Math.PI / 180.0));
-        float k = MathHelper.sin(-f * (float) (Math.PI / 180.0));
-        return new Vector3f(i * j, k, h * j);
-    }
-
-    public int render(BlockLayer blockLayer, double d, Entity entity) {
+    public int render(BlockLayer blockLayer, Camera camera) {
         Lighting.turnOff();
         if (blockLayer == BlockLayer.TRANSLUCENT) {
             this.minecraft.m_04248554().push("translucent_sort");
-            double e = entity.x - this.lastCameraX;
-            double f = entity.y - this.lastCameraY;
-            double g = entity.z - this.lastCameraZ;
-            if (e * e + f * f + g * g > 1.0) {
-                this.lastCameraX = entity.x;
-                this.lastCameraY = entity.y;
-                this.lastCameraZ = entity.z;
+            double d = camera.m_10610650().x - this.lastCameraX;
+            double e = camera.m_10610650().y - this.lastCameraY;
+            double f = camera.m_10610650().z - this.lastCameraZ;
+            if (d * d + e * e + f * f > 1.0) {
+                this.lastCameraX = camera.m_10610650().x;
+                this.lastCameraY = camera.m_10610650().y;
+                this.lastCameraZ = camera.m_10610650().z;
                 int i = 0;
 
                 for (WorldRenderer.RenderChunkInfo renderChunkInfo : this.compiledChunks) {
@@ -1018,7 +1005,7 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
             this.renderEndSky();
         } else if (this.minecraft.world.dimension.isNatural()) {
             GlStateManager.disableBoundTexture();
-            Vec3d vec3d = this.world.getSkyColor(this.minecraft.getCamera(), f);
+            Vec3d vec3d = this.world.getSkyColor(this.minecraft.gameRenderer.m_96156592().m_80425967(), f);
             float g = (float)vec3d.x;
             float h = (float)vec3d.y;
             float i = (float)vec3d.z;
@@ -1518,20 +1505,20 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
         }
     }
 
-    public void renderWorldBorder(Entity entity, float f) {
+    public void renderWorldBorder(Camera camera, float f) {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         WorldBorder worldBorder = this.world.getWorldBorder();
         double d = this.minecraft.options.viewDistance * 16;
-        if (!(entity.x < worldBorder.getMaxX() - d)
-            || !(entity.x > worldBorder.getMinX() + d)
-            || !(entity.z < worldBorder.getMaxZ() - d)
-            || !(entity.z > worldBorder.getMinZ() + d)) {
-            double e = 1.0 - worldBorder.getDistanceFrom(entity) / d;
+        if (!(camera.m_10610650().x < worldBorder.getMaxX() - d)
+            || !(camera.m_10610650().x > worldBorder.getMinX() + d)
+            || !(camera.m_10610650().z < worldBorder.getMaxZ() - d)
+            || !(camera.m_10610650().z > worldBorder.getMinZ() + d)) {
+            double e = 1.0 - worldBorder.getDistanceFrom(camera.m_10610650().x, camera.m_10610650().z) / d;
             e = Math.pow(e, 4.0);
-            double g = MathHelper.m_23874002(f, entity.prevX, entity.x);
-            double h = MathHelper.m_23874002(f, entity.prevY, entity.y);
-            double i = MathHelper.m_23874002(f, entity.prevZ, entity.z);
+            double g = camera.m_10610650().x;
+            double h = camera.m_10610650().y;
+            double i = camera.m_10610650().z;
             GlStateManager.enableBlend();
             GlStateManager.blendFunc(
                 GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
@@ -1650,15 +1637,15 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
         GlStateManager.popMatrix();
     }
 
-    public void renderMiningProgress(Tessellator tessellator, BufferBuilder bufferBuilder, Entity entity, float f) {
-        double d = MathHelper.m_23874002(f, entity.prevX, entity.x);
-        double e = MathHelper.m_23874002(f, entity.prevY, entity.y);
-        double g = MathHelper.m_23874002(f, entity.prevZ, entity.z);
+    public void renderMiningProgress(Tessellator tessellator, BufferBuilder bufferBuilder, Camera camera) {
+        double d = camera.m_10610650().x;
+        double e = camera.m_10610650().y;
+        double f = camera.m_10610650().z;
         if (!this.miningProgress.isEmpty()) {
             this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
             this.setupMiningProgressState();
             bufferBuilder.begin(7, DefaultVertexFormat.BLOCK);
-            bufferBuilder.offset(-d, -e, -g);
+            bufferBuilder.offset(-d, -e, -f);
             bufferBuilder.uncolored();
             Iterator<BlockMiningProgress> iterator = this.miningProgress.values().iterator();
 
@@ -1667,16 +1654,16 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
                 BlockPos blockPos = blockMiningProgress.getPos();
                 Block block = this.world.getBlockState(blockPos).getBlock();
                 if (!(block instanceof ChestBlock) && !(block instanceof EnderChestBlock) && !(block instanceof SignBlock) && !(block instanceof BannerBlock)) {
-                    double h = blockPos.getX() - d;
-                    double i = blockPos.getY() - e;
-                    double j = blockPos.getZ() - g;
-                    if (h * h + i * i + j * j > 1024.0) {
+                    double g = blockPos.getX() - d;
+                    double h = blockPos.getY() - e;
+                    double i = blockPos.getZ() - f;
+                    if (g * g + h * h + i * i > 1024.0) {
                         iterator.remove();
                     } else {
                         BlockState blockState = this.world.getBlockState(blockPos);
                         if (!blockState.isAir()) {
-                            int k = blockMiningProgress.getProgress();
-                            TextureAtlasSprite textureAtlasSprite = this.miningProgressSprites[k];
+                            int j = blockMiningProgress.getProgress();
+                            TextureAtlasSprite textureAtlasSprite = this.miningProgressSprites[j];
                             BlockRenderDispatcher blockRenderDispatcher = this.minecraft.getBlockRenderDispatcher();
                             blockRenderDispatcher.renderMiningProgress(blockState, blockPos, textureAtlasSprite, this.world);
                         }
@@ -1690,7 +1677,7 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
         }
     }
 
-    public void renderBlockOutline(Entity entity, HitResult hitResult, int i, float f) {
+    public void renderBlockOutline(Camera camera, HitResult hitResult, int i) {
         if (i == 0 && hitResult.getType() == HitResult.Type.BLOCK) {
             BlockPos blockPos = ((BlockHitResult)hitResult).getPos();
             BlockState blockState = this.world.getBlockState(blockPos);
@@ -1708,14 +1695,14 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
                 GlStateManager.matrixMode(5889);
                 GlStateManager.pushMatrix();
                 GlStateManager.scale(1.0F, 1.0F, 0.999F);
-                double d = MathHelper.m_23874002(f, entity.prevX, entity.x);
-                double e = MathHelper.m_23874002(f, entity.prevY, entity.y);
-                double g = MathHelper.m_23874002(f, entity.prevZ, entity.z);
+                double d = camera.m_10610650().x;
+                double e = camera.m_10610650().y;
+                double f = camera.m_10610650().z;
                 m_27126209(
-                    blockState.getShape(this.world, blockPos, C_76113457.m_90894710(entity)),
+                    blockState.getShape(this.world, blockPos, C_76113457.m_90894710(camera.m_09950619())),
                     blockPos.getX() - d,
                     blockPos.getY() - e,
-                    blockPos.getZ() - g,
+                    blockPos.getZ() - f,
                     0.0F,
                     0.0F,
                     0.0F,
@@ -1935,15 +1922,12 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
 
     @Nullable
     private Particle tryAddParticle(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
-        Entity entity = this.minecraft.getCamera();
-        if (this.minecraft != null && entity != null && this.minecraft.particleManager != null) {
+        Camera camera = this.minecraft.gameRenderer.m_96156592();
+        if (this.minecraft != null && camera.m_51558078() && this.minecraft.particleManager != null) {
             ParticleRenderMode particleRenderMode = this.getParticleStatus(bl2);
-            double j = entity.x - d;
-            double k = entity.y - e;
-            double l = entity.z - f;
             if (bl) {
                 return this.minecraft.particleManager.addParticle(particleOptions, d, e, f, g, h, i);
-            } else if (j * j + k * k + l * l > 1024.0) {
+            } else if (camera.m_10610650().squaredDistanceTo(d, e, f) > 1024.0) {
                 return null;
             } else {
                 return particleRenderMode == ParticleRenderMode.MINIMAL ? null : this.minecraft.particleManager.addParticle(particleOptions, d, e, f, g, h, i);
@@ -1974,15 +1958,15 @@ public class WorldRenderer implements AutoCloseable, C_75610005 {
             case 1023:
             case 1028:
             case 1038:
-                Entity entity = this.minecraft.getCamera();
-                if (entity != null) {
-                    double d = blockPos.getX() - entity.x;
-                    double e = blockPos.getY() - entity.y;
-                    double f = blockPos.getZ() - entity.z;
+                Camera camera = this.minecraft.gameRenderer.m_96156592();
+                if (camera.m_51558078()) {
+                    double d = blockPos.getX() - camera.m_10610650().x;
+                    double e = blockPos.getY() - camera.m_10610650().y;
+                    double f = blockPos.getZ() - camera.m_10610650().z;
                     double g = Math.sqrt(d * d + e * e + f * f);
-                    double h = entity.x;
-                    double k = entity.y;
-                    double l = entity.z;
+                    double h = camera.m_10610650().x;
+                    double k = camera.m_10610650().y;
+                    double l = camera.m_10610650().z;
                     if (g > 0.0) {
                         h += d / g * 2.0;
                         k += e / g * 2.0;

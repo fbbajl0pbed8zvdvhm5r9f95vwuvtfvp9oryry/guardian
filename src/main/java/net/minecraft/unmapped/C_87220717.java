@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import java.util.EnumSet;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
@@ -20,7 +21,7 @@ public class C_87220717<T extends MonsterEntity & RangedAttackMob & C_81770888> 
         this.f_92571406 = monsterEntity;
         this.f_44801048 = d;
         this.f_53070396 = f * f;
-        this.setControls(3);
+        this.setControls(EnumSet.of(Goal.C_33472295.MOVE, Goal.C_33472295.LOOK));
     }
 
     @Override
@@ -41,6 +42,11 @@ public class C_87220717<T extends MonsterEntity & RangedAttackMob & C_81770888> 
     public void stop() {
         super.stop();
         this.f_06638830 = 0;
+        if (this.f_92571406.isUsingItem()) {
+            this.f_92571406.clearItemInUse();
+            this.f_92571406.m_52494842(false);
+            C_83676245.m_88175886(this.f_92571406.getItemInUse(), false);
+        }
     }
 
     @Override
@@ -75,6 +81,10 @@ public class C_87220717<T extends MonsterEntity & RangedAttackMob & C_81770888> 
                     this.f_92571406.m_52494842(true);
                 }
             } else if (this.f_89901410 == C_87220717.C_95958027.CHARGING) {
+                if (!this.f_92571406.isUsingItem()) {
+                    this.f_89901410 = C_87220717.C_95958027.UNCHARGED;
+                }
+
                 int i = this.f_92571406.getTicksUsingItem();
                 ItemStack itemStack = this.f_92571406.getItemInUse();
                 if (i >= C_83676245.m_22569727(itemStack)) {

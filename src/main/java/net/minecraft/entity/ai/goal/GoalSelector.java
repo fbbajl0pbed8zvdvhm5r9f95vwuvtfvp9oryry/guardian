@@ -1,164 +1,105 @@
 package net.minecraft.entity.ai.goal;
 
 import com.google.common.collect.Sets;
-import java.util.Iterator;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.Map;
 import java.util.Set;
-import javax.annotation.Nullable;
+import java.util.stream.Stream;
 import net.minecraft.unmapped.C_74621486;
+import net.minecraft.unmapped.C_78921992;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class GoalSelector {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Set<GoalSelector.Entry> goals = Sets.newLinkedHashSet();
-    private final Set<GoalSelector.Entry> activeGoals = Sets.newLinkedHashSet();
+    private static final C_78921992 f_25133743 = new C_78921992(Integer.MAX_VALUE, new Goal() {
+        @Override
+        public boolean canStart() {
+            return false;
+        }
+    }) {
+        @Override
+        public boolean m_24698836() {
+            return false;
+        }
+    };
+    private final Map<Goal.C_33472295, C_78921992> f_59756236 = new EnumMap<>(Goal.C_33472295.class);
+    private final Set<C_78921992> goals = Sets.newLinkedHashSet();
     private final C_74621486 profiler;
-    private int ticks;
+    private final EnumSet<Goal.C_33472295> disabledControlFlags = EnumSet.noneOf(Goal.C_33472295.class);
     private int constantThree = 3;
-    private int disabledControlFlags;
 
     public GoalSelector(C_74621486 c_74621486) {
         this.profiler = c_74621486;
     }
 
     public void addGoal(int i, Goal goal) {
-        this.goals.add(new GoalSelector.Entry(i, goal));
+        this.goals.add(new C_78921992(i, goal));
     }
 
     public void removeGoal(Goal goal) {
-        Iterator<GoalSelector.Entry> iterator = this.goals.iterator();
-
-        while (iterator.hasNext()) {
-            GoalSelector.Entry entry = iterator.next();
-            Goal goal2 = entry.goal;
-            if (goal2 == goal) {
-                if (entry.running) {
-                    entry.running = false;
-                    entry.goal.stop();
-                    this.activeGoals.remove(entry);
-                }
-
-                iterator.remove();
-                return;
-            }
-        }
+        this.goals.stream().filter(c_78921992 -> c_78921992.m_77147170() == goal).filter(C_78921992::m_24698836).forEach(C_78921992::stop);
+        this.goals.removeIf(c_78921992 -> c_78921992.m_77147170() == goal);
     }
 
     public void tick() {
-        this.profiler.push("goalSetup");
-        if (this.ticks++ % this.constantThree == 0) {
-            for (GoalSelector.Entry entry : this.goals) {
-                if (entry.running) {
-                    if (!this.canUse(entry) || !this.canContinue(entry)) {
-                        entry.running = false;
-                        entry.goal.stop();
-                        this.activeGoals.remove(entry);
-                    }
-                } else if (this.canUse(entry) && entry.goal.canStart()) {
-                    entry.running = true;
-                    entry.goal.start();
-                    this.activeGoals.add(entry);
-                }
+        this.profiler.push("goalCleanup");
+        this.m_79459904()
+            .filter(
+                c_78921992 -> !c_78921992.m_24698836()
+                    || c_78921992.getControls().stream().anyMatch(this.disabledControlFlags::contains)
+                    || !c_78921992.shouldContinue()
+            )
+            .forEach(Goal::stop);
+        this.f_59756236.forEach((c_33472295, c_78921992) -> {
+            if (!c_78921992.m_24698836()) {
+                this.f_59756236.remove(c_33472295);
             }
-        } else {
-            Iterator<GoalSelector.Entry> iterator = this.activeGoals.iterator();
-
-            while (iterator.hasNext()) {
-                GoalSelector.Entry entry2 = iterator.next();
-                if (!this.canContinue(entry2)) {
-                    entry2.running = false;
-                    entry2.goal.stop();
-                    iterator.remove();
-                }
-            }
-        }
-
+        });
         this.profiler.pop();
-        if (!this.activeGoals.isEmpty()) {
-            this.profiler.push("goalTick");
-
-            for (GoalSelector.Entry entry3 : this.activeGoals) {
-                entry3.goal.tick();
-            }
-
-            this.profiler.pop();
-        }
+        this.profiler.push("goalUpdate");
+        this.goals
+            .stream()
+            .filter(c_78921992 -> !c_78921992.m_24698836())
+            .filter(c_78921992 -> c_78921992.getControls().stream().noneMatch(this.disabledControlFlags::contains))
+            .filter(
+                c_78921992 -> c_78921992.getControls()
+                    .stream()
+                    .allMatch(c_33472295 -> this.f_59756236.getOrDefault(c_33472295, f_25133743).m_19126729(c_78921992))
+            )
+            .filter(C_78921992::canStart)
+            .forEach(c_78921992 -> {
+                c_78921992.getControls().forEach(c_33472295 -> {
+                    C_78921992 c_789219922 = this.f_59756236.getOrDefault(c_33472295, f_25133743);
+                    c_789219922.stop();
+                    this.f_59756236.put(c_33472295, c_78921992);
+                });
+                c_78921992.start();
+            });
+        this.profiler.pop();
+        this.profiler.push("goalTick");
+        this.m_79459904().forEach(C_78921992::tick);
+        this.profiler.pop();
     }
 
-    private boolean canContinue(GoalSelector.Entry entry) {
-        return entry.goal.shouldContinue();
+    public Stream<C_78921992> m_79459904() {
+        return this.goals.stream().filter(C_78921992::m_24698836);
     }
 
-    private boolean canUse(GoalSelector.Entry entry) {
-        if (this.activeGoals.isEmpty()) {
-            return true;
-        }
-
-        if (this.isControlFlagDisabled(entry.goal.getControls())) {
-            return false;
-        }
-
-        for (GoalSelector.Entry entry2 : this.activeGoals) {
-            if (entry2 != entry) {
-                if (entry.priority >= entry2.priority) {
-                    if (!this.differentControlBits(entry, entry2)) {
-                        return false;
-                    }
-                } else if (!entry2.goal.canStop()) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
+    public void disableControlFlag(Goal.C_33472295 c_33472295) {
+        this.disabledControlFlags.add(c_33472295);
     }
 
-    private boolean differentControlBits(GoalSelector.Entry entry, GoalSelector.Entry entry2) {
-        return (entry.goal.getControls() & entry2.goal.getControls()) == 0;
+    public void enableControlFlag(Goal.C_33472295 c_33472295) {
+        this.disabledControlFlags.remove(c_33472295);
     }
 
-    public boolean isControlFlagDisabled(int i) {
-        return (this.disabledControlFlags & i) > 0;
-    }
-
-    public void disableControlFlag(int i) {
-        this.disabledControlFlags |= i;
-    }
-
-    public void enableControlFlag(int i) {
-        this.disabledControlFlags &= ~i;
-    }
-
-    public void setControlFlag(int i, boolean bl) {
+    public void setControlFlag(Goal.C_33472295 c_33472295, boolean bl) {
         if (bl) {
-            this.enableControlFlag(i);
+            this.enableControlFlag(c_33472295);
         } else {
-            this.disableControlFlag(i);
-        }
-    }
-
-    class Entry {
-        public final Goal goal;
-        public final int priority;
-        public boolean running;
-
-        public Entry(int i, Goal goal) {
-            this.priority = i;
-            this.goal = goal;
-        }
-
-        @Override
-        public boolean equals(@Nullable Object object) {
-            if (this == object) {
-                return true;
-            } else {
-                return object != null && this.getClass() == object.getClass() ? this.goal.equals(((GoalSelector.Entry)object).goal) : false;
-            }
-        }
-
-        @Override
-        public int hashCode() {
-            return this.goal.hashCode();
+            this.disableControlFlag(c_33472295);
         }
     }
 }

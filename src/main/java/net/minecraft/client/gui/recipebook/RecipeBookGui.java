@@ -361,6 +361,8 @@ public class RecipeBookGui extends GuiElement implements Widget, GuiEventListene
         } else if (this.searchField.keyPressed(i, j, k)) {
             this.m_07291786();
             return true;
+        } else if (this.searchField.isFocused() && this.searchField.isVisible() && i != 256) {
+            return true;
         } else if (this.minecraft.options.chatKey.matches(i, j) && !this.searchField.isFocused()) {
             this.f_31213007 = true;
             this.searchField.setFocused(true);
@@ -388,6 +390,11 @@ public class RecipeBookGui extends GuiElement implements Widget, GuiEventListene
         } else {
             return GuiEventListener.super.charTyped(c, i);
         }
+    }
+
+    @Override
+    public boolean m_74503738(double d, double e) {
+        return false;
     }
 
     private void m_07291786() {

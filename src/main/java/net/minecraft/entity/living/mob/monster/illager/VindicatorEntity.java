@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster.illager;
 
+import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,6 +11,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.BreakDoorGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
@@ -165,7 +167,7 @@ public class VindicatorEntity extends IllagerEntity {
 
     static class C_58781782 extends WanderThroughVillageAtNightGoal {
         public C_58781782(PathFinderMobEntity pathFinderMobEntity) {
-            super(pathFinderMobEntity, 1.0, false);
+            super(pathFinderMobEntity, 1.0, false, 2, () -> true);
         }
 
         @Override
@@ -179,29 +181,12 @@ public class VindicatorEntity extends IllagerEntity {
             super.start();
             this.entity.m_43992679(0);
         }
-
-        @Override
-        public void stop() {
-            if (this.entity.getNavigation().isDone() || this.entity.getSquaredDistanceTo(this.villageDoor.getPos()) < 4.0) {
-                this.doors.add(this.villageDoor);
-            }
-        }
-
-        @Override
-        public boolean shouldContinue() {
-            if (this.entity.getNavigation().isDone()) {
-                return false;
-            }
-
-            float f = this.entity.m_64705399() + 2.0F;
-            return this.entity.getSquaredDistanceTo(this.villageDoor.getPos()) > f * f;
-        }
     }
 
     static class C_91566512 extends BreakDoorGoal {
         public C_91566512(MobEntity mobEntity) {
             super(mobEntity, 6);
-            this.setControls(1);
+            this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
         }
 
         @Override

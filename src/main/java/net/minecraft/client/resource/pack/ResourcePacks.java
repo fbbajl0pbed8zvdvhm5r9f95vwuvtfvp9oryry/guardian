@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -29,6 +30,7 @@ import net.minecraft.resource.pack.repository.RepositorySource;
 import net.minecraft.resource.pack.repository.UnopenedPack;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.HttpUtil;
+import net.minecraft.util.Utils;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.comparator.LastModifiedFileComparator;
@@ -97,41 +99,45 @@ public class ResourcePacks implements RepositorySource {
     public CompletableFuture<?> downloadServerPack(String string, String string2) {
         String string3 = DigestUtils.sha1Hex(string);
         String string4 = SHA1.matcher(string2).matches() ? string2 : "";
-        File file = new File(this.serverPackDir, string3);
         this.lock.lock();
 
         try {
             this.removeServerPack();
+            this.clearOldDownloads();
+            File file = new File(this.serverPackDir, string3);
+            CompletableFuture<?> completableFuture;
             if (file.exists()) {
-                if (this.checkHash(string4, file)) {
-                    return this.applyServerPack(file);
-                }
-
-                LOGGER.warn("Deleting file {}", file);
-                FileUtils.deleteQuietly(file);
+                completableFuture = CompletableFuture.completedFuture("");
+            } else {
+                ProgressScreen progressScreen = new ProgressScreen();
+                Map<String, String> map = getDownloadHeaders();
+                Minecraft minecraft = Minecraft.getInstance();
+                minecraft.submitAsync(() -> minecraft.openScreen(progressScreen)).join();
+                completableFuture = HttpUtil.downloadServerResourcePack(file, string, map, 52428800, progressScreen, minecraft.getNetworkProxy());
             }
 
-            this.clearOldDownloads();
-            ProgressScreen progressScreen = new ProgressScreen();
-            Map<String, String> map = getDownloadHeaders();
-            Minecraft minecraft = Minecraft.getInstance();
-            minecraft.submitAsync(() -> minecraft.openScreen(progressScreen)).join();
-            this.serverPackFuture = HttpUtil.downloadServerResourcePack(file, string, map, 52428800, progressScreen, minecraft.getNetworkProxy())
-                .whenComplete((object, throwable) -> {
-                    if (throwable == null) {
-                        if (this.checkHash(string4, file)) {
-                            this.applyServerPack(file);
-                        } else {
-                            LOGGER.warn("Deleting file {}", file);
-                            FileUtils.deleteQuietly(file);
-                        }
-                    } else {
-                        FileUtils.deleteQuietly(file);
+            this.serverPackFuture = completableFuture.<Void>thenCompose(
+                    object -> !this.checkHash(string4, file)
+                        ? Utils.m_36221414(new RuntimeException("Hash check failure for file " + file + ", see log"))
+                        : this.applyServerPack(file)
+                )
+                .whenComplete((void_, throwable) -> {
+                    if (throwable != null) {
+                        LOGGER.warn("Pack application failed: {}, deleting file {}", throwable.getMessage(), file);
+                        m_11649395(file);
                     }
                 });
             return this.serverPackFuture;
         } finally {
             this.lock.unlock();
+        }
+    }
+
+    private static void m_11649395(File file) {
+        try {
+            Files.delete(file.toPath());
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to delete file {}: {}", file, iOException.getMessage());
         }
     }
 
@@ -155,7 +161,11 @@ public class ResourcePacks implements RepositorySource {
 
     private boolean checkHash(String string, File file) {
         try {
-            String string2 = DigestUtils.sha1Hex(new FileInputStream(file));
+            String string2;
+            try (FileInputStream fileInputStream = new FileInputStream(file)) {
+                string2 = DigestUtils.sha1Hex(fileInputStream);
+            }
+
             if (string.isEmpty()) {
                 LOGGER.info("Found file {} without verification hash", file);
                 return true;
@@ -194,35 +204,37 @@ public class ResourcePacks implements RepositorySource {
     public CompletableFuture<Void> applyServerPack(File file) {
         PackMetadataSection packMetadataSection = null;
         NativeImage nativeImage = null;
+        String string = null;
 
         try (ZippedPack zippedPack = new ZippedPack(file)) {
             packMetadataSection = zippedPack.getMetadataSection(PackMetadataSection.SERIALIZER);
 
             try (InputStream inputStream = zippedPack.getRootResource("pack.png")) {
                 nativeImage = NativeImage.read(inputStream);
-            } catch (IOException | IllegalArgumentException var36) {
+            } catch (IOException | IllegalArgumentException exception) {
+                LOGGER.info("Could not read pack.png: {}", exception.getMessage());
             }
-        } catch (IOException var39) {
+        } catch (IOException iOException) {
+            string = iOException.getMessage();
         }
 
-        if (packMetadataSection == null) {
-            CompletableFuture<Void> completableFuture = new CompletableFuture<>();
-            completableFuture.completeExceptionally(new RuntimeException("Invalid resourcepack"));
-            return completableFuture;
-        } else {
-            this.serverPack = new UnopenedResourcePack(
-                "server",
-                true,
-                () -> new ZippedPack(file),
-                new TranslatableText("resourcePack.server.name"),
-                packMetadataSection.getDescription(),
-                PackCompatibility.of(packMetadataSection.getFormat()),
-                UnopenedPack.Position.TOP,
-                true,
-                nativeImage
-            );
-            return Minecraft.getInstance().reloadResourcesAsync();
+        if (string != null) {
+            return Utils.m_36221414(new RuntimeException(String.format("Invalid resourcepack at %s: %s", file, string)));
         }
+
+        LOGGER.info("Applying server pack {}", file);
+        this.serverPack = new UnopenedResourcePack(
+            "server",
+            true,
+            () -> new ZippedPack(file),
+            new TranslatableText("resourcePack.server.name"),
+            packMetadataSection.getDescription(),
+            PackCompatibility.of(packMetadataSection.getFormat()),
+            UnopenedPack.Position.TOP,
+            true,
+            nativeImage
+        );
+        return Minecraft.getInstance().reloadResourcesAsync();
     }
 }
 

@@ -525,7 +525,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
         }
 
         super.mobTick();
-        if (!this.world.isClient) {
+        if (!this.world.isClient && this.isAlive()) {
             if (this.random.nextInt(900) == 0 && this.deathTicks == 0) {
                 this.heal(1.0F);
             }
@@ -680,75 +680,77 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     @Override
     public void moveRelative(Vec3d vec3d) {
-        if (this.hasPassengers() && this.canBeControlledByRider() && this.isSaddled()) {
-            LivingEntity livingEntity = (LivingEntity)this.getControllingPassenger();
-            this.yaw = livingEntity.yaw;
-            this.lastYaw = this.yaw;
-            this.pitch = livingEntity.pitch * 0.5F;
-            this.setRotation(this.yaw, this.pitch);
-            this.bodyYaw = this.yaw;
-            this.headYaw = this.bodyYaw;
-            float f = livingEntity.sidewaysSpeed * 0.5F;
-            float g = livingEntity.forwardSpeed;
-            if (g <= 0.0F) {
-                g *= 0.25F;
-                this.soundTicks = 0;
-            }
-
-            if (this.onGround && this.jumpStrength == 0.0F && this.isAngry() && !this.jumping) {
-                f = 0.0F;
-                g = 0.0F;
-            }
-
-            if (this.jumpStrength > 0.0F && !this.isInAir() && this.onGround) {
-                double d = this.getCustomJumpStrength() * this.jumpStrength;
-                double e;
-                if (this.hasStatusEffect(StatusEffects.JUMP_BOOST)) {
-                    e = d + (this.getEffectInstance(StatusEffects.JUMP_BOOST).getAmplifier() + 1) * 0.1F;
-                } else {
-                    e = d;
+        if (this.isAlive()) {
+            if (this.hasPassengers() && this.canBeControlledByRider() && this.isSaddled()) {
+                LivingEntity livingEntity = (LivingEntity)this.getControllingPassenger();
+                this.yaw = livingEntity.yaw;
+                this.lastYaw = this.yaw;
+                this.pitch = livingEntity.pitch * 0.5F;
+                this.setRotation(this.yaw, this.pitch);
+                this.bodyYaw = this.yaw;
+                this.headYaw = this.bodyYaw;
+                float f = livingEntity.sidewaysSpeed * 0.5F;
+                float g = livingEntity.forwardSpeed;
+                if (g <= 0.0F) {
+                    g *= 0.25F;
+                    this.soundTicks = 0;
                 }
 
-                Vec3d vec3d2 = this.m_94091929();
-                this.m_32166403(vec3d2.x, e, vec3d2.z);
-                this.setInAir(true);
-                this.velocityDirty = true;
-                if (g > 0.0F) {
-                    float i = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
-                    float j = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
-                    this.m_28162558(this.m_94091929().add(-0.4F * i * this.jumpStrength, 0.0, 0.4F * j * this.jumpStrength));
-                    this.getJumpSound();
+                if (this.onGround && this.jumpStrength == 0.0F && this.isAngry() && !this.jumping) {
+                    f = 0.0F;
+                    g = 0.0F;
                 }
 
-                this.jumpStrength = 0.0F;
-            }
+                if (this.jumpStrength > 0.0F && !this.isInAir() && this.onGround) {
+                    double d = this.getCustomJumpStrength() * this.jumpStrength;
+                    double e;
+                    if (this.hasStatusEffect(StatusEffects.JUMP_BOOST)) {
+                        e = d + (this.getEffectInstance(StatusEffects.JUMP_BOOST).getAmplifier() + 1) * 0.1F;
+                    } else {
+                        e = d;
+                    }
 
-            this.flyingSpeed = this.getSpeed() * 0.1F;
-            if (this.isLogicalSideForUpdatingMovement()) {
-                this.setSpeed((float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
-                super.moveRelative(new Vec3d(f, vec3d.y, g));
-            } else if (livingEntity instanceof PlayerEntity) {
-                this.m_28162558(Vec3d.ZERO);
-            }
+                    Vec3d vec3d2 = this.m_94091929();
+                    this.m_32166403(vec3d2.x, e, vec3d2.z);
+                    this.setInAir(true);
+                    this.velocityDirty = true;
+                    if (g > 0.0F) {
+                        float i = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
+                        float j = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
+                        this.m_28162558(this.m_94091929().add(-0.4F * i * this.jumpStrength, 0.0, 0.4F * j * this.jumpStrength));
+                        this.getJumpSound();
+                    }
 
-            if (this.onGround) {
-                this.jumpStrength = 0.0F;
-                this.setInAir(false);
-            }
+                    this.jumpStrength = 0.0F;
+                }
 
-            this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
-            double k = this.x - this.lastX;
-            double l = this.z - this.lastZ;
-            float m = MathHelper.sqrt(k * k + l * l) * 4.0F;
-            if (m > 1.0F) {
-                m = 1.0F;
-            }
+                this.flyingSpeed = this.getSpeed() * 0.1F;
+                if (this.isLogicalSideForUpdatingMovement()) {
+                    this.setSpeed((float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
+                    super.moveRelative(new Vec3d(f, vec3d.y, g));
+                } else if (livingEntity instanceof PlayerEntity) {
+                    this.m_28162558(Vec3d.ZERO);
+                }
 
-            this.walkAnimationSpeed = this.walkAnimationSpeed + (m - this.walkAnimationSpeed) * 0.4F;
-            this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
-        } else {
-            this.flyingSpeed = 0.02F;
-            super.moveRelative(vec3d);
+                if (this.onGround) {
+                    this.jumpStrength = 0.0F;
+                    this.setInAir(false);
+                }
+
+                this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
+                double k = this.x - this.lastX;
+                double l = this.z - this.lastZ;
+                float m = MathHelper.sqrt(k * k + l * l) * 4.0F;
+                if (m > 1.0F) {
+                    m = 1.0F;
+                }
+
+                this.walkAnimationSpeed = this.walkAnimationSpeed + (m - this.walkAnimationSpeed) * 0.4F;
+                this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
+            } else {
+                this.flyingSpeed = 0.02F;
+                super.moveRelative(vec3d);
+            }
         }
     }
 

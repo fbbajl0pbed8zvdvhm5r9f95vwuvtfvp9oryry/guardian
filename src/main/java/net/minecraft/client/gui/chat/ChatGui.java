@@ -37,18 +37,19 @@ public class ChatGui extends GuiElement {
         if (this.minecraft.options.chatVisibility != ChatVisibility.HIDDEN) {
             int j = this.getVisibleLineCount();
             int k = this.trimmedMessages.size();
-            double d = this.minecraft.options.anaglyph * 0.9F + 0.1F;
             if (k > 0) {
                 boolean bl = false;
                 if (this.isChatFocused()) {
                     bl = true;
                 }
 
-                double e = this.getChatScale();
-                int l = MathHelper.ceil(this.getWidth() / e);
+                double d = this.getChatScale();
+                int l = MathHelper.ceil(this.getWidth() / d);
                 GlStateManager.pushMatrix();
                 GlStateManager.translate(2.0F, 8.0F, 0.0F);
-                GlStateManager.scale(e, e, 1.0);
+                GlStateManager.scale(d, d, 1.0);
+                double e = this.minecraft.options.anaglyph * 0.9F + 0.1F;
+                double f = this.minecraft.options.f_14851997;
                 int m = 0;
 
                 for (int n = 0; n + this.scroll < this.trimmedMessages.size() && n < j; n++) {
@@ -56,25 +57,17 @@ public class ChatGui extends GuiElement {
                     if (chatMessage != null) {
                         int o = i - chatMessage.getTimeOfCreation();
                         if (o < 200 || bl) {
-                            double f = o / 200.0;
-                            f = 1.0 - f;
-                            f *= 10.0;
-                            f = MathHelper.clamp(f, 0.0, 1.0);
-                            f *= f;
-                            int p = (int)(255.0 * f);
-                            if (bl) {
-                                p = 255;
-                            }
-
-                            p = (int)(p * d);
+                            double g = bl ? 1.0 : m_43256830(o);
+                            int p = (int)(255.0 * g * e);
+                            int q = (int)(255.0 * g * f);
                             m++;
                             if (p > 3) {
-                                int q = 0;
-                                int r = -n * 9;
-                                fill(-2, r - 9, 0 + l + 4, r, p / 2 << 24);
+                                int r = 0;
+                                int s = -n * 9;
+                                fill(-2, s - 9, 0 + l + 4, s, q << 24);
                                 String string = chatMessage.getText().getFormattedString();
                                 GlStateManager.enableBlend();
-                                this.minecraft.textRenderer.drawWithShadow(string, 0.0F, r - 8, 16777215 + (p << 24));
+                                this.minecraft.textRenderer.drawWithShadow(string, 0.0F, s - 8, 16777215 + (p << 24));
                                 GlStateManager.disableAlphaFunc();
                                 GlStateManager.disableBlend();
                             }
@@ -83,23 +76,31 @@ public class ChatGui extends GuiElement {
                 }
 
                 if (bl) {
-                    int s = 9;
+                    int t = 9;
                     GlStateManager.translate(-3.0F, 0.0F, 0.0F);
-                    int t = k * s + k;
-                    int u = m * s + m;
-                    int v = this.scroll * u / k;
-                    int w = u * u / t;
-                    if (t != u) {
-                        int x = v > 0 ? 170 : 96;
-                        int y = this.hasNewMessagesSinceScroll ? 13382451 : 3355562;
-                        fill(0, -v, 2, -v - w, y + (x << 24));
-                        fill(2, -v, 1, -v - w, 13421772 + (x << 24));
+                    int u = k * t + k;
+                    int v = m * t + m;
+                    int w = this.scroll * v / k;
+                    int x = v * v / u;
+                    if (u != v) {
+                        int y = w > 0 ? 170 : 96;
+                        int z = this.hasNewMessagesSinceScroll ? 13382451 : 3355562;
+                        fill(0, -w, 2, -w - x, z + (y << 24));
+                        fill(2, -w, 1, -w - x, 13421772 + (y << 24));
                     }
                 }
 
                 GlStateManager.popMatrix();
             }
         }
+    }
+
+    private static double m_43256830(int i) {
+        double d = i / 200.0;
+        d = 1.0 - d;
+        d *= 10.0;
+        d = MathHelper.clamp(d, 0.0, 1.0);
+        return d * d;
     }
 
     public void clear(boolean bl) {

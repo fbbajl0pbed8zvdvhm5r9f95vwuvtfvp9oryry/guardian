@@ -11,22 +11,26 @@ public interface ContainerEventHandler extends GuiEventListener {
 
     @Override
     default boolean mouseClicked(double d, double e, int i) {
-        return this.getFocused() != null && this.getFocused().mouseClicked(d, e, i);
+        GuiEventListener guiEventListener = this.m_60825575(d, e);
+        return guiEventListener != null && guiEventListener.mouseClicked(d, e, i);
     }
 
     @Override
     default boolean mouseReleased(double d, double e, int i) {
-        return this.getFocused() != null && this.getFocused().mouseReleased(d, e, i);
+        GuiEventListener guiEventListener = this.m_60825575(d, e);
+        return guiEventListener != null && guiEventListener.mouseReleased(d, e, i);
     }
 
     @Override
     default boolean mouseDragged(double d, double e, int i, double f, double g) {
-        return this.getFocused() != null && this.getFocused().mouseDragged(d, e, i, f, g);
+        GuiEventListener guiEventListener = this.m_60825575(d, e);
+        return guiEventListener != null && guiEventListener.mouseDragged(d, e, i, f, g);
     }
 
     @Override
-    default boolean mouseScrolled(double d) {
-        return this.getFocused() != null && this.getFocused().mouseScrolled(d);
+    default boolean mouseScrolled(double d, double e, double f) {
+        GuiEventListener guiEventListener = this.m_60825575(d, e);
+        return guiEventListener != null && guiEventListener.mouseScrolled(d, e, f);
     }
 
     @Override

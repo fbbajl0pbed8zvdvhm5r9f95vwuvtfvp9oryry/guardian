@@ -41,12 +41,14 @@ public class C_96951893 {
             worldData.m_01227482(this.f_86059335);
             if (this.f_86059335 <= 0) {
                 this.f_86059335 = 24000;
-                int i = this.f_04740090;
-                this.f_04740090 = MathHelper.clamp(this.f_04740090 + 25, 25, 75);
-                worldData.m_61489389(this.f_04740090);
-                if (this.f_55311391.nextInt(100) <= i) {
-                    if (this.m_09305353()) {
-                        this.f_04740090 = 25;
+                if (this.f_87752097.getGameRules().getBoolean("doMobSpawning")) {
+                    int i = this.f_04740090;
+                    this.f_04740090 = MathHelper.clamp(this.f_04740090 + 25, 25, 75);
+                    worldData.m_61489389(this.f_04740090);
+                    if (this.f_55311391.nextInt(100) <= i) {
+                        if (this.m_09305353()) {
+                            this.f_04740090 = 25;
+                        }
                     }
                 }
             }

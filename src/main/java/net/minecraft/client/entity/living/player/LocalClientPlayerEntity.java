@@ -392,58 +392,62 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     @Override
     protected void pushAwayFrom(double d, double e, double f) {
         BlockPos blockPos = new BlockPos(d, e, f);
-        double g = d - blockPos.getX();
-        double h = f - blockPos.getZ();
         if (this.wouldCollideAt(blockPos)) {
-            int i = -1;
-            double j = 9999.0;
-            if (this.doesNotSuffocate(blockPos.west()) && g < j) {
-                j = g;
-                i = 0;
+            double g = d - blockPos.getX();
+            double h = f - blockPos.getZ();
+            Direction direction = null;
+            double i = 9999.0;
+            if (!this.wouldCollideAt(blockPos.west()) && g < i) {
+                i = g;
+                direction = Direction.WEST;
             }
 
-            if (this.doesNotSuffocate(blockPos.east()) && 1.0 - g < j) {
-                j = 1.0 - g;
-                i = 1;
+            if (!this.wouldCollideAt(blockPos.east()) && 1.0 - g < i) {
+                i = 1.0 - g;
+                direction = Direction.EAST;
             }
 
-            if (this.doesNotSuffocate(blockPos.north()) && h < j) {
-                j = h;
-                i = 4;
+            if (!this.wouldCollideAt(blockPos.north()) && h < i) {
+                i = h;
+                direction = Direction.NORTH;
             }
 
-            if (this.doesNotSuffocate(blockPos.south()) && 1.0 - h < j) {
-                j = 1.0 - h;
-                i = 5;
+            if (!this.wouldCollideAt(blockPos.south()) && 1.0 - h < i) {
+                i = 1.0 - h;
+                direction = Direction.SOUTH;
             }
 
-            Vec3d vec3d = this.m_94091929();
-            double k = vec3d.x;
-            double l = vec3d.y;
-            double m = vec3d.z;
-            float n = 0.1F;
-            if (i == 0) {
-                k = -0.1F;
+            if (direction != null) {
+                Vec3d vec3d = this.m_94091929();
+                switch (direction) {
+                    case WEST:
+                        this.m_32166403(-0.1, vec3d.y, vec3d.z);
+                        break;
+                    case EAST:
+                        this.m_32166403(0.1, vec3d.y, vec3d.z);
+                        break;
+                    case NORTH:
+                        this.m_32166403(vec3d.x, vec3d.y, -0.1);
+                        break;
+                    case SOUTH:
+                        this.m_32166403(vec3d.x, vec3d.y, 0.1);
+                }
             }
-
-            if (i == 1) {
-                k = 0.1F;
-            }
-
-            if (i == 4) {
-                m = -0.1F;
-            }
-
-            if (i == 5) {
-                m = 0.1F;
-            }
-
-            this.m_32166403(k, l, m);
         }
     }
 
     private boolean wouldCollideAt(BlockPos blockPos) {
-        return this.isSwimming() ? !this.shouldSuffocate(blockPos) : !this.doesNotSuffocate(blockPos);
+        Box box = this.getShape();
+        BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);
+
+        for (int i = MathHelper.floor(box.minY); i < MathHelper.ceil(box.maxY); i++) {
+            mutable.setY(i);
+            if (!this.shouldSuffocate(mutable)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override

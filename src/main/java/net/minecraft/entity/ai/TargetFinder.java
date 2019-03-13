@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai;
 
 import java.util.Random;
+import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -17,7 +18,12 @@ public class TargetFinder {
 
     @Nullable
     public static Vec3d getTargetOnLand(PathFinderMobEntity pathFinderMobEntity, int i, int j) {
-        return getTarget(pathFinderMobEntity, i, j, null, false, 0.0);
+        return m_98601697(pathFinderMobEntity, i, j, pathFinderMobEntity::m_52479375);
+    }
+
+    @Nullable
+    public static Vec3d m_98601697(PathFinderMobEntity pathFinderMobEntity, int i, int j, ToDoubleFunction<BlockPos> toDoubleFunction) {
+        return getTarget(pathFinderMobEntity, i, j, null, false, 0.0, toDoubleFunction);
     }
 
     @Nullable
@@ -29,7 +35,7 @@ public class TargetFinder {
     @Nullable
     public static Vec3d getTarget(PathFinderMobEntity pathFinderMobEntity, int i, int j, Vec3d vec3d, double d) {
         Vec3d vec3d2 = vec3d.subtract(pathFinderMobEntity.x, pathFinderMobEntity.y, pathFinderMobEntity.z);
-        return getTarget(pathFinderMobEntity, i, j, vec3d2, true, d);
+        return getTarget(pathFinderMobEntity, i, j, vec3d2, true, d, pathFinderMobEntity::m_52479375);
     }
 
     @Nullable
@@ -40,11 +46,13 @@ public class TargetFinder {
 
     @Nullable
     private static Vec3d getTarget(PathFinderMobEntity pathFinderMobEntity, int i, int j, @Nullable Vec3d vec3d) {
-        return getTarget(pathFinderMobEntity, i, j, vec3d, true, (float) (Math.PI / 2));
+        return getTarget(pathFinderMobEntity, i, j, vec3d, true, (float) (Math.PI / 2), pathFinderMobEntity::m_52479375);
     }
 
     @Nullable
-    private static Vec3d getTarget(PathFinderMobEntity pathFinderMobEntity, int i, int j, @Nullable Vec3d vec3d, boolean bl, double d) {
+    private static Vec3d getTarget(
+        PathFinderMobEntity pathFinderMobEntity, int i, int j, @Nullable Vec3d vec3d, boolean bl, double d, ToDoubleFunction<BlockPos> toDoubleFunction
+    ) {
         PathNavigation pathNavigation = pathFinderMobEntity.getNavigation();
         Random random = pathFinderMobEntity.getRandom();
         boolean bl2;
@@ -61,7 +69,7 @@ public class TargetFinder {
         }
 
         boolean bl4 = false;
-        float g = -99999.0F;
+        double g = Double.NEGATIVE_INFINITY;
         int k = 0;
         int l = 0;
         int m = 0;
@@ -96,7 +104,7 @@ public class TargetFinder {
                         }
                     }
 
-                    float h = pathFinderMobEntity.m_52479375(blockPos3);
+                    double h = toDoubleFunction.applyAsDouble(blockPos3);
                     if (h > g) {
                         g = h;
                         k = o;

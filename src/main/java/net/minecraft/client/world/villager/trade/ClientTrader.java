@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
@@ -16,6 +15,7 @@ public class ClientTrader implements Trader {
     private final TraderInventory traderInventory;
     private final PlayerEntity player;
     private TradeOffers offers = new TradeOffers();
+    private int f_99308680;
 
     public ClientTrader(PlayerEntity playerEntity) {
         this.player = playerEntity;
@@ -58,8 +58,18 @@ public class ClientTrader implements Trader {
     }
 
     @Override
-    public BlockPos getTradePos() {
-        return new BlockPos(this.player);
+    public int m_34899738() {
+        return this.f_99308680;
+    }
+
+    @Override
+    public void m_02960218(int i) {
+        this.f_99308680 = i;
+    }
+
+    @Override
+    public boolean m_90346234() {
+        return true;
     }
 }
 

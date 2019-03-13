@@ -68,7 +68,7 @@ public class TridentItem extends Item {
                         itemStack.takeDamageAndBreak(1, playerEntity);
                         if (k == 0) {
                             TridentEntity tridentEntity = new TridentEntity(world, playerEntity, itemStack);
-                            tridentEntity.setVelocity(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 2.5F + k * 0.5F, 1.0F);
+                            tridentEntity.m_65349631(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 2.5F + k * 0.5F, 1.0F);
                             if (playerEntity.abilities.creativeMode) {
                                 tridentEntity.pickup = AbstractArrowEntity.Pickup.CREATIVE_ONLY;
                             }

@@ -100,7 +100,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Mod
             float o = this.scale(livingEntity, h);
             float p = 0.0F;
             float q = 0.0F;
-            if (!livingEntity.isRiding()) {
+            if (!livingEntity.isRiding() && livingEntity.isAlive()) {
                 p = MathHelper.m_59757993(h, livingEntity.lastWalkAnimationSpeed, livingEntity.walkAnimationSpeed);
                 q = livingEntity.walkAnimationProgress - livingEntity.walkAnimationSpeed * (1.0F - h);
                 if (livingEntity.isBaby()) {
@@ -413,7 +413,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Mod
 
     public void renderNameTag(T livingEntity, double d, double e, double f) {
         if (this.shouldRenderNameTag(livingEntity)) {
-            double g = livingEntity.squaredDistanceTo(this.dispatcher.camera);
+            double g = livingEntity.squaredDistanceTo(this.dispatcher.camera.m_10610650());
             float h = livingEntity.isSneaking() ? 32.0F : 64.0F;
             if (!(g >= h * h)) {
                 String string = livingEntity.getDisplayName().getFormattedString();
@@ -446,7 +446,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Mod
             }
         }
 
-        return Minecraft.isDisplayGui() && livingEntity != this.dispatcher.camera && bl && !livingEntity.hasPassengers();
+        return Minecraft.isDisplayGui() && livingEntity != this.dispatcher.camera.m_09950619() && bl && !livingEntity.hasPassengers();
     }
 }
 

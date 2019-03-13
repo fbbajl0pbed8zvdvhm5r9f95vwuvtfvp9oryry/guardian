@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import com.google.common.collect.Lists;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -60,7 +61,6 @@ import net.minecraft.entity.living.mob.water.SchoolingFishEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ItemParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.item.FoodItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -167,8 +167,13 @@ public class C_39394311 extends AnimalEntity {
     }
 
     @Override
+    public SoundEvent m_45465396(ItemStack itemStack) {
+        return SoundEvents.ENTITY_FOX_EAT;
+    }
+
+    @Override
     public void mobTick() {
-        if (!this.world.isClient && this.isLocallyControlled()) {
+        if (!this.world.isClient && this.isAlive() && this.isLocallyControlled()) {
             this.f_01669225++;
             ItemStack itemStack = this.getEquipment(EquipmentSlot.MAIN_HAND);
             if (this.m_60009053(itemStack)) {
@@ -176,7 +181,7 @@ public class C_39394311 extends AnimalEntity {
                     itemStack.finishUsing(this.world, this);
                     this.f_01669225 = 0;
                 } else if (this.f_01669225 > 560 && this.random.nextFloat() < 0.1F) {
-                    this.playSound(SoundEvents.ENTITY_FOX_EAT, 1.0F, 1.0F);
+                    this.playSound(this.m_45465396(itemStack), 1.0F, 1.0F);
                     this.world.doEntityEvent(this, (byte)45);
                 }
             }
@@ -207,7 +212,7 @@ public class C_39394311 extends AnimalEntity {
     }
 
     private boolean m_60009053(ItemStack itemStack) {
-        return itemStack.getItem() instanceof FoodItem && this.getAttackTarget() == null && this.onGround && !this.isSleeping();
+        return itemStack.getItem().m_12968870() && this.getAttackTarget() == null && this.onGround && !this.isSleeping();
     }
 
     @Override
@@ -320,7 +325,7 @@ public class C_39394311 extends AnimalEntity {
     @Override
     protected void eat(PlayerEntity playerEntity, ItemStack itemStack) {
         if (this.isBreedingItem(itemStack)) {
-            this.playSound(SoundEvents.ENTITY_FOX_EAT, 1.0F, 1.0F);
+            this.playSound(this.m_45465396(itemStack), 1.0F, 1.0F);
         }
 
         super.eat(playerEntity, itemStack);
@@ -444,8 +449,7 @@ public class C_39394311 extends AnimalEntity {
     protected boolean canHoldItem(ItemStack itemStack) {
         Item item = itemStack.getItem();
         ItemStack itemStack2 = this.getEquipment(EquipmentSlot.MAIN_HAND);
-        boolean bl = item instanceof FoodItem;
-        return itemStack2.isEmpty() || this.f_01669225 > 0 && bl && !(itemStack2.getItem() instanceof FoodItem);
+        return itemStack2.isEmpty() || this.f_01669225 > 0 && item.m_12968870() && !itemStack2.getItem().m_12968870();
     }
 
     private void m_32718354(ItemStack itemStack) {
@@ -693,7 +697,7 @@ public class C_39394311 extends AnimalEntity {
         private int f_93541749;
 
         public C_11210901() {
-            this.setControls(3);
+            this.setControls(EnumSet.of(Goal.C_33472295.MOVE, Goal.C_33472295.LOOK));
         }
 
         @Override
@@ -803,7 +807,7 @@ public class C_39394311 extends AnimalEntity {
 
     class C_13539479 extends C_74917047 {
         public C_13539479(int i, int j) {
-            super(C_39394311.this, i, j);
+            super(C_39394311.this, j);
         }
 
         @Override
@@ -881,7 +885,7 @@ public class C_39394311 extends AnimalEntity {
                 BlockPos blockPos = new BlockPos(this.entity);
                 return C_39394311.this.world.isSunny()
                     && C_39394311.this.world.hasSkyAccess(blockPos)
-                    && C_39394311.this.world.getVillages().getNearestVillage(blockPos, 0) == null
+                    && !((ServerWorld)C_39394311.this.world).m_26091050(blockPos)
                     && this.m_80574114();
             }
         }
@@ -1020,7 +1024,7 @@ public class C_39394311 extends AnimalEntity {
 
     class C_50130364 extends Goal {
         public C_50130364() {
-            this.setControls(3);
+            this.setControls(EnumSet.of(Goal.C_33472295.MOVE, Goal.C_33472295.LOOK));
         }
 
         @Override
@@ -1167,7 +1171,7 @@ public class C_39394311 extends AnimalEntity {
         private int f_71534602 = C_39394311.this.random.nextInt(140);
 
         public C_77446132() {
-            this.setControls(7);
+            this.setControls(EnumSet.of(Goal.C_33472295.MOVE, Goal.C_33472295.LOOK, Goal.C_33472295.JUMP));
         }
 
         @Override
@@ -1351,7 +1355,7 @@ public class C_39394311 extends AnimalEntity {
         int f_00619137;
 
         public C_94197101() {
-            this.setControls(7);
+            this.setControls(EnumSet.of(Goal.C_33472295.LOOK, Goal.C_33472295.JUMP, Goal.C_33472295.MOVE));
         }
 
         @Override
@@ -1422,7 +1426,7 @@ public class C_39394311 extends AnimalEntity {
 
     class C_96921829 extends Goal {
         public C_96921829() {
-            this.setControls(1);
+            this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
         }
 
         @Override

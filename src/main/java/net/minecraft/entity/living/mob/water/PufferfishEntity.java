@@ -121,7 +121,7 @@ public class PufferfishEntity extends FishEntity {
     @Override
     public void mobTick() {
         super.mobTick();
-        if (this.getPuffState() > 0) {
+        if (this.isAlive() && this.getPuffState() > 0) {
             for (MobEntity mobEntity : this.world.m_07436051(MobEntity.class, this.getShape().expand(0.3), TRIGGERS_DAMAGE)) {
                 if (mobEntity.isAlive()) {
                     this.m_65936419(mobEntity);

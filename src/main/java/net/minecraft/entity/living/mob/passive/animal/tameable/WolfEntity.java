@@ -43,7 +43,6 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.DyeItem;
-import net.minecraft.item.FoodItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -201,44 +200,55 @@ public class WolfEntity extends TameableEntity {
     @Override
     public void tick() {
         super.tick();
-        this.lastHeadRollAngle = this.headRollAngle;
-        if (this.isBegging()) {
-            this.headRollAngle = this.headRollAngle + (1.0F - this.headRollAngle) * 0.4F;
-        } else {
-            this.headRollAngle = this.headRollAngle + (0.0F - this.headRollAngle) * 0.4F;
-        }
-
-        if (this.isWetOrInBubbleColumn()) {
-            this.wet = true;
-            this.shaking = false;
-            this.shakeProgress = 0.0F;
-            this.lastShakeProgress = 0.0F;
-        } else if ((this.wet || this.shaking) && this.shaking) {
-            if (this.shakeProgress == 0.0F) {
-                this.playSound(SoundEvents.ENTITY_WOLF_SHAKE, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+        if (this.isAlive()) {
+            this.lastHeadRollAngle = this.headRollAngle;
+            if (this.isBegging()) {
+                this.headRollAngle = this.headRollAngle + (1.0F - this.headRollAngle) * 0.4F;
+            } else {
+                this.headRollAngle = this.headRollAngle + (0.0F - this.headRollAngle) * 0.4F;
             }
 
-            this.lastShakeProgress = this.shakeProgress;
-            this.shakeProgress += 0.05F;
-            if (this.lastShakeProgress >= 2.0F) {
-                this.wet = false;
+            if (this.isWetOrInBubbleColumn()) {
+                this.wet = true;
                 this.shaking = false;
-                this.lastShakeProgress = 0.0F;
                 this.shakeProgress = 0.0F;
-            }
+                this.lastShakeProgress = 0.0F;
+            } else if ((this.wet || this.shaking) && this.shaking) {
+                if (this.shakeProgress == 0.0F) {
+                    this.playSound(SoundEvents.ENTITY_WOLF_SHAKE, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                }
 
-            if (this.shakeProgress > 0.4F) {
-                float f = (float)this.getShape().minY;
-                int i = (int)(MathHelper.sin((this.shakeProgress - 0.4F) * (float) Math.PI) * 7.0F);
-                Vec3d vec3d = this.m_94091929();
+                this.lastShakeProgress = this.shakeProgress;
+                this.shakeProgress += 0.05F;
+                if (this.lastShakeProgress >= 2.0F) {
+                    this.wet = false;
+                    this.shaking = false;
+                    this.lastShakeProgress = 0.0F;
+                    this.shakeProgress = 0.0F;
+                }
 
-                for (int j = 0; j < i; j++) {
-                    float g = (this.random.nextFloat() * 2.0F - 1.0F) * this.m_64705399() * 0.5F;
-                    float h = (this.random.nextFloat() * 2.0F - 1.0F) * this.m_64705399() * 0.5F;
-                    this.world.addParticle(ParticleTypes.SPLASH, this.x + g, f + 0.8F, this.z + h, vec3d.x, vec3d.y, vec3d.z);
+                if (this.shakeProgress > 0.4F) {
+                    float f = (float)this.getShape().minY;
+                    int i = (int)(MathHelper.sin((this.shakeProgress - 0.4F) * (float) Math.PI) * 7.0F);
+                    Vec3d vec3d = this.m_94091929();
+
+                    for (int j = 0; j < i; j++) {
+                        float g = (this.random.nextFloat() * 2.0F - 1.0F) * this.m_64705399() * 0.5F;
+                        float h = (this.random.nextFloat() * 2.0F - 1.0F) * this.m_64705399() * 0.5F;
+                        this.world.addParticle(ParticleTypes.SPLASH, this.x + g, f + 0.8F, this.z + h, vec3d.x, vec3d.y, vec3d.z);
+                    }
                 }
             }
         }
+    }
+
+    @Override
+    public void die(DamageSource damageSource) {
+        this.wet = false;
+        this.shaking = false;
+        this.lastShakeProgress = 0.0F;
+        this.shakeProgress = 0.0F;
+        super.die(damageSource);
     }
 
     @Environment(EnvType.CLIENT)
@@ -324,14 +334,13 @@ public class WolfEntity extends TameableEntity {
         Item item = itemStack.getItem();
         if (this.isTamed()) {
             if (!itemStack.isEmpty()) {
-                if (item instanceof FoodItem) {
-                    FoodItem foodItem = (FoodItem)item;
-                    if (foodItem.canBeCooked() && this.syncedData.get(HEALTH) < 20.0F) {
+                if (item.m_12968870()) {
+                    if (item.m_17558683().m_53603012() && this.syncedData.get(HEALTH) < 20.0F) {
                         if (!playerEntity.abilities.creativeMode) {
                             itemStack.decrease(1);
                         }
 
-                        this.heal(foodItem.getHungerPoints(itemStack));
+                        this.heal(item.m_17558683().m_57930200());
                         return true;
                     }
                 } else if (item instanceof DyeItem) {
@@ -403,7 +412,7 @@ public class WolfEntity extends TameableEntity {
     @Override
     public boolean isBreedingItem(ItemStack itemStack) {
         Item item = itemStack.getItem();
-        return item instanceof FoodItem && ((FoodItem)item).canBeCooked();
+        return item.m_12968870() && item.m_17558683().m_53603012();
     }
 
     @Override
@@ -479,11 +488,15 @@ public class WolfEntity extends TameableEntity {
                 }
             }
 
-            return livingEntity instanceof PlayerEntity
-                    && livingEntity2 instanceof PlayerEntity
-                    && !((PlayerEntity)livingEntity2).canAttack((PlayerEntity)livingEntity)
-                ? false
-                : !(livingEntity instanceof HorseBaseEntity) || !((HorseBaseEntity)livingEntity).isTame();
+            if (livingEntity instanceof PlayerEntity
+                && livingEntity2 instanceof PlayerEntity
+                && !((PlayerEntity)livingEntity2).canAttack((PlayerEntity)livingEntity)) {
+                return false;
+            } else {
+                return livingEntity instanceof HorseBaseEntity && ((HorseBaseEntity)livingEntity).isTame()
+                    ? false
+                    : !(livingEntity instanceof OcelotEntity) || !((OcelotEntity)livingEntity).isTamed();
+            }
         } else {
             return false;
         }

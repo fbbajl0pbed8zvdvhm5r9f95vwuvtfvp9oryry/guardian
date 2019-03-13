@@ -8,10 +8,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.Utils;
-import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -24,19 +23,20 @@ public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(float f, long l) {
-        PlayerEntity playerEntity = this.minecraft.player;
+    public void render(long l) {
+        Camera camera = this.minecraft.gameRenderer.m_96156592();
         double d = Utils.getTimeNanos();
         if (d - this.lastUpdateTime > 1.0E8) {
             this.lastUpdateTime = d;
-            this.collisions = playerEntity.world
-                .getCollisions(playerEntity, playerEntity.getShape().expand(6.0), Collections.emptySet())
+            this.collisions = camera.m_09950619()
+                .world
+                .getCollisions(camera.m_09950619(), camera.m_09950619().getShape().expand(6.0), Collections.emptySet())
                 .collect(Collectors.toList());
         }
 
-        double e = MathHelper.m_23874002(f, playerEntity.prevX, playerEntity.x);
-        double g = MathHelper.m_23874002(f, playerEntity.prevY, playerEntity.y);
-        double h = MathHelper.m_23874002(f, playerEntity.prevZ, playerEntity.z);
+        double e = camera.m_10610650().x;
+        double f = camera.m_10610650().y;
+        double g = camera.m_10610650().z;
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(
             GlStateManager.SourceFactor.SRC_ALPHA,
@@ -49,7 +49,7 @@ public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
         GlStateManager.depthMask(false);
 
         for (VoxelShape voxelShape : this.collisions) {
-            WorldRenderer.m_50931160(voxelShape, -e, -g, -h, 1.0F, 1.0F, 1.0F, 1.0F);
+            WorldRenderer.m_50931160(voxelShape, -e, -f, -g, 1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         GlStateManager.depthMask(true);

@@ -4,46 +4,38 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.SpawnPlacement;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.NaturalSpawner;
-import net.minecraft.world.World;
 
 public class VillageSiege {
-    private final World world;
+    private final ServerWorld world;
     private boolean ready;
-    private int state = -1;
+    private VillageSiege.C_86734948 f_13043929 = VillageSiege.C_86734948.SIEGE_DONE;
     private int zombieCount;
     private int cooldown;
-    private Village village;
     private int siegeX;
     private int siegeY;
     private int siegeZ;
 
-    public VillageSiege(World world) {
-        this.world = world;
+    public VillageSiege(ServerWorld serverWorld) {
+        this.world = serverWorld;
     }
 
     public void tick() {
         if (this.world.isSunny()) {
-            this.state = 0;
-        } else if (this.state != 2) {
-            if (this.state == 0) {
-                float f = this.world.getTimeOfDay(0.0F);
-                if (f < 0.5 || f > 0.501) {
-                    return;
-                }
-
-                this.state = this.world.random.nextInt(10) == 0 ? 1 : 2;
-                this.ready = false;
-                if (this.state == 2) {
-                    return;
-                }
+            this.f_13043929 = VillageSiege.C_86734948.SIEGE_DONE;
+            this.ready = false;
+        } else {
+            float f = this.world.getTimeOfDay(0.0F);
+            if (f == 0.5) {
+                this.f_13043929 = this.world.random.nextInt(10) == 0 ? VillageSiege.C_86734948.SIEGE_TONIGHT : VillageSiege.C_86734948.SIEGE_DONE;
             }
 
-            if (this.state != -1) {
+            if (this.f_13043929 != VillageSiege.C_86734948.SIEGE_DONE) {
                 if (!this.ready) {
                     if (!this.initSiege()) {
                         return;
@@ -60,7 +52,7 @@ public class VillageSiege {
                         this.spawnZombies();
                         this.zombieCount--;
                     } else {
-                        this.state = 2;
+                        this.f_13043929 = VillageSiege.C_86734948.SIEGE_DONE;
                     }
                 }
             }
@@ -70,36 +62,13 @@ public class VillageSiege {
     private boolean initSiege() {
         for (PlayerEntity playerEntity : this.world.m_82008136()) {
             if (!playerEntity.isSpectator()) {
-                this.village = this.world.getVillages().getNearestVillage(new BlockPos(playerEntity), 1);
-                if (this.village != null
-                    && this.village.getDoorCount() >= 10
-                    && this.village.getTicksSinceUpdate() >= 20
-                    && this.village.getPopulationSize() >= 20) {
-                    BlockPos blockPos = this.village.getCenter();
-                    float f = this.village.getRadius();
-                    boolean bl = false;
-
+                BlockPos blockPos = new BlockPos(playerEntity);
+                if (this.world.m_26091050(blockPos)) {
                     for (int i = 0; i < 10; i++) {
-                        float g = this.world.random.nextFloat() * (float) (Math.PI * 2);
-                        this.siegeX = blockPos.getX() + (int)(MathHelper.cos(g) * f * 0.9);
+                        float f = this.world.random.nextFloat() * (float) (Math.PI * 2);
+                        this.siegeX = blockPos.getX() + (int)(MathHelper.cos(f) * 32.0F);
                         this.siegeY = blockPos.getY();
-                        this.siegeZ = blockPos.getZ() + (int)(MathHelper.sin(g) * f * 0.9);
-                        bl = false;
-
-                        for (Village village : this.world.getVillages().getVillages()) {
-                            if (village != this.village && village.contains(new BlockPos(this.siegeX, this.siegeY, this.siegeZ))) {
-                                bl = true;
-                                break;
-                            }
-                        }
-
-                        if (!bl) {
-                            break;
-                        }
-                    }
-
-                    if (bl) {
-                        return false;
+                        this.siegeZ = blockPos.getZ() + (int)(MathHelper.sin(f) * 32.0F);
                     }
 
                     Vec3d vec3d = this.findSpawnPos(new BlockPos(this.siegeX, this.siegeY, this.siegeZ));
@@ -115,38 +84,39 @@ public class VillageSiege {
         return false;
     }
 
-    private boolean spawnZombies() {
+    private void spawnZombies() {
         Vec3d vec3d = this.findSpawnPos(new BlockPos(this.siegeX, this.siegeY, this.siegeZ));
-        if (vec3d == null) {
-            return false;
-        }
+        if (vec3d != null) {
+            ZombieEntity zombieEntity;
+            try {
+                zombieEntity = new ZombieEntity(this.world);
+                zombieEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(zombieEntity)), C_31453009.EVENT, null, null);
+            } catch (Exception exception) {
+                exception.printStackTrace();
+                return;
+            }
 
-        ZombieEntity zombieEntity;
-        try {
-            zombieEntity = new ZombieEntity(this.world);
-            zombieEntity.initialize(this.world, this.world.getLocalDifficulty(new BlockPos(zombieEntity)), C_31453009.EVENT, null, null);
-        } catch (Exception exception) {
-            exception.printStackTrace();
-            return false;
+            zombieEntity.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, this.world.random.nextFloat() * 360.0F, 0.0F);
+            this.world.addEntity(zombieEntity);
         }
-
-        zombieEntity.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, this.world.random.nextFloat() * 360.0F, 0.0F);
-        this.world.addEntity(zombieEntity);
-        BlockPos blockPos = this.village.getCenter();
-        zombieEntity.m_31609154(blockPos, this.village.getRadius());
-        return true;
     }
 
     @Nullable
     private Vec3d findSpawnPos(BlockPos blockPos) {
         for (int i = 0; i < 10; i++) {
             BlockPos blockPos2 = blockPos.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);
-            if (this.village.contains(blockPos2) && NaturalSpawner.isValidSpawnPos(SpawnPlacement.SpawnEnvironment.ON_GROUND, this.world, blockPos2, null)) {
+            if (this.world.m_26091050(blockPos2) && NaturalSpawner.isValidSpawnPos(SpawnPlacement.SpawnEnvironment.ON_GROUND, this.world, blockPos2, null)) {
                 return new Vec3d(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
             }
         }
 
         return null;
+    }
+
+    enum C_86734948 {
+        SIEGE_CAN_ACTIVATE,
+        SIEGE_TONIGHT,
+        SIEGE_DONE;
     }
 }
 

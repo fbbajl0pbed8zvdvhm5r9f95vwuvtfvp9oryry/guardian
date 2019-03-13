@@ -2,19 +2,19 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
+import net.minecraft.unmapped.C_01559903;
 
 @Environment(EnvType.CLIENT)
 public class SleepingChatScreen extends ChatScreen {
     @Override
     protected void init() {
         super.init();
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height - 40, I18n.translate("multiplayer.stopSleeping")) {
+        this.addButton(new C_01559903(this.width / 2 - 100, this.height - 40, I18n.translate("multiplayer.stopSleeping")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 SleepingChatScreen.this.stopSleeping();
             }
         });

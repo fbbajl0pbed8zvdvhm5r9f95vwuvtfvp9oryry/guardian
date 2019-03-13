@@ -35,7 +35,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.tag.TagManager;
-import net.minecraft.unmapped.C_21270082;
 import net.minecraft.unmapped.C_74621486;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
@@ -61,7 +60,6 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.map.SavedMapData;
-import net.minecraft.world.village.SavedVillageData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -86,8 +84,6 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
     public final Dimension dimension;
     protected final ChunkSource chunkSource;
     protected final WorldData data;
-    protected SavedVillageData villages;
-    protected C_21270082 f_85613996;
     private final C_74621486 profiler;
     public final boolean isClient;
     protected boolean isTickingBlockEntities;
@@ -228,9 +224,14 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
                 blockState.updateNeighborShapes(this, blockPos, j);
                 blockState.updateIndirectNeighborShapes(this, blockPos, j);
             }
+
+            this.m_75736867(blockPos, blockState2, blockState3);
         }
 
         return true;
+    }
+
+    public void m_75736867(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
     }
 
     @Override
@@ -409,25 +410,14 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
     public void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
     }
 
+    public void addGlobalParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
+    }
+
     @Environment(EnvType.CLIENT)
     public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
     }
 
-    public void addGlobalParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
-    }
-
     public void m_13125295(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
-    }
-
-    public int calculateAmbientDarkness(float f) {
-        float g = this.getTimeOfDay(f);
-        float h = 1.0F - (MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F);
-        h = MathHelper.clamp(h, 0.0F, 1.0F);
-        h = 1.0F - h;
-        h = (float)(h * (1.0 - this.getRain(f) * 5.0F / 16.0));
-        h = (float)(h * (1.0 - this.getThunder(f) * 5.0F / 16.0));
-        h = 1.0F - h;
-        return (int)(h * 11.0F);
     }
 
     public float getSunAngle(float f) {
@@ -447,54 +437,50 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
     }
 
     @Environment(EnvType.CLIENT)
-    public Vec3d getSkyColor(Entity entity, float f) {
+    public Vec3d getSkyColor(BlockPos blockPos, float f) {
         float g = this.getTimeOfDay(f);
         float h = MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         h = MathHelper.clamp(h, 0.0F, 1.0F);
-        int i = MathHelper.floor(entity.x);
-        int j = MathHelper.floor(entity.y);
-        int k = MathHelper.floor(entity.z);
-        BlockPos blockPos = new BlockPos(i, j, k);
         Biome biome = this.getBiome(blockPos);
-        float l = biome.getTemperature(blockPos);
-        int m = biome.getSkyColor(l);
-        float n = (m >> 16 & 0xFF) / 255.0F;
-        float o = (m >> 8 & 0xFF) / 255.0F;
-        float p = (m & 0xFF) / 255.0F;
-        n *= h;
-        o *= h;
-        p *= h;
-        float q = this.getRain(f);
-        if (q > 0.0F) {
-            float r = (n * 0.3F + o * 0.59F + p * 0.11F) * 0.6F;
-            float s = 1.0F - q * 0.75F;
-            n = n * s + r * (1.0F - s);
-            o = o * s + r * (1.0F - s);
-            p = p * s + r * (1.0F - s);
+        float i = biome.getTemperature(blockPos);
+        int j = biome.getSkyColor(i);
+        float k = (j >> 16 & 0xFF) / 255.0F;
+        float l = (j >> 8 & 0xFF) / 255.0F;
+        float m = (j & 0xFF) / 255.0F;
+        k *= h;
+        l *= h;
+        m *= h;
+        float n = this.getRain(f);
+        if (n > 0.0F) {
+            float o = (k * 0.3F + l * 0.59F + m * 0.11F) * 0.6F;
+            float p = 1.0F - n * 0.75F;
+            k = k * p + o * (1.0F - p);
+            l = l * p + o * (1.0F - p);
+            m = m * p + o * (1.0F - p);
         }
 
-        float t = this.getThunder(f);
-        if (t > 0.0F) {
-            float u = (n * 0.3F + o * 0.59F + p * 0.11F) * 0.2F;
-            float v = 1.0F - t * 0.75F;
-            n = n * v + u * (1.0F - v);
-            o = o * v + u * (1.0F - v);
-            p = p * v + u * (1.0F - v);
+        float q = this.getThunder(f);
+        if (q > 0.0F) {
+            float r = (k * 0.3F + l * 0.59F + m * 0.11F) * 0.2F;
+            float s = 1.0F - q * 0.75F;
+            k = k * s + r * (1.0F - s);
+            l = l * s + r * (1.0F - s);
+            m = m * s + r * (1.0F - s);
         }
 
         if (this.lightningCooldown > 0) {
-            float w = this.lightningCooldown - f;
-            if (w > 1.0F) {
-                w = 1.0F;
+            float t = this.lightningCooldown - f;
+            if (t > 1.0F) {
+                t = 1.0F;
             }
 
-            w *= 0.45F;
-            n = n * (1.0F - w) + 0.8F * w;
-            o = o * (1.0F - w) + 0.8F * w;
-            p = p * (1.0F - w) + 1.0F * w;
+            t *= 0.45F;
+            k = k * (1.0F - t) + 0.8F * t;
+            l = l * (1.0F - t) + 0.8F * t;
+            m = m * (1.0F - t) + 1.0F * t;
         }
 
-        return new Vec3d(n, o, p);
+        return new Vec3d(k, l, m);
     }
 
     @Environment(EnvType.CLIENT)
@@ -741,16 +727,18 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         return false;
     }
 
-    public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, boolean bl) {
-        return this.explode(entity, null, d, e, f, g, false, bl);
+    public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, Explosion.C_95624445 c_95624445) {
+        return this.explode(entity, null, d, e, f, g, false, c_95624445);
     }
 
-    public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, boolean bl, boolean bl2) {
-        return this.explode(entity, null, d, e, f, g, bl, bl2);
+    public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, boolean bl, Explosion.C_95624445 c_95624445) {
+        return this.explode(entity, null, d, e, f, g, bl, c_95624445);
     }
 
-    public Explosion explode(@Nullable Entity entity, @Nullable DamageSource damageSource, double d, double e, double f, float g, boolean bl, boolean bl2) {
-        Explosion explosion = new Explosion(this, entity, d, e, f, g, bl, bl2);
+    public Explosion explode(
+        @Nullable Entity entity, @Nullable DamageSource damageSource, double d, double e, double f, float g, boolean bl, Explosion.C_95624445 c_95624445
+    ) {
+        Explosion explosion = new Explosion(this, entity, d, e, f, g, bl, c_95624445);
         if (damageSource != null) {
             explosion.setDamageSource(damageSource);
         }
@@ -863,11 +851,11 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         return this.isLoaded(blockPos) && this.getBlockState(blockPos).isFullBlock(this, blockPos);
     }
 
-    public void initAmbientDarkness() {
-        int i = this.calculateAmbientDarkness(1.0F);
-        if (i != this.ambientDarkness) {
-            this.ambientDarkness = i;
-        }
+    public void calculateAmbientDarkness() {
+        double d = 1.0 - this.getRain(1.0F) * 5.0F / 16.0;
+        double e = 1.0 - this.getThunder(1.0F) * 5.0F / 16.0;
+        double f = 0.5 + 2.0 * MathHelper.clamp(MathHelper.cos(this.getTimeOfDay(1.0F) * (float) (Math.PI * 2)), -0.25, 0.25);
+        this.ambientDarkness = (int)((1.0 - f * d * e) * 11.0);
     }
 
     public void setAllowedMobSpawns(boolean bl, boolean bl2) {
@@ -1244,25 +1232,13 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         return this.ambientDarkness;
     }
 
-    public void setAmbientDarkness(int i) {
-        this.ambientDarkness = i;
+    public void setLightningCooldown(int i) {
+        this.lightningCooldown = i;
     }
 
     @Environment(EnvType.CLIENT)
     public int getLightningCooldown() {
         return this.lightningCooldown;
-    }
-
-    public void setLightningCooldown(int i) {
-        this.lightningCooldown = i;
-    }
-
-    public SavedVillageData getVillages() {
-        return this.villages;
-    }
-
-    public C_21270082 m_53677758() {
-        return this.f_85613996;
     }
 
     @Override

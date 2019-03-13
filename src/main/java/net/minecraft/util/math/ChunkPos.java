@@ -1,5 +1,11 @@
 package net.minecraft.util.math;
 
+import java.util.Spliterators.AbstractSpliterator;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+import javax.annotation.Nullable;
+
 public class ChunkPos {
     public static final long INVALID = toLong(1875016, 1875016);
     public final int x;
@@ -100,6 +106,43 @@ public class ChunkPos {
 
     public BlockPos getBlockPos() {
         return new BlockPos(this.x << 4, 0, this.z << 4);
+    }
+
+    public static Stream<ChunkPos> m_97908082(ChunkPos chunkPos, int i) {
+        return m_84813318(new ChunkPos(chunkPos.x - i, chunkPos.z - i), new ChunkPos(chunkPos.x + i, chunkPos.z + i));
+    }
+
+    public static Stream<ChunkPos> m_84813318(final ChunkPos chunkPos, final ChunkPos chunkPos2) {
+        int i = Math.abs(chunkPos.x - chunkPos2.x) + 1;
+        int j = Math.abs(chunkPos.z - chunkPos2.z) + 1;
+        final int k = chunkPos.x < chunkPos2.x ? 1 : -1;
+        final int l = chunkPos.z < chunkPos2.z ? 1 : -1;
+        return StreamSupport.stream(new AbstractSpliterator<ChunkPos>(i * j, 64) {
+            @Nullable
+            private ChunkPos f_90426594;
+
+            @Override
+            public boolean tryAdvance(Consumer<? super ChunkPos> consumer) {
+                if (this.f_90426594 == null) {
+                    this.f_90426594 = chunkPos;
+                } else {
+                    int ix = this.f_90426594.x;
+                    int jx = this.f_90426594.z;
+                    if (ix == chunkPos2.x) {
+                        if (jx == chunkPos2.z) {
+                            return false;
+                        }
+
+                        this.f_90426594 = new ChunkPos(chunkPos.x, jx + l);
+                    } else {
+                        this.f_90426594 = new ChunkPos(ix + k, jx);
+                    }
+                }
+
+                consumer.accept(this.f_90426594);
+                return true;
+            }
+        }, false);
     }
 }
 

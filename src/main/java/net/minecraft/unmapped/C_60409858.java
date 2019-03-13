@@ -128,8 +128,8 @@ public class C_60409858 extends ListWidget {
     }
 
     @Override
-    public boolean mouseScrolled(double d) {
-        return this.f_96566579.m_71516961(d) ? true : super.mouseScrolled(d);
+    public boolean mouseScrolled(double d, double e, double f) {
+        return this.f_96566579.m_71516961(d, e, f) ? true : super.mouseScrolled(d, e, f);
     }
 
     @Override

@@ -10,7 +10,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -89,9 +88,9 @@ public class C_41700772 extends Screen {
     }
 
     protected void m_84877155() {
-        this.addButton(new ButtonWidget(this.width / 2 - 100, 196, 200, 20, I18n.translate("gui.done")) {
+        this.addButton(new C_01559903(this.width / 2 - 100, 196, 200, 20, I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 C_41700772.this.minecraft.openScreen(null);
             }
         });
@@ -102,7 +101,7 @@ public class C_41700772 extends Screen {
         int j = 2;
         this.f_59668411 = this.addButton(new C_62213745(i + 116, 159, true) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 C_41700772.this.m_52182346();
             }
 
@@ -113,7 +112,7 @@ public class C_41700772 extends Screen {
         });
         this.f_76739070 = this.addButton(new C_62213745(i + 43, 159, false) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 C_41700772.this.m_35072391();
             }
 
@@ -158,10 +157,10 @@ public class C_41700772 extends Screen {
 
         switch (i) {
             case 266:
-                this.f_76739070.click(0.0, 0.0);
+                this.f_76739070.m_83430595();
                 return true;
             case 267:
-                this.f_59668411.click(0.0, 0.0);
+                this.f_59668411.m_83430595();
                 return true;
             default:
                 return false;

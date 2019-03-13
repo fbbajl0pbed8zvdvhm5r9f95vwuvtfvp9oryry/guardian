@@ -12,6 +12,7 @@ import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.unmapped.C_40419101;
 import net.minecraft.unmapped.C_76709098;
 import net.minecraft.world.World;
+import net.minecraft.world.explosion.Explosion;
 
 public class PrimedTntEntity extends Entity {
     private static final DataAttribute<Integer> fuseTimer = SyncedData.registerSerializer(PrimedTntEntity.class, DataSerializers.INTEGER);
@@ -81,7 +82,7 @@ public class PrimedTntEntity extends Entity {
 
     private void explode() {
         float f = 4.0F;
-        this.world.explode(this, this.x, this.y + this.m_94915055() / 16.0F, this.z, 4.0F, true);
+        this.world.explode(this, this.x, this.y + this.m_94915055() / 16.0F, this.z, 4.0F, Explosion.C_95624445.BREAK);
     }
 
     @Override

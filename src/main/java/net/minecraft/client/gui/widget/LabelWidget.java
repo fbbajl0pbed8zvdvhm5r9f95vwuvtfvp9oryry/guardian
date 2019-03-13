@@ -62,5 +62,10 @@ public class LabelWidget extends GuiElement implements Widget, GuiEventListener 
             this.drawVerticalLine(m + k, n, n + l, this.lineColor2);
         }
     }
+
+    @Override
+    public boolean m_74503738(double d, double e) {
+        return this.visible && d >= this.x && d < this.x + this.width && e >= this.y && e < this.y + this.height;
+    }
 }
 

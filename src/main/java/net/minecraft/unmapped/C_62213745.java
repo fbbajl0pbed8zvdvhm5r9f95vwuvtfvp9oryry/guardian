@@ -4,10 +4,9 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.widget.ButtonWidget;
 
 @Environment(EnvType.CLIENT)
-abstract class C_62213745 extends ButtonWidget {
+abstract class C_62213745 extends C_01559903 {
     private final boolean f_53639415;
 
     public C_62213745(int i, int j, boolean bl) {

@@ -40,7 +40,6 @@ import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.DyeItem;
-import net.minecraft.item.FoodItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -391,10 +390,9 @@ public class OcelotEntity extends TameableEntity {
                         return true;
                     }
                 } else if (this.isBreedingItem(itemStack)) {
-                    if (this.getHealth() < this.getMaxHealth() && item instanceof FoodItem) {
+                    if (this.getHealth() < this.getMaxHealth() && item.m_12968870()) {
                         this.eat(playerEntity, itemStack);
-                        FoodItem foodItem = (FoodItem)item;
-                        this.heal(foodItem.getHungerPoints(itemStack));
+                        this.heal(item.m_17558683().m_57930200());
                         return true;
                     }
                 } else if (!this.world.isClient) {

@@ -1,6 +1,5 @@
 package net.minecraft.unmapped;
 
-import com.mojang.math.Matrix4f;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
 import java.util.Arrays;
@@ -63,18 +62,6 @@ public class C_40247566 {
         this.f_85539755[1] = g;
         this.f_85539755[2] = h;
         this.f_85539755[3] = i;
-    }
-
-    public void m_23248466(Matrix4f matrix4f) {
-        float[] fs = Arrays.copyOf(this.f_85539755, 4);
-
-        for (int i = 0; i < 4; i++) {
-            this.f_85539755[i] = 0.0F;
-
-            for (int j = 0; j < 4; j++) {
-                this.f_85539755[i] = this.f_85539755[i] + matrix4f.get(i, j) * fs[j];
-            }
-        }
     }
 
     public void m_48283536(Quaternion quaternion) {

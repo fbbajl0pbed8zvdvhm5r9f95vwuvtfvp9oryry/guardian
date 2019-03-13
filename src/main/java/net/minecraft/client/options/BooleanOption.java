@@ -40,7 +40,7 @@ public class BooleanOption extends Option {
     public ButtonWidget createButton(final GameOptions gameOptions, int i, int j, int k) {
         return new OptionButtonWidget(i, j, k, 20, this, this.m_71416015(gameOptions)) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 BooleanOption.this.m_79837481(gameOptions);
                 this.setMessage(BooleanOption.this.m_71416015(gameOptions));
             }

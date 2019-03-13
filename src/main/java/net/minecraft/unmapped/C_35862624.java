@@ -1,5 +1,7 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Sets;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,7 +18,6 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
@@ -31,6 +32,11 @@ public abstract class C_35862624 extends PassiveEntity implements Npc, Trader {
 
     public C_35862624(EntityType<? extends C_35862624> entityType, World world) {
         super(entityType, world);
+    }
+
+    @Override
+    public int m_34899738() {
+        return 0;
     }
 
     @Override
@@ -69,8 +75,11 @@ public abstract class C_35862624 extends PassiveEntity implements Npc, Trader {
     }
 
     @Override
+    public void m_02960218(int i) {
+    }
+
+    @Override
     public void trade(TradeOffer tradeOffer) {
-        tradeOffer.use();
         this.ambientSoundDelay = -this.getAmbientSoundInterval();
         this.playSound(this.m_77066963(), this.getSoundVolume(), this.getSoundPitch());
         this.m_62013224(tradeOffer);
@@ -80,6 +89,11 @@ public abstract class C_35862624 extends PassiveEntity implements Npc, Trader {
     }
 
     protected abstract void m_62013224(TradeOffer tradeOffer);
+
+    @Override
+    public boolean m_90346234() {
+        return true;
+    }
 
     @Override
     public void updateOffer(ItemStack itemStack) {
@@ -182,11 +196,27 @@ public abstract class C_35862624 extends PassiveEntity implements Npc, Trader {
         return this.world;
     }
 
-    @Override
-    public BlockPos getTradePos() {
-        return new BlockPos(this);
-    }
-
     protected abstract void levelUp();
+
+    protected void m_83547624(TradeOffers tradeOffers, C_15205734.C_45502249[] c_45502249s, int i) {
+        Set<Integer> set = Sets.newHashSet();
+        if (c_45502249s.length > i) {
+            while (set.size() < i) {
+                set.add(this.random.nextInt(c_45502249s.length));
+            }
+        } else {
+            for (int j = 0; j < c_45502249s.length; j++) {
+                set.add(j);
+            }
+        }
+
+        for (Integer integer : set) {
+            C_15205734.C_45502249 c_45502249 = c_45502249s[integer];
+            TradeOffer tradeOffer = c_45502249.m_90671168(this, this.random);
+            if (tradeOffer != null) {
+                tradeOffers.add(tradeOffer);
+            }
+        }
+    }
 }
 

@@ -87,7 +87,7 @@ public class ChickenEntity extends AnimalEntity {
         }
 
         this.flapProgress = this.flapProgress + this.flapping * 2.0F;
-        if (!this.world.isClient && !this.isBaby() && !this.hasJockey() && --this.layEggCooldown <= 0) {
+        if (!this.world.isClient && this.isAlive() && !this.isBaby() && !this.hasJockey() && --this.layEggCooldown <= 0) {
             this.playSound(SoundEvents.ENTITY_CHICKEN_EGG, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.dropItem(Items.EGG);
             this.layEggCooldown = this.random.nextInt(6000) + 6000;

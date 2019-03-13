@@ -4,9 +4,10 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.unmapped.C_01559903;
 
 @Environment(EnvType.CLIENT)
-public abstract class LockButtonWidget extends ButtonWidget {
+public abstract class LockButtonWidget extends C_01559903 {
     private boolean locked;
 
     public LockButtonWidget(int i, int j) {
@@ -23,7 +24,7 @@ public abstract class LockButtonWidget extends ButtonWidget {
 
     @Override
     public void renderButton(int i, int j, float f) {
-        Minecraft.getInstance().getTextureManager().bind(ButtonWidget.WIDGETS_LOCATION);
+        Minecraft.getInstance().getTextureManager().bind(C_01559903.WIDGETS_LOCATION);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         LockButtonWidget.Icon icon;
         if (!this.active) {

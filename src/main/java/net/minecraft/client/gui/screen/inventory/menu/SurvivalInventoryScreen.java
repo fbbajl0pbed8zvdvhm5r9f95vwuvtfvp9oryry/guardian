@@ -3,11 +3,9 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
@@ -55,10 +53,11 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen<PlayerMenu> i
             this.f_30171887 = true;
             this.x = this.recipeBookGui.updatePosition(this.slim, this.width, this.backgroundWidth);
             this.children.add(this.recipeBookGui);
+            this.m_79018430(this.recipeBookGui);
             this.addButton(
                 new TexturedButtonWidget(this.x + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION) {
                     @Override
-                    public void click(double d, double e) {
+                    public void m_83430595() {
                         SurvivalInventoryScreen.this.recipeBookGui.initGui(SurvivalInventoryScreen.this.slim);
                         SurvivalInventoryScreen.this.recipeBookGui.toggleGuiOpen();
                         SurvivalInventoryScreen.this.x = SurvivalInventoryScreen.this.recipeBookGui
@@ -69,12 +68,6 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen<PlayerMenu> i
                 }
             );
         }
-    }
-
-    @Nullable
-    @Override
-    public GuiEventListener getFocused() {
-        return this.recipeBookGui;
     }
 
     @Override
@@ -99,6 +92,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen<PlayerMenu> i
         this.recipeBookGui.renderTooltip(this.x, this.y, i, j);
         this.mouseX = i;
         this.mouseY = j;
+        this.m_79018430(this.recipeBookGui);
     }
 
     @Override

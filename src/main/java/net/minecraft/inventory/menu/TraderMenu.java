@@ -9,6 +9,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.inventory.slot.TradeResultSlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.unmapped.C_43668050;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
@@ -17,6 +18,10 @@ import net.minecraft.world.village.trade.TraderInventory;
 public class TraderMenu extends InventoryMenu {
     private final Trader trader;
     private final TraderInventory inventory;
+    @Environment(EnvType.CLIENT)
+    private int f_40227868;
+    @Environment(EnvType.CLIENT)
+    private boolean f_06411848;
 
     public TraderMenu(int i, PlayerInventory playerInventory) {
         this(i, playerInventory, new ClientTrader(playerInventory.player));
@@ -39,6 +44,11 @@ public class TraderMenu extends InventoryMenu {
         for (int l = 0; l < 9; l++) {
             this.addSlot(new InventorySlot(playerInventory, l, 8 + l * 18, 142));
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void m_03592499(boolean bl) {
+        this.f_06411848 = bl;
     }
 
     @Override
@@ -97,19 +107,49 @@ public class TraderMenu extends InventoryMenu {
         return itemStack;
     }
 
+    @Environment(EnvType.CLIENT)
+    public int m_93261412() {
+        return this.trader.m_34899738();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_63125192() {
+        return this.inventory.m_80422717();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void m_46505131(int i) {
+        this.trader.m_02960218(i);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_04129758() {
+        return this.f_40227868;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void m_41715457(int i) {
+        this.f_40227868 = i;
+    }
+
     @Override
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
         this.trader.setCustomer(null);
         if (!this.trader.getTradeWorld().isClient) {
-            ItemStack itemStack = this.inventory.removeItemQuietly(0);
-            if (!itemStack.isEmpty()) {
-                playerEntity.dropItem(itemStack, false);
-            }
+            if (!playerEntity.isAlive() || playerEntity instanceof ServerPlayerEntity && ((ServerPlayerEntity)playerEntity).isDisconnected()) {
+                ItemStack itemStack = this.inventory.removeItemQuietly(0);
+                if (!itemStack.isEmpty()) {
+                    playerEntity.dropItem(itemStack, false);
+                }
 
-            itemStack = this.inventory.removeItemQuietly(1);
-            if (!itemStack.isEmpty()) {
-                playerEntity.dropItem(itemStack, false);
+                itemStack = this.inventory.removeItemQuietly(1);
+                if (!itemStack.isEmpty()) {
+                    playerEntity.dropItem(itemStack, false);
+                }
+            } else {
+                playerEntity.inventory.offerItem(playerEntity.world, this.inventory.removeItemQuietly(0));
+                playerEntity.inventory.offerItem(playerEntity.world, this.inventory.removeItemQuietly(1));
             }
         }
     }
@@ -122,6 +162,11 @@ public class TraderMenu extends InventoryMenu {
     @Environment(EnvType.CLIENT)
     public TradeOffers m_90245263() {
         return this.trader.getOffers();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean m_40457464() {
+        return this.f_06411848;
     }
 }
 

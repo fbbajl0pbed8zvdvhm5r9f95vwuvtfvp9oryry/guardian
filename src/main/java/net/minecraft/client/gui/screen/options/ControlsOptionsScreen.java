@@ -4,11 +4,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_01559903;
 import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
@@ -20,7 +20,7 @@ public class ControlsOptionsScreen extends Screen {
     public KeyBinding selectedKeyBinding;
     public long time;
     private ControlsListWidget controlsList;
-    private ButtonWidget resetAllButton;
+    private C_01559903 resetAllButton;
 
     public ControlsOptionsScreen(Screen screen, GameOptions gameOptions) {
         this.parent = screen;
@@ -31,16 +31,16 @@ public class ControlsOptionsScreen extends Screen {
     protected void init() {
         this.controlsList = new ControlsListWidget(this, this.minecraft);
         this.children.add(this.controlsList);
-        this.setFocused(this.controlsList);
-        this.addButton(new ButtonWidget(this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("gui.done")) {
+        this.m_79018430(this.controlsList);
+        this.addButton(new C_01559903(this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 ControlsOptionsScreen.this.minecraft.openScreen(ControlsOptionsScreen.this.parent);
             }
         });
-        this.resetAllButton = this.addButton(new ButtonWidget(this.width / 2 - 155, this.height - 29, 150, 20, I18n.translate("controls.resetAll")) {
+        this.resetAllButton = this.addButton(new C_01559903(this.width / 2 - 155, this.height - 29, 150, 20, I18n.translate("controls.resetAll")) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 for (KeyBinding keyBinding : ControlsOptionsScreen.this.minecraft.options.keyBindings) {
                     keyBinding.setKey(keyBinding.getDefaultKey());
                 }
@@ -68,7 +68,6 @@ public class ControlsOptionsScreen extends Screen {
             return true;
         } else if (i == 0 && this.controlsList.mouseClicked(d, e, i)) {
             this.setDragging(true);
-            this.setFocused(this.controlsList);
             return true;
         } else {
             return super.mouseClicked(d, e, i);

@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -21,7 +22,7 @@ public class WolfBegGoal extends Goal {
         this.world = wolfEntity.world;
         this.begDistance = f;
         this.f_56539484 = new C_33411697().m_19840068(f).m_43016773().m_80974451().m_02999360();
-        this.setControls(2);
+        this.setControls(EnumSet.of(Goal.C_33472295.LOOK));
     }
 
     @Override

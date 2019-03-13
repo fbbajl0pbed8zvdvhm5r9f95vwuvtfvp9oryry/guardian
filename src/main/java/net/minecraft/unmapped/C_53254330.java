@@ -37,31 +37,29 @@ public class C_53254330 extends EntityRenderLayer<DolphinEntity, DolphinModel<Do
 
     private void m_12095862(LivingEntity livingEntity, ItemStack itemStack) {
         if (!itemStack.isEmpty()) {
-            if (!itemStack.isEmpty()) {
-                Item item = itemStack.getItem();
-                Block block = Block.byItem(item);
-                GlStateManager.pushMatrix();
-                boolean bl = this.f_48103794.isGui3d(itemStack) && block.getRenderLayer() == BlockLayer.TRANSLUCENT;
-                if (bl) {
-                    GlStateManager.depthMask(false);
-                }
-
-                float f = 1.0F;
-                float g = -1.0F;
-                float h = MathHelper.abs(livingEntity.pitch) / 60.0F;
-                if (livingEntity.pitch < 0.0F) {
-                    GlStateManager.translate(0.0F, 1.0F - h * 0.5F, -1.0F + h * 0.5F);
-                } else {
-                    GlStateManager.translate(0.0F, 1.0F + h * 0.8F, -1.0F + h * 0.2F);
-                }
-
-                this.f_48103794.renderItemInHand(itemStack, livingEntity, ModelTransformations.Type.GROUND, false);
-                if (bl) {
-                    GlStateManager.depthMask(true);
-                }
-
-                GlStateManager.popMatrix();
+            Item item = itemStack.getItem();
+            Block block = Block.byItem(item);
+            GlStateManager.pushMatrix();
+            boolean bl = this.f_48103794.isGui3d(itemStack) && block.getRenderLayer() == BlockLayer.TRANSLUCENT;
+            if (bl) {
+                GlStateManager.depthMask(false);
             }
+
+            float f = 1.0F;
+            float g = -1.0F;
+            float h = MathHelper.abs(livingEntity.pitch) / 60.0F;
+            if (livingEntity.pitch < 0.0F) {
+                GlStateManager.translate(0.0F, 1.0F - h * 0.5F, -1.0F + h * 0.5F);
+            } else {
+                GlStateManager.translate(0.0F, 1.0F + h * 0.8F, -1.0F + h * 0.2F);
+            }
+
+            this.f_48103794.renderItemInHand(itemStack, livingEntity, ModelTransformations.Type.GROUND, false);
+            if (bl) {
+                GlStateManager.depthMask(true);
+            }
+
+            GlStateManager.popMatrix();
         }
     }
 

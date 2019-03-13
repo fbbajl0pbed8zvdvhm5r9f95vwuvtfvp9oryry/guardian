@@ -12,6 +12,11 @@ import net.minecraft.util.math.ChunkPos;
 
 public abstract class RegionIo implements AutoCloseable {
     protected final Long2ObjectLinkedOpenHashMap<RegionFile> f_62782856 = new Long2ObjectLinkedOpenHashMap<>();
+    private final File f_96563635;
+
+    protected RegionIo(File file) {
+        this.f_96563635 = file;
+    }
 
     private RegionFile getRegionFile(ChunkPos chunkPos) throws IOException {
         long l = ChunkPos.toLong(chunkPos.getRegionX(), chunkPos.getRegionZ());
@@ -24,13 +29,12 @@ public abstract class RegionIo implements AutoCloseable {
             this.f_62782856.removeLast();
         }
 
-        File file = this.m_26301975();
-        if (!file.exists()) {
-            file.mkdirs();
+        if (!this.f_96563635.exists()) {
+            this.f_96563635.mkdirs();
         }
 
-        File file2 = new File(file, "r." + chunkPos.getRegionX() + "." + chunkPos.getRegionZ() + ".mca");
-        RegionFile regionFile2 = new RegionFile(file2);
+        File file = new File(this.f_96563635, "r." + chunkPos.getRegionX() + "." + chunkPos.getRegionZ() + ".mca");
+        RegionFile regionFile2 = new RegionFile(file);
         this.f_62782856.putAndMoveToFirst(l, regionFile2);
         return regionFile2;
     }
@@ -65,7 +69,5 @@ public abstract class RegionIo implements AutoCloseable {
             regionFile.close();
         }
     }
-
-    protected abstract File m_26301975();
 }
 

@@ -17,6 +17,7 @@ import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
@@ -26,7 +27,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.biome.Biome;
@@ -48,7 +48,7 @@ public class WorldGenRegion implements WorldAccess {
     private final int chunkX;
     private final int chunkZ;
     private final int sizeZ;
-    private final World world;
+    private final ServerWorld world;
     private final long seed;
     private final int seaLevel;
     private final WorldData data;
@@ -58,7 +58,7 @@ public class WorldGenRegion implements WorldAccess {
     private final TickList<Block> blockTicks = new DelegatedTickList<>(blockPos -> this.m_13730734(blockPos).getBlockTicks());
     private final TickList<Fluid> fluidTicks = new DelegatedTickList<>(blockPos -> this.m_13730734(blockPos).getFluidTicks());
 
-    public WorldGenRegion(World world, List<ChunkAccess> list) {
+    public WorldGenRegion(ServerWorld serverWorld, List<ChunkAccess> list) {
         int i = MathHelper.floor(Math.sqrt(list.size()));
         if (i * i != list.size()) {
             throw new IllegalStateException("Cache size is not a square.");
@@ -69,13 +69,13 @@ public class WorldGenRegion implements WorldAccess {
         this.chunkX = chunkPos.x;
         this.chunkZ = chunkPos.z;
         this.sizeZ = i;
-        this.world = world;
-        this.seed = world.getSeed();
-        this.generatorSettings = world.getChunkSource().getGenerator().m_85794930();
-        this.seaLevel = world.getSeaLevel();
-        this.data = world.getData();
-        this.random = world.getRandom();
-        this.dimension = world.getDimension();
+        this.world = serverWorld;
+        this.seed = serverWorld.getSeed();
+        this.generatorSettings = serverWorld.getChunkSource().getGenerator().m_85794930();
+        this.seaLevel = serverWorld.getSeaLevel();
+        this.data = serverWorld.getData();
+        this.random = serverWorld.getRandom();
+        this.dimension = serverWorld.getDimension();
     }
 
     public int getChunkX() {
@@ -226,6 +226,10 @@ public class WorldGenRegion implements WorldAccess {
     public boolean setBlockState(BlockPos blockPos, BlockState blockState, int i) {
         ChunkAccess chunkAccess = this.m_13730734(blockPos);
         BlockState blockState2 = chunkAccess.setBlockState(blockPos, blockState, false);
+        if (blockState2 != null) {
+            this.world.m_75736867(blockPos, blockState2, blockState);
+        }
+
         Block block = blockState.getBlock();
         if (block.hasBlockEntity()) {
             if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.WORLD_CHUNK) {
@@ -287,8 +291,7 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Deprecated
-    @Override
-    public World getWorld() {
+    public ServerWorld getWorld() {
         return this.world;
     }
 

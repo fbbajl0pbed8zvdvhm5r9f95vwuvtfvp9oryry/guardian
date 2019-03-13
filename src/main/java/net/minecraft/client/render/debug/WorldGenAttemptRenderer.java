@@ -9,11 +9,9 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.BlockView;
 
 @Environment(EnvType.CLIENT)
 public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -39,12 +37,11 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
     }
 
     @Override
-    public void render(float f, long l) {
-        PlayerEntity playerEntity = this.minecraft.player;
-        BlockView blockView = this.minecraft.world;
-        double d = MathHelper.m_23874002(f, playerEntity.prevX, playerEntity.x);
-        double e = MathHelper.m_23874002(f, playerEntity.prevY, playerEntity.y);
-        double g = MathHelper.m_23874002(f, playerEntity.prevZ, playerEntity.z);
+    public void render(long l) {
+        Camera camera = this.minecraft.gameRenderer.m_96156592();
+        double d = camera.m_10610650().x;
+        double e = camera.m_10610650().y;
+        double f = camera.m_10610650().z;
         GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(
@@ -54,23 +51,22 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
             GlStateManager.DestFactor.ZERO
         );
         GlStateManager.disableBoundTexture();
-        new BlockPos(playerEntity.x, 0.0, playerEntity.z);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
         for (int i = 0; i < this.positions.size(); i++) {
-            BlockPos blockPos2 = this.positions.get(i);
+            BlockPos blockPos = this.positions.get(i);
             Float float_ = this.scale.get(i);
-            float h = float_ / 2.0F;
+            float g = float_ / 2.0F;
             WorldRenderer.addVerticesForShape(
                 bufferBuilder,
-                blockPos2.getX() + 0.5F - h - d,
-                blockPos2.getY() + 0.5F - h - e,
-                blockPos2.getZ() + 0.5F - h - g,
-                blockPos2.getX() + 0.5F + h - d,
-                blockPos2.getY() + 0.5F + h - e,
-                blockPos2.getZ() + 0.5F + h - g,
+                blockPos.getX() + 0.5F - g - d,
+                blockPos.getY() + 0.5F - g - e,
+                blockPos.getZ() + 0.5F - g - f,
+                blockPos.getX() + 0.5F + g - d,
+                blockPos.getY() + 0.5F + g - e,
+                blockPos.getZ() + 0.5F + g - f,
                 this.red.get(i),
                 this.green.get(i),
                 this.blue.get(i),

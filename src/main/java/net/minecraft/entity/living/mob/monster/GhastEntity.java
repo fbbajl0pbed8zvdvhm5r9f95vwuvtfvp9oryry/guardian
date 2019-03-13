@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.EnumSet;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -155,7 +156,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
         public LookAroundGoal(GhastEntity ghastEntity) {
             this.ghast = ghastEntity;
-            this.setControls(2);
+            this.setControls(EnumSet.of(Goal.C_33472295.LOOK));
         }
 
         @Override
@@ -187,7 +188,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
         public MoveAroundGoal(GhastEntity ghastEntity) {
             this.ghast = ghastEntity;
-            this.setControls(1);
+            this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
         }
 
         @Override

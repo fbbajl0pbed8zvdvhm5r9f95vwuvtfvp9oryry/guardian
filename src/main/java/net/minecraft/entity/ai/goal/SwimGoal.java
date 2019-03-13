@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.living.mob.MobEntity;
 
 public class SwimGoal extends Goal {
@@ -7,7 +8,7 @@ public class SwimGoal extends Goal {
 
     public SwimGoal(MobEntity mobEntity) {
         this.entity = mobEntity;
-        this.setControls(4);
+        this.setControls(EnumSet.of(Goal.C_33472295.JUMP));
         mobEntity.getNavigation().setCanFloat(true);
     }
 

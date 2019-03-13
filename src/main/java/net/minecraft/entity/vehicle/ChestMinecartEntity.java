@@ -50,7 +50,7 @@ public class ChestMinecartEntity extends InventoryMinecartEntity {
 
     @Override
     public InventoryMenu m_19594566(int i, PlayerInventory playerInventory) {
-        return new ChestMenu.C_57900379(i, playerInventory, this);
+        return ChestMenu.m_65819724(i, playerInventory, this);
     }
 }
 

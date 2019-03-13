@@ -4,6 +4,7 @@ import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Dynamic;
 import it.unimi.dsi.fastutil.Hash.Strategy;
 import java.io.File;
 import java.io.IOException;
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -115,6 +117,13 @@ public class Utils {
         if (!bl) {
             f_36252375.shutdownNow();
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static <T> CompletableFuture<T> m_36221414(Throwable throwable) {
+        CompletableFuture<T> completableFuture = new CompletableFuture<>();
+        completableFuture.completeExceptionally(throwable);
+        return completableFuture;
     }
 
     public static Utils.OperatingSystem getOS() {
@@ -250,6 +259,17 @@ public class Utils {
 
     public static Runnable m_33086432(Runnable runnable, Supplier<String> supplier) {
         return runnable;
+    }
+
+    public static Optional<UUID> m_21519516(String string, Dynamic<?> dynamic) {
+        return dynamic.get(string + "Most")
+            .asNumber()
+            .flatMap(number -> dynamic.get(string + "Least").asNumber().map(number2 -> new UUID(number.longValue(), number2.longValue())));
+    }
+
+    public static <T> Dynamic<T> m_49420303(String string, UUID uUID, Dynamic<T> dynamic) {
+        return dynamic.set(string + "Most", dynamic.createLong(uUID.getMostSignificantBits()))
+            .set(string + "Least", dynamic.createLong(uUID.getLeastSignificantBits()));
     }
 
     enum IdentityStrategy implements Strategy<Object> {

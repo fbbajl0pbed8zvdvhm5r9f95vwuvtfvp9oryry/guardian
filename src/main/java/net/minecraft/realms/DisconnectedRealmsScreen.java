@@ -28,7 +28,7 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
         this.addButton(
             new RealmsButton(0, this.getWidth() / 2 - 100, this.getHeight() / 2 + this.messageHeight / 2 + this.getFontHeight(), translate("gui.back")) {
                 @Override
-                public void mouseClicked(double d, double e) {
+                public void mouseClicked() {
                     Realms.setScreen(DisconnectedRealmsScreen.this.parent);
                 }
             }

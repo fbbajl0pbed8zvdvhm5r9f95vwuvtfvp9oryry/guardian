@@ -36,7 +36,7 @@ public class DifficultyCommand {
             throw NOTHING_HAPPENED_EXCEPTION.create(difficulty.getKey());
         }
 
-        minecraftServer.setDifficulty(difficulty);
+        minecraftServer.setDifficulty(difficulty, true);
         commandSourceStack.sendSuccess(new TranslatableText("commands.difficulty.success", difficulty.getDisplayName()), true);
         return 0;
     }

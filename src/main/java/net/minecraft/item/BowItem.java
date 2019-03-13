@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import java.util.function.Predicate;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.living.LivingEntity;
@@ -36,7 +37,7 @@ public class BowItem extends C_61943377 {
         if (livingEntity instanceof PlayerEntity) {
             PlayerEntity playerEntity = (PlayerEntity)livingEntity;
             boolean bl = playerEntity.abilities.creativeMode || EnchantmentHelper.getLevel(Enchantments.INFINITY, itemStack) > 0;
-            ItemStack itemStack2 = playerEntity.m_73736534();
+            ItemStack itemStack2 = playerEntity.m_73736534(itemStack);
             if (!itemStack2.isEmpty() || bl) {
                 if (itemStack2.isEmpty()) {
                     itemStack2 = new ItemStack(Items.ARROW);
@@ -49,7 +50,7 @@ public class BowItem extends C_61943377 {
                     if (!world.isClient) {
                         ArrowItem arrowItem = (ArrowItem)(itemStack2.getItem() instanceof ArrowItem ? itemStack2.getItem() : Items.ARROW);
                         AbstractArrowEntity abstractArrowEntity = arrowItem.asEntity(world, itemStack2, playerEntity);
-                        abstractArrowEntity.setVelocity(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, f * 3.0F, 1.0F);
+                        abstractArrowEntity.m_65349631(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, f * 3.0F, 1.0F);
                         if (f == 1.0F) {
                             abstractArrowEntity.setCritical(true);
                         }
@@ -124,13 +125,18 @@ public class BowItem extends C_61943377 {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        boolean bl = !playerEntity.m_73736534().isEmpty();
+        boolean bl = !playerEntity.m_73736534(itemStack).isEmpty();
         if (playerEntity.abilities.creativeMode || bl) {
             playerEntity.setHandInUse(interactionHand);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         } else {
             return bl ? new InteractionResultHolder<>(InteractionResult.PASS, itemStack) : new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
         }
+    }
+
+    @Override
+    public Predicate<ItemStack> m_08494918() {
+        return f_08708715;
     }
 }
 

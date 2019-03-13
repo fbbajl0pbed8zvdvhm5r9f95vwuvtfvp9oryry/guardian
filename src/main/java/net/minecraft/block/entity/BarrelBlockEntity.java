@@ -111,7 +111,7 @@ public class BarrelBlockEntity extends LootInventoryBlockEntity implements Ticka
 
     @Override
     protected InventoryMenu m_98062691(int i, PlayerInventory playerInventory) {
-        return new ChestMenu.C_57900379(i, playerInventory, this);
+        return ChestMenu.m_65819724(i, playerInventory, this);
     }
 
     @Override

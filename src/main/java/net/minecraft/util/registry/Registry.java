@@ -37,14 +37,19 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.StatType;
 import net.minecraft.stat.Stats;
+import net.minecraft.unmapped.C_03262695;
 import net.minecraft.unmapped.C_06803903;
 import net.minecraft.unmapped.C_12106340;
 import net.minecraft.unmapped.C_16447690;
 import net.minecraft.unmapped.C_21963375;
+import net.minecraft.unmapped.C_39532271;
+import net.minecraft.unmapped.C_42064137;
 import net.minecraft.unmapped.C_43668050;
 import net.minecraft.unmapped.C_46816539;
 import net.minecraft.unmapped.C_69358602;
+import net.minecraft.unmapped.C_72847347;
 import net.minecraft.unmapped.C_83888515;
+import net.minecraft.unmapped.C_99937716;
 import net.minecraft.util.IdObjectIterable;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
@@ -106,6 +111,17 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
     public static final Registry<StatType<?>> STAT = register("stat_type", new IdRegistry<>());
     public static final DefaultedIdRegistry<C_21963375> f_64742964 = m_92307553("villager_type", new DefaultedIdRegistry<>("plains"), () -> C_21963375.PLAINS);
     public static final DefaultedIdRegistry<C_12106340> f_54084131 = m_92307553("villager_profession", new DefaultedIdRegistry<>("none"), () -> C_12106340.NONE);
+    public static final DefaultedIdRegistry<C_99937716> f_08174034 = m_92307553(
+        "point_of_interest_type", new DefaultedIdRegistry<>("unemployed"), () -> C_99937716.UNEMPLOYED
+    );
+    public static final DefaultedIdRegistry<C_72847347<?>> f_28758062 = m_92307553(
+        "memory_module_type", new DefaultedIdRegistry<>("dummy"), () -> C_72847347.DUMMY
+    );
+    public static final DefaultedIdRegistry<C_42064137<?>> f_85785327 = m_92307553(
+        "sensor_type", new DefaultedIdRegistry<>("dummy"), () -> C_42064137.f_97250983
+    );
+    public static final IdRegistry<C_03262695> f_27488096 = m_92307553("schedule", new IdRegistry<>(), () -> C_03262695.f_06549581);
+    public static final IdRegistry<C_39532271> f_56092622 = m_92307553("activity", new IdRegistry<>(), () -> C_39532271.f_45848307);
 
     private static <T> void m_18351485(String string, Supplier<T> supplier) {
         f_81997657.put(new Identifier(string), supplier);

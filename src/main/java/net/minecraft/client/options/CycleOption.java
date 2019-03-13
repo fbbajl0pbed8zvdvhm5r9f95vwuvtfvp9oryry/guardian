@@ -27,7 +27,7 @@ public class CycleOption extends Option {
     public ButtonWidget createButton(final GameOptions gameOptions, int i, int j, int k) {
         return new OptionButtonWidget(i, j, k, 20, this, this.m_98884569(gameOptions)) {
             @Override
-            public void click(double d, double e) {
+            public void m_83430595() {
                 CycleOption.this.m_43844856(gameOptions, 1);
                 this.setMessage(CycleOption.this.m_98884569(gameOptions));
             }

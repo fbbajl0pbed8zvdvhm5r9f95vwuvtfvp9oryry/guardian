@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
@@ -23,7 +24,7 @@ public class BowAttackGoal<T extends MonsterEntity & RangedAttackMob> extends Go
         this.speed = d;
         this.attackInterval = i;
         this.maxDistance = f * f;
-        this.setControls(3);
+        this.setControls(EnumSet.of(Goal.C_33472295.MOVE, Goal.C_33472295.LOOK));
     }
 
     public void setAttackInterval(int i) {

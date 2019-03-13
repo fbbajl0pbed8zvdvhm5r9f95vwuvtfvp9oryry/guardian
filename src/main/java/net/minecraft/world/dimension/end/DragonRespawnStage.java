@@ -8,6 +8,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_24859560;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
@@ -62,7 +63,9 @@ public enum DragonRespawnStage {
                             serverWorld.removeBlock(blockPos2);
                         }
 
-                        serverWorld.explode(null, c_52940601.m_86529852() + 0.5F, c_52940601.m_44688874(), c_52940601.m_55769364() + 0.5F, 5.0F, true);
+                        serverWorld.explode(
+                            null, c_52940601.m_86529852() + 0.5F, c_52940601.m_44688874(), c_52940601.m_55769364() + 0.5F, 5.0F, Explosion.C_95624445.DESTROY
+                        );
                         C_24859560 c_24859560 = new C_24859560(true, ImmutableList.of(c_52940601), new BlockPos(0, 128, 0));
                         Feature.END_ISLAND
                             .place(
@@ -88,7 +91,7 @@ public enum DragonRespawnStage {
 
                 for (EnderCrystalEntity enderCrystalEntity : list) {
                     enderCrystalEntity.setBeamTarget(null);
-                    serverWorld.explode(enderCrystalEntity, enderCrystalEntity.x, enderCrystalEntity.y, enderCrystalEntity.z, 6.0F, false);
+                    serverWorld.explode(enderCrystalEntity, enderCrystalEntity.x, enderCrystalEntity.y, enderCrystalEntity.z, 6.0F, Explosion.C_95624445.NONE);
                     enderCrystalEntity.remove();
                 }
             } else if (i >= 80) {

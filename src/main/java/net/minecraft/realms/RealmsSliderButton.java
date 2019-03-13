@@ -1,29 +1,26 @@
 package net.minecraft.realms;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_13865880;
+import net.minecraft.unmapped.C_72272942;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public abstract class RealmsSliderButton extends RealmsButton {
-    public double f_29778622 = 1.0;
-    public boolean f_46502210;
-    private final double f_57093906;
+public abstract class RealmsSliderButton extends C_13865880<C_72272942> {
+    protected static final Identifier f_13481833 = new Identifier("textures/gui/widgets.png");
+    private final int f_01817494;
+    private final C_72272942 f_71415354;
     private final double f_13714593;
-    private int f_40026312;
+    private final double f_57093906;
 
-    public RealmsSliderButton(int i, int j, int k, int l, int m, int n) {
-        this(i, j, k, l, n, 0, 1.0, m);
-    }
-
-    public RealmsSliderButton(int i, int j, int k, int l, int m, int n, double d, double e) {
-        super(i, j, k, l, 20, "");
-        this.f_57093906 = d;
-        this.f_13714593 = e;
-        this.f_29778622 = this.m_26170371(n);
-        this.getProxy().setMessage(this.m_80001556());
+    public RealmsSliderButton(int i, int j, int k, int l, int m, double d, double e) {
+        this.f_01817494 = i;
+        this.f_13714593 = d;
+        this.f_57093906 = e;
+        this.f_71415354 = new C_72272942(this, j, k, l, 20, this.m_26170371(m));
+        this.m_33412050().setMessage(this.m_80001556());
     }
 
     public String m_80001556() {
@@ -31,63 +28,63 @@ public abstract class RealmsSliderButton extends RealmsButton {
     }
 
     public double m_26170371(double d) {
-        return MathHelper.clamp((this.m_68659310(d) - this.f_57093906) / (this.f_13714593 - this.f_57093906), 0.0, 1.0);
+        return MathHelper.clamp((this.m_68659310(d) - this.f_13714593) / (this.f_57093906 - this.f_13714593), 0.0, 1.0);
     }
 
     public double m_09888365(double d) {
-        return this.m_68659310(MathHelper.m_23874002(MathHelper.clamp(d, 0.0, 1.0), this.f_57093906, this.f_13714593));
+        return this.m_68659310(MathHelper.m_23874002(MathHelper.clamp(d, 0.0, 1.0), this.f_13714593, this.f_57093906));
     }
 
     public double m_68659310(double d) {
-        d = this.m_57312330(d);
-        return MathHelper.clamp(d, this.f_57093906, this.f_13714593);
+        return MathHelper.clamp(d, this.f_13714593, this.f_57093906);
     }
 
-    protected double m_57312330(double d) {
-        if (this.f_40026312 > 0) {
-            d = this.f_40026312 * Math.round(d / this.f_40026312);
-        }
-
-        return d;
-    }
-
-    @Override
-    public int getSuperYImage(boolean bl) {
+    public int m_52384351(boolean bl) {
         return 0;
     }
 
-    @Override
-    public void renderBackground(int i, int j) {
-        if (this.f_46502210) {
-            this.f_29778622 = (float)(i - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
-            this.f_29778622 = MathHelper.clamp(this.f_29778622, 0.0, 1.0);
-            double d = this.m_09888365(this.f_29778622);
-            this.m_24205579(d);
-            this.f_29778622 = this.m_26170371(d);
-            this.getProxy().setMessage(this.m_80001556());
-        }
-
-        Minecraft.getInstance().getTextureManager().bind(TEXTURE_LOCATION);
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        this.m_68370729(this.getProxy().x + (int)(this.f_29778622 * (this.getProxy().getWidth() - 8)), this.getProxy().y, 0, 66, 4, 20);
-        this.m_68370729(this.getProxy().x + (int)(this.f_29778622 * (this.getProxy().getWidth() - 8)) + 4, this.getProxy().y, 196, 66, 4, 20);
+    public void m_86880754(double d, double e) {
     }
 
-    @Override
-    public void mouseClicked(double d, double e) {
-        this.f_29778622 = (d - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
-        this.f_29778622 = MathHelper.clamp(this.f_29778622, 0.0, 1.0);
-        this.m_24205579(this.m_09888365(this.f_29778622));
-        this.getProxy().setMessage(this.m_80001556());
-        this.f_46502210 = true;
+    public void m_73523046(double d, double e) {
     }
 
-    public void m_24205579(double d) {
+    public C_72272942 m_33412050() {
+        return this.f_71415354;
     }
 
-    @Override
-    public void mouseReleased(double d, double e) {
-        this.f_46502210 = false;
+    public double m_77507446() {
+        return this.f_71415354.m_19958715();
+    }
+
+    public void m_99313249(double d) {
+        this.f_71415354.m_74146158(d);
+    }
+
+    public int m_38239294() {
+        return this.f_01817494;
+    }
+
+    public void m_24652969(String string) {
+        this.f_71415354.setMessage(string);
+    }
+
+    public int m_59047025() {
+        return this.f_71415354.getWidth();
+    }
+
+    public int m_60901547() {
+        return this.f_71415354.m_09971756();
+    }
+
+    public int m_24774223() {
+        return this.f_71415354.m_53964793();
+    }
+
+    public abstract void m_63154378();
+
+    public void m_29028089() {
+        this.f_71415354.setMessage(this.m_80001556());
     }
 }
 

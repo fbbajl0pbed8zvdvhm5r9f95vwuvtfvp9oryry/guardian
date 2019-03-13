@@ -115,7 +115,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
             && !itemFrameEntity.getDisplayItem().isEmpty()
             && itemFrameEntity.getDisplayItem().hasCustomHoverName()
             && this.dispatcher.targetEntity == itemFrameEntity) {
-            double g = itemFrameEntity.squaredDistanceTo(this.dispatcher.camera);
+            double g = itemFrameEntity.squaredDistanceTo(this.dispatcher.camera.m_10610650());
             float h = itemFrameEntity.isSneaking() ? 32.0F : 64.0F;
             if (!(g >= h * h)) {
                 String string = itemFrameEntity.getDisplayItem().getHoverName().getFormattedString();

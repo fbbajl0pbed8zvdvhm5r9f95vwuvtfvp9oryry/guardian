@@ -11,6 +11,7 @@ import net.minecraft.unmapped.C_44029030;
 import net.minecraft.world.EntityHitResult;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
+import net.minecraft.world.explosion.Explosion;
 
 public class FireballEntity extends C_44029030 {
     public int explosionPower = 1;
@@ -38,7 +39,7 @@ public class FireballEntity extends C_44029030 {
             }
 
             boolean bl = this.world.getGameRules().getBoolean("mobGriefing");
-            this.world.explode(null, this.x, this.y, this.z, this.explosionPower, bl, bl);
+            this.world.explode(null, this.x, this.y, this.z, this.explosionPower, bl, bl ? Explosion.C_95624445.DESTROY : Explosion.C_95624445.NONE);
             this.remove();
         }
     }

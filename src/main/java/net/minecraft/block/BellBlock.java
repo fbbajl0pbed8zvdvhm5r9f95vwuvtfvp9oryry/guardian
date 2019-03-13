@@ -9,7 +9,9 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BellAttachment;
 import net.minecraft.client.render.block.RenderType;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -48,17 +50,26 @@ public class BellBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public void m_58009607(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
+        if (entity instanceof AbstractArrowEntity) {
+            this.m_91978877(world, blockState, world.getBlockEntity(blockHitResult.getPos()), blockHitResult);
+        }
+    }
+
+    @Override
     public boolean use(
         BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        Direction direction = blockHitResult.getFace();
-        if (blockEntity instanceof BellBlockEntity && this.m_28958940(blockState, direction, blockHitResult.getFacePos().y - blockHitResult.getPos().getY())) {
-            ((BellBlockEntity)blockEntity).onRing(direction);
-            if (!world.isClient) {
-                this.m_16011734(world, blockPos);
-            }
+        return this.m_91978877(world, blockState, world.getBlockEntity(blockPos), blockHitResult);
+    }
 
+    private boolean m_91978877(World world, BlockState blockState, @Nullable BlockEntity blockEntity, BlockHitResult blockHitResult) {
+        Direction direction = blockHitResult.getFace();
+        if (!world.isClient
+            && blockEntity instanceof BellBlockEntity
+            && this.m_28958940(blockState, direction, blockHitResult.getFacePos().y - blockHitResult.getPos().getY())) {
+            ((BellBlockEntity)blockEntity).onRing(direction);
+            this.m_16011734(world, blockHitResult.getPos());
             return true;
         } else {
             return false;

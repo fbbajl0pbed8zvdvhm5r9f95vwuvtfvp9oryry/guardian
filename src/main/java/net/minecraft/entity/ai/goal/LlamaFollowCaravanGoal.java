@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.util.math.Vec3d;
@@ -12,7 +13,7 @@ public class LlamaFollowCaravanGoal extends Goal {
     public LlamaFollowCaravanGoal(LlamaEntity llamaEntity, double d) {
         this.llama = llamaEntity;
         this.speed = d;
-        this.setControls(1);
+        this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
     }
 
     @Override

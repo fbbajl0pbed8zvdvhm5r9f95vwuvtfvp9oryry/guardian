@@ -24,9 +24,11 @@ public class FireChargeItem extends Item {
 
         BlockPos blockPos = itemUseContext.getPos();
         BlockState blockState = world.getBlockState(blockPos);
-        if (blockState.getBlock() == Blocks.CAMPFIRE && !blockState.get(CampfireBlock.LIT)) {
-            this.m_51938692(world, blockPos);
-            world.setBlockState(blockPos, blockState.set(CampfireBlock.LIT, true));
+        if (blockState.getBlock() == Blocks.CAMPFIRE) {
+            if (!blockState.get(CampfireBlock.LIT) && !blockState.get(CampfireBlock.WATERLOGGED)) {
+                this.m_51938692(world, blockPos);
+                world.setBlockState(blockPos, blockState.set(CampfireBlock.LIT, true));
+            }
         } else {
             blockPos = blockPos.offset(itemUseContext.getFace());
             if (world.getBlockState(blockPos).isAir()) {

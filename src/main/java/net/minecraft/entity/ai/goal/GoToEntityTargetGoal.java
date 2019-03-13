@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -18,7 +19,7 @@ public class GoToEntityTargetGoal extends Goal {
         this.entity = pathFinderMobEntity;
         this.speed = d;
         this.maxDistance = f;
-        this.setControls(1);
+        this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
     }
 
     @Override

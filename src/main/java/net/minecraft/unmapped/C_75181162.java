@@ -1,22 +1,22 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Sets;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.village.Village;
 
 public class C_75181162<T extends C_53420757> extends Goal {
     private final T f_86336119;
 
     public C_75181162(T c_53420757) {
         this.f_86336119 = c_53420757;
-        this.setControls(1);
+        this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
     }
 
     @Override
@@ -26,8 +26,7 @@ public class C_75181162<T extends C_53420757> extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        Village village = this.f_86336119.world.getVillages().getNearestVillage(new BlockPos(this.f_86336119), 0);
-        return village == null;
+        return this.f_86336119.world instanceof ServerWorld && !((ServerWorld)this.f_86336119.world).m_26091050(new BlockPos(this.f_86336119));
     }
 
     @Override
@@ -61,15 +60,13 @@ public class C_75181162<T extends C_53420757> extends Goal {
     }
 
     private void m_87520796(C_08779115 c_08779115) {
-        Set<C_53420757> set = Sets.newHashSet();
-        Village village = c_08779115.m_09141564();
-        Box box = c_08779115.m_54992180();
-        if (village != null) {
+        if (c_08779115.m_91540410()) {
+            Set<C_53420757> set = Sets.newHashSet();
             List<C_53420757> list = this.f_86336119
                 .world
                 .m_07436051(
                     C_53420757.class,
-                    box == null ? this.f_86336119.getShape().expand(16.0) : box,
+                    this.f_86336119.getShape().expand(16.0),
                     c_53420757x -> !c_53420757x.m_68664768() && C_21270082.m_99861624(c_53420757x, c_08779115)
                 );
             set.addAll(list);

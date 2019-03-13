@@ -9,6 +9,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
+import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.StructurePiece;
 import net.minecraft.world.gen.structure.template.BlockRotProcessor;
 import net.minecraft.world.gen.structure.template.StructureManager;
@@ -91,8 +92,10 @@ public class C_92911798 {
     }
 
     public static class C_35259543 extends C_11783614 {
-        public C_35259543(StructureManager structureManager, C_63984096 c_63984096, BlockPos blockPos, int i, BlockRotation blockRotation) {
-            super(C_16447690.f_37999130, structureManager, c_63984096, blockPos, i, blockRotation);
+        public C_35259543(
+            StructureManager structureManager, C_63984096 c_63984096, BlockPos blockPos, int i, BlockRotation blockRotation, StructureBox structureBox
+        ) {
+            super(C_16447690.f_37999130, structureManager, c_63984096, blockPos, i, blockRotation, structureBox);
         }
 
         public C_35259543(StructureManager structureManager, NbtCompound nbtCompound) {

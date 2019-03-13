@@ -7,10 +7,9 @@ import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.HeightMap;
 
@@ -23,12 +22,12 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(float f, long l) {
-        PlayerEntity playerEntity = this.minecraft.player;
+    public void render(long l) {
+        Camera camera = this.minecraft.gameRenderer.m_96156592();
         WorldAccess worldAccess = this.minecraft.world;
-        double d = MathHelper.m_23874002(f, playerEntity.prevX, playerEntity.x);
-        double e = MathHelper.m_23874002(f, playerEntity.prevY, playerEntity.y);
-        double g = MathHelper.m_23874002(f, playerEntity.prevZ, playerEntity.z);
+        double d = camera.m_10610650().x;
+        double e = camera.m_10610650().y;
+        double f = camera.m_10610650().z;
         GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(
@@ -38,7 +37,7 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
             GlStateManager.DestFactor.ZERO
         );
         GlStateManager.disableBoundTexture();
-        BlockPos blockPos = new BlockPos(playerEntity.x, 0.0, playerEntity.z);
+        BlockPos blockPos = new BlockPos(camera.m_10610650().x, 0.0, camera.m_10610650().z);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
@@ -50,10 +49,10 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
                     bufferBuilder,
                     blockPos2.getX() + 0.25F - d,
                     i - e,
-                    blockPos2.getZ() + 0.25F - g,
+                    blockPos2.getZ() + 0.25F - f,
                     blockPos2.getX() + 0.75F - d,
                     i + 0.09375 - e,
-                    blockPos2.getZ() + 0.75F - g,
+                    blockPos2.getZ() + 0.75F - f,
                     0.0F,
                     0.0F,
                     1.0F,
@@ -64,10 +63,10 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
                     bufferBuilder,
                     blockPos2.getX() + 0.25F - d,
                     i - e,
-                    blockPos2.getZ() + 0.25F - g,
+                    blockPos2.getZ() + 0.25F - f,
                     blockPos2.getX() + 0.75F - d,
                     i + 0.09375 - e,
-                    blockPos2.getZ() + 0.75F - g,
+                    blockPos2.getZ() + 0.75F - f,
                     0.0F,
                     1.0F,
                     0.0F,

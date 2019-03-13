@@ -11,6 +11,8 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.item.ItemStack;
+import net.minecraft.unmapped.C_13865880;
+import net.minecraft.unmapped.C_40362503;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -139,15 +141,15 @@ public class RealmsScreenProxy extends Screen {
         return this.children.contains(realmsGuiEventListener.m_32960168());
     }
 
-    public void removeButton(RealmsButton realmsButton) {
-        this.addButton(realmsButton.getProxy());
+    public void removeButton(C_13865880<?> c_13865880) {
+        this.addButton(c_13865880.m_56503723());
     }
 
-    public List<RealmsButton> getButtons() {
-        List<RealmsButton> list = Lists.newArrayListWithExpectedSize(this.buttons.size());
+    public List<C_13865880<?>> getButtons() {
+        List<C_13865880<?>> list = Lists.newArrayListWithExpectedSize(this.buttons.size());
 
         for (ButtonWidget buttonWidget : this.buttons) {
-            list.add(((RealmsButtonProxy)buttonWidget).get());
+            list.add(((C_40362503)buttonWidget).get());
         }
 
         return list;

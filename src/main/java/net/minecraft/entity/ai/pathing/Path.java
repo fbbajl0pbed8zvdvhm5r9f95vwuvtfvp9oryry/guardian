@@ -37,6 +37,10 @@ public class Path {
         return this.nodes[i];
     }
 
+    public PathNode[] m_95183025() {
+        return this.nodes;
+    }
+
     public void setNode(int i, PathNode pathNode) {
         this.nodes[i] = pathNode;
     }
@@ -91,6 +95,16 @@ public class Path {
         return true;
     }
 
+    public boolean m_68184273() {
+        PathNode pathNode = this.getTarget();
+        return pathNode != null && this.m_29569285(pathNode.m_01794095());
+    }
+
+    public boolean m_29569285(Vec3d vec3d) {
+        PathNode pathNode = this.getTarget();
+        return pathNode == null ? false : pathNode.x == (int)vec3d.x && pathNode.y == (int)vec3d.y && pathNode.z == (int)vec3d.z;
+    }
+
     @Environment(EnvType.CLIENT)
     public PathNode[] getOpen() {
         return this.open;
@@ -104,6 +118,11 @@ public class Path {
     @Nullable
     public PathNode getDebugTarget() {
         return this.debugTarget;
+    }
+
+    @Override
+    public String toString() {
+        return "Path(length=" + this.length + ")";
     }
 
     @Environment(EnvType.CLIENT)

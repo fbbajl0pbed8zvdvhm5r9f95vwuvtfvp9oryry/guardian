@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import java.util.EnumSet;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntityData;
@@ -133,7 +134,7 @@ public abstract class C_83927892 extends MonsterEntity {
             this.f_92459570 = c_83927892;
             this.f_28202251 = d;
             this.f_05518333 = e;
-            this.setControls(1);
+            this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
         }
 
         @Override
