@@ -3,9 +3,9 @@ package net.minecraft.item;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.world.World;
 
-public class StewItem extends FoodItem {
-    public StewItem(int i, Item.Properties properties) {
-        super(i, 0.6F, false, properties);
+public class StewItem extends Item {
+    public StewItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

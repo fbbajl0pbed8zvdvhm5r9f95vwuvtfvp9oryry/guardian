@@ -1,16 +1,23 @@
 package net.minecraft.world.village.trade;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.util.math.MathHelper;
 
 public class TradeOffer {
     private final ItemStack primaryPayment;
     private final ItemStack secondaryPayment;
     private final ItemStack result;
     private int uses;
-    private int maxUses = 7;
+    private final int maxUses;
     private boolean rewardXp = true;
+    private int f_9050315;
+    private int f_7884953;
+    private float f_5464698;
+    private int f_6226296 = 1;
 
     public TradeOffer(NbtCompound nbtCompound) {
         this.primaryPayment = ItemStack.fromNbt(nbtCompound.getCompound("buy"));
@@ -19,31 +26,52 @@ public class TradeOffer {
         this.uses = nbtCompound.getInt("uses");
         if (nbtCompound.contains("maxUses", 99)) {
             this.maxUses = nbtCompound.getInt("maxUses");
+        } else {
+            this.maxUses = 4;
         }
 
         if (nbtCompound.contains("rewardExp", 1)) {
             this.rewardXp = nbtCompound.getBoolean("rewardExp");
         }
+
+        if (nbtCompound.contains("xp", 3)) {
+            this.f_6226296 = nbtCompound.getInt("xp");
+        }
+
+        if (nbtCompound.contains("priceMultiplier", 5)) {
+            this.f_5464698 = nbtCompound.getFloat("priceMultiplier");
+        }
     }
 
-    public TradeOffer(ItemStack itemStack, ItemStack itemStack2) {
-        this(itemStack, ItemStack.EMPTY, itemStack2);
+    public TradeOffer(ItemStack itemStack, ItemStack itemStack2, int i, int j, float f) {
+        this(itemStack, ItemStack.EMPTY, itemStack2, i, j, f);
     }
 
-    public TradeOffer(ItemStack itemStack, ItemStack itemStack2, ItemStack itemStack3) {
-        this(itemStack, itemStack2, itemStack3, 0, 7);
+    public TradeOffer(ItemStack itemStack, ItemStack itemStack2, ItemStack itemStack3, int i, int j, float f) {
+        this(itemStack, itemStack2, itemStack3, 0, i, j, f);
     }
 
-    public TradeOffer(ItemStack itemStack, ItemStack itemStack2, ItemStack itemStack3, int i, int j) {
+    public TradeOffer(ItemStack itemStack, ItemStack itemStack2, ItemStack itemStack3, int i, int j, int k, float f) {
         this.primaryPayment = itemStack;
         this.secondaryPayment = itemStack2;
         this.result = itemStack3;
         this.uses = i;
         this.maxUses = j;
+        this.f_6226296 = k;
+        this.f_5464698 = f;
     }
 
+    @Environment(EnvType.CLIENT)
     public ItemStack getPrimaryPayment() {
         return this.primaryPayment;
+    }
+
+    public ItemStack m_3311100() {
+        int i = this.primaryPayment.getSize();
+        ItemStack itemStack = this.primaryPayment.copy();
+        int j = MathHelper.floor(i * this.f_7884953 * this.f_5464698);
+        itemStack.setSize(MathHelper.clamp(i + j + this.f_9050315, 1, 64));
+        return itemStack;
     }
 
     public ItemStack getSecondaryPayment() {
@@ -54,12 +82,20 @@ public class TradeOffer {
         return this.result;
     }
 
+    public void m_0791875() {
+        this.f_7884953 = this.f_7884953 + this.uses - (this.maxUses - this.uses);
+    }
+
     public ItemStack m_6715993() {
         return this.result.copy();
     }
 
     public int getUses() {
         return this.uses;
+    }
+
+    public void m_2240940() {
+        this.uses = 0;
     }
 
     public int getMaxUses() {
@@ -71,7 +107,27 @@ public class TradeOffer {
     }
 
     public void increaseMaxUses(int i) {
-        this.maxUses += i;
+        this.f_9050315 += i;
+    }
+
+    public void m_6511860() {
+        this.f_9050315 = 0;
+    }
+
+    public int m_3265025() {
+        return this.f_9050315;
+    }
+
+    public void m_8182475(int i) {
+        this.f_9050315 = i;
+    }
+
+    public float m_1473539() {
+        return this.f_5464698;
+    }
+
+    public int m_6154218() {
+        return this.f_6226296;
     }
 
     public boolean isDisabled() {
@@ -94,12 +150,14 @@ public class TradeOffer {
         nbtCompound.putInt("uses", this.uses);
         nbtCompound.putInt("maxUses", this.maxUses);
         nbtCompound.putBoolean("rewardExp", this.rewardXp);
+        nbtCompound.putInt("xp", this.f_6226296);
+        nbtCompound.putFloat("priceMultiplier", this.f_5464698);
         return nbtCompound;
     }
 
     public boolean m_9583738(ItemStack itemStack, ItemStack itemStack2) {
-        return this.m_7264240(itemStack, this.primaryPayment)
-            && itemStack.getSize() >= this.primaryPayment.getSize()
+        return this.m_7264240(itemStack, this.m_3311100())
+            && itemStack.getSize() >= this.m_3311100().getSize()
             && this.m_7264240(itemStack2, this.secondaryPayment)
             && itemStack2.getSize() >= this.secondaryPayment.getSize();
     }
@@ -123,7 +181,7 @@ public class TradeOffer {
             return false;
         }
 
-        itemStack.decrease(this.getPrimaryPayment().getSize());
+        itemStack.decrease(this.m_3311100().getSize());
         if (!this.getSecondaryPayment().isEmpty()) {
             itemStack2.decrease(this.getSecondaryPayment().getSize());
         }

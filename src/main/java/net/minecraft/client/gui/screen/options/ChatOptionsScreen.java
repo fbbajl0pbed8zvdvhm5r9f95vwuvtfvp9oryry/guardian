@@ -8,6 +8,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_0818095;
 
 @Environment(EnvType.CLIENT)
 public class ChatOptionsScreen extends Screen {
@@ -15,15 +16,16 @@ public class ChatOptionsScreen extends Screen {
         Option.CHAT_VISIBILITY,
         Option.CHAT_COLOR,
         Option.CHAT_LINKS,
-        Option.CHAT_OPACITY,
         Option.CHAT_LINKS_PROMPT,
+        Option.CHAT_OPACITY,
+        Option.TEXT_BACKGROUND_OPACITY,
         Option.CHAT_SCALE,
+        Option.CHAT_WIDTH,
         Option.CHAT_HEIGHT_FOCUSED,
         Option.CHAT_HEIGHT_UNFOCUSED,
-        Option.CHAT_WIDTH,
         Option.REDUCED_DEBUG_INFO,
-        Option.NARRATOR,
-        Option.AUTO_SUGGESTIONS
+        Option.AUTO_SUGGESTIONS,
+        Option.NARRATOR
     };
     private final Screen parent;
     private final GameOptions options;
@@ -53,9 +55,9 @@ public class ChatOptionsScreen extends Screen {
             i++;
         }
 
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 6 + 144, I18n.translate("gui.done")) {
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 6 + 24 * (i + 1) / 2, I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 ChatOptionsScreen.this.minecraft.openScreen(ChatOptionsScreen.this.parent);
             }
         });

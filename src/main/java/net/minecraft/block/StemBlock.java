@@ -51,7 +51,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         super.tick(blockState, world, blockPos, random);
-        if (world.getLight(blockPos.up(), 0) >= 9) {
+        if (world.getLight(blockPos, 0) >= 9) {
             float f = WheatBlock.getGrowthSpeed(this, world, blockPos);
             if (random.nextInt((int)(25.0F / f) + 1) == 0) {
                 int i = blockState.get(AGE);

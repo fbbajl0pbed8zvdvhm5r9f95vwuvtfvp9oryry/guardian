@@ -2,8 +2,8 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_0818095;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmChatLinkScreen extends ConfirmScreen {
@@ -27,22 +27,22 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
         super.init();
         this.buttons.clear();
         this.children.clear();
-        this.addButton(new ButtonWidget(this.width / 2 - 50 - 105, this.height / 6 + 96, 100, 20, this.confirmText) {
+        this.addButton(new C_0818095(this.width / 2 - 50 - 105, this.height / 6 + 96, 100, 20, this.confirmText) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 ConfirmChatLinkScreen.this.listener.confirmResult(true, ConfirmChatLinkScreen.this.id);
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 50, this.height / 6 + 96, 100, 20, this.copy) {
+        this.addButton(new C_0818095(this.width / 2 - 50, this.height / 6 + 96, 100, 20, this.copy) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 ConfirmChatLinkScreen.this.copyToClipboard();
                 ConfirmChatLinkScreen.this.listener.confirmResult(false, ConfirmChatLinkScreen.this.id);
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 50 + 105, this.height / 6 + 96, 100, 20, this.abortText) {
+        this.addButton(new C_0818095(this.width / 2 - 50 + 105, this.height / 6 + 96, 100, 20, this.abortText) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 ConfirmChatLinkScreen.this.listener.confirmResult(false, ConfirmChatLinkScreen.this.id);
             }
         });

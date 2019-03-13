@@ -1,9 +1,14 @@
 package net.minecraft.entity.living.effect;
 
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_3995554;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.Difficulty;
 
 public class StatusEffects {
     public static final StatusEffect SPEED = m_2259573(
@@ -81,7 +86,27 @@ public class StatusEffects {
     public static final StatusEffect SLOW_FALLING = m_2259573(28, "slow_falling", new StatusEffect(C_3995554.f_4782797, 16773073));
     public static final StatusEffect CONDUIT_POWER = m_2259573(29, "conduit_power", new StatusEffect(C_3995554.f_4782797, 1950417));
     public static final StatusEffect DOLPHINS_GRACE = m_2259573(30, "dolphins_grace", new StatusEffect(C_3995554.f_4782797, 8954814));
-    public static final StatusEffect f_3965771 = m_2259573(31, "bad_omen", new StatusEffect(C_3995554.f_8715642, 745784));
+    public static final StatusEffect f_3965771 = m_2259573(31, "bad_omen", new StatusEffect(C_3995554.f_8715642, 745784) {
+        @Override
+        public boolean shouldApply(int i, int j) {
+            return true;
+        }
+
+        @Override
+        public void apply(LivingEntity livingEntity, int i) {
+            if (livingEntity instanceof ServerPlayerEntity) {
+                ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)livingEntity;
+                ServerWorld serverWorld = serverPlayerEntity.getServerWorld();
+                if (serverWorld.getDifficulty() == Difficulty.PEACEFUL) {
+                    return;
+                }
+
+                if (serverWorld.m_9130187(new BlockPos(livingEntity))) {
+                    serverWorld.m_5655012().m_7813885(serverPlayerEntity);
+                }
+            }
+        }
+    });
 
     private static StatusEffect m_2259573(int i, String string, StatusEffect statusEffect) {
         return Registry.register(Registry.STATUS_EFFECT, i, string, statusEffect);

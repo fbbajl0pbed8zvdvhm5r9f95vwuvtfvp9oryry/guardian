@@ -52,7 +52,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
@@ -83,23 +82,21 @@ public class ClientWorld extends World {
         ClientPlayNetworkHandler clientPlayNetworkHandler,
         WorldSettings worldSettings,
         DimensionType dimensionType,
-        Difficulty difficulty,
         C_5142493 c_5142493,
         WorldRenderer worldRenderer
     ) {
         super(new WorldData(worldSettings, "MpServer"), dimensionType, (world, dimension) -> new ClientChunkCache((ClientWorld)world), c_5142493, true);
         this.networkHandler = clientPlayNetworkHandler;
         this.worldRenderer = worldRenderer;
-        this.getData().setDifficulty(difficulty);
         this.setSpawnPoint(new BlockPos(8, 64, 8));
-        this.initAmbientDarkness();
+        this.calculateAmbientDarkness();
         this.initWeather();
     }
 
     public void tick(BooleanSupplier booleanSupplier) {
         this.getWorldBorder().tick();
         this.tickTime();
-        this.m_6826177().swap("blocks");
+        this.m_6826177().push("blocks");
         this.chunkSource.tick(booleanSupplier);
         this.m_9823496();
         this.m_6826177().pop();
@@ -465,7 +462,7 @@ public class ClientWorld extends World {
 
     @Override
     public void playSound(double d, double e, double f, SoundEvent soundEvent, SoundCategory soundCategory, float g, float h, boolean bl) {
-        double i = this.minecraft.getCamera().squaredDistanceTo(d, e, f);
+        double i = this.minecraft.gameRenderer.m_8594964().m_0477329().squaredDistanceTo(d, e, f);
         SimpleSoundInstance simpleSoundInstance = new SimpleSoundInstance(soundEvent, soundCategory, g, h, (float)d, (float)e, (float)f);
         if (bl && i > 100.0) {
             double j = Math.sqrt(i) / 40.0;

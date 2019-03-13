@@ -10,7 +10,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.debug.DebugRenderer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.chunk.ClientChunkCache;
@@ -35,7 +35,7 @@ public class C_1908227 implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(float f, long l) {
+    public void render(long l) {
         double d = Utils.getTimeNanos();
         if (d - this.f_2922906 > 3.0E9) {
             this.f_2922906 = d;
@@ -60,7 +60,7 @@ public class C_1908227 implements DebugRenderer.SimpleDebugRenderer {
             GlStateManager.disableTexture();
             GlStateManager.depthMask(false);
             Map<ChunkPos, String> map = this.f_1189129.f_9879857.getNow(null);
-            double e = this.f_5211592.player.y * 0.85;
+            double e = this.f_5211592.gameRenderer.m_8594964().m_0477329().y * 0.85;
 
             for (Entry<ChunkPos, String> entry : this.f_1189129.f_8665413.entrySet()) {
                 ChunkPos chunkPos = entry.getKey();
@@ -73,7 +73,7 @@ public class C_1908227 implements DebugRenderer.SimpleDebugRenderer {
                 int i = 0;
 
                 for (String string2 : strings) {
-                    DebugRenderer.renderText(string2, (chunkPos.x << 4) + 8, e + i, (chunkPos.z << 4) + 8, f, -1, 0.15F);
+                    DebugRenderer.m_0505500(string2, (chunkPos.x << 4) + 8, e + i, (chunkPos.z << 4) + 8, -1, 0.15F);
                     i -= 2;
                 }
             }
@@ -100,9 +100,9 @@ public class C_1908227 implements DebugRenderer.SimpleDebugRenderer {
                 serverWorld = null;
             }
 
-            LocalClientPlayerEntity localClientPlayerEntity = C_1908227.this.f_5211592.player;
-            int i = (int)localClientPlayerEntity.x >> 4;
-            int j = (int)localClientPlayerEntity.z >> 4;
+            Camera camera = C_1908227.this.f_5211592.gameRenderer.m_8594964();
+            int i = (int)camera.m_0477329().x >> 4;
+            int j = (int)camera.m_0477329().z >> 4;
             Builder<ChunkPos, String> builder = ImmutableMap.builder();
             ClientChunkCache clientChunkCache = clientWorld.getChunkSource();
 

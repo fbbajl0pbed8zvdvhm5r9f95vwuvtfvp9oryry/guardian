@@ -1,0 +1,58 @@
+package net.minecraft.unmapped;
+
+import com.mojang.datafixers.Dynamic;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.Registry;
+
+public class C_9625670<U> {
+    public static final C_9625670<Void> f_0029631 = m_4280668("dummy", Optional.empty());
+    public static final C_9625670<C_9000156> f_7187062 = m_4280668("home", Optional.of(C_9000156::m_3787813));
+    public static final C_9625670<C_9000156> f_0201124 = m_4280668("job_site", Optional.of(C_9000156::m_3787813));
+    public static final C_9625670<C_9000156> f_0223361 = m_4280668("meeting_point", Optional.of(C_9000156::m_3787813));
+    public static final C_9625670<List<LivingEntity>> f_4905796 = m_4280668("mobs", Optional.empty());
+    public static final C_9625670<List<LivingEntity>> f_7030087 = m_4280668("visible_mobs", Optional.empty());
+    public static final C_9625670<List<PlayerEntity>> f_0372329 = m_4280668("nearest_players", Optional.empty());
+    public static final C_9625670<PlayerEntity> f_1632940 = m_4280668("nearest_visible_player", Optional.empty());
+    public static final C_9625670<C_8555533> f_4659237 = m_4280668("walk_target", Optional.empty());
+    public static final C_9625670<C_6780151> f_9913996 = m_4280668("look_target", Optional.empty());
+    public static final C_9625670<LivingEntity> f_6235287 = m_4280668("interaction_target", Optional.empty());
+    public static final C_9625670<VillagerEntity> f_8181158 = m_4280668("breed_target", Optional.empty());
+    public static final C_9625670<Path> f_7398453 = m_4280668("path", Optional.empty());
+    public static final C_9625670<List<C_9000156>> f_5100423 = m_4280668("interactable_doors", Optional.empty());
+    public static final C_9625670<DamageSource> f_0077127 = m_4280668("hurt_by", Optional.empty());
+    public static final C_9625670<LivingEntity> f_4674264 = m_4280668("hurt_by_entity", Optional.empty());
+    public static final C_9625670<LivingEntity> f_8129931 = m_4280668("nearest_hostile", Optional.empty());
+    private final Optional<Function<Dynamic<?>, U>> f_2445960;
+    private final Identifier f_1982796;
+
+    private C_9625670(String string, Optional<Function<Dynamic<?>, U>> optional) {
+        this.f_1982796 = new Identifier(string);
+        this.f_2445960 = optional;
+    }
+
+    public Identifier m_4993580() {
+        return this.f_1982796;
+    }
+
+    @Override
+    public String toString() {
+        return this.f_1982796.toString();
+    }
+
+    public Optional<Function<Dynamic<?>, U>> m_5081229() {
+        return this.f_2445960;
+    }
+
+    private static <U> C_9625670<U> m_4280668(String string, Optional<Function<Dynamic<?>, U>> optional) {
+        return Registry.register(Registry.f_5665685, new Identifier(string), new C_9625670<>(string, optional));
+    }
+}
+

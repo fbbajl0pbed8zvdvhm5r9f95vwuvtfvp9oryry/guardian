@@ -8,13 +8,13 @@ import net.minecraft.block.WallSignBlock;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.text.LiteralText;
+import net.minecraft.unmapped.C_0818095;
 import net.minecraft.unmapped.C_4641001;
 
 @Environment(EnvType.CLIENT)
@@ -31,9 +31,9 @@ public class SignEditScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 120, I18n.translate("gui.done")) {
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 120, I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 SignEditScreen.this.m_4140510();
             }
         });

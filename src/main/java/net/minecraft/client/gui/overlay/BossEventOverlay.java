@@ -35,7 +35,11 @@ public class BossEventOverlay extends GuiElement {
                 this.minecraft.getTextureManager().bind(BARS_LOCATION);
                 this.drawBossBar(k, l, clientBossEvent);
                 String string = clientBossEvent.getName().getFormattedString();
-                this.minecraft.textRenderer.drawWithShadow(string, i / 2 - this.minecraft.textRenderer.getWidth(string) / 2, l - 9, 16777215);
+                int m = this.minecraft.textRenderer.getWidth(string);
+                int n = i / 2 - m / 2;
+                int o = l - 9;
+                fill(n - 2, o - 2, n + m + 2, o + 9, this.minecraft.options.m_0462786(0));
+                this.minecraft.textRenderer.drawWithShadow(string, n, o, 16777215);
                 j += 10 + 9;
                 if (j >= this.minecraft.window.getGuiScaledHeight() / 3) {
                     break;

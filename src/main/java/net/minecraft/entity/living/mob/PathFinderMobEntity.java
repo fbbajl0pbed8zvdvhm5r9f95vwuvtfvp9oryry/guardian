@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.math.BlockPos;
@@ -50,14 +51,14 @@ public abstract class PathFinderMobEntity extends MobEntity {
             this.updateForLeashLength(f);
             if (f > 10.0F) {
                 this.detachLeash(true, true);
-                this.goalSelector.disableControlFlag(1);
+                this.goalSelector.disableControlFlag(Goal.C_6614172.f_0740888);
             } else if (f > 6.0F) {
                 double d = (entity.x - this.x) / f;
                 double e = (entity.y - this.y) / f;
                 double g = (entity.z - this.z) / f;
                 this.m_5189207(this.m_9899189().add(Math.copySign(d * d * 0.4, d), Math.copySign(e * e * 0.4, e), Math.copySign(g * g * 0.4, g)));
             } else {
-                this.goalSelector.enableControlFlag(1);
+                this.goalSelector.enableControlFlag(Goal.C_6614172.f_0740888);
                 float h = 2.0F;
                 Vec3d vec3d = new Vec3d(entity.x - this.x, entity.y - this.y, entity.z - this.z).normalize().scale(Math.max(f - 2.0F, 0.0F));
                 this.getNavigation().moveTo(this.x + vec3d.x, this.y + vec3d.y, this.z + vec3d.z, this.getFollowLeashSpeed());

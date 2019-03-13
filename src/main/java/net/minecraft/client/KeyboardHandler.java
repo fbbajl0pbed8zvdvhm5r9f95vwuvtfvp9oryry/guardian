@@ -23,6 +23,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_2847524;
 import net.minecraft.unmapped.C_5721836;
+import net.minecraft.unmapped.C_8068111;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -313,6 +314,10 @@ public class KeyboardHandler {
                 Option.NARRATOR.m_3547969(this.minecraft.options, 1);
                 if (guiEventListener instanceof ChatOptionsScreen) {
                     ((ChatOptionsScreen)guiEventListener).updateNarratorButtonText();
+                }
+
+                if (guiEventListener instanceof C_8068111) {
+                    ((C_8068111)guiEventListener).m_7659085();
                 }
             }
 

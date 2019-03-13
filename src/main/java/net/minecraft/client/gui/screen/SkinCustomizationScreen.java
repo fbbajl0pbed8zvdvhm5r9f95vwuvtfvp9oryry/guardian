@@ -2,11 +2,11 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_0818095;
 
 @Environment(EnvType.CLIENT)
 public class SkinCustomizationScreen extends Screen {
@@ -39,7 +39,7 @@ public class SkinCustomizationScreen extends Screen {
                 Option.MAIN_HAND.m_5005098(this.minecraft.options)
             ) {
                 @Override
-                public void click(double d, double e) {
+                public void m_9319498() {
                     Option.MAIN_HAND.m_3547969(SkinCustomizationScreen.this.minecraft.options, 1);
                     SkinCustomizationScreen.this.minecraft.options.save();
                     this.setMessage(Option.MAIN_HAND.m_5005098(SkinCustomizationScreen.this.minecraft.options));
@@ -51,9 +51,9 @@ public class SkinCustomizationScreen extends Screen {
             i++;
         }
 
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 6 + 24 * (i >> 1), I18n.translate("gui.done")) {
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 6 + 24 * (i >> 1), I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 SkinCustomizationScreen.this.minecraft.openScreen(SkinCustomizationScreen.this.parent);
             }
         });
@@ -83,7 +83,7 @@ public class SkinCustomizationScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class ModelPartButtonWidget extends ButtonWidget {
+    class ModelPartButtonWidget extends C_0818095 {
         private final PlayerModelPart part;
 
         private ModelPartButtonWidget(int i, int j, int k, int l, PlayerModelPart playerModelPart) {
@@ -92,7 +92,7 @@ public class SkinCustomizationScreen extends Screen {
         }
 
         @Override
-        public void click(double d, double e) {
+        public void m_9319498() {
             SkinCustomizationScreen.this.minecraft.options.togglePlayerModelPart(this.part);
             this.setMessage(SkinCustomizationScreen.this.getButtonLabel(this.part));
         }

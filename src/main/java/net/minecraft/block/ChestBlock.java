@@ -73,7 +73,7 @@ public class ChestBlock extends BlockWithBlockEntity implements C_1435238 {
                     if (chestBlockEntity.m_2419158(playerEntity) && chestBlockEntity2.m_2419158(playerEntity)) {
                         chestBlockEntity.unpackLoot(playerInventory.player);
                         chestBlockEntity2.unpackLoot(playerInventory.player);
-                        return new ChestMenu.C_9808423(i, playerInventory, inventory);
+                        return ChestMenu.m_5433857(i, playerInventory, inventory);
                     } else {
                         return null;
                     }

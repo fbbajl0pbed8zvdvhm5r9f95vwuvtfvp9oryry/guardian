@@ -37,23 +37,25 @@ public abstract class C_8824243 extends Feature<FlowerConfiguration> {
             int k = blockPos.getX() - blockPos2.getX();
             int l = blockPos.getZ() - blockPos2.getZ();
             if (k * k + l * l <= random.nextFloat() * 10.0F - random.nextFloat() * 6.0F) {
-                this.m_6020720(worldAccess, blockPos2);
+                this.m_6020720(worldAccess, blockPos2, random);
             } else if (random.nextFloat() < 0.031) {
-                this.m_6020720(worldAccess, blockPos2);
+                this.m_6020720(worldAccess, blockPos2, random);
             }
         }
 
         return true;
     }
 
-    private boolean m_0532222(WorldAccess worldAccess, BlockPos blockPos) {
+    private boolean m_0532222(WorldAccess worldAccess, BlockPos blockPos, Random random) {
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState = worldAccess.getBlockState(blockPos2);
-        return Block.isFaceFull(blockState.getCollisionShape(worldAccess, blockPos2), Direction.UP) || blockState.getBlock() == Blocks.GRASS_PATH;
+        return blockState.getBlock() == Blocks.GRASS_PATH
+            ? random.nextBoolean()
+            : Block.isFaceFull(blockState.getCollisionShape(worldAccess, blockPos2), Direction.UP);
     }
 
-    private void m_6020720(WorldAccess worldAccess, BlockPos blockPos) {
-        if (worldAccess.isAir(blockPos) && this.m_0532222(worldAccess, blockPos)) {
+    private void m_6020720(WorldAccess worldAccess, BlockPos blockPos, Random random) {
+        if (worldAccess.isAir(blockPos) && this.m_0532222(worldAccess, blockPos, random)) {
             worldAccess.setBlockState(blockPos, this.m_0578791(worldAccess), 4);
         }
     }

@@ -14,7 +14,7 @@ public class CodRenderer extends MobRenderer<CodEntity, C_4554347<CodEntity>> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/fish/cod.png");
 
     public CodRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new C_4554347<>(), 0.2F);
+        super(entityRenderDispatcher, new C_4554347<>(), 0.3F);
     }
 
     @Nullable

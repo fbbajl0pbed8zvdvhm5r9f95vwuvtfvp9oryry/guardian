@@ -28,6 +28,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.shape.BooleanOp;
@@ -76,10 +77,16 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0971125;
+import net.minecraft.unmapped.C_0999955;
+import net.minecraft.unmapped.C_1227692;
+import net.minecraft.unmapped.C_2992739;
 import net.minecraft.unmapped.C_3452584;
+import net.minecraft.unmapped.C_4402181;
 import net.minecraft.unmapped.C_5142493;
 import net.minecraft.unmapped.C_5955367;
+import net.minecraft.unmapped.C_6360047;
 import net.minecraft.unmapped.C_6613945;
+import net.minecraft.unmapped.C_6863048;
 import net.minecraft.unmapped.C_8987975;
 import net.minecraft.unmapped.C_9126287;
 import net.minecraft.unmapped.C_9200083;
@@ -89,6 +96,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
@@ -116,7 +124,6 @@ import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.storage.AlphaWorldStorage;
 import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.exception.SessionLockException;
-import net.minecraft.world.village.SavedVillageData;
 import net.minecraft.world.village.VillageSiege;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -142,6 +149,7 @@ public class ServerWorld extends World {
         this, fluid -> fluid == null || fluid == Fluids.EMPTY, Registry.FLUID::getKey, Registry.FLUID::getOrDefault, this::tickFluid
     );
     private final Set<PathNavigation> f_8239955 = Sets.newHashSet();
+    protected final C_9200083 f_4890990;
     protected final VillageSiege villageSiege = new VillageSiege(this);
     private final ObjectLinkedOpenHashSet<BlockEvent> blockEvents = new ObjectLinkedOpenHashSet<>();
     private boolean ticking;
@@ -178,14 +186,10 @@ public class ServerWorld extends World {
         this.f_0577083 = alphaWorldStorage;
         this.server = minecraftServer;
         this.portalForcer = new PortalForcer(this);
-        this.initAmbientDarkness();
+        this.calculateAmbientDarkness();
         this.initWeather();
         this.getWorldBorder().setMaxSize(minecraftServer.getMaxWorldSize());
-        this.f_0417735 = this.m_3847014().m_1589302(() -> new C_9200083(this), C_9200083.m_2403263(this.dimension));
-        SavedDataStorage savedDataStorage = (this.dimension.getType() == DimensionType.OVERWORLD ? this : this.getServer().getWorld(DimensionType.OVERWORLD))
-            .m_3847014();
-        this.villages = savedDataStorage.m_1589302(() -> new SavedVillageData(this), SavedVillageData.getId(this.dimension));
-        this.villages.m_1187681();
+        this.f_4890990 = this.m_3847014().m_1589302(() -> new C_9200083(this), C_9200083.m_2403263(this.dimension));
         if (!minecraftServer.isSingleplayer()) {
             this.getData().setDefaultGameMode(minecraftServer.getDefaultGameMode());
         }
@@ -203,39 +207,43 @@ public class ServerWorld extends World {
         if (this.dimension.hasSkyLight()) {
             if (this.getGameRules().getBoolean("doWeatherCycle")) {
                 int i = this.data.getClearWeatherTime();
-                if (i > 0) {
-                    this.data.setClearWeatherTime(--i);
-                    this.data.setThunderTime(this.data.isThundering() ? 1 : 2);
-                    this.data.setRainTime(this.data.isRaining() ? 1 : 2);
-                }
-
                 int j = this.data.getThunderTime();
-                if (j <= 0) {
-                    if (this.data.isThundering()) {
-                        this.data.setThunderTime(this.random.nextInt(12000) + 3600);
-                    } else {
-                        this.data.setThunderTime(this.random.nextInt(168000) + 12000);
-                    }
+                int k = this.data.getRainTime();
+                boolean bl2 = this.data.isThundering();
+                boolean bl3 = this.data.isRaining();
+                if (i > 0) {
+                    i--;
+                    j = bl2 ? 0 : 1;
+                    k = bl3 ? 0 : 1;
+                    bl2 = false;
+                    bl3 = false;
                 } else {
-                    this.data.setThunderTime(--j);
-                    if (j <= 0) {
-                        this.data.setThundering(!this.data.isThundering());
+                    if (j > 0) {
+                        if (--j == 0) {
+                            bl2 = !bl2;
+                        }
+                    } else if (bl2) {
+                        j = this.random.nextInt(12000) + 3600;
+                    } else {
+                        j = this.random.nextInt(168000) + 12000;
+                    }
+
+                    if (k > 0) {
+                        if (--k == 0) {
+                            bl3 = !bl3;
+                        }
+                    } else if (bl3) {
+                        k = this.random.nextInt(12000) + 12000;
+                    } else {
+                        k = this.random.nextInt(168000) + 12000;
                     }
                 }
 
-                int k = this.data.getRainTime();
-                if (k <= 0) {
-                    if (this.data.isRaining()) {
-                        this.data.setRainTime(this.random.nextInt(12000) + 12000);
-                    } else {
-                        this.data.setRainTime(this.random.nextInt(168000) + 12000);
-                    }
-                } else {
-                    this.data.setRainTime(--k);
-                    if (k <= 0) {
-                        this.data.setRaining(!this.data.isRaining());
-                    }
-                }
+                this.data.setThunderTime(j);
+                this.data.setRainTime(k);
+                this.data.setClearWeatherTime(i);
+                this.data.setThundering(bl2);
+                this.data.setRaining(bl3);
             }
 
             this.prevThunder = this.thunder;
@@ -293,11 +301,7 @@ public class ServerWorld extends World {
             }
         }
 
-        int m = this.calculateAmbientDarkness(1.0F);
-        if (m != this.getAmbientDarkness()) {
-            this.setAmbientDarkness(m);
-        }
-
+        this.calculateAmbientDarkness();
         this.tickTime();
         c_5142493.swap("chunkSource");
         this.getChunkSource().tick(booleanSupplier);
@@ -308,12 +312,11 @@ public class ServerWorld extends World {
         }
 
         c_5142493.swap("village");
-        this.villages.tick();
         this.villageSiege.tick();
         c_5142493.swap("portalForcer");
         this.portalForcer.tick(this.getTime());
         c_5142493.swap("raid");
-        this.f_0417735.m_2469882();
+        this.f_4890990.m_2469882();
         if (this.f_7328872 != null) {
             this.f_7328872.m_4717644();
         }
@@ -322,23 +325,23 @@ public class ServerWorld extends World {
         this.doBlockEvents();
         this.ticking = false;
         c_5142493.swap("entities");
-        boolean bl2 = !this.f_5712471.isEmpty() || !this.m_3021222().isEmpty();
-        if (bl2) {
+        boolean bl4 = !this.f_5712471.isEmpty() || !this.m_3021222().isEmpty();
+        if (bl4) {
             this.resetIdleTimeout();
         }
 
-        if (bl2 || this.idleTimeout++ < 300) {
+        if (bl4 || this.idleTimeout++ < 300) {
             this.dimension.tick();
             c_5142493.push("global");
 
-            for (int n = 0; n < this.f_7188919.size(); n++) {
-                Entity entity = this.f_7188919.get(n);
+            for (int m = 0; m < this.f_7188919.size(); m++) {
+                Entity entity = this.f_7188919.get(m);
                 this.m_2655572(entityx -> {
                     entityx.ticks++;
                     entityx.tick();
                 }, entity);
                 if (entity.removed) {
-                    this.f_7188919.remove(n--);
+                    this.f_7188919.remove(m--);
                 }
             }
 
@@ -1050,15 +1053,17 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public Explosion explode(@Nullable Entity entity, DamageSource damageSource, double d, double e, double f, float g, boolean bl, boolean bl2) {
-        Explosion explosion = new Explosion(this, entity, d, e, f, g, bl, bl2);
+    public Explosion explode(
+        @Nullable Entity entity, DamageSource damageSource, double d, double e, double f, float g, boolean bl, Explosion.C_0195050 c_0195050
+    ) {
+        Explosion explosion = new Explosion(this, entity, d, e, f, g, bl, c_0195050);
         if (damageSource != null) {
             explosion.setDamageSource(damageSource);
         }
 
         explosion.damageEntities();
         explosion.damageBlocks(false);
-        if (!bl2) {
+        if (c_0195050 == Explosion.C_0195050.f_7485344) {
             explosion.clearDamagedBlocks();
         }
 
@@ -1280,6 +1285,57 @@ public class ServerWorld extends World {
     @Override
     public List<ServerPlayerEntity> m_2450655() {
         return this.f_5712471;
+    }
+
+    @Override
+    public void m_4928540(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
+        BlockPos blockPos2 = blockPos.immutable();
+        if (blockState.is(BlockTags.f_9097172) && !BedBlock.m_4780978(blockState)) {
+            this.getServer().execute(() -> {
+                this.m_4612032().m_9396955(blockPos2);
+                C_2992739.m_5677459(this, blockPos2, blockState, false);
+            });
+        }
+
+        if (blockState2.is(BlockTags.f_9097172) && !BedBlock.m_4780978(blockState2)) {
+            this.getServer().execute(() -> {
+                this.m_4612032().m_1809123(blockPos2, C_4402181.m_5971908(blockState2.getBlock()));
+                C_2992739.m_5677459(this, blockPos2, blockState2, true);
+            });
+        }
+    }
+
+    public C_6863048 m_4612032() {
+        return this.getChunkSource().m_9273838();
+    }
+
+    public boolean m_9130187(BlockPos blockPos) {
+        return this.m_5492750(blockPos, 1);
+    }
+
+    public boolean m_5492750(BlockPos blockPos, int i) {
+        return i > 4 ? false : this.m_9585678(SectionPos.of(blockPos)) <= i;
+    }
+
+    public int m_9585678(SectionPos sectionPos) {
+        return this.m_4612032().m_2247199(sectionPos);
+    }
+
+    public C_9200083 m_5655012() {
+        return this.f_4890990;
+    }
+
+    @Nullable
+    public C_1227692 m_9692470(BlockPos blockPos) {
+        return this.f_4890990.m_9556041(blockPos);
+    }
+
+    public boolean m_7571392(BlockPos blockPos) {
+        return this.m_9692470(blockPos) != null;
+    }
+
+    public void m_5683213(C_0999955 c_0999955, Entity entity, C_6360047 c_6360047) {
+        c_6360047.m_8071875(c_0999955, entity);
     }
 }
 

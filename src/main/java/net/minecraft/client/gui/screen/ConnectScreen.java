@@ -6,7 +6,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.network.handler.ClientLoginNetworkHandler;
 import net.minecraft.client.options.ServerListEntry;
@@ -17,6 +16,7 @@ import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_0818095;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -131,9 +131,9 @@ public class ConnectScreen extends Screen {
 
     @Override
     protected void init() {
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")) {
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 ConnectScreen.this.aborted = true;
                 if (ConnectScreen.this.connection != null) {
                     ConnectScreen.this.connection.disconnect(new TranslatableText("connect.aborted"));

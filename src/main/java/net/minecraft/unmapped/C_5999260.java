@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Predicate;
@@ -838,7 +839,7 @@ public class C_5999260 extends AnimalEntity {
 
         public C_2736104(C_5999260 c_5999260) {
             this.f_4201367 = c_5999260;
-            this.setControls(7);
+            this.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310, Goal.C_6614172.f_8551593));
         }
 
         @Override
@@ -1050,7 +1051,7 @@ public class C_5999260 extends AnimalEntity {
         private int f_3384432;
 
         public C_9982815() {
-            this.setControls(1);
+            this.setControls(EnumSet.of(Goal.C_6614172.f_0740888));
         }
 
         @Override

@@ -27,11 +27,13 @@ public class DifficultyS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.difficulty = Difficulty.byId(packetByteBuf.readUnsignedByte());
+        this.locked = packetByteBuf.readBoolean();
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeByte(this.difficulty.getId());
+        packetByteBuf.writeBoolean(this.locked);
     }
 
     @Environment(EnvType.CLIENT)

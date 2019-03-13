@@ -26,6 +26,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
@@ -39,6 +40,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.explosion.Explosion;
 
 public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvider {
     public static final EnumProperty<BedPart> PART = net.minecraft.state.property.Properties.BED_PART;
@@ -58,6 +60,10 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         super(properties);
         this.color = dyeColor;
         this.setDefaultState(this.stateDefinition.any().set(PART, BedPart.FOOT).set(OCCUPIED, false));
+    }
+
+    public static boolean m_4780978(BlockState blockState) {
+        return blockState.is(BlockTags.f_9902330) && blockState.get(PART) == BedPart.FOOT;
     }
 
     @Override
@@ -99,19 +105,11 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
                 world.setBlockState(blockPos, blockState, 4);
             }
 
-            PlayerEntity.SleepAllowedStatus sleepAllowedStatus = playerEntity.trySleep(blockPos);
-            if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.OK) {
-                return true;
-            }
-
-            if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.NOT_POSSIBLE_NOW) {
-                playerEntity.addMessage(new TranslatableText("block.minecraft.bed.no_sleep"), true);
-            } else if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.NOT_SAFE) {
-                playerEntity.addMessage(new TranslatableText("block.minecraft.bed.not_safe"), true);
-            } else if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.TOO_FAR_AWAY) {
-                playerEntity.addMessage(new TranslatableText("block.minecraft.bed.too_far_away"), true);
-            }
-
+            playerEntity.trySleep(blockPos).ifLeft(sleepAllowedStatus -> {
+                if (sleepAllowedStatus != null) {
+                    playerEntity.addMessage(sleepAllowedStatus.m_6624867(), true);
+                }
+            });
             return true;
         } else {
             world.removeBlock(blockPos);
@@ -120,7 +118,9 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
                 world.removeBlock(blockPos2);
             }
 
-            world.explode(null, DamageSource.m_4023993(), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0F, true, true);
+            world.explode(
+                null, DamageSource.m_4023993(), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0F, true, Explosion.C_0195050.f_5680471
+            );
             return true;
         }
     }

@@ -11,11 +11,10 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BlockUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -42,12 +41,12 @@ public class BlockUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(float f, long l) {
+    public void render(long l) {
         long m = this.minecraft.world.getTime();
-        PlayerEntity playerEntity = this.minecraft.player;
-        double d = MathHelper.m_4848186(f, playerEntity.prevX, playerEntity.x);
-        double e = MathHelper.m_4848186(f, playerEntity.prevY, playerEntity.y);
-        double g = MathHelper.m_4848186(f, playerEntity.prevZ, playerEntity.z);
+        Camera camera = this.minecraft.gameRenderer.m_8594964();
+        double d = camera.m_0477329().x;
+        double e = camera.m_0477329().y;
+        double f = camera.m_0477329().z;
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,
@@ -59,7 +58,7 @@ public class BlockUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
         GlStateManager.disableTexture();
         GlStateManager.depthMask(false);
         int i = 200;
-        double h = 0.0025;
+        double g = 0.0025;
         Set<BlockPos> set = Sets.newHashSet();
         Map<BlockPos, Integer> map = Maps.newHashMap();
         Iterator<Entry<Long, Map<BlockPos, Integer>>> iterator = this.updates.entrySet().iterator();
@@ -81,7 +80,7 @@ public class BlockUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
                                 .expand(0.002)
                                 .contract(0.0025 * n)
                                 .moved(blockPos.getX(), blockPos.getY(), blockPos.getZ())
-                                .moved(-d, -e, -g),
+                                .moved(-d, -e, -f),
                             1.0F,
                             1.0F,
                             1.0F,
@@ -96,7 +95,7 @@ public class BlockUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
         for (Entry<BlockPos, Integer> entry3 : map.entrySet()) {
             BlockPos blockPos2 = entry3.getKey();
             Integer integer2 = entry3.getValue();
-            DebugRenderer.renderText(String.valueOf(integer2), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), f, -1);
+            DebugRenderer.renderText(String.valueOf(integer2), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), -1);
         }
 
         GlStateManager.depthMask(true);

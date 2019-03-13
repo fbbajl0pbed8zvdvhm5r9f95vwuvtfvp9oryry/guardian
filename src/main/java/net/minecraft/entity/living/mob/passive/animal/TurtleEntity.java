@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
 import com.google.common.collect.Sets;
+import java.util.EnumSet;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -288,7 +289,7 @@ public class TurtleEntity extends AnimalEntity {
     @Override
     public void mobTick() {
         super.mobTick();
-        if (this.isDiggingSand() && this.sandDiggingCounter >= 1 && this.sandDiggingCounter % 5 == 0) {
+        if (this.isAlive() && this.isDiggingSand() && this.sandDiggingCounter >= 1 && this.sandDiggingCounter % 5 == 0) {
             BlockPos blockPos = new BlockPos(this);
             if (this.world.getBlockState(blockPos.down()).getBlock() == Blocks.SAND) {
                 this.world.doEvent(2001, blockPos, Block.serialize(Blocks.SAND.defaultState()));
@@ -299,7 +300,7 @@ public class TurtleEntity extends AnimalEntity {
     @Override
     protected void onGrowUp() {
         super.onGrowUp();
-        if (this.world.getGameRules().getBoolean("doMobLoot")) {
+        if (!this.isBaby() && this.world.getGameRules().getBoolean("doMobLoot")) {
             this.dropItem(Items.SCUTE, 1);
         }
     }
@@ -493,7 +494,7 @@ public class TurtleEntity extends AnimalEntity {
             this.turtle = turtleEntity;
             this.speed = d;
             this.food = Sets.newHashSet(item);
-            this.setControls(3);
+            this.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310));
         }
 
         @Override
@@ -686,8 +687,8 @@ public class TurtleEntity extends AnimalEntity {
         }
 
         @Override
-        protected PathFinder createPathFinder() {
-            return new PathFinder(new TurtleNodeEvaluator());
+        protected PathFinder createPathFinder(int i) {
+            return new PathFinder(new TurtleNodeEvaluator(), i);
         }
 
         @Override

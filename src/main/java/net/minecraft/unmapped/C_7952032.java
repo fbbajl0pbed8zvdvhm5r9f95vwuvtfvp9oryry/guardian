@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.particle.Particle;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.render.Camera;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -18,7 +18,7 @@ public class C_7952032 extends Particle {
     }
 
     @Override
-    public final void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+    public final void render(BufferBuilder bufferBuilder, Camera camera, float f, float g, float h, float i, float j, float k) {
     }
 
     @Override

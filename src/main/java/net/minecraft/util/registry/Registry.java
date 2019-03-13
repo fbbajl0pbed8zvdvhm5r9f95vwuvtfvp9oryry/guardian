@@ -39,12 +39,17 @@ import net.minecraft.stat.StatType;
 import net.minecraft.stat.Stats;
 import net.minecraft.unmapped.C_1533903;
 import net.minecraft.unmapped.C_2686800;
+import net.minecraft.unmapped.C_2900586;
 import net.minecraft.unmapped.C_3564615;
 import net.minecraft.unmapped.C_3914457;
+import net.minecraft.unmapped.C_4402181;
 import net.minecraft.unmapped.C_5169260;
+import net.minecraft.unmapped.C_5523643;
 import net.minecraft.unmapped.C_5703211;
 import net.minecraft.unmapped.C_7594746;
 import net.minecraft.unmapped.C_8763705;
+import net.minecraft.unmapped.C_9566064;
+import net.minecraft.unmapped.C_9625670;
 import net.minecraft.util.IdObjectIterable;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
@@ -108,6 +113,15 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
     public static final DefaultedIdRegistry<C_2686800> f_6709405 = m_5840002(
         "villager_profession", new DefaultedIdRegistry<>("none"), () -> C_2686800.f_1799754
     );
+    public static final DefaultedIdRegistry<C_4402181> f_8653272 = m_5840002(
+        "point_of_interest_type", new DefaultedIdRegistry<>("unemployed"), () -> C_4402181.f_5489341
+    );
+    public static final DefaultedIdRegistry<C_9625670<?>> f_5665685 = m_5840002(
+        "memory_module_type", new DefaultedIdRegistry<>("dummy"), () -> C_9625670.f_0029631
+    );
+    public static final DefaultedIdRegistry<C_5523643<?>> f_7115271 = m_5840002("sensor_type", new DefaultedIdRegistry<>("dummy"), () -> C_5523643.f_9428606);
+    public static final IdRegistry<C_9566064> f_4612502 = m_5840002("schedule", new IdRegistry<>(), () -> C_9566064.f_3897524);
+    public static final IdRegistry<C_2900586> f_9914554 = m_5840002("activity", new IdRegistry<>(), () -> C_2900586.f_9760839);
 
     private static <T> void m_8888841(String string, Supplier<T> supplier) {
         f_7190678.put(new Identifier(string), supplier);

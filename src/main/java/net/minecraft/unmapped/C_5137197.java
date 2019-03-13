@@ -1,6 +1,8 @@
 package net.minecraft.unmapped;
 
+import java.util.EnumSet;
 import net.minecraft.entity.ai.goal.GoToBlockGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.tag.BlockTags;
@@ -14,7 +16,7 @@ public class C_5137197 extends GoToBlockGoal {
         super(ocelotEntity, d, i, 6);
         this.f_4323940 = ocelotEntity;
         this.lowestY = -2;
-        this.setControls(5);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_8551593, Goal.C_6614172.f_0740888));
     }
 
     @Override

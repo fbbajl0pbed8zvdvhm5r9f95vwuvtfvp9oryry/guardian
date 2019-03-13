@@ -6,7 +6,6 @@ import java.net.URL;
 import java.util.Map;
 import java.util.Timer;
 import java.util.UUID;
-import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -54,24 +53,6 @@ public class Snooper {
     public void putFixed(String string, Object object) {
         synchronized (this.lock) {
             this.fixedData.put(string, object);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Map<String, String> getAll() {
-        Map<String, String> map = Maps.newLinkedHashMap();
-        synchronized (this.lock) {
-            this.populate();
-
-            for (Entry<String, Object> entry : this.fixedData.entrySet()) {
-                map.put(entry.getKey(), entry.getValue().toString());
-            }
-
-            for (Entry<String, Object> entry2 : this.dynamicData.entrySet()) {
-                map.put(entry2.getKey(), entry2.getValue().toString());
-            }
-
-            return map;
         }
     }
 

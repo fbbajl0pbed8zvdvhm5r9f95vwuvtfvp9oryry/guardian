@@ -118,6 +118,11 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
         return Math.max(0, this.getHeight() - (this.maxY - this.minY - 4));
     }
 
+    public void scrollToEntry(int i) {
+        this.scrollAmount = i * this.entryHeight + this.entryHeight / 2 - (this.maxY - this.minY) / 2;
+        this.capScrolling();
+    }
+
     public int getScrollAmount() {
         return (int)this.scrollAmount;
     }
@@ -250,7 +255,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
 
             if (j != -1 && this.entryClicked(j, i, d, e)) {
                 if (this.getChildren().size() > j) {
-                    this.setFocused(this.getChildren().get(j));
+                    this.m_2748959(this.getChildren().get(j));
                 }
 
                 this.setDragging(true);
@@ -307,23 +312,43 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
     }
 
     @Override
-    public boolean mouseScrolled(double d) {
+    public boolean mouseScrolled(double d, double e, double f) {
         if (!this.isVisible()) {
             return false;
         }
 
-        this.scrollAmount = this.scrollAmount - d * this.entryHeight / 2.0;
+        this.scrollAmount = this.scrollAmount - f * this.entryHeight / 2.0;
         return true;
     }
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        return !this.isVisible() ? false : super.keyPressed(i, j, k);
+        if (!this.isVisible()) {
+            return false;
+        } else if (super.keyPressed(i, j, k)) {
+            return true;
+        } else if (i == 264) {
+            this.m_4868929(1);
+            return true;
+        } else if (i == 265) {
+            this.m_4868929(-1);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    protected void m_4868929(int i) {
     }
 
     @Override
     public boolean charTyped(char c, int i) {
         return !this.isVisible() ? false : super.charTyped(c, i);
+    }
+
+    @Override
+    public boolean m_7947581(double d, double e) {
+        return this.isMouseInList(d, e);
     }
 
     public int getRowWidth() {
@@ -345,23 +370,31 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
             if (this.renderSelectionHighlight && this.isEntrySelected(n)) {
                 int q = this.minX + this.width / 2 - this.getRowWidth() / 2;
                 int r = this.minX + this.width / 2 + this.getRowWidth() / 2;
-                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.disableTexture();
-                bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-                bufferBuilder.vertex(q, o + p + 2, 0.0).texture(0.0, 1.0).color(128, 128, 128, 255).nextVertex();
-                bufferBuilder.vertex(r, o + p + 2, 0.0).texture(1.0, 1.0).color(128, 128, 128, 255).nextVertex();
-                bufferBuilder.vertex(r, o - 2, 0.0).texture(1.0, 0.0).color(128, 128, 128, 255).nextVertex();
-                bufferBuilder.vertex(q, o - 2, 0.0).texture(0.0, 0.0).color(128, 128, 128, 255).nextVertex();
-                bufferBuilder.vertex(q + 1, o + p + 1, 0.0).texture(0.0, 1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(r - 1, o + p + 1, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(r - 1, o - 1, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(q + 1, o - 1, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).nextVertex();
+                float g = this.m_5773187() ? 1.0F : 0.5F;
+                GlStateManager.color4f(g, g, g, 1.0F);
+                bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+                bufferBuilder.vertex(q, o + p + 2, 0.0).nextVertex();
+                bufferBuilder.vertex(r, o + p + 2, 0.0).nextVertex();
+                bufferBuilder.vertex(r, o - 2, 0.0).nextVertex();
+                bufferBuilder.vertex(q, o - 2, 0.0).nextVertex();
+                tessellator.end();
+                GlStateManager.color4f(0.0F, 0.0F, 0.0F, 1.0F);
+                bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+                bufferBuilder.vertex(q + 1, o + p + 1, 0.0).nextVertex();
+                bufferBuilder.vertex(r - 1, o + p + 1, 0.0).nextVertex();
+                bufferBuilder.vertex(r - 1, o - 1, 0.0).nextVertex();
+                bufferBuilder.vertex(q + 1, o - 1, 0.0).nextVertex();
                 tessellator.end();
                 GlStateManager.enableTexture();
             }
 
             this.renderEntry(n, i, o, p, k, l, f);
         }
+    }
+
+    protected boolean m_5773187() {
+        return false;
     }
 
     protected int getScrollbarPosition() {

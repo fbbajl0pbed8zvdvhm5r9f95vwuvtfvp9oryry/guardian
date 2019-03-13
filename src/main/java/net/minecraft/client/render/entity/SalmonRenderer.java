@@ -14,7 +14,7 @@ public class SalmonRenderer extends MobRenderer<SalmonEntity, SalmonModel<Salmon
     private static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/fish/salmon.png");
 
     public SalmonRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new SalmonModel<>(), 0.2F);
+        super(entityRenderDispatcher, new SalmonModel<>(), 0.4F);
     }
 
     @Nullable

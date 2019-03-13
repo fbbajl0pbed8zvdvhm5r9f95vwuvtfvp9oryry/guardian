@@ -36,7 +36,7 @@ public class EnderPearlItem extends Item {
         if (!world.isClient) {
             EnderPearlEntity enderPearlEntity = new EnderPearlEntity(world, playerEntity);
             enderPearlEntity.m_1542175(itemStack);
-            enderPearlEntity.setVelocity(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 1.5F, 1.0F);
+            enderPearlEntity.m_0174833(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 1.5F, 1.0F);
             world.addEntity(enderPearlEntity);
         }
 

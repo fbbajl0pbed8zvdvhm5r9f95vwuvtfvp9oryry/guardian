@@ -43,7 +43,9 @@ import net.minecraft.network.packet.c2s.play.SelectTradeC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.StructureBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
+import net.minecraft.unmapped.C_7489071;
 import net.minecraft.unmapped.C_8588874;
+import net.minecraft.unmapped.C_9895931;
 
 public interface ServerPlayPacketHandler extends PacketHandler {
     void handleArmSwing(ArmSwingC2SPacket armSwingC2SPacket);
@@ -128,5 +130,9 @@ public interface ServerPlayPacketHandler extends PacketHandler {
 
     @Environment(EnvType.CLIENT)
     void m_0812635(C_8588874 c_8588874);
+
+    void m_7884313(C_7489071 c_7489071);
+
+    void m_0879988(C_9895931 c_9895931);
 }
 

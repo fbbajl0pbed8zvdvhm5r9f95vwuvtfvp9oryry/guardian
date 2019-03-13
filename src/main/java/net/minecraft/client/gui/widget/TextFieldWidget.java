@@ -289,7 +289,7 @@ public class TextFieldWidget extends GuiElement implements Widget, GuiEventListe
                     case 266:
                     case 267:
                     default:
-                        return i != 256;
+                        return false;
                     case 261:
                         if (this.editable) {
                             this.m_3825263(1);
@@ -501,7 +501,12 @@ public class TextFieldWidget extends GuiElement implements Widget, GuiEventListe
 
     @Override
     public boolean m_9957849() {
-        return true;
+        return this.visible && this.editable;
+    }
+
+    @Override
+    public boolean m_7947581(double d, double e) {
+        return this.visible && d >= this.x && d < this.x + this.width && e >= this.y && e < this.y + this.height;
     }
 
     public void setFocused(boolean bl) {

@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
@@ -16,7 +17,7 @@ public class HorseBondWithPlayerGoal extends Goal {
     public HorseBondWithPlayerGoal(HorseBaseEntity horseBaseEntity, double d) {
         this.horse = horseBaseEntity;
         this.speed = d;
-        this.setControls(1);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_0740888));
     }
 
     @Override

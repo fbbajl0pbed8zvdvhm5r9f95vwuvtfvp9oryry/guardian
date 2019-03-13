@@ -12,6 +12,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_5708222;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsScreen extends RealmsGuiEventListener {
@@ -161,11 +162,11 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
         return this.proxy.m_0783198(realmsGuiEventListener);
     }
 
-    public void buttonsAdd(RealmsButton realmsButton) {
-        this.proxy.removeButton(realmsButton);
+    public void buttonsAdd(C_5708222<?> c_5708222) {
+        this.proxy.removeButton(c_5708222);
     }
 
-    public List<RealmsButton> buttons() {
+    public List<C_5708222<?>> buttons() {
         return this.proxy.getButtons();
     }
 
@@ -175,10 +176,6 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
 
     protected void focusOn(RealmsGuiEventListener realmsGuiEventListener) {
         this.proxy.m_2748959(realmsGuiEventListener.getProxy());
-    }
-
-    public void focusNext() {
-        this.proxy.m_6816632();
     }
 
     public RealmsEditBox newEditBox(int i, int j, int k, int l, int m) {

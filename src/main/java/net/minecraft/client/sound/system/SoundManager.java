@@ -16,6 +16,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.Sound;
 import net.minecraft.client.sound.SoundContainer;
@@ -23,7 +24,6 @@ import net.minecraft.client.sound.SoundEventListener;
 import net.minecraft.client.sound.SoundListDeserializer;
 import net.minecraft.client.sound.SoundPool;
 import net.minecraft.client.sound.instance.SoundInstance;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
@@ -166,8 +166,8 @@ public class SoundManager extends C_0318732<SoundManager.C_6378332> {
         this.engine.playLater(soundInstance, i);
     }
 
-    public void updateListener(PlayerEntity playerEntity, float f) {
-        this.engine.update(playerEntity, f);
+    public void updateListener(Camera camera) {
+        this.engine.update(camera);
     }
 
     public void pause() {

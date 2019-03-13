@@ -45,6 +45,13 @@ public class SectionPos extends Vec3i {
         return i & 15;
     }
 
+    public static short blockToLocalPos(BlockPos blockPos) {
+        int i = blockToLocalCoord(blockPos.getX());
+        int j = blockToLocalCoord(blockPos.getY());
+        int k = blockToLocalCoord(blockPos.getZ());
+        return (short)(i << 8 | k << 4 | j);
+    }
+
     public static int sectionToBlockCoord(int i) {
         return i << 4;
     }

@@ -24,14 +24,22 @@ public abstract class C_5110042 extends StructurePiece {
     private final List<C_6425454> f_3056413 = Lists.newArrayList();
     private final StructureManager f_3044585;
 
-    public C_5110042(C_5169260 c_5169260, StructureManager structureManager, C_3694724 c_3694724, BlockPos blockPos, int i, BlockRotation blockRotation) {
+    public C_5110042(
+        C_5169260 c_5169260,
+        StructureManager structureManager,
+        C_3694724 c_3694724,
+        BlockPos blockPos,
+        int i,
+        BlockRotation blockRotation,
+        StructureBox structureBox
+    ) {
         super(c_5169260, 0);
         this.f_3044585 = structureManager;
         this.f_0436317 = c_3694724;
         this.f_7751522 = blockPos;
         this.f_1504184 = i;
         this.f_2203899 = blockRotation;
-        this.bounds = c_3694724.m_6175559(structureManager, blockPos, blockRotation);
+        this.bounds = structureBox;
     }
 
     public C_5110042(StructureManager structureManager, NbtCompound nbtCompound, C_5169260 c_5169260) {
@@ -84,7 +92,7 @@ public abstract class C_5110042 extends StructurePiece {
 
     @Override
     public String toString() {
-        return String.format("<%s | %s | %s>", this.getClass().getSimpleName(), this.f_7751522, this.f_2203899);
+        return String.format("<%s | %s | %s | %s>", this.getClass().getSimpleName(), this.f_7751522, this.f_2203899, this.f_0436317);
     }
 
     public C_3694724 m_8508731() {

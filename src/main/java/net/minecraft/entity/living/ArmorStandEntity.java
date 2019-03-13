@@ -425,8 +425,9 @@ public class ArmorStandEntity extends LivingEntity {
             }
 
             boolean bl = damageSource.getSource() instanceof AbstractArrowEntity;
-            boolean bl2 = "player".equals(damageSource.getName());
-            if (!bl2 && !bl) {
+            boolean bl2 = bl && ((AbstractArrowEntity)damageSource.getSource()).m_2949724() > 0;
+            boolean bl3 = "player".equals(damageSource.getName());
+            if (!bl3 && !bl) {
                 return false;
             }
 
@@ -438,7 +439,7 @@ public class ArmorStandEntity extends LivingEntity {
                 this.playBreakSound();
                 this.addBreakingParticles();
                 this.remove();
-                return false;
+                return bl2;
             }
 
             long l = this.world.getTime();

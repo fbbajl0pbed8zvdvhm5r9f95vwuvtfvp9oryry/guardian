@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.OptionsScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.realms.RealmsBridge;
+import net.minecraft.unmapped.C_0818095;
 import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
@@ -15,72 +15,28 @@ public class GameMenuScreen extends Screen {
     protected void init() {
         int i = -16;
         int j = 98;
-        ButtonWidget buttonWidget = this.addButton(
-            new ButtonWidget(this.width / 2 - 102, this.height / 4 + 120 + -16, 204, 20, I18n.translate("menu.returnToMenu")) {
-                @Override
-                public void click(double d, double e) {
-                    boolean bl = GameMenuScreen.this.minecraft.isIntegratedServerRunning();
-                    boolean bl2 = GameMenuScreen.this.minecraft.isConnectedToRealms();
-                    this.active = false;
-                    GameMenuScreen.this.minecraft.world.disconnect();
-                    if (bl) {
-                        GameMenuScreen.this.minecraft.m_5835499(new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
-                    } else {
-                        GameMenuScreen.this.minecraft.m_7845933();
-                    }
-
-                    if (bl) {
-                        GameMenuScreen.this.minecraft.openScreen(new TitleScreen());
-                    } else if (bl2) {
-                        RealmsBridge realmsBridge = new RealmsBridge();
-                        realmsBridge.switchToRealms(new TitleScreen());
-                    } else {
-                        GameMenuScreen.this.minecraft.openScreen(new MultiplayerScreen(new TitleScreen()));
-                    }
-                }
-            }
-        );
-        if (!this.minecraft.isIntegratedServerRunning()) {
-            buttonWidget.setMessage(I18n.translate("menu.disconnect"));
-        }
-
-        this.addButton(new ButtonWidget(this.width / 2 - 102, this.height / 4 + 24 + -16, 204, 20, I18n.translate("menu.returnToGame")) {
+        this.addButton(new C_0818095(this.width / 2 - 102, this.height / 4 + 24 + -16, 204, 20, I18n.translate("menu.returnToGame")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 GameMenuScreen.this.minecraft.openScreen(null);
                 GameMenuScreen.this.minecraft.mouseHandler.grabMouse();
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 102, this.height / 4 + 96 + -16, 98, 20, I18n.translate("menu.options")) {
+        this.addButton(new C_0818095(this.width / 2 - 102, this.height / 4 + 48 + -16, 98, 20, I18n.translate("gui.advancements")) {
             @Override
-            public void click(double d, double e) {
-                GameMenuScreen.this.minecraft.openScreen(new OptionsScreen(GameMenuScreen.this, GameMenuScreen.this.minecraft.options));
-            }
-        });
-        ButtonWidget buttonWidget2 = this.addButton(
-            new ButtonWidget(this.width / 2 + 4, this.height / 4 + 96 + -16, 98, 20, I18n.translate("menu.shareToLan")) {
-                @Override
-                public void click(double d, double e) {
-                    GameMenuScreen.this.minecraft.openScreen(new OpenToLanScreen(GameMenuScreen.this));
-                }
-            }
-        );
-        buttonWidget2.active = this.minecraft.isSingleplayer() && !this.minecraft.getServer().isPublished();
-        this.addButton(new ButtonWidget(this.width / 2 - 102, this.height / 4 + 48 + -16, 98, 20, I18n.translate("gui.advancements")) {
-            @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 GameMenuScreen.this.minecraft.openScreen(new AdvancementsScreen(GameMenuScreen.this.minecraft.player.networkHandler.getAdvancements()));
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 + 4, this.height / 4 + 48 + -16, 98, 20, I18n.translate("gui.stats")) {
+        this.addButton(new C_0818095(this.width / 2 + 4, this.height / 4 + 48 + -16, 98, 20, I18n.translate("gui.stats")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 GameMenuScreen.this.minecraft.openScreen(new StatsScreen(GameMenuScreen.this, GameMenuScreen.this.minecraft.player.getStats()));
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 102, this.height / 4 + 72 + -16, 98, 20, I18n.translate("menu.sendFeedback")) {
+        this.addButton(new C_0818095(this.width / 2 - 102, this.height / 4 + 72 + -16, 98, 20, I18n.translate("menu.sendFeedback")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 GameMenuScreen.this.minecraft.openScreen(new ConfirmChatLinkScreen((bl, i) -> {
                     if (bl) {
                         Utils.getOS().openUri("https://aka.ms/snapshotfeedback?ref=game");
@@ -90,9 +46,9 @@ public class GameMenuScreen extends Screen {
                 }, "https://aka.ms/snapshotfeedback?ref=game", 0, true));
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 + 4, this.height / 4 + 72 + -16, 98, 20, I18n.translate("menu.reportBugs")) {
+        this.addButton(new C_0818095(this.width / 2 + 4, this.height / 4 + 72 + -16, 98, 20, I18n.translate("menu.reportBugs")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 GameMenuScreen.this.minecraft.openScreen(new ConfirmChatLinkScreen((bl, i) -> {
                     if (bl) {
                         Utils.getOS().openUri("https://aka.ms/snapshotbugs?ref=game");
@@ -102,6 +58,45 @@ public class GameMenuScreen extends Screen {
                 }, "https://aka.ms/snapshotbugs?ref=game", 0, true));
             }
         });
+        this.addButton(new C_0818095(this.width / 2 - 102, this.height / 4 + 96 + -16, 98, 20, I18n.translate("menu.options")) {
+            @Override
+            public void m_9319498() {
+                GameMenuScreen.this.minecraft.openScreen(new OptionsScreen(GameMenuScreen.this, GameMenuScreen.this.minecraft.options));
+            }
+        });
+        C_0818095 c_0818095 = this.addButton(new C_0818095(this.width / 2 + 4, this.height / 4 + 96 + -16, 98, 20, I18n.translate("menu.shareToLan")) {
+            @Override
+            public void m_9319498() {
+                GameMenuScreen.this.minecraft.openScreen(new OpenToLanScreen(GameMenuScreen.this));
+            }
+        });
+        c_0818095.active = this.minecraft.isSingleplayer() && !this.minecraft.getServer().isPublished();
+        C_0818095 c_08180952 = this.addButton(new C_0818095(this.width / 2 - 102, this.height / 4 + 120 + -16, 204, 20, I18n.translate("menu.returnToMenu")) {
+            @Override
+            public void m_9319498() {
+                boolean bl = GameMenuScreen.this.minecraft.isIntegratedServerRunning();
+                boolean bl2 = GameMenuScreen.this.minecraft.isConnectedToRealms();
+                this.active = false;
+                GameMenuScreen.this.minecraft.world.disconnect();
+                if (bl) {
+                    GameMenuScreen.this.minecraft.m_5835499(new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
+                } else {
+                    GameMenuScreen.this.minecraft.m_7845933();
+                }
+
+                if (bl) {
+                    GameMenuScreen.this.minecraft.openScreen(new TitleScreen());
+                } else if (bl2) {
+                    RealmsBridge realmsBridge = new RealmsBridge();
+                    realmsBridge.switchToRealms(new TitleScreen());
+                } else {
+                    GameMenuScreen.this.minecraft.openScreen(new MultiplayerScreen(new TitleScreen()));
+                }
+            }
+        });
+        if (!this.minecraft.isIntegratedServerRunning()) {
+            c_08180952.setMessage(I18n.translate("menu.disconnect"));
+        }
     }
 
     @Override

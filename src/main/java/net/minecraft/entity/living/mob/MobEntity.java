@@ -19,6 +19,7 @@ import net.minecraft.entity.ai.control.BodyControl;
 import net.minecraft.entity.ai.control.JumpControl;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MovementControl;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.PathBlockingType;
@@ -54,6 +55,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.tag.Tag;
+import net.minecraft.unmapped.C_2992739;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
@@ -290,9 +292,9 @@ public abstract class MobEntity extends LivingEntity {
             if (this.ticks % 5 == 0) {
                 boolean bl = !(this.getControllingPassenger() instanceof MobEntity);
                 boolean bl2 = !(this.getMount() instanceof BoatEntity);
-                this.goalSelector.setControlFlag(1, bl);
-                this.goalSelector.setControlFlag(4, bl && bl2);
-                this.goalSelector.setControlFlag(2, bl);
+                this.goalSelector.setControlFlag(Goal.C_6614172.f_0740888, bl);
+                this.goalSelector.setControlFlag(Goal.C_6614172.f_8551593, bl && bl2);
+                this.goalSelector.setControlFlag(Goal.C_6614172.f_7007310, bl);
             }
         }
     }
@@ -474,7 +476,7 @@ public abstract class MobEntity extends LivingEntity {
     public void mobTick() {
         super.mobTick();
         this.world.m_6826177().push("looting");
-        if (!this.world.isClient && this.canPickupLoot() && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
+        if (!this.world.isClient && this.canPickupLoot() && this.isAlive() && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
             for (ItemEntity itemEntity : this.world.m_8025410(ItemEntity.class, this.getShape().grown(1.0, 0.0, 1.0))) {
                 if (!itemEntity.removed && !itemEntity.getItem().isEmpty() && !itemEntity.hasPickUpDelay()) {
                     this.updateInventory(itemEntity);
@@ -612,6 +614,11 @@ public abstract class MobEntity extends LivingEntity {
         this.jumpControl.tick();
         this.world.m_6826177().pop();
         this.world.m_6826177().pop();
+        this.m_8279466();
+    }
+
+    protected void m_8279466() {
+        C_2992739.m_4377402(this.world, this, this.goalSelector);
     }
 
     protected void mobAiTick() {
@@ -936,7 +943,9 @@ public abstract class MobEntity extends LivingEntity {
 
     @Override
     public final boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
-        if (this.getLeashHolder() == playerEntity) {
+        if (!this.isAlive()) {
+            return false;
+        } else if (this.getLeashHolder() == playerEntity) {
             this.detachLeash(true, !playerEntity.abilities.creativeMode);
             return true;
         } else {
@@ -974,10 +983,6 @@ public abstract class MobEntity extends LivingEntity {
 
     public float m_4022766() {
         return this.f_5981580;
-    }
-
-    public void m_8279466() {
-        this.f_5981580 = -1.0F;
     }
 
     public boolean m_8231760() {

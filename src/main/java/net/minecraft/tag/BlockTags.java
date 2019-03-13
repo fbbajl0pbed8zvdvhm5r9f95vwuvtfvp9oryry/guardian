@@ -58,6 +58,24 @@ public class BlockTags {
     public static final Tag<Block> f_4433530 = register("signs");
     public static final Tag<Block> f_6418310 = register("dragon_immune");
     public static final Tag<Block> f_1790247 = register("wither_immune");
+    public static final Tag<Block> f_6317221 = register("unemployed_poi");
+    public static final Tag<Block> f_5876102 = register("armorer_poi");
+    public static final Tag<Block> f_7389287 = register("butcher_poi");
+    public static final Tag<Block> f_0426256 = register("cartographer_poi");
+    public static final Tag<Block> f_6865665 = register("cleric_poi");
+    public static final Tag<Block> f_7809702 = register("farmer_poi");
+    public static final Tag<Block> f_6295816 = register("fisherman_poi");
+    public static final Tag<Block> f_4763449 = register("fletcher_poi");
+    public static final Tag<Block> f_4289054 = register("leatherworker_poi");
+    public static final Tag<Block> f_9657529 = register("librarian_poi");
+    public static final Tag<Block> f_5361586 = register("mason_poi");
+    public static final Tag<Block> f_2999114 = register("nitwit_poi");
+    public static final Tag<Block> f_1249002 = register("shepherd_poi");
+    public static final Tag<Block> f_6748258 = register("toolsmith_poi");
+    public static final Tag<Block> f_5180388 = register("weaponsmith_poi");
+    public static final Tag<Block> f_0709336 = register("job_site_poi");
+    public static final Tag<Block> f_4136889 = register("meeting_site_poi");
+    public static final Tag<Block> f_9097172 = register("points_of_interest");
 
     public static void reset(TagCollection<Block> tagCollection) {
         all = tagCollection;

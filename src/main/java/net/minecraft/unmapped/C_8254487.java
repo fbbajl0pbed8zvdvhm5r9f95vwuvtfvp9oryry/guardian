@@ -291,20 +291,7 @@ public class C_8254487 {
                     new Identifier("village/savanna/villagers"),
                     new Identifier("empty"),
                     ImmutableList.of(
-                        new Pair<>(new C_2328505("village/plains/villagers/nitwit"), 1),
-                        new Pair<>(new C_2328505("village/plains/villagers/unemployed"), 7),
-                        new Pair<>(new C_2328505("village/plains/villagers/armorer"), 1),
-                        new Pair<>(new C_2328505("village/plains/villagers/butcher"), 2),
-                        new Pair<>(new C_2328505("village/plains/villagers/cartographer"), 1),
-                        new Pair<>(new C_2328505("village/plains/villagers/cleric"), 1),
-                        new Pair<>(new C_2328505("village/plains/villagers/farmer"), 8),
-                        new Pair<>(new C_2328505("village/plains/villagers/fishermen"), 3),
-                        new Pair<>(new C_2328505("village/plains/villagers/fletcher"), 2),
-                        new Pair<>(new C_2328505("village/plains/villagers/leatherworker"), 3),
-                        new Pair<>(new C_2328505("village/plains/villagers/librarian"), 2),
-                        new Pair<>(new C_2328505("village/plains/villagers/shepherd"), 3),
-                        new Pair<>(new C_2328505("village/plains/villagers/toolsmith"), 4),
-                        new Pair<>(new C_2328505("village/plains/villagers/weaponsmith"), 1)
+                        new Pair<>(new C_2328505("village/savanna/villagers/nitwit"), 1), new Pair<>(new C_2328505("village/savanna/villagers/unemployed"), 10)
                     ),
                     C_6553606.C_2272876.f_0822411
                 )
@@ -316,19 +303,7 @@ public class C_8254487 {
                     new Identifier("empty"),
                     ImmutableList.of(
                         new Pair<>(new C_2328505("village/savanna/zombie/villagers/nitwit"), 1),
-                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/unemployed"), 7),
-                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/armorer"), 1),
-                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/butcher"), 2),
-                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/cartographer"), 1),
-                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/cleric"), 1),
-                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/farmer"), 8),
-                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/fishermen"), 3),
-                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/fletcher"), 2),
-                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/leatherworker"), 3),
-                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/librarian"), 2),
-                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/shepherd"), 3),
-                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/toolsmith"), 4),
-                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/weaponsmith"), 1)
+                        new Pair<>(new C_2328505("village/savanna/zombie/villagers/unemployed"), 10)
                     ),
                     C_6553606.C_2272876.f_0822411
                 )

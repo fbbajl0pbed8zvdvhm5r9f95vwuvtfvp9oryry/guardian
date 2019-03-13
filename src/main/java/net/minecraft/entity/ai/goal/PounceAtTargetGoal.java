@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.Vec3d;
@@ -12,7 +13,7 @@ public class PounceAtTargetGoal extends Goal {
     public PounceAtTargetGoal(MobEntity mobEntity, float f) {
         this.mob = mobEntity;
         this.speed = f;
-        this.setControls(5);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_8551593, Goal.C_6614172.f_0740888));
     }
 
     @Override

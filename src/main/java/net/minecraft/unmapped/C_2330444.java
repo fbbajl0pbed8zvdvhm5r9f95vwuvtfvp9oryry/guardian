@@ -4,22 +4,21 @@ import com.google.common.collect.Lists;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.ListWidget;
+import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.source.BiomeSourceType;
+import org.apache.commons.lang3.ArrayUtils;
 
 @Environment(EnvType.CLIENT)
 public class C_2330444 extends Screen {
@@ -32,9 +31,9 @@ public class C_2330444 extends Screen {
     private final List<Identifier> f_2340390 = Lists.newArrayList();
     private final Identifier[] f_8693590 = new Identifier[Registry.BIOME.keySet().size()];
     private String f_2099059;
-    private C_2330444.C_6216142 f_7471771;
+    private C_2330444.C_1060512 f_7471771;
     private int f_3691505;
-    private ButtonWidget f_4765971;
+    private C_0818095 f_4765971;
 
     public C_2330444(CreateWorldScreen createWorldScreen, NbtCompound nbtCompound) {
         this.f_5124542 = createWorldScreen;
@@ -98,20 +97,12 @@ public class C_2330444 extends Screen {
         return nbtCompound;
     }
 
-    @Nullable
-    @Override
-    public GuiEventListener getFocused() {
-        return this.f_7471771;
-    }
-
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.f_2099059 = I18n.translate("createWorld.customize.buffet.title");
-        this.f_7471771 = new C_2330444.C_6216142();
-        this.children.add(this.f_7471771);
         this.addButton(
-            new ButtonWidget(
+            new C_0818095(
                 (this.width - 200) / 2,
                 40,
                 200,
@@ -121,7 +112,7 @@ public class C_2330444 extends Screen {
                     + I18n.translate(Utils.makeTranslationKey("generator", f_3873140.get(this.f_3691505)))
             ) {
                 @Override
-                public void click(double d, double e) {
+                public void m_9319498() {
                     C_2330444.this.f_3691505++;
                     if (C_2330444.this.f_3691505 >= C_2330444.f_3873140.size()) {
                         C_2330444.this.f_3691505 = 0;
@@ -135,16 +126,18 @@ public class C_2330444 extends Screen {
                 }
             }
         );
-        this.f_4765971 = this.addButton(new ButtonWidget(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("gui.done")) {
+        this.f_7471771 = new C_2330444.C_1060512();
+        this.children.add(this.f_7471771);
+        this.f_4765971 = this.addButton(new C_0818095(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 C_2330444.this.f_5124542.generatorOptions = C_2330444.this.m_7559404();
                 C_2330444.this.minecraft.openScreen(C_2330444.this.f_5124542);
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
+        this.addButton(new C_0818095(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 C_2330444.this.minecraft.openScreen(C_2330444.this.f_5124542);
             }
         });
@@ -166,22 +159,13 @@ public class C_2330444 extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_6216142 extends ListWidget {
-        private C_6216142() {
+    class C_1060512 extends EntryListWidget<C_2330444.C_9705940> {
+        private C_1060512() {
             super(C_2330444.this.minecraft, C_2330444.this.width, C_2330444.this.height, 80, C_2330444.this.height - 37, 16);
-        }
 
-        @Override
-        protected int size() {
-            return C_2330444.this.f_8693590.length;
-        }
-
-        @Override
-        protected boolean entryClicked(int i, int j, double d, double e) {
-            C_2330444.this.f_2340390.clear();
-            C_2330444.this.f_2340390.add(C_2330444.this.f_8693590[i]);
-            C_2330444.this.m_3441902();
-            return true;
+            for (int i = 0; i < C_2330444.this.f_8693590.length; i++) {
+                this.add(C_2330444.this.new C_9705940());
+            }
         }
 
         @Override
@@ -190,12 +174,64 @@ public class C_2330444 extends Screen {
         }
 
         @Override
-        protected void renderBackground() {
+        public boolean m_9957849() {
+            return true;
         }
 
         @Override
-        protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
-            this.drawString(C_2330444.this.textRenderer, Registry.BIOME.getOrDefault(C_2330444.this.f_8693590[i]).getName().getString(), j + 5, k + 2, 16777215);
+        protected boolean m_5773187() {
+            return C_2330444.this.getFocused() == this;
+        }
+
+        @Override
+        public void changeFocus(boolean bl) {
+            if (bl && C_2330444.this.f_2340390.isEmpty() && this.size() > 0) {
+                C_2330444.this.f_2340390.add(C_2330444.this.f_8693590[0]);
+            }
+        }
+
+        @Override
+        protected void m_4868929(int i) {
+            if (C_2330444.this.f_2340390.size() == 1) {
+                C_2330444.this.f_2340390
+                    .set(
+                        0,
+                        C_2330444.this.f_8693590[MathHelper.clamp(
+                            ArrayUtils.indexOf(C_2330444.this.f_8693590, C_2330444.this.f_2340390.get(0)) + i, 0, this.size() - 1
+                        )]
+                    );
+                this.m_2598063(this.getChildren().get(ArrayUtils.indexOf(C_2330444.this.f_8693590, C_2330444.this.f_2340390.get(0))));
+                C_2330444.this.m_3441902();
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class C_9705940 extends EntryListWidget.Entry<C_2330444.C_9705940> {
+        private C_9705940() {
+        }
+
+        @Override
+        public void render(int i, int j, int k, int l, boolean bl, float f) {
+            C_2330444.this.drawString(
+                C_2330444.this.textRenderer,
+                Registry.BIOME.getOrDefault(C_2330444.this.f_8693590[this.index]).getName().getString(),
+                this.getX() + 5,
+                this.getY() + 2,
+                16777215
+            );
+        }
+
+        @Override
+        public boolean mouseClicked(double d, double e, int i) {
+            if (i == 0) {
+                C_2330444.this.f_2340390.clear();
+                C_2330444.this.f_2340390.add(C_2330444.this.f_8693590[this.index]);
+                C_2330444.this.m_3441902();
+                return true;
+            } else {
+                return false;
+            }
         }
     }
 }

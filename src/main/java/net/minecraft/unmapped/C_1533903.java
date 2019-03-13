@@ -17,8 +17,12 @@ import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.util.registry.Registry;
 
 public class C_1533903<T extends InventoryMenu> {
-    public static final C_1533903<ChestMenu.C_3500085> f_9971792 = m_3812201("generic_9x3", ChestMenu.C_3500085::new);
-    public static final C_1533903<ChestMenu.C_9808423> f_4307313 = m_3812201("generic_9x6", ChestMenu.C_9808423::new);
+    public static final C_1533903<ChestMenu> f_9105100 = m_3812201("generic_9x1", ChestMenu::m_5090616);
+    public static final C_1533903<ChestMenu> f_6560232 = m_3812201("generic_9x2", ChestMenu::m_8387680);
+    public static final C_1533903<ChestMenu> f_9971792 = m_3812201("generic_9x3", ChestMenu::m_3192124);
+    public static final C_1533903<ChestMenu> f_4177482 = m_3812201("generic_9x4", ChestMenu::m_2958477);
+    public static final C_1533903<ChestMenu> f_5041386 = m_3812201("generic_9x5", ChestMenu::m_8499286);
+    public static final C_1533903<ChestMenu> f_4307313 = m_3812201("generic_9x6", ChestMenu::m_5058694);
     public static final C_1533903<DispenserMenu> f_0583352 = m_3812201("generic_3x3", DispenserMenu::new);
     public static final C_1533903<AnvilMenu> f_6242683 = m_3812201("anvil", AnvilMenu::new);
     public static final C_1533903<BeaconMenu> f_3810458 = m_3812201("beacon", BeaconMenu::new);

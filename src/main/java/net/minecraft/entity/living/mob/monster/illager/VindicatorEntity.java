@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster.illager;
 
+import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,6 +11,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.BreakDoorGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
@@ -166,7 +168,7 @@ public class VindicatorEntity extends IllagerEntity {
     static class C_3911882 extends BreakDoorGoal {
         public C_3911882(MobEntity mobEntity) {
             super(mobEntity, 6);
-            this.setControls(1);
+            this.setControls(EnumSet.of(Goal.C_6614172.f_0740888));
         }
 
         @Override
@@ -184,7 +186,7 @@ public class VindicatorEntity extends IllagerEntity {
 
     static class C_6104869 extends WanderThroughVillageAtNightGoal {
         public C_6104869(PathFinderMobEntity pathFinderMobEntity) {
-            super(pathFinderMobEntity, 1.0, false);
+            super(pathFinderMobEntity, 1.0, false, 2, () -> true);
         }
 
         @Override
@@ -197,23 +199,6 @@ public class VindicatorEntity extends IllagerEntity {
         public void start() {
             super.start();
             this.entity.m_8801491(0);
-        }
-
-        @Override
-        public void stop() {
-            if (this.entity.getNavigation().isDone() || this.entity.getSquaredDistanceTo(this.villageDoor.getPos()) < 4.0) {
-                this.doors.add(this.villageDoor);
-            }
-        }
-
-        @Override
-        public boolean shouldContinue() {
-            if (this.entity.getNavigation().isDone()) {
-                return false;
-            }
-
-            float f = this.entity.m_2698934() + 2.0F;
-            return this.entity.getSquaredDistanceTo(this.villageDoor.getPos()) > f * f;
         }
     }
 

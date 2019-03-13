@@ -5,6 +5,7 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.unmapped.C_3146632;
 import net.minecraft.unmapped.C_4268960;
+import net.minecraft.unmapped.C_9998037;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.biome.Biome;
@@ -62,7 +63,7 @@ public class VillageStructure extends StructureFeature<C_3146632> {
         return 8;
     }
 
-    public static class Start extends StructureStart {
+    public static class Start extends C_9998037 {
         public Start(StructureFeature<?> structureFeature, int i, int j, Biome biome, StructureBox structureBox, int k, long l) {
             super(structureFeature, i, j, biome, structureBox, k, l);
         }

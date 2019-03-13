@@ -6,16 +6,18 @@ import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SkinCustomizationScreen;
-import net.minecraft.client.gui.screen.SnooperScreen;
 import net.minecraft.client.gui.screen.SoundsScreen;
 import net.minecraft.client.gui.screen.VideoOptionsScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LockButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_0818095;
+import net.minecraft.unmapped.C_7489071;
+import net.minecraft.unmapped.C_8068111;
+import net.minecraft.unmapped.C_9895931;
 import net.minecraft.world.Difficulty;
 
 @Environment(EnvType.CLIENT)
@@ -23,8 +25,9 @@ public class OptionsScreen extends Screen {
     private static final Option[] RENDER_OPTIONS = new Option[]{Option.FOV};
     private final Screen parent;
     private final GameOptions options;
-    private ButtonWidget difficultyButton;
+    private C_0818095 difficultyButton;
     private LockButtonWidget lockButton;
+    private Difficulty f_6911935;
     protected String title = "Options";
 
     public OptionsScreen(Screen screen, GameOptions gameOptions) {
@@ -45,14 +48,15 @@ public class OptionsScreen extends Screen {
         }
 
         if (this.minecraft.world != null) {
-            Difficulty difficulty = this.minecraft.world.getDifficulty();
-            this.difficultyButton = new ButtonWidget(
-                this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), 150, 20, this.getButtonLabel(difficulty)
+            this.f_6911935 = this.minecraft.world.getDifficulty();
+            this.difficultyButton = new C_0818095(
+                this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), 150, 20, this.getButtonLabel(this.f_6911935)
             ) {
                 @Override
-                public void click(double d, double e) {
-                    OptionsScreen.this.minecraft.world.getData().setDifficulty(Difficulty.byId(OptionsScreen.this.minecraft.world.getDifficulty().getId() + 1));
-                    OptionsScreen.this.difficultyButton.setMessage(OptionsScreen.this.getButtonLabel(OptionsScreen.this.minecraft.world.getDifficulty()));
+                public void m_9319498() {
+                    OptionsScreen.this.f_6911935 = Difficulty.byId(OptionsScreen.this.f_6911935.getId() + 1);
+                    OptionsScreen.this.minecraft.getNetworkHandler().sendPacket(new C_7489071(OptionsScreen.this.f_6911935));
+                    OptionsScreen.this.difficultyButton.setMessage(OptionsScreen.this.getButtonLabel(OptionsScreen.this.f_6911935));
                 }
             };
             this.addButton(this.difficultyButton);
@@ -60,20 +64,16 @@ public class OptionsScreen extends Screen {
                 this.difficultyButton.setWidth(this.difficultyButton.getWidth() - 20);
                 this.lockButton = new LockButtonWidget(this.difficultyButton.x + this.difficultyButton.getWidth(), this.difficultyButton.y) {
                     @Override
-                    public void click(double d, double e) {
-                        OptionsScreen.this.minecraft
-                            .openScreen(
-                                new ConfirmScreen(
-                                    OptionsScreen.this,
-                                    new TranslatableText("difficulty.lock.title").getFormattedString(),
-                                    new TranslatableText(
-                                            "difficulty.lock.question",
-                                            new TranslatableText(OptionsScreen.this.minecraft.world.getData().getDifficulty().getKey())
-                                        )
-                                        .getFormattedString(),
-                                    109
-                                )
-                            );
+                    public void m_9319498() {
+                        TranslatableText translatableText = new TranslatableText("difficulty.lock.title");
+                        TranslatableText translatableText2 = new TranslatableText(
+                            "options.difficulty." + OptionsScreen.this.minecraft.world.getData().getDifficulty().getKey()
+                        );
+                        TranslatableText translatableText3 = new TranslatableText("difficulty.lock.question", translatableText2);
+                        ConfirmScreen confirmScreen = new ConfirmScreen(
+                            OptionsScreen.this, translatableText.getFormattedString(), translatableText3.getFormattedString(), 109
+                        );
+                        OptionsScreen.this.minecraft.openScreen(confirmScreen);
                     }
                 };
                 this.addButton(this.lockButton);
@@ -94,7 +94,7 @@ public class OptionsScreen extends Screen {
                     Option.REALMS_NOTIFICATIONS.m_1698520(this.options)
                 ) {
                     @Override
-                    public void click(double d, double e) {
+                    public void m_9319498() {
                         Option.REALMS_NOTIFICATIONS.m_4316885(OptionsScreen.this.options);
                         OptionsScreen.this.options.save();
                         this.setMessage(Option.REALMS_NOTIFICATIONS.m_1698520(OptionsScreen.this.options));
@@ -103,34 +103,34 @@ public class OptionsScreen extends Screen {
             );
         }
 
-        this.addButton(new ButtonWidget(this.width / 2 - 155, this.height / 6 + 48 - 6, 150, 20, I18n.translate("options.skinCustomisation")) {
+        this.addButton(new C_0818095(this.width / 2 - 155, this.height / 6 + 48 - 6, 150, 20, I18n.translate("options.skinCustomisation")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 OptionsScreen.this.minecraft.openScreen(new SkinCustomizationScreen(OptionsScreen.this));
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 + 5, this.height / 6 + 48 - 6, 150, 20, I18n.translate("options.sounds")) {
+        this.addButton(new C_0818095(this.width / 2 + 5, this.height / 6 + 48 - 6, 150, 20, I18n.translate("options.sounds")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 OptionsScreen.this.minecraft.openScreen(new SoundsScreen(OptionsScreen.this, OptionsScreen.this.options));
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 155, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.video")) {
+        this.addButton(new C_0818095(this.width / 2 - 155, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.video")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 OptionsScreen.this.minecraft.openScreen(new VideoOptionsScreen(OptionsScreen.this, OptionsScreen.this.options));
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 + 5, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.controls")) {
+        this.addButton(new C_0818095(this.width / 2 + 5, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.controls")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 OptionsScreen.this.minecraft.openScreen(new ControlsOptionsScreen(OptionsScreen.this, OptionsScreen.this.options));
             }
         });
         this.addButton(
-            new ButtonWidget(this.width / 2 - 155, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.language")) {
+            new C_0818095(this.width / 2 - 155, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.language")) {
                 @Override
-                public void click(double d, double e) {
+                public void m_9319498() {
                     OptionsScreen.this.minecraft
                         .openScreen(
                             new LanguageOptionsScreen(OptionsScreen.this, OptionsScreen.this.options, OptionsScreen.this.minecraft.getLanguageManager())
@@ -138,27 +138,27 @@ public class OptionsScreen extends Screen {
                 }
             }
         );
-        this.addButton(new ButtonWidget(this.width / 2 + 5, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.chat.title")) {
+        this.addButton(new C_0818095(this.width / 2 + 5, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.chat.title")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 OptionsScreen.this.minecraft.openScreen(new ChatOptionsScreen(OptionsScreen.this, OptionsScreen.this.options));
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.resourcepack")) {
+        this.addButton(new C_0818095(this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.resourcepack")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 OptionsScreen.this.minecraft.openScreen(new ResourcePacksScreen(OptionsScreen.this));
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.snooper.view")) {
+        this.addButton(new C_0818095(this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.accessibility.title")) {
             @Override
-            public void click(double d, double e) {
-                OptionsScreen.this.minecraft.openScreen(new SnooperScreen(OptionsScreen.this, OptionsScreen.this.options));
+            public void m_9319498() {
+                OptionsScreen.this.minecraft.openScreen(new C_8068111(OptionsScreen.this, OptionsScreen.this.options));
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")) {
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 OptionsScreen.this.minecraft.openScreen(OptionsScreen.this.parent);
             }
         });
@@ -172,7 +172,7 @@ public class OptionsScreen extends Screen {
     public void confirmResult(boolean bl, int i) {
         this.minecraft.openScreen(this);
         if (i == 109 && bl && this.minecraft.world != null) {
-            this.minecraft.world.getData().setDifficultyLocked(true);
+            this.minecraft.getNetworkHandler().sendPacket(new C_9895931(true));
             this.lockButton.setLocked(true);
             this.lockButton.active = false;
             this.difficultyButton.active = false;

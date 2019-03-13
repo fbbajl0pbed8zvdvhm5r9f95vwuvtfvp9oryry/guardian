@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.EnumSet;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -72,8 +73,8 @@ public class GuardianEntity extends MonsterEntity {
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, GuardianEntity.class, 12.0F, 0.01F));
         this.goalSelector.addGoal(9, new LookAroundGoal(this));
-        this.wanderGoal.setControls(3);
-        wanderThroughVillageGoal.setControls(3);
+        this.wanderGoal.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310));
+        wanderThroughVillageGoal.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310));
         this.targetSelector.addGoal(1, new ActiveTargetGoal<>(this, LivingEntity.class, 10, true, false, new GuardianEntity.GuardianTargetValidator(this)));
     }
 
@@ -199,91 +200,93 @@ public class GuardianEntity extends MonsterEntity {
 
     @Override
     public void mobTick() {
-        if (this.world.isClient) {
-            this.prevTailAngle = this.tailAngle;
-            if (!this.isInWater()) {
-                this.spikesExtensionRate = 2.0F;
-                Vec3d vec3d = this.m_9899189();
-                if (vec3d.y > 0.0 && this.flopping && !this.isSilent()) {
-                    this.world.playSound(this.x, this.y, this.z, this.getFlopSoundEvent(), this.getSoundCategory(), 1.0F, 1.0F, false);
-                }
+        if (this.isAlive()) {
+            if (this.world.isClient) {
+                this.prevTailAngle = this.tailAngle;
+                if (!this.isInWater()) {
+                    this.spikesExtensionRate = 2.0F;
+                    Vec3d vec3d = this.m_9899189();
+                    if (vec3d.y > 0.0 && this.flopping && !this.isSilent()) {
+                        this.world.playSound(this.x, this.y, this.z, this.getFlopSoundEvent(), this.getSoundCategory(), 1.0F, 1.0F, false);
+                    }
 
-                this.flopping = vec3d.y < 0.0 && this.world.isSolidBlockingCube(new BlockPos(this).down());
-            } else if (this.isMoving()) {
-                if (this.spikesExtensionRate < 0.5F) {
-                    this.spikesExtensionRate = 4.0F;
+                    this.flopping = vec3d.y < 0.0 && this.world.isSolidBlockingCube(new BlockPos(this).down());
+                } else if (this.isMoving()) {
+                    if (this.spikesExtensionRate < 0.5F) {
+                        this.spikesExtensionRate = 4.0F;
+                    } else {
+                        this.spikesExtensionRate = this.spikesExtensionRate + (0.5F - this.spikesExtensionRate) * 0.1F;
+                    }
                 } else {
-                    this.spikesExtensionRate = this.spikesExtensionRate + (0.5F - this.spikesExtensionRate) * 0.1F;
-                }
-            } else {
-                this.spikesExtensionRate = this.spikesExtensionRate + (0.125F - this.spikesExtensionRate) * 0.2F;
-            }
-
-            this.tailAngle = this.tailAngle + this.spikesExtensionRate;
-            this.prevSpikesExtension = this.spikesExtension;
-            if (!this.isInWaterOrInBubbleColumn()) {
-                this.spikesExtension = this.random.nextFloat();
-            } else if (this.isMoving()) {
-                this.spikesExtension = this.spikesExtension + (0.0F - this.spikesExtension) * 0.25F;
-            } else {
-                this.spikesExtension = this.spikesExtension + (1.0F - this.spikesExtension) * 0.06F;
-            }
-
-            if (this.isMoving() && this.isInWater()) {
-                Vec3d vec3d2 = this.getRotationVec(0.0F);
-
-                for (int i = 0; i < 2; i++) {
-                    this.world
-                        .addParticle(
-                            ParticleTypes.BUBBLE,
-                            this.x + (this.random.nextDouble() - 0.5) * this.m_2698934() - vec3d2.x * 1.5,
-                            this.y + this.random.nextDouble() * this.m_1368493() - vec3d2.y * 1.5,
-                            this.z + (this.random.nextDouble() - 0.5) * this.m_2698934() - vec3d2.z * 1.5,
-                            0.0,
-                            0.0,
-                            0.0
-                        );
-                }
-            }
-
-            if (this.hasBeamTarget()) {
-                if (this.beamTicks < this.getAttackChargeTime()) {
-                    this.beamTicks++;
+                    this.spikesExtensionRate = this.spikesExtensionRate + (0.125F - this.spikesExtensionRate) * 0.2F;
                 }
 
-                LivingEntity livingEntity = this.getLaserTarget();
-                if (livingEntity != null) {
-                    this.getLookControl().setLookatValues(livingEntity, 90.0F, 90.0F);
-                    this.getLookControl().tick();
-                    double d = this.getBeamProgress(0.0F);
-                    double e = livingEntity.x - this.x;
-                    double f = livingEntity.y + livingEntity.m_1368493() * 0.5F - (this.y + this.getEyeHeight());
-                    double g = livingEntity.z - this.z;
-                    double h = Math.sqrt(e * e + f * f + g * g);
-                    e /= h;
-                    f /= h;
-                    g /= h;
-                    double j = this.random.nextDouble();
+                this.tailAngle = this.tailAngle + this.spikesExtensionRate;
+                this.prevSpikesExtension = this.spikesExtension;
+                if (!this.isInWaterOrInBubbleColumn()) {
+                    this.spikesExtension = this.random.nextFloat();
+                } else if (this.isMoving()) {
+                    this.spikesExtension = this.spikesExtension + (0.0F - this.spikesExtension) * 0.25F;
+                } else {
+                    this.spikesExtension = this.spikesExtension + (1.0F - this.spikesExtension) * 0.06F;
+                }
 
-                    while (j < h) {
-                        j += 1.8 - d + this.random.nextDouble() * (1.7 - d);
-                        this.world.addParticle(ParticleTypes.BUBBLE, this.x + e * j, this.y + f * j + this.getEyeHeight(), this.z + g * j, 0.0, 0.0, 0.0);
+                if (this.isMoving() && this.isInWater()) {
+                    Vec3d vec3d2 = this.getRotationVec(0.0F);
+
+                    for (int i = 0; i < 2; i++) {
+                        this.world
+                            .addParticle(
+                                ParticleTypes.BUBBLE,
+                                this.x + (this.random.nextDouble() - 0.5) * this.m_2698934() - vec3d2.x * 1.5,
+                                this.y + this.random.nextDouble() * this.m_1368493() - vec3d2.y * 1.5,
+                                this.z + (this.random.nextDouble() - 0.5) * this.m_2698934() - vec3d2.z * 1.5,
+                                0.0,
+                                0.0,
+                                0.0
+                            );
+                    }
+                }
+
+                if (this.hasBeamTarget()) {
+                    if (this.beamTicks < this.getAttackChargeTime()) {
+                        this.beamTicks++;
+                    }
+
+                    LivingEntity livingEntity = this.getLaserTarget();
+                    if (livingEntity != null) {
+                        this.getLookControl().setLookatValues(livingEntity, 90.0F, 90.0F);
+                        this.getLookControl().tick();
+                        double d = this.getBeamProgress(0.0F);
+                        double e = livingEntity.x - this.x;
+                        double f = livingEntity.y + livingEntity.m_1368493() * 0.5F - (this.y + this.getEyeHeight());
+                        double g = livingEntity.z - this.z;
+                        double h = Math.sqrt(e * e + f * f + g * g);
+                        e /= h;
+                        f /= h;
+                        g /= h;
+                        double j = this.random.nextDouble();
+
+                        while (j < h) {
+                            j += 1.8 - d + this.random.nextDouble() * (1.7 - d);
+                            this.world.addParticle(ParticleTypes.BUBBLE, this.x + e * j, this.y + f * j + this.getEyeHeight(), this.z + g * j, 0.0, 0.0, 0.0);
+                        }
                     }
                 }
             }
-        }
 
-        if (this.isInWaterOrInBubbleColumn()) {
-            this.setBreath(300);
-        } else if (this.onGround) {
-            this.m_5189207(this.m_9899189().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.4F, 0.5, (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F));
-            this.yaw = this.random.nextFloat() * 360.0F;
-            this.onGround = false;
-            this.velocityDirty = true;
-        }
+            if (this.isInWaterOrInBubbleColumn()) {
+                this.setBreath(300);
+            } else if (this.onGround) {
+                this.m_5189207(this.m_9899189().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.4F, 0.5, (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F));
+                this.yaw = this.random.nextFloat() * 360.0F;
+                this.onGround = false;
+                this.velocityDirty = true;
+            }
 
-        if (this.hasBeamTarget()) {
-            this.yaw = this.headYaw;
+            if (this.hasBeamTarget()) {
+                this.yaw = this.headYaw;
+            }
         }
 
         super.mobTick();
@@ -365,7 +368,7 @@ public class GuardianEntity extends MonsterEntity {
         public GuardianAttackEntityGoal(GuardianEntity guardianEntity) {
             this.guardianEntity = guardianEntity;
             this.elder = guardianEntity instanceof ElderGuardianEntity;
-            this.setControls(3);
+            this.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310));
         }
 
         @Override

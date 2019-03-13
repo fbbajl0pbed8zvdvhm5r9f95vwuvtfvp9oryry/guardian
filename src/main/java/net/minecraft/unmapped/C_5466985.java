@@ -1,6 +1,8 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
+import com.mojang.math.Quaternion;
+import com.mojang.math.Vector3f;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -45,6 +47,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -225,24 +228,41 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
     }
 
     @Override
-    public void m_8377188(LivingEntity livingEntity, ItemStack itemStack, Dispensable dispensable) {
+    public void m_8377188(LivingEntity livingEntity, ItemStack itemStack, Dispensable dispensable, float f) {
         Entity entity = (Entity)dispensable;
         double d = livingEntity.x - this.x;
-        double e = livingEntity.getShape().minY + livingEntity.m_1368493() / 3.0F - entity.y;
-        double f = livingEntity.z - this.z;
-        double g = MathHelper.sqrt(d * d + f * f);
-        dispensable.dispense(d, e + g * 0.2F, f, 1.6F, 14 - this.world.getDifficulty().getId() * 4);
+        double e = livingEntity.z - this.z;
+        double g = MathHelper.sqrt(d * d + e * e);
+        double h = livingEntity.getShape().minY + livingEntity.m_1368493() / 3.0F - entity.y + g * 0.2F;
+        Vector3f vector3f = this.m_1971679(new Vec3d(d, h, e), f);
+        dispensable.dispense(vector3f.x(), vector3f.y(), vector3f.z(), 1.6F, 14 - this.world.getDifficulty().getId() * 4);
         this.playSound(SoundEvents.f_8484333, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+    }
+
+    private Vector3f m_1971679(Vec3d vec3d, float f) {
+        Vec3d vec3d2 = vec3d.normalize();
+        Vec3d vec3d3 = vec3d2.cross(new Vec3d(0.0, 1.0, 0.0));
+        if (vec3d3.squaredDistanceToOrigin() <= 1.0E-7) {
+            vec3d3 = vec3d2.cross(this.m_0125557(1.0F));
+        }
+
+        Quaternion quaternion = new Quaternion(new Vector3f(vec3d3), 90.0F, true);
+        Vector3f vector3f = new Vector3f(vec3d2);
+        vector3f.m_7878560(quaternion);
+        Quaternion quaternion2 = new Quaternion(vector3f, f, true);
+        Vector3f vector3f2 = new Vector3f(vec3d2);
+        vector3f2.m_7878560(quaternion2);
+        return vector3f2;
+    }
+
+    public SimpleInventory m_3152623() {
+        return this.f_4930266;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isAggressive() {
         return this.isAggressive(1);
-    }
-
-    public SimpleInventory m_3152623() {
-        return this.f_4930266;
     }
 
     @Override
@@ -308,12 +328,6 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
     @Override
     public boolean canDespawn(double d) {
         return super.canDespawn(d) && this.m_3152623().isEmpty();
-    }
-
-    @Override
-    public ItemStack m_8796546() {
-        ItemStack itemStack = C_6060177.m_8583833(this, C_6060177.f_7724846);
-        return itemStack.isEmpty() ? new ItemStack(Items.ARROW) : itemStack;
     }
 }
 

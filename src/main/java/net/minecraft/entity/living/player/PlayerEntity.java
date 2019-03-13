@@ -3,6 +3,7 @@ package net.minecraft.entity.living.player;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
+import com.mojang.datafixers.util.Either;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
@@ -15,6 +16,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -88,8 +90,10 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_6060177;
 import net.minecraft.unmapped.C_7147563;
+import net.minecraft.unmapped.C_8987975;
 import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -782,16 +786,6 @@ public abstract class PlayerEntity extends LivingEntity {
         if (nbtCompound.contains("ShoulderEntityRight", 10)) {
             this.setRightShoulderData(nbtCompound.getCompound("ShoulderEntityRight"));
         }
-
-        if (!this.world.isClient) {
-            if (this.world.m_4795166() != null && this.getEffects().keySet().contains(StatusEffects.f_3965771)) {
-                this.world.m_4795166().m_1484245(this);
-            }
-
-            if (this.isSleeping()) {
-                this.stopSleeping();
-            }
-        }
     }
 
     @Override
@@ -947,7 +941,7 @@ public abstract class PlayerEntity extends LivingEntity {
         return OptionalInt.empty();
     }
 
-    public void m_8924991(int i, TradeOffers tradeOffers) {
+    public void m_8924991(int i, TradeOffers tradeOffers, int j, int k, boolean bl) {
     }
 
     public void openEditBookScreen(ItemStack itemStack, InteractionHand interactionHand) {
@@ -998,6 +992,11 @@ public abstract class PlayerEntity extends LivingEntity {
     public void stopRiding() {
         super.stopRiding();
         this.boardingCooldown = 0;
+    }
+
+    @Override
+    protected boolean isDead() {
+        return super.isDead() || this.isSleeping();
     }
 
     public void attack(Entity entity) {
@@ -1207,6 +1206,10 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
+    }
+
     @Override
     public void remove() {
         super.remove();
@@ -1214,10 +1217,6 @@ public abstract class PlayerEntity extends LivingEntity {
         if (this.menu != null) {
             this.menu.close(this);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
     }
 
     public boolean isLocal() {
@@ -1228,23 +1227,27 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.profile;
     }
 
-    public PlayerEntity.SleepAllowedStatus trySleep(BlockPos blockPos) {
+    public Either<PlayerEntity.SleepAllowedStatus, C_8987975> trySleep(BlockPos blockPos) {
         Direction direction = this.world.getBlockState(blockPos).get(HorizontalFacingBlock.FACING);
         if (!this.world.isClient) {
             if (this.isSleeping() || !this.isAlive()) {
-                return PlayerEntity.SleepAllowedStatus.OTHER_PROBLEM;
+                return Either.left(PlayerEntity.SleepAllowedStatus.OTHER_PROBLEM);
             }
 
             if (!this.world.dimension.isNatural()) {
-                return PlayerEntity.SleepAllowedStatus.NOT_POSSIBLE_HERE;
+                return Either.left(PlayerEntity.SleepAllowedStatus.NOT_POSSIBLE_HERE);
             }
 
             if (this.world.isSunny()) {
-                return PlayerEntity.SleepAllowedStatus.NOT_POSSIBLE_NOW;
+                return Either.left(PlayerEntity.SleepAllowedStatus.NOT_POSSIBLE_NOW);
             }
 
             if (!this.isBedWithinRange(blockPos, direction)) {
-                return PlayerEntity.SleepAllowedStatus.TOO_FAR_AWAY;
+                return Either.left(PlayerEntity.SleepAllowedStatus.TOO_FAR_AWAY);
+            }
+
+            if (this.isBedObstructed(blockPos, direction)) {
+                return Either.left(PlayerEntity.SleepAllowedStatus.OBSTRUCTED);
             }
 
             if (!this.isCreative()) {
@@ -1261,10 +1264,10 @@ public abstract class PlayerEntity extends LivingEntity {
                             blockPos.getY() + 5.0,
                             blockPos.getZ() + 8.0
                         ),
-                        new PlayerEntity.IsAngryAtPlayerPredicate(this)
+                        monsterEntity -> monsterEntity.isAngryAt(this)
                     );
                 if (!list.isEmpty()) {
-                    return PlayerEntity.SleepAllowedStatus.NOT_SAFE;
+                    return Either.left(PlayerEntity.SleepAllowedStatus.NOT_SAFE);
                 }
             }
         }
@@ -1275,7 +1278,7 @@ public abstract class PlayerEntity extends LivingEntity {
             ((ServerWorld)this.world).m_7705847();
         }
 
-        return PlayerEntity.SleepAllowedStatus.OK;
+        return Either.right(C_8987975.f_8720562);
     }
 
     @Override
@@ -1292,6 +1295,11 @@ public abstract class PlayerEntity extends LivingEntity {
 
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
         return Math.abs(this.x - blockPos2.getX()) <= 3.0 && Math.abs(this.y - blockPos2.getY()) <= 2.0 && Math.abs(this.z - blockPos2.getZ()) <= 3.0;
+    }
+
+    private boolean isBedObstructed(BlockPos blockPos, Direction direction) {
+        BlockPos blockPos2 = blockPos.up();
+        return !this.shouldSuffocate(blockPos2) || !this.shouldSuffocate(blockPos2.offset(direction.getOpposite()));
     }
 
     public void wakeUp(boolean bl, boolean bl2, boolean bl3) {
@@ -1437,20 +1445,13 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    protected boolean shouldSuffocate(BlockPos blockPos) {
+        return !this.world.getBlockState(blockPos).isViewBlocking(this.world, blockPos);
+    }
+
     @Override
     public float getSpeed() {
         return (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();
-    }
-
-    @Environment(EnvType.CLIENT)
-    protected boolean doesNotSuffocate(BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.up();
-        return this.shouldSuffocate(blockPos) && !this.world.getBlockState(blockPos2).isSolid(this.world, blockPos2);
-    }
-
-    @Environment(EnvType.CLIENT)
-    protected boolean shouldSuffocate(BlockPos blockPos) {
-        return !this.world.getBlockState(blockPos).isSolid(this.world, blockPos);
     }
 
     public void tickNonRidingMovementRelatedStats(double d, double e, double f) {
@@ -1665,15 +1666,15 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
+    @Override
+    protected boolean makesSteps() {
+        return !this.abilities.flying;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
         return true;
-    }
-
-    @Override
-    protected boolean makesSteps() {
-        return !this.abilities.flying;
     }
 
     public void syncAbilities() {
@@ -1765,9 +1766,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public abstract boolean isSpectator();
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
@@ -1782,6 +1780,9 @@ public abstract class PlayerEntity extends LivingEntity {
         AbstractTeam abstractTeam = this.getTeam();
         return abstractTeam == null || playerEntity == null || playerEntity.getTeam() != abstractTeam || !abstractTeam.showFriendlyInvisibles();
     }
+
+    @Override
+    public abstract boolean isSpectator();
 
     @Override
     public boolean isSwimming() {
@@ -1864,6 +1865,11 @@ public abstract class PlayerEntity extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
+        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
+    }
+
     @Override
     public boolean replaceItem(int i, ItemStack itemStack) {
         if (i >= 0 && i < this.inventory.items.size()) {
@@ -1918,9 +1924,9 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
-        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1931,11 +1937,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {
@@ -1983,22 +1984,6 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    protected void onStatusEffectApplied(StatusEffectInstance statusEffectInstance) {
-        super.onStatusEffectApplied(statusEffectInstance);
-        if (!this.world.isClient && this.world.m_4795166() != null && statusEffectInstance.getEffect() == StatusEffects.f_3965771) {
-            this.world.m_4795166().m_1484245(this);
-        }
-    }
-
-    @Override
-    protected void onStatusEffectRemoved(StatusEffectInstance statusEffectInstance) {
-        super.onStatusEffectRemoved(statusEffectInstance);
-        if (!this.world.isClient && this.world.m_4795166() != null && statusEffectInstance.getEffect() == StatusEffects.f_3965771) {
-            this.world.m_4795166().m_1585202(this);
-        }
-    }
-
-    @Override
     public boolean m_5148894(ItemStack itemStack) {
         EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
         return this.getEquipment(equipmentSlot).isEmpty();
@@ -2010,41 +1995,61 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public ItemStack m_8796546() {
-        ItemStack itemStack = C_6060177.m_8583833(this, C_6060177.f_7724846);
-        if (!itemStack.isEmpty()) {
-            return itemStack;
+    public ItemStack m_8796546(ItemStack itemStack) {
+        if (!(itemStack.getItem() instanceof C_6060177)) {
+            return ItemStack.EMPTY;
+        }
+
+        Predicate<ItemStack> predicate = ((C_6060177)itemStack.getItem()).m_9169282();
+        ItemStack itemStack2 = C_6060177.m_8583833(this, predicate);
+        if (!itemStack2.isEmpty()) {
+            return itemStack2;
         }
 
         for (int i = 0; i < this.inventory.getSize(); i++) {
-            ItemStack itemStack2 = this.inventory.getItem(i);
-            if (C_6060177.f_7724846.test(itemStack2)) {
-                return itemStack2;
+            ItemStack itemStack3 = this.inventory.getItem(i);
+            if (predicate.test(itemStack3)) {
+                return itemStack3;
             }
         }
 
         return this.abilities.creativeMode ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
     }
 
-    static class IsAngryAtPlayerPredicate implements Predicate<MonsterEntity> {
-        private final PlayerEntity target;
-
-        private IsAngryAtPlayerPredicate(PlayerEntity playerEntity) {
-            this.target = playerEntity;
+    @Override
+    public ItemStack m_0167134(World world, ItemStack itemStack) {
+        this.getHungerManager().add(itemStack.getItem(), itemStack);
+        this.incrementStat(Stats.USED.get(itemStack.getItem()));
+        if (this instanceof ServerPlayerEntity) {
+            CriterionTriggers.CONSUME_ITEM.run((ServerPlayerEntity)this, itemStack);
         }
 
-        public boolean test(@Nullable MonsterEntity monsterEntity) {
-            return monsterEntity.isAngryAt(this.target);
-        }
+        return super.m_0167134(world, itemStack);
     }
 
     public enum SleepAllowedStatus {
-        OK,
         NOT_POSSIBLE_HERE,
-        NOT_POSSIBLE_NOW,
-        TOO_FAR_AWAY,
+        NOT_POSSIBLE_NOW(new TranslatableText("block.minecraft.bed.no_sleep")),
+        TOO_FAR_AWAY(new TranslatableText("block.minecraft.bed.too_far_away")),
+        OBSTRUCTED(new TranslatableText("block.minecraft.bed.obstructed")),
         OTHER_PROBLEM,
-        NOT_SAFE;
+        NOT_SAFE(new TranslatableText("block.minecraft.bed.not_safe"));
+
+        @Nullable
+        private final Text f_8592575;
+
+        SleepAllowedStatus() {
+            this.f_8592575 = null;
+        }
+
+        SleepAllowedStatus(Text text) {
+            this.f_8592575 = text;
+        }
+
+        @Nullable
+        public Text m_6624867() {
+            return this.f_8592575;
+        }
     }
 }
 

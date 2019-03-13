@@ -25,6 +25,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.util.Utils;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -45,6 +46,7 @@ public class ChunkRenderDispatcher {
     private final VertexBufferUploader vertexBufferUploader = new VertexBufferUploader();
     private final Queue<ChunkRenderDispatcher.PendingUpload> pendingUploads = Queues.newPriorityQueue();
     private final ChunkRenderWorker localWorker;
+    private Vec3d f_0717714 = Vec3d.ZERO;
 
     public ChunkRenderDispatcher() {
         int i = Math.max(1, (int)(Runtime.getRuntime().maxMemory() * 0.3) / 10485760);
@@ -73,6 +75,14 @@ public class ChunkRenderDispatcher {
         return this.threads.isEmpty()
             ? String.format("pC: %03d, single-threaded", this.pendingTasks.size())
             : String.format("pC: %03d, pU: %1d, aB: %1d", this.pendingTasks.size(), this.pendingUploads.size(), this.availableBuffers.size());
+    }
+
+    public void m_0997343(Vec3d vec3d) {
+        this.f_0717714 = vec3d;
+    }
+
+    public Vec3d m_7189116() {
+        return this.f_0717714;
     }
 
     public boolean runTasksUntil(long l) {

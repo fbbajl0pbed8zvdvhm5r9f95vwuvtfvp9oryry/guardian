@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -8,7 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.unmapped.C_8688443;
 
 public class TemptGoal extends Goal {
-    private static final C_8688443 f_2367293 = new C_8688443().m_6070274(10.0).m_4883603().m_0961017().m_5465426();
+    private static final C_8688443 f_2367293 = new C_8688443().m_6070274(10.0).m_4883603().m_0961017().m_5465426().m_4720291();
     protected final PathFinderMobEntity mob;
     private final double speed;
     private double targetX;
@@ -31,7 +32,7 @@ public class TemptGoal extends Goal {
         this.speed = d;
         this.temptingItems = ingredient;
         this.scaredByMovement = bl;
-        this.setControls(3);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310));
         if (!(pathFinderMobEntity.getNavigation() instanceof GroundPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for TemptGoal");
         }

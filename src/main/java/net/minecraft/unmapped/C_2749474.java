@@ -1,13 +1,10 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.JigsawBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
@@ -18,7 +15,6 @@ public class C_2749474 extends Screen {
     private TextFieldWidget f_2498382;
     private TextFieldWidget f_0469753;
     private TextFieldWidget f_6111861;
-    private final List<TextFieldWidget> f_3121225 = Lists.newArrayList();
 
     public C_2749474(JigsawBlockEntity jigsawBlockEntity) {
         this.f_0109473 = jigsawBlockEntity;
@@ -58,34 +54,31 @@ public class C_2749474 extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addButton(new ButtonWidget(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done")) {
+        this.addButton(new C_0818095(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 C_2749474.this.m_5662527();
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel")) {
+        this.addButton(new C_0818095(this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 C_2749474.this.m_6123542();
             }
         });
-        this.f_3121225.clear();
         this.f_0469753 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 40, 300, 20);
         this.f_0469753.setMaxLength(128);
         this.f_0469753.setText(this.f_0109473.getTargetPool().toString());
-        this.f_3121225.add(this.f_0469753);
+        this.children.add(this.f_0469753);
         this.f_2498382 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 80, 300, 20);
         this.f_2498382.setMaxLength(128);
         this.f_2498382.setText(this.f_0109473.getAttachmentType().toString());
-        this.f_3121225.add(this.f_2498382);
+        this.children.add(this.f_2498382);
         this.f_6111861 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 120, 300, 20);
         this.f_6111861.setMaxLength(256);
         this.f_6111861.setText(this.f_0109473.getFinalState());
-        this.f_3121225.add(this.f_6111861);
-        this.children.addAll(this.f_3121225);
-        this.f_2498382.setFocused(true);
-        this.setFocused(this.f_2498382);
+        this.children.add(this.f_6111861);
+        this.m_2748959(this.f_0469753);
     }
 
     @Override
@@ -105,59 +98,17 @@ public class C_2749474 extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (super.mouseClicked(d, e, i)) {
-            for (TextFieldWidget textFieldWidget : this.f_3121225) {
-                textFieldWidget.setFocused(this.getFocused() == textFieldWidget);
-            }
-
+    public boolean keyPressed(int i, int j, int k) {
+        if (super.keyPressed(i, j, k)) {
             return true;
-        } else {
+        }
+
+        if (i != 257 && i != 335) {
             return false;
         }
-    }
 
-    @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (i != 258) {
-            if (i != 257 && i != 335) {
-                return super.keyPressed(i, j, k);
-            }
-
-            this.m_5662527();
-            return true;
-        } else {
-            TextFieldWidget textFieldWidget = null;
-            TextFieldWidget textFieldWidget2 = null;
-
-            for (TextFieldWidget textFieldWidget3 : this.f_3121225) {
-                if (textFieldWidget != null && textFieldWidget3.isVisible()) {
-                    textFieldWidget2 = textFieldWidget3;
-                    break;
-                }
-
-                if (textFieldWidget3.isFocused() && textFieldWidget3.isVisible()) {
-                    textFieldWidget = textFieldWidget3;
-                }
-            }
-
-            if (textFieldWidget != null && textFieldWidget2 == null) {
-                for (TextFieldWidget textFieldWidget4 : this.f_3121225) {
-                    if (textFieldWidget4.isVisible() && textFieldWidget4 != textFieldWidget) {
-                        textFieldWidget2 = textFieldWidget4;
-                        break;
-                    }
-                }
-            }
-
-            if (textFieldWidget2 != null && textFieldWidget2 != textFieldWidget) {
-                textFieldWidget.setFocused(false);
-                textFieldWidget2.setFocused(true);
-                this.setFocused(textFieldWidget2);
-            }
-
-            return true;
-        }
+        this.m_5662527();
+        return true;
     }
 
     @Override

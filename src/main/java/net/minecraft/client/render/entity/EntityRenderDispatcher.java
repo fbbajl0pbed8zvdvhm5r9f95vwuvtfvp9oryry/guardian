@@ -13,6 +13,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.TextureManager;
@@ -146,14 +147,11 @@ public class EntityRenderDispatcher {
     private double offsetZ;
     public final TextureManager textureManager;
     public World world;
-    public Entity camera;
+    public Camera camera;
     public Entity targetEntity;
     public float cameraYaw;
     public float cameraPitch;
     public GameOptions options;
-    public double cameraX;
-    public double cameraY;
-    public double cameraZ;
     private boolean solidRender;
     private boolean renderShadow = true;
     private boolean renderHitboxes;
@@ -294,30 +292,22 @@ public class EntityRenderDispatcher {
         }
     }
 
-    public void prepare(World world, TextRenderer textRenderer, Entity entity, Entity entity2, GameOptions gameOptions, float f) {
+    public void prepare(World world, TextRenderer textRenderer, Camera camera, Entity entity, GameOptions gameOptions) {
         this.world = world;
         this.options = gameOptions;
-        this.camera = entity;
-        this.targetEntity = entity2;
+        this.camera = camera;
+        this.targetEntity = entity;
         this.textRenderer = textRenderer;
-        if (entity instanceof LivingEntity && ((LivingEntity)entity).isSleeping()) {
-            Direction direction = ((LivingEntity)entity).m_2490600();
+        if (camera.m_6583901() instanceof LivingEntity && ((LivingEntity)camera.m_6583901()).isSleeping()) {
+            Direction direction = ((LivingEntity)camera.m_6583901()).m_2490600();
             if (direction != null) {
                 this.cameraYaw = direction.getOpposite().getRotation();
                 this.cameraPitch = 0.0F;
             }
         } else {
-            this.cameraYaw = MathHelper.m_0266501(f, entity.lastYaw, entity.yaw);
-            this.cameraPitch = MathHelper.m_0266501(f, entity.lastPitch, entity.pitch);
+            this.cameraYaw = camera.m_9688554();
+            this.cameraPitch = camera.m_8023207();
         }
-
-        if (gameOptions.perspective == 2) {
-            this.cameraYaw += 180.0F;
-        }
-
-        this.cameraX = MathHelper.m_4848186(f, entity.prevX, entity.x);
-        this.cameraY = MathHelper.m_4848186(f, entity.prevY, entity.y);
-        this.cameraZ = MathHelper.m_4848186(f, entity.prevZ, entity.z);
     }
 
     public void setCameraYaw(float f) {
@@ -510,10 +500,7 @@ public class EntityRenderDispatcher {
     }
 
     public double squaredDistanceToCamera(double d, double e, double f) {
-        double g = d - this.cameraX;
-        double h = e - this.cameraY;
-        double i = f - this.cameraZ;
-        return g * g + h * h + i * i;
+        return this.camera.m_0477329().squaredDistanceTo(d, e, f);
     }
 
     public TextRenderer getTextRenderer() {

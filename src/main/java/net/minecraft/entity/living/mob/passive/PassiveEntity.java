@@ -79,9 +79,6 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
         j += i * 20;
         if (j > 0) {
             j = 0;
-            if (k < 0) {
-                this.onGrowUp();
-            }
         }
 
         int l = j - k;
@@ -103,8 +100,12 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     }
 
     public void setBreedingAge(int i) {
+        int j = this.breedingAge;
         this.breedingAge = i;
-        this.syncedData.set(CHILD, i < 0);
+        if (j < 0 && i >= 0 || j >= 0 && i < 0) {
+            this.syncedData.set(CHILD, i < 0);
+            this.onGrowUp();
+        }
     }
 
     @Override
@@ -154,9 +155,6 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
             int i = this.getBreedingAge();
             if (i < 0) {
                 this.setBreedingAge(++i);
-                if (i == 0) {
-                    this.onGrowUp();
-                }
             } else if (i > 0) {
                 this.setBreedingAge(--i);
             }

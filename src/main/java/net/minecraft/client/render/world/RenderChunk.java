@@ -18,7 +18,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
@@ -285,10 +285,10 @@ public class RenderChunk {
     }
 
     protected double squaredDistanceToPlayer() {
-        LocalClientPlayerEntity localClientPlayerEntity = Minecraft.getInstance().player;
-        double d = this.bounds.minX + 8.0 - localClientPlayerEntity.x;
-        double e = this.bounds.minY + 8.0 - localClientPlayerEntity.y;
-        double f = this.bounds.minZ + 8.0 - localClientPlayerEntity.z;
+        Camera camera = Minecraft.getInstance().gameRenderer.m_8594964();
+        double d = this.bounds.minX + 8.0 - camera.m_0477329().x;
+        double e = this.bounds.minY + 8.0 - camera.m_0477329().y;
+        double f = this.bounds.minZ + 8.0 - camera.m_0477329().z;
         return d * d + e * e + f * f;
     }
 

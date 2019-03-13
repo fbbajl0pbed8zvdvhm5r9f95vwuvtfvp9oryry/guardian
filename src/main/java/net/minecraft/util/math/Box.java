@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.gen.structure.StructureBox;
 
 public class Box {
     public final double minX;
@@ -34,6 +35,10 @@ public class Box {
     @Environment(EnvType.CLIENT)
     public Box(Vec3d vec3d, Vec3d vec3d2) {
         this(vec3d.x, vec3d.y, vec3d.z, vec3d2.x, vec3d2.y, vec3d2.z);
+    }
+
+    public static Box m_3699390(StructureBox structureBox) {
+        return new Box(structureBox.minX, structureBox.minY, structureBox.minZ, structureBox.maxX + 1, structureBox.maxY + 1, structureBox.maxZ + 1);
     }
 
     public double min(Direction.Axis axis) {
@@ -203,6 +208,10 @@ public class Box {
         return this.minX < g && this.maxX > d && this.minY < h && this.maxY > e && this.minZ < i && this.maxZ > f;
     }
 
+    public boolean contains(Vec3d vec3d) {
+        return this.contains(vec3d.x, vec3d.y, vec3d.z);
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean insersects(Vec3d vec3d, Vec3d vec3d2) {
         return this.intersects(
@@ -213,10 +222,6 @@ public class Box {
             Math.max(vec3d.y, vec3d2.y),
             Math.max(vec3d.z, vec3d2.z)
         );
-    }
-
-    public boolean contains(Vec3d vec3d) {
-        return this.contains(vec3d.x, vec3d.y, vec3d.z);
     }
 
     public boolean contains(double d, double e, double f) {
@@ -340,12 +345,6 @@ public class Box {
         return "box[" + this.minX + ", " + this.minY + ", " + this.minZ + " -> " + this.maxX + ", " + this.maxY + ", " + this.maxZ + "]";
     }
 
-    public Vec3d center() {
-        return new Vec3d(
-            MathHelper.m_4848186(0.5, this.minX, this.maxX), MathHelper.m_4848186(0.5, this.minY, this.maxY), MathHelper.m_4848186(0.5, this.minZ, this.maxZ)
-        );
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isInvalid() {
         return Double.isNaN(this.minX)
@@ -354,6 +353,12 @@ public class Box {
             || Double.isNaN(this.maxX)
             || Double.isNaN(this.maxY)
             || Double.isNaN(this.maxZ);
+    }
+
+    public Vec3d center() {
+        return new Vec3d(
+            MathHelper.m_4848186(0.5, this.minX, this.maxX), MathHelper.m_4848186(0.5, this.minY, this.maxY), MathHelper.m_4848186(0.5, this.minZ, this.maxZ)
+        );
     }
 }
 

@@ -10,9 +10,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.entity.Entity;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.Vec3d;
 import org.apache.logging.log4j.LogManager;
@@ -72,109 +70,104 @@ public class ChunkRenderWorker implements Runnable {
             chunkCompileTask.getLock().unlock();
         }
 
-        Entity entity = Minecraft.getInstance().getCamera();
-        if (entity == null) {
-            chunkCompileTask.cancel();
-        } else {
-            chunkCompileTask.setBuffers(this.takeBuffers());
-            Vec3d vec3d = Camera.getPos(entity, 1.0);
-            float f = (float)vec3d.x;
-            float g = (float)vec3d.y;
-            float h = (float)vec3d.z;
-            ChunkCompileTask.Type type = chunkCompileTask.getType();
-            if (type == ChunkCompileTask.Type.REBUILD_CHUNK) {
-                chunkCompileTask.getChunk().compile(f, g, h, chunkCompileTask);
-            } else if (type == ChunkCompileTask.Type.RESORT_TRANSPARENCY) {
-                chunkCompileTask.getChunk().rebuildTranslucent(f, g, h, chunkCompileTask);
-            }
+        chunkCompileTask.setBuffers(this.takeBuffers());
+        Vec3d vec3d = this.dispatcher.m_7189116();
+        float f = (float)vec3d.x;
+        float g = (float)vec3d.y;
+        float h = (float)vec3d.z;
+        ChunkCompileTask.Type type = chunkCompileTask.getType();
+        if (type == ChunkCompileTask.Type.REBUILD_CHUNK) {
+            chunkCompileTask.getChunk().compile(f, g, h, chunkCompileTask);
+        } else if (type == ChunkCompileTask.Type.RESORT_TRANSPARENCY) {
+            chunkCompileTask.getChunk().rebuildTranslucent(f, g, h, chunkCompileTask);
+        }
 
-            chunkCompileTask.getLock().lock();
+        chunkCompileTask.getLock().lock();
 
-            try {
-                if (chunkCompileTask.getStatus() != ChunkCompileTask.Status.COMPILING) {
-                    if (!chunkCompileTask.isCancelled()) {
-                        LOGGER.warn("Chunk render task was {} when I expected it to be compiling; aborting task", chunkCompileTask.getStatus());
-                    }
-
-                    this.releaseBuffer(chunkCompileTask);
-                    return;
+        try {
+            if (chunkCompileTask.getStatus() != ChunkCompileTask.Status.COMPILING) {
+                if (!chunkCompileTask.isCancelled()) {
+                    LOGGER.warn("Chunk render task was {} when I expected it to be compiling; aborting task", chunkCompileTask.getStatus());
                 }
 
-                chunkCompileTask.setStatus(ChunkCompileTask.Status.UPLOADING);
-            } finally {
-                chunkCompileTask.getLock().unlock();
+                this.releaseBuffer(chunkCompileTask);
+                return;
             }
 
-            final CompiledChunk compiledChunk = chunkCompileTask.getCompiledChunk();
-            List<ListenableFuture<Object>> list = Lists.newArrayList();
-            if (type == ChunkCompileTask.Type.REBUILD_CHUNK) {
-                for (BlockLayer blockLayer : BlockLayer.values()) {
-                    if (compiledChunk.hasLayer(blockLayer)) {
-                        list.add(
-                            this.dispatcher
-                                .upload(
-                                    blockLayer,
-                                    chunkCompileTask.getBuffers().get(blockLayer),
-                                    chunkCompileTask.getChunk(),
-                                    compiledChunk,
-                                    chunkCompileTask.getDistanceAtCreation()
-                                )
-                        );
-                    }
+            chunkCompileTask.setStatus(ChunkCompileTask.Status.UPLOADING);
+        } finally {
+            chunkCompileTask.getLock().unlock();
+        }
+
+        final CompiledChunk compiledChunk = chunkCompileTask.getCompiledChunk();
+        List<ListenableFuture<Object>> list = Lists.newArrayList();
+        if (type == ChunkCompileTask.Type.REBUILD_CHUNK) {
+            for (BlockLayer blockLayer : BlockLayer.values()) {
+                if (compiledChunk.hasLayer(blockLayer)) {
+                    list.add(
+                        this.dispatcher
+                            .upload(
+                                blockLayer,
+                                chunkCompileTask.getBuffers().get(blockLayer),
+                                chunkCompileTask.getChunk(),
+                                compiledChunk,
+                                chunkCompileTask.getDistanceAtCreation()
+                            )
+                    );
                 }
-            } else if (type == ChunkCompileTask.Type.RESORT_TRANSPARENCY) {
-                list.add(
-                    this.dispatcher
-                        .upload(
-                            BlockLayer.TRANSLUCENT,
-                            chunkCompileTask.getBuffers().get(BlockLayer.TRANSLUCENT),
-                            chunkCompileTask.getChunk(),
-                            compiledChunk,
-                            chunkCompileTask.getDistanceAtCreation()
-                        )
-                );
             }
-
-            ListenableFuture<List<Object>> listenableFuture = Futures.allAsList(list);
-            chunkCompileTask.registerCancelListener(() -> listenableFuture.cancel(false));
-            Futures.addCallback(
-                listenableFuture,
-                new FutureCallback<List<Object>>() {
-                    public void onSuccess(@Nullable List<Object> list) {
-                        ChunkRenderWorker.this.releaseBuffer(chunkCompileTask);
-                        chunkCompileTask.getLock().lock();
-
-                        label43: {
-                            try {
-                                if (chunkCompileTask.getStatus() == ChunkCompileTask.Status.UPLOADING) {
-                                    chunkCompileTask.setStatus(ChunkCompileTask.Status.DONE);
-                                    break label43;
-                                }
-
-                                if (!chunkCompileTask.isCancelled()) {
-                                    ChunkRenderWorker.LOGGER
-                                        .warn("Chunk render task was {} when I expected it to be uploading; aborting task", chunkCompileTask.getStatus());
-                                }
-                            } finally {
-                                chunkCompileTask.getLock().unlock();
-                            }
-
-                            return;
-                        }
-
-                        chunkCompileTask.getChunk().setCompiledChunk(compiledChunk);
-                    }
-
-                    @Override
-                    public void onFailure(Throwable throwable) {
-                        ChunkRenderWorker.this.releaseBuffer(chunkCompileTask);
-                        if (!(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
-                            Minecraft.getInstance().integratedServerCrashed(CrashReport.of(throwable, "Rendering chunk"));
-                        }
-                    }
-                }
+        } else if (type == ChunkCompileTask.Type.RESORT_TRANSPARENCY) {
+            list.add(
+                this.dispatcher
+                    .upload(
+                        BlockLayer.TRANSLUCENT,
+                        chunkCompileTask.getBuffers().get(BlockLayer.TRANSLUCENT),
+                        chunkCompileTask.getChunk(),
+                        compiledChunk,
+                        chunkCompileTask.getDistanceAtCreation()
+                    )
             );
         }
+
+        ListenableFuture<List<Object>> listenableFuture = Futures.allAsList(list);
+        chunkCompileTask.registerCancelListener(() -> listenableFuture.cancel(false));
+        Futures.addCallback(
+            listenableFuture,
+            new FutureCallback<List<Object>>() {
+                public void onSuccess(@Nullable List<Object> list) {
+                    ChunkRenderWorker.this.releaseBuffer(chunkCompileTask);
+                    chunkCompileTask.getLock().lock();
+
+                    label43: {
+                        try {
+                            if (chunkCompileTask.getStatus() == ChunkCompileTask.Status.UPLOADING) {
+                                chunkCompileTask.setStatus(ChunkCompileTask.Status.DONE);
+                                break label43;
+                            }
+
+                            if (!chunkCompileTask.isCancelled()) {
+                                ChunkRenderWorker.LOGGER
+                                    .warn("Chunk render task was {} when I expected it to be uploading; aborting task", chunkCompileTask.getStatus());
+                            }
+                        } finally {
+                            chunkCompileTask.getLock().unlock();
+                        }
+
+                        return;
+                    }
+
+                    chunkCompileTask.getChunk().setCompiledChunk(compiledChunk);
+                }
+
+                @Override
+                public void onFailure(Throwable throwable) {
+                    ChunkRenderWorker.this.releaseBuffer(chunkCompileTask);
+                    if (!(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
+                        Minecraft.getInstance().integratedServerCrashed(CrashReport.of(throwable, "Rendering chunk"));
+                    }
+                }
+            }
+        );
     }
 
     private ChunkBufferBuilders takeBuffers() throws InterruptedException {

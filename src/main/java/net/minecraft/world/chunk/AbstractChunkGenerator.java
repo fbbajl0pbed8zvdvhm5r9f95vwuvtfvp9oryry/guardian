@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.unmapped.C_2992739;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -173,6 +174,7 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
                     StructureStart structureStart = entry.getValue();
                     if (structureStart != StructureStart.f_6365920 && structureStart.getBounds().intersects(l, m, l + 15, m + 15)) {
                         chunkAccess.addStructureReference(entry.getKey(), p);
+                        C_2992739.m_2420636(worldAccess, structureStart);
                     }
                 }
             }

@@ -28,11 +28,6 @@ public class StatType<T> implements Iterable<Stat<T>> {
         return this.registry;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int size() {
-        return this.stats.size();
-    }
-
     @Override
     public Iterator<Stat<T>> iterator() {
         return this.stats.values().iterator();

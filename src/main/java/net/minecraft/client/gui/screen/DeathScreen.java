@@ -10,6 +10,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_0818095;
 
 @Environment(EnvType.CLIENT)
 public class DeathScreen extends Screen {
@@ -33,17 +34,17 @@ public class DeathScreen extends Screen {
             string2 = I18n.translate("deathScreen.titleScreen");
         }
 
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 72, string) {
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 72, string) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 DeathScreen.this.minecraft.player.respawn();
                 DeathScreen.this.minecraft.openScreen(null);
             }
         });
-        ButtonWidget buttonWidget = this.addButton(
-            new ButtonWidget(this.width / 2 - 100, this.height / 4 + 96, string2) {
+        C_0818095 c_0818095 = this.addButton(
+            new C_0818095(this.width / 2 - 100, this.height / 4 + 96, string2) {
                 @Override
-                public void click(double d, double e) {
+                public void m_9319498() {
                     if (DeathScreen.this.minecraft.world.getData().isHardcore()) {
                         DeathScreen.this.minecraft.openScreen(new TitleScreen());
                     } else {
@@ -62,11 +63,11 @@ public class DeathScreen extends Screen {
             }
         );
         if (!this.minecraft.world.getData().isHardcore() && this.minecraft.getSession() == null) {
-            buttonWidget.active = false;
+            c_0818095.active = false;
         }
 
-        for (ButtonWidget buttonWidget2 : this.buttons) {
-            buttonWidget2.active = false;
+        for (ButtonWidget buttonWidget : this.buttons) {
+            buttonWidget.active = false;
         }
     }
 

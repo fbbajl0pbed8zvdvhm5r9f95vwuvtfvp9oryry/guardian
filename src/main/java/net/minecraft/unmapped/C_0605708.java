@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,6 +9,7 @@ import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.TrackTargetGoal;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
@@ -107,7 +109,7 @@ public class C_0605708 extends LlamaEntity {
         public C_6323214(LlamaEntity llamaEntity) {
             super(llamaEntity, false);
             this.f_9834014 = llamaEntity;
-            this.setControls(1);
+            this.setControls(EnumSet.of(Goal.C_6614172.f_7351205));
         }
 
         @Override

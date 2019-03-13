@@ -27,12 +27,13 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
     public int x;
     public int y;
     private String message;
+    private boolean f_8468414;
     private boolean hovered;
     public boolean active = true;
     public boolean visible = true;
-    private boolean pressed;
     protected float alpha = 1.0F;
     protected long f_4644638 = Long.MAX_VALUE;
+    private boolean focused;
 
     public ButtonWidget(int i, int j, String string) {
         this(i, j, 200, 20, string);
@@ -60,10 +61,17 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
     @Override
     public void render(int i, int j, float f) {
         if (this.visible) {
-            boolean bl = this.hovered;
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
-            if (bl != this.hovered) {
-                this.m_0034878(i, j, this.hovered);
+            if (this.f_8468414 != this.isHovered()) {
+                if (this.isHovered()) {
+                    if (this.focused) {
+                        this.f_4644638 = Utils.getTimeMillis() + 200L;
+                    } else {
+                        this.f_4644638 = Utils.getTimeMillis() + 750L;
+                    }
+                } else {
+                    this.f_4644638 = Long.MAX_VALUE;
+                }
             }
 
             if (this.visible) {
@@ -71,11 +79,12 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
             }
 
             this.m_2674875();
+            this.f_8468414 = this.isHovered();
         }
     }
 
     protected void m_2674875() {
-        if (this.active && this.hovered && Utils.getTimeMillis() > this.f_4644638) {
+        if (this.active && this.isHovered() && Utils.getTimeMillis() > this.f_4644638) {
             String string = this.m_2303829();
             if (!string.isEmpty()) {
                 NarratorChatListener narratorChatListener = NarratorChatListener.INSTANCE;
@@ -88,14 +97,6 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
 
     protected String m_2303829() {
         return this.message.isEmpty() ? "" : I18n.translate("gui.narrate.button", this.getMessage());
-    }
-
-    public void m_0034878(int i, int j, boolean bl) {
-        if (bl) {
-            this.f_4644638 = Utils.getTimeMillis() + 750L;
-        } else {
-            this.f_4644638 = Long.MAX_VALUE;
-        }
     }
 
     public void renderButton(int i, int j, float f) {
@@ -130,29 +131,13 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
     protected void renderBackground(Minecraft minecraft, int i, int j) {
     }
 
-    public void click(double d, double e) {
-        this.pressed = true;
+    public void m_6397447(double d, double e) {
     }
 
     public void release(double d, double e) {
-        this.pressed = false;
     }
 
     protected void drag(double d, double e, double f, double g) {
-    }
-
-    @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (i == 0) {
-            boolean bl = this.isMouseOver(d, e);
-            if (bl) {
-                this.playClickSound(Minecraft.getInstance().getSoundManager());
-                this.click(d, e);
-                return true;
-            }
-        }
-
-        return false;
     }
 
     @Override
@@ -180,7 +165,22 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
     }
 
     public boolean isHovered() {
-        return this.hovered;
+        return this.hovered || this.focused;
+    }
+
+    @Override
+    public void changeFocus(boolean bl) {
+        this.focused = bl;
+    }
+
+    @Override
+    public boolean m_9957849() {
+        return this.active && this.visible;
+    }
+
+    @Override
+    public boolean m_7947581(double d, double e) {
+        return this.active && this.visible && d >= this.x && e >= this.y && d < this.x + this.width && e < this.y + this.height;
     }
 
     public void renderTooltip(int i, int j) {

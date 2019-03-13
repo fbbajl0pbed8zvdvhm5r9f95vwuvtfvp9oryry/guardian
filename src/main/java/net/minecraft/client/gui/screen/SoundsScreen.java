@@ -2,12 +2,12 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.unmapped.C_0818095;
 import net.minecraft.unmapped.C_2750572;
 
 @Environment(EnvType.CLIENT)
@@ -40,16 +40,16 @@ public class SoundsScreen extends Screen {
                 this.width / 2 - 75, this.height / 6 - 12 + 24 * (++i >> 1), 150, 20, Option.SHOW_SUBTITLES, Option.SHOW_SUBTITLES.m_1698520(this.options)
             ) {
                 @Override
-                public void click(double d, double e) {
+                public void m_9319498() {
                     Option.SHOW_SUBTITLES.m_4316885(SoundsScreen.this.minecraft.options);
                     this.setMessage(Option.SHOW_SUBTITLES.m_1698520(SoundsScreen.this.minecraft.options));
                     SoundsScreen.this.minecraft.options.save();
                 }
             }
         );
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")) {
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 SoundsScreen.this.minecraft.openScreen(SoundsScreen.this.parent);
             }
         });

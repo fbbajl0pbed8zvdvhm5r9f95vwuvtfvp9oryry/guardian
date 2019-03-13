@@ -31,6 +31,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
 
@@ -141,6 +142,11 @@ public class PacketByteBuf extends ByteBuf {
     public PacketByteBuf writeBlockPos(BlockPos blockPos) {
         this.writeLong(blockPos.toLong());
         return this;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public SectionPos readSectionPos() {
+        return SectionPos.fromLong(this.readLong());
     }
 
     public Text readText() {

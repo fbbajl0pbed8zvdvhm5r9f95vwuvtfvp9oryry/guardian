@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -28,11 +27,6 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
     }
 
     @Override
-    public GuiEventListener getFocused() {
-        return this.renameTextField.isFocused() ? this.renameTextField : null;
-    }
-
-    @Override
     protected void init() {
         super.init();
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
@@ -46,6 +40,8 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         this.renameTextField.setResponder(this::m_5013862);
         this.children.add(this.renameTextField);
         this.menu.addListener(this);
+        this.renameTextField.setFocused(true);
+        this.m_2748959(this.renameTextField);
     }
 
     @Override
@@ -60,6 +56,15 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         super.removed();
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
         this.menu.removeListener(this);
+    }
+
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        if (this.renameTextField.keyPressed(i, j, k)) {
+            return true;
+        } else {
+            return this.renameTextField.isFocused() && this.renameTextField.isVisible() && i != 256 ? true : super.keyPressed(i, j, k);
+        }
     }
 
     @Override

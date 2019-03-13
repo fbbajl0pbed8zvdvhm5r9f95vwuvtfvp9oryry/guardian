@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.water;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -508,7 +509,7 @@ public class DolphinEntity extends WaterMobEntity {
 
         SwimToTreasureGoal(DolphinEntity dolphinEntity) {
             this.dolphin = dolphinEntity;
-            this.setControls(3);
+            this.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310));
         }
 
         @Override
@@ -600,7 +601,7 @@ public class DolphinEntity extends WaterMobEntity {
         SwimWithPlayerGoal(DolphinEntity dolphinEntity, double d) {
             this.dolphin = dolphinEntity;
             this.speed = d;
-            this.setControls(3);
+            this.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310));
         }
 
         @Override

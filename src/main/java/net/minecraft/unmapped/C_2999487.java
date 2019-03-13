@@ -12,6 +12,7 @@ import net.minecraft.block.JigsawBlock;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
@@ -23,16 +24,29 @@ public class C_2999487 extends C_3694724 {
     private final C_3152949<?> f_5087922;
     private final NbtCompound f_4669078;
 
+    @Deprecated
     public C_2999487(C_3152949<?> c_3152949) {
+        this(c_3152949, C_6553606.C_2272876.f_0822411);
+    }
+
+    public C_2999487(C_3152949<?> c_3152949, C_6553606.C_2272876 c_2272876) {
+        super(c_2272876);
         this.f_5087922 = c_3152949;
-        this.f_4669078 = new NbtCompound();
-        this.f_4669078.putString("target_pool", "minecraft:empty");
-        this.f_4669078.putString("attachement_type", "minecraft:bottom");
-        this.f_4669078.putString("final_state", "minecraft:air");
+        this.f_4669078 = this.m_2429262();
     }
 
     public <T> C_2999487(Dynamic<T> dynamic) {
-        this(C_3152949.m_3680612(dynamic.get("feature").orElseEmptyMap()));
+        super(dynamic);
+        this.f_5087922 = C_3152949.m_3680612(dynamic.get("feature").orElseEmptyMap());
+        this.f_4669078 = this.m_2429262();
+    }
+
+    public NbtCompound m_2429262() {
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putString("target_pool", "minecraft:empty");
+        nbtCompound.putString("attachement_type", "minecraft:bottom");
+        nbtCompound.putString("final_state", "minecraft:air");
+        return nbtCompound;
     }
 
     public BlockPos m_0153161(StructureManager structureManager, BlockRotation blockRotation) {
@@ -77,6 +91,11 @@ public class C_2999487 extends C_3694724 {
     @Override
     public C_3914457 m_5490993() {
         return C_3914457.f_2959514;
+    }
+
+    @Override
+    public String toString() {
+        return "Feature[" + Registry.f_3193097.getKey(this.f_5087922.f_9334621) + "]";
     }
 }
 

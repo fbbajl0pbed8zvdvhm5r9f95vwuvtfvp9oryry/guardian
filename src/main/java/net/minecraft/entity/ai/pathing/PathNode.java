@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 public class PathNode {
     public final int x;
@@ -66,6 +67,10 @@ public class PathNode {
         float g = Math.abs(pathNode.y - this.y);
         float h = Math.abs(pathNode.z - this.z);
         return f + g + h;
+    }
+
+    public Vec3d m_0779551() {
+        return new Vec3d(this.x, this.y, this.z);
     }
 
     @Override

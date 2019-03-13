@@ -8,13 +8,15 @@ import net.minecraft.item.Items;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.world.InteractionHand;
 
-public class C_6060177 extends Item {
+public abstract class C_6060177 extends Item {
     public static final Predicate<ItemStack> f_7036152 = itemStack -> itemStack.getItem().is(ItemTags.f_9811178);
     public static final Predicate<ItemStack> f_7724846 = f_7036152.or(itemStack -> itemStack.getItem() == Items.FIREWORKS);
 
     public C_6060177(Item.Properties properties) {
         super(properties);
     }
+
+    public abstract Predicate<ItemStack> m_9169282();
 
     public static ItemStack m_8583833(LivingEntity livingEntity, Predicate<ItemStack> predicate) {
         if (predicate.test(livingEntity.getItemInHand(InteractionHand.OFF_HAND))) {

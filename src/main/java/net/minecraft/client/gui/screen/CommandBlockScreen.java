@@ -4,18 +4,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.CommandBlockC2SPacket;
 import net.minecraft.server.command.source.CommandExecutor;
+import net.minecraft.unmapped.C_0818095;
 import net.minecraft.util.math.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public class CommandBlockScreen extends CommandBlockMinecartScreen {
     private final CommandBlockBlockEntity commandBlock;
-    private ButtonWidget modeButton;
-    private ButtonWidget toggleConditionalButton;
-    private ButtonWidget toggleRedstoneTriggeredButton;
+    private C_0818095 modeButton;
+    private C_0818095 toggleConditionalButton;
+    private C_0818095 toggleRedstoneTriggeredButton;
     private CommandBlockBlockEntity.Mode mode = CommandBlockBlockEntity.Mode.REDSTONE;
     private boolean conditional;
     private boolean auto;
@@ -37,24 +37,24 @@ public class CommandBlockScreen extends CommandBlockMinecartScreen {
     @Override
     protected void init() {
         super.init();
-        this.modeButton = this.addButton(new ButtonWidget(this.width / 2 - 50 - 100 - 4, 165, 100, 20, I18n.translate("advMode.mode.sequence")) {
+        this.modeButton = this.addButton(new C_0818095(this.width / 2 - 50 - 100 - 4, 165, 100, 20, I18n.translate("advMode.mode.sequence")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 CommandBlockScreen.this.updateMode();
                 CommandBlockScreen.this.updateModeButton();
             }
         });
-        this.toggleConditionalButton = this.addButton(new ButtonWidget(this.width / 2 - 50, 165, 100, 20, I18n.translate("advMode.mode.unconditional")) {
+        this.toggleConditionalButton = this.addButton(new C_0818095(this.width / 2 - 50, 165, 100, 20, I18n.translate("advMode.mode.unconditional")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 CommandBlockScreen.this.conditional = !CommandBlockScreen.this.conditional;
                 CommandBlockScreen.this.updateConditional();
             }
         });
         this.toggleRedstoneTriggeredButton = this.addButton(
-            new ButtonWidget(this.width / 2 + 50 + 4, 165, 100, 20, I18n.translate("advMode.mode.redstoneTriggered")) {
+            new C_0818095(this.width / 2 + 50 + 4, 165, 100, 20, I18n.translate("advMode.mode.redstoneTriggered")) {
                 @Override
-                public void click(double d, double e) {
+                public void m_9319498() {
                     CommandBlockScreen.this.auto = !CommandBlockScreen.this.auto;
                     CommandBlockScreen.this.updateRedstoneTriggered();
                 }

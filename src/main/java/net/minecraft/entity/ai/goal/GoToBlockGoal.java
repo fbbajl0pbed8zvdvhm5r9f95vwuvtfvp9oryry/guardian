@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
@@ -26,7 +27,7 @@ public abstract class GoToBlockGoal extends Goal {
         this.f_0269634 = i;
         this.lowestY = 0;
         this.range = j;
-        this.setControls(5);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_8551593));
     }
 
     @Override

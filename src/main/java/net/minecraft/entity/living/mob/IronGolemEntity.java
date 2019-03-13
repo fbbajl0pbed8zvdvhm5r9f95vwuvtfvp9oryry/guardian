@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -15,7 +14,6 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.TrackIronGolemTargetGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
-import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -37,13 +35,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.village.Village;
 
 public class IronGolemEntity extends GolemEntity {
     protected static final DataAttribute<Byte> PLAYER_CREATED = SyncedData.registerSerializer(IronGolemEntity.class, DataSerializers.BYTE);
-    private int mobTickCooldown;
-    @Nullable
-    private Village village;
     private int attackTicksLeft;
     private int lookingAtVillagerTicksLeft;
 
@@ -56,8 +50,7 @@ public class IronGolemEntity extends GolemEntity {
     protected void initGoals() {
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));
         this.goalSelector.addGoal(2, new GoToEntityTargetGoal(this, 0.9, 32.0F));
-        this.goalSelector.addGoal(3, new WanderThroughVillageAtNightGoal(this, 0.6, true));
-        this.goalSelector.addGoal(4, new WanderThroughVillageGoal(this, 1.0));
+        this.goalSelector.addGoal(3, new WanderThroughVillageAtNightGoal(this, 0.6, false, 4, () -> false));
         this.goalSelector.addGoal(5, new IronGolemLookGoal(this));
         this.goalSelector.addGoal(6, new WaterAvoidingWanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
@@ -77,22 +70,6 @@ public class IronGolemEntity extends GolemEntity {
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.syncedData.register(PLAYER_CREATED, (byte)0);
-    }
-
-    @Override
-    protected void mobAiTick() {
-        if (--this.mobTickCooldown <= 0) {
-            this.mobTickCooldown = 70 + this.random.nextInt(50);
-            this.village = this.world.getVillages().getNearestVillage(new BlockPos(this), 32);
-            if (this.village == null) {
-                this.m_8279466();
-            } else {
-                BlockPos blockPos = this.village.getCenter();
-                this.m_0826963(blockPos, (int)(this.village.getRadius() * 0.6F));
-            }
-        }
-
-        super.mobAiTick();
     }
 
     @Override
@@ -198,8 +175,9 @@ public class IronGolemEntity extends GolemEntity {
         }
     }
 
-    public Village getVillage() {
-        return this.village;
+    @Environment(EnvType.CLIENT)
+    public int getAttackTicksLeft() {
+        return this.attackTicksLeft;
     }
 
     public void setLookingAtVillager(boolean bl) {
@@ -210,11 +188,6 @@ public class IronGolemEntity extends GolemEntity {
             this.lookingAtVillagerTicksLeft = 0;
             this.world.doEntityEvent(this, (byte)34);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getAttackTicksLeft() {
-        return this.attackTicksLeft;
     }
 
     @Override
@@ -232,6 +205,7 @@ public class IronGolemEntity extends GolemEntity {
         this.playSound(SoundEvents.ENTITY_IRONGOLEM_STEP, 1.0F, 1.0F);
     }
 
+    @Environment(EnvType.CLIENT)
     public int getLookingAtVillagerTicks() {
         return this.lookingAtVillagerTicksLeft;
     }
@@ -251,10 +225,6 @@ public class IronGolemEntity extends GolemEntity {
 
     @Override
     public void die(DamageSource damageSource) {
-        if (!this.isPlayerCreated() && this.attackingPlayer != null && this.village != null) {
-            this.village.updateReputation(this.attackingPlayer.getGameProfile().getName(), -5);
-        }
-
         super.die(damageSource);
     }
 

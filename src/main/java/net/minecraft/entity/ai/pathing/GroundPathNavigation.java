@@ -17,10 +17,10 @@ public class GroundPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected PathFinder createPathFinder() {
+    protected PathFinder createPathFinder(int i) {
         this.nodeEvaluator = new WalkNodeEvaluator();
         this.nodeEvaluator.setCanPassThroughDoors(true);
-        return new PathFinder(this.nodeEvaluator);
+        return new PathFinder(this.nodeEvaluator, i);
     }
 
     @Override
@@ -227,10 +227,6 @@ public class GroundPathNavigation extends PathNavigation {
 
     public void setCanOpenDoors(boolean bl) {
         this.nodeEvaluator.setCanOpenDoors(bl);
-    }
-
-    public void setCanPassThroughDoors(boolean bl) {
-        this.nodeEvaluator.setCanPassThroughDoors(bl);
     }
 
     public boolean canPassThroughDoors() {

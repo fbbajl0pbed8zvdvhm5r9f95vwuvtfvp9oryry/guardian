@@ -3,31 +3,26 @@ package net.minecraft.unmapped;
 import com.google.common.collect.Maps;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.Difficulty;
-import net.minecraft.world.World;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.saveddata.SavedData;
-import net.minecraft.world.village.Village;
 
 public class C_9200083 extends SavedData {
     private final Map<Integer, C_1227692> f_7932687 = Maps.newHashMap();
-    private final Map<PlayerEntity, Integer> f_9504888 = Maps.newHashMap();
-    private final World f_0533156;
+    private final ServerWorld f_0533156;
     private int f_6859866;
     private int f_6787571;
 
-    public C_9200083(World world) {
-        super(m_2403263(world.dimension));
-        this.f_0533156 = world;
+    public C_9200083(ServerWorld serverWorld) {
+        super(m_2403263(serverWorld.dimension));
+        this.f_0533156 = serverWorld;
         this.f_6859866 = 1;
         this.markDirty();
     }
@@ -38,43 +33,20 @@ public class C_9200083 extends SavedData {
 
     public void m_2469882() {
         this.f_6787571++;
-        Iterator<Entry<Integer, C_1227692>> iterator = this.f_7932687.entrySet().iterator();
+        Iterator<C_1227692> iterator = this.f_7932687.values().iterator();
 
         while (iterator.hasNext()) {
-            Entry<Integer, C_1227692> entry = iterator.next();
-            if (entry.getValue().m_4126644() != null && !entry.getValue().m_2020950()) {
-                entry.getValue().m_0322849();
-            } else {
-                Village village = entry.getValue().m_4126644();
-                if (village != null) {
-                    entry.getValue().m_9156027(null);
-                }
-
+            C_1227692 c_1227692 = iterator.next();
+            if (c_1227692.m_2020950()) {
                 iterator.remove();
                 this.markDirty();
+            } else {
+                c_1227692.m_0322849();
             }
         }
 
         if (this.f_6787571 % 200 == 0) {
             this.markDirty();
-        }
-    }
-
-    public void m_5273526(Village village) {
-        Iterator<Entry<PlayerEntity, Integer>> iterator = this.f_9504888.entrySet().iterator();
-
-        while (iterator.hasNext()) {
-            Entry<PlayerEntity, Integer> entry = iterator.next();
-            PlayerEntity playerEntity = entry.getKey();
-            int i = entry.getValue();
-            if (!this.m_2726405() && m_8367946(village, playerEntity)) {
-                this.m_7813885(village, playerEntity);
-            }
-
-            if (this.f_6787571 > i + 120000) {
-                iterator.remove();
-                this.markDirty();
-            }
         }
     }
 
@@ -86,50 +58,33 @@ public class C_9200083 extends SavedData {
             : false;
     }
 
-    private boolean m_2726405() {
-        return this.f_0533156.getDifficulty() == Difficulty.PEACEFUL;
-    }
-
-    public static boolean m_8367946(Village village, LivingEntity livingEntity) {
-        return village.m_8453347(new BlockPos(livingEntity.x, livingEntity.y, livingEntity.z), 24);
-    }
-
-    public void m_1484245(PlayerEntity playerEntity) {
-        this.f_9504888.put(playerEntity, this.f_6787571);
-    }
-
-    public void m_1585202(PlayerEntity playerEntity) {
-        this.f_9504888.remove(playerEntity);
+    public static boolean m_8367946(LivingEntity livingEntity, BlockPos blockPos, int i) {
+        return blockPos.squaredDistanceTo(new BlockPos(livingEntity.x, livingEntity.y, livingEntity.z)) < i * i + 24;
     }
 
     @Nullable
-    public C_1227692 m_7813885(Village village, PlayerEntity playerEntity) {
-        C_1227692 c_1227692 = this.m_5201620(playerEntity.world, village);
-        if (!c_1227692.m_1706018() && this.m_0603025(village, playerEntity)) {
+    public C_1227692 m_7813885(ServerPlayerEntity serverPlayerEntity) {
+        C_1227692 c_1227692 = this.m_5201620(serverPlayerEntity.getServerWorld(), new BlockPos(serverPlayerEntity));
+        if (!c_1227692.m_1706018() && !serverPlayerEntity.isSpectator()) {
             if (!this.f_7932687.containsKey(c_1227692.m_5212719())) {
                 this.f_7932687.put(c_1227692.m_5212719(), c_1227692);
             }
 
-            c_1227692.m_7120020(playerEntity);
-            ((ServerPlayerEntity)playerEntity).networkHandler.sendPacket(new EntityEventS2CPacket(playerEntity, (byte)43));
+            c_1227692.m_7120020(serverPlayerEntity);
+            serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, (byte)43));
         } else if (c_1227692.m_7092487() < c_1227692.m_6393467()) {
-            c_1227692.m_7120020(playerEntity);
-            ((ServerPlayerEntity)playerEntity).networkHandler.sendPacket(new EntityEventS2CPacket(playerEntity, (byte)43));
+            c_1227692.m_7120020(serverPlayerEntity);
+            serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, (byte)43));
         }
 
-        this.m_1585202(playerEntity);
         this.markDirty();
         return c_1227692;
     }
 
-    private boolean m_0603025(Village village, PlayerEntity playerEntity) {
-        return !playerEntity.isSpectator() && !village.isEmpty();
-    }
-
     @Nullable
-    public C_1227692 m_5201620(World world, Village village) {
-        C_1227692 c_1227692 = this.m_1657673(village.m_5479780());
-        return c_1227692 != null ? c_1227692 : new C_1227692(this.m_3679163(), world, village);
+    public C_1227692 m_5201620(ServerWorld serverWorld, BlockPos blockPos) {
+        C_1227692 c_1227692 = serverWorld.m_9692470(blockPos);
+        return c_1227692 != null ? c_1227692 : new C_1227692(this.m_3679163(), serverWorld, blockPos);
     }
 
     @Override
@@ -140,8 +95,7 @@ public class C_9200083 extends SavedData {
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound2 = nbtList.getCompound(i);
-            C_1227692 c_1227692 = new C_1227692();
-            c_1227692.m_5581595(nbtCompound2);
+            C_1227692 c_1227692 = new C_1227692(this.f_0533156, nbtCompound2);
             this.f_7932687.put(c_1227692.m_5212719(), c_1227692);
         }
     }
@@ -168,6 +122,22 @@ public class C_9200083 extends SavedData {
 
     private int m_3679163() {
         return ++this.f_6859866;
+    }
+
+    @Nullable
+    public C_1227692 m_9556041(BlockPos blockPos) {
+        C_1227692 c_1227692 = null;
+        double d = 2.147483647E9;
+
+        for (C_1227692 c_12276922 : this.f_7932687.values()) {
+            double e = c_12276922.m_7023110().squaredDistanceTo(blockPos);
+            if (c_12276922.m_2915035() && e < d) {
+                c_1227692 = c_12276922;
+                d = e;
+            }
+        }
+
+        return c_1227692;
     }
 }
 

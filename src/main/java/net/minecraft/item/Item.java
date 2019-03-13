@@ -23,6 +23,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_4981337;
 import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Utils;
@@ -60,6 +61,8 @@ public class Item implements ItemLike {
     private final Item recipeRemainder;
     @Nullable
     private String key;
+    @Nullable
+    private final C_4981337 f_7703665;
 
     public static int getId(Item item) {
         return item == null ? 0 : Registry.ITEM.getId(item);
@@ -83,6 +86,7 @@ public class Item implements ItemLike {
         this.recipeRemainder = properties.recipeRemainder;
         this.maxDamage = properties.maxDamage;
         this.maxStackSize = properties.maxStackSize;
+        this.f_7703665 = properties.f_3394883;
         if (this.maxDamage > 0) {
             this.addProperty(new Identifier("damaged"), DAMAGED);
             this.addProperty(new Identifier("damage"), DAMAGE);
@@ -129,11 +133,21 @@ public class Item implements ItemLike {
     }
 
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        return new InteractionResultHolder<>(InteractionResult.PASS, playerEntity.getItemInHand(interactionHand));
+        if (this.m_8639798()) {
+            ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+            if (playerEntity.canEat(this.m_0542002().m_3708198())) {
+                playerEntity.setHandInUse(interactionHand);
+                return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+            } else {
+                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+            }
+        } else {
+            return new InteractionResultHolder<>(InteractionResult.PASS, playerEntity.getItemInHand(interactionHand));
+        }
     }
 
     public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
-        return itemStack;
+        return this.m_8639798() ? livingEntity.m_0167134(world, itemStack) : itemStack;
     }
 
     public final int getMaxStackSize() {
@@ -209,11 +223,15 @@ public class Item implements ItemLike {
     }
 
     public UseAction getUseAction(ItemStack itemStack) {
-        return UseAction.NONE;
+        return itemStack.getItem().m_8639798() ? UseAction.EAT : UseAction.NONE;
     }
 
     public int getUseDuration(ItemStack itemStack) {
-        return 0;
+        if (itemStack.getItem().m_8639798()) {
+            return this.m_0542002().m_8063655() ? 16 : 32;
+        } else {
+            return 0;
+        }
     }
 
     public void stopUsing(ItemStack itemStack, World world, LivingEntity livingEntity, int i) {
@@ -310,12 +328,27 @@ public class Item implements ItemLike {
         return tag.contains(this);
     }
 
+    public boolean m_8639798() {
+        return this.f_7703665 != null;
+    }
+
+    @Nullable
+    public C_4981337 m_0542002() {
+        return this.f_7703665;
+    }
+
     public static class Properties {
         private int maxStackSize = 64;
         private int maxDamage;
         private Item recipeRemainder;
         private CreativeModeTab creativeModeTab;
         private Rarity rarity = Rarity.COMMON;
+        private C_4981337 f_3394883;
+
+        public Item.Properties m_8164856(C_4981337 c_4981337) {
+            this.f_3394883 = c_4981337;
+            return this;
+        }
 
         public Item.Properties maxStackSize(int i) {
             if (this.maxDamage > 0) {

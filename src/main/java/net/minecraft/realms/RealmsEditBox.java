@@ -61,8 +61,8 @@ public class RealmsEditBox extends RealmsGuiEventListener {
     }
 
     @Override
-    public boolean mouseScrolled(double d) {
-        return this.editBox.mouseScrolled(d);
+    public boolean mouseScrolled(double d, double e, double f) {
+        return this.editBox.mouseScrolled(d, e, f);
     }
 
     public void render(int i, int j, float f) {

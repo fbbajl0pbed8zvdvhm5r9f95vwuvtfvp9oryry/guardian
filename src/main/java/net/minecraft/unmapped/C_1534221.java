@@ -25,7 +25,7 @@ public class C_1534221 extends MobRenderer<C_5999260, C_7387076<C_5999260>> {
     });
 
     public C_1534221(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new C_7387076<>(9, 0.0F), 0.5F);
+        super(entityRenderDispatcher, new C_7387076<>(9, 0.0F), 0.9F);
         this.addLayer(new C_0153810(this));
     }
 

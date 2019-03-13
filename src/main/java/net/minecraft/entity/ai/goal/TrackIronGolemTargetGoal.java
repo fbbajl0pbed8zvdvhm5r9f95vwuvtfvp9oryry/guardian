@@ -1,10 +1,8 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
-import net.minecraft.entity.living.mob.monster.CreeperEntity;
-import net.minecraft.unmapped.C_8688443;
-import net.minecraft.world.village.Village;
 
 public class TrackIronGolemTargetGoal extends TrackTargetGoal {
     private final IronGolemEntity golem;
@@ -13,27 +11,12 @@ public class TrackIronGolemTargetGoal extends TrackTargetGoal {
     public TrackIronGolemTargetGoal(IronGolemEntity ironGolemEntity) {
         super(ironGolemEntity, false, true);
         this.golem = ironGolemEntity;
-        this.setControls(1);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_7351205));
     }
 
     @Override
     public boolean canStart() {
-        Village village = this.golem.getVillage();
-        if (village == null) {
-            return false;
-        } else {
-            this.target = village.getNearestAttacker(this.golem);
-            if (this.target instanceof CreeperEntity) {
-                return false;
-            } else if (this.canTarget(this.target, C_8688443.f_1903911)) {
-                return true;
-            } else if (this.mob.getRandom().nextInt(20) == 0) {
-                this.target = village.getNearestPlayer(this.golem);
-                return this.canTarget(this.target, C_8688443.f_1903911);
-            } else {
-                return false;
-            }
-        }
+        return false;
     }
 
     @Override

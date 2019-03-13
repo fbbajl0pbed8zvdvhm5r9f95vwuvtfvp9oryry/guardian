@@ -16,6 +16,7 @@ public class C_2181907 extends C_3694724 {
     public static final C_2181907 f_7456984 = new C_2181907();
 
     private C_2181907() {
+        super(C_6553606.C_2272876.f_6832226);
     }
 
     @Override
@@ -43,6 +44,11 @@ public class C_2181907 extends C_3694724 {
     @Override
     public <T> Dynamic<T> m_8115780(DynamicOps<T> dynamicOps) {
         return new Dynamic<>(dynamicOps, dynamicOps.emptyMap());
+    }
+
+    @Override
+    public String toString() {
+        return "Empty";
     }
 }
 

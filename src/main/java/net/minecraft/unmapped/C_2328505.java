@@ -25,18 +25,26 @@ public class C_2328505 extends C_3694724 {
     protected final Identifier f_6438712;
     protected final ImmutableList<StructureProcessor> f_7975652;
 
+    @Deprecated
     public C_2328505(String string, List<StructureProcessor> list) {
+        this(string, list, C_6553606.C_2272876.f_0822411);
+    }
+
+    public C_2328505(String string, List<StructureProcessor> list, C_6553606.C_2272876 c_2272876) {
+        super(c_2272876);
         this.f_6438712 = new Identifier(string);
         this.f_7975652 = ImmutableList.copyOf(list);
     }
 
+    @Deprecated
     public C_2328505(String string) {
         this(string, ImmutableList.of());
     }
 
     public C_2328505(Dynamic<?> dynamic) {
-        this(
-            dynamic.get("location").asString(""),
+        super(dynamic);
+        this.f_6438712 = new Identifier(dynamic.get("location").asString(""));
+        this.f_7975652 = ImmutableList.copyOf(
             dynamic.get("processors").asList(dynamicx -> C_6023402.m_4300857(dynamicx, Registry.f_2367048, "processor_type", C_1987032.f_5818782))
         );
     }
@@ -126,6 +134,11 @@ public class C_2328505 extends C_3694724 {
                 )
             )
         );
+    }
+
+    @Override
+    public String toString() {
+        return "Single[" + this.f_6438712 + "]";
     }
 }
 

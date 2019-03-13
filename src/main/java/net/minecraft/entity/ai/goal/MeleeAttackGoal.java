@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -23,7 +24,7 @@ public class MeleeAttackGoal extends Goal {
         this.entity = pathFinderMobEntity;
         this.speed = d;
         this.pauseWhenMobIdle = bl;
-        this.setControls(3);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310));
     }
 
     @Override

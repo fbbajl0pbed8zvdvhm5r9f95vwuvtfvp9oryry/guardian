@@ -38,7 +38,6 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.unmapped.C_6060177;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.unmapped.C_7147563;
 import net.minecraft.unmapped.C_9864909;
@@ -193,7 +192,7 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
 
     @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
-        ItemStack itemStack = this.m_8796546();
+        ItemStack itemStack = this.m_8796546(this.getItemInHand(ProjectileUtils.m_2588314(this, Items.BOW)));
         AbstractArrowEntity abstractArrowEntity = this.createArrowProjectile(itemStack, f);
         double d = livingEntity.x - this.x;
         double e = livingEntity.getShape().minY + livingEntity.m_1368493() / 3.0F - abstractArrowEntity.y;
@@ -241,12 +240,6 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
     @Override
     public void setAggressive(boolean bl) {
         this.syncedData.set(AGGRESSIVE, bl);
-    }
-
-    @Override
-    public ItemStack m_8796546() {
-        ItemStack itemStack = C_6060177.m_8583833(this, C_6060177.f_7036152);
-        return itemStack.isEmpty() ? new ItemStack(Items.ARROW) : itemStack;
     }
 }
 

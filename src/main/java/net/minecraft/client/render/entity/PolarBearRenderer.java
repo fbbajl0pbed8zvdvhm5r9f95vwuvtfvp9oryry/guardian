@@ -12,7 +12,7 @@ public class PolarBearRenderer extends MobRenderer<PolarBearEntity, PolarBearMod
     private static final Identifier POLAR_BEAR_LOCATION = new Identifier("textures/entity/bear/polarbear.png");
 
     public PolarBearRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new PolarBearModel<>(), 0.7F);
+        super(entityRenderDispatcher, new PolarBearModel<>(), 0.9F);
     }
 
     protected Identifier getTextureLocation(PolarBearEntity polarBearEntity) {

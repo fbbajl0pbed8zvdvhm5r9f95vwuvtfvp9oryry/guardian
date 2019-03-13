@@ -49,12 +49,25 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.children.clear();
     }
 
+    public void m_2598063(E entry) {
+        int i = entry.getY() - this.minY - 4 - this.getEntryHeight();
+        if (i < 0) {
+            this.scroll(i);
+        }
+
+        int j = this.maxY - entry.getY() - this.getEntryHeight() - this.getEntryHeight();
+        if (j < 0) {
+            this.scroll(-j);
+        }
+    }
+
     private E getEntry(int i) {
         return this.getChildren().get(i);
     }
 
-    protected final void add(E entry) {
+    protected final int add(E entry) {
         this.children.add(entry);
+        return this.children.size() - 1;
     }
 
     @Override
@@ -75,7 +88,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
             return this.index;
         }
 
-        protected int getY() {
+        public int getY() {
             return this.list.minY + 4 - this.list.getScrollAmount() + this.index * this.list.entryHeight + this.list.headerHeight;
         }
 
@@ -87,6 +100,11 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         }
 
         public abstract void render(int i, int j, int k, int l, boolean bl, float f);
+
+        @Override
+        public boolean m_7947581(double d, double e) {
+            return this.list.getEntryAt(d, e) == this.index;
+        }
     }
 
     @Environment(EnvType.CLIENT)

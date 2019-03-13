@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.EnumSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
@@ -190,7 +191,7 @@ public class BlazeEntity extends MonsterEntity {
 
         public AttackGoal(BlazeEntity blazeEntity) {
             this.blaze = blazeEntity;
-            this.setControls(3);
+            this.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310));
         }
 
         @Override

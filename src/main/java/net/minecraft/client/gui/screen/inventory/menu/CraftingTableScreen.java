@@ -1,10 +1,8 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
@@ -33,10 +31,11 @@ public class CraftingTableScreen extends InventoryMenuScreen<CraftingTableMenu> 
         this.recipeBook.init(this.width, this.height, this.minecraft, this.f_2813468, this.menu);
         this.x = this.recipeBook.updatePosition(this.f_2813468, this.width, this.backgroundWidth);
         this.children.add(this.recipeBook);
+        this.m_2748959(this.recipeBook);
         this.addButton(
             new TexturedButtonWidget(this.x + 5, this.height / 2 - 49, 20, 18, 0, 0, 19, f_1665553) {
                 @Override
-                public void click(double d, double e) {
+                public void m_9319498() {
                     CraftingTableScreen.this.recipeBook.initGui(CraftingTableScreen.this.f_2813468);
                     CraftingTableScreen.this.recipeBook.toggleGuiOpen();
                     CraftingTableScreen.this.x = CraftingTableScreen.this.recipeBook
@@ -45,12 +44,6 @@ public class CraftingTableScreen extends InventoryMenuScreen<CraftingTableMenu> 
                 }
             }
         );
-    }
-
-    @Nullable
-    @Override
-    public GuiEventListener getFocused() {
-        return this.recipeBook;
     }
 
     @Override
@@ -73,6 +66,7 @@ public class CraftingTableScreen extends InventoryMenuScreen<CraftingTableMenu> 
 
         this.renderTooltip(i, j);
         this.recipeBook.renderTooltip(this.x, this.y, i, j);
+        this.m_2748959(this.recipeBook);
     }
 
     @Override

@@ -32,6 +32,7 @@ import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
 import net.minecraft.client.gui.spectator.SpectatorGui;
 import net.minecraft.client.options.AttackIndicatorMode;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -175,7 +176,7 @@ public class GameGui extends GuiElement {
             this.minecraft.getTextureManager().bind(ICONS_LOCATION);
             GlStateManager.enableBlend();
             GlStateManager.enableAlphaTest();
-            this.renderCrosshair(f);
+            this.renderCrosshair();
             GlStateManager.blendFuncSeparate(
                 GlStateManager.SourceFactor.SRC_ALPHA,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
@@ -258,7 +259,9 @@ public class GameGui extends GuiElement {
                         n = MathHelper.toRgb(l / 50.0F, 0.7F, 0.6F) & 16777215;
                     }
 
-                    textRenderer.draw(this.overlayMessage, -textRenderer.getWidth(this.overlayMessage) / 2, -4.0F, n + (m << 24 & 0xFF000000));
+                    int o = m << 24 & 0xFF000000;
+                    this.m_9574560(textRenderer, -4, textRenderer.getWidth(this.overlayMessage));
+                    textRenderer.draw(this.overlayMessage, -textRenderer.getWidth(this.overlayMessage) / 2, -4.0F, n | o);
                     GlStateManager.disableBlend();
                     GlStateManager.popMatrix();
                 }
@@ -268,19 +271,19 @@ public class GameGui extends GuiElement {
 
             if (this.titleTime > 0) {
                 this.minecraft.m_2080361().push("titleAndSubtitle");
-                float o = this.titleTime - f;
-                int p = 255;
+                float p = this.titleTime - f;
+                int q = 255;
                 if (this.titleTime > this.titleFadeOutTime + this.titleDuration) {
-                    float q = this.titleFadeInTime + this.titleDuration + this.titleFadeOutTime - o;
-                    p = (int)(q * 255.0F / this.titleFadeInTime);
+                    float r = this.titleFadeInTime + this.titleDuration + this.titleFadeOutTime - p;
+                    q = (int)(r * 255.0F / this.titleFadeInTime);
                 }
 
                 if (this.titleTime <= this.titleFadeOutTime) {
-                    p = (int)(o * 255.0F / this.titleFadeOutTime);
+                    q = (int)(p * 255.0F / this.titleFadeOutTime);
                 }
 
-                p = MathHelper.clamp(p, 0, 255);
-                if (p > 8) {
+                q = MathHelper.clamp(q, 0, 255);
+                if (q > 8) {
                     GlStateManager.pushMatrix();
                     GlStateManager.translatef(this.f_2748637 / 2, this.f_0390887 / 2, 0.0F);
                     GlStateManager.enableBlend();
@@ -292,13 +295,20 @@ public class GameGui extends GuiElement {
                     );
                     GlStateManager.pushMatrix();
                     GlStateManager.scalef(4.0F, 4.0F, 4.0F);
-                    int r = p << 24 & 0xFF000000;
-                    textRenderer.drawWithShadow(this.title, -textRenderer.getWidth(this.title) / 2, -10.0F, 16777215 | r);
+                    int s = q << 24 & 0xFF000000;
+                    int t = textRenderer.getWidth(this.title);
+                    this.m_9574560(textRenderer, -10, t);
+                    textRenderer.drawWithShadow(this.title, -t / 2, -10.0F, 16777215 | s);
                     GlStateManager.popMatrix();
-                    GlStateManager.pushMatrix();
-                    GlStateManager.scalef(2.0F, 2.0F, 2.0F);
-                    textRenderer.drawWithShadow(this.subtitle, -textRenderer.getWidth(this.subtitle) / 2, 5.0F, 16777215 | r);
-                    GlStateManager.popMatrix();
+                    if (!this.subtitle.isEmpty()) {
+                        GlStateManager.pushMatrix();
+                        GlStateManager.scalef(2.0F, 2.0F, 2.0F);
+                        int u = textRenderer.getWidth(this.subtitle);
+                        this.m_9574560(textRenderer, 5, u);
+                        textRenderer.drawWithShadow(this.subtitle, -u / 2, 5.0F, 16777215 | s);
+                        GlStateManager.popMatrix();
+                    }
+
                     GlStateManager.disableBlend();
                     GlStateManager.popMatrix();
                 }
@@ -311,9 +321,9 @@ public class GameGui extends GuiElement {
             ScoreboardObjective scoreboardObjective = null;
             Team team = scoreboard.getTeamOfMember(this.minecraft.player.getScoreboardName());
             if (team != null) {
-                int s = team.getColor().getId();
-                if (s >= 0) {
-                    scoreboardObjective = scoreboard.getDisplayObjective(3 + s);
+                int v = team.getColor().getId();
+                if (v >= 0) {
+                    scoreboardObjective = scoreboard.getDisplayObjective(3 + v);
                 }
             }
 
@@ -353,16 +363,21 @@ public class GameGui extends GuiElement {
         GlStateManager.enableAlphaTest();
     }
 
-    private void renderCrosshair(float f) {
+    private void m_9574560(TextRenderer textRenderer, int i, int j) {
+        int k = -j / 2;
+        fill(k - 2, i - 2, k + j + 2, i + 9 + 2, -16777216);
+    }
+
+    private void renderCrosshair() {
         GameOptions gameOptions = this.minecraft.options;
         if (gameOptions.perspective == 0) {
             if (this.minecraft.interactionManager.getGameMode() != GameMode.SPECTATOR || this.m_8629469(this.minecraft.crosshairTarget)) {
                 if (gameOptions.debugEnabled && !gameOptions.hideGui && !this.minecraft.player.hasReducedDebugInfo() && !gameOptions.reducedDebugInfo) {
                     GlStateManager.pushMatrix();
                     GlStateManager.translatef(this.f_2748637 / 2, this.f_0390887 / 2, this.drawOffset);
-                    Entity entity = this.minecraft.getCamera();
-                    GlStateManager.rotatef(MathHelper.m_0266501(f, entity.lastPitch, entity.pitch), -1.0F, 0.0F, 0.0F);
-                    GlStateManager.rotatef(MathHelper.m_0266501(f, entity.lastYaw, entity.yaw), 0.0F, 1.0F, 0.0F);
+                    Camera camera = this.minecraft.gameRenderer.m_8594964();
+                    GlStateManager.rotatef(camera.m_8023207(), -1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotatef(camera.m_9688554(), 0.0F, 1.0F, 0.0F);
                     GlStateManager.scalef(-1.0F, -1.0F, -1.0F);
                     GLX.renderCrosshair(10);
                     GlStateManager.popMatrix();
@@ -376,9 +391,9 @@ public class GameGui extends GuiElement {
                     int i = 15;
                     this.drawTexture((float)(this.f_2748637 / 2.0F - 7.5F), (float)(this.f_0390887 / 2.0F - 7.5F), 0, 0, 15, 15);
                     if (this.minecraft.options.attackIndicator == AttackIndicatorMode.CROSSHAIR) {
-                        float g = this.minecraft.player.setAttackSpeed(0.0F);
+                        float f = this.minecraft.player.setAttackSpeed(0.0F);
                         boolean bl = false;
-                        if (this.minecraft.targetEntity != null && this.minecraft.targetEntity instanceof LivingEntity && g >= 1.0F) {
+                        if (this.minecraft.targetEntity != null && this.minecraft.targetEntity instanceof LivingEntity && f >= 1.0F) {
                             bl = this.minecraft.player.getAttackSpeed() > 5.0F;
                             bl &= this.minecraft.targetEntity.isAlive();
                         }
@@ -387,8 +402,8 @@ public class GameGui extends GuiElement {
                         int k = this.f_2748637 / 2 - 8;
                         if (bl) {
                             this.drawTexture(k, j, 68, 94, 16, 16);
-                        } else if (g < 1.0F) {
-                            int l = (int)(g * 17.0F);
+                        } else if (f < 1.0F) {
+                            int l = (int)(f * 17.0F);
                             this.drawTexture(k, j, 36, 94, 16, 4);
                             this.drawTexture(k, j, 52, 94, l, 4);
                         }
@@ -614,6 +629,7 @@ public class GameGui extends GuiElement {
                     GlStateManager.SourceFactor.ONE,
                     GlStateManager.DestFactor.ZERO
                 );
+                fill(i - 2, j - 2, i + this.getTextRenderer().getWidth(string) + 2, j + 9 + 2, this.minecraft.options.m_0462786(0));
                 this.getTextRenderer().drawWithShadow(string, i, j, 16777215 + (k << 24));
                 GlStateManager.disableBlend();
                 GlStateManager.popMatrix();
@@ -667,22 +683,24 @@ public class GameGui extends GuiElement {
         int m = 3;
         int n = this.f_2748637 - j - 3;
         int o = 0;
+        int p = this.minecraft.options.m_5092120(0.3F);
+        int q = this.minecraft.options.m_5092120(0.4F);
 
         for (ScoreboardScore scoreboardScore2 : collection) {
             o++;
             Team team2 = scoreboard.getTeamOfMember(scoreboardScore2.getOwner());
             String string3 = Team.getMemberDisplayName(team2, new LiteralText(scoreboardScore2.getOwner())).getFormattedString();
             String string4 = Formatting.RED + "" + scoreboardScore2.get();
-            int p = n;
-            int q = l - o * 9;
-            int r = this.f_2748637 - 3 + 2;
-            fill(p - 2, q, r, q + 9, 1342177280);
-            this.getTextRenderer().draw(string3, p, q, 553648127);
-            this.getTextRenderer().draw(string4, r - this.getTextRenderer().getWidth(string4), q, 553648127);
+            int r = n;
+            int s = l - o * 9;
+            int t = this.f_2748637 - 3 + 2;
+            fill(r - 2, s, t, s + 9, p);
+            this.getTextRenderer().draw(string3, r, s, 553648127);
+            this.getTextRenderer().draw(string4, t - this.getTextRenderer().getWidth(string4), s, 553648127);
             if (o == collection.size()) {
-                fill(p - 2, q - 9 - 1, r, q - 1, 1610612736);
-                fill(p - 2, q - 1, r, q, 1342177280);
-                this.getTextRenderer().draw(string, p + j / 2 - i / 2, q - 9, 553648127);
+                fill(r - 2, s - 9 - 1, t, s - 1, q);
+                fill(r - 2, s - 1, t, s, p);
+                this.getTextRenderer().draw(string, r + j / 2 - i / 2, s - 9, 553648127);
             }
         }
     }

@@ -1,28 +1,25 @@
 package net.minecraft.realms;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_1060588;
+import net.minecraft.unmapped.C_5708222;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public abstract class RealmsSliderButton extends RealmsButton {
-    public double value = 1.0;
-    public boolean sliding;
+public abstract class RealmsSliderButton extends C_5708222<C_1060588> {
+    protected static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
+    private final int f_2119660;
+    private final C_1060588 proxy;
     private final double minValue;
     private final double maxValue;
-    private int steps;
 
-    public RealmsSliderButton(int i, int j, int k, int l, int m, int n) {
-        this(i, j, k, l, n, 0, 1.0, m);
-    }
-
-    public RealmsSliderButton(int i, int j, int k, int l, int m, int n, double d, double e) {
-        super(i, j, k, l, 20, "");
+    public RealmsSliderButton(int i, int j, int k, int l, int m, double d, double e) {
+        this.f_2119660 = i;
         this.minValue = d;
         this.maxValue = e;
-        this.value = this.toPct(n);
+        this.proxy = new C_1060588(this, j, k, l, 20, this.toPct(m));
         this.getProxy().setMessage(this.getMessage());
     }
 
@@ -39,55 +36,55 @@ public abstract class RealmsSliderButton extends RealmsButton {
     }
 
     public double clamp(double d) {
-        d = this.clampSteps(d);
         return MathHelper.clamp(d, this.minValue, this.maxValue);
     }
 
-    protected double clampSteps(double d) {
-        if (this.steps > 0) {
-            d = this.steps * Math.round(d / this.steps);
-        }
-
-        return d;
-    }
-
-    @Override
     public int getYImage(boolean bl) {
         return 0;
     }
 
-    @Override
-    public void renderBg(int i, int j) {
-        if (this.sliding) {
-            this.value = (float)(i - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
-            this.value = MathHelper.clamp(this.value, 0.0, 1.0);
-            double d = this.toValue(this.value);
-            this.clicked(d);
-            this.value = this.toPct(d);
-            this.getProxy().setMessage(this.getMessage());
-        }
-
-        Minecraft.getInstance().getTextureManager().bind(WIDGETS_LOCATION);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.blit(this.getProxy().x + (int)(this.value * (this.getProxy().getWidth() - 8)), this.getProxy().y, 0, 66, 4, 20);
-        this.blit(this.getProxy().x + (int)(this.value * (this.getProxy().getWidth() - 8)) + 4, this.getProxy().y, 196, 66, 4, 20);
-    }
-
-    @Override
     public void onClick(double d, double e) {
-        this.value = (d - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
-        this.value = MathHelper.clamp(this.value, 0.0, 1.0);
-        this.clicked(this.toValue(this.value));
-        this.getProxy().setMessage(this.getMessage());
-        this.sliding = true;
     }
 
-    public void clicked(double d) {
-    }
-
-    @Override
     public void onRelease(double d, double e) {
-        this.sliding = false;
+    }
+
+    public C_1060588 getProxy() {
+        return this.proxy;
+    }
+
+    public double getValue() {
+        return this.proxy.m_0277907();
+    }
+
+    public void setValue(double d) {
+        this.proxy.m_2407473(d);
+    }
+
+    public int m_1024731() {
+        return this.f_2119660;
+    }
+
+    public void setMessage(String string) {
+        this.proxy.setMessage(string);
+    }
+
+    public int getWidth() {
+        return this.proxy.getWidth();
+    }
+
+    public int getHeight() {
+        return this.proxy.m_5776072();
+    }
+
+    public int m_0773410() {
+        return this.proxy.m_4901924();
+    }
+
+    public abstract void applyValue();
+
+    public void updateMessage() {
+        this.proxy.setMessage(this.getMessage());
     }
 }
 

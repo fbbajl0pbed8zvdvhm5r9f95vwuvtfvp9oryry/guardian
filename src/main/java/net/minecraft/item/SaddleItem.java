@@ -16,7 +16,7 @@ public class SaddleItem extends Item {
     public boolean interact(ItemStack itemStack, PlayerEntity playerEntity, LivingEntity livingEntity, InteractionHand interactionHand) {
         if (livingEntity instanceof PigEntity) {
             PigEntity pigEntity = (PigEntity)livingEntity;
-            if (!pigEntity.isSaddled() && !pigEntity.isBaby()) {
+            if (pigEntity.isAlive() && !pigEntity.isSaddled() && !pigEntity.isBaby()) {
                 pigEntity.setSaddled(true);
                 pigEntity.world
                     .playSound(playerEntity, pigEntity.x, pigEntity.y, pigEntity.z, SoundEvents.ENTITY_PIG_SADDLE, SoundCategory.ANIMALS, 0.5F, 1.0F);

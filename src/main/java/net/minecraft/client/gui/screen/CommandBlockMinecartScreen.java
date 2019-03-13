@@ -21,13 +21,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TextUtils;
+import net.minecraft.unmapped.C_0818095;
 import net.minecraft.unmapped.C_4431058;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
@@ -36,9 +36,9 @@ import net.minecraft.util.math.Vec2f;
 public abstract class CommandBlockMinecartScreen extends Screen {
     protected TextFieldWidget input;
     protected TextFieldWidget output;
-    protected ButtonWidget doneButton;
-    protected ButtonWidget cancelButton;
-    protected ButtonWidget toggleOutputButton;
+    protected C_0818095 doneButton;
+    protected C_0818095 cancelButton;
+    protected C_0818095 toggleOutputButton;
     protected boolean trackOutput;
     protected final List<String> commandUsage = Lists.newArrayList();
     protected int commandUsagePosition;
@@ -60,54 +60,37 @@ public abstract class CommandBlockMinecartScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.doneButton = this.addButton(new ButtonWidget(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")) {
+        this.doneButton = this.addButton(new C_0818095(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 CommandBlockMinecartScreen.this.updateCommandOutput();
             }
         });
-        this.cancelButton = this.addButton(new ButtonWidget(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")) {
+        this.cancelButton = this.addButton(new C_0818095(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 CommandBlockMinecartScreen.this.m_2295116();
             }
         });
-        this.toggleOutputButton = this.addButton(new ButtonWidget(this.width / 2 + 150 - 20, this.getPrevY(), 20, 20, "O") {
+        this.toggleOutputButton = this.addButton(new C_0818095(this.width / 2 + 150 - 20, this.getPrevY(), 20, 20, "O") {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 CommandExecutor commandExecutor = CommandBlockMinecartScreen.this.getCommandExecutor();
                 commandExecutor.setTrackOutput(!commandExecutor.trackOutput());
                 CommandBlockMinecartScreen.this.updateToggleOutputButton();
             }
         });
-        this.input = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 50, 300, 20) {
-            @Override
-            public void setFocused(boolean bl) {
-                super.setFocused(bl);
-                if (bl) {
-                    CommandBlockMinecartScreen.this.output.setFocused(false);
-                }
-            }
-        };
+        this.input = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 50, 300, 20);
         this.input.setMaxLength(32500);
         this.input.setFormatter(this::m_1473961);
         this.input.setResponder(this::m_9212341);
         this.children.add(this.input);
-        this.output = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, this.getPrevY(), 276, 20) {
-            @Override
-            public void setFocused(boolean bl) {
-                super.setFocused(bl);
-                if (bl) {
-                    CommandBlockMinecartScreen.this.input.setFocused(false);
-                }
-            }
-        };
+        this.output = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, this.getPrevY(), 276, 20);
         this.output.setMaxLength(32500);
         this.output.setEditable(false);
         this.output.setText("-");
         this.children.add(this.output);
-        this.input.setFocused(true);
-        this.setFocused(this.input);
+        this.m_2748959(this.input);
         this.updateCommandInfo();
     }
 
@@ -162,25 +145,29 @@ public abstract class CommandBlockMinecartScreen extends Screen {
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        if (i == 257 || i == 335) {
-            this.updateCommandOutput();
-            return true;
-        }
-
         if (this.suggestions != null && this.suggestions.m_3484180(i, j, k)) {
             return true;
         }
 
-        if (i == 258) {
-            this.m_2908966();
+        if (super.keyPressed(i, j, k)) {
+            return true;
         }
 
-        return super.keyPressed(i, j, k);
+        if (i != 257 && i != 335) {
+            if (i == 258 && this.getFocused() == this.input) {
+                this.m_2908966();
+            }
+
+            return false;
+        } else {
+            this.updateCommandOutput();
+            return true;
+        }
     }
 
     @Override
-    public boolean mouseScrolled(double d) {
-        return this.suggestions != null && this.suggestions.m_8973911(MathHelper.clamp(d, -1.0, 1.0)) ? true : super.mouseScrolled(d);
+    public boolean mouseScrolled(double d, double e, double f) {
+        return this.suggestions != null && this.suggestions.m_8973911(MathHelper.clamp(f, -1.0, 1.0)) ? true : super.mouseScrolled(d, e, f);
     }
 
     @Override

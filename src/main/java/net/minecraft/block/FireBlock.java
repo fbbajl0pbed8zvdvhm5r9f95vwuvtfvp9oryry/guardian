@@ -183,16 +183,20 @@ public class FireBlock extends Block {
             || world.isRaining(blockPos.south());
     }
 
-    private int getBurnChance(Block block) {
-        return this.burnChance.getInt(block);
+    private int getBurnChance(BlockState blockState) {
+        return blockState.m_7174942(net.minecraft.state.property.Properties.WATERLOGGED) && blockState.get(net.minecraft.state.property.Properties.WATERLOGGED)
+            ? 0
+            : this.burnChance.getInt(blockState.getBlock());
     }
 
-    private int getFlammability(Block block) {
-        return this.flammability.getInt(block);
+    private int getFlammability(BlockState blockState) {
+        return blockState.m_7174942(net.minecraft.state.property.Properties.WATERLOGGED) && blockState.get(net.minecraft.state.property.Properties.WATERLOGGED)
+            ? 0
+            : this.flammability.getInt(blockState.getBlock());
     }
 
     private void burnNeighbor(World world, BlockPos blockPos, int i, Random random, int j) {
-        int k = this.getBurnChance(world.getBlockState(blockPos).getBlock());
+        int k = this.getBurnChance(world.getBlockState(blockPos));
         if (random.nextInt(i) < k) {
             BlockState blockState = world.getBlockState(blockPos);
             if (random.nextInt(j + 10) < 5 && !world.isRaining(blockPos)) {
@@ -227,14 +231,15 @@ public class FireBlock extends Block {
         int i = 0;
 
         for (Direction direction : Direction.values()) {
-            i = Math.max(this.getFlammability(worldView.getBlockState(blockPos.offset(direction)).getBlock()), i);
+            BlockState blockState = worldView.getBlockState(blockPos.offset(direction));
+            i = Math.max(this.getFlammability(blockState), i);
         }
 
         return i;
     }
 
     public boolean canBurn(BlockState blockState) {
-        return this.getFlammability(blockState.getBlock()) > 0;
+        return this.getFlammability(blockState) > 0;
     }
 
     @Override

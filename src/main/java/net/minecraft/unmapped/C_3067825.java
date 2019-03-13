@@ -132,7 +132,7 @@ public class C_3067825 extends InventoryMenu {
             || !itemStack.isEmpty()
                 && !itemStack2.isEmpty()
                 && this.f_7075633.m_9095741() > 0
-                && (this.f_7075633.m_9095741() < BannerPattern.f_2563250 - 4 || !itemStack3.isEmpty())) {
+                && (this.f_7075633.m_9095741() < BannerPattern.f_2563250 - 5 || !itemStack3.isEmpty())) {
             if (!itemStack3.isEmpty() && itemStack3.getItem() instanceof BannerPatternItem) {
                 NbtCompound nbtCompound = itemStack.getOrCreateNbt("BlockEntityTag");
                 boolean bl = nbtCompound.contains("Patterns", 9) && !itemStack.isEmpty() && nbtCompound.getList("Patterns", 10).size() >= 6;

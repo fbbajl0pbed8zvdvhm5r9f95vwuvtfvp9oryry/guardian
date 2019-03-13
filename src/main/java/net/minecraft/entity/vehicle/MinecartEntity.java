@@ -346,8 +346,13 @@ public abstract class MinecartEntity extends Entity {
         double f = is[1][2] - is[0][2];
         double g = Math.sqrt(e * e + f * f);
         double h = vec3d2.x * e + vec3d2.z * f;
+        if (h < 0.0) {
+            e = -e;
+            f = -f;
+        }
+
         double i = Math.min(2.0, Math.sqrt(m_5371521(vec3d2)));
-        vec3d2 = new Vec3d(Math.copySign(e, h) / g * i, vec3d2.y, Math.copySign(f, h) / g * i);
+        vec3d2 = new Vec3d(e / g * i, vec3d2.y, f / g * i);
         this.m_5189207(vec3d2);
         Entity entity = this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
         if (entity instanceof PlayerEntity) {

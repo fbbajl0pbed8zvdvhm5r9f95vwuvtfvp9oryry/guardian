@@ -13,7 +13,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.system.SoundManager;
@@ -26,6 +25,7 @@ import net.minecraft.network.packet.c2s.play.EditBookC2SPacket;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Formatting;
 import net.minecraft.unmapped.C_0729582;
+import net.minecraft.unmapped.C_0818095;
 import net.minecraft.unmapped.C_7331599;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
@@ -47,10 +47,10 @@ public class BookEditScreen extends Screen {
     private int f_1244710 = -1;
     private C_7331599 nextPageButton;
     private C_7331599 previousPageButton;
-    private ButtonWidget doneButton;
-    private ButtonWidget signButton;
-    private ButtonWidget finalizeButton;
-    private ButtonWidget cancelButton;
+    private C_0818095 doneButton;
+    private C_0818095 signButton;
+    private C_0818095 finalizeButton;
+    private C_0818095 cancelButton;
     private final InteractionHand f_7608009;
 
     public BookEditScreen(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
@@ -84,32 +84,32 @@ public class BookEditScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.signButton = this.addButton(new ButtonWidget(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.signButton")) {
+        this.signButton = this.addButton(new C_0818095(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.signButton")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 BookEditScreen.this.signing = true;
                 BookEditScreen.this.updateButtons();
             }
         });
-        this.doneButton = this.addButton(new ButtonWidget(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.done")) {
+        this.doneButton = this.addButton(new C_0818095(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.done")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 BookEditScreen.this.minecraft.openScreen(null);
                 BookEditScreen.this.finalizeBook(false);
             }
         });
-        this.finalizeButton = this.addButton(new ButtonWidget(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.finalizeButton")) {
+        this.finalizeButton = this.addButton(new C_0818095(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.finalizeButton")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 if (BookEditScreen.this.signing) {
                     BookEditScreen.this.finalizeBook(true);
                     BookEditScreen.this.minecraft.openScreen(null);
                 }
             }
         });
-        this.cancelButton = this.addButton(new ButtonWidget(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.cancel")) {
+        this.cancelButton = this.addButton(new C_0818095(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 if (BookEditScreen.this.signing) {
                     BookEditScreen.this.signing = false;
                 }
@@ -121,7 +121,7 @@ public class BookEditScreen extends Screen {
         int j = 2;
         this.nextPageButton = this.addButton(new C_7331599(i + 116, 159, true) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 BookEditScreen.this.m_8012153();
             }
 
@@ -132,7 +132,7 @@ public class BookEditScreen extends Screen {
         });
         this.previousPageButton = this.addButton(new C_7331599(i + 43, 159, false) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 BookEditScreen.this.m_9982317();
             }
 
@@ -316,10 +316,10 @@ public class BookEditScreen extends Screen {
                 this.m_3996816(string);
                 return true;
             case 266:
-                this.previousPageButton.click(0.0, 0.0);
+                this.previousPageButton.m_9319498();
                 return true;
             case 267:
-                this.nextPageButton.click(0.0, 0.0);
+                this.nextPageButton.m_9319498();
                 return true;
             case 268:
                 this.m_9884490(string);

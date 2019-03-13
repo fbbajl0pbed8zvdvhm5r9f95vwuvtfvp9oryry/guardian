@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 
@@ -9,7 +10,7 @@ public class SitGoal extends Goal {
 
     public SitGoal(TameableEntity tameableEntity) {
         this.pet = tameableEntity;
-        this.setControls(5);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_8551593, Goal.C_6614172.f_0740888));
     }
 
     @Override

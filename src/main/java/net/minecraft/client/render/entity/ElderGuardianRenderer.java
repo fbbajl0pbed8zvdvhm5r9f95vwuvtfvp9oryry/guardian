@@ -12,7 +12,7 @@ public class ElderGuardianRenderer extends GuardianRenderer {
     private static final Identifier ELDER_GUARDIAN_LOCATION = new Identifier("textures/entity/guardian_elder.png");
 
     public ElderGuardianRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+        super(entityRenderDispatcher, 1.2F);
     }
 
     protected void applyScale(GuardianEntity guardianEntity, float f) {

@@ -338,6 +338,10 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().getSeed(this, blockPos);
     }
 
+    public void m_0298882(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
+        this.getBlock().m_0997328(world, blockState, blockHitResult, entity);
+    }
+
     public static <T> Dynamic<T> m_0532093(DynamicOps<T> dynamicOps, BlockState blockState) {
         ImmutableMap<Property<?>, Comparable<?>> immutableMap = blockState.values();
         T object;

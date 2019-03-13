@@ -4,13 +4,11 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.ConduitBlockEntity;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_8442284;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec2f;
 
 @Environment(EnvType.CLIENT)
 public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
@@ -96,12 +94,7 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
                     GlStateManager.popMatrix();
             }
 
-            Entity entity = Minecraft.getInstance().getCamera();
-            Vec2f vec2f = Vec2f.ZERO;
-            if (entity != null) {
-                vec2f = entity.getRotation();
-            }
-
+            Camera camera = this.dispatcher.camera;
             if (conduitBlockEntity.isOpen()) {
                 this.bindTexture(OPEN_EYE_LOCATION);
             } else {
@@ -111,8 +104,8 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
             GlStateManager.pushMatrix();
             GlStateManager.translatef((float)d + 0.5F, (float)e + 0.3F + l * 0.2F, (float)f + 0.5F);
             GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-            GlStateManager.rotatef(-vec2f.y, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(vec2f.x, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(-camera.m_9688554(), 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(camera.m_8023207(), 1.0F, 0.0F, 0.0F);
             GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
             this.eyeModel.m_9570011(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.083333336F);
             GlStateManager.popMatrix();

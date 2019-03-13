@@ -1,13 +1,16 @@
 package net.minecraft.world.dimension;
 
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import java.io.File;
 import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_1106167;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
-public class DimensionType {
+public class DimensionType implements C_1106167 {
     public static final DimensionType OVERWORLD = register("overworld", new DimensionType(1, "", "", OverworldDimension::new, true));
     public static final DimensionType NETHER = register("the_nether", new DimensionType(0, "_nether", "DIM-1", NetherDimension::new, false));
     public static final DimensionType THE_END = register("the_end", new DimensionType(2, "_end", "DIM1", TheEndDimension::new, false));
@@ -27,6 +30,10 @@ public class DimensionType {
         this.suffix = string2;
         this.factory = biFunction;
         this.f_7624803 = bl;
+    }
+
+    public static DimensionType m_0472539(Dynamic<?> dynamic) {
+        return Registry.DIMENSION_TYPE.getOrDefault(new Identifier(dynamic.asString("")));
     }
 
     public static Iterable<DimensionType> getAll() {
@@ -71,6 +78,11 @@ public class DimensionType {
 
     public boolean m_9825624() {
         return this.f_7624803;
+    }
+
+    @Override
+    public <T> T m_0868415(DynamicOps<T> dynamicOps) {
+        return dynamicOps.createString(Registry.DIMENSION_TYPE.getKey(this).toString());
     }
 }
 

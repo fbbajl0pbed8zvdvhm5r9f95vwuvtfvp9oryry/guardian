@@ -49,6 +49,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.FrameTimeLogger;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.resource.manager.ReloadableResourceManager;
 import net.minecraft.resource.manager.SimpleReloadableResourceManager;
@@ -79,13 +80,13 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0971125;
 import net.minecraft.unmapped.C_1862863;
 import net.minecraft.unmapped.C_4487387;
+import net.minecraft.unmapped.C_5668133;
 import net.minecraft.unmapped.C_5804195;
 import net.minecraft.unmapped.C_7124129;
 import net.minecraft.unmapped.C_7192094;
 import net.minecraft.unmapped.C_8039257;
 import net.minecraft.unmapped.C_8987975;
 import net.minecraft.unmapped.C_9126287;
-import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
@@ -117,7 +118,7 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> implements SnooperPopulator, CommandSource, AutoCloseable, Runnable {
+public abstract class MinecraftServer extends C_5668133<C_1862863> implements SnooperPopulator, CommandSource, AutoCloseable, Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final File USER_CACHE_FILE = new File("usercache.json");
     public static final WorldSettings f_5739802 = new WorldSettings("North Carolina".hashCode(), GameMode.SURVIVAL, true, false, WorldGeneratorType.DEFAULT)
@@ -201,7 +202,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
     private final Executor f_7353364;
     @Nullable
     private String f_9043963;
-    private boolean f_6185484;
 
     public MinecraftServer(
         File file,
@@ -215,6 +215,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         C_4487387 c_4487387,
         String string
     ) {
+        super("Server");
         this.proxy = proxy;
         this.commandHandler = commandManager;
         this.authService = yggdrasilAuthenticationService;
@@ -342,7 +343,7 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.loadDataPacks(alphaWorldStorage.m_5319974(), worldData);
         C_9126287 c_9126287 = this.f_3511471.create(11);
         this.initWorlds(alphaWorldStorage, worldData, worldSettings, c_9126287);
-        this.setDifficulty(this.getDefaultDifficulty());
+        this.setDifficulty(this.getDefaultDifficulty(), true);
         this.prepareWorlds(c_9126287);
     }
 
@@ -438,12 +439,10 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
 
         while (serverChunkCache.m_6205293() != 441) {
             this.nextTickTime += 100L;
-            serverChunkCache.m_4366730().m_8792114();
             this.m_4603922();
         }
 
         this.nextTickTime += 100L;
-        serverChunkCache.m_4366730().m_8792114();
         this.m_4603922();
 
         for (DimensionType dimensionType : DimensionType.getAll()) {
@@ -461,7 +460,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         }
 
         this.nextTickTime += 100L;
-        serverChunkCache.m_4366730().m_8792114();
         this.m_4603922();
         c_9126287.m_1844557();
         serverChunkCache.m_4366730().m_7166481(5);
@@ -580,10 +578,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         }
     }
 
-    private boolean hasTimeLeft() {
-        return this.f_6185484 || Utils.getTimeMillis() < this.nextTickTime;
-    }
-
     @Override
     public void run() {
         try {
@@ -651,59 +645,38 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         }
     }
 
+    private boolean hasTimeLeft() {
+        return this.m_3731595() || Utils.getTimeMillis() < this.nextTickTime;
+    }
+
     protected void m_4603922() {
-        boolean bl;
-        do {
-            bl = this.runNextTask();
-            if (!bl) {
-                this.profiler.push("idle");
-                Thread.yield();
-                this.profiler.pop();
-            }
-        } while (bl || this.hasTimeLeft());
+        this.runAllTasks();
+        this.managedBlock(() -> !this.hasTimeLeft());
     }
 
     protected C_1862863 wrapTask(Runnable runnable) {
         return new C_1862863(this.ticks, runnable);
     }
 
-    @Override
-    public <T> T m_4223467(CompletableFuture<T> completableFuture) {
-        this.f_6185484 = true;
-
-        try {
-            return super.m_4223467(completableFuture);
-        } finally {
-            this.f_6185484 = false;
-        }
+    protected boolean shouldRun(C_1862863 c_1862863) {
+        return c_1862863.m_2775359() + 3 < this.ticks || this.hasTimeLeft();
     }
 
     @Override
     public boolean runNextTask() {
+        if (super.runNextTask()) {
+            return true;
+        }
+
         if (this.hasTimeLeft()) {
             for (ServerWorld serverWorld : this.getWorlds()) {
-                if (serverWorld.getChunkSource().m_7516654()) {
+                if (serverWorld.getChunkSource().m_5821838()) {
                     return true;
                 }
             }
         }
 
-        C_1862863 c_1862863 = this.tasks.peek();
-        if (c_1862863 == null) {
-            return false;
-        }
-
-        if (!this.hasTimeLeft() && c_1862863.m_2775359() + 3 >= this.ticks) {
-            return false;
-        }
-
-        try {
-            this.tasks.remove().run();
-        } catch (Exception exception) {
-            LOGGER.fatal("Error executing task", exception);
-        }
-
-        return true;
+        return false;
     }
 
     public void setStatus(ServerStatus serverStatus) {
@@ -1084,19 +1057,38 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.keyPair = keyPair;
     }
 
-    public void setDifficulty(Difficulty difficulty) {
+    public void setDifficulty(Difficulty difficulty, boolean bl) {
         for (ServerWorld serverWorld : this.getWorlds()) {
-            if (serverWorld.getData().isHardcore()) {
-                serverWorld.getData().setDifficulty(Difficulty.HARD);
-                serverWorld.setAllowedMobSpawns(true, true);
-            } else if (this.isSingleplayer()) {
-                serverWorld.getData().setDifficulty(difficulty);
-                serverWorld.setAllowedMobSpawns(serverWorld.getDifficulty() != Difficulty.PEACEFUL, true);
-            } else {
-                serverWorld.getData().setDifficulty(difficulty);
-                serverWorld.setAllowedMobSpawns(this.isMonsterSpawningEnabled(), this.spawnAnimals);
+            WorldData worldData = serverWorld.getData();
+            if (bl || !worldData.isDifficultyLocked()) {
+                if (worldData.isHardcore()) {
+                    worldData.setDifficulty(Difficulty.HARD);
+                    serverWorld.setAllowedMobSpawns(true, true);
+                } else if (this.isSingleplayer()) {
+                    worldData.setDifficulty(difficulty);
+                    serverWorld.setAllowedMobSpawns(serverWorld.getDifficulty() != Difficulty.PEACEFUL, true);
+                } else {
+                    worldData.setDifficulty(difficulty);
+                    serverWorld.setAllowedMobSpawns(this.isMonsterSpawningEnabled(), this.spawnAnimals);
+                }
             }
         }
+
+        this.getPlayerManager().getAll().forEach(this::m_4537965);
+    }
+
+    public void m_7199322(boolean bl) {
+        for (ServerWorld serverWorld : this.getWorlds()) {
+            WorldData worldData = serverWorld.getData();
+            worldData.setDifficultyLocked(bl);
+        }
+
+        this.getPlayerManager().getAll().forEach(this::m_4537965);
+    }
+
+    private void m_4537965(ServerPlayerEntity serverPlayerEntity) {
+        WorldData worldData = serverPlayerEntity.getServerWorld().getData();
+        serverPlayerEntity.networkHandler.sendPacket(new DifficultyS2CPacket(worldData.getDifficulty(), worldData.isDifficultyLocked()));
     }
 
     protected boolean isMonsterSpawningEnabled() {
@@ -1339,8 +1331,8 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
     }
 
     @Override
-    public boolean isOnSameThread() {
-        return Thread.currentThread() == this.thread;
+    public Thread getThread() {
+        return this.thread;
     }
 
     public int getNetworkCompressionThreshold() {
@@ -1349,10 +1341,6 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
 
     public long getNextTickTime() {
         return this.nextTickTime;
-    }
-
-    public Thread getThread() {
-        return this.thread;
     }
 
     public DataFixer getDataFixerUpper() {
@@ -1394,14 +1382,16 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
 
         this.packRepository.select(list);
         List<Pack> list2 = Lists.newArrayList();
-        this.packRepository.getSelected().forEach(unopenedPackx -> list2.add(unopenedPackx.build()));
-        this.m_4223467(this.resourceManager.reload(this.f_7353364, this, list2, CompletableFuture.completedFuture(C_8987975.f_8720562)));
+        this.packRepository.getSelected().forEach(unopenedPack -> list2.add(unopenedPack.build()));
+        CompletableFuture<C_8987975> completableFuture = this.resourceManager
+            .reload(this.f_7353364, this, list2, CompletableFuture.completedFuture(C_8987975.f_8720562));
+        this.managedBlock(completableFuture::isDone);
         worldData.getEnabledDataPacks().clear();
         worldData.getDisabledDataPacks().clear();
-        this.packRepository.getSelected().forEach(unopenedPackx -> worldData.getEnabledDataPacks().add(unopenedPackx.getId()));
-        this.packRepository.getAvailable().forEach(unopenedPackx -> {
-            if (!this.packRepository.getSelected().contains(unopenedPackx)) {
-                worldData.getDisabledDataPacks().add(unopenedPackx.getId());
+        this.packRepository.getSelected().forEach(unopenedPack -> worldData.getEnabledDataPacks().add(unopenedPack.getId()));
+        this.packRepository.getAvailable().forEach(unopenedPack -> {
+            if (!this.packRepository.getSelected().contains(unopenedPack)) {
+                worldData.getDisabledDataPacks().add(unopenedPack.getId());
             }
         });
     }
@@ -1488,24 +1478,15 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         this.enforceWhitelist = bl;
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getAverageTickTime() {
-        return this.averageTickTime;
-    }
-
     public int getPermissions(GameProfile gameProfile) {
         if (this.getPlayerManager().isOp(gameProfile)) {
             OpEntry opEntry = this.getPlayerManager().getOps().get(gameProfile);
             if (opEntry != null) {
                 return opEntry.getPermissionLevel();
-            }
-
-            if (this.isSingleplayer()) {
-                if (this.getUsername().equals(gameProfile.getName())) {
-                    return 4;
-                } else {
-                    return this.getPlayerManager().allowCommands() ? 4 : 0;
-                }
+            } else if (this.m_2388199(gameProfile)) {
+                return 4;
+            } else if (this.isSingleplayer()) {
+                return this.getPlayerManager().allowCommands() ? 4 : 0;
             } else {
                 return this.getOpPermissionLevel();
             }
@@ -1514,8 +1495,9 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         }
     }
 
-    public C_8039257 m_4376266() {
-        return this.profiler;
+    @Environment(EnvType.CLIENT)
+    public float getAverageTickTime() {
+        return this.averageTickTime;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1523,8 +1505,14 @@ public abstract class MinecraftServer extends BlockableEventLoop<C_1862863> impl
         return this.f_9630809;
     }
 
+    public C_8039257 m_4376266() {
+        return this.profiler;
+    }
+
     public Executor m_5516089() {
         return this.f_7353364;
     }
+
+    public abstract boolean m_2388199(GameProfile gameProfile);
 }
 

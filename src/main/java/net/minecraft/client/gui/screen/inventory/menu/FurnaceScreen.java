@@ -34,7 +34,7 @@ public abstract class FurnaceScreen<T extends FurnaceMenu> extends InventoryMenu
         this.addButton(
             new TexturedButtonWidget(this.x + 20, this.height / 2 - 49, 20, 18, 0, 0, 19, f_2178339) {
                 @Override
-                public void click(double d, double e) {
+                public void m_9319498() {
                     FurnaceScreen.this.f_6026182.initGui(FurnaceScreen.this.f_3292899);
                     FurnaceScreen.this.f_6026182.toggleGuiOpen();
                     FurnaceScreen.this.x = FurnaceScreen.this.f_6026182

@@ -2,18 +2,26 @@ package net.minecraft.util.math;
 
 import com.google.common.collect.AbstractIterator;
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import java.util.List;
+import java.util.Spliterator.OfInt;
 import java.util.Spliterators.AbstractSpliterator;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.concurrent.Immutable;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.entity.Entity;
+import net.minecraft.unmapped.C_1106167;
 import net.minecraft.unmapped.C_4589341;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Immutable
-public class BlockPos extends Vec3i {
+public class BlockPos extends Vec3i implements C_1106167 {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final BlockPos ORIGIN = new BlockPos(0, 0, 0);
     private static final int OFFSET_X = 1 + MathHelper.log2(MathHelper.smallestEncompassingPowerOfTwo(30000000));
     private static final int OFFSET_Z = OFFSET_X;
@@ -40,8 +48,27 @@ public class BlockPos extends Vec3i {
         this(vec3d.x, vec3d.y, vec3d.z);
     }
 
+    public BlockPos(IPosition iPosition) {
+        this(iPosition.getX(), iPosition.getY(), iPosition.getZ());
+    }
+
     public BlockPos(Vec3i vec3i) {
         this(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+    }
+
+    public static <T> BlockPos m_4163381(Dynamic<T> dynamic) {
+        OfInt ofInt = dynamic.asIntStream().spliterator();
+        int[] is = new int[3];
+        if (ofInt.tryAdvance(i -> is[0] = i) && ofInt.tryAdvance(i -> is[1] = i)) {
+            ofInt.tryAdvance(i -> is[2] = i);
+        }
+
+        return new BlockPos(is[0], is[1], is[2]);
+    }
+
+    @Override
+    public <T> T m_0868415(DynamicOps<T> dynamicOps) {
+        return dynamicOps.createIntList(IntStream.of(this.getX(), this.getY(), this.getZ()));
     }
 
     public static long offset(long l, Direction direction) {

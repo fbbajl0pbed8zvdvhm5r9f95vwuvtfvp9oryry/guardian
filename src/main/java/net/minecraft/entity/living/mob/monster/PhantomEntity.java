@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.EnumSet;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -140,7 +141,7 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
 
     @Override
     public void mobTick() {
-        if (this.isAffectedByDaylight()) {
+        if (this.isAlive() && this.isAffectedByDaylight()) {
             this.setOnFireFor(8);
         }
 
@@ -336,7 +337,7 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
 
     abstract class MovementGoal extends Goal {
         public MovementGoal() {
-            this.setControls(1);
+            this.setControls(EnumSet.of(Goal.C_6614172.f_0740888));
         }
 
         protected boolean isNearTarget() {

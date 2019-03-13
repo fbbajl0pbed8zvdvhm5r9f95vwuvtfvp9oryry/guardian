@@ -110,7 +110,7 @@ public class WitchEntity extends C_3095931 implements RangedAttackMob {
 
     @Override
     public void mobTick() {
-        if (!this.world.isClient) {
+        if (!this.world.isClient && this.isAlive()) {
             this.f_2913377.m_3256150();
             if (this.f_2913377.m_3693028() <= 0) {
                 this.f_0996659.m_1797359(true);

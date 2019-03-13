@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.LivingEntity;
@@ -25,7 +26,7 @@ public class LookAtEntityGoal extends Goal {
         this.tagetType = class_;
         this.range = f;
         this.chance = g;
-        this.setControls(2);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_7007310));
         if (class_ == PlayerEntity.class) {
             this.f_3178469 = new C_8688443()
                 .m_6070274(f)

@@ -9,6 +9,7 @@ import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ReloadableResourceManager;
 import net.minecraft.unmapped.C_2450300;
+import net.minecraft.unmapped.C_4701402;
 
 @Environment(EnvType.CLIENT)
 public class VillagerRenderer extends MobRenderer<VillagerEntity, VillagerModel<VillagerEntity>> {
@@ -18,6 +19,7 @@ public class VillagerRenderer extends MobRenderer<VillagerEntity, VillagerModel<
         super(entityRenderDispatcher, new VillagerModel<>(0.0F), 0.5F);
         this.addLayer(new WornSkullLayer<>(this));
         this.addLayer(new C_2450300<>(this, reloadableResourceManager, "villager"));
+        this.addLayer(new C_4701402<>(this));
     }
 
     protected Identifier getTextureLocation(VillagerEntity villagerEntity) {

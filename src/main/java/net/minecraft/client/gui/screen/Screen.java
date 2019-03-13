@@ -74,6 +74,16 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         if (i == 256 && this.shouldCloseOnEsc()) {
             this.close();
             return true;
+        }
+
+        if (i == 258) {
+            if (isShiftDown()) {
+                this.m_2101779();
+            } else {
+                this.m_6816632();
+            }
+
+            return true;
         } else {
             return super.keyPressed(i, j, k);
         }
@@ -422,6 +432,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         } else {
             return c == '/' ? i > j : c == '_' || c == '-' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.';
         }
+    }
+
+    @Override
+    public boolean m_7947581(double d, double e) {
+        return true;
     }
 }
 

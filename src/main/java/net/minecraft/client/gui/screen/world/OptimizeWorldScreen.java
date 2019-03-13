@@ -6,8 +6,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_0818095;
 import net.minecraft.unmapped.C_7124129;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
@@ -35,9 +35,9 @@ public class OptimizeWorldScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 150, I18n.translate("gui.cancel")) {
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 150, I18n.translate("gui.cancel")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 OptimizeWorldScreen.this.f_5102854.m_6518870();
                 OptimizeWorldScreen.this.f_9606486.confirmResult(false, 0);
             }

@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.entity.ai.control.LookControl;
@@ -27,7 +28,7 @@ public class FollowMobGoal extends Goal {
         this.navigation = mobEntity.getNavigation();
         this.stopDistance = f;
         this.area = g;
-        this.setControls(3);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310));
         if (!(mobEntity.getNavigation() instanceof GroundPathNavigation) && !(mobEntity.getNavigation() instanceof AirPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for FollowMobGoal");
         }

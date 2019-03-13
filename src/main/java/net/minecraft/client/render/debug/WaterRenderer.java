@@ -4,33 +4,28 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final Minecraft minecraft;
-    private PlayerEntity player;
-    private double x;
-    private double y;
-    private double z;
 
     public WaterRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void render(float f, long l) {
-        this.player = this.minecraft.player;
-        this.x = MathHelper.m_4848186(f, this.player.prevX, this.player.x);
-        this.y = MathHelper.m_4848186(f, this.player.prevY, this.player.y);
-        this.z = MathHelper.m_4848186(f, this.player.prevZ, this.player.z);
+    public void render(long l) {
+        Camera camera = this.minecraft.gameRenderer.m_8594964();
+        double d = camera.m_0477329().x;
+        double e = camera.m_0477329().y;
+        double f = camera.m_0477329().z;
         BlockPos blockPos = this.minecraft.player.getSourceBlockPos();
         WorldView worldView = this.minecraft.player.world;
         GlStateManager.enableBlend();
@@ -47,10 +42,10 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             FluidState fluidState = worldView.getFluidState(blockPos2);
             if (fluidState.is(FluidTags.WATER)) {
-                double d = blockPos2.getY() + fluidState.getHeight(worldView, blockPos2);
+                double g = blockPos2.getY() + fluidState.getHeight(worldView, blockPos2);
                 WorldRenderer.renderShape(
-                    new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, d, blockPos2.getZ() + 0.99F)
-                        .moved(-this.x, -this.y, -this.z),
+                    new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, g, blockPos2.getZ() + 0.99F)
+                        .moved(-d, -e, -f),
                     1.0F,
                     1.0F,
                     1.0F,
@@ -67,7 +62,6 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
                     blockPos3.getX() + 0.5,
                     blockPos3.getY() + fluidState2.getHeight(worldView, blockPos3),
                     blockPos3.getZ() + 0.5,
-                    f,
                     -16777216
                 );
             }

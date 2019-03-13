@@ -353,16 +353,15 @@ public class ParticleManager implements ResourceReloadListener {
         }
     }
 
-    public void render(Entity entity, float f) {
-        float g = Camera.dx();
-        float h = Camera.dz();
-        float i = Camera.forwards();
-        float j = Camera.sideways();
-        float k = Camera.dy();
-        Particle.lerpCameraX = MathHelper.m_4848186(f, entity.prevX, entity.x);
-        Particle.lerpCameraY = MathHelper.m_4848186(f, entity.prevY, entity.y);
-        Particle.lerpCameraZ = MathHelper.m_4848186(f, entity.prevZ, entity.z);
-        Particle.cameraPos = entity.getRotationVec(f);
+    public void render(Camera camera, float f) {
+        float g = MathHelper.cos(camera.m_9688554() * (float) (Math.PI / 180.0));
+        float h = MathHelper.sin(camera.m_9688554() * (float) (Math.PI / 180.0));
+        float i = -h * MathHelper.sin(camera.m_8023207() * (float) (Math.PI / 180.0));
+        float j = g * MathHelper.sin(camera.m_8023207() * (float) (Math.PI / 180.0));
+        float k = MathHelper.cos(camera.m_8023207() * (float) (Math.PI / 180.0));
+        Particle.lerpCameraX = camera.m_0477329().x;
+        Particle.lerpCameraY = camera.m_0477329().y;
+        Particle.lerpCameraZ = camera.m_0477329().z;
 
         for (C_2206606 c_2206606 : f_8113459) {
             Iterable<Particle> iterable = this.particles.get(c_2206606);
@@ -374,7 +373,7 @@ public class ParticleManager implements ResourceReloadListener {
 
                 for (Particle particle : iterable) {
                     try {
-                        particle.render(bufferBuilder, entity, f, g, k, h, i, j);
+                        particle.render(bufferBuilder, camera, f, g, k, h, i, j);
                     } catch (Throwable throwable) {
                         CrashReport crashReport = CrashReport.of(throwable, "Rendering Particle");
                         CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being rendered");

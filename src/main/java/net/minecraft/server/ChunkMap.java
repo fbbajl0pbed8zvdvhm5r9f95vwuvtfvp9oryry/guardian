@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntSupplier;
 import net.minecraft.unmapped.C_4983465;
 import net.minecraft.unmapped.C_5079592;
@@ -30,6 +31,7 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
     private final C_6792903 f_7211200;
     private final C_6600273<C_5409725.C_6769437<Runnable>> f_6834561;
     private volatile int f_2235607 = 5;
+    private final AtomicBoolean f_5351068 = new AtomicBoolean();
 
     public ChunkMap(C_4983465 c_4983465, C_6792903 c_6792903, boolean bl, C_7154685<Runnable> c_7154685, C_6600273<C_5409725.C_6769437<Runnable>> c_6600273) {
         super(c_4983465, true, bl);
@@ -133,35 +135,36 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
     }
 
     public void m_8792114() {
-        this.f_9636326.tell(this::m_9888070);
+        if ((!this.f_0529670.isEmpty() || super.m_9257012()) && this.f_5351068.compareAndSet(false, true)) {
+            this.f_9636326.tell(() -> {
+                this.m_9888070();
+                this.f_5351068.set(false);
+            });
+        }
     }
 
     private void m_9888070() {
-        if (!this.f_0529670.isEmpty() || super.m_9257012()) {
-            int i = Math.min(this.f_0529670.size(), this.f_2235607);
-            ObjectListIterator<Pair<ChunkMap.C_3698642, Runnable>> objectListIterator = this.f_0529670.iterator();
+        int i = Math.min(this.f_0529670.size(), this.f_2235607);
+        ObjectListIterator<Pair<ChunkMap.C_3698642, Runnable>> objectListIterator = this.f_0529670.iterator();
 
-            int j;
-            for (j = 0; objectListIterator.hasNext() && j < i; j++) {
-                Pair<ChunkMap.C_3698642, Runnable> pair = objectListIterator.next();
-                if (pair.getFirst() == ChunkMap.C_3698642.f_2723406) {
-                    pair.getSecond().run();
-                }
+        int j;
+        for (j = 0; objectListIterator.hasNext() && j < i; j++) {
+            Pair<ChunkMap.C_3698642, Runnable> pair = objectListIterator.next();
+            if (pair.getFirst() == ChunkMap.C_3698642.f_2723406) {
+                pair.getSecond().run();
+            }
+        }
+
+        objectListIterator.back(j);
+        super.m_6588904(Integer.MAX_VALUE, true, true);
+
+        for (int var5 = 0; objectListIterator.hasNext() && var5 < i; var5++) {
+            Pair<ChunkMap.C_3698642, Runnable> pair2 = objectListIterator.next();
+            if (pair2.getFirst() == ChunkMap.C_3698642.f_2625626) {
+                pair2.getSecond().run();
             }
 
-            objectListIterator.back(j);
-            super.m_6588904(Integer.MAX_VALUE, true, true);
-
-            for (int var5 = 0; objectListIterator.hasNext() && var5 < i; var5++) {
-                Pair<ChunkMap.C_3698642, Runnable> pair2 = objectListIterator.next();
-                if (pair2.getFirst() == ChunkMap.C_3698642.f_2625626) {
-                    pair2.getSecond().run();
-                }
-
-                objectListIterator.remove();
-            }
-
-            this.m_8792114();
+            objectListIterator.remove();
         }
     }
 

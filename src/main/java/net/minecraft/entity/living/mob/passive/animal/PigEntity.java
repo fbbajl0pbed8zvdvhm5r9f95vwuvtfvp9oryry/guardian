@@ -181,63 +181,63 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
-        if (!this.world.isClient && !this.removed) {
-            ZombiePigmanEntity zombiePigmanEntity = EntityType.ZOMBIE_PIGMAN.create(this.world);
-            zombiePigmanEntity.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.GOLDEN_SWORD));
-            zombiePigmanEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
-            zombiePigmanEntity.setNoAi(this.isNoAi());
-            if (this.m_4298313()) {
-                zombiePigmanEntity.setCustomName(this.getCustomName());
-                zombiePigmanEntity.setCustomNameVisible(this.isCustomNameVisible());
-            }
-
-            this.world.addEntity(zombiePigmanEntity);
-            this.remove();
+        ZombiePigmanEntity zombiePigmanEntity = EntityType.ZOMBIE_PIGMAN.create(this.world);
+        zombiePigmanEntity.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.GOLDEN_SWORD));
+        zombiePigmanEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
+        zombiePigmanEntity.setNoAi(this.isNoAi());
+        if (this.m_4298313()) {
+            zombiePigmanEntity.setCustomName(this.getCustomName());
+            zombiePigmanEntity.setCustomNameVisible(this.isCustomNameVisible());
         }
+
+        this.world.addEntity(zombiePigmanEntity);
+        this.remove();
     }
 
     @Override
     public void moveRelative(Vec3d vec3d) {
-        Entity entity = this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
-        if (this.hasPassengers() && this.canBeControlledByRider()) {
-            this.yaw = entity.yaw;
-            this.lastYaw = this.yaw;
-            this.pitch = entity.pitch * 0.5F;
-            this.setRotation(this.yaw, this.pitch);
-            this.bodyYaw = this.yaw;
-            this.headYaw = this.yaw;
-            this.stepHeight = 1.0F;
-            this.flyingSpeed = this.getSpeed() * 0.1F;
-            if (this.boosted && this.boostedTime++ > this.boostTime) {
-                this.boosted = false;
-            }
-
-            if (this.isLogicalSideForUpdatingMovement()) {
-                float f = (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get() * 0.225F;
-                if (this.boosted) {
-                    f += f * 1.15F * MathHelper.sin((float)this.boostedTime / this.boostTime * (float) Math.PI);
+        if (this.isAlive()) {
+            Entity entity = this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
+            if (this.hasPassengers() && this.canBeControlledByRider()) {
+                this.yaw = entity.yaw;
+                this.lastYaw = this.yaw;
+                this.pitch = entity.pitch * 0.5F;
+                this.setRotation(this.yaw, this.pitch);
+                this.bodyYaw = this.yaw;
+                this.headYaw = this.yaw;
+                this.stepHeight = 1.0F;
+                this.flyingSpeed = this.getSpeed() * 0.1F;
+                if (this.boosted && this.boostedTime++ > this.boostTime) {
+                    this.boosted = false;
                 }
 
-                this.setSpeed(f);
-                super.moveRelative(new Vec3d(0.0, 0.0, 1.0));
+                if (this.isLogicalSideForUpdatingMovement()) {
+                    float f = (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get() * 0.225F;
+                    if (this.boosted) {
+                        f += f * 1.15F * MathHelper.sin((float)this.boostedTime / this.boostTime * (float) Math.PI);
+                    }
+
+                    this.setSpeed(f);
+                    super.moveRelative(new Vec3d(0.0, 0.0, 1.0));
+                } else {
+                    this.m_5189207(Vec3d.ZERO);
+                }
+
+                this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
+                double d = this.x - this.lastX;
+                double e = this.z - this.lastZ;
+                float g = MathHelper.sqrt(d * d + e * e) * 4.0F;
+                if (g > 1.0F) {
+                    g = 1.0F;
+                }
+
+                this.walkAnimationSpeed = this.walkAnimationSpeed + (g - this.walkAnimationSpeed) * 0.4F;
+                this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
             } else {
-                this.m_5189207(Vec3d.ZERO);
+                this.stepHeight = 0.5F;
+                this.flyingSpeed = 0.02F;
+                super.moveRelative(vec3d);
             }
-
-            this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
-            double d = this.x - this.lastX;
-            double e = this.z - this.lastZ;
-            float g = MathHelper.sqrt(d * d + e * e) * 4.0F;
-            if (g > 1.0F) {
-                g = 1.0F;
-            }
-
-            this.walkAnimationSpeed = this.walkAnimationSpeed + (g - this.walkAnimationSpeed) * 0.4F;
-            this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
-        } else {
-            this.stepHeight = 0.5F;
-            this.flyingSpeed = 0.02F;
-            super.moveRelative(vec3d);
         }
     }
 

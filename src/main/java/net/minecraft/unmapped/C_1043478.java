@@ -133,10 +133,10 @@ public class C_1043478 extends InventoryMenuScreen<C_2284157> {
     }
 
     @Override
-    public boolean mouseScrolled(double d) {
+    public boolean mouseScrolled(double d, double e, double f) {
         if (this.m_4027356()) {
             int i = this.m_8013675();
-            this.f_0710702 = (float)(this.f_0710702 - d / i);
+            this.f_0710702 = (float)(this.f_0710702 - f / i);
             this.f_0710702 = MathHelper.clamp(this.f_0710702, 0.0F, 1.0F);
             this.f_9650213 = (int)(this.f_0710702 * i + 0.5) * 4;
         }

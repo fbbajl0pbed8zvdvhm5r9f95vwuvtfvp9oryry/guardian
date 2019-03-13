@@ -117,6 +117,10 @@ public class StructureBox {
         this.maxZ += k;
     }
 
+    public StructureBox m_6861541(int i, int j, int k) {
+        return new StructureBox(this.minX + i, this.minY + j, this.minZ + k, this.maxX + i, this.maxY + j, this.maxZ + k);
+    }
+
     public boolean contains(Vec3i vec3i) {
         return vec3i.getX() >= this.minX
             && vec3i.getX() <= this.maxX

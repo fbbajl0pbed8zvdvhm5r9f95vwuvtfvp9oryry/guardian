@@ -98,6 +98,13 @@ public class Vec3i implements Comparable<Vec3i> {
         return this.squaredDistanceTo(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }
 
+    public int m_8908606(Vec3i vec3i) {
+        float f = Math.abs(vec3i.getX() - this.x);
+        float g = Math.abs(vec3i.getY() - this.y);
+        float h = Math.abs(vec3i.getZ() - this.z);
+        return (int)(f + g + h);
+    }
+
     @Override
     public String toString() {
         return MoreObjects.toStringHelper(this).add("x", this.getX()).add("y", this.getY()).add("z", this.getZ()).toString();

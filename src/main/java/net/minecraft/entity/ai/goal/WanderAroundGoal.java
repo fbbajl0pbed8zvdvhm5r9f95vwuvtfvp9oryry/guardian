@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -22,7 +23,7 @@ public class WanderAroundGoal extends Goal {
         this.entity = pathFinderMobEntity;
         this.speed = d;
         this.interval = i;
-        this.setControls(1);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_0740888));
     }
 
     @Override

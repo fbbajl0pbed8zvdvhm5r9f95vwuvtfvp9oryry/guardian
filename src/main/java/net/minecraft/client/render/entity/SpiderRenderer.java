@@ -12,7 +12,7 @@ public class SpiderRenderer<T extends SpiderEntity> extends MobRenderer<T, Spide
     private static final Identifier SPIDER_LOCATION = new Identifier("textures/entity/spider/spider.png");
 
     public SpiderRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new SpiderModel<>(), 1.0F);
+        super(entityRenderDispatcher, new SpiderModel<>(), 0.8F);
         this.addLayer(new SpiderEyesLayer<>(this));
     }
 

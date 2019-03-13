@@ -51,14 +51,20 @@ public class TradeResultSlot extends InventorySlot {
         this.checkAchievements(itemStack);
         TradeOffer tradeOffer = this.traderInventory.getOffer();
         if (tradeOffer != null) {
-            ItemStack itemStack2 = this.traderInventory.getItem(0);
-            ItemStack itemStack3 = this.traderInventory.getItem(1);
-            if (tradeOffer.m_5704327(itemStack2, itemStack3) || tradeOffer.m_5704327(itemStack3, itemStack2)) {
+            if (!this.trader.getTradeWorld().isClient() && tradeOffer.isDisabled()) {
                 this.trader.trade(tradeOffer);
-                playerEntity.incrementStat(Stats.TRADED_WITH_VILLAGER);
-                this.traderInventory.setItem(0, itemStack2);
-                this.traderInventory.setItem(1, itemStack3);
+            } else if (!tradeOffer.isDisabled()) {
+                ItemStack itemStack2 = this.traderInventory.getItem(0);
+                ItemStack itemStack3 = this.traderInventory.getItem(1);
+                if (tradeOffer.m_5704327(itemStack2, itemStack3) || tradeOffer.m_5704327(itemStack3, itemStack2)) {
+                    this.trader.trade(tradeOffer);
+                    playerEntity.incrementStat(Stats.TRADED_WITH_VILLAGER);
+                    this.traderInventory.setItem(0, itemStack2);
+                    this.traderInventory.setItem(1, itemStack3);
+                }
             }
+
+            this.trader.m_3964269(this.trader.m_3942395() + tradeOffer.m_6154218());
         }
 
         return itemStack;

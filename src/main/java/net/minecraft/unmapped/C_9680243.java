@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.particle.Particle;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.render.Camera;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -22,7 +22,7 @@ public abstract class C_9680243 extends Particle {
     }
 
     @Override
-    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+    public void render(BufferBuilder bufferBuilder, Camera camera, float f, float g, float h, float i, float j, float k) {
         float l = this.m_9721070(f);
         float m = this.m_0783457();
         float n = this.m_9318665();
@@ -43,9 +43,9 @@ public abstract class C_9680243 extends Particle {
         if (this.roll != 0.0F) {
             float w = MathHelper.m_0266501(f, this.lastRoll, this.roll);
             float x = MathHelper.cos(w * 0.5F);
-            float y = MathHelper.sin(w * 0.5F) * (float)cameraPos.x;
-            float z = MathHelper.sin(w * 0.5F) * (float)cameraPos.y;
-            float ab = MathHelper.sin(w * 0.5F) * (float)cameraPos.z;
+            float y = (float)(MathHelper.sin(w * 0.5F) * camera.m_3585668().x);
+            float z = (float)(MathHelper.sin(w * 0.5F) * camera.m_3585668().y);
+            float ab = (float)(MathHelper.sin(w * 0.5F) * camera.m_3585668().z);
             Vec3d vec3d = new Vec3d(y, z, ab);
 
             for (int bb = 0; bb < 4; bb++) {

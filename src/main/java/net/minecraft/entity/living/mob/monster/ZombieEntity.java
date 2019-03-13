@@ -23,7 +23,6 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.StepAndDestroyBlockGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
-import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.goal.ZombieAttackGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
@@ -88,7 +87,6 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     protected void initGoals() {
         this.goalSelector.addGoal(4, new ZombieEntity.DestroyEggGoal(Blocks.TURTLE_EGG, this, 1.0, 3));
-        this.goalSelector.addGoal(5, new WanderThroughVillageGoal(this, 1.0));
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.initMoveGoals();
@@ -96,7 +94,7 @@ public class ZombieEntity extends MonsterEntity {
 
     protected void initMoveGoals() {
         this.goalSelector.addGoal(2, new ZombieAttackGoal(this, 1.0, false));
-        this.goalSelector.addGoal(6, new WanderThroughVillageAtNightGoal(this, 1.0, false));
+        this.goalSelector.addGoal(6, new WanderThroughVillageAtNightGoal(this, 1.0, true, 4, this::canBreakDoors));
         this.goalSelector.addGoal(7, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.targetSelector.addGoal(1, new RevengeGoal(this).m_0133861(ZombiePigmanEntity.class));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
@@ -202,7 +200,7 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public void tick() {
-        if (!this.world.isClient) {
+        if (!this.world.isClient && this.isAlive()) {
             if (this.isConvertingInWater()) {
                 this.ticksUntilWaterConversion--;
                 if (this.ticksUntilWaterConversion < 0) {
@@ -225,23 +223,25 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public void mobTick() {
-        boolean bl = this.shouldBurnInDaylight() && this.isAffectedByDaylight();
-        if (bl) {
-            ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
-            if (!itemStack.isEmpty()) {
-                if (itemStack.isDamageable()) {
-                    itemStack.setDamage(itemStack.getDamage() + this.random.nextInt(2));
-                    if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
-                        this.onBrokenItem(itemStack);
-                        this.setEquipment(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        if (this.isAlive()) {
+            boolean bl = this.shouldBurnInDaylight() && this.isAffectedByDaylight();
+            if (bl) {
+                ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
+                if (!itemStack.isEmpty()) {
+                    if (itemStack.isDamageable()) {
+                        itemStack.setDamage(itemStack.getDamage() + this.random.nextInt(2));
+                        if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
+                            this.onBrokenItem(itemStack);
+                            this.setEquipment(EquipmentSlot.HEAD, ItemStack.EMPTY);
+                        }
                     }
+
+                    bl = false;
                 }
 
-                bl = false;
-            }
-
-            if (bl) {
-                this.setOnFireFor(8);
+                if (bl) {
+                    this.setOnFireFor(8);
+                }
             }
         }
 

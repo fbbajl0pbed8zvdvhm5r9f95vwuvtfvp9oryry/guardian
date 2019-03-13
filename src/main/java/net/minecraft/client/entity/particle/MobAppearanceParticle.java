@@ -6,8 +6,8 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
@@ -42,7 +42,7 @@ public class MobAppearanceParticle extends Particle {
     }
 
     @Override
-    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+    public void render(BufferBuilder bufferBuilder, Camera camera, float f, float g, float h, float i, float j, float k) {
         if (this.mob != null) {
             EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
             entityRenderDispatcher.setCameraPos(Particle.lerpCameraX, Particle.lerpCameraY, Particle.lerpCameraZ);
@@ -58,8 +58,8 @@ public class MobAppearanceParticle extends Particle {
             float o = 0.05F + 0.5F * MathHelper.sin(m * (float) Math.PI);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, o);
             GlStateManager.translatef(0.0F, 1.8F, 0.0F);
-            GlStateManager.rotatef(180.0F - entity.yaw, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(60.0F - 150.0F * m - entity.pitch, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(180.0F - camera.m_9688554(), 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(60.0F - 150.0F * m - camera.m_8023207(), 1.0F, 0.0F, 0.0F);
             GlStateManager.translatef(0.0F, -0.4F, -1.5F);
             GlStateManager.scalef(l, l, l);
             this.mob.yaw = 0.0F;

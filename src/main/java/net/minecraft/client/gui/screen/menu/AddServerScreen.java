@@ -5,22 +5,21 @@ import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.StringUtils;
+import net.minecraft.unmapped.C_0818095;
 
 @Environment(EnvType.CLIENT)
 public class AddServerScreen extends Screen {
-    private ButtonWidget f_5926932;
+    private C_0818095 f_5926932;
     private final Screen parent;
     private final ServerListEntry server;
     private TextFieldWidget addressField;
     private TextFieldWidget serverNameField;
-    private ButtonWidget resourcePackButton;
+    private C_0818095 resourcePackButton;
     private final Predicate<String> addressFilter = string -> {
         if (StringUtils.isStringEmpty(string)) {
             return true;
@@ -51,33 +50,27 @@ public class AddServerScreen extends Screen {
     }
 
     @Override
-    public GuiEventListener getFocused() {
-        return this.addressField.isFocused() ? this.addressField : this.serverNameField;
-    }
-
-    @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.f_5926932 = this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 96 + 18, I18n.translate("addServer.add")) {
-            @Override
-            public void click(double d, double e) {
-                AddServerScreen.this.m_1280676();
-            }
-        });
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 120 + 18, I18n.translate("gui.cancel")) {
-            @Override
-            public void click(double d, double e) {
-                AddServerScreen.this.parent.confirmResult(false, 0);
-            }
-        });
+        this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20);
+        this.serverNameField.setFocused(true);
+        this.serverNameField.setText(this.server.name);
+        this.serverNameField.setResponder(this::m_5799252);
+        this.children.add(this.serverNameField);
+        this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 106, 200, 20);
+        this.addressField.setMaxLength(128);
+        this.addressField.setText(this.server.ip);
+        this.addressField.setFilter(this.addressFilter);
+        this.addressField.setResponder(this::m_5799252);
+        this.children.add(this.addressField);
         this.resourcePackButton = this.addButton(
-            new ButtonWidget(
+            new C_0818095(
                 this.width / 2 - 100,
                 this.height / 4 + 72,
                 I18n.translate("addServer.resourcePack") + ": " + this.server.getResourcePackStatus().getMessage().getFormattedString()
             ) {
                 @Override
-                public void click(double d, double e) {
+                public void m_9319498() {
                     AddServerScreen.this.server
                         .setResourcePackStatus(
                             ServerListEntry.ResourcePackStatus.values()[(AddServerScreen.this.server.getResourcePackStatus().ordinal() + 1)
@@ -92,33 +85,18 @@ public class AddServerScreen extends Screen {
                 }
             }
         );
-        this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 106, 200, 20) {
+        this.f_5926932 = this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 96 + 18, I18n.translate("addServer.add")) {
             @Override
-            public void setFocused(boolean bl) {
-                super.setFocused(bl);
-                if (bl) {
-                    AddServerScreen.this.serverNameField.setFocused(false);
-                }
+            public void m_9319498() {
+                AddServerScreen.this.m_1280676();
             }
-        };
-        this.addressField.setMaxLength(128);
-        this.addressField.setText(this.server.ip);
-        this.addressField.setFilter(this.addressFilter);
-        this.addressField.setResponder(this::m_5799252);
-        this.children.add(this.addressField);
-        this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20) {
+        });
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 120 + 18, I18n.translate("gui.cancel")) {
             @Override
-            public void setFocused(boolean bl) {
-                super.setFocused(bl);
-                if (bl) {
-                    AddServerScreen.this.addressField.setFocused(false);
-                }
+            public void m_9319498() {
+                AddServerScreen.this.parent.confirmResult(false, 0);
             }
-        };
-        this.serverNameField.setFocused(true);
-        this.serverNameField.setText(this.server.name);
-        this.serverNameField.setResponder(this::m_5799252);
-        this.children.add(this.serverNameField);
+        });
         this.close();
     }
 
@@ -151,24 +129,6 @@ public class AddServerScreen extends Screen {
         this.f_5926932.active = !this.addressField.getText().isEmpty()
             && this.addressField.getText().split(":").length > 0
             && !this.serverNameField.getText().isEmpty();
-    }
-
-    @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (i == 258) {
-            if (this.serverNameField.isFocused()) {
-                this.addressField.setFocused(true);
-            } else {
-                this.serverNameField.setFocused(true);
-            }
-
-            return true;
-        } else if ((i == 257 || i == 335) && this.f_5926932.active) {
-            this.m_1280676();
-            return true;
-        } else {
-            return super.keyPressed(i, j, k);
-        }
     }
 
     @Override

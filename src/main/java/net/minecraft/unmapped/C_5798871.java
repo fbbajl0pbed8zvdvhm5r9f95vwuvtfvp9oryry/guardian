@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import com.mojang.datafixers.DataFixTypes;
 import com.mojang.datafixers.DataFixer;
+import java.io.File;
 import java.io.IOException;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -14,12 +15,13 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.structure.LegacyStructureDataHandler;
 import net.minecraft.world.storage.SavedDataStorage;
 
-public abstract class C_5798871 extends RegionIo {
+public class C_5798871 extends RegionIo {
     protected final DataFixer f_5124831;
     @Nullable
     private LegacyStructureDataHandler f_2823737;
 
-    public C_5798871(DataFixer dataFixer) {
+    public C_5798871(File file, DataFixer dataFixer) {
+        super(file);
         this.f_5124831 = dataFixer;
     }
 

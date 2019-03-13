@@ -14,10 +14,14 @@ public abstract class OptionSliderWidget extends ButtonWidget {
     protected final GameOptions options;
     protected double value;
 
-    protected OptionSliderWidget(GameOptions gameOptions, int i, int j, int k, int l, float f) {
+    protected OptionSliderWidget(int i, int j, int k, int l, double d) {
+        this(Minecraft.getInstance().options, i, j, k, l, d);
+    }
+
+    protected OptionSliderWidget(GameOptions gameOptions, int i, int j, int k, int l, double d) {
         super(i, j, k, l, "");
         this.options = gameOptions;
-        this.value = f;
+        this.value = d;
     }
 
     @Override
@@ -39,8 +43,42 @@ public abstract class OptionSliderWidget extends ButtonWidget {
     }
 
     @Override
-    public void click(double d, double e) {
-        this.m_2770060(d);
+    public boolean mouseClicked(double d, double e, int i) {
+        if (i == 0) {
+            boolean bl = this.isMouseOver(d, e);
+            if (bl) {
+                this.playClickSound(Minecraft.getInstance().getSoundManager());
+                this.m_2770060(d);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        if (i == 263) {
+            double d = this.value;
+            double e = 1.0 / (this.width - 8);
+            this.value = MathHelper.clamp(this.value - e, 0.0, 1.0);
+            if (d != this.value) {
+                this.m_8748433();
+            }
+
+            this.update();
+        } else if (i == 262) {
+            double f = this.value;
+            double g = 1.0 / (this.width - 8);
+            this.value = MathHelper.clamp(this.value + g, 0.0, 1.0);
+            if (f != this.value) {
+                this.m_8748433();
+            }
+
+            this.update();
+        }
+
+        return false;
     }
 
     private void m_2770060(double d) {

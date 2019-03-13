@@ -143,7 +143,9 @@ import net.minecraft.unmapped.C_3905218;
 import net.minecraft.unmapped.C_4439138;
 import net.minecraft.unmapped.C_5955367;
 import net.minecraft.unmapped.C_7157539;
+import net.minecraft.unmapped.C_7489071;
 import net.minecraft.unmapped.C_8168133;
+import net.minecraft.unmapped.C_9895931;
 import org.apache.logging.log4j.LogManager;
 
 public enum NetworkProtocol {
@@ -246,6 +248,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, C_3905218.class);
             this.register(PacketFlow.SERVERBOUND, AcceptTeleportC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, QueryBlockEntityNbtC2SPacket.class);
+            this.register(PacketFlow.SERVERBOUND, C_7489071.class);
             this.register(PacketFlow.SERVERBOUND, ChatMessageC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ClientStatusC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ClientSettingsC2SPacket.class);
@@ -258,6 +261,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.SERVERBOUND, EditBookC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, QueryEntityNbtC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerInteractEntityC2SPacket.class);
+            this.register(PacketFlow.SERVERBOUND, C_9895931.class);
             this.register(PacketFlow.SERVERBOUND, KeepAliveC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerMoveC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerMoveC2SPacket.Position.class);

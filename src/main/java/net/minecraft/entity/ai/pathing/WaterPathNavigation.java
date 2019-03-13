@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.water.DolphinEntity;
+import net.minecraft.unmapped.C_2992739;
 import net.minecraft.unmapped.C_8075157;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
@@ -18,10 +19,10 @@ public class WaterPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected PathFinder createPathFinder() {
+    protected PathFinder createPathFinder(int i) {
         this.f_2332470 = this.mob instanceof DolphinEntity;
         this.nodeEvaluator = new SwimNodeEvaluator(this.f_2332470);
-        return new PathFinder(this.nodeEvaluator);
+        return new PathFinder(this.nodeEvaluator, i);
     }
 
     @Override
@@ -53,7 +54,7 @@ public class WaterPathNavigation extends PathNavigation {
                 }
             }
 
-            this.sendPathFindingPacket();
+            C_2992739.m_7594456(this.world, this.mob, this.path, this.maxDistanceToWaypoint);
             if (!this.isDone()) {
                 Vec3d vec3d2 = this.path.getCurrentPos(this.mob);
                 this.mob.getMovementControl().update(vec3d2.x, vec3d2.y, vec3d2.z, this.speed);

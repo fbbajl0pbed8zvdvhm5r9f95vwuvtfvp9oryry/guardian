@@ -5,7 +5,6 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
@@ -34,21 +33,21 @@ public class C_8714735 extends Screen {
         super.init();
         this.f_3612793.clear();
         this.f_3612793.addAll(this.textRenderer.split(this.f_9497534, this.width - 50));
-        this.addButton(new ButtonWidget(this.width / 2 - 155, 100 + (this.f_3612793.size() + 1) * 9, 150, 20, this.f_6349446) {
+        this.addButton(new C_0818095(this.width / 2 - 155, 100 + (this.f_3612793.size() + 1) * 9, 150, 20, this.f_6349446) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 C_8714735.this.f_0697107.proceed(true);
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 155 + 160, 100 + (this.f_3612793.size() + 1) * 9, 150, 20, this.f_5611906) {
+        this.addButton(new C_0818095(this.width / 2 - 155 + 160, 100 + (this.f_3612793.size() + 1) * 9, 150, 20, this.f_5611906) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 C_8714735.this.f_0697107.proceed(false);
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 155 + 80, 124 + (this.f_3612793.size() + 1) * 9, 150, 20, this.f_6598797) {
+        this.addButton(new C_0818095(this.width / 2 - 155 + 80, 124 + (this.f_3612793.size() + 1) * 9, 150, 20, this.f_6598797) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 C_8714735.this.minecraft.openScreen(C_8714735.this.f_3124449);
             }
         });

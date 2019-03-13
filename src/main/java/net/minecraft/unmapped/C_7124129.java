@@ -92,13 +92,8 @@ public class C_7124129 {
             Builder<DimensionType, C_5798871> builder2 = ImmutableMap.builder();
 
             for (DimensionType dimensionType2 : DimensionType.getAll()) {
-                final File file2 = dimensionType2.getDir(file);
-                builder2.put(dimensionType2, new C_5798871(this.f_9976348.m_4633164()) {
-                    @Override
-                    protected File m_5425969() {
-                        return new File(file2, "region");
-                    }
-                });
+                File file2 = dimensionType2.getDir(file);
+                builder2.put(dimensionType2, new C_5798871(new File(file2, "region"), this.f_9976348.m_4633164()));
             }
 
             ImmutableMap<DimensionType, C_5798871> immutableMap2 = builder2.build();

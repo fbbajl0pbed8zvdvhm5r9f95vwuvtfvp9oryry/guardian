@@ -8,6 +8,7 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public abstract class AbstractDoorInteractGoal extends Goal {
     protected MobEntity mob;
@@ -38,15 +39,6 @@ public abstract class AbstractDoorInteractGoal extends Goal {
         }
     }
 
-    protected void m_8182289(boolean bl) {
-        if (this.f_8259719) {
-            BlockState blockState = this.mob.world.getBlockState(this.doorPos);
-            if (blockState.getBlock() instanceof DoorBlock) {
-                ((DoorBlock)blockState.getBlock()).updateOpenState(this.mob.world, this.doorPos, bl);
-            }
-        }
-    }
-
     @Override
     public boolean canStart() {
         if (!this.mob.collidingHorizontally) {
@@ -60,7 +52,7 @@ public abstract class AbstractDoorInteractGoal extends Goal {
                 PathNode pathNode = path.getNode(i);
                 this.doorPos = new BlockPos(pathNode.x, pathNode.y + 1, pathNode.z);
                 if (!(this.mob.squaredDistanceTo(this.doorPos.getX(), this.mob.y, this.doorPos.getZ()) > 2.25)) {
-                    this.f_8259719 = this.getDoorBlock(this.doorPos);
+                    this.f_8259719 = getDoorBlock(this.mob.world, this.doorPos);
                     if (this.f_8259719) {
                         return true;
                     }
@@ -68,7 +60,7 @@ public abstract class AbstractDoorInteractGoal extends Goal {
             }
 
             this.doorPos = new BlockPos(this.mob).up();
-            this.f_8259719 = this.getDoorBlock(this.doorPos);
+            this.f_8259719 = getDoorBlock(this.mob.world, this.doorPos);
             return this.f_8259719;
         } else {
             return false;
@@ -97,8 +89,8 @@ public abstract class AbstractDoorInteractGoal extends Goal {
         }
     }
 
-    private boolean getDoorBlock(BlockPos blockPos) {
-        BlockState blockState = this.mob.world.getBlockState(blockPos);
+    public static boolean getDoorBlock(World world, BlockPos blockPos) {
+        BlockState blockState = world.getBlockState(blockPos);
         return blockState.getBlock() instanceof DoorBlock && blockState.getMaterial() == Material.WOOD;
     }
 }

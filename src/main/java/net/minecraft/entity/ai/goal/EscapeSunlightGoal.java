@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EquipmentSlot;
@@ -20,7 +21,7 @@ public class EscapeSunlightGoal extends Goal {
         this.entity = pathFinderMobEntity;
         this.speed = d;
         this.world = pathFinderMobEntity.world;
-        this.setControls(1);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_0740888));
     }
 
     @Override

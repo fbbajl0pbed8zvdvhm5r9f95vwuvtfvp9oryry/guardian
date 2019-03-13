@@ -117,28 +117,30 @@ public class MouseHandler {
             double f = e * this.minecraft.options.discreteMouseScroll;
             if (this.minecraft.overlay == null) {
                 if (this.minecraft.screen != null) {
-                    this.minecraft.screen.mouseScrolled(f);
+                    double g = this.xpos * this.minecraft.window.getGuiScaledWidth() / this.minecraft.window.getScreenWidth();
+                    double h = this.ypos * this.minecraft.window.getGuiScaledHeight() / this.minecraft.window.getScreenHeight();
+                    this.minecraft.screen.mouseScrolled(g, h, f);
                 } else if (this.minecraft.player != null) {
                     if (this.accumulatedScroll != 0.0 && Math.signum(f) != Math.signum(this.accumulatedScroll)) {
                         this.accumulatedScroll = 0.0;
                     }
 
                     this.accumulatedScroll += f;
-                    float g = (int)this.accumulatedScroll;
-                    if (g == 0.0F) {
+                    float i = (int)this.accumulatedScroll;
+                    if (i == 0.0F) {
                         return;
                     }
 
-                    this.accumulatedScroll -= g;
+                    this.accumulatedScroll -= i;
                     if (this.minecraft.player.isSpectator()) {
                         if (this.minecraft.gui.getSpectatorGui().isMenuActive()) {
-                            this.minecraft.gui.getSpectatorGui().mouseScrolled(-g);
+                            this.minecraft.gui.getSpectatorGui().mouseScrolled(-i);
                         } else {
-                            float h = MathHelper.clamp(this.minecraft.player.abilities.getFlySpeed() + g * 0.005F, 0.0F, 0.2F);
-                            this.minecraft.player.abilities.setFlySpeed(h);
+                            float j = MathHelper.clamp(this.minecraft.player.abilities.getFlySpeed() + i * 0.005F, 0.0F, 0.2F);
+                            this.minecraft.player.abilities.setFlySpeed(j);
                         }
                     } else {
-                        this.minecraft.player.inventory.scrollInHotbar(g);
+                        this.minecraft.player.inventory.scrollInHotbar(i);
                     }
                 }
             }

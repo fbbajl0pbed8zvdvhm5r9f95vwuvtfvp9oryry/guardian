@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import java.util.function.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -18,7 +19,7 @@ public class EatGrassGoal extends Goal {
     public EatGrassGoal(MobEntity mobEntity) {
         this.mob = mobEntity;
         this.world = mobEntity.world;
-        this.setControls(7);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310, Goal.C_6614172.f_8551593));
     }
 
     @Override

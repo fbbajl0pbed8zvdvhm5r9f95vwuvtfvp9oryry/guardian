@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
@@ -33,7 +34,7 @@ public class ProjectileAttackGoal extends Goal {
         this.maxCooldown = j;
         this.attackRange = f;
         this.squaredAttackRange = f * f;
-        this.setControls(3);
+        this.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310));
     }
 
     @Override

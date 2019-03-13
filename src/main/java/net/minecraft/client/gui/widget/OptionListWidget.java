@@ -42,7 +42,7 @@ public class OptionListWidget extends EntryListWidget<OptionListWidget.Entry> {
     public static class Entry extends EntryListWidget.Entry<OptionListWidget.Entry> implements C_5751893 {
         private boolean f_5816189;
         private GuiEventListener f_0464542;
-        private List<ButtonWidget> buttons;
+        private final List<ButtonWidget> buttons;
 
         private Entry(List<ButtonWidget> list) {
             this.buttons = list;

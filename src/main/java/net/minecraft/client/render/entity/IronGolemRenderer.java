@@ -13,7 +13,7 @@ public class IronGolemRenderer extends MobRenderer<IronGolemEntity, IronGolemMod
     private static final Identifier IRON_GOLEM_LOCATION = new Identifier("textures/entity/iron_golem.png");
 
     public IronGolemRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new IronGolemModel<>(), 0.5F);
+        super(entityRenderDispatcher, new IronGolemModel<>(), 0.7F);
         this.addLayer(new IronGolemFlowerInHandLayer(this));
     }
 

@@ -6,7 +6,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.client.render.Camera;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.SectionPos;
@@ -22,12 +22,9 @@ public class SkyLightRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(float f, long l) {
-        PlayerEntity playerEntity = this.minecraft.player;
+    public void render(long l) {
+        Camera camera = this.minecraft.gameRenderer.m_8594964();
         World world = this.minecraft.world;
-        double d = MathHelper.m_4848186(f, playerEntity.prevX, playerEntity.x);
-        double e = MathHelper.m_4848186(f, playerEntity.prevY, playerEntity.y);
-        double g = MathHelper.m_4848186(f, playerEntity.prevZ, playerEntity.z);
         GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
@@ -37,28 +34,27 @@ public class SkyLightRenderer implements DebugRenderer.SimpleDebugRenderer {
             GlStateManager.DestFactor.ZERO
         );
         GlStateManager.disableTexture();
-        BlockPos blockPos = new BlockPos(playerEntity.x, playerEntity.y, playerEntity.z);
+        BlockPos blockPos = new BlockPos(camera.m_0477329());
         LongSet longSet = new LongOpenHashSet();
 
         for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             int i = world.getLight(LightType.SKY, blockPos2);
-            float h = (15 - i) / 15.0F * 0.5F + 0.16F;
-            int j = MathHelper.toRgb(h, 0.9F, 0.9F);
+            float f = (15 - i) / 15.0F * 0.5F + 0.16F;
+            int j = MathHelper.toRgb(f, 0.9F, 0.9F);
             long m = SectionPos.blockToSectionPos(blockPos2.toLong());
             if (longSet.add(m)) {
-                DebugRenderer.renderText(
+                DebugRenderer.m_0505500(
                     world.getChunkSource().m_4366730().m_1852599(LightType.SKY, BlockPos.fromLong(m)),
                     BlockPos.parseX(m) + 8,
                     BlockPos.parseY(m) + 8,
                     BlockPos.parseZ(m) + 8,
-                    1.0F,
                     16711680,
                     0.3F
                 );
             }
 
             if (i != 15) {
-                DebugRenderer.m_5314584(String.valueOf(i), blockPos2.getX() + 0.5, blockPos2.getY() + 0.25, blockPos2.getZ() + 0.5, 1.0F, j);
+                DebugRenderer.m_5314584(String.valueOf(i), blockPos2.getX() + 0.5, blockPos2.getY() + 0.25, blockPos2.getZ() + 0.5, j);
             }
         }
 

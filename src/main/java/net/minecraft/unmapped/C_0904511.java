@@ -1,0 +1,52 @@
+package net.minecraft.unmapped;
+
+import com.google.common.collect.ImmutableSet;
+import com.mojang.datafixers.util.Pair;
+import java.util.Objects;
+import java.util.Set;
+import net.minecraft.block.BedBlock;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.tag.BlockTags;
+
+public class C_0904511 extends C_2956943<LivingEntity> {
+    @Override
+    protected boolean m_0488171(ServerWorld serverWorld, LivingEntity livingEntity) {
+        C_9000156 c_9000156 = livingEntity.m_2916169().m_4635818(C_9625670.f_7187062).get();
+        if (!Objects.equals(serverWorld.getDimension().getType(), c_9000156.m_2762688())) {
+            return false;
+        }
+
+        BlockState blockState = serverWorld.getBlockState(c_9000156.m_3536034());
+        return livingEntity.getSquaredDistanceTo(c_9000156.m_3536034()) <= 2.0
+            && blockState.getBlock().is(BlockTags.f_9902330)
+            && !blockState.get(BedBlock.OCCUPIED);
+    }
+
+    @Override
+    protected Set<Pair<C_9625670<?>, C_6869777>> m_7086530() {
+        return ImmutableSet.of(Pair.of(C_9625670.f_7187062, C_6869777.f_0436064));
+    }
+
+    @Override
+    protected boolean m_8716717(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
+        return livingEntity.m_2916169().m_4998852(C_2900586.f_1089227);
+    }
+
+    @Override
+    protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
+        livingEntity.startSleeping(livingEntity.m_2916169().m_4635818(C_9625670.f_7187062).get().m_3536034());
+    }
+
+    @Override
+    protected boolean m_7346737(long l) {
+        return false;
+    }
+
+    @Override
+    protected void m_9888843(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
+        livingEntity.stopSleeping();
+    }
+}
+

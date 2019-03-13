@@ -27,7 +27,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.text.Formatting;
@@ -60,12 +59,6 @@ public class ChatScreen extends Screen {
         this.initialChatText = string;
     }
 
-    @Nullable
-    @Override
-    public GuiEventListener getFocused() {
-        return this.chatField;
-    }
-
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
@@ -73,13 +66,12 @@ public class ChatScreen extends Screen {
         this.chatField = new TextFieldWidget(this.textRenderer, 4, this.height - 12, this.width - 4, 12);
         this.chatField.setMaxLength(256);
         this.chatField.setHasBorder(false);
-        this.chatField.setFocused(true);
         this.chatField.setText(this.initialChatText);
-        this.chatField.setFocusUnlocked(false);
         this.chatField.setFormatter(this::formatChat);
         this.chatField.setResponder(this::onEdited);
         this.children.add(this.chatField);
         this.updateCommandInfo();
+        this.m_2748959(this.chatField);
     }
 
     @Override
@@ -113,6 +105,15 @@ public class ChatScreen extends Screen {
             return true;
         }
 
+        if (i == 258) {
+            this.hasEdits = true;
+            this.showSuggestions();
+        }
+
+        if (super.keyPressed(i, j, k)) {
+            return true;
+        }
+
         if (i == 256) {
             this.minecraft.openScreen(null);
             return true;
@@ -126,33 +127,20 @@ public class ChatScreen extends Screen {
 
             this.minecraft.openScreen(null);
             return true;
+        } else if (i == 265) {
+            this.goThroughHistory(-1);
+            return true;
+        } else if (i == 264) {
+            this.goThroughHistory(1);
+            return true;
+        } else if (i == 266) {
+            this.minecraft.gui.getChat().scroll(this.minecraft.gui.getChat().getVisibleLineCount() - 1);
+            return true;
+        } else if (i == 267) {
+            this.minecraft.gui.getChat().scroll(-this.minecraft.gui.getChat().getVisibleLineCount() + 1);
+            return true;
         } else {
-            if (i == 265) {
-                this.goThroughHistory(-1);
-                return true;
-            }
-
-            if (i == 264) {
-                this.goThroughHistory(1);
-                return true;
-            }
-
-            if (i == 266) {
-                this.minecraft.gui.getChat().scroll(this.minecraft.gui.getChat().getVisibleLineCount() - 1);
-                return true;
-            }
-
-            if (i == 267) {
-                this.minecraft.gui.getChat().scroll(-this.minecraft.gui.getChat().getVisibleLineCount() + 1);
-                return true;
-            }
-
-            if (i == 258) {
-                this.hasEdits = true;
-                this.showSuggestions();
-            }
-
-            return this.chatField.keyPressed(i, j, k);
+            return false;
         }
     }
 
@@ -303,24 +291,24 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double d) {
-        if (d > 1.0) {
-            d = 1.0;
+    public boolean mouseScrolled(double d, double e, double f) {
+        if (f > 1.0) {
+            f = 1.0;
         }
 
-        if (d < -1.0) {
-            d = -1.0;
+        if (f < -1.0) {
+            f = -1.0;
         }
 
-        if (this.suggestions != null && this.suggestions.mouseScrolled(d)) {
+        if (this.suggestions != null && this.suggestions.mouseScrolled(f)) {
             return true;
         }
 
         if (!isShiftDown()) {
-            d *= 7.0;
+            f *= 7.0;
         }
 
-        this.minecraft.gui.getChat().scroll(d);
+        this.minecraft.gui.getChat().scroll(f);
         return true;
     }
 
@@ -372,7 +360,7 @@ public class ChatScreen extends Screen {
 
     @Override
     public void render(int i, int j, float f) {
-        fill(2, this.height - 14, this.width - 2, this.height - 2, Integer.MIN_VALUE);
+        fill(2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.m_0462786(Integer.MIN_VALUE));
         this.chatField.render(i, j, f);
         if (this.suggestions != null) {
             this.suggestions.render(i, j);

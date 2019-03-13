@@ -3,6 +3,7 @@ package net.minecraft.server.dedicated;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonObject;
+import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
@@ -582,6 +583,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     public void shutdown() {
         super.shutdown();
         Utils.m_6400847();
+    }
+
+    @Override
+    public boolean m_2388199(GameProfile gameProfile) {
+        return false;
     }
 }
 

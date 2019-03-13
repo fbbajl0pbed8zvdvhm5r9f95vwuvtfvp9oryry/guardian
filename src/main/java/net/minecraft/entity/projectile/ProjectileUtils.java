@@ -173,11 +173,7 @@ public final class ProjectileUtils {
     public static AbstractArrowEntity m_3154237(LivingEntity livingEntity, ItemStack itemStack, float f) {
         ArrowItem arrowItem = (ArrowItem)(itemStack.getItem() instanceof ArrowItem ? itemStack.getItem() : Items.ARROW);
         AbstractArrowEntity abstractArrowEntity = arrowItem.asEntity(livingEntity.world, itemStack, livingEntity);
-        if (itemStack.getItem() == Items.SPECTRAL_ARROW) {
-            abstractArrowEntity.applyEnchantmentEffects(livingEntity, f);
-            return abstractArrowEntity;
-        }
-
+        abstractArrowEntity.applyEnchantmentEffects(livingEntity, f);
         if (itemStack.getItem() == Items.TIPPED_ARROW && abstractArrowEntity instanceof ArrowEntity) {
             ((ArrowEntity)abstractArrowEntity).setEffects(itemStack);
         }

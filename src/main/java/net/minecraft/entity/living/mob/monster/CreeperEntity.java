@@ -33,6 +33,7 @@ import net.minecraft.unmapped.C_3981729;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.explosion.Explosion;
 
 public class CreeperEntity extends MonsterEntity {
     private static final DataAttribute<Integer> FUSE_SPEED = SyncedData.registerSerializer(CreeperEntity.class, DataSerializers.INTEGER);
@@ -225,10 +226,10 @@ public class CreeperEntity extends MonsterEntity {
 
     private void explode() {
         if (!this.world.isClient) {
-            boolean bl = this.world.getGameRules().getBoolean("mobGriefing");
+            Explosion.C_0195050 c_0195050 = this.world.getGameRules().getBoolean("mobGriefing") ? Explosion.C_0195050.f_5680471 : Explosion.C_0195050.f_7485344;
             float f = this.isCharged() ? 2.0F : 1.0F;
             this.dead = true;
-            this.world.explode(this, this.x, this.y, this.z, this.explosionRadius * f, bl);
+            this.world.explode(this, this.x, this.y, this.z, this.explosionRadius * f, c_0195050);
             this.remove();
             this.spawnEffectsCloud();
         }

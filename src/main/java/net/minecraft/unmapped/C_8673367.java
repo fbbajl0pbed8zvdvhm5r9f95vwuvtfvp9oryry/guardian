@@ -7,6 +7,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.Registry;
 
 public class C_8673367 {
+    private static final int[] f_1701898 = new int[]{0, 10, 50, 100, 150};
     private final C_7594746 f_3396349;
     private final C_2686800 f_5112827;
     private final int f_5949577;
@@ -21,7 +22,7 @@ public class C_8673367 {
         this(
             Registry.f_0855735.getOrDefault(Identifier.parse(dynamic.get("type").asString(""))),
             Registry.f_6709405.getOrDefault(Identifier.parse(dynamic.get("profession").asString(""))),
-            dynamic.get("level").asInt(0)
+            dynamic.get("level").asInt(1)
         );
     }
 
@@ -60,6 +61,18 @@ public class C_8673367 {
                 dynamicOps.createInt(this.f_5949577)
             )
         );
+    }
+
+    public static int m_0421968(int i) {
+        return m_3986103(i) ? f_1701898[i - 1] : 0;
+    }
+
+    public static int m_1284589(int i) {
+        return m_3986103(i) ? f_1701898[i] : 0;
+    }
+
+    public static boolean m_3986103(int i) {
+        return i >= 1 && i < 5;
     }
 }
 

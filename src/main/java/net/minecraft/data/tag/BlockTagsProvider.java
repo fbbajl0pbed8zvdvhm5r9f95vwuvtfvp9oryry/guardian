@@ -392,6 +392,35 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.JIGSAW,
                 Blocks.MOVING_BLOCK
             );
+        this.getBuilder(BlockTags.f_5876102).add(Blocks.BLAST_FURNACE);
+        this.getBuilder(BlockTags.f_7389287).add(Blocks.SMOKER);
+        this.getBuilder(BlockTags.f_0426256).add(Blocks.CARTOGRAPHY_TABLE);
+        this.getBuilder(BlockTags.f_6865665).add(Blocks.BREWING_STAND);
+        this.getBuilder(BlockTags.f_7809702).add(Blocks.COMPOSTER);
+        this.getBuilder(BlockTags.f_6295816).add(Blocks.BARREL);
+        this.getBuilder(BlockTags.f_4763449).add(Blocks.FLETCHING_TABLE);
+        this.getBuilder(BlockTags.f_4289054).add(Blocks.CAULDRON);
+        this.getBuilder(BlockTags.f_9657529).add(Blocks.LECTERN);
+        this.getBuilder(BlockTags.f_5361586).add(Blocks.STONECUTTER);
+        this.getBuilder(BlockTags.f_1249002).add(Blocks.LOOM);
+        this.getBuilder(BlockTags.f_6748258).add(Blocks.SMITHING_TABLE);
+        this.getBuilder(BlockTags.f_5180388).add(Blocks.GRINDSTONE);
+        this.getBuilder(BlockTags.f_0709336)
+            .add(BlockTags.f_5876102)
+            .add(BlockTags.f_7389287)
+            .add(BlockTags.f_0426256)
+            .add(BlockTags.f_6865665)
+            .add(BlockTags.f_7809702)
+            .add(BlockTags.f_6295816)
+            .add(BlockTags.f_4763449)
+            .add(BlockTags.f_4289054)
+            .add(BlockTags.f_9657529)
+            .add(BlockTags.f_5361586)
+            .add(BlockTags.f_1249002)
+            .add(BlockTags.f_6748258)
+            .add(BlockTags.f_5180388);
+        this.getBuilder(BlockTags.f_4136889).add(Blocks.BELL);
+        this.getBuilder(BlockTags.f_9097172).add(BlockTags.f_0709336).add(BlockTags.f_9902330).add(BlockTags.f_4136889);
     }
 
     @Override

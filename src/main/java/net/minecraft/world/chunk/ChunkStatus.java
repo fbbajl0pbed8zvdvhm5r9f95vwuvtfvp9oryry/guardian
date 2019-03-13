@@ -12,17 +12,17 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.ChunkMap;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.registry.Registry;
-import net.minecraft.world.World;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class ChunkStatus {
     public static final ChunkStatus EMPTY = m_4232696(
-        "empty", null, -1, false, ChunkStatus.ChunkType.PROTO_CHUNK, (world, abstractChunkGenerator, list, chunkAccess) -> {}
+        "empty", null, -1, false, ChunkStatus.ChunkType.PROTO_CHUNK, (serverWorld, abstractChunkGenerator, list, chunkAccess) -> {}
     );
     public static final ChunkStatus f_0220240 = m_0735529(
         "structure_starts",
@@ -30,14 +30,14 @@ public class ChunkStatus {
         0,
         false,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (chunkStatus, world, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
+        (chunkStatus, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
             if (!chunkAccess.getStatus().isAtLeast(m_8131443()) || !chunkAccess.updatesHeightMaps()) {
                 ChunkPos chunkPos = chunkAccess.getPos();
                 chunkMap.m_0306347(chunkPos, true);
             }
 
             if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
-                if (world.getData().allowStructures()) {
+                if (serverWorld.getData().allowStructures()) {
                     abstractChunkGenerator.m_6100832(chunkAccess, abstractChunkGenerator, structureManager);
                 }
 
@@ -55,7 +55,7 @@ public class ChunkStatus {
         8,
         false,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (world, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1893809(new WorldGenRegion(world, list), chunkAccess)
+        (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1893809(new WorldGenRegion(serverWorld, list), chunkAccess)
     );
     public static final ChunkStatus f_2737686 = m_4232696(
         "biomes",
@@ -63,7 +63,7 @@ public class ChunkStatus {
         0,
         false,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (world, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_9109516(chunkAccess)
+        (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_9109516(chunkAccess)
     );
     public static final ChunkStatus f_9665686 = m_4232696(
         "noise",
@@ -71,7 +71,7 @@ public class ChunkStatus {
         8,
         false,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (world, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_6318238(new WorldGenRegion(world, list), chunkAccess)
+        (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_6318238(new WorldGenRegion(serverWorld, list), chunkAccess)
     );
     public static final ChunkStatus BASE = m_4232696(
         "surface",
@@ -79,7 +79,7 @@ public class ChunkStatus {
         0,
         false,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (world, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_6667540(chunkAccess)
+        (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_6667540(chunkAccess)
     );
     public static final ChunkStatus CARVED = m_4232696(
         "carvers",
@@ -87,7 +87,7 @@ public class ChunkStatus {
         0,
         false,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (world, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1530121(chunkAccess, GenerationStep.Carving.AIR)
+        (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1530121(chunkAccess, GenerationStep.Carving.AIR)
     );
     public static final ChunkStatus LIQUID_CARVED = m_4232696(
         "liquid_carvers",
@@ -95,7 +95,7 @@ public class ChunkStatus {
         0,
         true,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (world, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1530121(chunkAccess, GenerationStep.Carving.LIQUID)
+        (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1530121(chunkAccess, GenerationStep.Carving.LIQUID)
     );
     public static final ChunkStatus DECORATED = m_4232696(
         "features",
@@ -103,12 +103,12 @@ public class ChunkStatus {
         8,
         true,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (world, abstractChunkGenerator, list, chunkAccess) -> {
+        (serverWorld, abstractChunkGenerator, list, chunkAccess) -> {
             HeightMap.m_7564007(
                 chunkAccess,
                 EnumSet.of(HeightMap.Type.MOTION_BLOCKING, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, HeightMap.Type.OCEAN_FLOOR, HeightMap.Type.WORLD_SURFACE)
             );
-            abstractChunkGenerator.m_4129669(new WorldGenRegion(world, list));
+            abstractChunkGenerator.m_4129669(new WorldGenRegion(serverWorld, list));
         }
     );
     public static final ChunkStatus LIGHTED = m_0735529(
@@ -117,7 +117,7 @@ public class ChunkStatus {
         1,
         true,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (chunkStatus, world, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
+        (chunkStatus, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
             chunkAccess.m_0379505(chunkMap);
             boolean bl = chunkAccess.getStatus().isAtLeast(chunkStatus) && chunkAccess.updatesHeightMaps();
             if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
@@ -133,10 +133,10 @@ public class ChunkStatus {
         0,
         true,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (world, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1060834(new WorldGenRegion(world, list))
+        (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1060834(new WorldGenRegion(serverWorld, list))
     );
     public static final ChunkStatus FINALIZED = m_4232696(
-        "heightmaps", MOBS_SPAWNED, 0, true, ChunkStatus.ChunkType.PROTO_CHUNK, (world, abstractChunkGenerator, list, chunkAccess) -> {}
+        "heightmaps", MOBS_SPAWNED, 0, true, ChunkStatus.ChunkType.PROTO_CHUNK, (serverWorld, abstractChunkGenerator, list, chunkAccess) -> {}
     );
     public static final ChunkStatus FULL_CHUNK = m_0735529(
         "full",
@@ -144,7 +144,7 @@ public class ChunkStatus {
         0,
         true,
         ChunkStatus.ChunkType.WORLD_CHUNK,
-        (chunkStatus, world, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> function.apply(chunkAccess)
+        (chunkStatus, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> function.apply(chunkAccess)
     );
     private static final List<ChunkStatus> f_6445757 = ImmutableList.of(
         FULL_CHUNK, DECORATED, LIQUID_CARVED, f_0220240, f_0220240, f_0220240, f_0220240, f_0220240, f_0220240, f_0220240, f_0220240
@@ -236,14 +236,14 @@ public class ChunkStatus {
     }
 
     public CompletableFuture<ChunkAccess> run(
-        World world,
+        ServerWorld serverWorld,
         AbstractChunkGenerator<?> abstractChunkGenerator,
         StructureManager structureManager,
         ChunkMap chunkMap,
         Function<ChunkAccess, CompletableFuture<ChunkAccess>> function,
         List<ChunkAccess> list
     ) {
-        return this.task.doWork(this, world, abstractChunkGenerator, structureManager, chunkMap, function, list, list.get(list.size() / 2));
+        return this.task.doWork(this, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, list.get(list.size() / 2));
     }
 
     public int getRange() {
@@ -275,7 +275,7 @@ public class ChunkStatus {
         @Override
         default CompletableFuture<ChunkAccess> doWork(
             ChunkStatus chunkStatus,
-            World world,
+            ServerWorld serverWorld,
             AbstractChunkGenerator<?> abstractChunkGenerator,
             StructureManager structureManager,
             ChunkMap chunkMap,
@@ -284,7 +284,7 @@ public class ChunkStatus {
             ChunkAccess chunkAccess
         ) {
             if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
-                this.doWork(world, abstractChunkGenerator, list, chunkAccess);
+                this.doWork(serverWorld, abstractChunkGenerator, list, chunkAccess);
                 if (chunkAccess instanceof ProtoChunk) {
                     ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
                 }
@@ -293,13 +293,13 @@ public class ChunkStatus {
             return CompletableFuture.completedFuture(chunkAccess);
         }
 
-        void doWork(World world, AbstractChunkGenerator<?> abstractChunkGenerator, List<ChunkAccess> list, ChunkAccess chunkAccess);
+        void doWork(ServerWorld serverWorld, AbstractChunkGenerator<?> abstractChunkGenerator, List<ChunkAccess> list, ChunkAccess chunkAccess);
     }
 
     interface C_6638778 {
         CompletableFuture<ChunkAccess> doWork(
             ChunkStatus chunkStatus,
-            World world,
+            ServerWorld serverWorld,
             AbstractChunkGenerator<?> abstractChunkGenerator,
             StructureManager structureManager,
             ChunkMap chunkMap,

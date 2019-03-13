@@ -49,13 +49,14 @@ public enum BannerPattern {
     GRADIENT("gradient", "gra", "# #", " # ", " # "),
     GRADIENT_UP("gradient_up", "gru", " # ", " # ", "# #"),
     BRICKS("bricks", "bri", new ItemStack(Blocks.BRICKS)),
+    f_1561690("globe", "glb"),
     CREEPER("creeper", "cre", new ItemStack(Items.CREEPER_HEAD)),
     SKULL("skull", "sku", new ItemStack(Items.WITHER_SKELETON_SKULL)),
     FLOWER("flower", "flo", new ItemStack(Blocks.OXEYE_DAISY)),
     MOJANG("mojang", "moj", new ItemStack(Items.ENCHANTED_GOLDEN_APPLE));
 
     public static final int f_2563250 = values().length;
-    public static final int f_0678379 = f_2563250 - 4 - 1;
+    public static final int f_0678379 = f_2563250 - 5 - 1;
     private final String name;
     private final String id;
     private final String[] patterns = new String[3];

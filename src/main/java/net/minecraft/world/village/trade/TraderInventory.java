@@ -1,6 +1,8 @@
 package net.minecraft.world.village.trade;
 
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
@@ -13,6 +15,7 @@ public class TraderInventory implements Inventory {
     @Nullable
     private TradeOffer offer;
     private int offerIndex;
+    private int f_4176614;
 
     public TraderInventory(Trader trader) {
         this.trader = trader;
@@ -99,19 +102,23 @@ public class TraderInventory implements Inventory {
 
         if (itemStack.isEmpty()) {
             this.setItem(2, ItemStack.EMPTY);
+            this.f_4176614 = 0;
         } else {
             TradeOffers tradeOffers = this.trader.getOffers();
             if (!tradeOffers.isEmpty()) {
                 TradeOffer tradeOffer = tradeOffers.get(itemStack, itemStack2, this.offerIndex);
                 if (tradeOffer == null || tradeOffer.isDisabled()) {
+                    this.offer = tradeOffer;
                     tradeOffer = tradeOffers.get(itemStack2, itemStack, this.offerIndex);
                 }
 
                 if (tradeOffer != null && !tradeOffer.isDisabled()) {
                     this.offer = tradeOffer;
                     this.setItem(2, tradeOffer.m_6715993());
+                    this.f_4176614 = tradeOffer.m_6715993().getSize();
                 } else {
                     this.setItem(2, ItemStack.EMPTY);
+                    this.f_4176614 = 0;
                 }
             }
 
@@ -132,6 +139,11 @@ public class TraderInventory implements Inventory {
     @Override
     public void clear() {
         this.items.clear();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_8832117() {
+        return this.f_4176614;
     }
 }
 

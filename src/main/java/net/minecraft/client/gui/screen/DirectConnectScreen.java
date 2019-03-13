@@ -3,14 +3,14 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_0818095;
 
 @Environment(EnvType.CLIENT)
 public class DirectConnectScreen extends Screen {
-    private ButtonWidget f_9265488;
+    private C_0818095 f_9265488;
     private final Screen parent;
     private final ServerListEntry server;
     private TextFieldWidget serverField;
@@ -28,15 +28,15 @@ public class DirectConnectScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.f_9265488 = this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("selectServer.select")) {
+        this.f_9265488 = this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("selectServer.select")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 DirectConnectScreen.this.m_4627039();
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")) {
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 DirectConnectScreen.this.parent.confirmResult(false, 0);
             }
         });
@@ -44,8 +44,9 @@ public class DirectConnectScreen extends Screen {
         this.serverField.setMaxLength(128);
         this.serverField.setFocused(true);
         this.serverField.setText(this.minecraft.options.lastServer);
+        this.serverField.setResponder(string -> this.m_8075714());
         this.children.add(this.serverField);
-        this.setFocused(this.serverField);
+        this.m_2748959(this.serverField);
         this.m_8075714();
     }
 
@@ -68,36 +69,8 @@ public class DirectConnectScreen extends Screen {
         this.minecraft.options.save();
     }
 
-    @Override
-    public boolean charTyped(char c, int i) {
-        if (this.serverField.charTyped(c, i)) {
-            this.m_8075714();
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     private void m_8075714() {
         this.f_9265488.active = !this.serverField.getText().isEmpty() && this.serverField.getText().split(":").length > 0;
-    }
-
-    @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (i != 257 && i != 335) {
-            if (super.keyPressed(i, j, k)) {
-                this.m_8075714();
-                return true;
-            } else {
-                return false;
-            }
-        } else {
-            if (this.f_9265488.active) {
-                this.m_4627039();
-            }
-
-            return true;
-        }
     }
 
     @Override

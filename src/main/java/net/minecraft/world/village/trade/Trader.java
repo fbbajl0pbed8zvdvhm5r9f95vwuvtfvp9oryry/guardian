@@ -9,7 +9,6 @@ import net.minecraft.inventory.menu.EmptyMenuProvider;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public interface Trader {
@@ -29,16 +28,20 @@ public interface Trader {
 
     World getTradeWorld();
 
-    BlockPos getTradePos();
+    int m_3942395();
 
-    default void m_2251918(PlayerEntity playerEntity, Text text) {
+    void m_3964269(int i);
+
+    boolean m_5824296();
+
+    default void m_2251918(PlayerEntity playerEntity, Text text, int i) {
         OptionalInt optionalInt = playerEntity.m_4386806(
-            new EmptyMenuProvider((i, playerInventory, playerEntityx) -> new TraderMenu(i, playerInventory, this), text)
+            new EmptyMenuProvider((ix, playerInventory, playerEntityx) -> new TraderMenu(ix, playerInventory, this), text)
         );
         if (optionalInt.isPresent()) {
             TradeOffers tradeOffers = this.getOffers();
             if (!tradeOffers.isEmpty()) {
-                playerEntity.m_8924991(optionalInt.getAsInt(), tradeOffers);
+                playerEntity.m_8924991(optionalInt.getAsInt(), tradeOffers, i, this.m_3942395(), this.m_5824296());
             }
         }
     }

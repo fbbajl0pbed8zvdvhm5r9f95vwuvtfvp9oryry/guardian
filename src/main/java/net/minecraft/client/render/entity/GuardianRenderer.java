@@ -22,7 +22,11 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity, GuardianModel>
     private static final Identifier GUARDIAN_BEAM_LOCATION = new Identifier("textures/entity/guardian_beam.png");
 
     public GuardianRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new GuardianModel(), 0.5F);
+        this(entityRenderDispatcher, 0.5F);
+    }
+
+    protected GuardianRenderer(EntityRenderDispatcher entityRenderDispatcher, float f) {
+        super(entityRenderDispatcher, new GuardianModel(), f);
     }
 
     public boolean shouldRender(GuardianEntity guardianEntity, Culler culler, double d, double e, double f) {

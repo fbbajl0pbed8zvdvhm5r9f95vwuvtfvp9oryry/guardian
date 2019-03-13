@@ -39,6 +39,14 @@ public class MultiplayerServerListWidget extends EntryListWidget<MultiplayerServ
         return i == this.currentServerIndex;
     }
 
+    @Override
+    protected void m_4868929(int i) {
+        this.parent.m_8176405(i);
+        if (this.getChildren().get(this.getCurrentServerIndex()) instanceof LanScanWidget) {
+            this.parent.m_8176405(i > 0 ? 1 : -1);
+        }
+    }
+
     public int getCurrentServerIndex() {
         return this.currentServerIndex;
     }
@@ -71,6 +79,23 @@ public class MultiplayerServerListWidget extends EntryListWidget<MultiplayerServ
     @Override
     public int getRowWidth() {
         return super.getRowWidth() + 85;
+    }
+
+    @Override
+    public boolean m_9957849() {
+        return true;
+    }
+
+    @Override
+    protected boolean m_5773187() {
+        return this.parent.getFocused() == this;
+    }
+
+    @Override
+    public void changeFocus(boolean bl) {
+        if (bl && this.getCurrentServerIndex() < 0 && this.size() > 0) {
+            this.m_4868929(1);
+        }
     }
 
     @Environment(EnvType.CLIENT)

@@ -3,10 +3,10 @@ package net.minecraft.client.gui.screen;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_0818095;
 import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
@@ -16,16 +16,16 @@ public class DemoScreen extends Screen {
     @Override
     protected void init() {
         int i = -16;
-        this.addButton(new ButtonWidget(this.width / 2 - 116, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.buy")) {
+        this.addButton(new C_0818095(this.width / 2 - 116, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.buy")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 this.active = false;
                 Utils.getOS().openUri("http://www.minecraft.net/store?source=demo");
             }
         });
-        this.addButton(new ButtonWidget(this.width / 2 + 2, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.later")) {
+        this.addButton(new C_0818095(this.width / 2 + 2, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.later")) {
             @Override
-            public void click(double d, double e) {
+            public void m_9319498() {
                 DemoScreen.this.minecraft.openScreen(null);
                 DemoScreen.this.minecraft.mouseHandler.grabMouse();
             }

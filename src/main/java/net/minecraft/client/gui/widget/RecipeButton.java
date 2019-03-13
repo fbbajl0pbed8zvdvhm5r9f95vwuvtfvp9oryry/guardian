@@ -144,7 +144,7 @@ public class RecipeButton extends ButtonWidget {
             if (bl) {
                 this.playClickSound(Minecraft.getInstance().getSoundManager());
                 if (i == 0) {
-                    this.click(d, e);
+                    this.m_6397447(d, e);
                 }
 
                 return true;

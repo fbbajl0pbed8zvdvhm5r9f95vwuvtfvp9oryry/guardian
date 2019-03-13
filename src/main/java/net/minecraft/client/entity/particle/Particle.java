@@ -5,6 +5,7 @@ import java.util.Random;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.Camera;
 import net.minecraft.entity.Entity;
 import net.minecraft.unmapped.C_2206606;
 import net.minecraft.unmapped.C_2273071;
@@ -47,7 +48,6 @@ public abstract class Particle {
     public static double lerpCameraX;
     public static double lerpCameraY;
     public static double lerpCameraZ;
-    public static Vec3d cameraPos;
 
     protected Particle(World world, double d, double e, double f) {
         this.world = world;
@@ -120,7 +120,7 @@ public abstract class Particle {
         }
     }
 
-    public abstract void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k);
+    public abstract void render(BufferBuilder bufferBuilder, Camera camera, float f, float g, float h, float i, float j, float k);
 
     public abstract C_2206606 m_7185001();
 
