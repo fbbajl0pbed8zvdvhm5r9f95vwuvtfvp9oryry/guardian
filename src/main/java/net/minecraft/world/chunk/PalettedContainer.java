@@ -216,5 +216,9 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
     public int getSerializedSize() {
         return 1 + this.palette.getSerializedSize() + PacketByteBuf.getVarIntSizeBytes(this.storage.getSize()) + this.storage.getRaw().length * 8;
     }
+
+    public boolean m_1341788(T object) {
+        return this.palette.m_5444297(object);
+    }
 }
 

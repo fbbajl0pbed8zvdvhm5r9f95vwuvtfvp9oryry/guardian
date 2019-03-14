@@ -1,13 +1,26 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.BedPart;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
@@ -38,8 +51,10 @@ public class C_4402181 {
     public static final C_4402181 f_6375198 = m_8177604("weaponsmith", BlockTags.f_5180388, 1, SoundEvents.f_1931254);
     public static final C_4402181 f_5473632 = m_8177604("home", BlockTags.f_9902330, 1, null);
     public static final C_4402181 f_3899472 = m_8177604("meeting", BlockTags.f_4136889, 32, null);
+    private static final Map<BlockState, C_4402181> f_7669062 = Maps.newHashMap();
     private final String f_6603102;
     private final Tag<Block> f_1840011;
+    private final Set<BlockState> f_2099537 = Sets.newHashSet();
     private final int f_6096813;
     @Nullable
     private final SoundEvent f_5919947;
@@ -74,10 +89,6 @@ public class C_4402181 {
         return this.f_3244193;
     }
 
-    public boolean m_2591549(Block block) {
-        return this.f_1840011.contains(block);
-    }
-
     @Override
     public String toString() {
         return this.f_6603102;
@@ -96,13 +107,42 @@ public class C_4402181 {
         return Registry.f_8653272.m_8185171(new Identifier(string), new C_4402181(string, tag, i, soundEvent, predicate));
     }
 
-    public static C_4402181 m_5971908(Block block) {
-        List<C_4402181> list = Registry.f_8653272.stream().filter(c_4402181 -> c_4402181.m_2591549(block)).collect(Collectors.toList());
-        if (list.size() > 1) {
-            throw new IllegalStateException(String.format("%s is defined in too many tags", block));
-        } else {
-            return list.get(0);
-        }
+    public static Optional<C_4402181> m_7419381(BlockState blockState) {
+        return Optional.ofNullable(f_7669062.get(blockState));
+    }
+
+    private static boolean m_0969307(BlockState blockState) {
+        return !blockState.is(BlockTags.f_9902330) || blockState.get(BedBlock.PART) != BedPart.FOOT;
+    }
+
+    public static Stream<BlockState> m_0892342() {
+        return f_7669062.keySet().stream();
+    }
+
+    public static CompletableFuture<Void> m_5686358(
+        ResourceReloadListener.C_4125937 c_4125937,
+        ResourceManager resourceManager,
+        C_5142493 c_5142493,
+        C_5142493 c_51424932,
+        Executor executor,
+        Executor executor2
+    ) {
+        return c_4125937.m_1060725(C_8987975.f_8720562).thenRunAsync(() -> {
+            f_7669062.clear();
+            Registry.f_8653272.forEach(c_4402181 -> c_4402181.f_2099537.clear());
+            Registry.BLOCK.stream().filter(block -> block.is(BlockTags.f_9097172)).forEach(block -> {
+                List<C_4402181> list = Registry.f_8653272.stream().filter(c_4402181x -> c_4402181x.f_1840011.contains(block)).collect(Collectors.toList());
+                if (list.size() > 1) {
+                    throw new IllegalStateException(String.format("%s is defined in too many tags", block));
+                }
+
+                C_4402181 c_4402181 = list.get(0);
+                block.stateDefinition().all().stream().filter(C_4402181::m_0969307).forEach(blockState -> {
+                    c_4402181.f_2099537.add(blockState);
+                    f_7669062.put(blockState, c_4402181);
+                });
+            });
+        }, executor2);
     }
 }
 

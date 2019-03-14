@@ -4,12 +4,12 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
 import java.util.Set;
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
-public class C_9153818 extends C_2956943<LivingEntity> {
+public class C_9153818 extends C_2956943<VillagerEntity> {
     private final C_9625670<C_9000156> f_9777660;
     private final float f_6125066;
     private final int f_4308653;
@@ -27,21 +27,20 @@ public class C_9153818 extends C_2956943<LivingEntity> {
         return ImmutableSet.of(Pair.of(C_9625670.f_4659237, C_6869777.f_9124570), Pair.of(this.f_9777660, C_6869777.f_0436064));
     }
 
-    @Override
-    protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
+    protected void m_2832564(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         MinecraftServer minecraftServer = serverWorld.getServer();
-        C_9009409<?> c_9009409 = livingEntity.m_2916169();
+        C_9009409<?> c_9009409 = villagerEntity.m_2916169();
         c_9009409.m_4635818(this.f_9777660).ifPresent(c_9000156 -> {
             boolean bl;
             if (!Objects.equals(c_9000156.m_2762688(), serverWorld.getDimension().getType())) {
                 bl = true;
             } else {
-                int i = c_9000156.m_3536034().m_8908606(new BlockPos(livingEntity));
+                int i = c_9000156.m_3536034().m_8908606(new BlockPos(villagerEntity));
                 bl = i >= this.f_8411791;
             }
 
             if (bl) {
-                minecraftServer.getWorld(c_9000156.m_2762688()).m_4612032().m_4606701(c_9000156.m_3536034());
+                villagerEntity.m_6232024(this.f_9777660);
                 c_9009409.m_7753808(this.f_9777660);
             } else {
                 c_9009409.m_4814735(C_9625670.f_4659237, new C_8555533(c_9000156.m_3536034(), this.f_6125066, this.f_4308653));

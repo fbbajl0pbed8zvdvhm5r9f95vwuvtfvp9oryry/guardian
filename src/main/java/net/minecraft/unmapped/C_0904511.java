@@ -3,14 +3,18 @@ package net.minecraft.unmapped;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.util.math.BlockPos;
 
 public class C_0904511 extends C_2956943<LivingEntity> {
+    private long f_9793475;
+
     @Override
     protected boolean m_0488171(ServerWorld serverWorld, LivingEntity livingEntity) {
         C_9000156 c_9000156 = livingEntity.m_2916169().m_4635818(C_9625670.f_7187062).get();
@@ -19,7 +23,7 @@ public class C_0904511 extends C_2956943<LivingEntity> {
         }
 
         BlockState blockState = serverWorld.getBlockState(c_9000156.m_3536034());
-        return livingEntity.getSquaredDistanceTo(c_9000156.m_3536034()) <= 2.0
+        return livingEntity.getSquaredDistanceTo(c_9000156.m_3536034()) <= 3.0
             && blockState.getBlock().is(BlockTags.f_9902330)
             && !blockState.get(BedBlock.OCCUPIED);
     }
@@ -31,12 +35,22 @@ public class C_0904511 extends C_2956943<LivingEntity> {
 
     @Override
     protected boolean m_8716717(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
-        return livingEntity.m_2916169().m_4998852(C_2900586.f_1089227);
+        Optional<C_9000156> optional = livingEntity.m_2916169().m_4635818(C_9625670.f_7187062);
+        if (!optional.isPresent()) {
+            return false;
+        }
+
+        BlockPos blockPos = optional.get().m_3536034();
+        return livingEntity.m_2916169().m_4998852(C_2900586.f_1089227)
+            && livingEntity.y > blockPos.getY() + 0.4
+            && livingEntity.getSquaredDistanceTo(blockPos) <= 1.3;
     }
 
     @Override
     protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
-        livingEntity.startSleeping(livingEntity.m_2916169().m_4635818(C_9625670.f_7187062).get().m_3536034());
+        if (l > this.f_9793475) {
+            livingEntity.startSleeping(livingEntity.m_2916169().m_4635818(C_9625670.f_7187062).get().m_3536034());
+        }
     }
 
     @Override
@@ -46,7 +60,10 @@ public class C_0904511 extends C_2956943<LivingEntity> {
 
     @Override
     protected void m_9888843(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
-        livingEntity.stopSleeping();
+        if (livingEntity.isSleeping()) {
+            livingEntity.stopSleeping();
+            this.f_9793475 = l + 40L;
+        }
     }
 }
 

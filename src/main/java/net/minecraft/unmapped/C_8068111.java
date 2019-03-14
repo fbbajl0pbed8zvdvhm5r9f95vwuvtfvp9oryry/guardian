@@ -12,7 +12,7 @@ import net.minecraft.client.resource.language.I18n;
 @Environment(EnvType.CLIENT)
 public class C_8068111 extends Screen {
     private static final Option[] f_3683941 = new Option[]{
-        Option.NARRATOR, Option.SHOW_SUBTITLES, Option.TEXT_BACKGROUND_OPACITY, Option.TEXT_BACKGROUND, Option.CHAT_OPACITY
+        Option.NARRATOR, Option.SHOW_SUBTITLES, Option.TEXT_BACKGROUND_OPACITY, Option.TEXT_BACKGROUND, Option.CHAT_OPACITY, Option.AUTO_JUMP
     };
     private final Screen f_0237529;
     private final GameOptions f_8944486;

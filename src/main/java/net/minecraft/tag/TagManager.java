@@ -62,7 +62,7 @@ public class TagManager implements ResourceReloadListener {
     }
 
     @Override
-    public CompletableFuture<Void> m_4229852(
+    public CompletableFuture<Void> reload(
         ResourceReloadListener.C_4125937 c_4125937,
         ResourceManager resourceManager,
         C_5142493 c_5142493,

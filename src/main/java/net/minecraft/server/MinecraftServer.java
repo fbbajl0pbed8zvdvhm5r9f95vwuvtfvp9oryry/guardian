@@ -79,6 +79,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0971125;
 import net.minecraft.unmapped.C_1862863;
+import net.minecraft.unmapped.C_4402181;
 import net.minecraft.unmapped.C_4487387;
 import net.minecraft.unmapped.C_5668133;
 import net.minecraft.unmapped.C_5804195;
@@ -232,6 +233,7 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
         this.resourceManager.addListener(this.lootTables);
         this.resourceManager.addListener(this.functions);
         this.resourceManager.addListener(this.advancements);
+        this.resourceManager.addListener(C_4402181::m_5686358);
         this.f_7353364 = Utils.m_5883471();
         this.worldSaveName = string;
     }

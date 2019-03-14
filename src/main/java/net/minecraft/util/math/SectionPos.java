@@ -1,5 +1,6 @@
 package net.minecraft.util.math;
 
+import java.util.stream.Stream;
 import net.minecraft.entity.Entity;
 
 public class SectionPos extends Vec3i {
@@ -80,6 +81,30 @@ public class SectionPos extends Vec3i {
         return this.getZ();
     }
 
+    public int minBlockX() {
+        return this.x() << 4;
+    }
+
+    public int minBlockY() {
+        return this.y() << 4;
+    }
+
+    public int minBlockZ() {
+        return this.z() << 4;
+    }
+
+    public int maxBlockX() {
+        return (this.x() << 4) + 15;
+    }
+
+    public int maxBlockY() {
+        return (this.y() << 4) + 15;
+    }
+
+    public int maxBlockZ() {
+        return (this.z() << 4) + 15;
+    }
+
     public static long blockToSectionPos(long l) {
         return toLong(blockToSectionCoord(BlockPos.parseX(l)), blockToSectionCoord(BlockPos.parseY(l)), blockToSectionCoord(BlockPos.parseZ(l)));
     }
@@ -101,6 +126,10 @@ public class SectionPos extends Vec3i {
 
     public long toLong() {
         return toLong(this.x(), this.y(), this.z());
+    }
+
+    public Stream<BlockPos> m_7227022() {
+        return BlockPos.m_7860863(this.minBlockX(), this.minBlockY(), this.minBlockZ(), this.maxBlockX(), this.maxBlockY(), this.maxBlockZ());
     }
 }
 

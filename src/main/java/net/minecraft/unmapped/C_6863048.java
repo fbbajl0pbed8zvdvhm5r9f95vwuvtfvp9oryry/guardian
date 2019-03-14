@@ -8,9 +8,11 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.SectionPos;
+import net.minecraft.world.chunk.WorldChunkSection;
 
 public class C_6863048 extends C_6222595<C_3782396> {
     private final C_6863048.C_4030578 f_2608291 = new C_6863048.C_4030578();
@@ -105,6 +107,26 @@ public class C_6863048 extends C_6222595<C_3782396> {
     @Override
     protected void m_1682345(long l) {
         this.f_2608291.m_8042407(l, this.f_2608291.m_3348420(l), false);
+    }
+
+    public void m_7744033(ChunkPos chunkPos, WorldChunkSection worldChunkSection) {
+        SectionPos sectionPos = SectionPos.of(chunkPos, worldChunkSection.getOffsetY() >> 4);
+        Optional<C_3782396> optional = this.m_6105818(sectionPos.toLong());
+        if (!optional.isPresent()) {
+            if (!C_4402181.m_0892342().noneMatch(worldChunkSection::m_1986342)) {
+                sectionPos.m_7227022()
+                    .forEach(
+                        blockPos -> {
+                            BlockState blockState = worldChunkSection.getBlockState(
+                                SectionPos.blockToLocalCoord(blockPos.getX()),
+                                SectionPos.blockToLocalCoord(blockPos.getY()),
+                                SectionPos.blockToLocalCoord(blockPos.getZ())
+                            );
+                            C_4402181.m_7419381(blockState).ifPresent(c_4402181 -> this.m_1809123(blockPos, c_4402181));
+                        }
+                    );
+            }
+        }
     }
 
     final class C_4030578 extends C_0956697 {

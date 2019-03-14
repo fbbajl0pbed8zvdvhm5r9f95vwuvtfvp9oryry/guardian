@@ -24,6 +24,7 @@ import net.minecraft.nbt.NbtLongArray;
 import net.minecraft.nbt.NbtShort;
 import net.minecraft.server.world.tick.ServerTickList;
 import net.minecraft.unmapped.C_5079592;
+import net.minecraft.unmapped.C_6863048;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.SectionPos;
@@ -54,7 +55,7 @@ import org.apache.logging.log4j.Logger;
 public class AnvilChunkStorage {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public static ProtoChunk writeSectionsToNbt(World world, StructureManager structureManager, ChunkPos chunkPos, NbtCompound nbtCompound) {
+    public static ProtoChunk writeSectionsToNbt(World world, StructureManager structureManager, C_6863048 c_6863048, ChunkPos chunkPos, NbtCompound nbtCompound) {
         AbstractChunkGenerator<?> abstractChunkGenerator = world.getChunkSource().getGenerator();
         BiomeSource biomeSource = abstractChunkGenerator.getBiomeSource();
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Level");
@@ -112,6 +113,8 @@ public class AnvilChunkStorage {
                 if (!worldChunkSection.isEmpty()) {
                     worldChunkSections[m] = worldChunkSection;
                 }
+
+                c_6863048.m_7744033(chunkPos, worldChunkSection);
             }
 
             if (bl) {

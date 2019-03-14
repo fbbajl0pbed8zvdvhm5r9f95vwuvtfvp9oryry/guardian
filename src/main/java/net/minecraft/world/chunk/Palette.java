@@ -9,6 +9,8 @@ import net.minecraft.network.PacketByteBuf;
 public interface Palette<T> {
     int idFor(T object);
 
+    boolean m_5444297(T object);
+
     @Nullable
     T valueFor(int i);
 

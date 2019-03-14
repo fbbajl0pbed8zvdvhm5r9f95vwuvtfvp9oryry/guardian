@@ -8,8 +8,10 @@ import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiPredicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -57,11 +59,13 @@ import net.minecraft.unmapped.C_2900586;
 import net.minecraft.unmapped.C_2992739;
 import net.minecraft.unmapped.C_3178861;
 import net.minecraft.unmapped.C_3982444;
+import net.minecraft.unmapped.C_4402181;
 import net.minecraft.unmapped.C_5523643;
 import net.minecraft.unmapped.C_5665176;
 import net.minecraft.unmapped.C_6360047;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.unmapped.C_6595028;
+import net.minecraft.unmapped.C_6863048;
 import net.minecraft.unmapped.C_6869777;
 import net.minecraft.unmapped.C_7594746;
 import net.minecraft.unmapped.C_8673367;
@@ -118,6 +122,14 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     );
     private static final ImmutableList<C_5523643<? extends C_0209968<? super VillagerEntity>>> f_8613746 = ImmutableList.of(
         C_5523643.f_4395468, C_5523643.f_7379820, C_5523643.f_7090542, C_5523643.f_5663082, C_5523643.f_8015079
+    );
+    public static final Map<C_9625670<C_9000156>, BiPredicate<VillagerEntity, C_4402181>> f_2333469 = ImmutableMap.of(
+        C_9625670.f_7187062,
+        (villagerEntity, c_4402181) -> c_4402181 == C_4402181.f_5473632,
+        C_9625670.f_0201124,
+        (villagerEntity, c_4402181) -> villagerEntity.m_4252004().m_9965113().m_6946054() == c_4402181,
+        C_9625670.f_0223361,
+        (villagerEntity, c_4402181) -> c_4402181 == C_4402181.f_3899472
     );
 
     public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world) {
@@ -336,9 +348,14 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         return false;
     }
 
+    @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.m_5865958() ? SoundEvents.ENTITY_VILLAGER_TRADING : SoundEvents.ENTITY_VILLAGER_AMBIENT;
+        if (this.isSleeping()) {
+            return null;
+        } else {
+            return this.m_5865958() ? SoundEvents.ENTITY_VILLAGER_TRADING : SoundEvents.ENTITY_VILLAGER_AMBIENT;
+        }
     }
 
     @Override
@@ -405,12 +422,17 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         super.die(damageSource);
     }
 
-    private void m_6232024(C_9625670<C_9000156> c_9625670) {
+    public void m_6232024(C_9625670<C_9000156> c_9625670) {
         if (this.world instanceof ServerWorld) {
             MinecraftServer minecraftServer = ((ServerWorld)this.world).getServer();
-            this.f_0165905
-                .m_4635818(c_9625670)
-                .ifPresent(c_9000156 -> minecraftServer.getWorld(c_9000156.m_2762688()).m_4612032().m_4606701(c_9000156.m_3536034()));
+            this.f_0165905.m_4635818(c_9625670).ifPresent(c_9000156 -> {
+                C_6863048 c_6863048 = minecraftServer.getWorld(c_9000156.m_2762688()).m_4612032();
+                Optional<C_4402181> optional = c_6863048.m_3584198(c_9000156.m_3536034());
+                BiPredicate<VillagerEntity, C_4402181> biPredicate = f_2333469.get(c_9625670);
+                if (optional.isPresent() && biPredicate.test(this, optional.get())) {
+                    c_6863048.m_4606701(c_9000156.m_3536034());
+                }
+            });
         }
     }
 

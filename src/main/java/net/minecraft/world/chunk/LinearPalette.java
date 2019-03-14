@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import java.util.Arrays;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -41,6 +42,11 @@ public class LinearPalette<T> implements Palette<T> {
         } else {
             return this.resizer.onResize(this.bits + 1, object);
         }
+    }
+
+    @Override
+    public boolean m_5444297(T object) {
+        return Arrays.<Object>stream(this.values).anyMatch(object2 -> object2 == object);
     }
 
     @Nullable

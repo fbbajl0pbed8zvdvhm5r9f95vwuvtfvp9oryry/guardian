@@ -26,7 +26,6 @@ import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
@@ -60,10 +59,6 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         super(properties);
         this.color = dyeColor;
         this.setDefaultState(this.stateDefinition.any().set(PART, BedPart.FOOT).set(OCCUPIED, false));
-    }
-
-    public static boolean m_4780978(BlockState blockState) {
-        return blockState.is(BlockTags.f_9902330) && blockState.get(PART) == BedPart.FOOT;
     }
 
     @Override

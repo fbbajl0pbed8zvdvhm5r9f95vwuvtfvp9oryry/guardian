@@ -176,7 +176,7 @@ public class FontManager implements AutoCloseable {
                     return CompletableFuture.completedFuture(object);
                 }
             };
-            this.f_3391255.m_4229852(c_4125937, resourceManager, C_0361706.f_8701212, C_0361706.f_8701212, executor, executor2);
+            this.f_3391255.reload(c_4125937, resourceManager, C_0361706.f_8701212, C_0361706.f_8701212, executor, executor2);
         }
     }
 
