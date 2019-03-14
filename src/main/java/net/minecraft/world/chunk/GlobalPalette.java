@@ -22,6 +22,11 @@ public class GlobalPalette<T> implements Palette<T> {
     }
 
     @Override
+    public boolean m_45603063(T object) {
+        return true;
+    }
+
+    @Override
     public T valueFor(int i) {
         T object = this.registry.get(i);
         return object == null ? this.defaultValue : object;

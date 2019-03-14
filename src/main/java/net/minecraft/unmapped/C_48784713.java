@@ -15,6 +15,7 @@ public class C_48784713 {
             Pair.of(0, new C_19178216()),
             Pair.of(0, new C_58348797(45, 90)),
             Pair.of(0, new C_29667500()),
+            Pair.of(0, new C_04811859()),
             Pair.of(2, new C_37826773(f)),
             Pair.of(
                 5,

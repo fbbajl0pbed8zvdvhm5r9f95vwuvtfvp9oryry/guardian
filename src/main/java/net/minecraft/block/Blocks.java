@@ -710,11 +710,11 @@ public class Blocks {
     );
     public static final Block PUMPKIN_STEM = register(
         "pumpkin_stem",
-        new StemBlock((GrowableBlock)PUMPKIN, Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.WOOD))
+        new StemBlock((GrowableBlock)PUMPKIN, Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.PUMPKIN))
     );
     public static final Block MELON_STEM = register(
         "melon_stem",
-        new StemBlock((GrowableBlock)MELON_BLOCK, Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.WOOD))
+        new StemBlock((GrowableBlock)MELON_BLOCK, Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.PUMPKIN))
     );
     public static final Block VINE = register(
         "vine", new VineBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollision().ticksRandomly().strength(0.2F).sounds(BlockSounds.GRASS))

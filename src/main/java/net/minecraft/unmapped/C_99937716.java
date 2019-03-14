@@ -1,13 +1,26 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.BedPart;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
@@ -38,8 +51,10 @@ public class C_99937716 {
     public static final C_99937716 WEAPONSMITH = m_89046972("weaponsmith", BlockTags.WEAPONSMITH_POI, 1, SoundEvents.ENTITY_VILLAGER_WORK_WEAPONSMITH);
     public static final C_99937716 HOME = m_89046972("home", BlockTags.BEDS, 1, null);
     public static final C_99937716 MEETING = m_89046972("meeting", BlockTags.MEETING_SITE_POI, 32, null);
+    private static final Map<BlockState, C_99937716> f_14148283 = Maps.newHashMap();
     private final String f_53077624;
     private final Tag<Block> f_65950479;
+    private final Set<BlockState> f_92472437 = Sets.newHashSet();
     private final int f_88134629;
     @Nullable
     private final SoundEvent f_98852224;
@@ -74,10 +89,6 @@ public class C_99937716 {
         return this.f_77043731;
     }
 
-    public boolean m_32880777(Block block) {
-        return this.f_65950479.contains(block);
-    }
-
     @Override
     public String toString() {
         return this.f_53077624;
@@ -96,13 +107,42 @@ public class C_99937716 {
         return Registry.f_08174034.m_30368144(new Identifier(string), new C_99937716(string, tag, i, soundEvent, predicate));
     }
 
-    public static C_99937716 m_53019077(Block block) {
-        List<C_99937716> list = Registry.f_08174034.stream().filter(c_99937716 -> c_99937716.m_32880777(block)).collect(Collectors.toList());
-        if (list.size() > 1) {
-            throw new IllegalStateException(String.format("%s is defined in too many tags", block));
-        } else {
-            return list.get(0);
-        }
+    public static Optional<C_99937716> m_64774336(BlockState blockState) {
+        return Optional.ofNullable(f_14148283.get(blockState));
+    }
+
+    private static boolean m_54170846(BlockState blockState) {
+        return !blockState.is(BlockTags.BEDS) || blockState.get(BedBlock.PART) != BedPart.FOOT;
+    }
+
+    public static Stream<BlockState> m_90150375() {
+        return f_14148283.keySet().stream();
+    }
+
+    public static CompletableFuture<Void> m_90462058(
+        ResourceReloadListener.C_61012229 c_61012229,
+        ResourceManager resourceManager,
+        C_74621486 c_74621486,
+        C_74621486 c_746214862,
+        Executor executor,
+        Executor executor2
+    ) {
+        return c_61012229.m_66684198(C_75765617.INSTANCE).thenRunAsync(() -> {
+            f_14148283.clear();
+            Registry.f_08174034.forEach(c_99937716 -> c_99937716.f_92472437.clear());
+            Registry.BLOCK.stream().filter(block -> block.is(BlockTags.POINTS_OF_INTEREST)).forEach(block -> {
+                List<C_99937716> list = Registry.f_08174034.stream().filter(c_99937716x -> c_99937716x.f_65950479.contains(block)).collect(Collectors.toList());
+                if (list.size() > 1) {
+                    throw new IllegalStateException(String.format("%s is defined in too many tags", block));
+                }
+
+                C_99937716 c_99937716 = list.get(0);
+                block.stateDefinition().all().stream().filter(C_99937716::m_54170846).forEach(blockState -> {
+                    c_99937716.f_92472437.add(blockState);
+                    f_14148283.put(blockState, c_99937716);
+                });
+            });
+        }, executor2);
     }
 }
 

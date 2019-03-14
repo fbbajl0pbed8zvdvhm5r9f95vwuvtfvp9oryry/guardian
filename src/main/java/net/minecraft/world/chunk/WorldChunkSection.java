@@ -157,5 +157,9 @@ public class WorldChunkSection {
     public int m_41053491() {
         return 2 + this.blockStates.getSerializedSize();
     }
+
+    public boolean m_04787025(BlockState blockState) {
+        return this.blockStates.m_01645882(blockState);
+    }
 }
 

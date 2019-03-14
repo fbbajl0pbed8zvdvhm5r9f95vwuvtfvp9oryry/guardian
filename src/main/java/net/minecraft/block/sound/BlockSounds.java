@@ -177,6 +177,15 @@ public class BlockSounds {
         SoundEvents.BLOCK_GRASS_HIT,
         SoundEvents.BLOCK_GRASS_FALL
     );
+    public static final BlockSounds PUMPKIN = new BlockSounds(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_WOOD_BREAK,
+        SoundEvents.BLOCK_WOOD_STEP,
+        SoundEvents.ITEM_CROP_PLANT,
+        SoundEvents.BLOCK_WOOD_HIT,
+        SoundEvents.BLOCK_WOOD_FALL
+    );
     public static final BlockSounds NETHER_WART = new BlockSounds(
         1.0F,
         1.0F,

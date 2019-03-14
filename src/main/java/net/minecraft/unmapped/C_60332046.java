@@ -365,27 +365,32 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     public CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> m_08661669(ChunkHolder chunkHolder, ChunkStatus chunkStatus) {
         ChunkPos chunkPos = chunkHolder.getPos();
         if (chunkStatus == ChunkStatus.EMPTY) {
-            return CompletableFuture.supplyAsync(() -> {
-                try {
-                    NbtCompound nbtCompound = this.m_12768904(chunkPos);
-                    if (nbtCompound != null) {
-                        boolean bl = nbtCompound.contains("Level", 10) && nbtCompound.getCompound("Level").contains("Status", 8);
-                        if (bl) {
-                            ChunkAccess chunkAccess = AnvilChunkStorage.writeSectionsToNbt(this.f_90630102, this.f_47017268, chunkPos, nbtCompound);
-                            chunkAccess.setLastSaveTime(this.f_90630102.getTime());
-                            return Either.left(chunkAccess);
+            return CompletableFuture.supplyAsync(
+                () -> {
+                    try {
+                        NbtCompound nbtCompound = this.m_12768904(chunkPos);
+                        if (nbtCompound != null) {
+                            boolean bl = nbtCompound.contains("Level", 10) && nbtCompound.getCompound("Level").contains("Status", 8);
+                            if (bl) {
+                                ChunkAccess chunkAccess = AnvilChunkStorage.writeSectionsToNbt(
+                                    this.f_90630102, this.f_47017268, this.f_63310451, chunkPos, nbtCompound
+                                );
+                                chunkAccess.setLastSaveTime(this.f_90630102.getTime());
+                                return Either.left(chunkAccess);
+                            }
+
+                            f_13317690.error("Chunk file at {} is missing level data, skipping", chunkPos);
                         }
-
-                        f_13317690.error("Chunk file at {} is missing level data, skipping", chunkPos);
+                    } catch (CrashException crashException) {
+                        throw crashException;
+                    } catch (Exception exception) {
+                        f_13317690.error("Couldn't load chunk", exception);
                     }
-                } catch (CrashException crashException) {
-                    throw crashException;
-                } catch (Exception exception) {
-                    f_13317690.error("Couldn't load chunk", exception);
-                }
 
-                return Either.left(new ProtoChunk(chunkPos, UpgradeData.EMPTY));
-            }, this.f_21090113);
+                    return Either.left(new ProtoChunk(chunkPos, UpgradeData.EMPTY));
+                },
+                this.f_21090113
+            );
         }
 
         CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.C_79647026>> completableFuture = this.m_01343159(
@@ -396,7 +401,12 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                 list -> {
                     try {
                         CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> completableFuturex = chunkStatus.run(
-                                this.f_90630102, this.f_66075486, this.f_47017268, this.f_63590765, this::m_19681106, (List<ChunkAccess>)list
+                                this.f_90630102,
+                                this.f_66075486,
+                                this.f_47017268,
+                                this.f_63590765,
+                                chunkAccess -> this.m_19681106(chunkAccess, chunkHolder::m_45095840),
+                                (List<ChunkAccess>)list
                             )
                             .thenApply(Either::left);
                         this.f_62339408.m_26959197(chunkPos, chunkStatus);
@@ -427,34 +437,29 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         return chunkStatus2;
     }
 
-    public CompletableFuture<ChunkAccess> m_19681106(ChunkAccess chunkAccess) {
+    public CompletableFuture<ChunkAccess> m_19681106(ChunkAccess chunkAccess, IntSupplier intSupplier) {
         ChunkPos chunkPos = chunkAccess.getPos();
-        ChunkHolder chunkHolder = this.m_85625761(chunkPos.toLong());
-        if (chunkHolder == null) {
-            throw new IllegalStateException("No chunk holder while trying to convert to full chunk: " + chunkPos);
-        } else {
-            return CompletableFuture.supplyAsync(() -> {
-                WorldChunk worldChunk;
-                if (chunkAccess instanceof ImposterProtoChunk) {
-                    worldChunk = ((ImposterProtoChunk)chunkAccess).m_89760510();
-                } else {
-                    worldChunk = new WorldChunk(this.f_90630102, (ProtoChunk)chunkAccess);
+        return CompletableFuture.supplyAsync(() -> {
+            WorldChunk worldChunk;
+            if (chunkAccess instanceof ImposterProtoChunk) {
+                worldChunk = ((ImposterProtoChunk)chunkAccess).m_89760510();
+            } else {
+                worldChunk = new WorldChunk(this.f_90630102, (ProtoChunk)chunkAccess);
+            }
+
+            worldChunk.m_26577299(() -> ChunkHolder.m_60429249(intSupplier.getAsInt()));
+            worldChunk.load();
+            if (this.f_45432423.add(chunkPos.toLong())) {
+                worldChunk.setLoaded(true);
+                this.f_90630102.loadEntities(worldChunk.getBlockEntities().values());
+
+                for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : worldChunk.getEntities()) {
+                    typeInstanceMultiMap.stream().filter(entity -> !(entity instanceof PlayerEntity)).forEach(this.f_90630102::m_82460173);
                 }
+            }
 
-                worldChunk.m_26577299(() -> ChunkHolder.m_60429249(chunkHolder.m_45095840()));
-                worldChunk.load();
-                if (this.f_45432423.add(chunkPos.toLong())) {
-                    worldChunk.setLoaded(true);
-                    this.f_90630102.loadEntities(worldChunk.getBlockEntities().values());
-
-                    for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : worldChunk.getEntities()) {
-                        typeInstanceMultiMap.stream().filter(entity -> !(entity instanceof PlayerEntity)).forEach(this.f_90630102::m_82460173);
-                    }
-                }
-
-                return worldChunk;
-            }, runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, runnable)));
-        }
+            return worldChunk;
+        }, runnable -> this.f_84918702.tell(C_27540468.m_41418943(runnable, chunkPos.toLong(), intSupplier)));
     }
 
     public CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> m_90510736(ChunkHolder chunkHolder) {

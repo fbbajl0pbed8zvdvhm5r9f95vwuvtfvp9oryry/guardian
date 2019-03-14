@@ -77,7 +77,7 @@ public class PotionEntity extends ThrownEntity implements C_18206840 {
     }
 
     public void setItem(ItemStack itemStack) {
-        this.getSyncedData().set(ITEM, itemStack);
+        this.getSyncedData().set(ITEM, itemStack.copy());
     }
 
     @Override

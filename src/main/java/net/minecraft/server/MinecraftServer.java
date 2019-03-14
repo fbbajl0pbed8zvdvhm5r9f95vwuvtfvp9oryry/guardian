@@ -87,6 +87,7 @@ import net.minecraft.unmapped.C_74804493;
 import net.minecraft.unmapped.C_75765617;
 import net.minecraft.unmapped.C_78821150;
 import net.minecraft.unmapped.C_88680675;
+import net.minecraft.unmapped.C_99937716;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
@@ -232,6 +233,7 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         this.resourceManager.addListener(this.lootTables);
         this.resourceManager.addListener(this.functions);
         this.resourceManager.addListener(this.advancements);
+        this.resourceManager.addListener(C_99937716::m_90462058);
         this.f_24082877 = Utils.m_82786589();
         this.worldSaveName = string;
     }

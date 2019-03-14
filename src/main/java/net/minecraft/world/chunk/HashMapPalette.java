@@ -42,6 +42,11 @@ public class HashMapPalette<T> implements Palette<T> {
         return i;
     }
 
+    @Override
+    public boolean m_45603063(T object) {
+        return this.values.getId(object) != -1;
+    }
+
     @Nullable
     @Override
     public T valueFor(int i) {

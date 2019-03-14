@@ -12,10 +12,8 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31649886;
 import net.minecraft.unmapped.C_47293892;
-import net.minecraft.unmapped.C_56151295;
 import net.minecraft.unmapped.C_63588017;
 import net.minecraft.unmapped.C_83676245;
-import net.minecraft.unmapped.C_85101534;
 import net.minecraft.unmapped.C_88890461;
 import net.minecraft.unmapped.C_98104865;
 import net.minecraft.util.registry.Registry;
@@ -700,7 +698,7 @@ public class Items {
         "golden_hoe", new HoeItem(BuiltInTiers.GOLD, -3.0F, new Item.Properties().creativeModeTab(CreativeModeTab.TOOLS))
     );
     public static final Item WHEAT_SEEDS = m_15523418(
-        "wheat_seeds", new C_56151295(Blocks.WHEAT, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
+        "wheat_seeds", new ItemNameBlockItem(Blocks.WHEAT, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
     );
     public static final Item WHEAT = m_15523418("wheat", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     public static final Item BREAD = m_15523418(
@@ -892,7 +890,7 @@ public class Items {
     public static final Item RED_DYE = m_15523418("red_dye", new DyeItem(DyeColor.RED, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     public static final Item GREEN_DYE = m_15523418("green_dye", new DyeItem(DyeColor.GREEN, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     public static final Item COCOA_BEANS = m_15523418(
-        "cocoa_beans", new BlockItem(Blocks.COCOA, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
+        "cocoa_beans", new ItemNameBlockItem(Blocks.COCOA, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
     );
     public static final Item LAPIS_LAZULI = m_15523418("lapis_lazuli", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     public static final Item PURPLE_DYE = m_15523418(
@@ -987,10 +985,10 @@ public class Items {
         "dried_kelp", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_34422601))
     );
     public static final Item PUMPKIN_SEEDS = m_15523418(
-        "pumpkin_seeds", new C_56151295(Blocks.PUMPKIN_STEM, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
+        "pumpkin_seeds", new ItemNameBlockItem(Blocks.PUMPKIN_STEM, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
     );
     public static final Item MELON_SEEDS = m_15523418(
-        "melon_seeds", new C_56151295(Blocks.MELON_STEM, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
+        "melon_seeds", new ItemNameBlockItem(Blocks.MELON_STEM, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
     );
     public static final Item BEEF = m_15523418("beef", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_12181681)));
     public static final Item COOKED_BEEF = m_15523418(
@@ -1012,7 +1010,7 @@ public class Items {
     public static final Item GHAST_TEAR = m_15523418("ghast_tear", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
     public static final Item GOLD_NUGGET = m_15523418("gold_nugget", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     public static final Item NETHER_WART = m_15523418(
-        "nether_wart", new C_56151295(Blocks.NETHER_WART, SoundEvents.ITEM_NETHER_WART_PLANT, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
+        "nether_wart", new ItemNameBlockItem(Blocks.NETHER_WART, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
     );
     public static final Item POTION = m_15523418("potion", new PotionItem(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.BREWING)));
     public static final Item GLASS_BOTTLE = m_15523418("glass_bottle", new GlassBottleItem(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
@@ -1215,16 +1213,10 @@ public class Items {
     public static final Item ITEM_FRAME = m_15523418("item_frame", new ItemFrameItem(new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
     public static final Item FLOWER_POT = m_36770979(Blocks.FLOWER_POT, CreativeModeTab.DECORATIONS);
     public static final Item CARROT = m_15523418(
-        "carrot",
-        new C_85101534(
-            Blocks.CARROTS, SoundEvents.ITEM_CROP_PLANT, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_29853779)
-        )
+        "carrot", new ItemNameBlockItem(Blocks.CARROTS, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_29853779))
     );
     public static final Item POTATO = m_15523418(
-        "potato",
-        new C_85101534(
-            Blocks.POTATOES, SoundEvents.ITEM_CROP_PLANT, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_44472451)
-        )
+        "potato", new ItemNameBlockItem(Blocks.POTATOES, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_44472451))
     );
     public static final Item BAKED_POTATO = m_15523418(
         "baked_potato", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_52931612))
@@ -1406,7 +1398,7 @@ public class Items {
         "beetroot", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_63044730))
     );
     public static final Item BEETROOT_SEEDS = m_15523418(
-        "beetroot_seeds", new C_56151295(Blocks.BEETROOTS, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
+        "beetroot_seeds", new ItemNameBlockItem(Blocks.BEETROOTS, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS))
     );
     public static final Item BEETROOT_SOUP = m_15523418(
         "beetroot_soup", new StewItem(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_75880194))
@@ -1544,11 +1536,7 @@ public class Items {
     public static final Item LANTERN = m_36770979(Blocks.LANTERN, CreativeModeTab.DECORATIONS);
     public static final Item SWEET_BERRIES = m_15523418(
         "sweet_berries",
-        new C_85101534(
-            Blocks.SWEET_BERRY_BUSH,
-            SoundEvents.BLOCK_SWEET_BERRY_BUSH_PLACE,
-            new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_03302870)
-        )
+        new ItemNameBlockItem(Blocks.SWEET_BERRY_BUSH, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).m_20914725(C_88890461.f_03302870))
     );
     public static final Item CAMPFIRE = m_36770979(Blocks.CAMPFIRE, CreativeModeTab.DECORATIONS);
 

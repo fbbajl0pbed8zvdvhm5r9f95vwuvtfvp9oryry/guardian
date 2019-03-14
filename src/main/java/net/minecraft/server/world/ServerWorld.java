@@ -28,7 +28,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.shape.BooleanOp;
@@ -1290,19 +1289,14 @@ public class ServerWorld extends World {
     @Override
     public void m_75736867(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
         BlockPos blockPos2 = blockPos.immutable();
-        if (blockState.is(BlockTags.POINTS_OF_INTEREST) && !BedBlock.m_47113214(blockState)) {
-            this.getServer().execute(() -> {
-                this.m_57890485().m_89311560(blockPos2);
-                C_58640458.m_18740391(this, blockPos2, blockState, false);
-            });
-        }
-
-        if (blockState2.is(BlockTags.POINTS_OF_INTEREST) && !BedBlock.m_47113214(blockState2)) {
-            this.getServer().execute(() -> {
-                this.m_57890485().m_94148024(blockPos2, C_99937716.m_53019077(blockState2.getBlock()));
-                C_58640458.m_18740391(this, blockPos2, blockState2, true);
-            });
-        }
+        C_99937716.m_64774336(blockState).ifPresent(c_99937716 -> this.getServer().execute(() -> {
+            this.m_57890485().m_89311560(blockPos2);
+            C_58640458.m_18740391(this, blockPos2, blockState, false);
+        }));
+        C_99937716.m_64774336(blockState2).ifPresent(c_99937716 -> this.getServer().execute(() -> {
+            this.m_57890485().m_94148024(blockPos2, c_99937716);
+            C_58640458.m_18740391(this, blockPos2, blockState2, true);
+        }));
     }
 
     public C_94545702 m_57890485() {

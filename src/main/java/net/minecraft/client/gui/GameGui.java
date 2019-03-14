@@ -364,8 +364,11 @@ public class GameGui extends GuiElement {
     }
 
     private void m_49892951(TextRenderer textRenderer, int i, int j) {
-        int k = -j / 2;
-        fill(k - 2, i - 2, k + j + 2, i + 9 + 2, -16777216);
+        int k = this.minecraft.options.m_00983458(0.0F);
+        if (k != 0) {
+            int l = -j / 2;
+            fill(l - 2, i - 2, l + j + 2, i + 9 + 2, k);
+        }
     }
 
     private void renderCrosshair() {
