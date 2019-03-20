@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -63,16 +64,18 @@ public class MeleeAttackGoal extends Goal {
     @Override
     public void start() {
         this.entity.getNavigation().moveAlong(this.path, this.speed);
+        this.entity.m_8602956(true);
         this.updateCountdownTicks = 0;
     }
 
     @Override
     public void stop() {
         LivingEntity livingEntity = this.entity.getAttackTarget();
-        if (livingEntity instanceof PlayerEntity && (((PlayerEntity)livingEntity).isSpectator() || ((PlayerEntity)livingEntity).isCreative())) {
+        if (!EntityFilter.NOT_SPECTATOR_NOT_CREATIVE.test(livingEntity)) {
             this.entity.setAttackTarget(null);
         }
 
+        this.entity.m_8602956(false);
         this.entity.getNavigation().stop();
     }
 

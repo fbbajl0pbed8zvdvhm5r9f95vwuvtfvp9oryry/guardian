@@ -27,14 +27,9 @@ public class BrewingStandScreen extends InventoryMenuScreen<BrewingStandMenu> {
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer
-            .draw(
-                this.f_5314249.getFormattedString(),
-                this.backgroundWidth / 2 - this.textRenderer.getWidth(this.f_5314249.getFormattedString()) / 2,
-                6.0F,
-                4210752
-            );
-        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.font
+            .draw(this.f_5314249.getFormattedString(), this.backgroundWidth / 2 - this.font.getWidth(this.f_5314249.getFormattedString()) / 2, 6.0F, 4210752);
+        this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -43,23 +38,23 @@ public class BrewingStandScreen extends InventoryMenuScreen<BrewingStandMenu> {
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.blit(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         int m = this.menu.m_4190824();
         int n = MathHelper.clamp((18 * m + 20 - 1) / 20, 0, 18);
         if (n > 0) {
-            this.drawTexture(k + 60, l + 44, 176, 29, n, 4);
+            this.blit(k + 60, l + 44, 176, 29, n, 4);
         }
 
         int o = this.menu.m_9072201();
         if (o > 0) {
             int p = (int)(28.0F * (1.0F - o / 400.0F));
             if (p > 0) {
-                this.drawTexture(k + 97, l + 16, 176, 0, 9, p);
+                this.blit(k + 97, l + 16, 176, 0, 9, p);
             }
 
             p = f_3749904[o / 2 % 7];
             if (p > 0) {
-                this.drawTexture(k + 63, l + 14 + 29 - p, 185, 29 - p, 12, p);
+                this.blit(k + 63, l + 14 + 29 - p, 185, 29 - p, 12, p);
             }
         }
     }

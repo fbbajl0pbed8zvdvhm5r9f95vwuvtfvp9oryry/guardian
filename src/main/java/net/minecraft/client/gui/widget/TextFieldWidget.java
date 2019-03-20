@@ -138,7 +138,7 @@ public class TextFieldWidget extends GuiElement implements Widget, GuiEventListe
     }
 
     private void m_3825263(int i) {
-        if (Screen.isControlDown()) {
+        if (Screen.hasControlDown()) {
             this.eraseWords(i);
         } else {
             this.eraseCharacters(i);
@@ -250,7 +250,7 @@ public class TextFieldWidget extends GuiElement implements Widget, GuiEventListe
     @Override
     public boolean keyPressed(int i, int j, int k) {
         if (this.isVisible() && this.isFocused()) {
-            this.f_0008695 = Screen.isShiftDown();
+            this.f_0008695 = Screen.hasShiftDown();
             if (Screen.isSelectAll(i)) {
                 this.setCursorToEnd();
                 this.setSelectionEnd(0);
@@ -297,7 +297,7 @@ public class TextFieldWidget extends GuiElement implements Widget, GuiEventListe
 
                         return true;
                     case 262:
-                        if (Screen.isControlDown()) {
+                        if (Screen.hasControlDown()) {
                             this.setCursor(this.getWordSkipPosition(1));
                         } else {
                             this.moveCursor(1);
@@ -305,7 +305,7 @@ public class TextFieldWidget extends GuiElement implements Widget, GuiEventListe
 
                         return true;
                     case 263:
-                        if (Screen.isControlDown()) {
+                        if (Screen.hasControlDown()) {
                             this.setCursor(this.getWordSkipPosition(-1));
                         } else {
                             this.moveCursor(-1);
@@ -495,17 +495,17 @@ public class TextFieldWidget extends GuiElement implements Widget, GuiEventListe
     }
 
     @Override
-    public void changeFocus(boolean bl) {
+    public void onFocusChanged(boolean bl) {
         this.setFocused(bl);
     }
 
     @Override
-    public boolean m_9957849() {
+    public boolean isPartOfFocusCycle() {
         return this.visible && this.editable;
     }
 
     @Override
-    public boolean m_7947581(double d, double e) {
+    public boolean isMouseOver(double d, double e) {
         return this.visible && d >= this.x && d < this.x + this.width && e >= this.y && e < this.y + this.height;
     }
 

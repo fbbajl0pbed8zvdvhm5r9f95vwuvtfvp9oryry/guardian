@@ -40,7 +40,7 @@ public class SoundsScreen extends Screen {
                 this.width / 2 - 75, this.height / 6 - 12 + 24 * (++i >> 1), 150, 20, Option.SHOW_SUBTITLES, Option.SHOW_SUBTITLES.m_1698520(this.options)
             ) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     Option.SHOW_SUBTITLES.m_4316885(SoundsScreen.this.minecraft.options);
                     this.setMessage(Option.SHOW_SUBTITLES.m_1698520(SoundsScreen.this.minecraft.options));
                     SoundsScreen.this.minecraft.options.save();
@@ -49,7 +49,7 @@ public class SoundsScreen extends Screen {
         );
         this.addButton(new C_0818095(this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 SoundsScreen.this.minecraft.openScreen(SoundsScreen.this.parent);
             }
         });
@@ -63,7 +63,7 @@ public class SoundsScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.name, this.width / 2, 15, 16777215);
+        this.drawCenteredString(this.font, this.name, this.width / 2, 15, 16777215);
         super.render(i, j, f);
     }
 }

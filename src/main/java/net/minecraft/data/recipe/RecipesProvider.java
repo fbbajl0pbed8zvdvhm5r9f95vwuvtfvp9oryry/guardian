@@ -3138,10 +3138,14 @@ public class RecipesProvider implements DataProvider {
             .m_9422627("has_sand", this.m_6256906(Blocks.RED_SAND))
             .m_5257642(consumer);
         C_3944992.m_8302682(Blocks.RED_SANDSTONE_SLAB, 6)
-            .m_7921200('#', Ingredient.of(Blocks.RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE))
+            .m_7921200('#', Ingredient.of(Blocks.RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE))
             .m_9416427("###")
             .m_9422627("has_red_sandstone", this.m_6256906(Blocks.RED_SANDSTONE))
             .m_9422627("has_chiseled_red_sandstone", this.m_6256906(Blocks.CHISELED_RED_SANDSTONE))
+            .m_5257642(consumer);
+        C_3944992.m_8302682(Blocks.CUT_RED_SANDSTONE_SLAB, 6)
+            .m_4915488('#', Blocks.CUT_RED_SANDSTONE)
+            .m_9416427("###")
             .m_9422627("has_cut_red_sandstone", this.m_6256906(Blocks.CUT_RED_SANDSTONE))
             .m_5257642(consumer);
         C_3944992.m_8302682(Blocks.RED_SANDSTONE_STAIRS, 4)
@@ -3209,10 +3213,14 @@ public class RecipesProvider implements DataProvider {
             .m_9422627("has_sand", this.m_6256906(Blocks.SAND))
             .m_5257642(consumer);
         C_3944992.m_8302682(Blocks.SANDSTONE_SLAB, 6)
-            .m_7921200('#', Ingredient.of(Blocks.SANDSTONE, Blocks.CHISELED_SANDSTONE, Blocks.CUT_SANDSTONE))
+            .m_7921200('#', Ingredient.of(Blocks.SANDSTONE, Blocks.CHISELED_SANDSTONE))
             .m_9416427("###")
             .m_9422627("has_sandstone", this.m_6256906(Blocks.SANDSTONE))
             .m_9422627("has_chiseled_sandstone", this.m_6256906(Blocks.CHISELED_SANDSTONE))
+            .m_5257642(consumer);
+        C_3944992.m_8302682(Blocks.CUT_SANDSTONE_SLAB, 6)
+            .m_4915488('#', Blocks.CUT_SANDSTONE)
+            .m_9416427("###")
             .m_9422627("has_cut_sandstone", this.m_6256906(Blocks.CUT_SANDSTONE))
             .m_5257642(consumer);
         C_3944992.m_8302682(Blocks.SANDSTONE_STAIRS, 4)
@@ -4482,6 +4490,12 @@ public class RecipesProvider implements DataProvider {
         C_3234215.m_7942148(Ingredient.of(Blocks.SANDSTONE), Blocks.SANDSTONE_SLAB, 2)
             .m_2992599("has_sandstone", this.m_6256906(Blocks.SANDSTONE))
             .m_9541290(consumer, "sandstone_slab_from_sandstone_stonecutting");
+        C_3234215.m_7942148(Ingredient.of(Blocks.SANDSTONE), Blocks.CUT_SANDSTONE_SLAB, 2)
+            .m_2992599("has_sandstone", this.m_6256906(Blocks.SANDSTONE))
+            .m_9541290(consumer, "cut_sandstone_slab_from_sandstone_stonecutting");
+        C_3234215.m_7942148(Ingredient.of(Blocks.CUT_SANDSTONE), Blocks.CUT_SANDSTONE_SLAB, 2)
+            .m_2992599("has_cut_sandstone", this.m_6256906(Blocks.SANDSTONE))
+            .m_9541290(consumer, "cut_sandstone_slab_from_cut_sandstone_stonecutting");
         C_3234215.m_6980261(Ingredient.of(Blocks.SANDSTONE), Blocks.SANDSTONE_STAIRS)
             .m_2992599("has_sandstone", this.m_6256906(Blocks.SANDSTONE))
             .m_9541290(consumer, "sandstone_stairs_from_sandstone_stonecutting");
@@ -4497,6 +4511,12 @@ public class RecipesProvider implements DataProvider {
         C_3234215.m_7942148(Ingredient.of(Blocks.RED_SANDSTONE), Blocks.RED_SANDSTONE_SLAB, 2)
             .m_2992599("has_red_sandstone", this.m_6256906(Blocks.RED_SANDSTONE))
             .m_9541290(consumer, "red_sandstone_slab_from_red_sandstone_stonecutting");
+        C_3234215.m_7942148(Ingredient.of(Blocks.RED_SANDSTONE), Blocks.CUT_RED_SANDSTONE_SLAB, 2)
+            .m_2992599("has_red_sandstone", this.m_6256906(Blocks.RED_SANDSTONE))
+            .m_9541290(consumer, "cut_red_sandstone_slab_from_red_sandstone_stonecutting");
+        C_3234215.m_7942148(Ingredient.of(Blocks.CUT_RED_SANDSTONE), Blocks.CUT_RED_SANDSTONE_SLAB, 2)
+            .m_2992599("has_cut_red_sandstone", this.m_6256906(Blocks.RED_SANDSTONE))
+            .m_9541290(consumer, "cut_red_sandstone_slab_from_cut_red_sandstone_stonecutting");
         C_3234215.m_6980261(Ingredient.of(Blocks.RED_SANDSTONE), Blocks.RED_SANDSTONE_STAIRS)
             .m_2992599("has_red_sandstone", this.m_6256906(Blocks.RED_SANDSTONE))
             .m_9541290(consumer, "red_sandstone_stairs_from_red_sandstone_stonecutting");

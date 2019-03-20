@@ -18,14 +18,14 @@ public class DemoScreen extends Screen {
         int i = -16;
         this.addButton(new C_0818095(this.width / 2 - 116, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.buy")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 this.active = false;
                 Utils.getOS().openUri("http://www.minecraft.net/store?source=demo");
             }
         });
         this.addButton(new C_0818095(this.width / 2 + 2, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.later")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 DemoScreen.this.minecraft.openScreen(null);
                 DemoScreen.this.minecraft.mouseHandler.grabMouse();
             }
@@ -39,7 +39,7 @@ public class DemoScreen extends Screen {
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         int i = (this.width - 248) / 2;
         int j = (this.height - 166) / 2;
-        this.drawTexture(i, j, 0, 0, 248, 166);
+        this.blit(i, j, 0, 0, 248, 166);
     }
 
     @Override
@@ -47,10 +47,10 @@ public class DemoScreen extends Screen {
         this.renderBackground();
         int k = (this.width - 248) / 2 + 10;
         int l = (this.height - 166) / 2 + 8;
-        this.textRenderer.draw(I18n.translate("demo.help.title"), k, l, 2039583);
+        this.font.draw(I18n.translate("demo.help.title"), k, l, 2039583);
         l += 12;
         GameOptions gameOptions = this.minecraft.options;
-        this.textRenderer
+        this.font
             .draw(
                 I18n.translate(
                     "demo.help.movementShort",
@@ -63,10 +63,10 @@ public class DemoScreen extends Screen {
                 l,
                 5197647
             );
-        this.textRenderer.draw(I18n.translate("demo.help.movementMouse"), k, l + 12, 5197647);
-        this.textRenderer.draw(I18n.translate("demo.help.jump", gameOptions.jumpKey.getDisplayName()), k, l + 24, 5197647);
-        this.textRenderer.draw(I18n.translate("demo.help.inventory", gameOptions.inventoryKey.getDisplayName()), k, l + 36, 5197647);
-        this.textRenderer.splitAndDraw(I18n.translate("demo.help.fullWrapped"), k, l + 68, 218, 2039583);
+        this.font.draw(I18n.translate("demo.help.movementMouse"), k, l + 12, 5197647);
+        this.font.draw(I18n.translate("demo.help.jump", gameOptions.jumpKey.getDisplayName()), k, l + 24, 5197647);
+        this.font.draw(I18n.translate("demo.help.inventory", gameOptions.inventoryKey.getDisplayName()), k, l + 36, 5197647);
+        this.font.splitAndDraw(I18n.translate("demo.help.fullWrapped"), k, l + 68, 218, 2039583);
         super.render(i, j, f);
     }
 }

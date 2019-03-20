@@ -173,7 +173,7 @@ public class GameGui extends GuiElement {
 
         if (!this.minecraft.options.hideGui) {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.minecraft.getTextureManager().bind(ICONS_LOCATION);
+            this.minecraft.getTextureManager().bind(GUI_ICONS_LOCATION);
             GlStateManager.enableBlend();
             GlStateManager.enableAlphaTest();
             this.renderCrosshair();
@@ -187,7 +187,7 @@ public class GameGui extends GuiElement {
             this.bossEventOverlay.render();
             this.minecraft.m_2080361().pop();
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.minecraft.getTextureManager().bind(ICONS_LOCATION);
+            this.minecraft.getTextureManager().bind(GUI_ICONS_LOCATION);
             if (this.minecraft.interactionManager.hasStatusBars()) {
                 this.renderStatusBars();
             }
@@ -377,7 +377,7 @@ public class GameGui extends GuiElement {
             if (this.minecraft.interactionManager.getGameMode() != GameMode.SPECTATOR || this.m_8629469(this.minecraft.crosshairTarget)) {
                 if (gameOptions.debugEnabled && !gameOptions.hideGui && !this.minecraft.player.hasReducedDebugInfo() && !gameOptions.reducedDebugInfo) {
                     GlStateManager.pushMatrix();
-                    GlStateManager.translatef(this.f_2748637 / 2, this.f_0390887 / 2, this.drawOffset);
+                    GlStateManager.translatef(this.f_2748637 / 2, this.f_0390887 / 2, this.blitOffset);
                     Camera camera = this.minecraft.gameRenderer.m_8594964();
                     GlStateManager.rotatef(camera.m_8023207(), -1.0F, 0.0F, 0.0F);
                     GlStateManager.rotatef(camera.m_9688554(), 0.0F, 1.0F, 0.0F);
@@ -392,7 +392,7 @@ public class GameGui extends GuiElement {
                         GlStateManager.DestFactor.ZERO
                     );
                     int i = 15;
-                    this.drawTexture((float)(this.f_2748637 / 2.0F - 7.5F), (float)(this.f_0390887 / 2.0F - 7.5F), 0, 0, 15, 15);
+                    this.blit((float)(this.f_2748637 / 2.0F - 7.5F), (float)(this.f_0390887 / 2.0F - 7.5F), 0, 0, 15, 15);
                     if (this.minecraft.options.attackIndicator == AttackIndicatorMode.CROSSHAIR) {
                         float f = this.minecraft.player.setAttackSpeed(0.0F);
                         boolean bl = false;
@@ -404,11 +404,11 @@ public class GameGui extends GuiElement {
                         int j = this.f_0390887 / 2 - 7 + 16;
                         int k = this.f_2748637 / 2 - 8;
                         if (bl) {
-                            this.drawTexture(k, j, 68, 94, 16, 16);
+                            this.blit(k, j, 68, 94, 16, 16);
                         } else if (f < 1.0F) {
                             int l = (int)(f * 17.0F);
-                            this.drawTexture(k, j, 36, 94, 16, 4);
-                            this.drawTexture(k, j, 52, 94, l, 4);
+                            this.blit(k, j, 36, 94, 16, 4);
+                            this.blit(k, j, 52, 94, l, 4);
                         }
                     }
                 }
@@ -461,9 +461,9 @@ public class GameGui extends GuiElement {
                     GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                     float f = 1.0F;
                     if (statusEffectInstance.isAmbient()) {
-                        this.drawTexture(k, l, 165, 166, 24, 24);
+                        this.blit(k, l, 165, 166, 24, 24);
                     } else {
-                        this.drawTexture(k, l, 141, 166, 24, 24);
+                        this.blit(k, l, 141, 166, 24, 24);
                         if (statusEffectInstance.getDuration() <= 200) {
                             int m = 10 - statusEffectInstance.getDuration() / 20;
                             f = MathHelper.clamp(statusEffectInstance.getDuration() / 10.0F / 5.0F * 0.5F, 0.0F, 0.5F)
@@ -478,7 +478,7 @@ public class GameGui extends GuiElement {
                     float g = f;
                     list.add(() -> {
                         GlStateManager.color4f(1.0F, 1.0F, 1.0F, g);
-                        this.drawSprite(n + 3, o + 3, textureAtlasSprite, 18, 18);
+                        this.blit(n + 3, o + 3, textureAtlasSprite, 18, 18);
                     });
                 }
             }
@@ -496,21 +496,21 @@ public class GameGui extends GuiElement {
             ItemStack itemStack = playerEntity.getItemInOffHand();
             Arm arm = playerEntity.getMainArm().opposite();
             int i = this.f_2748637 / 2;
-            float g = this.drawOffset;
+            float g = this.blitOffset;
             int j = 182;
             int k = 91;
-            this.drawOffset = -90.0F;
-            this.drawTexture(i - 91, this.f_0390887 - 22, 0, 0, 182, 22);
-            this.drawTexture(i - 91 - 1 + playerEntity.inventory.selectedSlot * 20, this.f_0390887 - 22 - 1, 0, 22, 24, 22);
+            this.blitOffset = -90.0F;
+            this.blit(i - 91, this.f_0390887 - 22, 0, 0, 182, 22);
+            this.blit(i - 91 - 1 + playerEntity.inventory.selectedSlot * 20, this.f_0390887 - 22 - 1, 0, 22, 24, 22);
             if (!itemStack.isEmpty()) {
                 if (arm == Arm.LEFT) {
-                    this.drawTexture(i - 91 - 29, this.f_0390887 - 23, 24, 22, 29, 24);
+                    this.blit(i - 91 - 29, this.f_0390887 - 23, 24, 22, 29, 24);
                 } else {
-                    this.drawTexture(i + 91, this.f_0390887 - 23, 53, 22, 29, 24);
+                    this.blit(i + 91, this.f_0390887 - 23, 53, 22, 29, 24);
                 }
             }
 
-            this.drawOffset = g;
+            this.blitOffset = g;
             GlStateManager.enableRescaleNormal();
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(
@@ -545,11 +545,11 @@ public class GameGui extends GuiElement {
                         q = i - 91 - 22;
                     }
 
-                    this.minecraft.getTextureManager().bind(GuiElement.ICONS_LOCATION);
+                    this.minecraft.getTextureManager().bind(GuiElement.GUI_ICONS_LOCATION);
                     int r = (int)(h * 19.0F);
                     GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    this.drawTexture(q, p, 0, 94, 18, 18);
-                    this.drawTexture(q, p + 18 - r, 18, 112 - r, 18, r);
+                    this.blit(q, p, 0, 94, 18, 18);
+                    this.blit(q, p + 18 - r, 18, 112 - r, 18, r);
                 }
             }
 
@@ -561,14 +561,14 @@ public class GameGui extends GuiElement {
 
     public void renderJumpBar(int i) {
         this.minecraft.m_2080361().push("jumpBar");
-        this.minecraft.getTextureManager().bind(GuiElement.ICONS_LOCATION);
+        this.minecraft.getTextureManager().bind(GuiElement.GUI_ICONS_LOCATION);
         float f = this.minecraft.player.getRidingJumpProgress();
         int j = 182;
         int k = (int)(f * 183.0F);
         int l = this.f_0390887 - 32 + 3;
-        this.drawTexture(i, l, 0, 84, 182, 5);
+        this.blit(i, l, 0, 84, 182, 5);
         if (k > 0) {
-            this.drawTexture(i, l, 0, 89, k, 5);
+            this.blit(i, l, 0, 89, k, 5);
         }
 
         this.minecraft.m_2080361().pop();
@@ -576,15 +576,15 @@ public class GameGui extends GuiElement {
 
     public void renderXpBar(int i) {
         this.minecraft.m_2080361().push("expBar");
-        this.minecraft.getTextureManager().bind(GuiElement.ICONS_LOCATION);
+        this.minecraft.getTextureManager().bind(GuiElement.GUI_ICONS_LOCATION);
         int j = this.minecraft.player.getNextLevelExperience();
         if (j > 0) {
             int k = 182;
             int l = (int)(this.minecraft.player.xpProgress * 183.0F);
             int m = this.f_0390887 - 32 + 3;
-            this.drawTexture(i, m, 0, 64, 182, 5);
+            this.blit(i, m, 0, 64, 182, 5);
             if (l > 0) {
-                this.drawTexture(i, m, 0, 69, l, 5);
+                this.blit(i, m, 0, 69, l, 5);
             }
         }
 
@@ -794,15 +794,15 @@ public class GameGui extends GuiElement {
                 if (v > 0) {
                     int y = m + x * 8;
                     if (x * 2 + 1 < v) {
-                        this.drawTexture(y, s, 34, 9, 9, 9);
+                        this.blit(y, s, 34, 9, 9, 9);
                     }
 
                     if (x * 2 + 1 == v) {
-                        this.drawTexture(y, s, 25, 9, 9, 9);
+                        this.blit(y, s, 25, 9, 9, 9);
                     }
 
                     if (x * 2 + 1 > v) {
-                        this.drawTexture(y, s, 16, 9, 9, 9);
+                        this.blit(y, s, 16, 9, 9, 9);
                     }
                 }
             }
@@ -838,32 +838,32 @@ public class GameGui extends GuiElement {
                     fb = 5;
                 }
 
-                this.drawTexture(db, eb, 16 + bb * 9, 9 * fb, 9, 9);
+                this.blit(db, eb, 16 + bb * 9, 9 * fb, 9, 9);
                 if (bl) {
                     if (z * 2 + 1 < j) {
-                        this.drawTexture(db, eb, ab + 54, 9 * fb, 9, 9);
+                        this.blit(db, eb, ab + 54, 9 * fb, 9, 9);
                     }
 
                     if (z * 2 + 1 == j) {
-                        this.drawTexture(db, eb, ab + 63, 9 * fb, 9, 9);
+                        this.blit(db, eb, ab + 63, 9 * fb, 9, 9);
                     }
                 }
 
                 if (u > 0) {
                     if (u == p && p % 2 == 1) {
-                        this.drawTexture(db, eb, ab + 153, 9 * fb, 9, 9);
+                        this.blit(db, eb, ab + 153, 9 * fb, 9, 9);
                         u--;
                     } else {
-                        this.drawTexture(db, eb, ab + 144, 9 * fb, 9, 9);
+                        this.blit(db, eb, ab + 144, 9 * fb, 9, 9);
                         u -= 2;
                     }
                 } else {
                     if (z * 2 + 1 < i) {
-                        this.drawTexture(db, eb, ab + 36, 9 * fb, 9, 9);
+                        this.blit(db, eb, ab + 36, 9 * fb, 9, 9);
                     }
 
                     if (z * 2 + 1 == i) {
-                        this.drawTexture(db, eb, ab + 45, 9 * fb, 9, 9);
+                        this.blit(db, eb, ab + 45, 9 * fb, 9, 9);
                     }
                 }
             }
@@ -887,13 +887,13 @@ public class GameGui extends GuiElement {
                     }
 
                     int lb = n - hb * 8 - 9;
-                    this.drawTexture(lb, ib, 16 + kb * 9, 27, 9, 9);
+                    this.blit(lb, ib, 16 + kb * 9, 27, 9, 9);
                     if (hb * 2 + 1 < k) {
-                        this.drawTexture(lb, ib, jb + 36, 27, 9, 9);
+                        this.blit(lb, ib, jb + 36, 27, 9, 9);
                     }
 
                     if (hb * 2 + 1 == k) {
-                        this.drawTexture(lb, ib, jb + 45, 27, 9, 9);
+                        this.blit(lb, ib, jb + 45, 27, 9, 9);
                     }
                 }
 
@@ -911,9 +911,9 @@ public class GameGui extends GuiElement {
 
                 for (int rb = 0; rb < pb + qb; rb++) {
                     if (rb < pb) {
-                        this.drawTexture(n - rb * 8 - 9, t, 16, 18, 9, 9);
+                        this.blit(n - rb * 8 - 9, t, 16, 18, 9, 9);
                     } else {
-                        this.drawTexture(n - rb * 8 - 9, t, 25, 18, 9, 9);
+                        this.blit(n - rb * 8 - 9, t, 25, 18, 9, 9);
                     }
                 }
             }
@@ -943,13 +943,13 @@ public class GameGui extends GuiElement {
                         int q = 52;
                         int r = 0;
                         int s = l - p * 8 - 9;
-                        this.drawTexture(s, m, 52 + r * 9, 9, 9, 9);
+                        this.blit(s, m, 52 + r * 9, 9, 9, 9);
                         if (p * 2 + 1 + n < j) {
-                            this.drawTexture(s, m, 88, 9, 9, 9);
+                            this.blit(s, m, 88, 9, 9, 9);
                         }
 
                         if (p * 2 + 1 + n == j) {
-                            this.drawTexture(s, m, 97, 9, 9, 9);
+                            this.blit(s, m, 97, 9, 9, 9);
                         }
                     }
 

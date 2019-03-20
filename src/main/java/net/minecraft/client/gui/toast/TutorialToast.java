@@ -30,7 +30,7 @@ public class TutorialToast implements Toast {
     public Toast.Visibility render(ToastGui toastGui, long l) {
         toastGui.getMinecraft().getTextureManager().bind(TOASTS_LOCATION);
         GlStateManager.color3f(1.0F, 1.0F, 1.0F);
-        toastGui.drawTexture(0, 0, 0, 96, 160, 32);
+        toastGui.blit(0, 0, 0, 96, 160, 32);
         this.icon.draw(toastGui, 6, 6);
         if (this.description == null) {
             toastGui.getMinecraft().textRenderer.draw(this.title, 30.0F, 12.0F, -11534256);
@@ -83,7 +83,7 @@ public class TutorialToast implements Toast {
 
         public void draw(GuiElement guiElement, int i, int j) {
             GlStateManager.enableBlend();
-            guiElement.drawTexture(i, j, 176 + this.u * 20, this.v * 20, 20, 20);
+            guiElement.blit(i, j, 176 + this.u * 20, this.v * 20, 20, 20);
             GlStateManager.enableBlend();
         }
     }

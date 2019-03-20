@@ -28,7 +28,7 @@ abstract class C_7331599 extends C_0818095 {
             l += 13;
         }
 
-        this.drawTexture(this.x, this.y, k, l, 23, 13);
+        this.blit(this.x, this.y, k, l, 23, 13);
     }
 }
 

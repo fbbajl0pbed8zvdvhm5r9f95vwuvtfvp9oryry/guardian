@@ -45,7 +45,7 @@ public class EditWorldScreen extends Screen {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         C_0818095 c_0818095 = this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 24 + 5, I18n.translate("selectWorld.edit.resetIcon")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
                 FileUtils.deleteQuietly(worldStorageSource.getFile(EditWorldScreen.this.worldName, "icon.png"));
                 this.active = false;
@@ -53,14 +53,14 @@ public class EditWorldScreen extends Screen {
         });
         this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 48 + 5, I18n.translate("selectWorld.edit.openFolder")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
                 Utils.getOS().openFile(worldStorageSource.getFile(EditWorldScreen.this.worldName, "icon.png").getParentFile());
             }
         });
         this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 72 + 5, I18n.translate("selectWorld.edit.backup")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
                 EditWorldScreen.m_9348861(worldStorageSource, EditWorldScreen.this.worldName);
                 EditWorldScreen.this.parent.confirmResult(false, 0);
@@ -68,7 +68,7 @@ public class EditWorldScreen extends Screen {
         });
         this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 96 + 5, I18n.translate("selectWorld.edit.backupFolder")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
                 Path path = worldStorageSource.getBackupDir();
 
@@ -84,7 +84,7 @@ public class EditWorldScreen extends Screen {
         this.addButton(
             new C_0818095(this.width / 2 - 100, this.height / 4 + 120 + 5, I18n.translate("selectWorld.edit.optimize")) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     EditWorldScreen.this.minecraft
                         .openScreen(
                             new C_8714735(
@@ -112,13 +112,13 @@ public class EditWorldScreen extends Screen {
         );
         this.f_1862906 = this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 144 + 5, 98, 20, I18n.translate("selectWorld.edit.save")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 EditWorldScreen.this.m_2468591();
             }
         });
         this.addButton(new C_0818095(this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 EditWorldScreen.this.parent.confirmResult(false, 0);
             }
         });
@@ -126,7 +126,7 @@ public class EditWorldScreen extends Screen {
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
         WorldData worldData = worldStorageSource.needsConversion(this.worldName);
         String string = worldData == null ? "" : worldData.getName();
-        this.searchField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 53, 200, 20);
+        this.searchField = new TextFieldWidget(this.font, this.width / 2 - 100, 53, 200, 20);
         this.searchField.setText(string);
         this.searchField.setResponder(stringx -> this.f_1862906.active = !stringx.trim().isEmpty());
         this.children.add(this.searchField);
@@ -178,8 +178,8 @@ public class EditWorldScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.translate("selectWorld.edit.title"), this.width / 2, 20, 16777215);
-        this.drawString(this.textRenderer, I18n.translate("selectWorld.enterName"), this.width / 2 - 100, 40, 10526880);
+        this.drawCenteredString(this.font, I18n.translate("selectWorld.edit.title"), this.width / 2, 20, 16777215);
+        this.drawString(this.font, I18n.translate("selectWorld.enterName"), this.width / 2 - 100, 40, 10526880);
         this.searchField.render(i, j, f);
         super.render(i, j, f);
     }

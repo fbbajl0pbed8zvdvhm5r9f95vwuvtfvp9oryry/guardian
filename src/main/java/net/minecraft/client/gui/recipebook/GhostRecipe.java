@@ -50,7 +50,7 @@ public class GhostRecipe {
     }
 
     public void render(Minecraft minecraft, int i, int j, boolean bl, float f) {
-        if (!Screen.isControlDown()) {
+        if (!Screen.hasControlDown()) {
             this.time += f;
         }
 

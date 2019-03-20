@@ -63,7 +63,7 @@ public class Realms {
     }
 
     public static void execute(Runnable runnable) {
-        Minecraft.getInstance().submitAsync(runnable);
+        Minecraft.getInstance().execute(runnable);
     }
 
     public static void setScreen(RealmsScreen realmsScreen) {

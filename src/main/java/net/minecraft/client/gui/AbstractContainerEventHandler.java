@@ -9,16 +9,16 @@ import net.minecraft.unmapped.C_5751893;
 public abstract class AbstractContainerEventHandler extends GuiElement implements C_5751893 {
     @Nullable
     private GuiEventListener focused;
-    private boolean dragging;
+    private boolean isDragging;
 
     @Override
     public final boolean isDragging() {
-        return this.dragging;
+        return this.isDragging;
     }
 
     @Override
     public final void setDragging(boolean bl) {
-        this.dragging = bl;
+        this.isDragging = bl;
     }
 
     @Nullable

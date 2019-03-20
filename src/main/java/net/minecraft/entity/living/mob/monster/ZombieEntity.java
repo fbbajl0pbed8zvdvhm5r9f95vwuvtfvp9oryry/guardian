@@ -5,8 +5,6 @@ import java.time.temporal.ChronoField;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -69,7 +67,6 @@ public class ZombieEntity extends MonsterEntity {
     );
     private static final DataAttribute<Boolean> BABY = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> TYPE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.INTEGER);
-    private static final DataAttribute<Boolean> AGGRESSIVE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> CONVERTING_IN_WATER = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private final BreakDoorGoal breakDoorGoal = new BreakDoorGoal(this);
     private boolean canBreakDoors;
@@ -118,21 +115,11 @@ public class ZombieEntity extends MonsterEntity {
         super.registerSyncedData();
         this.getSyncedData().register(BABY, false);
         this.getSyncedData().register(TYPE, 0);
-        this.getSyncedData().register(AGGRESSIVE, false);
         this.getSyncedData().register(CONVERTING_IN_WATER, false);
     }
 
     public boolean isConvertingInWater() {
         return this.getSyncedData().get(CONVERTING_IN_WATER);
-    }
-
-    public void setAggressive(boolean bl) {
-        this.getSyncedData().set(AGGRESSIVE, bl);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean m_5792722() {
-        return this.getSyncedData().get(AGGRESSIVE);
     }
 
     public boolean canBreakDoors() {
@@ -435,6 +422,7 @@ public class ZombieEntity extends MonsterEntity {
             );
             zombieVillagerEntity.setProfession(villagerEntity.m_4252004());
             zombieVillagerEntity.m_8881185(villagerEntity.getOffers().toNbt());
+            zombieVillagerEntity.m_0484701(villagerEntity.m_3942395());
             zombieVillagerEntity.setBaby(villagerEntity.isBaby());
             zombieVillagerEntity.setNoAi(villagerEntity.isNoAi());
             if (villagerEntity.m_4298313()) {
@@ -579,7 +567,7 @@ public class ZombieEntity extends MonsterEntity {
 
         @Override
         public double getDesiredDistanceToTarget() {
-            return 1.3;
+            return 1.14;
         }
     }
 }

@@ -68,6 +68,8 @@ public class ClearCommand {
 
         for (ServerPlayerEntity serverPlayerEntity : collection) {
             j += serverPlayerEntity.inventory.removeAll(predicate, i);
+            serverPlayerEntity.menu.updateListeners();
+            serverPlayerEntity.use();
         }
 
         if (j == 0) {

@@ -42,14 +42,14 @@ public interface GuiEventListener {
         return false;
     }
 
-    default void changeFocus(boolean bl) {
+    default void onFocusChanged(boolean bl) {
     }
 
-    default boolean m_9957849() {
+    default boolean isPartOfFocusCycle() {
         return false;
     }
 
-    default boolean m_7947581(double d, double e) {
+    default boolean isMouseOver(double d, double e) {
         return false;
     }
 }

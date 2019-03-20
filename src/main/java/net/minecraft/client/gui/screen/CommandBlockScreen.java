@@ -39,14 +39,14 @@ public class CommandBlockScreen extends CommandBlockMinecartScreen {
         super.init();
         this.modeButton = this.addButton(new C_0818095(this.width / 2 - 50 - 100 - 4, 165, 100, 20, I18n.translate("advMode.mode.sequence")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CommandBlockScreen.this.updateMode();
                 CommandBlockScreen.this.updateModeButton();
             }
         });
         this.toggleConditionalButton = this.addButton(new C_0818095(this.width / 2 - 50, 165, 100, 20, I18n.translate("advMode.mode.unconditional")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CommandBlockScreen.this.conditional = !CommandBlockScreen.this.conditional;
                 CommandBlockScreen.this.updateConditional();
             }
@@ -54,7 +54,7 @@ public class CommandBlockScreen extends CommandBlockMinecartScreen {
         this.toggleRedstoneTriggeredButton = this.addButton(
             new C_0818095(this.width / 2 + 50 + 4, 165, 100, 20, I18n.translate("advMode.mode.redstoneTriggered")) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     CommandBlockScreen.this.auto = !CommandBlockScreen.this.auto;
                     CommandBlockScreen.this.updateRedstoneTriggered();
                 }

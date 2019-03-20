@@ -28,12 +28,12 @@ public class DisconnectedScreen extends Screen {
 
     @Override
     protected void init() {
-        this.textLines = this.textRenderer.split(this.reason.getFormattedString(), this.width - 50);
+        this.textLines = this.font.split(this.reason.getFormattedString(), this.width - 50);
         this.textHeight = this.textLines.size() * 9;
         this.addButton(
             new C_0818095(this.width / 2 - 100, Math.min(this.height / 2 + this.textHeight / 2 + 9, this.height - 30), I18n.translate("gui.toMenu")) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     DisconnectedScreen.this.minecraft.openScreen(DisconnectedScreen.this.parent);
                 }
             }
@@ -43,11 +43,11 @@ public class DisconnectedScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, this.height / 2 - this.textHeight / 2 - 9 * 2, 11184810);
+        this.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - this.textHeight / 2 - 9 * 2, 11184810);
         int k = this.height / 2 - this.textHeight / 2;
         if (this.textLines != null) {
             for (String string : this.textLines) {
-                this.drawCenteredString(this.textRenderer, string, this.width / 2, k, 16777215);
+                this.drawCenteredString(this.font, string, this.width / 2, k, 16777215);
                 k += 9;
             }
         }

@@ -155,11 +155,11 @@ public class PlayerTabOverlay extends GuiElement {
                     this.minecraft.getTextureManager().bind(playerInfo2.getSkinTexture());
                     int db = 8 + (bl2 ? 8 : 0);
                     int eb = 8 * (bl2 ? -1 : 1);
-                    GuiElement.drawTexture(bb, cb, 8.0F, db, 8, eb, 8, 8, 64.0F, 64.0F);
+                    GuiElement.blit(bb, cb, 8.0F, db, 8, eb, 8, 8, 64.0F, 64.0F);
                     if (playerEntity != null && playerEntity.isModelPartVisible(PlayerModelPart.HAT)) {
                         int fb = 8 + (bl2 ? 8 : 0);
                         int gb = 8 * (bl2 ? -1 : 1);
-                        GuiElement.drawTexture(bb, cb, 40.0F, fb, 8, gb, 8, 8, 64.0F, 64.0F);
+                        GuiElement.blit(bb, cb, 40.0F, fb, 8, gb, 8, 8, 64.0F, 64.0F);
                     }
 
                     bb += 9;
@@ -198,7 +198,7 @@ public class PlayerTabOverlay extends GuiElement {
 
     protected void renderPing(int i, int j, int k, PlayerInfo playerInfo) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(ICONS_LOCATION);
+        this.minecraft.getTextureManager().bind(GUI_ICONS_LOCATION);
         int l = 0;
         int m;
         if (playerInfo.getPing() < 0) {
@@ -215,15 +215,15 @@ public class PlayerTabOverlay extends GuiElement {
             m = 4;
         }
 
-        this.drawOffset += 100.0F;
-        this.drawTexture(j + i - 11, k, 0, 176 + m * 8, 10, 8);
-        this.drawOffset -= 100.0F;
+        this.blitOffset += 100.0F;
+        this.blit(j + i - 11, k, 0, 176 + m * 8, 10, 8);
+        this.blitOffset -= 100.0F;
     }
 
     private void renderDisplayScore(ScoreboardObjective scoreboardObjective, int i, String string, int j, int k, PlayerInfo playerInfo) {
         int l = scoreboardObjective.getScoreboard().getScore(string, scoreboardObjective).get();
         if (scoreboardObjective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
-            this.minecraft.getTextureManager().bind(ICONS_LOCATION);
+            this.minecraft.getTextureManager().bind(GUI_ICONS_LOCATION);
             long m = Utils.getTimeMillis();
             if (this.visibility == playerInfo.getRenderVisibility()) {
                 if (l < playerInfo.getLastHealth()) {
@@ -251,27 +251,27 @@ public class PlayerTabOverlay extends GuiElement {
                 float f = Math.min((float)(k - j - 4) / o, 9.0F);
                 if (f > 3.0F) {
                     for (int p = n; p < o; p++) {
-                        this.drawTexture(j + p * f, i, bl ? 25 : 16, 0, 9, 9);
+                        this.blit(j + p * f, i, bl ? 25 : 16, 0, 9, 9);
                     }
 
                     for (int q = 0; q < n; q++) {
-                        this.drawTexture(j + q * f, i, bl ? 25 : 16, 0, 9, 9);
+                        this.blit(j + q * f, i, bl ? 25 : 16, 0, 9, 9);
                         if (bl) {
                             if (q * 2 + 1 < playerInfo.getHealth()) {
-                                this.drawTexture(j + q * f, i, 70, 0, 9, 9);
+                                this.blit(j + q * f, i, 70, 0, 9, 9);
                             }
 
                             if (q * 2 + 1 == playerInfo.getHealth()) {
-                                this.drawTexture(j + q * f, i, 79, 0, 9, 9);
+                                this.blit(j + q * f, i, 79, 0, 9, 9);
                             }
                         }
 
                         if (q * 2 + 1 < l) {
-                            this.drawTexture(j + q * f, i, q >= 10 ? 160 : 52, 0, 9, 9);
+                            this.blit(j + q * f, i, q >= 10 ? 160 : 52, 0, 9, 9);
                         }
 
                         if (q * 2 + 1 == l) {
-                            this.drawTexture(j + q * f, i, q >= 10 ? 169 : 61, 0, 9, 9);
+                            this.blit(j + q * f, i, q >= 10 ? 169 : 61, 0, 9, 9);
                         }
                     }
                 } else {

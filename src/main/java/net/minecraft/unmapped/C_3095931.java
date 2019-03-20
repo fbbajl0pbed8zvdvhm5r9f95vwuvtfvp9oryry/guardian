@@ -14,6 +14,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.GolemEntity;
+import net.minecraft.entity.living.mob.monster.illager.IllagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -221,6 +222,71 @@ public abstract class C_3095931 extends C_4118253 {
         this.f_1207775 = i;
     }
 
+    public class C_3893138 extends Goal {
+        private final C_3095931 f_8047240;
+        private final float f_6377868;
+        public final C_8688443 f_6820526 = new C_8688443().m_6070274(8.0).m_5465426().m_4883603().m_0961017().m_4720291().m_8555275();
+
+        public C_3893138(IllagerEntity illagerEntity, float f) {
+            this.f_8047240 = illagerEntity;
+            this.f_6377868 = f * f;
+            this.setControls(EnumSet.of(Goal.C_6614172.f_0740888, Goal.C_6614172.f_7007310));
+        }
+
+        @Override
+        public boolean canStart() {
+            return this.f_8047240.m_5436218()
+                && this.f_8047240.getAttackTarget() != null
+                && !this.f_8047240.m_5066737()
+                && !(this.f_8047240.getAttacker() instanceof PlayerEntity);
+        }
+
+        @Override
+        public void start() {
+            super.start();
+            this.f_8047240.getNavigation().stop();
+
+            for (C_3095931 c_3095931 : this.f_8047240
+                .world
+                .m_8888128(C_3095931.class, this.f_6820526, this.f_8047240, this.f_8047240.getShape().grown(8.0, 8.0, 8.0))) {
+                c_3095931.setAttackTarget(this.f_8047240.getAttackTarget());
+            }
+        }
+
+        @Override
+        public void stop() {
+            super.stop();
+            LivingEntity livingEntity = this.f_8047240.getAttackTarget();
+            if (livingEntity != null) {
+                for (C_3095931 c_3095931 : this.f_8047240
+                    .world
+                    .m_8888128(C_3095931.class, this.f_6820526, this.f_8047240, this.f_8047240.getShape().grown(8.0, 8.0, 8.0))) {
+                    c_3095931.setAttackTarget(livingEntity);
+                    c_3095931.m_8602956(true);
+                }
+
+                this.f_8047240.m_8602956(true);
+            }
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity livingEntity = this.f_8047240.getAttackTarget();
+            if (livingEntity != null) {
+                if (this.f_8047240.squaredDistanceTo(livingEntity) > this.f_6377868) {
+                    this.f_8047240.getLookControl().setLookatValues(livingEntity, 30.0F, 30.0F);
+                    if (this.f_8047240.random.nextInt(50) == 0) {
+                        this.f_8047240.playAmbientSound();
+                    }
+                } else {
+                    this.f_8047240.m_8602956(true);
+                }
+
+                super.tick();
+            }
+        }
+    }
+
     public class C_9064497<T extends C_3095931> extends Goal {
         private final T f_0361325;
 
@@ -252,7 +318,7 @@ public abstract class C_3095931 extends C_4118253 {
 
         @Override
         public void tick() {
-            if (this.f_0361325.getSquaredDistanceTo(this.f_0361325.getNavigation().getTarget()) < 2.0) {
+            if (this.f_0361325.getNavigation().getTarget().m_6350174(this.f_0361325.m_1784731(), 1.414)) {
                 List<ItemEntity> list = this.f_0361325.world.m_1263396(ItemEntity.class, this.f_0361325.getShape().grown(4.0, 4.0, 4.0), C_3095931.f_0834915);
                 if (!list.isEmpty()) {
                     this.f_0361325.updateInventory(list.get(0));

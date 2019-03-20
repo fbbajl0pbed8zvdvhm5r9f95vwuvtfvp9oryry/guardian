@@ -90,7 +90,7 @@ public class C_0729582 extends Screen {
     protected void m_9521805() {
         this.addButton(new C_0818095(this.width / 2 - 100, 196, 200, 20, I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 C_0729582.this.minecraft.openScreen(null);
             }
         });
@@ -101,23 +101,23 @@ public class C_0729582 extends Screen {
         int j = 2;
         this.f_9253208 = this.addButton(new C_7331599(i + 116, 159, true) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 C_0729582.this.m_6756277();
             }
 
             @Override
-            public void playClickSound(SoundManager soundManager) {
+            public void playDownSound(SoundManager soundManager) {
                 C_0729582.this.m_2467892();
             }
         });
         this.f_1016233 = this.addButton(new C_7331599(i + 43, 159, false) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 C_0729582.this.m_5068666();
             }
 
             @Override
-            public void playClickSound(SoundManager soundManager) {
+            public void playDownSound(SoundManager soundManager) {
                 C_0729582.this.m_2467892();
             }
         });
@@ -157,10 +157,10 @@ public class C_0729582 extends Screen {
 
         switch (i) {
             case 266:
-                this.f_1016233.m_9319498();
+                this.f_1016233.onPress();
                 return true;
             case 267:
-                this.f_9253208.m_9319498();
+                this.f_9253208.onPress();
                 return true;
             default:
                 return false;
@@ -173,40 +173,40 @@ public class C_0729582 extends Screen {
         this.minecraft.getTextureManager().bind(f_5276970);
         int k = (this.width - 192) / 2;
         int l = 2;
-        this.drawTexture(k, 2, 0, 0, 192, 192);
+        this.blit(k, 2, 0, 0, 192, 192);
         String string = I18n.translate("book.pageIndicator", this.f_7070084 + 1, Math.max(this.m_9937619(), 1));
         if (this.f_0570116 != this.f_7070084) {
             Text text = this.f_7136897.m_0373123(this.f_7070084);
-            this.f_0663190 = TextRenderUtils.wrapText(text, 114, this.textRenderer, true, true);
+            this.f_0663190 = TextRenderUtils.wrapText(text, 114, this.font, true, true);
         }
 
         this.f_0570116 = this.f_7070084;
         int m = this.m_1352430(string);
-        this.textRenderer.draw(string, k - m + 192 - 44, 18.0F, 0);
+        this.font.draw(string, k - m + 192 - 44, 18.0F, 0);
         int n = Math.min(128 / 9, this.f_0663190.size());
 
         for (int o = 0; o < n; o++) {
             Text text2 = this.f_0663190.get(o);
-            this.textRenderer.draw(text2.getFormattedString(), k + 36, 32 + o * 9, 0);
+            this.font.draw(text2.getFormattedString(), k + 36, 32 + o * 9, 0);
         }
 
         Text text3 = this.m_0614028(i, j);
         if (text3 != null) {
-            this.renderTextHoverEffect(text3, i, j);
+            this.renderComponentHoverEffect(text3, i, j);
         }
 
         super.render(i, j, f);
     }
 
     private int m_1352430(String string) {
-        return this.textRenderer.getWidth(this.textRenderer.isBidirectional() ? this.textRenderer.bidirectionalShaping(string) : string);
+        return this.font.getWidth(this.font.isBidirectional() ? this.font.bidirectionalShaping(string) : string);
     }
 
     @Override
     public boolean mouseClicked(double d, double e, int i) {
         if (i == 0) {
             Text text = this.m_0614028(d, e);
-            if (text != null && this.handleClickEvent(text)) {
+            if (text != null && this.handleComponentClicked(text)) {
                 return true;
             }
         }
@@ -215,7 +215,7 @@ public class C_0729582 extends Screen {
     }
 
     @Override
-    public boolean handleClickEvent(Text text) {
+    public boolean handleComponentClicked(Text text) {
         ClickEvent clickEvent = text.getStyle().getClickEvent();
         if (clickEvent == null) {
             return false;
@@ -231,7 +231,7 @@ public class C_0729582 extends Screen {
                 return false;
             }
         } else {
-            boolean bl = super.handleClickEvent(text);
+            boolean bl = super.handleComponentClicked(text);
             if (bl && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
                 this.minecraft.openScreen(null);
             }

@@ -45,7 +45,7 @@ public class C_6545930 extends Screen {
         int l = this.height / 2;
         int m = 30;
         m_8485703(this.f_4190918, k, l + 30, 2, 0);
-        this.drawCenteredString(this.textRenderer, MathHelper.clamp(this.f_4190918.m_5530356(), 0, 100) + "%", k, l - 9 / 2 - 30, 16777215);
+        this.drawCenteredString(this.font, MathHelper.clamp(this.f_4190918.m_5530356(), 0, 100) + "%", k, l - 9 / 2 - 30, 16777215);
     }
 
     public static void m_8485703(C_8192513 c_8192513, int i, int j, int k, int l) {

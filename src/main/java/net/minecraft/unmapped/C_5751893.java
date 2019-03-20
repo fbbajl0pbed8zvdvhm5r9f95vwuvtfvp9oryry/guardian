@@ -10,7 +10,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public interface C_5751893 extends ContainerEventHandler {
-    List<? extends GuiEventListener> getChildren();
+    List<? extends GuiEventListener> children();
 
     boolean isDragging();
 
@@ -21,8 +21,8 @@ public interface C_5751893 extends ContainerEventHandler {
     @Nullable
     @Override
     default GuiEventListener m_8598532(double d, double e) {
-        for (GuiEventListener guiEventListener : this.getChildren()) {
-            if (guiEventListener.m_7947581(d, e)) {
+        for (GuiEventListener guiEventListener : this.children()) {
+            if (guiEventListener.isMouseOver(d, e)) {
                 return guiEventListener;
             }
         }
@@ -32,7 +32,7 @@ public interface C_5751893 extends ContainerEventHandler {
 
     @Override
     default boolean mouseClicked(double d, double e, int i) {
-        for (GuiEventListener guiEventListener : this.getChildren()) {
+        for (GuiEventListener guiEventListener : this.children()) {
             boolean bl = guiEventListener.mouseClicked(d, e, i);
             if (bl) {
                 this.m_2748959(guiEventListener);
@@ -64,29 +64,29 @@ public interface C_5751893 extends ContainerEventHandler {
     }
 
     default void m_2748959(@Nullable GuiEventListener guiEventListener) {
-        this.m_2200208(guiEventListener, this.getChildren().indexOf(this.getFocused()));
+        this.m_2200208(guiEventListener, this.children().indexOf(this.getFocused()));
     }
 
     default void m_6816632() {
-        int i = this.getChildren().indexOf(this.getFocused());
-        int j = i == -1 ? 0 : (i + 1) % this.getChildren().size();
+        int i = this.children().indexOf(this.getFocused());
+        int j = i == -1 ? 0 : (i + 1) % this.children().size();
         this.m_2200208(this.m_7361427(j), i);
     }
 
     default void m_2101779() {
-        int i = this.getChildren().indexOf(this.getFocused());
-        int j = i == -1 ? this.getChildren().size() - 1 : MathHelper.floorMod(i - 1, this.getChildren().size());
+        int i = this.children().indexOf(this.getFocused());
+        int j = i == -1 ? this.children().size() - 1 : MathHelper.floorMod(i - 1, this.children().size());
         this.m_2200208(this.m_5080476(j), i);
     }
 
     @Nullable
     default GuiEventListener m_7361427(int i) {
-        List<? extends GuiEventListener> list = this.getChildren();
+        List<? extends GuiEventListener> list = this.children();
         int j = list.size();
 
         for (int k = 0; k < j; k++) {
             GuiEventListener guiEventListener = list.get((i + k) % j);
-            if (guiEventListener.m_9957849()) {
+            if (guiEventListener.isPartOfFocusCycle()) {
                 return guiEventListener;
             }
         }
@@ -96,12 +96,12 @@ public interface C_5751893 extends ContainerEventHandler {
 
     @Nullable
     default GuiEventListener m_5080476(int i) {
-        List<? extends GuiEventListener> list = this.getChildren();
+        List<? extends GuiEventListener> list = this.children();
         int j = list.size();
 
         for (int k = 0; k < j; k++) {
             GuiEventListener guiEventListener = list.get(MathHelper.floorMod(i - k, j));
-            if (guiEventListener.m_9957849()) {
+            if (guiEventListener.isPartOfFocusCycle()) {
                 return guiEventListener;
             }
         }
@@ -110,14 +110,14 @@ public interface C_5751893 extends ContainerEventHandler {
     }
 
     default void m_2200208(@Nullable GuiEventListener guiEventListener, int i) {
-        GuiEventListener guiEventListener2 = i == -1 ? null : this.getChildren().get(i);
+        GuiEventListener guiEventListener2 = i == -1 ? null : this.children().get(i);
         if (guiEventListener2 != guiEventListener) {
             if (guiEventListener2 != null) {
-                guiEventListener2.changeFocus(false);
+                guiEventListener2.onFocusChanged(false);
             }
 
             if (guiEventListener != null) {
-                guiEventListener.changeFocus(true);
+                guiEventListener.onFocusChanged(true);
             }
 
             this.setFocused(guiEventListener);

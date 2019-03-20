@@ -15,7 +15,7 @@ import net.minecraft.unmapped.C_5751893;
 public class OptionListWidget extends EntryListWidget<OptionListWidget.Entry> {
     public OptionListWidget(Minecraft minecraft, int i, int j, int k, int l, int m, Option... options) {
         super(minecraft, i, j, k, l, m);
-        this.centerAlongY = false;
+        this.centerListVertically = false;
         this.add(new OptionListWidget.Entry(minecraft.options, i, Option.f_5179422));
 
         for (int n = 0; n < options.length; n += 2) {
@@ -65,7 +65,7 @@ public class OptionListWidget extends EntryListWidget<OptionListWidget.Entry> {
         }
 
         @Override
-        public List<? extends GuiEventListener> getChildren() {
+        public List<? extends GuiEventListener> children() {
             return this.buttons;
         }
 

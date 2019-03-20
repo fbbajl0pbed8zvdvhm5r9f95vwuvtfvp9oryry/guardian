@@ -112,7 +112,7 @@ public class C_2330444 extends Screen {
                     + I18n.translate(Utils.makeTranslationKey("generator", f_3873140.get(this.f_3691505)))
             ) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     C_2330444.this.f_3691505++;
                     if (C_2330444.this.f_3691505 >= C_2330444.f_3873140.size()) {
                         C_2330444.this.f_3691505 = 0;
@@ -130,14 +130,14 @@ public class C_2330444 extends Screen {
         this.children.add(this.f_7471771);
         this.f_4765971 = this.addButton(new C_0818095(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 C_2330444.this.f_5124542.generatorOptions = C_2330444.this.m_7559404();
                 C_2330444.this.minecraft.openScreen(C_2330444.this.f_5124542);
             }
         });
         this.addButton(new C_0818095(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 C_2330444.this.minecraft.openScreen(C_2330444.this.f_5124542);
             }
         });
@@ -150,11 +150,11 @@ public class C_2330444 extends Screen {
 
     @Override
     public void render(int i, int j, float f) {
-        this.drawBackgroundTexture(0);
+        this.renderDirtBackground(0);
         this.f_7471771.render(i, j, f);
-        this.drawCenteredString(this.textRenderer, this.f_2099059, this.width / 2, 8, 16777215);
-        this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.buffet.generator"), this.width / 2, 30, 10526880);
-        this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.buffet.biome"), this.width / 2, 68, 10526880);
+        this.drawCenteredString(this.font, this.f_2099059, this.width / 2, 8, 16777215);
+        this.drawCenteredString(this.font, I18n.translate("createWorld.customize.buffet.generator"), this.width / 2, 30, 10526880);
+        this.drawCenteredString(this.font, I18n.translate("createWorld.customize.buffet.biome"), this.width / 2, 68, 10526880);
         super.render(i, j, f);
     }
 
@@ -169,38 +169,38 @@ public class C_2330444 extends Screen {
         }
 
         @Override
-        protected boolean isEntrySelected(int i) {
+        protected boolean isSelectedItem(int i) {
             return C_2330444.this.f_2340390.contains(C_2330444.this.f_8693590[i]);
         }
 
         @Override
-        public boolean m_9957849() {
+        public boolean isPartOfFocusCycle() {
             return true;
         }
 
         @Override
-        protected boolean m_5773187() {
+        protected boolean isFocused() {
             return C_2330444.this.getFocused() == this;
         }
 
         @Override
-        public void changeFocus(boolean bl) {
-            if (bl && C_2330444.this.f_2340390.isEmpty() && this.size() > 0) {
+        public void onFocusChanged(boolean bl) {
+            if (bl && C_2330444.this.f_2340390.isEmpty() && this.getItemCount() > 0) {
                 C_2330444.this.f_2340390.add(C_2330444.this.f_8693590[0]);
             }
         }
 
         @Override
-        protected void m_4868929(int i) {
+        protected void moveSelection(int i) {
             if (C_2330444.this.f_2340390.size() == 1) {
                 C_2330444.this.f_2340390
                     .set(
                         0,
                         C_2330444.this.f_8693590[MathHelper.clamp(
-                            ArrayUtils.indexOf(C_2330444.this.f_8693590, C_2330444.this.f_2340390.get(0)) + i, 0, this.size() - 1
+                            ArrayUtils.indexOf(C_2330444.this.f_8693590, C_2330444.this.f_2340390.get(0)) + i, 0, this.getItemCount() - 1
                         )]
                     );
-                this.m_2598063(this.getChildren().get(ArrayUtils.indexOf(C_2330444.this.f_8693590, C_2330444.this.f_2340390.get(0))));
+                this.m_2598063(this.children().get(ArrayUtils.indexOf(C_2330444.this.f_8693590, C_2330444.this.f_2340390.get(0))));
                 C_2330444.this.m_3441902();
             }
         }
@@ -214,7 +214,7 @@ public class C_2330444 extends Screen {
         @Override
         public void render(int i, int j, int k, int l, boolean bl, float f) {
             C_2330444.this.drawString(
-                C_2330444.this.textRenderer,
+                C_2330444.this.font,
                 Registry.BIOME.getOrDefault(C_2330444.this.f_8693590[this.index]).getName().getString(),
                 this.getX() + 5,
                 this.getY() + 2,

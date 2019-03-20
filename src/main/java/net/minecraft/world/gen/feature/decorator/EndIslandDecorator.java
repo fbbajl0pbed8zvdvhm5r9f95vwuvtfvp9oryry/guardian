@@ -72,8 +72,7 @@ public class EndIslandDecorator extends Feature<C_2799107> {
             new BlockPos(c_2547748.m_9921332() - i, 0, c_2547748.m_7270325() - i),
             new BlockPos(c_2547748.m_9921332() + i, c_2547748.m_1248177() + 10, c_2547748.m_7270325() + i)
         )) {
-            if (blockPos.squaredDistanceTo(c_2547748.m_9921332(), blockPos.getY(), c_2547748.m_7270325()) <= i * i + 1
-                && blockPos.getY() < c_2547748.m_1248177()) {
+            if (blockPos.m_1062224(new BlockPos(c_2547748.m_9921332(), blockPos.getY(), c_2547748.m_7270325()), i) && blockPos.getY() < c_2547748.m_1248177()) {
                 this.setBlockState(worldAccess, blockPos, Blocks.OBSIDIAN.defaultState());
             } else if (blockPos.getY() > 65) {
                 this.setBlockState(worldAccess, blockPos, Blocks.AIR.defaultState());

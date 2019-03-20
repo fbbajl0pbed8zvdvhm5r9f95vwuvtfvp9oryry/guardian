@@ -2022,6 +2022,10 @@ public abstract class LivingEntity extends Entity {
         } else {
             this.flyingTicks = 0;
         }
+
+        if (this.isSleeping()) {
+            this.pitch = 0.0F;
+        }
     }
 
     protected float bodyMovement(float f, float g) {

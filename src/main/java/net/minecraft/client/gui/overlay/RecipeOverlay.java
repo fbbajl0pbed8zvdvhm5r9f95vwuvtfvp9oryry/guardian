@@ -114,7 +114,7 @@ public class RecipeOverlay extends GuiElement implements Widget, GuiEventListene
     }
 
     @Override
-    public boolean m_7947581(double d, double e) {
+    public boolean isMouseOver(double d, double e) {
         return false;
     }
 
@@ -148,33 +148,33 @@ public class RecipeOverlay extends GuiElement implements Widget, GuiEventListene
     }
 
     private void drawOverlay(int i, int j, int k, int l, int m, int n) {
-        this.drawTexture(this.x, this.y, m, n, l, l);
-        this.drawTexture(this.x + l * 2 + i * k, this.y, m + k + l, n, l, l);
-        this.drawTexture(this.x, this.y + l * 2 + j * k, m, n + k + l, l, l);
-        this.drawTexture(this.x + l * 2 + i * k, this.y + l * 2 + j * k, m + k + l, n + k + l, l, l);
+        this.blit(this.x, this.y, m, n, l, l);
+        this.blit(this.x + l * 2 + i * k, this.y, m + k + l, n, l, l);
+        this.blit(this.x, this.y + l * 2 + j * k, m, n + k + l, l, l);
+        this.blit(this.x + l * 2 + i * k, this.y + l * 2 + j * k, m + k + l, n + k + l, l, l);
 
         for (int o = 0; o < i; o++) {
-            this.drawTexture(this.x + l + o * k, this.y, m + l, n, k, l);
-            this.drawTexture(this.x + l + (o + 1) * k, this.y, m + l, n, l, l);
+            this.blit(this.x + l + o * k, this.y, m + l, n, k, l);
+            this.blit(this.x + l + (o + 1) * k, this.y, m + l, n, l, l);
 
             for (int p = 0; p < j; p++) {
                 if (o == 0) {
-                    this.drawTexture(this.x, this.y + l + p * k, m, n + l, l, k);
-                    this.drawTexture(this.x, this.y + l + (p + 1) * k, m, n + l, l, l);
+                    this.blit(this.x, this.y + l + p * k, m, n + l, l, k);
+                    this.blit(this.x, this.y + l + (p + 1) * k, m, n + l, l, l);
                 }
 
-                this.drawTexture(this.x + l + o * k, this.y + l + p * k, m + l, n + l, k, k);
-                this.drawTexture(this.x + l + (o + 1) * k, this.y + l + p * k, m + l, n + l, l, k);
-                this.drawTexture(this.x + l + o * k, this.y + l + (p + 1) * k, m + l, n + l, k, l);
-                this.drawTexture(this.x + l + (o + 1) * k - 1, this.y + l + (p + 1) * k - 1, m + l, n + l, l + 1, l + 1);
+                this.blit(this.x + l + o * k, this.y + l + p * k, m + l, n + l, k, k);
+                this.blit(this.x + l + (o + 1) * k, this.y + l + p * k, m + l, n + l, l, k);
+                this.blit(this.x + l + o * k, this.y + l + (p + 1) * k, m + l, n + l, k, l);
+                this.blit(this.x + l + (o + 1) * k - 1, this.y + l + (p + 1) * k - 1, m + l, n + l, l + 1, l + 1);
                 if (o == i - 1) {
-                    this.drawTexture(this.x + l * 2 + i * k, this.y + l + p * k, m + k + l, n + l, l, k);
-                    this.drawTexture(this.x + l * 2 + i * k, this.y + l + (p + 1) * k, m + k + l, n + l, l, l);
+                    this.blit(this.x + l * 2 + i * k, this.y + l + p * k, m + k + l, n + l, l, k);
+                    this.blit(this.x + l * 2 + i * k, this.y + l + (p + 1) * k, m + k + l, n + l, l, l);
                 }
             }
 
-            this.drawTexture(this.x + l + o * k, this.y + l * 2 + j * k, m + l, n + k + l, k, l);
-            this.drawTexture(this.x + l + (o + 1) * k, this.y + l * 2 + j * k, m + l, n + k + l, l, l);
+            this.blit(this.x + l + o * k, this.y + l * 2 + j * k, m + l, n + k + l, k, l);
+            this.blit(this.x + l + (o + 1) * k, this.y + l * 2 + j * k, m + l, n + k + l, l, l);
         }
     }
 
@@ -241,7 +241,7 @@ public class RecipeOverlay extends GuiElement implements Widget, GuiEventListene
                 l += 26;
             }
 
-            this.drawTexture(this.x, this.y, k, l, this.width, this.height);
+            this.blit(this.x, this.y, k, l, this.width, this.height);
 
             for (RecipeOverlay.RecipeButton.C_2850806 c_2850806 : this.f_4804666) {
                 GlStateManager.pushMatrix();

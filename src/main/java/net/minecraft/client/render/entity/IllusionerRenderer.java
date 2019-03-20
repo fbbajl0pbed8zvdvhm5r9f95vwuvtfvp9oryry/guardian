@@ -19,7 +19,7 @@ public class IllusionerRenderer extends C_8380747<IllusionerEntity> {
         super(entityRenderDispatcher, new IllagerModel<>(0.0F, 0.0F, 64, 64), 0.5F);
         this.addLayer(new ItemInHandLayer<IllusionerEntity, IllagerModel<IllusionerEntity>>(this) {
             public void render(IllusionerEntity illusionerEntity, float f, float g, float h, float i, float j, float k, float l) {
-                if (illusionerEntity.isCastingSpell() || illusionerEntity.isAggressive()) {
+                if (illusionerEntity.isCastingSpell() || illusionerEntity.m_5066737()) {
                     super.render(illusionerEntity, f, g, h, i, j, k, l);
                 }
             }

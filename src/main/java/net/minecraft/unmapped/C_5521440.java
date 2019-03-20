@@ -23,13 +23,13 @@ public class C_5521440 extends C_2956943<LivingEntity> {
 
     @Override
     protected boolean m_0488171(ServerWorld serverWorld, LivingEntity livingEntity) {
-        return livingEntity.m_2916169().m_4635818(C_9625670.f_7030087).get().stream().anyMatch(livingEntityx -> this.f_8864020.equals(livingEntityx.getType()));
+        return livingEntity.m_2916169().m_5688486(C_9625670.f_7030087).get().stream().anyMatch(livingEntityx -> this.f_8864020.equals(livingEntityx.getType()));
     }
 
     @Override
     protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         C_9009409<?> c_9009409 = livingEntity.m_2916169();
-        c_9009409.m_4635818(C_9625670.f_7030087)
+        c_9009409.m_5688486(C_9625670.f_7030087)
             .ifPresent(
                 list -> list.stream()
                     .filter(livingEntityxx -> this.f_8864020.equals(livingEntityxx.getType()))

@@ -29,20 +29,20 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
         this.children.clear();
         this.addButton(new C_0818095(this.width / 2 - 50 - 105, this.height / 6 + 96, 100, 20, this.confirmText) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 ConfirmChatLinkScreen.this.listener.confirmResult(true, ConfirmChatLinkScreen.this.id);
             }
         });
         this.addButton(new C_0818095(this.width / 2 - 50, this.height / 6 + 96, 100, 20, this.copy) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 ConfirmChatLinkScreen.this.copyToClipboard();
                 ConfirmChatLinkScreen.this.listener.confirmResult(false, ConfirmChatLinkScreen.this.id);
             }
         });
         this.addButton(new C_0818095(this.width / 2 - 50 + 105, this.height / 6 + 96, 100, 20, this.abortText) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 ConfirmChatLinkScreen.this.listener.confirmResult(false, ConfirmChatLinkScreen.this.id);
             }
         });
@@ -56,7 +56,7 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
     public void render(int i, int j, float f) {
         super.render(i, j, f);
         if (this.drawWarning) {
-            this.drawCenteredString(this.textRenderer, this.warning, this.width / 2, 110, 16764108);
+            this.drawCenteredString(this.font, this.warning, this.width / 2, 110, 16764108);
         }
     }
 }

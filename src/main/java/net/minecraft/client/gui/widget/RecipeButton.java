@@ -57,7 +57,7 @@ public class RecipeButton extends ButtonWidget {
 
     @Override
     public void renderButton(int i, int j, float f) {
-        if (!Screen.isControlDown()) {
+        if (!Screen.hasControlDown()) {
             this.time += f;
         }
 
@@ -85,7 +85,7 @@ public class RecipeButton extends ButtonWidget {
             this.animationTime -= f;
         }
 
-        this.drawTexture(this.x, this.y, k, l, this.width, this.height);
+        this.blit(this.x, this.y, k, l, this.width, this.height);
         List<Recipe<?>> list = this.getOrderedRecipes();
         this.current = MathHelper.floor(this.time / 30.0F) % list.size();
         ItemStack itemStack = list.get(this.current).getResult();
@@ -124,7 +124,7 @@ public class RecipeButton extends ButtonWidget {
 
     public List<String> getTooltip(Screen screen) {
         ItemStack itemStack = this.getOrderedRecipes().get(this.current).getResult();
-        List<String> list = screen.getTooltip(itemStack);
+        List<String> list = screen.getTooltipFromItem(itemStack);
         if (this.recipes.getRecipes(this.recipeBook.isFilteringCraftable(this.f_0637968)).size() > 1) {
             list.add(I18n.translate("gui.recipebook.moreRecipes"));
         }
@@ -140,11 +140,11 @@ public class RecipeButton extends ButtonWidget {
     @Override
     public boolean mouseClicked(double d, double e, int i) {
         if (i == 0 || i == 1) {
-            boolean bl = this.isMouseOver(d, e);
+            boolean bl = this.clicked(d, e);
             if (bl) {
-                this.playClickSound(Minecraft.getInstance().getSoundManager());
+                this.playDownSound(Minecraft.getInstance().getSoundManager());
                 if (i == 0) {
-                    this.m_6397447(d, e);
+                    this.onClick(d, e);
                 }
 
                 return true;

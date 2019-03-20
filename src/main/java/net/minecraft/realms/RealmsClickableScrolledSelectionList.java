@@ -3,14 +3,13 @@ package net.minecraft.realms;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiEventListener;
-import net.minecraft.unmapped.C_2877231;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsClickableScrolledSelectionList extends RealmsGuiEventListener {
-    private final C_2877231 proxy;
+    private final RealmsClickableScrolledSelectionListProxy proxy;
 
     public RealmsClickableScrolledSelectionList(int i, int j, int k, int l, int m) {
-        this.proxy = new C_2877231(this, i, j, k, l, m);
+        this.proxy = new RealmsClickableScrolledSelectionListProxy(this, i, j, k, l, m);
     }
 
     public void render(int i, int j, float f) {
@@ -18,7 +17,7 @@ public abstract class RealmsClickableScrolledSelectionList extends RealmsGuiEven
     }
 
     public int width() {
-        return this.proxy.m_3643456();
+        return this.proxy.getWidth();
     }
 
     protected void renderItem(int i, int j, int k, int l, Tezzelator tezzelator, int m, int n) {
@@ -48,7 +47,7 @@ public abstract class RealmsClickableScrolledSelectionList extends RealmsGuiEven
     }
 
     public int getScrollbarPosition() {
-        return this.proxy.m_3643456() / 2 + 124;
+        return this.proxy.getWidth() / 2 + 124;
     }
 
     @Override
@@ -61,7 +60,7 @@ public abstract class RealmsClickableScrolledSelectionList extends RealmsGuiEven
     }
 
     public int getScroll() {
-        return this.proxy.getScrollAmount();
+        return this.proxy.getScroll();
     }
 
     protected void renderList(int i, int j, int k, int l) {
@@ -74,7 +73,7 @@ public abstract class RealmsClickableScrolledSelectionList extends RealmsGuiEven
     }
 
     public void setLeftPos(int i) {
-        this.proxy.setX(i);
+        this.proxy.setLeftPos(i);
     }
 
     public int m_9190182() {
@@ -86,7 +85,7 @@ public abstract class RealmsClickableScrolledSelectionList extends RealmsGuiEven
     }
 
     public int headerHeight() {
-        return this.proxy.m_5290424();
+        return this.proxy.headerHeight();
     }
 
     public double m_8501708() {
@@ -94,7 +93,7 @@ public abstract class RealmsClickableScrolledSelectionList extends RealmsGuiEven
     }
 
     public int itemHeight() {
-        return this.proxy.m_0766658();
+        return this.proxy.itemHeight();
     }
 
     public boolean isVisible() {

@@ -17,26 +17,26 @@ public class GameMenuScreen extends Screen {
         int j = 98;
         this.addButton(new C_0818095(this.width / 2 - 102, this.height / 4 + 24 + -16, 204, 20, I18n.translate("menu.returnToGame")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 GameMenuScreen.this.minecraft.openScreen(null);
                 GameMenuScreen.this.minecraft.mouseHandler.grabMouse();
             }
         });
         this.addButton(new C_0818095(this.width / 2 - 102, this.height / 4 + 48 + -16, 98, 20, I18n.translate("gui.advancements")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 GameMenuScreen.this.minecraft.openScreen(new AdvancementsScreen(GameMenuScreen.this.minecraft.player.networkHandler.getAdvancements()));
             }
         });
         this.addButton(new C_0818095(this.width / 2 + 4, this.height / 4 + 48 + -16, 98, 20, I18n.translate("gui.stats")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 GameMenuScreen.this.minecraft.openScreen(new StatsScreen(GameMenuScreen.this, GameMenuScreen.this.minecraft.player.getStats()));
             }
         });
         this.addButton(new C_0818095(this.width / 2 - 102, this.height / 4 + 72 + -16, 98, 20, I18n.translate("menu.sendFeedback")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 GameMenuScreen.this.minecraft.openScreen(new ConfirmChatLinkScreen((bl, i) -> {
                     if (bl) {
                         Utils.getOS().openUri("https://aka.ms/snapshotfeedback?ref=game");
@@ -48,7 +48,7 @@ public class GameMenuScreen extends Screen {
         });
         this.addButton(new C_0818095(this.width / 2 + 4, this.height / 4 + 72 + -16, 98, 20, I18n.translate("menu.reportBugs")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 GameMenuScreen.this.minecraft.openScreen(new ConfirmChatLinkScreen((bl, i) -> {
                     if (bl) {
                         Utils.getOS().openUri("https://aka.ms/snapshotbugs?ref=game");
@@ -60,20 +60,20 @@ public class GameMenuScreen extends Screen {
         });
         this.addButton(new C_0818095(this.width / 2 - 102, this.height / 4 + 96 + -16, 98, 20, I18n.translate("menu.options")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 GameMenuScreen.this.minecraft.openScreen(new OptionsScreen(GameMenuScreen.this, GameMenuScreen.this.minecraft.options));
             }
         });
         C_0818095 c_0818095 = this.addButton(new C_0818095(this.width / 2 + 4, this.height / 4 + 96 + -16, 98, 20, I18n.translate("menu.shareToLan")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 GameMenuScreen.this.minecraft.openScreen(new OpenToLanScreen(GameMenuScreen.this));
             }
         });
         c_0818095.active = this.minecraft.isSingleplayer() && !this.minecraft.getServer().isPublished();
         C_0818095 c_08180952 = this.addButton(new C_0818095(this.width / 2 - 102, this.height / 4 + 120 + -16, 204, 20, I18n.translate("menu.returnToMenu")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 boolean bl = GameMenuScreen.this.minecraft.isIntegratedServerRunning();
                 boolean bl2 = GameMenuScreen.this.minecraft.isConnectedToRealms();
                 this.active = false;
@@ -107,7 +107,7 @@ public class GameMenuScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.translate("menu.game"), this.width / 2, 40, 16777215);
+        this.drawCenteredString(this.font, I18n.translate("menu.game"), this.width / 2, 40, 16777215);
         super.render(i, j, f);
     }
 }

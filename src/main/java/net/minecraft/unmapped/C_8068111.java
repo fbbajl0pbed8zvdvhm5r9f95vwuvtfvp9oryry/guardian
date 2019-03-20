@@ -44,7 +44,7 @@ public class C_8068111 extends Screen {
 
         this.addButton(new C_0818095(this.width / 2 - 100, this.height / 6 + 144, I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 C_8068111.this.minecraft.openScreen(C_8068111.this.f_0237529);
             }
         });
@@ -58,7 +58,7 @@ public class C_8068111 extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.f_9884148, this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.font, this.f_9884148, this.width / 2, 20, 16777215);
         super.render(i, j, f);
     }
 

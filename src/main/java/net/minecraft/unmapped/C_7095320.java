@@ -111,7 +111,7 @@ public abstract class C_7095320 extends RecipeBookGui {
     public void renderGhostRecipe(int i, int j, boolean bl, float f) {
         super.renderGhostRecipe(i, j, bl, f);
         if (this.f_2998145 != null) {
-            if (!Screen.isControlDown()) {
+            if (!Screen.hasControlDown()) {
                 this.f_1504858 += f;
             }
 

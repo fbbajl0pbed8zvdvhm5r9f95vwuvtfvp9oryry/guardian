@@ -57,19 +57,13 @@ public class TargetFinder {
         Random random = pathFinderMobEntity.getRandom();
         boolean bl2;
         if (pathFinderMobEntity.m_8231760()) {
-            double e = pathFinderMobEntity.m_2438436()
-                    .squaredDistanceTo(
-                        MathHelper.floor(pathFinderMobEntity.x), MathHelper.floor(pathFinderMobEntity.y), MathHelper.floor(pathFinderMobEntity.z)
-                    )
-                + 4.0;
-            double f = pathFinderMobEntity.m_4022766() + i;
-            bl2 = e < f * f;
+            bl2 = pathFinderMobEntity.m_2438436().m_6350174(pathFinderMobEntity.m_1784731(), pathFinderMobEntity.m_4022766() + i + 1.0);
         } else {
             bl2 = false;
         }
 
         boolean bl4 = false;
-        double g = Double.NEGATIVE_INFINITY;
+        double e = Double.NEGATIVE_INFINITY;
         int k = 0;
         int l = 0;
         int m = 0;
@@ -104,9 +98,9 @@ public class TargetFinder {
                         }
                     }
 
-                    double h = toDoubleFunction.applyAsDouble(blockPos3);
-                    if (h > g) {
-                        g = h;
+                    double f = toDoubleFunction.applyAsDouble(blockPos3);
+                    if (f > e) {
+                        e = f;
                         k = o;
                         l = p;
                         m = q;

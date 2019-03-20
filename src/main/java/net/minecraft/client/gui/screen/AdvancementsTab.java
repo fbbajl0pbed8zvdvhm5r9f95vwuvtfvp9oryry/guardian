@@ -93,7 +93,7 @@ public class AdvancementsTab extends GuiElement {
 
         for (int m = -1; m <= 15; m++) {
             for (int n = -1; n <= 8; n++) {
-                drawTexture(k + 16 * m, l + 16 * n, 0.0F, 0.0F, 16, 16, 16.0F, 16.0F);
+                blit(k + 16 * m, l + 16 * n, 0.0F, 0.0F, 16, 16, 16.0F, 16.0F);
             }
         }
 

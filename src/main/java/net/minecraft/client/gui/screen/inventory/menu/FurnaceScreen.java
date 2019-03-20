@@ -34,7 +34,7 @@ public abstract class FurnaceScreen<T extends FurnaceMenu> extends InventoryMenu
         this.addButton(
             new TexturedButtonWidget(this.x + 20, this.height / 2 - 49, 20, 18, 0, 0, 19, f_2178339) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     FurnaceScreen.this.f_6026182.initGui(FurnaceScreen.this.f_3292899);
                     FurnaceScreen.this.f_6026182.toggleGuiOpen();
                     FurnaceScreen.this.x = FurnaceScreen.this.f_6026182
@@ -72,8 +72,8 @@ public abstract class FurnaceScreen<T extends FurnaceMenu> extends InventoryMenu
     @Override
     protected void renderLabels(int i, int j) {
         String string = this.f_5314249.getFormattedString();
-        this.textRenderer.draw(string, this.backgroundWidth / 2 - this.textRenderer.getWidth(string) / 2, 6.0F, 4210752);
-        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.font.draw(string, this.backgroundWidth / 2 - this.font.getWidth(string) / 2, 6.0F, 4210752);
+        this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -82,14 +82,14 @@ public abstract class FurnaceScreen<T extends FurnaceMenu> extends InventoryMenu
         this.minecraft.getTextureManager().bind(this.m_6016723());
         int k = this.x;
         int l = this.y;
-        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.blit(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         if (this.menu.m_8625367()) {
             int m = this.menu.m_3138479();
-            this.drawTexture(k + 56, l + 36 + 12 - m, 176, 12 - m, 14, m + 1);
+            this.blit(k + 56, l + 36 + 12 - m, 176, 12 - m, 14, m + 1);
         }
 
         int n = this.menu.m_0631489();
-        this.drawTexture(k + 79, l + 34, 176, 14, n + 1, 16);
+        this.blit(k + 79, l + 34, 176, 14, n + 1, 16);
     }
 
     @Override

@@ -41,7 +41,7 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
         int j = (this.height - this.backgroundHeight) / 2;
         this.buttonForward = this.addButton(new VillagerScreen.PaginationButton(i + 120 + 27, j + 24 - 1, true) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 VillagerScreen.this.currentPage++;
                 TradeOffers tradeOffers = VillagerScreen.this.menu.m_5281913();
                 if (tradeOffers != null && VillagerScreen.this.currentPage >= tradeOffers.size()) {
@@ -53,7 +53,7 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
         });
         this.buttonBack = this.addButton(new VillagerScreen.PaginationButton(i + 36 - 19, j + 24 - 1, false) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 VillagerScreen.this.currentPage--;
                 if (VillagerScreen.this.currentPage < 0) {
                     VillagerScreen.this.currentPage = 0;
@@ -72,17 +72,17 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
         if (k > 0 && k <= 5 && this.menu.m_5484774()) {
             String string = this.f_5314249.getFormattedString();
             String string2 = "- " + I18n.translate("merchant.level." + k);
-            int l = this.textRenderer.getWidth(string);
-            int m = this.textRenderer.getWidth(string2);
+            int l = this.font.getWidth(string);
+            int m = this.font.getWidth(string2);
             int n = l + m + 3;
             int o = this.backgroundWidth / 2 - n / 2;
-            this.textRenderer.draw(string, o, 6.0F, 4210752);
-            this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
-            this.textRenderer.draw(string2, o + l + 3, 6.0F, 4210752);
+            this.font.draw(string, o, 6.0F, 4210752);
+            this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+            this.font.draw(string2, o + l + 3, 6.0F, 4210752);
         } else {
             String string3 = this.f_5314249.getFormattedString();
-            this.textRenderer.draw(string3, this.backgroundWidth / 2 - this.textRenderer.getWidth(string3) / 2, 6.0F, 4210752);
-            this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+            this.font.draw(string3, this.backgroundWidth / 2 - this.font.getWidth(string3) / 2, 6.0F, 4210752);
+            this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
         }
     }
 
@@ -100,7 +100,7 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.blit(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         TradeOffers tradeOffers = this.menu.m_5281913();
         if (!tradeOffers.isEmpty()) {
             int m = this.currentPage;
@@ -113,8 +113,8 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
                 this.minecraft.getTextureManager().bind(MENU_LOCATION);
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.disableLighting();
-                this.drawTexture(this.x + 83, this.y + 21, 212, 0, 28, 21);
-                this.drawTexture(this.x + 83, this.y + 51, 212, 0, 28, 21);
+                this.blit(this.x + 83, this.y + 21, 212, 0, 28, 21);
+                this.blit(this.x + 83, this.y + 51, 212, 0, 28, 21);
             }
         }
     }
@@ -124,16 +124,17 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
         int k = this.menu.m_0666496();
         int l = this.menu.m_8884954();
         if (k < 5) {
-            this.drawTexture(i + 37, j + 16, 0, 186, 102, 5);
+            this.blit(i + 37, j + 16, 0, 186, 102, 5);
             int m = C_8673367.m_0421968(k);
             if (l >= m && C_8673367.m_3986103(k)) {
                 int n = 100;
                 float f = 100 / (C_8673367.m_1284589(k) - m);
                 int o = MathHelper.floor(f * (l - m));
-                this.drawTexture(i + 37, j + 16, 0, 191, o + 1, 5);
-                if (this.menu.m_4264702() > 0) {
-                    int p = Math.min(MathHelper.floor(tradeOffer.m_6154218() * f), 100 - o);
-                    this.drawTexture(i + 37 + o + 1, j + 16 + 1, 2, 182, p, 3);
+                this.blit(i + 37, j + 16, 0, 191, o + 1, 5);
+                int p = this.menu.m_4264702();
+                if (p > 0) {
+                    int q = Math.min(MathHelper.floor(p * f), 100 - o);
+                    this.blit(i + 37 + o + 1, j + 16 + 1, 2, 182, q, 3);
                 }
             }
         }
@@ -162,23 +163,23 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
             this.itemRenderer.zOffset = 100.0F;
             this.itemRenderer.renderGuiItem(itemStack2, k + 36, l + 24);
             if (itemStack.getSize() == itemStack2.getSize()) {
-                this.itemRenderer.renderGuiItemDecoration(this.textRenderer, itemStack2, k + 36, l + 24);
+                this.itemRenderer.renderGuiItemDecoration(this.font, itemStack2, k + 36, l + 24);
             } else {
-                this.itemRenderer.renderGuiItemDecorations(this.textRenderer, itemStack, k + 36, l + 24, itemStack.getSize() == 1 ? "1" : null);
-                this.itemRenderer.renderGuiItemDecorations(this.textRenderer, itemStack2, k + 36 + 14, l + 24, itemStack2.getSize() == 1 ? "1" : null);
+                this.itemRenderer.renderGuiItemDecorations(this.font, itemStack, k + 36, l + 24, itemStack.getSize() == 1 ? "1" : null);
+                this.itemRenderer.renderGuiItemDecorations(this.font, itemStack2, k + 36 + 14, l + 24, itemStack2.getSize() == 1 ? "1" : null);
                 this.minecraft.getTextureManager().bind(MENU_LOCATION);
-                this.drawOffset += 300.0F;
-                this.drawTexture(k + 36 + 7, l + 24 + 13, 0, 176, 9, 2);
-                this.drawOffset -= 300.0F;
+                this.blitOffset += 300.0F;
+                this.blit(k + 36 + 7, l + 24 + 13, 0, 176, 9, 2);
+                this.blitOffset -= 300.0F;
             }
 
             if (!itemStack3.isEmpty()) {
                 this.itemRenderer.renderGuiItem(itemStack3, k + 62, l + 24);
-                this.itemRenderer.renderGuiItemDecoration(this.textRenderer, itemStack3, k + 62, l + 24);
+                this.itemRenderer.renderGuiItemDecoration(this.font, itemStack3, k + 62, l + 24);
             }
 
             this.itemRenderer.renderGuiItem(itemStack4, k + 120, l + 24);
-            this.itemRenderer.renderGuiItemDecoration(this.textRenderer, itemStack4, k + 120, l + 24);
+            this.itemRenderer.renderGuiItemDecoration(this.font, itemStack4, k + 120, l + 24);
             this.itemRenderer.zOffset = 0.0F;
             GlStateManager.disableLighting();
             if (this.menu.m_5484774()) {
@@ -229,7 +230,7 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
                 k += this.height;
             }
 
-            this.drawTexture(this.x, this.y, l, k, this.width, this.height);
+            this.blit(this.x, this.y, l, k, this.width, this.height);
         }
     }
 }

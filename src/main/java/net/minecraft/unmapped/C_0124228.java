@@ -12,6 +12,7 @@ import net.minecraft.entity.ai.goal.LookAtCustomerGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.StopFollowingCustomerGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -76,6 +77,7 @@ public class C_0124228 extends C_3178861 {
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 0.5));
         this.goalSelector.addGoal(1, new LookAtCustomerGoal(this));
         this.goalSelector.addGoal(2, new C_0124228.C_3028822(this, 2.0, 0.35));
+        this.goalSelector.addGoal(4, new WanderThroughVillageGoal(this, 1.0));
         this.goalSelector.addGoal(8, new WaterAvoidingWanderAroundGoal(this, 0.35));
         this.goalSelector.addGoal(9, new GoToEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
@@ -267,7 +269,7 @@ public class C_0124228 extends C_3178861 {
         }
 
         private boolean m_7312766(BlockPos blockPos, double d) {
-            return this.f_2665040.getSquaredDistanceTo(blockPos) > d * d;
+            return !blockPos.m_6350174(this.f_2665040.m_1784731(), d);
         }
     }
 }

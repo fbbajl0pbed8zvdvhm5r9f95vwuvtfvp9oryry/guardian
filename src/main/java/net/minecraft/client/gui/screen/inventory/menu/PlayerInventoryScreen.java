@@ -71,7 +71,7 @@ public abstract class PlayerInventoryScreen<T extends InventoryMenu> extends Inv
 
         for (StatusEffectInstance statusEffectInstance : iterable) {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.drawTexture(i, k, 0, 166, 140, 32);
+            this.blit(i, k, 0, 166, 140, 32);
             k += j;
         }
     }
@@ -83,7 +83,7 @@ public abstract class PlayerInventoryScreen<T extends InventoryMenu> extends Inv
 
         for (StatusEffectInstance statusEffectInstance : iterable) {
             StatusEffect statusEffect = statusEffectInstance.getEffect();
-            this.drawSprite(i + 6, k + 7, c_9771115.m_4135379(statusEffect), 18, 18);
+            this.blit(i + 6, k + 7, c_9771115.m_4135379(statusEffect), 18, 18);
             k += j;
         }
     }
@@ -97,9 +97,9 @@ public abstract class PlayerInventoryScreen<T extends InventoryMenu> extends Inv
                 string = string + ' ' + I18n.translate("enchantment.level." + (statusEffectInstance.getAmplifier() + 1));
             }
 
-            this.textRenderer.drawWithShadow(string, i + 10 + 18, k + 6, 16777215);
+            this.font.drawWithShadow(string, i + 10 + 18, k + 6, 16777215);
             String string2 = StatusEffectUtils.getDurationText(statusEffectInstance, 1.0F);
-            this.textRenderer.drawWithShadow(string2, i + 10 + 18, k + 6 + 10, 8355711);
+            this.font.drawWithShadow(string2, i + 10 + 18, k + 6 + 10, 8355711);
             k += j;
         }
     }

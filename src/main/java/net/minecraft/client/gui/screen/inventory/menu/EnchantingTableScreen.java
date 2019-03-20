@@ -42,8 +42,8 @@ public class EnchantingTableScreen extends InventoryMenuScreen<EnchantingTableMe
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.f_5314249.getFormattedString(), 12.0F, 5.0F, 4210752);
-        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.font.draw(this.f_5314249.getFormattedString(), 12.0F, 5.0F, 4210752);
+        this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -75,7 +75,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen<EnchantingTableMe
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.blit(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         GlStateManager.pushMatrix();
         GlStateManager.matrixMode(5889);
         GlStateManager.pushMatrix();
@@ -136,34 +136,34 @@ public class EnchantingTableScreen extends InventoryMenuScreen<EnchantingTableMe
         for (int r = 0; r < 3; r++) {
             int s = k + 60;
             int t = s + 20;
-            this.drawOffset = 0.0F;
+            this.blitOffset = 0.0F;
             this.minecraft.getTextureManager().bind(MENU_LOCATION);
             int u = this.menu.enchantingCosts[r];
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (u == 0) {
-                this.drawTexture(s, l + 14 + 19 * r, 0, 185, 108, 19);
+                this.blit(s, l + 14 + 19 * r, 0, 185, 108, 19);
             } else {
                 String string = "" + u;
-                int v = 86 - this.textRenderer.getWidth(string);
-                String string2 = EnchantingPhrases.getInstance().getRandomPhrase(this.textRenderer, v);
+                int v = 86 - this.font.getWidth(string);
+                String string2 = EnchantingPhrases.getInstance().getRandomPhrase(this.font, v);
                 TextRenderer textRenderer = this.minecraft.getFontManager().getFont(Minecraft.ALT_FONT_LOCATION);
                 int w = 6839882;
                 if ((q < r + 1 || this.minecraft.player.xpLevel < u) && !this.minecraft.player.abilities.creativeMode) {
-                    this.drawTexture(s, l + 14 + 19 * r, 0, 185, 108, 19);
-                    this.drawTexture(s + 1, l + 15 + 19 * r, 16 * r, 239, 16, 16);
+                    this.blit(s, l + 14 + 19 * r, 0, 185, 108, 19);
+                    this.blit(s + 1, l + 15 + 19 * r, 16 * r, 239, 16, 16);
                     textRenderer.splitAndDraw(string2, t, l + 16 + 19 * r, v, (w & 16711422) >> 1);
                     w = 4226832;
                 } else {
                     int x = i - (k + 60);
                     int y = j - (l + 14 + 19 * r);
                     if (x >= 0 && y >= 0 && x < 108 && y < 19) {
-                        this.drawTexture(s, l + 14 + 19 * r, 0, 204, 108, 19);
+                        this.blit(s, l + 14 + 19 * r, 0, 204, 108, 19);
                         w = 16777088;
                     } else {
-                        this.drawTexture(s, l + 14 + 19 * r, 0, 166, 108, 19);
+                        this.blit(s, l + 14 + 19 * r, 0, 166, 108, 19);
                     }
 
-                    this.drawTexture(s + 1, l + 15 + 19 * r, 16 * r, 223, 16, 16);
+                    this.blit(s + 1, l + 15 + 19 * r, 16 * r, 223, 16, 16);
                     textRenderer.splitAndDraw(string2, t, l + 16 + 19 * r, v, w);
                     w = 8453920;
                 }

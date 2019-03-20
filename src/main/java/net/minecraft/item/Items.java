@@ -143,6 +143,7 @@ public class Items {
     public static final Item STONE_SLAB = m_9633598(Blocks.STONE_SLAB, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item SMOOTH_STONE_SLAB = m_9633598(Blocks.SMOOTH_STONE_SLAB, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item SANDSTONE_SLAB = m_9633598(Blocks.SANDSTONE_SLAB, CreativeModeTab.BUILDING_BLOCKS);
+    public static final Item CUT_SANDSTONE_SLAB = m_9633598(Blocks.CUT_SANDSTONE_SLAB, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item PETRIFIED_OAK_SLAB = m_9633598(Blocks.PETRIFIED_OAK_SLAB, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item COBBLESTONE_SLAB = m_9633598(Blocks.COBBLESTONE_SLAB, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item BRICK_SLAB = m_9633598(Blocks.BRICK_SLAB, CreativeModeTab.BUILDING_BLOCKS);
@@ -150,6 +151,7 @@ public class Items {
     public static final Item NETHER_BRICK_SLAB = m_9633598(Blocks.NETHER_BRICK_SLAB, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item QUARTZ_SLAB = m_9633598(Blocks.QUARTZ_SLAB, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item RED_SANDSTONE_SLAB = m_9633598(Blocks.RED_SANDSTONE_SLAB, CreativeModeTab.BUILDING_BLOCKS);
+    public static final Item CUT_RED_SANDSTONE_SLAB = m_9633598(Blocks.CUT_RED_SANDSTONE_SLAB, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item PURPUR_SLAB = m_9633598(Blocks.PURPUR_SLAB, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item PRISMARINE_SLAB = m_9633598(Blocks.PRISMARINE_SLAB, CreativeModeTab.BUILDING_BLOCKS);
     public static final Item PRISMARINE_BRICK_SLAB = m_9633598(Blocks.PRISMARINE_BRICK_SLAB, CreativeModeTab.BUILDING_BLOCKS);

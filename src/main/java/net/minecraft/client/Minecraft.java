@@ -456,9 +456,9 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
         this.onFramebufferResize();
         this.skinManager = new SkinManager(this.textureManager, new File(this.assetsDir, "skins"), this.sessionService);
         this.worldStorageSource = new WorldStorageSource(this.gameDir.toPath().resolve("saves"), this.gameDir.toPath().resolve("backups"), this.dfu);
-        this.soundManager = new SoundManager(this.options);
+        this.soundManager = new SoundManager(this.resourceManager, this.options);
         this.resourceManager.addListener(this.soundManager);
-        this.f_9111067 = new C_0948943();
+        this.f_9111067 = new C_0948943(this.session);
         this.resourceManager.addListener(this.f_9111067);
         this.musicManager = new MusicManager(this);
         this.fontManager = new FontManager(this.textureManager, this.isUnicode());
@@ -886,7 +886,7 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
         this.window.setGlErrorSection("Post render");
         this.fpsCounter++;
         boolean bl2 = this.isSingleplayer()
-            && (this.screen != null && this.screen.shouldPauseGame() || this.overlay != null && this.overlay.isPauseScreen())
+            && (this.screen != null && this.screen.isPauseScreen() || this.overlay != null && this.overlay.isPauseScreen())
             && !this.server.isPublished();
         if (this.paused != bl2) {
             if (this.paused) {
@@ -1414,7 +1414,7 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
 
         while (this.options.dropKey.consumeClick()) {
             if (!this.player.isSpectator()) {
-                this.player.dropItem(Screen.isControlDown());
+                this.player.dropItem(Screen.hasControlDown());
             }
         }
 
@@ -1648,7 +1648,7 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
                     return;
                 }
 
-                if (bl && Screen.isControlDown() && block.hasBlockEntity()) {
+                if (bl && Screen.hasControlDown() && block.hasBlockEntity()) {
                     blockEntity = this.world.getBlockEntity(blockPos);
                 }
             } else {
@@ -2114,7 +2114,7 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
     }
 
     @Override
-    public boolean m_7947581(double d, double e) {
+    public boolean isMouseOver(double d, double e) {
         return true;
     }
 }

@@ -130,6 +130,10 @@ public class OcelotEntity extends TameableEntity {
     }
 
     public void setCatVariant(int i) {
+        if (i < 0 || i >= 11) {
+            i = this.random.nextInt(10);
+        }
+
         this.syncedData.set(COLLAR_COLOR, i);
     }
 

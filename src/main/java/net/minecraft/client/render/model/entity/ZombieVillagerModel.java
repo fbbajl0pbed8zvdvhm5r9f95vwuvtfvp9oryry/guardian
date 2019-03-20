@@ -67,7 +67,7 @@ public class ZombieVillagerModel<T extends ZombieEntity> extends HumanoidModel<T
         this.leftArm.rotationZ = 0.0F;
         this.rightArm.rotationY = -(0.1F - l * 0.6F);
         this.leftArm.rotationY = 0.1F - l * 0.6F;
-        float n = (float) -Math.PI / (zombieEntity.m_5792722() ? 1.5F : 2.25F);
+        float n = (float) -Math.PI / (zombieEntity.m_5066737() ? 1.5F : 2.25F);
         this.rightArm.rotationX = n;
         this.leftArm.rotationX = n;
         this.rightArm.rotationX += l * 1.2F - m * 0.4F;

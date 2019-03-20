@@ -38,7 +38,8 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
         EntityType.LLAMA,
         EntityType.TURTLE,
         EntityType.f_1035284,
-        EntityType.f_2876185
+        EntityType.f_2876185,
+        EntityType.f_5152503
     };
     private static final Item[] FISH = new Item[]{Items.COD, Items.TROPICAL_FISH, Items.PUFFERFISH, Items.SALMON};
     private static final Item[] FISH_BUCKETS = new Item[]{Items.COD_BUCKET, Items.TROPICAL_FISH_BUCKET, Items.PUFFERFISH_BUCKET, Items.SALMON_BUCKET};

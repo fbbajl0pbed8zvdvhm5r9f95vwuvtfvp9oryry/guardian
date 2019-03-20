@@ -35,7 +35,7 @@ public class CraftingTableScreen extends InventoryMenuScreen<CraftingTableMenu> 
         this.addButton(
             new TexturedButtonWidget(this.x + 5, this.height / 2 - 49, 20, 18, 0, 0, 19, f_1665553) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     CraftingTableScreen.this.recipeBook.initGui(CraftingTableScreen.this.f_2813468);
                     CraftingTableScreen.this.recipeBook.toggleGuiOpen();
                     CraftingTableScreen.this.x = CraftingTableScreen.this.recipeBook
@@ -71,8 +71,8 @@ public class CraftingTableScreen extends InventoryMenuScreen<CraftingTableMenu> 
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.f_5314249.getFormattedString(), 28.0F, 6.0F, 4210752);
-        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.font.draw(this.f_5314249.getFormattedString(), 28.0F, 6.0F, 4210752);
+        this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -81,7 +81,7 @@ public class CraftingTableScreen extends InventoryMenuScreen<CraftingTableMenu> 
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = this.x;
         int l = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.blit(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
     }
 
     @Override

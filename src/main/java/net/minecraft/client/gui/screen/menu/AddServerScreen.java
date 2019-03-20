@@ -52,12 +52,12 @@ public class AddServerScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20);
+        this.serverNameField = new TextFieldWidget(this.font, this.width / 2 - 100, 66, 200, 20);
         this.serverNameField.setFocused(true);
         this.serverNameField.setText(this.server.name);
         this.serverNameField.setResponder(this::m_5799252);
         this.children.add(this.serverNameField);
-        this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 106, 200, 20);
+        this.addressField = new TextFieldWidget(this.font, this.width / 2 - 100, 106, 200, 20);
         this.addressField.setMaxLength(128);
         this.addressField.setText(this.server.ip);
         this.addressField.setFilter(this.addressFilter);
@@ -70,7 +70,7 @@ public class AddServerScreen extends Screen {
                 I18n.translate("addServer.resourcePack") + ": " + this.server.getResourcePackStatus().getMessage().getFormattedString()
             ) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     AddServerScreen.this.server
                         .setResourcePackStatus(
                             ServerListEntry.ResourcePackStatus.values()[(AddServerScreen.this.server.getResourcePackStatus().ordinal() + 1)
@@ -87,17 +87,17 @@ public class AddServerScreen extends Screen {
         );
         this.f_5926932 = this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 96 + 18, I18n.translate("addServer.add")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 AddServerScreen.this.m_1280676();
             }
         });
         this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 120 + 18, I18n.translate("gui.cancel")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 AddServerScreen.this.parent.confirmResult(false, 0);
             }
         });
-        this.close();
+        this.onClose();
     }
 
     @Override
@@ -110,7 +110,7 @@ public class AddServerScreen extends Screen {
     }
 
     private void m_5799252(String string) {
-        this.close();
+        this.onClose();
     }
 
     @Override
@@ -125,7 +125,7 @@ public class AddServerScreen extends Screen {
     }
 
     @Override
-    public void close() {
+    public void onClose() {
         this.f_5926932.active = !this.addressField.getText().isEmpty()
             && this.addressField.getText().split(":").length > 0
             && !this.serverNameField.getText().isEmpty();
@@ -134,9 +134,9 @@ public class AddServerScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.translate("addServer.title"), this.width / 2, 17, 16777215);
-        this.drawString(this.textRenderer, I18n.translate("addServer.enterName"), this.width / 2 - 100, 53, 10526880);
-        this.drawString(this.textRenderer, I18n.translate("addServer.enterIp"), this.width / 2 - 100, 94, 10526880);
+        this.drawCenteredString(this.font, I18n.translate("addServer.title"), this.width / 2, 17, 16777215);
+        this.drawString(this.font, I18n.translate("addServer.enterName"), this.width / 2 - 100, 53, 10526880);
+        this.drawString(this.font, I18n.translate("addServer.enterIp"), this.width / 2 - 100, 94, 10526880);
         this.serverNameField.render(i, j, f);
         this.addressField.render(i, j, f);
         super.render(i, j, f);

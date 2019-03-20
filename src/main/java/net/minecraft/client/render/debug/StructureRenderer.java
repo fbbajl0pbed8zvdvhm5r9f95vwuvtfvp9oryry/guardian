@@ -53,7 +53,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
         GlStateManager.lineWidth(1.0F);
         if (this.startPositions.containsKey(i)) {
             for (StructureBox structureBox : this.startPositions.get(i).values()) {
-                if (blockPos.distanceTo(structureBox.minX, structureBox.minY, structureBox.minZ) < 500.0) {
+                if (blockPos.m_1062224(structureBox.m_7679954(), 500.0)) {
                     WorldRenderer.addVerticesForOutlineShape(
                         bufferBuilder,
                         structureBox.minX - d,
@@ -76,7 +76,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                 String string = entry.getKey();
                 StructureBox structureBox2 = entry.getValue();
                 Boolean boolean_ = this.piecesByStart.get(i).get(string);
-                if (blockPos.distanceTo(structureBox2.minX, structureBox2.minY, structureBox2.minZ) < 500.0) {
+                if (blockPos.m_1062224(structureBox2.m_7679954(), 500.0)) {
                     if (boolean_) {
                         WorldRenderer.addVerticesForOutlineShape(
                             bufferBuilder,

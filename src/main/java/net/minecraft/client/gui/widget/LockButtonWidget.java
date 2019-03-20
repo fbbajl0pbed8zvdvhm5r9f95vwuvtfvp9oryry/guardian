@@ -35,7 +35,7 @@ public abstract class LockButtonWidget extends C_0818095 {
             icon = this.locked ? LockButtonWidget.Icon.LOCKED : LockButtonWidget.Icon.UNLOCKED;
         }
 
-        this.drawTexture(this.x, this.y, icon.getU(), icon.getV(), this.width, this.height);
+        this.blit(this.x, this.y, icon.getU(), icon.getV(), this.width, this.height);
     }
 
     @Environment(EnvType.CLIENT)

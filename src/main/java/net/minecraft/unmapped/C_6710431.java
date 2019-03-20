@@ -1164,7 +1164,7 @@ public class C_6710431 extends AnimalEntity {
 
         @Override
         public double getDesiredDistanceToTarget() {
-            return 4.0;
+            return 2.0;
         }
 
         @Override

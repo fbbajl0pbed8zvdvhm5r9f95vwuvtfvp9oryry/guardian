@@ -57,7 +57,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen<PlayerMenu> i
             this.addButton(
                 new TexturedButtonWidget(this.x + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION) {
                     @Override
-                    public void m_9319498() {
+                    public void onPress() {
                         SurvivalInventoryScreen.this.recipeBookGui.initGui(SurvivalInventoryScreen.this.slim);
                         SurvivalInventoryScreen.this.recipeBookGui.toggleGuiOpen();
                         SurvivalInventoryScreen.this.x = SurvivalInventoryScreen.this.recipeBookGui
@@ -72,7 +72,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen<PlayerMenu> i
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.f_5314249.getFormattedString(), 97.0F, 8.0F, 4210752);
+        this.font.draw(this.f_5314249.getFormattedString(), 97.0F, 8.0F, 4210752);
     }
 
     @Override
@@ -101,7 +101,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen<PlayerMenu> i
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = this.x;
         int l = this.y;
-        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.blit(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         renderEntity(k + 51, l + 75, 30, k + 51 - this.mouseX, l + 75 - 50 - this.mouseY, this.minecraft.player);
     }
 

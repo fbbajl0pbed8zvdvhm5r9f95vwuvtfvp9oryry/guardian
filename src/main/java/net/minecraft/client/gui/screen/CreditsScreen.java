@@ -53,7 +53,7 @@ public class CreditsScreen extends Screen {
     }
 
     @Override
-    public void close() {
+    public void onClose() {
         this.respawn();
     }
 
@@ -142,10 +142,10 @@ public class CreditsScreen extends Screen {
 
         m *= m;
         m = m * 96.0F / 255.0F;
-        bufferBuilder.vertex(0.0, this.height, this.drawOffset).texture(0.0, g * 0.015625F).color(m, m, m, 1.0F).nextVertex();
-        bufferBuilder.vertex(k, this.height, this.drawOffset).texture(k * 0.015625F, g * 0.015625F).color(m, m, m, 1.0F).nextVertex();
-        bufferBuilder.vertex(k, 0.0, this.drawOffset).texture(k * 0.015625F, h * 0.015625F).color(m, m, m, 1.0F).nextVertex();
-        bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(0.0, h * 0.015625F).color(m, m, m, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, this.height, this.blitOffset).texture(0.0, g * 0.015625F).color(m, m, m, 1.0F).nextVertex();
+        bufferBuilder.vertex(k, this.height, this.blitOffset).texture(k * 0.015625F, g * 0.015625F).color(m, m, m, 1.0F).nextVertex();
+        bufferBuilder.vertex(k, 0.0, this.blitOffset).texture(k * 0.015625F, h * 0.015625F).color(m, m, m, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, 0.0, this.blitOffset).texture(0.0, h * 0.015625F).color(m, m, m, 1.0F).nextVertex();
         tessellator.end();
     }
 
@@ -164,10 +164,10 @@ public class CreditsScreen extends Screen {
         this.minecraft.getTextureManager().bind(TITLE_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
-        this.drawTexture(l, m, 0, 0, 155, 44);
-        this.drawTexture(l + 155, m, 0, 45, 155, 44);
+        this.blit(l, m, 0, 0, 155, 44);
+        this.blit(l + 155, m, 0, 45, 155, 44);
         this.minecraft.getTextureManager().bind(TITLE_EDITION_LOCATION);
-        drawTexture(l + 88, m + 37, 0.0F, 0.0F, 98, 14, 128.0F, 16.0F);
+        blit(l + 88, m + 37, 0.0F, 0.0F, 98, 14, 128.0F, 16.0F);
         GlStateManager.disableAlphaTest();
         int n = m + 100;
 
@@ -182,10 +182,10 @@ public class CreditsScreen extends Screen {
             if (n + g + 12.0F + 8.0F > 0.0F && n + g < this.height) {
                 String string = this.creditTextLines.get(o);
                 if (string.startsWith("[C]")) {
-                    this.textRenderer.drawWithShadow(string.substring(3), l + (274 - this.textRenderer.getWidth(string.substring(3))) / 2, n, 16777215);
+                    this.font.drawWithShadow(string.substring(3), l + (274 - this.font.getWidth(string.substring(3))) / 2, n, 16777215);
                 } else {
-                    this.textRenderer.random.setSeed((long)((float)(o * 4238972211L) + this.ticksOpen / 4.0F));
-                    this.textRenderer.drawWithShadow(string, l, n, 16777215);
+                    this.font.random.setSeed((long)((float)(o * 4238972211L) + this.ticksOpen / 4.0F));
+                    this.font.drawWithShadow(string, l, n, 16777215);
                 }
             }
 
@@ -199,10 +199,10 @@ public class CreditsScreen extends Screen {
         int p = this.width;
         int q = this.height;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(0.0, q, this.drawOffset).texture(0.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
-        bufferBuilder.vertex(p, q, this.drawOffset).texture(1.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
-        bufferBuilder.vertex(p, 0.0, this.drawOffset).texture(1.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
-        bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(0.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, q, this.blitOffset).texture(0.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
+        bufferBuilder.vertex(p, q, this.blitOffset).texture(1.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
+        bufferBuilder.vertex(p, 0.0, this.blitOffset).texture(1.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, 0.0, this.blitOffset).texture(0.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
         tessellator.end();
         GlStateManager.disableBlend();
         super.render(i, j, f);

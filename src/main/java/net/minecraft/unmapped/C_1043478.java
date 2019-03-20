@@ -36,8 +36,8 @@ public class C_1043478 extends InventoryMenuScreen<C_2284157> {
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.f_5314249.getFormattedString(), 8.0F, 4.0F, 4210752);
-        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 94, 4210752);
+        this.font.draw(this.f_5314249.getFormattedString(), 8.0F, 4.0F, 4210752);
+        this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 94, 4210752);
     }
 
     @Override
@@ -47,9 +47,9 @@ public class C_1043478 extends InventoryMenuScreen<C_2284157> {
         this.minecraft.getTextureManager().bind(f_2353411);
         int k = this.x;
         int l = this.y;
-        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.blit(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         int m = (int)(41.0F * this.f_0710702);
-        this.drawTexture(k + 119, l + 15 + m, 176 + (this.m_4027356() ? 0 : 12), 0, 12, 15);
+        this.blit(k + 119, l + 15 + m, 176 + (this.m_4027356() ? 0 : 12), 0, 12, 15);
         int n = this.x + 52;
         int o = this.y + 14;
         int p = this.f_9650213 + 12;
@@ -70,7 +70,7 @@ public class C_1043478 extends InventoryMenuScreen<C_2284157> {
                 s += 36;
             }
 
-            this.drawTexture(p, r - 1, 0, s, 16, 18);
+            this.blit(p, r - 1, 0, s, 16, 18);
         }
     }
 

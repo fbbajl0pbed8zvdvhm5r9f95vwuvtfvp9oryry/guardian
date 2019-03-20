@@ -11,6 +11,7 @@ public class C_5523643<U extends C_0209968<?>> {
     public static final C_5523643<C_6520318> f_7090542 = m_0084195("interactable_doors", C_6520318::new);
     public static final C_5523643<C_9372869> f_5663082 = m_0084195("hurt_by", C_9372869::new);
     public static final C_5523643<C_9183792> f_8015079 = m_0084195("villager_hostiles", C_9183792::new);
+    public static final C_5523643<C_0421487> f_1081183 = m_0084195("secondary_pois", C_0421487::new);
     private final Supplier<U> f_8917721;
     private final Identifier f_7293069;
 

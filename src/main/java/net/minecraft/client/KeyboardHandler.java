@@ -129,7 +129,7 @@ public class KeyboardHandler {
                     .m_8910637(
                         this.minecraft.options,
                         MathHelper.clamp(
-                            this.minecraft.options.viewDistance + (Screen.isShiftDown() ? -1 : 1),
+                            this.minecraft.options.viewDistance + (Screen.hasShiftDown() ? -1 : 1),
                             Option.RENDER_DISTANCE.getMinValue(),
                             Option.RENDER_DISTANCE.getMaxValue()
                         )
@@ -147,7 +147,7 @@ public class KeyboardHandler {
                 return true;
             case 73:
                 if (!this.minecraft.player.hasReducedDebugInfo()) {
-                    this.copyCommand(this.minecraft.player.hasPermissions(2), !Screen.isShiftDown());
+                    this.copyCommand(this.minecraft.player.hasPermissions(2), !Screen.hasShiftDown());
                 }
 
                 return true;
@@ -296,7 +296,7 @@ public class KeyboardHandler {
                 }
 
                 if (this.minecraft.options.screenshotKey.matches(i, j)) {
-                    if (Screen.isControlDown()) {
+                    if (Screen.hasControlDown()) {
                     }
 
                     Screenshot.take(
@@ -310,7 +310,7 @@ public class KeyboardHandler {
                 }
             }
 
-            if (k != 0 && i == 66 && Screen.isControlDown()) {
+            if (k != 0 && i == 66 && Screen.hasControlDown()) {
                 Option.NARRATOR.m_3547969(this.minecraft.options, 1);
                 if (guiEventListener instanceof ChatOptionsScreen) {
                     ((ChatOptionsScreen)guiEventListener).updateNarratorButtonText();
@@ -346,8 +346,8 @@ public class KeyboardHandler {
                             this.handledDebugKey = false;
                         } else {
                             this.minecraft.options.debugEnabled = !this.minecraft.options.debugEnabled;
-                            this.minecraft.options.debugProfilerEnabled = this.minecraft.options.debugEnabled && Screen.isShiftDown();
-                            this.minecraft.options.debugTpsEnabled = this.minecraft.options.debugEnabled && Screen.isAltDown();
+                            this.minecraft.options.debugProfilerEnabled = this.minecraft.options.debugEnabled && Screen.hasShiftDown();
+                            this.minecraft.options.debugTpsEnabled = this.minecraft.options.debugEnabled && Screen.hasAltDown();
                         }
                     }
                 } else {
@@ -436,7 +436,7 @@ public class KeyboardHandler {
             long m = 10000L - (l - this.debugCrashKeyTime);
             long n = l - this.debugCrashKeyReportedTime;
             if (m < 0L) {
-                if (Screen.isControlDown()) {
+                if (Screen.hasControlDown()) {
                     C_2847524.m_1679265();
                 }
 

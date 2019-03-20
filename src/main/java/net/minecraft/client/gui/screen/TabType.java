@@ -42,7 +42,7 @@ enum TabType {
         }
 
         int m = bl ? this.v + this.height : this.v;
-        guiElement.drawTexture(i + this.getX(k), j + this.getY(k), l, m, this.width, this.height);
+        guiElement.blit(i + this.getX(k), j + this.getY(k), l, m, this.width, this.height);
     }
 
     public void renderIcon(int i, int j, int k, ItemRenderer itemRenderer, ItemStack itemStack) {

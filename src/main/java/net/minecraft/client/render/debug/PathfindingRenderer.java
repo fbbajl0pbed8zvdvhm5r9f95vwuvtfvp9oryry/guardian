@@ -11,7 +11,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.util.Utils;
@@ -42,7 +41,6 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
     public void render(long l) {
         if (!this.paths.isEmpty()) {
-            long m = Utils.getTimeMillis();
             this.player = this.minecraft.gameRenderer.m_8594964();
             this.x = this.player.m_0477329().x;
             this.y = this.player.m_0477329().y;
@@ -58,89 +56,93 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
             GlStateManager.color4f(0.0F, 1.0F, 0.0F, 0.75F);
             GlStateManager.disableTexture();
             GlStateManager.lineWidth(6.0F);
-
-            for (Integer integer : this.paths.keySet()) {
-                Path path = this.paths.get(integer);
-                float f = this.maxDistances.get(integer);
-                this.renderPath(path);
-                PathNode pathNode = path.getDebugTarget();
-                if (!(this.distanceToCamera(pathNode) > 40.0F)) {
-                    WorldRenderer.renderShape(
-                        new Box(pathNode.x + 0.25F, pathNode.y + 0.25F, pathNode.z + 0.25, pathNode.x + 0.75F, pathNode.y + 0.75F, pathNode.z + 0.75F)
-                            .moved(-this.x, -this.y, -this.z),
-                        0.0F,
-                        1.0F,
-                        0.0F,
-                        0.5F
-                    );
-
-                    for (int i = 0; i < path.length(); i++) {
-                        PathNode pathNode2 = path.getNode(i);
-                        if (!(this.distanceToCamera(pathNode2) > 40.0F)) {
-                            float g = i == path.getCurrentIndex() ? 1.0F : 0.0F;
-                            float h = i == path.getCurrentIndex() ? 0.0F : 1.0F;
-                            WorldRenderer.renderShape(
-                                new Box(
-                                        pathNode2.x + 0.5F - f,
-                                        pathNode2.y + 0.01F * i,
-                                        pathNode2.z + 0.5F - f,
-                                        pathNode2.x + 0.5F + f,
-                                        pathNode2.y + 0.25F + 0.01F * i,
-                                        pathNode2.z + 0.5F + f
-                                    )
-                                    .moved(-this.x, -this.y, -this.z),
-                                g,
-                                0.0F,
-                                h,
-                                0.5F
-                            );
-                        }
-                    }
-                }
-            }
-
-            for (Integer integer2 : this.paths.keySet()) {
-                Path path2 = this.paths.get(integer2);
-
-                for (PathNode pathNode3 : path2.getClosed()) {
-                    if (!(this.distanceToCamera(pathNode3) > 40.0F)) {
-                        DebugRenderer.m_5314584(String.format("%s", pathNode3.type), pathNode3.x + 0.5, pathNode3.y + 0.75, pathNode3.z + 0.5, -65536);
-                        DebugRenderer.m_5314584(
-                            String.format(Locale.ROOT, "%.2f", pathNode3.f_7376914), pathNode3.x + 0.5, pathNode3.y + 0.25, pathNode3.z + 0.5, -65536
-                        );
-                    }
-                }
-
-                for (PathNode pathNode4 : path2.getOpen()) {
-                    if (!(this.distanceToCamera(pathNode4) > 40.0F)) {
-                        DebugRenderer.m_5314584(String.format("%s", pathNode4.type), pathNode4.x + 0.5, pathNode4.y + 0.75, pathNode4.z + 0.5, -16776961);
-                        DebugRenderer.m_5314584(
-                            String.format(Locale.ROOT, "%.2f", pathNode4.f_7376914), pathNode4.x + 0.5, pathNode4.y + 0.25, pathNode4.z + 0.5, -16776961
-                        );
-                    }
-                }
-
-                for (int j = 0; j < path2.length(); j++) {
-                    PathNode pathNode5 = path2.getNode(j);
-                    if (!(this.distanceToCamera(pathNode5) > 40.0F)) {
-                        DebugRenderer.m_5314584(String.format("%s", pathNode5.type), pathNode5.x + 0.5, pathNode5.y + 0.75, pathNode5.z + 0.5, -1);
-                        DebugRenderer.m_5314584(
-                            String.format(Locale.ROOT, "%.2f", pathNode5.f_7376914), pathNode5.x + 0.5, pathNode5.y + 0.25, pathNode5.z + 0.5, -1
-                        );
-                    }
-                }
-            }
-
-            for (Integer integer3 : this.startTimes.keySet().toArray(new Integer[0])) {
-                if (m - this.startTimes.get(integer3) > 20000L) {
-                    this.paths.remove(integer3);
-                    this.startTimes.remove(integer3);
-                }
-            }
-
+            this.m_7832066();
             GlStateManager.enableTexture();
             GlStateManager.disableBlend();
             GlStateManager.popMatrix();
+        }
+    }
+
+    private void m_7832066() {
+        long l = Utils.getTimeMillis();
+
+        for (Integer integer : this.paths.keySet()) {
+            Path path = this.paths.get(integer);
+            float f = this.maxDistances.get(integer);
+            this.renderPath(path);
+            PathNode pathNode = path.getDebugTarget();
+            if (!(this.distanceToCamera(pathNode) > 40.0F)) {
+                DebugRenderer.m_6081733(
+                    new Box(pathNode.x + 0.25F, pathNode.y + 0.25F, pathNode.z + 0.25, pathNode.x + 0.75F, pathNode.y + 0.75F, pathNode.z + 0.75F)
+                        .moved(-this.x, -this.y, -this.z),
+                    0.0F,
+                    1.0F,
+                    0.0F,
+                    0.5F
+                );
+
+                for (int i = 0; i < path.length(); i++) {
+                    PathNode pathNode2 = path.getNode(i);
+                    if (!(this.distanceToCamera(pathNode2) > 40.0F)) {
+                        float g = i == path.getCurrentIndex() ? 1.0F : 0.0F;
+                        float h = i == path.getCurrentIndex() ? 0.0F : 1.0F;
+                        DebugRenderer.m_6081733(
+                            new Box(
+                                    pathNode2.x + 0.5F - f,
+                                    pathNode2.y + 0.01F * i,
+                                    pathNode2.z + 0.5F - f,
+                                    pathNode2.x + 0.5F + f,
+                                    pathNode2.y + 0.25F + 0.01F * i,
+                                    pathNode2.z + 0.5F + f
+                                )
+                                .moved(-this.x, -this.y, -this.z),
+                            g,
+                            0.0F,
+                            h,
+                            0.5F
+                        );
+                    }
+                }
+            }
+        }
+
+        for (Integer integer2 : this.paths.keySet()) {
+            Path path2 = this.paths.get(integer2);
+
+            for (PathNode pathNode3 : path2.getClosed()) {
+                if (!(this.distanceToCamera(pathNode3) > 40.0F)) {
+                    DebugRenderer.m_5314584(String.format("%s", pathNode3.type), pathNode3.x + 0.5, pathNode3.y + 0.75, pathNode3.z + 0.5, -65536);
+                    DebugRenderer.m_5314584(
+                        String.format(Locale.ROOT, "%.2f", pathNode3.f_7376914), pathNode3.x + 0.5, pathNode3.y + 0.25, pathNode3.z + 0.5, -65536
+                    );
+                }
+            }
+
+            for (PathNode pathNode4 : path2.getOpen()) {
+                if (!(this.distanceToCamera(pathNode4) > 40.0F)) {
+                    DebugRenderer.m_5314584(String.format("%s", pathNode4.type), pathNode4.x + 0.5, pathNode4.y + 0.75, pathNode4.z + 0.5, -16776961);
+                    DebugRenderer.m_5314584(
+                        String.format(Locale.ROOT, "%.2f", pathNode4.f_7376914), pathNode4.x + 0.5, pathNode4.y + 0.25, pathNode4.z + 0.5, -16776961
+                    );
+                }
+            }
+
+            for (int j = 0; j < path2.length(); j++) {
+                PathNode pathNode5 = path2.getNode(j);
+                if (!(this.distanceToCamera(pathNode5) > 40.0F)) {
+                    DebugRenderer.m_5314584(String.format("%s", pathNode5.type), pathNode5.x + 0.5, pathNode5.y + 0.75, pathNode5.z + 0.5, -1);
+                    DebugRenderer.m_5314584(
+                        String.format(Locale.ROOT, "%.2f", pathNode5.f_7376914), pathNode5.x + 0.5, pathNode5.y + 0.25, pathNode5.z + 0.5, -1
+                    );
+                }
+            }
+        }
+
+        for (Integer integer3 : this.startTimes.keySet().toArray(new Integer[0])) {
+            if (l - this.startTimes.get(integer3) > 20000L) {
+                this.paths.remove(integer3);
+                this.startTimes.remove(integer3);
+            }
         }
     }
 

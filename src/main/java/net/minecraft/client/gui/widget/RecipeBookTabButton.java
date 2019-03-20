@@ -70,7 +70,7 @@ public class RecipeBookTabButton extends ToggleButton {
         }
 
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.drawTexture(m, this.y, k, l, this.width, this.height);
+        this.blit(m, this.y, k, l, this.width, this.height);
         GlStateManager.enableDepthTest();
         Lighting.turnOnGui();
         GlStateManager.disableLighting();

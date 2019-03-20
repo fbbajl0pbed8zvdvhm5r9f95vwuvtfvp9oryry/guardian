@@ -47,9 +47,9 @@ public class C_3887502 extends C_0729582 implements C_0984390<C_7635472> {
     }
 
     @Override
-    public void close() {
+    public void onClose() {
         this.minecraft.player.closeMenu();
-        super.close();
+        super.onClose();
     }
 
     @Override
@@ -63,13 +63,13 @@ public class C_3887502 extends C_0729582 implements C_0984390<C_7635472> {
         if (this.minecraft.player.canModifyWorld()) {
             this.addButton(new C_0818095(this.width / 2 - 100, 196, 98, 20, I18n.translate("gui.done")) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     C_3887502.this.minecraft.openScreen(null);
                 }
             });
             this.addButton(new C_0818095(this.width / 2 + 2, 196, 98, 20, I18n.translate("lectern.take_book")) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     C_3887502.this.m_6529492(3);
                 }
             });
@@ -107,7 +107,7 @@ public class C_3887502 extends C_0729582 implements C_0984390<C_7635472> {
     }
 
     @Override
-    public boolean shouldPauseGame() {
+    public boolean isPauseScreen() {
         return false;
     }
 

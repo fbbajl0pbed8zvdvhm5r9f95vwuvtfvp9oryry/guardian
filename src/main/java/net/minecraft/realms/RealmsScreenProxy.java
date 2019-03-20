@@ -7,56 +7,66 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.ItemStack;
-import net.minecraft.unmapped.C_4446418;
-import net.minecraft.unmapped.C_5708222;
+import net.minecraft.resource.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsScreenProxy extends Screen {
-    private final RealmsScreen delegate;
-    private static final Logger f_2051766 = LogManager.getLogger();
+    private final RealmsScreen screen;
+    private static final Logger LOGGER = LogManager.getLogger();
 
     public RealmsScreenProxy(RealmsScreen realmsScreen) {
-        this.delegate = realmsScreen;
+        this.screen = realmsScreen;
     }
 
-    public RealmsScreen getDelegate() {
-        return this.delegate;
+    public RealmsScreen getScreen() {
+        return this.screen;
     }
 
     @Override
     public void init(Minecraft minecraft, int i, int j) {
-        this.delegate.init(minecraft, i, j);
+        this.screen.init(minecraft, i, j);
         super.init(minecraft, i, j);
     }
 
     @Override
-    protected void init() {
-        this.delegate.init();
+    public void init() {
+        this.screen.init();
         super.init();
     }
 
     public void drawCenteredString(String string, int i, int j, int k) {
-        super.drawCenteredString(this.textRenderer, string, i, j, k);
+        super.drawCenteredString(this.font, string, i, j, k);
     }
 
-    public void m_2736672(String string, int i, int j, int k, boolean bl) {
+    public void drawString(String string, int i, int j, int k, boolean bl) {
         if (bl) {
-            super.drawString(this.textRenderer, string, i, j, k);
+            super.drawString(this.font, string, i, j, k);
         } else {
-            this.textRenderer.draw(string, i, j, k);
+            this.font.draw(string, i, j, k);
         }
     }
 
     @Override
-    public void drawTexture(int i, int j, int k, int l, int m, int n) {
-        this.delegate.blit(i, j, k, l, m, n);
-        super.drawTexture(i, j, k, l, m, n);
+    public void blit(int i, int j, int k, int l, int m, int n) {
+        this.screen.blit(i, j, k, l, m, n);
+        super.blit(i, j, k, l, m, n);
+    }
+
+    public static void blit(int i, int j, float f, float g, int k, int l, int m, int n, float h, float o) {
+        GuiElement.blit(i, j, f, g, k, l, m, n, h, o);
+    }
+
+    public static void blit(int i, int j, float f, float g, int k, int l, float h, float m) {
+        GuiElement.blit(i, j, f, g, k, l, h, m);
     }
 
     @Override
@@ -70,8 +80,8 @@ public class RealmsScreenProxy extends Screen {
     }
 
     @Override
-    public boolean shouldPauseGame() {
-        return super.shouldPauseGame();
+    public boolean isPauseScreen() {
+        return super.isPauseScreen();
     }
 
     @Override
@@ -81,7 +91,7 @@ public class RealmsScreenProxy extends Screen {
 
     @Override
     public void render(int i, int j, float f) {
-        this.delegate.render(i, j, f);
+        this.screen.render(i, j, f);
     }
 
     @Override
@@ -99,111 +109,150 @@ public class RealmsScreenProxy extends Screen {
         super.renderTooltip(list, i, j);
     }
 
+    public static void bindFace(String string) {
+        Identifier identifier = ClientPlayerEntity.getSkinTextureLocation(string);
+        if (identifier == null) {
+            identifier = ClientPlayerEntity.getSkinTextureLocation("default");
+        }
+
+        ClientPlayerEntity.loadSkinTexture(identifier, string);
+        Minecraft.getInstance().getTextureManager().bind(identifier);
+    }
+
+    public static void bind(String string) {
+        Identifier identifier = new Identifier(string);
+        Minecraft.getInstance().getTextureManager().bind(identifier);
+    }
+
     @Override
     public void tick() {
-        this.delegate.tick();
+        this.screen.tick();
         super.tick();
     }
 
-    public int getFontHeight() {
+    public int width() {
+        return this.width;
+    }
+
+    public int height() {
+        return this.height;
+    }
+
+    public int fontLineHeight() {
         return 9;
     }
 
-    public int m_9389924(String string) {
-        return this.textRenderer.getWidth(string);
+    public int fontWidth(String string) {
+        return this.font.getWidth(string);
     }
 
-    public void m_3012027(String string, int i, int j, int k) {
-        this.textRenderer.drawWithShadow(string, i, j, k);
+    public void fontDrawShadow(String string, int i, int j, int k) {
+        this.font.drawWithShadow(string, i, j, k);
     }
 
-    public List<String> wrapLines(String string, int i) {
-        return this.textRenderer.split(string, i);
+    public List<String> fontSplit(String string, int i) {
+        return this.font.split(string, i);
     }
 
-    public void m_3196148() {
+    public void childrenClear() {
         this.children.clear();
     }
 
-    public void m_5349413(RealmsGuiEventListener realmsGuiEventListener) {
-        if (this.m_0783198(realmsGuiEventListener) || !this.children.add(realmsGuiEventListener.getProxy())) {
-            f_2051766.error("Tried to add the same widget multiple times: " + realmsGuiEventListener);
+    public void addWidget(RealmsGuiEventListener realmsGuiEventListener) {
+        if (this.hasWidget(realmsGuiEventListener) || !this.children.add(realmsGuiEventListener.getProxy())) {
+            LOGGER.error("Tried to add the same widget multiple times: " + realmsGuiEventListener);
         }
     }
 
-    public void m_3806739(RealmsGuiEventListener realmsGuiEventListener) {
-        if (!this.m_0783198(realmsGuiEventListener) || !this.children.remove(realmsGuiEventListener.getProxy())) {
-            f_2051766.error("Tried to add the same widget multiple times: " + realmsGuiEventListener);
+    public void removeWidget(RealmsGuiEventListener realmsGuiEventListener) {
+        if (!this.hasWidget(realmsGuiEventListener) || !this.children.remove(realmsGuiEventListener.getProxy())) {
+            LOGGER.error("Tried to add the same widget multiple times: " + realmsGuiEventListener);
         }
     }
 
-    public boolean m_0783198(RealmsGuiEventListener realmsGuiEventListener) {
+    public boolean hasWidget(RealmsGuiEventListener realmsGuiEventListener) {
         return this.children.contains(realmsGuiEventListener.getProxy());
     }
 
-    public void removeButton(C_5708222<?> c_5708222) {
-        this.addButton(c_5708222.getProxy());
+    public void buttonsAdd(AbstractRealmsButton<?> abstractRealmsButton) {
+        this.addButton(abstractRealmsButton.getProxy());
     }
 
-    public List<C_5708222<?>> getButtons() {
-        List<C_5708222<?>> list = Lists.newArrayListWithExpectedSize(this.buttons.size());
+    public List<AbstractRealmsButton<?>> buttons() {
+        List<AbstractRealmsButton<?>> list = Lists.newArrayListWithExpectedSize(this.buttons.size());
 
         for (ButtonWidget buttonWidget : this.buttons) {
-            list.add(((C_4446418)buttonWidget).get());
+            list.add(((RealmsAbstractButtonProxy)buttonWidget).getButton());
         }
 
         return list;
     }
 
-    public void m_0149242() {
+    public void buttonsClear() {
         Set<GuiEventListener> set = Sets.newHashSet(this.buttons);
         this.children.removeIf(set::contains);
         this.buttons.clear();
     }
 
-    public void m_1281256(RealmsButton realmsButton) {
+    public void removeButton(RealmsButton realmsButton) {
         this.children.remove(realmsButton.getProxy());
         this.buttons.remove(realmsButton.getProxy());
     }
 
+    public RealmsEditBox newEditBox(int i, int j, int k, int l, int m) {
+        return new RealmsEditBox(i, j, k, l, m);
+    }
+
     @Override
     public boolean mouseClicked(double d, double e, int i) {
-        return this.delegate.mouseClicked(d, e, i) ? true : m_7690805(this, d, e, i);
+        return this.screen.mouseClicked(d, e, i) ? true : access$001(this, d, e, i);
     }
 
     @Override
     public boolean mouseReleased(double d, double e, int i) {
-        return this.delegate.mouseReleased(d, e, i);
+        return this.screen.mouseReleased(d, e, i);
     }
 
     @Override
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        return this.delegate.mouseDragged(d, e, i, f, g) ? true : super.mouseDragged(d, e, i, f, g);
+        return this.screen.mouseDragged(d, e, i, f, g) ? true : super.mouseDragged(d, e, i, f, g);
     }
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        return this.delegate.keyPressed(i, j, k) ? true : super.keyPressed(i, j, k);
+        return this.screen.keyPressed(i, j, k) ? true : super.keyPressed(i, j, k);
     }
 
     @Override
     public boolean charTyped(char c, int i) {
-        return this.delegate.charTyped(c, i) ? true : super.charTyped(c, i);
+        return this.screen.charTyped(c, i) ? true : super.charTyped(c, i);
     }
 
     @Override
     public void confirmResult(boolean bl, int i) {
-        this.delegate.confirmResult(bl, i);
+        this.screen.confirmResult(bl, i);
     }
 
     @Override
     public void removed() {
-        this.delegate.removed();
+        this.screen.removed();
         super.removed();
     }
 
-    public int m_6114989(String string, int i, int j, int k, boolean bl) {
-        return bl ? this.textRenderer.drawWithShadow(string, i, j, k) : this.textRenderer.draw(string, i, j, k);
+    public static String getLocalizedString(String string) {
+        return I18n.translate(string);
+    }
+
+    public static String getLocalizedString(String string, Object... objects) {
+        return I18n.translate(string, objects);
+    }
+
+    public RealmsAnvilLevelStorageSource getLevelStorageSource() {
+        return new RealmsAnvilLevelStorageSource(Minecraft.getInstance().getWorldStorageSource());
+    }
+
+    public int draw(String string, int i, int j, int k, boolean bl) {
+        return bl ? this.font.drawWithShadow(string, i, j, k) : this.font.draw(string, i, j, k);
     }
 }
 

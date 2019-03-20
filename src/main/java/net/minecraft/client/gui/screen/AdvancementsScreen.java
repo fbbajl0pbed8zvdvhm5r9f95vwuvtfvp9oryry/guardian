@@ -108,9 +108,9 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         if (advancementsTab == null) {
             fill(k + 9, l + 18, k + 9 + 234, l + 18 + 113, -16777216);
             String string = I18n.translate("advancements.empty");
-            int m = this.textRenderer.getWidth(string);
-            this.textRenderer.draw(string, k + 9 + 117 - m / 2, l + 18 + 56 - 9 / 2, -1);
-            this.textRenderer.draw(":(", k + 9 + 117 - this.textRenderer.getWidth(":(") / 2, l + 18 + 113 - 9, -1);
+            int m = this.font.getWidth(string);
+            this.font.draw(string, k + 9 + 117 - m / 2, l + 18 + 56 - 9 / 2, -1);
+            this.font.draw(":(", k + 9 + 117 - this.font.getWidth(":(") / 2, l + 18 + 113 - 9, -1);
         } else {
             GlStateManager.pushMatrix();
             GlStateManager.translatef(k + 9, l + 18, -400.0F);
@@ -127,7 +127,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         GlStateManager.enableBlend();
         Lighting.turnOff();
         this.minecraft.getTextureManager().bind(WINDOW_TEXTURE);
-        this.drawTexture(i, j, 0, 0, 252, 140);
+        this.blit(i, j, 0, 0, 252, 140);
         if (this.tabs.size() > 1) {
             this.minecraft.getTextureManager().bind(TABS_TEXTURE);
 
@@ -151,7 +151,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             GlStateManager.disableBlend();
         }
 
-        this.textRenderer.draw(I18n.translate("gui.advancements"), i + 8, j + 6, 4210752);
+        this.font.draw(I18n.translate("gui.advancements"), i + 8, j + 6, 4210752);
     }
 
     private void renderTooltips(int i, int j, int k, int l) {

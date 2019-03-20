@@ -126,7 +126,7 @@ public class SpectatorMenu {
         @Override
         public void render(float f, int i) {
             Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_WIDGETS_LOCATION);
-            GuiElement.drawTexture(0, 0, 128.0F, 0.0F, 16, 16, 256.0F, 256.0F);
+            GuiElement.blit(0, 0, 128.0F, 0.0F, 16, 16, 256.0F, 256.0F);
         }
 
         @Override
@@ -159,9 +159,9 @@ public class SpectatorMenu {
         public void render(float f, int i) {
             Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_WIDGETS_LOCATION);
             if (this.slot < 0) {
-                GuiElement.drawTexture(0, 0, 144.0F, 0.0F, 16, 16, 256.0F, 256.0F);
+                GuiElement.blit(0, 0, 144.0F, 0.0F, 16, 16, 256.0F, 256.0F);
             } else {
-                GuiElement.drawTexture(0, 0, 160.0F, 0.0F, 16, 16, 256.0F, 256.0F);
+                GuiElement.blit(0, 0, 160.0F, 0.0F, 16, 16, 256.0F, 256.0F);
             }
         }
 

@@ -38,7 +38,7 @@ public class FrostWalkerEnchantment extends Enchantment {
             BlockPos.Mutable mutable = new BlockPos.Mutable();
 
             for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-f, -1.0, -f), blockPos.add(f, -1.0, f))) {
-                if (blockPos2.squaredDistanceToCenter(livingEntity.x, livingEntity.y, livingEntity.z) <= f * f) {
+                if (blockPos2.m_6350174(livingEntity.m_1784731(), f)) {
                     mutable.set(blockPos2.getX(), blockPos2.getY() + 1, blockPos2.getZ());
                     BlockState blockState2 = world.getBlockState(mutable);
                     if (blockState2.isAir()) {

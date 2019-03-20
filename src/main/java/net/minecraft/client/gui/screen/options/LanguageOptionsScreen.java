@@ -39,7 +39,7 @@ public class LanguageOptionsScreen extends Screen {
                 this.width / 2 - 155, this.height - 38, 150, 20, Option.FORCE_UNICODE_FONT, Option.FORCE_UNICODE_FONT.m_1698520(this.options)
             ) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     Option.FORCE_UNICODE_FONT.m_4316885(LanguageOptionsScreen.this.options);
                     LanguageOptionsScreen.this.options.save();
                     this.setMessage(Option.FORCE_UNICODE_FONT.m_1698520(LanguageOptionsScreen.this.options));
@@ -50,16 +50,16 @@ public class LanguageOptionsScreen extends Screen {
         this.doneButton = this.addButton(
             new C_0818095(this.width / 2 - 155 + 160, this.height - 38, 150, 20, I18n.translate("gui.done")) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     if (LanguageOptionsScreen.this.f_3718766 > -1) {
                         LanguageOptionsScreen.C_1427824 c_1427824 = LanguageOptionsScreen.this.languageSelectionListWidget
-                            .getChildren()
+                            .children()
                             .get(LanguageOptionsScreen.this.f_3718766);
                         if (!c_1427824.f_1822943.getCode().equals(LanguageOptionsScreen.this.languageManager.getLanguage().getCode())) {
                             LanguageOptionsScreen.this.languageManager.setLanguage(c_1427824.f_1822943);
                             LanguageOptionsScreen.this.options.language = c_1427824.f_1822943.getCode();
                             LanguageOptionsScreen.this.minecraft.reloadResources();
-                            LanguageOptionsScreen.this.textRenderer.setBidirectional(LanguageOptionsScreen.this.languageManager.isBidirectional());
+                            LanguageOptionsScreen.this.font.setBidirectional(LanguageOptionsScreen.this.languageManager.isBidirectional());
                             LanguageOptionsScreen.this.doneButton.setMessage(I18n.translate("gui.done"));
                             LanguageOptionsScreen.this.f_3258648.setMessage(Option.FORCE_UNICODE_FONT.m_1698520(LanguageOptionsScreen.this.options));
                             LanguageOptionsScreen.this.options.save();
@@ -80,8 +80,8 @@ public class LanguageOptionsScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.languageSelectionListWidget.render(i, j, f);
-        this.drawCenteredString(this.textRenderer, I18n.translate("options.language"), this.width / 2, 16, 16777215);
-        this.drawCenteredString(this.textRenderer, "(" + I18n.translate("options.languageWarning") + ")", this.width / 2, this.height - 56, 8421504);
+        this.drawCenteredString(this.font, I18n.translate("options.language"), this.width / 2, 16, 16777215);
+        this.drawCenteredString(this.font, "(" + I18n.translate("options.languageWarning") + ")", this.width / 2, this.height - 56, 8421504);
         super.render(i, j, f);
     }
 
@@ -95,11 +95,11 @@ public class LanguageOptionsScreen extends Screen {
 
         @Override
         public void render(int i, int j, int k, int l, boolean bl, float f) {
-            LanguageOptionsScreen.this.textRenderer.setBidirectional(true);
+            LanguageOptionsScreen.this.font.setBidirectional(true);
             LanguageOptionsScreen.this.drawCenteredString(
-                LanguageOptionsScreen.this.textRenderer, this.f_1822943.toString(), LanguageOptionsScreen.this.width / 2, this.getY() + 1, 16777215
+                LanguageOptionsScreen.this.font, this.f_1822943.toString(), LanguageOptionsScreen.this.width / 2, this.getY() + 1, 16777215
             );
-            LanguageOptionsScreen.this.textRenderer.setBidirectional(LanguageOptionsScreen.this.languageManager.getLanguage().isBidirectional());
+            LanguageOptionsScreen.this.font.setBidirectional(LanguageOptionsScreen.this.languageManager.getLanguage().isBidirectional());
         }
 
         @Override
@@ -113,7 +113,7 @@ public class LanguageOptionsScreen extends Screen {
         }
 
         private void m_7925060() {
-            LanguageOptionsScreen.this.f_3718766 = this.list.getChildren().indexOf(this);
+            LanguageOptionsScreen.this.f_3718766 = this.list.children().indexOf(this);
         }
     }
 
@@ -131,25 +131,25 @@ public class LanguageOptionsScreen extends Screen {
             }
 
             if (LanguageOptionsScreen.this.f_3718766 >= 0) {
-                this.scrollToEntry(LanguageOptionsScreen.this.f_3718766);
+                this.centerScrollOn(LanguageOptionsScreen.this.f_3718766);
             }
         }
 
         @Override
-        protected boolean isEntrySelected(int i) {
+        protected boolean isSelectedItem(int i) {
             return i == LanguageOptionsScreen.this.f_3718766;
         }
 
         @Override
-        public boolean m_9957849() {
+        public boolean isPartOfFocusCycle() {
             return true;
         }
 
         @Override
-        protected void m_4868929(int i) {
-            LanguageOptionsScreen.this.f_3718766 = MathHelper.clamp(LanguageOptionsScreen.this.f_3718766 + i, 0, this.size() - 1);
+        protected void moveSelection(int i) {
+            LanguageOptionsScreen.this.f_3718766 = MathHelper.clamp(LanguageOptionsScreen.this.f_3718766 + i, 0, this.getItemCount() - 1);
             if (LanguageOptionsScreen.this.f_3718766 >= 0) {
-                this.m_2598063(this.getChildren().get(LanguageOptionsScreen.this.f_3718766));
+                this.m_2598063(this.children().get(LanguageOptionsScreen.this.f_3718766));
             }
         }
 
@@ -159,14 +159,14 @@ public class LanguageOptionsScreen extends Screen {
         }
 
         @Override
-        public void changeFocus(boolean bl) {
-            if (bl && LanguageOptionsScreen.this.f_3718766 < 0 && this.size() > 0) {
+        public void onFocusChanged(boolean bl) {
+            if (bl && LanguageOptionsScreen.this.f_3718766 < 0 && this.getItemCount() > 0) {
                 LanguageOptionsScreen.this.f_3718766 = 0;
             }
         }
 
         @Override
-        protected boolean m_5773187() {
+        protected boolean isFocused() {
             return LanguageOptionsScreen.this.getFocused() == this;
         }
     }

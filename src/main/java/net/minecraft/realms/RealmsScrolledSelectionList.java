@@ -3,14 +3,13 @@ package net.minecraft.realms;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiEventListener;
-import net.minecraft.unmapped.C_4760572;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsScrolledSelectionList extends RealmsGuiEventListener {
-    private final C_4760572 proxy;
+    private final RealmsScrolledSelectionListProxy proxy;
 
     public RealmsScrolledSelectionList(int i, int j, int k, int l, int m) {
-        this.proxy = new C_4760572(this, i, j, k, l, m);
+        this.proxy = new RealmsScrolledSelectionListProxy(this, i, j, k, l, m);
     }
 
     public void render(int i, int j, float f) {
@@ -18,7 +17,7 @@ public abstract class RealmsScrolledSelectionList extends RealmsGuiEventListener
     }
 
     public int width() {
-        return this.proxy.m_2011993();
+        return this.proxy.getWidth();
     }
 
     protected void renderItem(int i, int j, int k, int l, Tezzelator tezzelator, int m, int n) {
@@ -48,7 +47,7 @@ public abstract class RealmsScrolledSelectionList extends RealmsGuiEventListener
     }
 
     public int getScrollbarPosition() {
-        return this.proxy.m_2011993() / 2 + 124;
+        return this.proxy.getWidth() / 2 + 124;
     }
 
     public void scroll(int i) {
@@ -56,7 +55,7 @@ public abstract class RealmsScrolledSelectionList extends RealmsGuiEventListener
     }
 
     public int getScroll() {
-        return this.proxy.getScrollAmount();
+        return this.proxy.getScroll();
     }
 
     protected void renderList(int i, int j, int k, int l) {

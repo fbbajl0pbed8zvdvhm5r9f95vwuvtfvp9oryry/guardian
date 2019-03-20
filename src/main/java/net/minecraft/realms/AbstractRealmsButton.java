@@ -1,27 +1,27 @@
-package net.minecraft.unmapped;
+package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 
 @Environment(EnvType.CLIENT)
-public abstract class C_5708222<P extends ButtonWidget & C_4446418<?>> {
+public abstract class AbstractRealmsButton<P extends ButtonWidget & RealmsAbstractButtonProxy<?>> {
     public abstract P getProxy();
 
     public boolean active() {
-        return this.getProxy().m_8905958();
+        return this.getProxy().active();
     }
 
     public void active(boolean bl) {
-        this.getProxy().m_1812825(bl);
+        this.getProxy().active(bl);
     }
 
     public boolean isVisible() {
-        return this.getProxy().m_6071077();
+        return this.getProxy().isVisible();
     }
 
     public void setVisible(boolean bl) {
-        this.getProxy().m_2346325(bl);
+        this.getProxy().setVisible(bl);
     }
 
     public void render(int i, int j, float f) {
@@ -29,7 +29,7 @@ public abstract class C_5708222<P extends ButtonWidget & C_4446418<?>> {
     }
 
     public void blit(int i, int j, int k, int l, int m, int n) {
-        this.getProxy().drawTexture(i, j, k, l, m, n);
+        this.getProxy().blit(i, j, k, l, m, n);
     }
 }
 

@@ -33,8 +33,12 @@ public class BannerDuplicateRecipe extends CustomRecipe {
                     return false;
                 }
 
-                boolean bl = BannerBlockEntity.getPatternCount(itemStack3) > 0;
-                if (bl) {
+                int j = BannerBlockEntity.getPatternCount(itemStack3);
+                if (j > 6) {
+                    return false;
+                }
+
+                if (j > 0) {
                     if (itemStack != null) {
                         return false;
                     }
@@ -56,10 +60,13 @@ public class BannerDuplicateRecipe extends CustomRecipe {
     public ItemStack getResult(CraftingInventory craftingInventory) {
         for (int i = 0; i < craftingInventory.getSize(); i++) {
             ItemStack itemStack = craftingInventory.getItem(i);
-            if (!itemStack.isEmpty() && BannerBlockEntity.getPatternCount(itemStack) > 0) {
-                ItemStack itemStack2 = itemStack.copy();
-                itemStack2.setSize(1);
-                return itemStack2;
+            if (!itemStack.isEmpty()) {
+                int j = BannerBlockEntity.getPatternCount(itemStack);
+                if (j > 0 && j <= 6) {
+                    ItemStack itemStack2 = itemStack.copy();
+                    itemStack2.setSize(1);
+                    return itemStack2;
+                }
             }
         }
 

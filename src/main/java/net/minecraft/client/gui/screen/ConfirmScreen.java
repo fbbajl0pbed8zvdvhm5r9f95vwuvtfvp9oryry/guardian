@@ -42,28 +42,28 @@ public class ConfirmScreen extends Screen {
         super.init();
         this.addButton(new C_0818095(this.width / 2 - 155, this.height / 6 + 96, 150, 20, this.confirmText) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 ConfirmScreen.this.listener.confirmResult(true, ConfirmScreen.this.id);
             }
         });
         this.addButton(new C_0818095(this.width / 2 - 155 + 160, this.height / 6 + 96, 150, 20, this.abortText) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 ConfirmScreen.this.listener.confirmResult(false, ConfirmScreen.this.id);
             }
         });
         this.descriptionLines.clear();
-        this.descriptionLines.addAll(this.textRenderer.split(this.description, this.width - 50));
+        this.descriptionLines.addAll(this.font.split(this.description, this.width - 50));
     }
 
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 70, 16777215);
+        this.drawCenteredString(this.font, this.title, this.width / 2, 70, 16777215);
         int k = 90;
 
         for (String string : this.descriptionLines) {
-            this.drawCenteredString(this.textRenderer, string, this.width / 2, k, 16777215);
+            this.drawCenteredString(this.font, string, this.width / 2, k, 16777215);
             k += 9;
         }
 

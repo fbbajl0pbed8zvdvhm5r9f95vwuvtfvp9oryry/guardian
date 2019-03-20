@@ -228,6 +228,10 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
                 ProgramManager.createInstance();
             }
 
+            if (this.entityOutline != null) {
+                this.entityOutline.close();
+            }
+
             Identifier identifier = new Identifier("shaders/post/entity_outline.json");
 
             try {
@@ -997,6 +1001,7 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
 
         GlStateManager.depthMask(true);
         GlStateManager.enableTexture();
+        GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();
     }
 
@@ -1776,18 +1781,6 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
         bufferBuilder.vertex(g, h, f).color(j, k, l, 0.0F).nextVertex();
         bufferBuilder.vertex(g, e, f).color(j, k, l, m).nextVertex();
         bufferBuilder.vertex(g, e, f).color(j, k, l, 0.0F).nextVertex();
-    }
-
-    public static void renderShape(Box box, float f, float g, float h, float i) {
-        renderShape(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, f, g, h, i);
-    }
-
-    public static void renderShape(double d, double e, double f, double g, double h, double i, float j, float k, float l, float m) {
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
-        addVerticesForShape(bufferBuilder, d, e, f, g, h, i, j, k, l, m);
-        tessellator.end();
     }
 
     public static void addVerticesForShape(

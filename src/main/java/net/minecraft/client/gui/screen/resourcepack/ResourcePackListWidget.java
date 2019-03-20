@@ -14,8 +14,8 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
     public ResourcePackListWidget(Minecraft minecraft, int i, int j) {
         super(minecraft, i, j, 32, j - 55 + 4, 36);
         this.minecraft = minecraft;
-        this.centerAlongY = false;
-        this.setHeader(true, (int)(9.0F * 1.5F));
+        this.centerListVertically = false;
+        this.setRenderHeader(true, (int)(9.0F * 1.5F));
     }
 
     @Override

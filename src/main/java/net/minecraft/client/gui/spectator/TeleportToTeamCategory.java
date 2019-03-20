@@ -52,7 +52,7 @@ public class TeleportToTeamCategory implements SpectatorMenuCategory, SpectatorM
     @Override
     public void render(float f, int i) {
         Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_WIDGETS_LOCATION);
-        GuiElement.drawTexture(0, 0, 16.0F, 0.0F, 16, 16, 256.0F, 256.0F);
+        GuiElement.blit(0, 0, 16.0F, 0.0F, 16, 16, 256.0F, 256.0F);
     }
 
     @Override
@@ -114,8 +114,8 @@ public class TeleportToTeamCategory implements SpectatorMenuCategory, SpectatorM
 
             Minecraft.getInstance().getTextureManager().bind(this.textures);
             GlStateManager.color4f(f, f, f, i / 255.0F);
-            GuiElement.drawTexture(2, 2, 8.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
-            GuiElement.drawTexture(2, 2, 40.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
+            GuiElement.blit(2, 2, 8.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
+            GuiElement.blit(2, 2, 40.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
         }
 
         @Override

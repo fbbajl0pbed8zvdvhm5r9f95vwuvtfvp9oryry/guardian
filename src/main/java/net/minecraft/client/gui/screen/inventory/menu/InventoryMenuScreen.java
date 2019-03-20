@@ -163,11 +163,11 @@ public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Scree
 
     private void drawItem(ItemStack itemStack, int i, int j, String string) {
         GlStateManager.translatef(0.0F, 0.0F, 32.0F);
-        this.drawOffset = 200.0F;
+        this.blitOffset = 200.0F;
         this.itemRenderer.zOffset = 200.0F;
         this.itemRenderer.renderGuiItem(itemStack, i, j);
-        this.itemRenderer.renderGuiItemDecorations(this.textRenderer, itemStack, i, j - (this.touchDraggedItem.isEmpty() ? 0 : 8), string);
-        this.drawOffset = 0.0F;
+        this.itemRenderer.renderGuiItemDecorations(this.font, itemStack, i, j - (this.touchDraggedItem.isEmpty() ? 0 : 8), string);
+        this.blitOffset = 0.0F;
         this.itemRenderer.zOffset = 0.0F;
     }
 
@@ -209,7 +209,7 @@ public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Scree
             }
         }
 
-        this.drawOffset = 100.0F;
+        this.blitOffset = 100.0F;
         this.itemRenderer.zOffset = 100.0F;
         if (itemStack.isEmpty() && inventorySlot.isActive()) {
             String string2 = inventorySlot.getTexture();
@@ -217,7 +217,7 @@ public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Scree
                 TextureAtlasSprite textureAtlasSprite = this.minecraft.getBlocksAtlas().getSprite(string2);
                 GlStateManager.disableLighting();
                 this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
-                this.drawSprite(i, j, textureAtlasSprite, 16, 16);
+                this.blit(i, j, textureAtlasSprite, 16, 16);
                 GlStateManager.enableLighting();
                 bl2 = true;
             }
@@ -230,11 +230,11 @@ public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Scree
 
             GlStateManager.enableDepthTest();
             this.itemRenderer.renderGuiItem(this.minecraft.player, itemStack, i, j);
-            this.itemRenderer.renderGuiItemDecorations(this.textRenderer, itemStack, i, j, string);
+            this.itemRenderer.renderGuiItemDecorations(this.font, itemStack, i, j, string);
         }
 
         this.itemRenderer.zOffset = 0.0F;
-        this.drawOffset = 0.0F;
+        this.blitOffset = 0.0F;
     }
 
     private void updateDraggedStackRemainder() {
@@ -416,7 +416,7 @@ public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Scree
         }
 
         if (this.isDoubleClicking && inventorySlot != null && i == 0 && this.menu.canRemoveForPickupAll(ItemStack.EMPTY, inventorySlot)) {
-            if (isShiftDown()) {
+            if (hasShiftDown()) {
                 if (!this.shiftClickedItem.isEmpty()) {
                     for (InventorySlot inventorySlot2 : this.menu.slots) {
                         if (inventorySlot2 != null
@@ -552,7 +552,7 @@ public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Scree
             if (this.minecraft.options.pickItemKey.matches(i, j)) {
                 this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, 0, ActionType.CLONE);
             } else if (this.minecraft.options.dropKey.matches(i, j)) {
-                this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, isControlDown() ? 1 : 0, ActionType.THROW);
+                this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, hasControlDown() ? 1 : 0, ActionType.THROW);
             }
         }
 
@@ -580,7 +580,7 @@ public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Scree
     }
 
     @Override
-    public boolean shouldPauseGame() {
+    public boolean isPauseScreen() {
         return false;
     }
 

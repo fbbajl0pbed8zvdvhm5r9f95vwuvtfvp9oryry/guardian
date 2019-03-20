@@ -5,7 +5,6 @@ import com.mojang.datafixers.types.JsonOps;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.screen.CustomizeFlatWorldScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -14,11 +13,11 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.unmapped.C_0818095;
 import net.minecraft.unmapped.C_2330444;
+import net.minecraft.unmapped.C_6865188;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.gen.WorldGeneratorType;
-import net.minecraft.world.storage.WorldStorageSource;
 import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
@@ -50,32 +49,6 @@ public class CreateWorldScreen extends Screen {
     private String worldName;
     private int generatorType;
     public NbtCompound generatorOptions = new NbtCompound();
-    private static final String[] ILLEGAL_FOLDER_NAMES = new String[]{
-        "CON",
-        "COM",
-        "PRN",
-        "AUX",
-        "CLOCK$",
-        "NUL",
-        "COM1",
-        "COM2",
-        "COM3",
-        "COM4",
-        "COM5",
-        "COM6",
-        "COM7",
-        "COM8",
-        "COM9",
-        "LPT1",
-        "LPT2",
-        "LPT3",
-        "LPT4",
-        "LPT5",
-        "LPT6",
-        "LPT7",
-        "LPT8",
-        "LPT9"
-    };
 
     public CreateWorldScreen(Screen screen) {
         this.parent = screen;
@@ -92,7 +65,7 @@ public class CreateWorldScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.displayNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
+        this.displayNameField = new TextFieldWidget(this.font, this.width / 2 - 100, 60, 200, 20);
         this.displayNameField.setText(this.worldName);
         this.displayNameField.setResponder(string -> {
             this.worldName = string;
@@ -102,7 +75,7 @@ public class CreateWorldScreen extends Screen {
         this.children.add(this.displayNameField);
         this.gameMode = this.addButton(new C_0818095(this.width / 2 - 75, 115, 150, 20, I18n.translate("selectWorld.gameMode")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 if ("survival".equals(CreateWorldScreen.this.gameModeName)) {
                     if (!CreateWorldScreen.this.cheatsEnabled) {
                         CreateWorldScreen.this.allowCommands = false;
@@ -140,13 +113,13 @@ public class CreateWorldScreen extends Screen {
                 CreateWorldScreen.this.updateSettingsLabels();
             }
         });
-        this.seedField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
+        this.seedField = new TextFieldWidget(this.font, this.width / 2 - 100, 60, 200, 20);
         this.seedField.setText(this.seed);
         this.seedField.setResponder(string -> this.seed = this.seedField.getText());
         this.children.add(this.seedField);
         this.generateStructures = this.addButton(new C_0818095(this.width / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.mapFeatures")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CreateWorldScreen.this.structures = !CreateWorldScreen.this.structures;
                 CreateWorldScreen.this.updateSettingsLabels();
             }
@@ -154,7 +127,7 @@ public class CreateWorldScreen extends Screen {
         this.generateStructures.visible = false;
         this.mapTypeButton = this.addButton(new C_0818095(this.width / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.mapType")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CreateWorldScreen.this.generatorType++;
                 if (CreateWorldScreen.this.generatorType >= WorldGeneratorType.BY_ID.length) {
                     CreateWorldScreen.this.generatorType = 0;
@@ -175,7 +148,7 @@ public class CreateWorldScreen extends Screen {
         this.mapTypeButton.visible = false;
         this.customizeButton = this.addButton(new C_0818095(this.width / 2 + 5, 120, 150, 20, I18n.translate("selectWorld.customizeType")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 if (WorldGeneratorType.BY_ID[CreateWorldScreen.this.generatorType] == WorldGeneratorType.FLAT) {
                     CreateWorldScreen.this.minecraft.openScreen(new CustomizeFlatWorldScreen(CreateWorldScreen.this, CreateWorldScreen.this.generatorOptions));
                 }
@@ -188,7 +161,7 @@ public class CreateWorldScreen extends Screen {
         this.customizeButton.visible = false;
         this.allowCommandsButton = this.addButton(new C_0818095(this.width / 2 - 155, 151, 150, 20, I18n.translate("selectWorld.allowCommands")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CreateWorldScreen.this.cheatsEnabled = true;
                 CreateWorldScreen.this.allowCommands = !CreateWorldScreen.this.allowCommands;
                 CreateWorldScreen.this.updateSettingsLabels();
@@ -197,7 +170,7 @@ public class CreateWorldScreen extends Screen {
         this.allowCommandsButton.visible = false;
         this.bonusChestButton = this.addButton(new C_0818095(this.width / 2 + 5, 151, 150, 20, I18n.translate("selectWorld.bonusItems")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CreateWorldScreen.this.bonusChest = !CreateWorldScreen.this.bonusChest;
                 CreateWorldScreen.this.updateSettingsLabels();
             }
@@ -205,19 +178,19 @@ public class CreateWorldScreen extends Screen {
         this.bonusChestButton.visible = false;
         this.moreWorldOptions = this.addButton(new C_0818095(this.width / 2 - 75, 187, 150, 20, I18n.translate("selectWorld.moreWorldOptions")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CreateWorldScreen.this.toggleMoreOptions();
             }
         });
         this.f_4443169 = this.addButton(new C_0818095(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("selectWorld.create")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CreateWorldScreen.this.m_2915360();
             }
         });
         this.addButton(new C_0818095(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CreateWorldScreen.this.minecraft.openScreen(CreateWorldScreen.this.parent);
             }
         });
@@ -229,16 +202,21 @@ public class CreateWorldScreen extends Screen {
 
     private void getSaveDirectoryName() {
         this.worldSaveName = this.displayNameField.getText().trim();
-
-        for (char c : SharedConstants.INVALID_FILE_CHARS) {
-            this.worldSaveName = this.worldSaveName.replace(c, '_');
-        }
-
-        if (StringUtils.isEmpty(this.worldSaveName)) {
+        if (this.worldSaveName.length() == 0) {
             this.worldSaveName = "World";
         }
 
-        this.worldSaveName = getWorldSaveName(this.minecraft.getWorldStorageSource(), this.worldSaveName);
+        try {
+            this.worldSaveName = C_6865188.m_5831573(this.minecraft.getWorldStorageSource().m_4027237(), this.worldSaveName);
+        } catch (Exception exception) {
+            this.worldSaveName = "World";
+
+            try {
+                this.worldSaveName = C_6865188.m_5831573(this.minecraft.getWorldStorageSource().m_4027237(), this.worldSaveName);
+            } catch (Exception exception2) {
+                throw new RuntimeException("Could not create save folder", exception2);
+            }
+        }
     }
 
     private void updateSettingsLabels() {
@@ -252,22 +230,6 @@ public class CreateWorldScreen extends Screen {
             .setMessage(I18n.translate("selectWorld.mapType") + ' ' + I18n.translate(WorldGeneratorType.BY_ID[this.generatorType].getTranslationKey()));
         this.allowCommandsButton
             .setMessage(I18n.translate("selectWorld.allowCommands") + ' ' + I18n.translate(this.allowCommands && !this.hardcore ? "options.on" : "options.off"));
-    }
-
-    public static String getWorldSaveName(WorldStorageSource worldStorageSource, String string) {
-        string = string.replaceAll("[\\./\"]", "_");
-
-        for (String string2 : ILLEGAL_FOLDER_NAMES) {
-            if (string.equalsIgnoreCase(string2)) {
-                string = "_" + string + "_";
-            }
-        }
-
-        while (worldStorageSource.needsConversion(string) != null) {
-            string = string + "-";
-        }
-
-        return string;
     }
 
     @Override
@@ -313,7 +275,7 @@ public class CreateWorldScreen extends Screen {
         if (worldGeneratorType == null || !worldGeneratorType.isVisible()) {
             return false;
         } else {
-            return worldGeneratorType == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES ? isShiftDown() : true;
+            return worldGeneratorType == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES ? hasShiftDown() : true;
         }
     }
 
@@ -364,21 +326,21 @@ public class CreateWorldScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.translate("selectWorld.create"), this.width / 2, 20, -1);
+        this.drawCenteredString(this.font, I18n.translate("selectWorld.create"), this.width / 2, 20, -1);
         if (this.moreOptionsOpen) {
-            this.drawString(this.textRenderer, I18n.translate("selectWorld.enterSeed"), this.width / 2 - 100, 47, -6250336);
-            this.drawString(this.textRenderer, I18n.translate("selectWorld.seedInfo"), this.width / 2 - 100, 85, -6250336);
+            this.drawString(this.font, I18n.translate("selectWorld.enterSeed"), this.width / 2 - 100, 47, -6250336);
+            this.drawString(this.font, I18n.translate("selectWorld.seedInfo"), this.width / 2 - 100, 85, -6250336);
             if (this.generateStructures.visible) {
-                this.drawString(this.textRenderer, I18n.translate("selectWorld.mapFeatures.info"), this.width / 2 - 150, 122, -6250336);
+                this.drawString(this.font, I18n.translate("selectWorld.mapFeatures.info"), this.width / 2 - 150, 122, -6250336);
             }
 
             if (this.allowCommandsButton.visible) {
-                this.drawString(this.textRenderer, I18n.translate("selectWorld.allowCommands.info"), this.width / 2 - 150, 172, -6250336);
+                this.drawString(this.font, I18n.translate("selectWorld.allowCommands.info"), this.width / 2 - 150, 172, -6250336);
             }
 
             this.seedField.render(i, j, f);
             if (WorldGeneratorType.BY_ID[this.generatorType].hasInfo()) {
-                this.textRenderer
+                this.font
                     .splitAndDraw(
                         I18n.translate(WorldGeneratorType.BY_ID[this.generatorType].getInfoTranslationKey()),
                         this.mapTypeButton.x + 2,
@@ -388,18 +350,18 @@ public class CreateWorldScreen extends Screen {
                     );
             }
         } else {
-            this.drawString(this.textRenderer, I18n.translate("selectWorld.enterName"), this.width / 2 - 100, 47, -6250336);
-            this.drawString(this.textRenderer, I18n.translate("selectWorld.resultFolder") + " " + this.worldSaveName, this.width / 2 - 100, 85, -6250336);
+            this.drawString(this.font, I18n.translate("selectWorld.enterName"), this.width / 2 - 100, 47, -6250336);
+            this.drawString(this.font, I18n.translate("selectWorld.resultFolder") + " " + this.worldSaveName, this.width / 2 - 100, 85, -6250336);
             this.displayNameField.render(i, j, f);
-            this.drawCenteredString(this.textRenderer, this.firstGameModeDescriptionLine, this.width / 2, 137, -6250336);
-            this.drawCenteredString(this.textRenderer, this.secondGameModeDescriptionLine, this.width / 2, 149, -6250336);
+            this.drawCenteredString(this.font, this.firstGameModeDescriptionLine, this.width / 2, 137, -6250336);
+            this.drawCenteredString(this.font, this.secondGameModeDescriptionLine, this.width / 2, 149, -6250336);
         }
 
         super.render(i, j, f);
     }
 
     public void copyWorld(WorldData worldData) {
-        this.worldName = I18n.translate("selectWorld.newWorld.copyOf", worldData.getName());
+        this.worldName = worldData.getName();
         this.seed = worldData.getSeed() + "";
         WorldGeneratorType worldGeneratorType = worldData.getGeneratorType() == WorldGeneratorType.CUSTOMIZED
             ? WorldGeneratorType.DEFAULT

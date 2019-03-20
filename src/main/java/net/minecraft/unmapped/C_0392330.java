@@ -41,6 +41,7 @@ public class C_0392330<T extends MonsterEntity & RangedAttackMob & C_6206303> ex
     @Override
     public void stop() {
         super.stop();
+        this.f_8934093.m_8602956(false);
         this.f_9361769 = 0;
         if (this.f_8934093.isUsingItem()) {
             this.f_8934093.clearItemInUse();

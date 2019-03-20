@@ -20,7 +20,7 @@ public class FatalErrorScreen extends Screen {
         super.init();
         this.addButton(new C_0818095(this.width / 2 - 100, 140, I18n.translate("gui.cancel")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 FatalErrorScreen.this.minecraft.openScreen(null);
             }
         });
@@ -29,8 +29,8 @@ public class FatalErrorScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.fillGradient(0, 0, this.width, this.height, -12574688, -11530224);
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 90, 16777215);
-        this.drawCenteredString(this.textRenderer, this.description, this.width / 2, 110, 16777215);
+        this.drawCenteredString(this.font, this.title, this.width / 2, 90, 16777215);
+        this.drawCenteredString(this.font, this.description, this.width / 2, 110, 16777215);
         super.render(i, j, f);
     }
 

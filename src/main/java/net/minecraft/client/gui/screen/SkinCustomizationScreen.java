@@ -39,7 +39,7 @@ public class SkinCustomizationScreen extends Screen {
                 Option.MAIN_HAND.m_5005098(this.minecraft.options)
             ) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     Option.MAIN_HAND.m_3547969(SkinCustomizationScreen.this.minecraft.options, 1);
                     SkinCustomizationScreen.this.minecraft.options.save();
                     this.setMessage(Option.MAIN_HAND.m_5005098(SkinCustomizationScreen.this.minecraft.options));
@@ -53,7 +53,7 @@ public class SkinCustomizationScreen extends Screen {
 
         this.addButton(new C_0818095(this.width / 2 - 100, this.height / 6 + 24 * (i >> 1), I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 SkinCustomizationScreen.this.minecraft.openScreen(SkinCustomizationScreen.this.parent);
             }
         });
@@ -67,7 +67,7 @@ public class SkinCustomizationScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
         super.render(i, j, f);
     }
 
@@ -92,7 +92,7 @@ public class SkinCustomizationScreen extends Screen {
         }
 
         @Override
-        public void m_9319498() {
+        public void onPress() {
             SkinCustomizationScreen.this.minecraft.options.togglePlayerModelPart(this.part);
             this.setMessage(SkinCustomizationScreen.this.getButtonLabel(this.part));
         }

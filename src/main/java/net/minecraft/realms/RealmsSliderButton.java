@@ -3,15 +3,13 @@ package net.minecraft.realms;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
-import net.minecraft.unmapped.C_1060588;
-import net.minecraft.unmapped.C_5708222;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public abstract class RealmsSliderButton extends C_5708222<C_1060588> {
+public abstract class RealmsSliderButton extends AbstractRealmsButton<RealmsSliderButtonProxy> {
     protected static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
     private final int f_2119660;
-    private final C_1060588 proxy;
+    private final RealmsSliderButtonProxy proxy;
     private final double minValue;
     private final double maxValue;
 
@@ -19,7 +17,7 @@ public abstract class RealmsSliderButton extends C_5708222<C_1060588> {
         this.f_2119660 = i;
         this.minValue = d;
         this.maxValue = e;
-        this.proxy = new C_1060588(this, j, k, l, 20, this.toPct(m));
+        this.proxy = new RealmsSliderButtonProxy(this, j, k, l, 20, this.toPct(m));
         this.getProxy().setMessage(this.getMessage());
     }
 
@@ -49,16 +47,16 @@ public abstract class RealmsSliderButton extends C_5708222<C_1060588> {
     public void onRelease(double d, double e) {
     }
 
-    public C_1060588 getProxy() {
+    public RealmsSliderButtonProxy getProxy() {
         return this.proxy;
     }
 
     public double getValue() {
-        return this.proxy.m_0277907();
+        return this.proxy.getValue();
     }
 
     public void setValue(double d) {
-        this.proxy.m_2407473(d);
+        this.proxy.setValue(d);
     }
 
     public int m_1024731() {
@@ -74,7 +72,7 @@ public abstract class RealmsSliderButton extends C_5708222<C_1060588> {
     }
 
     public int getHeight() {
-        return this.proxy.m_5776072();
+        return this.proxy.getHeight();
     }
 
     public int m_0773410() {

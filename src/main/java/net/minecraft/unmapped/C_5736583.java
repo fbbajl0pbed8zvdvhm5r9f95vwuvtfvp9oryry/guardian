@@ -14,11 +14,13 @@ import net.minecraft.util.math.Direction;
 public class C_5736583 extends C_2956943<LivingEntity> {
     private final Predicate<C_4402181> f_4362355;
     private final C_9625670<C_9000156> f_0274055;
+    private final boolean f_0590011;
     private long f_4060855;
 
-    public C_5736583(C_4402181 c_4402181, C_9625670<C_9000156> c_9625670) {
+    public C_5736583(C_4402181 c_4402181, C_9625670<C_9000156> c_9625670, boolean bl) {
         this.f_4362355 = c_4402181.m_8988515();
         this.f_0274055 = c_9625670;
+        this.f_0590011 = bl;
     }
 
     @Override
@@ -28,7 +30,7 @@ public class C_5736583 extends C_2956943<LivingEntity> {
 
     @Override
     protected boolean m_0488171(ServerWorld serverWorld, LivingEntity livingEntity) {
-        return serverWorld.getTime() - this.f_4060855 >= 10L;
+        return this.f_0590011 && livingEntity.isBaby() ? false : serverWorld.getTime() - this.f_4060855 >= 10L;
     }
 
     @Override
@@ -49,8 +51,10 @@ public class C_5736583 extends C_2956943<LivingEntity> {
             Path path = pathFinderMobEntity.getNavigation().findPath(mutable.immutable());
             return path != null && path.m_8076467();
         };
-        c_6863048.m_7820412(this.f_4362355, predicate, new BlockPos(livingEntity), 48)
-            .ifPresent(blockPos -> livingEntity.m_2916169().m_4814735(this.f_0274055, C_9000156.m_3340575(serverWorld.getDimension().getType(), blockPos)));
+        c_6863048.m_7820412(this.f_4362355, predicate, new BlockPos(livingEntity), 48).ifPresent(blockPos -> {
+            livingEntity.m_2916169().m_4814735(this.f_0274055, C_9000156.m_3340575(serverWorld.getDimension().getType(), blockPos));
+            C_2992739.m_7828356(serverWorld, blockPos);
+        });
     }
 }
 

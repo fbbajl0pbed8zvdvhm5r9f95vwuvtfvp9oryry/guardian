@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
@@ -66,17 +67,22 @@ public class C_3452584 {
         }
 
         BlockPos blockPos = playerEntity.getSourceBlockPos();
-        BlockPos blockPos2 = this.m_8585504(blockPos, 48);
-        if (blockPos2 != null) {
-            C_0124228 c_0124228 = EntityType.f_8836400.m_6566248(this.f_7561990, null, null, null, blockPos2, C_6558498.f_4367401, false, false);
+        int i = 48;
+        C_6863048 c_6863048 = this.f_7561990.m_4612032();
+        Optional<BlockPos> optional = c_6863048.m_0509194(C_4402181.f_3899472.m_8988515(), blockPosx -> true, blockPos, 48, C_6863048.C_8566788.f_1782613);
+        BlockPos blockPos2 = optional.orElse(blockPos);
+        BlockPos blockPos3 = this.m_8585504(blockPos2, 48);
+        if (blockPos3 != null) {
+            C_0124228 c_0124228 = EntityType.f_8836400.m_6566248(this.f_7561990, null, null, null, blockPos3, C_6558498.f_4367401, false, false);
             if (c_0124228 != null) {
-                for (int i = 0; i < 2; i++) {
+                for (int j = 0; j < 2; j++) {
                     this.m_5914014(c_0124228, 8);
                 }
 
                 this.f_7561990.getData().m_5042967(c_0124228.getUuid());
                 c_0124228.m_3951278(48000);
-                c_0124228.m_9510528(new BlockPos(playerEntity.x, playerEntity.y, playerEntity.z));
+                c_0124228.m_9510528(blockPos2);
+                c_0124228.m_0826963(blockPos2, 16);
                 return true;
             }
         }

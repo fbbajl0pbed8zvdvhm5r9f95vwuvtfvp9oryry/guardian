@@ -12,8 +12,6 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
@@ -74,11 +72,6 @@ public class C_4402181 {
         this.f_6096813 = i;
         this.f_5919947 = soundEvent;
         this.f_3244193 = c_4402181 -> c_4402181 == this;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String m_6005409() {
-        return this.f_6603102;
     }
 
     public int m_2136668() {

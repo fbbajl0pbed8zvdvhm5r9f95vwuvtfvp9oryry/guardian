@@ -283,6 +283,7 @@ public class C_5999260 extends AnimalEntity {
         return this.m_6212121() == C_5999260.C_1414314.f_7710437;
     }
 
+    @Override
     public boolean m_5066737() {
         return this.m_6212121() == C_5999260.C_1414314.f_7432946;
     }

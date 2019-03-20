@@ -56,15 +56,15 @@ public class LabelWidget extends GuiElement implements Widget, GuiEventListener 
             int m = this.x - this.offset;
             int n = this.y - this.offset;
             fill(m, n, m + k, n + l, this.fillColor);
-            this.drawHorizontalLine(m, m + k, n, this.lineColor1);
-            this.drawHorizontalLine(m, m + k, n + l, this.lineColor2);
-            this.drawVerticalLine(m, n, n + l, this.lineColor1);
-            this.drawVerticalLine(m + k, n, n + l, this.lineColor2);
+            this.hLine(m, m + k, n, this.lineColor1);
+            this.hLine(m, m + k, n + l, this.lineColor2);
+            this.vLine(m, n, n + l, this.lineColor1);
+            this.vLine(m + k, n, n + l, this.lineColor2);
         }
     }
 
     @Override
-    public boolean m_7947581(double d, double e) {
+    public boolean isMouseOver(double d, double e) {
         return this.visible && d >= this.x && d < this.x + this.width && e >= this.y && e < this.y + this.height;
     }
 }

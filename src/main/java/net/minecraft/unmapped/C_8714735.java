@@ -32,22 +32,22 @@ public class C_8714735 extends Screen {
     protected void init() {
         super.init();
         this.f_3612793.clear();
-        this.f_3612793.addAll(this.textRenderer.split(this.f_9497534, this.width - 50));
+        this.f_3612793.addAll(this.font.split(this.f_9497534, this.width - 50));
         this.addButton(new C_0818095(this.width / 2 - 155, 100 + (this.f_3612793.size() + 1) * 9, 150, 20, this.f_6349446) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 C_8714735.this.f_0697107.proceed(true);
             }
         });
         this.addButton(new C_0818095(this.width / 2 - 155 + 160, 100 + (this.f_3612793.size() + 1) * 9, 150, 20, this.f_5611906) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 C_8714735.this.f_0697107.proceed(false);
             }
         });
         this.addButton(new C_0818095(this.width / 2 - 155 + 80, 124 + (this.f_3612793.size() + 1) * 9, 150, 20, this.f_6598797) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 C_8714735.this.minecraft.openScreen(C_8714735.this.f_3124449);
             }
         });
@@ -56,11 +56,11 @@ public class C_8714735 extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.f_9079110, this.width / 2, 70, 16777215);
+        this.drawCenteredString(this.font, this.f_9079110, this.width / 2, 70, 16777215);
         int k = 90;
 
         for (String string : this.f_3612793) {
-            this.drawCenteredString(this.textRenderer, string, this.width / 2, k, 16777215);
+            this.drawCenteredString(this.font, string, this.width / 2, k, 16777215);
             k += 9;
         }
 

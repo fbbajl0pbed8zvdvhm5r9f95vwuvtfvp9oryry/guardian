@@ -20,7 +20,7 @@ public class AmbientSoundLoops {
             this.looping = false;
             this.period = 0;
             this.pitch = 1.0F;
-            this.relative = true;
+            this.f_4620990 = true;
         }
 
         @Override
@@ -46,7 +46,7 @@ public class AmbientSoundLoops {
             this.looping = true;
             this.period = 0;
             this.pitch = 1.0F;
-            this.relative = true;
+            this.f_4620990 = true;
         }
 
         @Override

@@ -13,26 +13,26 @@ public class DoubleOptionSliderWidget extends OptionSliderWidget {
     public DoubleOptionSliderWidget(GameOptions gameOptions, int i, int j, int k, int l, DoubleOption doubleOption) {
         super(gameOptions, i, j, k, l, (float)doubleOption.m_5398811(doubleOption.m_6175670(gameOptions)));
         this.option = doubleOption;
-        this.update();
+        this.updateMessage();
     }
 
     @Override
     public void renderButton(int i, int j, float f) {
         if (this.option == Option.f_5179422) {
-            this.update();
+            this.updateMessage();
         }
 
         super.renderButton(i, j, f);
     }
 
     @Override
-    protected void m_8748433() {
+    protected void applyValue() {
         this.option.m_8910637(this.options, this.option.m_4119319(this.value));
         this.options.save();
     }
 
     @Override
-    protected void update() {
+    protected void updateMessage() {
         this.setMessage(this.option.asString(this.options));
     }
 }

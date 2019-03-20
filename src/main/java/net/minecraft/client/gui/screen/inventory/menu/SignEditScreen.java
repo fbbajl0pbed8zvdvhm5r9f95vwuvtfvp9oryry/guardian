@@ -12,7 +12,6 @@ import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.text.LiteralText;
 import net.minecraft.unmapped.C_0818095;
 import net.minecraft.unmapped.C_4641001;
@@ -33,7 +32,7 @@ public class SignEditScreen extends Screen {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 120, I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 SignEditScreen.this.m_4140510();
             }
         });
@@ -73,7 +72,7 @@ public class SignEditScreen extends Screen {
     }
 
     @Override
-    public void close() {
+    public void onClose() {
         this.m_4140510();
     }
 
@@ -95,7 +94,7 @@ public class SignEditScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.translate("sign.edit"), this.width / 2, 40, 16777215);
+        this.drawCenteredString(this.font, I18n.translate("sign.edit"), this.width / 2, 40, 16777215);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.pushMatrix();
         GlStateManager.translatef(this.width / 2, 0.0F, 50.0F);
@@ -104,7 +103,7 @@ public class SignEditScreen extends Screen {
         GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
         BlockState blockState = this.sign.getBlockState();
         float h;
-        if (blockState.getBlock().is(BlockTags.f_0468199)) {
+        if (blockState.getBlock() instanceof StandingSignBlock) {
             h = blockState.get(StandingSignBlock.ROTATION) * 360 / 16.0F;
         } else {
             h = blockState.get(WallSignBlock.FACING).getRotation();

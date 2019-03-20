@@ -244,7 +244,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
             if (blockState.getBlock() == Blocks.END_STONE
                 && !worldChunk.getBlockState(blockPos5).blocksAmbientLight(worldChunk, blockPos5)
                 && !worldChunk.getBlockState(blockPos6).blocksAmbientLight(worldChunk, blockPos6)) {
-                double e = blockPos4.squaredDistanceToCenter(0.0, 0.0, 0.0);
+                double e = blockPos4.squaredDistanceToCenter(0.0, 0.0, 0.0, true);
                 if (blockPos3 == null || e < d) {
                     blockPos3 = blockPos4;
                     d = e;

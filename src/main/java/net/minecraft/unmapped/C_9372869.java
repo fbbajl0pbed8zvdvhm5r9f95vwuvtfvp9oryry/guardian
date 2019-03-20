@@ -12,7 +12,7 @@ public class C_9372869 extends C_0209968<LivingEntity> {
         C_9009409<?> c_9009409 = livingEntity.m_2916169();
         if (livingEntity.getLastDamageSource() != null) {
             c_9009409.m_4814735(C_9625670.f_0077127, livingEntity.getLastDamageSource());
-            Entity entity = c_9009409.m_4635818(C_9625670.f_0077127).get().getAttacker();
+            Entity entity = c_9009409.m_5688486(C_9625670.f_0077127).get().getAttacker();
             if (entity instanceof LivingEntity) {
                 c_9009409.m_4814735(C_9625670.f_4674264, (LivingEntity)entity);
             }
@@ -22,7 +22,7 @@ public class C_9372869 extends C_0209968<LivingEntity> {
     }
 
     @Override
-    protected Set<C_9625670<?>> m_1475431() {
+    public Set<C_9625670<?>> m_1475431() {
         return ImmutableSet.of(C_9625670.f_0077127, C_9625670.f_4674264);
     }
 }

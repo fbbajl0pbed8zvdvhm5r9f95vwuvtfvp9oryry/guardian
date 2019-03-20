@@ -23,6 +23,7 @@ import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
@@ -67,12 +68,7 @@ public final class NaturalSpawner {
                                 float f = n + 0.5F;
                                 float g = o + 0.5F;
                                 PlayerEntity playerEntity = world.m_2632594(f, g, -1.0);
-                                if (playerEntity == null) {
-                                    break label119;
-                                }
-
-                                double d = playerEntity.squaredDistanceTo(f, k, g);
-                                if (d <= 576.0 || blockPos.squaredDistanceTo(f, k, g) < 576.0) {
+                                if (playerEntity == null || playerEntity.squaredDistanceTo(f, k, g) <= 576.0 || blockPos.m_6350174(new Vec3d(f, k, g), 24.0)) {
                                     break label119;
                                 }
 
@@ -120,7 +116,7 @@ public final class NaturalSpawner {
                                 }
 
                                 mobEntity.setPositionAndAngles(f, k, g, world.random.nextFloat() * 360.0F, 0.0F);
-                                if (d > 16384.0 && mobEntity.canDespawn(d)
+                                if (playerEntity.squaredDistanceTo(f, k, g) > 16384.0 && mobEntity.canDespawn(playerEntity.squaredDistanceTo(f, k, g))
                                     || !mobEntity.canSpawn(world, C_6558498.f_4203633)
                                     || !mobEntity.isUnobstructed(world)) {
                                     break label119;

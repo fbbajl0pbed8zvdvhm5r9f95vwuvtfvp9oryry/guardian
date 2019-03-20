@@ -7,13 +7,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.TrackTargetGoal;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.monster.ZombieEntity;
-import net.minecraft.entity.living.mob.monster.illager.IllagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -58,8 +55,6 @@ public class C_0605708 extends LlamaEntity {
         super.initGoals();
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 2.0));
         this.targetSelector.addGoal(1, new C_0605708.C_6323214(this));
-        this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, ZombieEntity.class, true));
-        this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, IllagerEntity.class, true));
     }
 
     public void m_9168258(int i) {

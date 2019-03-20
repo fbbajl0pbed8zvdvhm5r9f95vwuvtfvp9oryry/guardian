@@ -43,12 +43,12 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
                 this.menu.close();
             } else {
                 int i = this.minecraft.window.getGuiScaledWidth() / 2;
-                float h = this.drawOffset;
-                this.drawOffset = -90.0F;
+                float h = this.blitOffset;
+                this.blitOffset = -90.0F;
                 float j = this.minecraft.window.getGuiScaledHeight() - 22.0F * g;
                 SpectatorMenuPage spectatorMenuPage = this.menu.getSelectedPage();
                 this.renderMenu(g, i, j, spectatorMenuPage);
-                this.drawOffset = h;
+                this.blitOffset = h;
             }
         }
     }
@@ -64,9 +64,9 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         );
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, f);
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-        this.drawTexture(i - 91, g, 0, 0, 182, 22);
+        this.blit(i - 91, g, 0, 0, 182, 22);
         if (spectatorMenuPage.getSelectedSlot() >= 0) {
-            this.drawTexture(i - 91 - 1 + spectatorMenuPage.getSelectedSlot() * 20, g - 1.0F, 0, 22, 24, 22);
+            this.blit(i - 91 - 1 + spectatorMenuPage.getSelectedSlot() * 20, g - 1.0F, 0, 22, 24, 22);
         }
 
         Lighting.turnOnGui();

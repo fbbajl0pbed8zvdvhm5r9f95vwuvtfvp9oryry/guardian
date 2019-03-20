@@ -36,7 +36,7 @@ public class DeathScreen extends Screen {
 
         this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 72, string) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 DeathScreen.this.minecraft.player.respawn();
                 DeathScreen.this.minecraft.openScreen(null);
             }
@@ -44,7 +44,7 @@ public class DeathScreen extends Screen {
         C_0818095 c_0818095 = this.addButton(
             new C_0818095(this.width / 2 - 100, this.height / 4 + 96, string2) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     if (DeathScreen.this.minecraft.world.getData().isHardcore()) {
                         DeathScreen.this.minecraft.openScreen(new TitleScreen());
                     } else {
@@ -99,19 +99,19 @@ public class DeathScreen extends Screen {
         this.fillGradient(0, 0, this.width, this.height, 1615855616, -1602211792);
         GlStateManager.pushMatrix();
         GlStateManager.scalef(2.0F, 2.0F, 2.0F);
-        this.drawCenteredString(this.textRenderer, I18n.translate(bl ? "deathScreen.title.hardcore" : "deathScreen.title"), this.width / 2 / 2, 30, 16777215);
+        this.drawCenteredString(this.font, I18n.translate(bl ? "deathScreen.title.hardcore" : "deathScreen.title"), this.width / 2 / 2, 30, 16777215);
         GlStateManager.popMatrix();
         if (this.text != null) {
-            this.drawCenteredString(this.textRenderer, this.text.getFormattedString(), this.width / 2, 85, 16777215);
+            this.drawCenteredString(this.font, this.text.getFormattedString(), this.width / 2, 85, 16777215);
         }
 
         this.drawCenteredString(
-            this.textRenderer, I18n.translate("deathScreen.score") + ": " + Formatting.YELLOW + this.minecraft.player.getScore(), this.width / 2, 100, 16777215
+            this.font, I18n.translate("deathScreen.score") + ": " + Formatting.YELLOW + this.minecraft.player.getScore(), this.width / 2, 100, 16777215
         );
         if (this.text != null && j > 85 && j < 85 + 9) {
             Text text = this.getHoverText(i);
             if (text != null && text.getStyle().getHoverEvent() != null) {
-                this.renderTextHoverEffect(text, i, j);
+                this.renderComponentHoverEffect(text, i, j);
             }
         }
 
@@ -147,7 +147,7 @@ public class DeathScreen extends Screen {
         if (this.text != null && e > 85.0 && e < 85 + 9) {
             Text text = this.getHoverText((int)d);
             if (text != null && text.getStyle().getClickEvent() != null && text.getStyle().getClickEvent().getAction() == ClickEvent.Action.OPEN_URL) {
-                this.handleClickEvent(text);
+                this.handleComponentClicked(text);
                 return false;
             }
         }
@@ -156,7 +156,7 @@ public class DeathScreen extends Screen {
     }
 
     @Override
-    public boolean shouldPauseGame() {
+    public boolean isPauseScreen() {
         return false;
     }
 

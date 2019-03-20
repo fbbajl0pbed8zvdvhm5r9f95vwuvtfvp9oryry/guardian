@@ -775,7 +775,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     private void m_8723280() {
         this.lastPortalTime = this.portalTime;
         if (this.inPortal) {
-            if (this.minecraft.screen != null && !this.minecraft.screen.shouldPauseGame()) {
+            if (this.minecraft.screen != null && !this.minecraft.screen.isPauseScreen()) {
                 if (this.minecraft.screen instanceof InventoryMenuScreen) {
                     this.closeMenu();
                 }

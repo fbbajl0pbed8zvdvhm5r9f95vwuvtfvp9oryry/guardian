@@ -21,6 +21,12 @@ public class MinecartWithPlayerSoundInstance extends AbstractTickableSoundInstan
         this.attenuation = SoundInstance.Attenuation.NONE;
         this.looping = true;
         this.period = 0;
+        this.pitch = 0.0F;
+    }
+
+    @Override
+    public boolean canStartSilent() {
+        return true;
     }
 
     @Override

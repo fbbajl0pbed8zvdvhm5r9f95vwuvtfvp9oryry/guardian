@@ -30,8 +30,8 @@ public class C_0194897 extends InventoryMenuScreen<C_3644595> {
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.f_5314249.getFormattedString(), 8.0F, 4.0F, 4210752);
-        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.font.draw(this.f_5314249.getFormattedString(), 8.0F, 4.0F, 4210752);
+        this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -41,7 +41,7 @@ public class C_0194897 extends InventoryMenuScreen<C_3644595> {
         this.minecraft.getTextureManager().bind(f_8150416);
         int k = this.x;
         int l = this.y;
-        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.blit(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         Item item = this.menu.getSlot(1).getItem().getItem();
         boolean bl = item == Items.EMPTY_MAP;
         boolean bl2 = item == Items.PAPER;
@@ -55,13 +55,13 @@ public class C_0194897 extends InventoryMenuScreen<C_3644595> {
                 if (savedMapData.f_7296612) {
                     bl4 = true;
                     if (bl2 || bl3) {
-                        this.drawTexture(k + 35, l + 31, this.backgroundWidth + 50, 132, 28, 21);
+                        this.blit(k + 35, l + 31, this.backgroundWidth + 50, 132, 28, 21);
                     }
                 }
 
                 if (bl2 && savedMapData.scale >= 4) {
                     bl4 = true;
-                    this.drawTexture(k + 35, l + 31, this.backgroundWidth + 50, 132, 28, 21);
+                    this.blit(k + 35, l + 31, this.backgroundWidth + 50, 132, 28, 21);
                 }
             }
         } else {
@@ -75,27 +75,27 @@ public class C_0194897 extends InventoryMenuScreen<C_3644595> {
         int i = this.x;
         int j = this.y;
         if (bl2 && !bl4) {
-            this.drawTexture(i + 67, j + 13, this.backgroundWidth, 66, 66, 66);
+            this.blit(i + 67, j + 13, this.backgroundWidth, 66, 66, 66);
             this.m_1908674(savedMapData, i + 85, j + 31, 0.226F);
         } else if (bl) {
-            this.drawTexture(i + 67 + 16, j + 13, this.backgroundWidth, 132, 50, 66);
+            this.blit(i + 67 + 16, j + 13, this.backgroundWidth, 132, 50, 66);
             this.m_1908674(savedMapData, i + 86, j + 16, 0.34F);
             this.minecraft.getTextureManager().bind(f_8150416);
             GlStateManager.pushMatrix();
             GlStateManager.translatef(0.0F, 0.0F, 1.0F);
-            this.drawTexture(i + 67, j + 13 + 16, this.backgroundWidth, 132, 50, 66);
+            this.blit(i + 67, j + 13 + 16, this.backgroundWidth, 132, 50, 66);
             this.m_1908674(savedMapData, i + 70, j + 32, 0.34F);
             GlStateManager.popMatrix();
         } else if (bl3) {
-            this.drawTexture(i + 67, j + 13, this.backgroundWidth, 0, 66, 66);
+            this.blit(i + 67, j + 13, this.backgroundWidth, 0, 66, 66);
             this.m_1908674(savedMapData, i + 71, j + 17, 0.45F);
             this.minecraft.getTextureManager().bind(f_8150416);
             GlStateManager.pushMatrix();
             GlStateManager.translatef(0.0F, 0.0F, 1.0F);
-            this.drawTexture(i + 66, j + 12, 0, this.backgroundHeight, 66, 66);
+            this.blit(i + 66, j + 12, 0, this.backgroundHeight, 66, 66);
             GlStateManager.popMatrix();
         } else {
-            this.drawTexture(i + 67, j + 13, this.backgroundWidth, 0, 66, 66);
+            this.blit(i + 67, j + 13, this.backgroundWidth, 0, 66, 66);
             this.m_1908674(savedMapData, i + 71, j + 17, 0.45F);
         }
     }

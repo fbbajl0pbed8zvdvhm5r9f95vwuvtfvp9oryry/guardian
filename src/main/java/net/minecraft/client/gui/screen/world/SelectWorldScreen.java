@@ -43,7 +43,7 @@ public class SelectWorldScreen extends Screen {
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.title = I18n.translate("selectWorld.title");
-        this.f_8575388 = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 22, 200, 20, this.f_8575388);
+        this.f_8575388 = new TextFieldWidget(this.font, this.width / 2 - 100, 22, 200, 20, this.f_8575388);
         this.f_8575388.setResponder(string -> this.worldList.load(() -> string, false));
         this.worldList = new WorldSelectionList(
             this, this.minecraft, this.width, this.height, 48, this.height - 64, 36, () -> this.f_8575388.getText(), this.worldList
@@ -52,7 +52,7 @@ public class SelectWorldScreen extends Screen {
         this.children.add(this.worldList);
         this.playSelectedWorldButton = this.addButton(new C_0818095(this.width / 2 - 154, this.height - 52, 150, 20, I18n.translate("selectWorld.select")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 WorldSelectionEntry worldSelectionEntry = SelectWorldScreen.this.worldList.getSelected();
                 if (worldSelectionEntry != null) {
                     worldSelectionEntry.select();
@@ -61,13 +61,13 @@ public class SelectWorldScreen extends Screen {
         });
         this.addButton(new C_0818095(this.width / 2 + 4, this.height - 52, 150, 20, I18n.translate("selectWorld.create")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 SelectWorldScreen.this.minecraft.openScreen(new CreateWorldScreen(SelectWorldScreen.this));
             }
         });
         this.renameWorldButton = this.addButton(new C_0818095(this.width / 2 - 154, this.height - 28, 72, 20, I18n.translate("selectWorld.edit")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 WorldSelectionEntry worldSelectionEntry = SelectWorldScreen.this.worldList.getSelected();
                 if (worldSelectionEntry != null) {
                     worldSelectionEntry.edit();
@@ -76,7 +76,7 @@ public class SelectWorldScreen extends Screen {
         });
         this.deleteWorldButton = this.addButton(new C_0818095(this.width / 2 - 76, this.height - 28, 72, 20, I18n.translate("selectWorld.delete")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 WorldSelectionEntry worldSelectionEntry = SelectWorldScreen.this.worldList.getSelected();
                 if (worldSelectionEntry != null) {
                     worldSelectionEntry.delete();
@@ -85,7 +85,7 @@ public class SelectWorldScreen extends Screen {
         });
         this.recreateWorldButton = this.addButton(new C_0818095(this.width / 2 + 4, this.height - 28, 72, 20, I18n.translate("selectWorld.recreate")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 WorldSelectionEntry worldSelectionEntry = SelectWorldScreen.this.worldList.getSelected();
                 if (worldSelectionEntry != null) {
                     worldSelectionEntry.recreate();
@@ -94,7 +94,7 @@ public class SelectWorldScreen extends Screen {
         });
         this.addButton(new C_0818095(this.width / 2 + 82, this.height - 28, 72, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 SelectWorldScreen.this.minecraft.openScreen(SelectWorldScreen.this.parent);
             }
         });
@@ -120,7 +120,7 @@ public class SelectWorldScreen extends Screen {
         this.tooltip = null;
         this.worldList.render(i, j, f);
         this.f_8575388.render(i, j, f);
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
+        this.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
         super.render(i, j, f);
         if (this.tooltip != null) {
             this.renderTooltip(Lists.newArrayList(Splitter.on("\n").split(this.tooltip)), i, j);
@@ -142,7 +142,7 @@ public class SelectWorldScreen extends Screen {
     @Override
     public void removed() {
         if (this.worldList != null) {
-            this.worldList.getChildren().forEach(WorldSelectionEntry::close);
+            this.worldList.children().forEach(WorldSelectionEntry::close);
         }
     }
 }

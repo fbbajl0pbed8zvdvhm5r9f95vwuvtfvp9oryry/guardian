@@ -35,14 +35,14 @@ public class MultiplayerServerListWidget extends EntryListWidget<MultiplayerServ
     }
 
     @Override
-    protected boolean isEntrySelected(int i) {
+    protected boolean isSelectedItem(int i) {
         return i == this.currentServerIndex;
     }
 
     @Override
-    protected void m_4868929(int i) {
+    protected void moveSelection(int i) {
         this.parent.m_8176405(i);
-        if (this.getChildren().get(this.getCurrentServerIndex()) instanceof LanScanWidget) {
+        if (this.children().get(this.getCurrentServerIndex()) instanceof LanScanWidget) {
             this.parent.m_8176405(i > 0 ? 1 : -1);
         }
     }
@@ -82,19 +82,19 @@ public class MultiplayerServerListWidget extends EntryListWidget<MultiplayerServ
     }
 
     @Override
-    public boolean m_9957849() {
+    public boolean isPartOfFocusCycle() {
         return true;
     }
 
     @Override
-    protected boolean m_5773187() {
+    protected boolean isFocused() {
         return this.parent.getFocused() == this;
     }
 
     @Override
-    public void changeFocus(boolean bl) {
-        if (bl && this.getCurrentServerIndex() < 0 && this.size() > 0) {
-            this.m_4868929(1);
+    public void onFocusChanged(boolean bl) {
+        if (bl && this.getCurrentServerIndex() < 0 && this.getItemCount() > 0) {
+            this.moveSelection(1);
         }
     }
 

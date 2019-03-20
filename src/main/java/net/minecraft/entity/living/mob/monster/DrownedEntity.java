@@ -405,7 +405,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         @Override
         public void start() {
             super.start();
-            this.drowned.setAggressive(true);
+            this.drowned.m_8602956(true);
             this.drowned.setHandInUse(InteractionHand.MAIN_HAND);
         }
 
@@ -413,7 +413,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         public void stop() {
             super.stop();
             this.drowned.clearItemInUse();
-            this.drowned.setAggressive(false);
+            this.drowned.m_8602956(false);
         }
     }
 

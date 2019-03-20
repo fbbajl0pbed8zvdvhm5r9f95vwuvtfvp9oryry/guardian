@@ -21,7 +21,7 @@ public abstract class LanguageButton extends C_0818095 {
             k += this.height;
         }
 
-        this.drawTexture(this.x, this.y, 0, k, this.width, this.height);
+        this.blit(this.x, this.y, 0, k, this.width, this.height);
     }
 }
 

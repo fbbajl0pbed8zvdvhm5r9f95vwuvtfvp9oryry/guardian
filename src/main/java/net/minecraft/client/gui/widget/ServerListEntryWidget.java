@@ -127,8 +127,8 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_6890414
         }
 
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(GuiElement.ICONS_LOCATION);
-        GuiElement.drawTexture(n + i - 15, m, q * 10, 176 + r * 8, 10, 8, 256.0F, 256.0F);
+        this.minecraft.getTextureManager().bind(GuiElement.GUI_ICONS_LOCATION);
+        GuiElement.blit(n + i - 15, m, q * 10, 176 + r * 8, 10, 8, 256.0F, 256.0F);
         if (this.entry.getIcon() != null && !this.entry.getIcon().equals(this.icon)) {
             this.icon = this.entry.getIcon();
             this.loadServerIcon();
@@ -157,25 +157,25 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_6890414
             int cb = l - m;
             if (this.m_1489497()) {
                 if (bb < 32 && bb > 16) {
-                    GuiElement.drawTexture(n, m, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                    GuiElement.blit(n, m, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
-                    GuiElement.drawTexture(n, m, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                    GuiElement.blit(n, m, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             }
 
             if (this.screen.canMoveUp(this, this.getIndex())) {
                 if (bb < 16 && cb < 16) {
-                    GuiElement.drawTexture(n, m, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                    GuiElement.blit(n, m, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
-                    GuiElement.drawTexture(n, m, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                    GuiElement.blit(n, m, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             }
 
             if (this.screen.canMoveDown(this, this.getIndex())) {
                 if (bb < 16 && cb > 16) {
-                    GuiElement.drawTexture(n, m, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                    GuiElement.blit(n, m, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
-                    GuiElement.drawTexture(n, m, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                    GuiElement.blit(n, m, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             }
         }
@@ -184,7 +184,7 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_6890414
     protected void drawIcon(int i, int j, Identifier identifier) {
         this.minecraft.getTextureManager().bind(identifier);
         GlStateManager.enableBlend();
-        GuiElement.drawTexture(i, j, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+        GuiElement.blit(i, j, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
         GlStateManager.disableBlend();
     }
 
@@ -233,12 +233,12 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_6890414
             }
 
             if (f < 16.0 && g < 16.0 && this.screen.canMoveUp(this, this.getIndex())) {
-                this.screen.moveUp(this, this.getIndex(), Screen.isShiftDown());
+                this.screen.moveUp(this, this.getIndex(), Screen.hasShiftDown());
                 return true;
             }
 
             if (f < 16.0 && g > 16.0 && this.screen.canMoveDown(this, this.getIndex())) {
-                this.screen.moveDown(this, this.getIndex(), Screen.isShiftDown());
+                this.screen.moveDown(this, this.getIndex(), Screen.hasShiftDown());
                 return true;
             }
         }

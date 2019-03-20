@@ -30,7 +30,7 @@ public class DrownedModel<T extends ZombieEntity> extends ZombieModel<T> {
         this.rightArmPose = HumanoidModel.ArmPose.EMPTY;
         this.leftArmPose = HumanoidModel.ArmPose.EMPTY;
         ItemStack itemStack = zombieEntity.getItemInHand(InteractionHand.MAIN_HAND);
-        if (itemStack.getItem() == Items.TRIDENT && zombieEntity.m_5792722()) {
+        if (itemStack.getItem() == Items.TRIDENT && zombieEntity.m_5066737()) {
             if (zombieEntity.getMainArm() == Arm.RIGHT) {
                 this.rightArmPose = HumanoidModel.ArmPose.THROW_SPEAR;
             } else {

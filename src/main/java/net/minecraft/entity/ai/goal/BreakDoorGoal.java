@@ -39,8 +39,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
 
     @Override
     public boolean shouldContinue() {
-        double d = this.mob.getSquaredDistanceTo(this.doorPos);
-        return this.breakProgress <= this.m_8351522() && !this.m_7526704() && d < 4.0;
+        return this.breakProgress <= this.m_8351522() && !this.m_7526704() && this.doorPos.m_6350174(this.mob.m_1784731(), 2.0);
     }
 
     @Override

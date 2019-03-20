@@ -9,6 +9,7 @@ import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
@@ -160,7 +161,8 @@ public abstract class IllagerSpellcaster extends IllagerEntity {
 
         @Override
         public boolean canStart() {
-            if (IllagerSpellcaster.this.getAttackTarget() == null) {
+            LivingEntity livingEntity = IllagerSpellcaster.this.getAttackTarget();
+            if (livingEntity == null || !livingEntity.isAlive()) {
                 return false;
             } else {
                 return IllagerSpellcaster.this.isCastingSpell() ? false : IllagerSpellcaster.this.ticks >= this.startTime;
@@ -169,7 +171,8 @@ public abstract class IllagerSpellcaster extends IllagerEntity {
 
         @Override
         public boolean shouldContinue() {
-            return IllagerSpellcaster.this.getAttackTarget() != null && this.spellTimer > 0;
+            LivingEntity livingEntity = IllagerSpellcaster.this.getAttackTarget();
+            return livingEntity != null && livingEntity.isAlive() && this.spellTimer > 0;
         }
 
         @Override

@@ -79,6 +79,7 @@ public class HorseEntity extends HorseBaseEntity {
 
     private void m_4549210(ItemStack itemStack) {
         this.setEquipment(EquipmentSlot.CHEST, itemStack);
+        this.setInventoryDropChances(EquipmentSlot.CHEST, 0.0F);
     }
 
     @Override

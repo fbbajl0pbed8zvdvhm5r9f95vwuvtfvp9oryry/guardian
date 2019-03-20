@@ -133,7 +133,7 @@ public class ConnectScreen extends Screen {
     protected void init() {
         this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 ConnectScreen.this.aborted = true;
                 if (ConnectScreen.this.connection != null) {
                     ConnectScreen.this.connection.disconnect(new TranslatableText("connect.aborted"));
@@ -147,7 +147,7 @@ public class ConnectScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.f_5736980.getFormattedString(), this.width / 2, this.height / 2 - 50, 16777215);
+        this.drawCenteredString(this.font, this.f_5736980.getFormattedString(), this.width / 2, this.height / 2 - 50, 16777215);
         super.render(i, j, f);
     }
 }

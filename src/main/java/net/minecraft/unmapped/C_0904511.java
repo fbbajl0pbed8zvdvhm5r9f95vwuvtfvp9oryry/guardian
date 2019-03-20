@@ -17,13 +17,13 @@ public class C_0904511 extends C_2956943<LivingEntity> {
 
     @Override
     protected boolean m_0488171(ServerWorld serverWorld, LivingEntity livingEntity) {
-        C_9000156 c_9000156 = livingEntity.m_2916169().m_4635818(C_9625670.f_7187062).get();
+        C_9000156 c_9000156 = livingEntity.m_2916169().m_5688486(C_9625670.f_7187062).get();
         if (!Objects.equals(serverWorld.getDimension().getType(), c_9000156.m_2762688())) {
             return false;
         }
 
         BlockState blockState = serverWorld.getBlockState(c_9000156.m_3536034());
-        return livingEntity.getSquaredDistanceTo(c_9000156.m_3536034()) <= 3.0
+        return c_9000156.m_3536034().m_6350174(livingEntity.m_1784731(), 2.0)
             && blockState.getBlock().is(BlockTags.f_9902330)
             && !blockState.get(BedBlock.OCCUPIED);
     }
@@ -35,7 +35,7 @@ public class C_0904511 extends C_2956943<LivingEntity> {
 
     @Override
     protected boolean m_8716717(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
-        Optional<C_9000156> optional = livingEntity.m_2916169().m_4635818(C_9625670.f_7187062);
+        Optional<C_9000156> optional = livingEntity.m_2916169().m_5688486(C_9625670.f_7187062);
         if (!optional.isPresent()) {
             return false;
         }
@@ -43,13 +43,13 @@ public class C_0904511 extends C_2956943<LivingEntity> {
         BlockPos blockPos = optional.get().m_3536034();
         return livingEntity.m_2916169().m_4998852(C_2900586.f_1089227)
             && livingEntity.y > blockPos.getY() + 0.4
-            && livingEntity.getSquaredDistanceTo(blockPos) <= 1.3;
+            && blockPos.m_6350174(livingEntity.m_1784731(), 1.14);
     }
 
     @Override
     protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         if (l > this.f_9793475) {
-            livingEntity.startSleeping(livingEntity.m_2916169().m_4635818(C_9625670.f_7187062).get().m_3536034());
+            livingEntity.startSleeping(livingEntity.m_2916169().m_5688486(C_9625670.f_7187062).get().m_3536034());
         }
     }
 

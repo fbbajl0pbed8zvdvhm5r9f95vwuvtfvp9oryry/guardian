@@ -22,17 +22,19 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public abstract class ButtonWidget extends GuiElement implements Widget, GuiEventListener {
     public static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
+    private static final int NARRATE_DELAY_MOUSE = 750;
+    private static final int NARRATE_DELAY_FOCUS = 200;
     protected int width;
     protected int height;
     public int x;
     public int y;
     private String message;
-    private boolean f_8468414;
-    private boolean hovered;
+    private boolean wasHovered;
+    private boolean isHovered;
     public boolean active = true;
     public boolean visible = true;
     protected float alpha = 1.0F;
-    protected long f_4644638 = Long.MAX_VALUE;
+    protected long nextNarration = Long.MAX_VALUE;
     private boolean focused;
 
     public ButtonWidget(int i, int j, String string) {
@@ -61,16 +63,16 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
     @Override
     public void render(int i, int j, float f) {
         if (this.visible) {
-            this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
-            if (this.f_8468414 != this.isHovered()) {
+            this.isHovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
+            if (this.wasHovered != this.isHovered()) {
                 if (this.isHovered()) {
                     if (this.focused) {
-                        this.f_4644638 = Utils.getTimeMillis() + 200L;
+                        this.nextNarration = Utils.getTimeMillis() + 200L;
                     } else {
-                        this.f_4644638 = Utils.getTimeMillis() + 750L;
+                        this.nextNarration = Utils.getTimeMillis() + 750L;
                     }
                 } else {
-                    this.f_4644638 = Long.MAX_VALUE;
+                    this.nextNarration = Long.MAX_VALUE;
                 }
             }
 
@@ -78,24 +80,24 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
                 this.renderButton(i, j, f);
             }
 
-            this.m_2674875();
-            this.f_8468414 = this.isHovered();
+            this.narrate();
+            this.wasHovered = this.isHovered();
         }
     }
 
-    protected void m_2674875() {
-        if (this.active && this.isHovered() && Utils.getTimeMillis() > this.f_4644638) {
-            String string = this.m_2303829();
+    protected void narrate() {
+        if (this.active && this.isHovered() && Utils.getTimeMillis() > this.nextNarration) {
+            String string = this.getNarrationMessage();
             if (!string.isEmpty()) {
                 NarratorChatListener narratorChatListener = NarratorChatListener.INSTANCE;
                 narratorChatListener.clear();
                 narratorChatListener.handle(MessageType.SYSTEM, new LiteralText(string));
-                this.f_4644638 = Long.MAX_VALUE;
+                this.nextNarration = Long.MAX_VALUE;
             }
         }
     }
 
-    protected String m_2303829() {
+    protected String getNarrationMessage() {
         return this.message.isEmpty() ? "" : I18n.translate("gui.narrate.button", this.getMessage());
     }
 
@@ -113,9 +115,9 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
             GlStateManager.DestFactor.ZERO
         );
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        this.drawTexture(this.x, this.y, 0, 46 + k * 20, this.width / 2, this.height);
-        this.drawTexture(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + k * 20, this.width / 2, this.height);
-        this.renderBackground(minecraft, i, j);
+        this.blit(this.x, this.y, 0, 46 + k * 20, this.width / 2, this.height);
+        this.blit(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + k * 20, this.width / 2, this.height);
+        this.renderBg(minecraft, i, j);
         int l = 14737632;
         if (!this.active) {
             l = 10526880;
@@ -128,22 +130,22 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
         );
     }
 
-    protected void renderBackground(Minecraft minecraft, int i, int j) {
+    protected void renderBg(Minecraft minecraft, int i, int j) {
     }
 
-    public void m_6397447(double d, double e) {
+    public void onClick(double d, double e) {
     }
 
-    public void release(double d, double e) {
+    public void onRelease(double d, double e) {
     }
 
-    protected void drag(double d, double e, double f, double g) {
+    protected void onDrag(double d, double e, double f, double g) {
     }
 
     @Override
     public boolean mouseReleased(double d, double e, int i) {
         if (i == 0) {
-            this.release(d, e);
+            this.onRelease(d, e);
             return true;
         } else {
             return false;
@@ -153,40 +155,40 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
     @Override
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
         if (i == 0) {
-            this.drag(d, e, f, g);
+            this.onDrag(d, e, f, g);
             return true;
         } else {
             return false;
         }
     }
 
-    protected boolean isMouseOver(double d, double e) {
+    protected boolean clicked(double d, double e) {
         return this.active && this.visible && d >= this.x && e >= this.y && d < this.x + this.width && e < this.y + this.height;
     }
 
     public boolean isHovered() {
-        return this.hovered || this.focused;
+        return this.isHovered || this.focused;
     }
 
     @Override
-    public void changeFocus(boolean bl) {
+    public void onFocusChanged(boolean bl) {
         this.focused = bl;
     }
 
     @Override
-    public boolean m_9957849() {
+    public boolean isPartOfFocusCycle() {
         return this.active && this.visible;
     }
 
     @Override
-    public boolean m_7947581(double d, double e) {
+    public boolean isMouseOver(double d, double e) {
         return this.active && this.visible && d >= this.x && e >= this.y && d < this.x + this.width && e < this.y + this.height;
     }
 
-    public void renderTooltip(int i, int j) {
+    public void renderToolTip(int i, int j) {
     }
 
-    public void playClickSound(SoundManager soundManager) {
+    public void playDownSound(SoundManager soundManager) {
         soundManager.play(SimpleSoundInstance.of(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
@@ -204,7 +206,7 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
 
     public void setMessage(String string) {
         if (!Objects.equals(string, this.message)) {
-            this.f_4644638 = Utils.getTimeMillis() + 250L;
+            this.nextNarration = Utils.getTimeMillis() + 250L;
         }
 
         this.message = string;

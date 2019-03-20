@@ -2,6 +2,8 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
@@ -18,21 +20,39 @@ public class C_9183792 extends C_0209968<LivingEntity> {
         .build();
 
     @Override
-    public void m_6918443(ServerWorld serverWorld, LivingEntity livingEntity) {
-        C_9009409<?> c_9009409 = livingEntity.m_2916169();
-        c_9009409.m_4635818(C_9625670.f_7030087)
-            .ifPresent(
-                list -> list.stream()
-                    .filter(livingEntityxx -> f_7763797.containsKey(livingEntityxx.getType()))
-                    .filter(livingEntity2 -> livingEntity2.squaredDistanceTo(livingEntity) <= f_7763797.get(livingEntity2.getType()).floatValue())
-                    .findFirst()
-                    .ifPresent(livingEntityxx -> c_9009409.m_4814735(C_9625670.f_8129931, livingEntityxx))
-            );
+    public Set<C_9625670<?>> m_1475431() {
+        return ImmutableSet.of(C_9625670.f_8129931);
     }
 
     @Override
-    protected Set<C_9625670<?>> m_1475431() {
-        return ImmutableSet.of(C_9625670.f_8129931);
+    public void m_6918443(ServerWorld serverWorld, LivingEntity livingEntity) {
+        livingEntity.m_2916169().m_5713492(C_9625670.f_8129931, this.m_9504725(livingEntity));
+    }
+
+    private Optional<LivingEntity> m_9504725(LivingEntity livingEntity) {
+        return this.m_8469265(livingEntity)
+            .flatMap(
+                list -> list.stream()
+                    .filter(this::m_0567063)
+                    .filter(livingEntity2 -> this.m_0829727(livingEntity, livingEntity2))
+                    .min((livingEntity2, livingEntity3) -> this.m_2807745(livingEntity, livingEntity2, livingEntity3))
+            );
+    }
+
+    private Optional<List<LivingEntity>> m_8469265(LivingEntity livingEntity) {
+        return livingEntity.m_2916169().m_4635818(C_9625670.f_7030087);
+    }
+
+    private int m_2807745(LivingEntity livingEntity, LivingEntity livingEntity2, LivingEntity livingEntity3) {
+        return (int)livingEntity2.squaredDistanceTo(livingEntity) - (int)livingEntity3.squaredDistanceTo(livingEntity);
+    }
+
+    private boolean m_0829727(LivingEntity livingEntity, LivingEntity livingEntity2) {
+        return livingEntity2.squaredDistanceTo(livingEntity) <= f_7763797.get(livingEntity2.getType()).floatValue();
+    }
+
+    private boolean m_0567063(LivingEntity livingEntity) {
+        return f_7763797.containsKey(livingEntity.getType());
     }
 }
 

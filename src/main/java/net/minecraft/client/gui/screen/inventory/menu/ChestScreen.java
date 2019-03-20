@@ -32,8 +32,8 @@ public class ChestScreen extends InventoryMenuScreen<ChestMenu> implements C_098
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.f_5314249.getFormattedString(), 8.0F, 6.0F, 4210752);
-        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.font.draw(this.f_5314249.getFormattedString(), 8.0F, 6.0F, 4210752);
+        this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -42,8 +42,8 @@ public class ChestScreen extends InventoryMenuScreen<ChestMenu> implements C_098
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.rows * 18 + 17);
-        this.drawTexture(k, l + this.rows * 18 + 17, 0, 126, this.backgroundWidth, 96);
+        this.blit(k, l, 0, 0, this.backgroundWidth, this.rows * 18 + 17);
+        this.blit(k, l + this.rows * 18 + 17, 0, 126, this.backgroundWidth, 96);
     }
 }
 

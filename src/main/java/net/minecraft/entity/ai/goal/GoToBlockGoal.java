@@ -67,7 +67,7 @@ public abstract class GoToBlockGoal extends Goal {
 
     @Override
     public void tick() {
-        if (this.entity.getSquaredDistanceToCenter(this.target.up()) > this.getDesiredDistanceToTarget()) {
+        if (!this.target.up().m_6350174(this.entity.m_1784731(), this.getDesiredDistanceToTarget())) {
             this.reachedTarget = false;
             this.activeTicks++;
             if (this.shouldResetPath()) {

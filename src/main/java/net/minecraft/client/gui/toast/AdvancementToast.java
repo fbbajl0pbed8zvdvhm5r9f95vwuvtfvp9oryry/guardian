@@ -27,7 +27,7 @@ public class AdvancementToast implements Toast {
         toastGui.getMinecraft().getTextureManager().bind(TOASTS_LOCATION);
         GlStateManager.color3f(1.0F, 1.0F, 1.0F);
         AdvancementInfo advancementInfo = this.advancement.getInfo();
-        toastGui.drawTexture(0, 0, 0, 0, 160, 32);
+        toastGui.blit(0, 0, 0, 0, 160, 32);
         if (advancementInfo != null) {
             List<String> list = toastGui.getMinecraft().textRenderer.split(advancementInfo.getTitle().getFormattedString(), 125);
             int i = advancementInfo.getFrameType() == FrameType.CHALLENGE ? 16746751 : 16776960;

@@ -31,6 +31,11 @@ public class C_1648449<U> {
         return this.f_7752511.stream().map(C_1648449.C_8794941::m_9884904);
     }
 
+    @Override
+    public String toString() {
+        return "WeightedList[" + this.f_7752511 + "]";
+    }
+
     class C_8794941<T> {
         private final T f_9608031;
         private final int f_3580187;
@@ -51,6 +56,11 @@ public class C_1648449<U> {
 
         public T m_9884904() {
             return this.f_9608031;
+        }
+
+        @Override
+        public String toString() {
+            return "" + this.f_3580187 + ":" + this.f_9608031;
         }
     }
 }

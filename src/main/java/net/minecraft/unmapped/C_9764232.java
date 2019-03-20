@@ -34,22 +34,22 @@ public class C_9764232 extends Screen {
         super.init();
         this.addButton(new C_0818095(this.width / 2 - 100, this.height / 6 + 168, this.f_4185907) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 C_9764232.this.f_2747065.run();
             }
         });
         this.f_5022935.clear();
-        this.f_5022935.addAll(this.textRenderer.split(this.f_7730990.getFormattedString(), this.width - 50));
+        this.f_5022935.addAll(this.font.split(this.f_7730990.getFormattedString(), this.width - 50));
     }
 
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.f_3269878.getFormattedString(), this.width / 2, 70, 16777215);
+        this.drawCenteredString(this.font, this.f_3269878.getFormattedString(), this.width / 2, 70, 16777215);
         int k = 90;
 
         for (String string : this.f_5022935) {
-            this.drawCenteredString(this.textRenderer, string, this.width / 2, k, 16777215);
+            this.drawCenteredString(this.font, string, this.width / 2, k, 16777215);
             k += 9;
         }
 

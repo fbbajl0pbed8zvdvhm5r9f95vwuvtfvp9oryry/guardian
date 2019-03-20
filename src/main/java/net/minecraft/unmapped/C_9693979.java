@@ -76,7 +76,7 @@ public class C_9693979 extends Overlay {
         this.f_2617813.getTextureManager().bind(f_1483492);
         GlStateManager.enableBlend();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, o);
-        this.drawTexture(s, t, 0, 0, 256, 256);
+        this.blit(s, t, 0, 0, 256, 256);
         float u = this.f_6936383.m_5506368();
         this.f_8435522 = this.f_8435522 * 0.95F + u * 0.050000012F;
         if (g < 1.0F) {

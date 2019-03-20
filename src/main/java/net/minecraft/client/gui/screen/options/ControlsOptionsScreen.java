@@ -34,13 +34,13 @@ public class ControlsOptionsScreen extends Screen {
         this.m_2748959(this.controlsList);
         this.addButton(new C_0818095(this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 ControlsOptionsScreen.this.minecraft.openScreen(ControlsOptionsScreen.this.parent);
             }
         });
         this.resetAllButton = this.addButton(new C_0818095(this.width / 2 - 155, this.height - 29, 150, 20, I18n.translate("controls.resetAll")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 for (KeyBinding keyBinding : ControlsOptionsScreen.this.minecraft.options.keyBindings) {
                     keyBinding.setKey(keyBinding.getDefaultKey());
                 }
@@ -106,7 +106,7 @@ public class ControlsOptionsScreen extends Screen {
     public void render(int i, int j, float f) {
         this.renderBackground();
         this.controlsList.render(i, j, f);
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
+        this.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
         boolean bl = false;
 
         for (KeyBinding keyBinding : this.options.keyBindings) {

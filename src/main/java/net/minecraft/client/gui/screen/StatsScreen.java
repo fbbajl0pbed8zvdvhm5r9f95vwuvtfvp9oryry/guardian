@@ -71,33 +71,33 @@ public class StatsScreen extends Screen implements StatsListener {
     public void addButtons() {
         this.addButton(new C_0818095(this.width / 2 - 100, this.height - 28, I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 StatsScreen.this.minecraft.openScreen(StatsScreen.this.parent);
             }
         });
         this.addButton(new C_0818095(this.width / 2 - 120, this.height - 52, 80, 20, I18n.translate("stat.generalButton")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 StatsScreen.this.m_4156142(StatsScreen.this.generalStats);
             }
         });
         C_0818095 c_0818095 = this.addButton(new C_0818095(this.width / 2 - 40, this.height - 52, 80, 20, I18n.translate("stat.itemsButton")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 StatsScreen.this.m_4156142(StatsScreen.this.itemStats);
             }
         });
         C_0818095 c_08180952 = this.addButton(new C_0818095(this.width / 2 + 40, this.height - 52, 80, 20, I18n.translate("stat.mobsButton")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 StatsScreen.this.m_4156142(StatsScreen.this.mobStats);
             }
         });
-        if (this.itemStats.getChildren().isEmpty()) {
+        if (this.itemStats.children().isEmpty()) {
             c_0818095.active = false;
         }
 
-        if (this.mobStats.getChildren().isEmpty()) {
+        if (this.mobStats.children().isEmpty()) {
             c_08180952.active = false;
         }
     }
@@ -106,9 +106,9 @@ public class StatsScreen extends Screen implements StatsListener {
     public void render(int i, int j, float f) {
         if (this.downloadingStats) {
             this.renderBackground();
-            this.drawCenteredString(this.textRenderer, I18n.translate("multiplayer.downloadingStats"), this.width / 2, this.height / 2, 16777215);
+            this.drawCenteredString(this.font, I18n.translate("multiplayer.downloadingStats"), this.width / 2, this.height / 2, 16777215);
             this.drawCenteredString(
-                this.textRenderer,
+                this.font,
                 PROGRESS_BAR_STAGES[(int)(Utils.getTimeMillis() / 150L % PROGRESS_BAR_STAGES.length)],
                 this.width / 2,
                 this.height / 2 + 9 * 2,
@@ -116,7 +116,7 @@ public class StatsScreen extends Screen implements StatsListener {
             );
         } else {
             this.m_8386293().render(i, j, f);
-            this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
+            this.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
             super.render(i, j, f);
         }
     }
@@ -132,7 +132,7 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     @Override
-    public boolean shouldPauseGame() {
+    public boolean isPauseScreen() {
         return !this.downloadingStats;
     }
 
@@ -170,7 +170,7 @@ public class StatsScreen extends Screen implements StatsListener {
 
     private void renderSlot(int i, int j, int k, int l) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(STATS_ICONS_LOCATION);
+        this.minecraft.getTextureManager().bind(STATS_ICON_LOCATION);
         float f = 0.0078125F;
         float g = 0.0078125F;
         int m = 18;
@@ -178,10 +178,10 @@ public class StatsScreen extends Screen implements StatsListener {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-        bufferBuilder.vertex(i + 0, j + 18, this.drawOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-        bufferBuilder.vertex(i + 18, j + 18, this.drawOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-        bufferBuilder.vertex(i + 18, j + 0, this.drawOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-        bufferBuilder.vertex(i + 0, j + 0, this.drawOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
+        bufferBuilder.vertex(i + 0, j + 18, this.blitOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
+        bufferBuilder.vertex(i + 18, j + 18, this.blitOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
+        bufferBuilder.vertex(i + 18, j + 0, this.blitOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
+        bufferBuilder.vertex(i + 0, j + 0, this.blitOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
         tessellator.end();
     }
 
@@ -200,9 +200,9 @@ public class StatsScreen extends Screen implements StatsListener {
             int n = StatsScreen.this.stats.get(Stats.KILLED_BY.get(this.f_7786387));
             int o = this.getX();
             int p = this.getY();
-            StatsScreen.this.drawString(StatsScreen.this.textRenderer, string, o + 2 - 10, p + 1, 16777215);
-            StatsScreen.this.drawString(StatsScreen.this.textRenderer, this.m_9406269(string, m), o + 2, p + 1 + 9, m == 0 ? 6316128 : 9474192);
-            StatsScreen.this.drawString(StatsScreen.this.textRenderer, this.m_0524413(string, n), o + 2, p + 1 + 9 * 2, n == 0 ? 6316128 : 9474192);
+            StatsScreen.this.drawString(StatsScreen.this.font, string, o + 2 - 10, p + 1, 16777215);
+            StatsScreen.this.drawString(StatsScreen.this.font, this.m_9406269(string, m), o + 2, p + 1 + 9, m == 0 ? 6316128 : 9474192);
+            StatsScreen.this.drawString(StatsScreen.this.font, this.m_0524413(string, n), o + 2, p + 1 + 9 * 2, n == 0 ? 6316128 : 9474192);
         }
 
         private String m_9406269(String string, int i) {
@@ -220,7 +220,7 @@ public class StatsScreen extends Screen implements StatsListener {
     class C_0931888 extends EntryListWidget<StatsScreen.C_0541947> {
         public C_0931888(Minecraft minecraft) {
             super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 9 * 4);
-            this.setRenderSelectionHighlight(false);
+            this.setRenderSelection(false);
 
             for (EntityType<?> entityType : Registry.ENTITY_TYPE) {
                 if (StatsScreen.this.stats.get(Stats.KILLED.get(entityType)) > 0 || StatsScreen.this.stats.get(Stats.KILLED_BY.get(entityType)) > 0) {
@@ -252,8 +252,8 @@ public class StatsScreen extends Screen implements StatsListener {
             this.f_5251971 = Lists.newArrayList();
             this.f_5251971.add(Stats.MINED);
             this.f_8680331 = Lists.newArrayList(Stats.BROKEN, Stats.CRAFTED, Stats.USED, Stats.PICKED_UP, Stats.DROPPED);
-            this.setRenderSelectionHighlight(false);
-            this.setHeader(true, 20);
+            this.setRenderSelection(false);
+            this.setRenderHeader(true, 20);
             Set<Item> set = Sets.newIdentityHashSet();
 
             for (Item item : Registry.ITEM) {
@@ -330,7 +330,7 @@ public class StatsScreen extends Screen implements StatsListener {
         }
 
         @Override
-        protected void headerClicked(int i, int j) {
+        protected void clickedHeader(int i, int j) {
             this.f_1132116 = -1;
 
             for (int k = 0; k < this.f_7125532.length; k++) {
@@ -364,7 +364,7 @@ public class StatsScreen extends Screen implements StatsListener {
         @Override
         protected void renderDecorations(int i, int j) {
             if (j >= this.minY && j <= this.maxY) {
-                int k = this.getEntryAt(i, j);
+                int k = this.getItemAtPosition(i, j);
                 int l = (this.width - this.getRowWidth()) / 2;
                 if (k >= 0) {
                     if (i < l + 40 || i > l + 40 + 20) {
@@ -395,9 +395,9 @@ public class StatsScreen extends Screen implements StatsListener {
                 String string = text.getFormattedString();
                 int k = i + 12;
                 int l = j - 12;
-                int m = StatsScreen.this.textRenderer.getWidth(string);
+                int m = StatsScreen.this.font.getWidth(string);
                 this.fillGradient(k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
-                StatsScreen.this.textRenderer.drawWithShadow(string, k, l, -1);
+                StatsScreen.this.font.drawWithShadow(string, k, l, -1);
             }
         }
 
@@ -460,14 +460,10 @@ public class StatsScreen extends Screen implements StatsListener {
             Text text = new TranslatableText("stat." + this.f_3143929.getValue().toString().replace(':', '.')).setFormatting(Formatting.GRAY);
             int m = this.getX();
             int n = this.getY();
-            StatsScreen.this.drawString(StatsScreen.this.textRenderer, text.getString(), m + 2, n + 1, this.index % 2 == 0 ? 16777215 : 9474192);
+            StatsScreen.this.drawString(StatsScreen.this.font, text.getString(), m + 2, n + 1, this.index % 2 == 0 ? 16777215 : 9474192);
             String string = this.f_3143929.format(StatsScreen.this.stats.get(this.f_3143929));
             StatsScreen.this.drawString(
-                StatsScreen.this.textRenderer,
-                string,
-                m + 2 + 213 - StatsScreen.this.textRenderer.getWidth(string),
-                n + 1,
-                this.index % 2 == 0 ? 16777215 : 9474192
+                StatsScreen.this.font, string, m + 2 + 213 - StatsScreen.this.font.getWidth(string), n + 1, this.index % 2 == 0 ? 16777215 : 9474192
             );
         }
     }
@@ -507,9 +503,7 @@ public class StatsScreen extends Screen implements StatsListener {
 
         protected void m_7460735(@Nullable Stat<?> stat, int i, int j, boolean bl) {
             String string = stat == null ? "-" : stat.format(StatsScreen.this.stats.get(stat));
-            StatsScreen.this.drawString(
-                StatsScreen.this.textRenderer, string, i - StatsScreen.this.textRenderer.getWidth(string), j + 5, bl ? 16777215 : 9474192
-            );
+            StatsScreen.this.drawString(StatsScreen.this.font, string, i - StatsScreen.this.font.getWidth(string), j + 5, bl ? 16777215 : 9474192);
         }
     }
 
@@ -517,7 +511,7 @@ public class StatsScreen extends Screen implements StatsListener {
     class C_9162207 extends EntryListWidget<StatsScreen.C_3540580> {
         public C_9162207(Minecraft minecraft) {
             super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 10);
-            this.setRenderSelectionHighlight(false);
+            this.setRenderSelection(false);
 
             for (Stat<Identifier> stat : Stats.CUSTOM) {
                 this.add(StatsScreen.this.new C_3540580(stat));

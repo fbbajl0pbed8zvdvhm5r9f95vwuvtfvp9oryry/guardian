@@ -19,7 +19,8 @@ public class C_7768310 extends C_2956943<PathFinderMobEntity> {
     }
 
     protected boolean m_0488171(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity) {
-        return pathFinderMobEntity.squaredDistanceTo(pathFinderMobEntity.m_2916169().m_4635818(this.f_3118238).get()) < 16.0;
+        Entity entity = pathFinderMobEntity.m_2916169().m_5688486(this.f_3118238).get();
+        return pathFinderMobEntity.squaredDistanceTo(entity) < 16.0;
     }
 
     @Override
@@ -28,18 +29,18 @@ public class C_7768310 extends C_2956943<PathFinderMobEntity> {
     }
 
     protected void m_2832564(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity, long l) {
-        Entity entity = pathFinderMobEntity.m_2916169().m_4635818(this.f_3118238).get();
+        Entity entity = pathFinderMobEntity.m_2916169().m_5688486(this.f_3118238).get();
+        m_5329549(pathFinderMobEntity, entity, this.f_5642610);
+    }
 
+    public static void m_5329549(PathFinderMobEntity pathFinderMobEntity, Entity entity, float f) {
         for (int i = 0; i < 10; i++) {
-            Vec3d vec3d = TargetFinder.getTarget(
-                pathFinderMobEntity,
-                16,
-                7,
-                new Vec3d(pathFinderMobEntity.x, pathFinderMobEntity.y, pathFinderMobEntity.z).subtract(new Vec3d(entity.x, entity.y, entity.z)).normalize(),
-                (float) (Math.PI / 10)
-            );
-            if (vec3d != null) {
-                pathFinderMobEntity.m_2916169().m_4814735(C_9625670.f_4659237, new C_8555533(vec3d, this.f_5642610, 0));
+            Vec3d vec3d = new Vec3d(pathFinderMobEntity.x, pathFinderMobEntity.y, pathFinderMobEntity.z);
+            Vec3d vec3d2 = new Vec3d(entity.x, entity.y, entity.z);
+            Vec3d vec3d3 = vec3d.subtract(vec3d2).normalize();
+            Vec3d vec3d4 = TargetFinder.getTarget(pathFinderMobEntity, 16, 7, vec3d3, (float) (Math.PI / 10));
+            if (vec3d4 != null) {
+                pathFinderMobEntity.m_2916169().m_4814735(C_9625670.f_4659237, new C_8555533(vec3d4, f, 0));
                 return;
             }
         }

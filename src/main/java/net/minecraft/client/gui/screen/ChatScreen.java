@@ -63,7 +63,7 @@ public class ChatScreen extends Screen {
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.messageHistorySize = this.minecraft.gui.getChat().getRecentMessages().size();
-        this.chatField = new TextFieldWidget(this.textRenderer, 4, this.height - 12, this.width - 4, 12);
+        this.chatField = new TextFieldWidget(this.font, 4, this.height - 12, this.width - 4, 12);
         this.chatField.setMaxLength(256);
         this.chatField.setHasBorder(false);
         this.chatField.setText(this.initialChatText);
@@ -122,7 +122,7 @@ public class ChatScreen extends Screen {
         if (i == 257 || i == 335) {
             String string = this.chatField.getText().trim();
             if (!string.isEmpty()) {
-                this.sendChatMessage(string);
+                this.sendMessage(string);
             }
 
             this.minecraft.openScreen(null);
@@ -150,7 +150,7 @@ public class ChatScreen extends Screen {
             Suggestions suggestions = this.pendingSuggestions.join();
             if (!suggestions.getList().isEmpty()) {
                 for (Suggestion suggestion : suggestions.getList()) {
-                    i = Math.max(i, this.textRenderer.getWidth(suggestion.getText()));
+                    i = Math.max(i, this.font.getWidth(suggestion.getText()));
                 }
 
                 int j = MathHelper.clamp(this.chatField.getScreenX(suggestions.getRange().getStart()), 0, this.width - i);
@@ -304,7 +304,7 @@ public class ChatScreen extends Screen {
             return true;
         }
 
-        if (!isShiftDown()) {
+        if (!hasShiftDown()) {
             f *= 7.0;
         }
 
@@ -320,7 +320,7 @@ public class ChatScreen extends Screen {
 
         if (i == 0) {
             Text text = this.minecraft.gui.getChat().getMessageAt(d, e);
-            if (text != null && this.handleClickEvent(text)) {
+            if (text != null && this.handleComponentClicked(text)) {
                 return true;
             }
         }
@@ -375,21 +375,21 @@ public class ChatScreen extends Screen {
                     this.height - 2 - 13 - 12 * k,
                     -16777216
                 );
-                this.textRenderer.drawWithShadow(string, this.commandUsagePosition, this.height - 14 - 13 + 2 - 12 * k, -1);
+                this.font.drawWithShadow(string, this.commandUsagePosition, this.height - 14 - 13 + 2 - 12 * k, -1);
                 k++;
             }
         }
 
         Text text = this.minecraft.gui.getChat().getMessageAt(i, j);
         if (text != null && text.getStyle().getHoverEvent() != null) {
-            this.renderTextHoverEffect(text, i, j);
+            this.renderComponentHoverEffect(text, i, j);
         }
 
         super.render(i, j, f);
     }
 
     @Override
-    public boolean shouldPauseGame() {
+    public boolean isPauseScreen() {
         return false;
     }
 
@@ -407,7 +407,7 @@ public class ChatScreen extends Screen {
         for (Entry<CommandNode<SuggestionProvider>, String> entry : map.entrySet()) {
             if (!(entry.getKey() instanceof LiteralCommandNode)) {
                 list.add(formatting + entry.getValue());
-                i = Math.max(i, this.textRenderer.getWidth(entry.getValue()));
+                i = Math.max(i, this.font.getWidth(entry.getValue()));
             }
         }
 
@@ -500,7 +500,7 @@ public class ChatScreen extends Screen {
                     bl5 = true;
                 }
 
-                ChatScreen.this.textRenderer
+                ChatScreen.this.font
                     .drawWithShadow(suggestion.getText(), this.box.getX() + 1, this.box.getY() + 2 + 12 * o, o + this.offset == this.current ? -256 : -5592406);
             }
 
@@ -560,7 +560,7 @@ public class ChatScreen extends Screen {
 
             if (i == 258) {
                 if (this.cycle) {
-                    this.cycle(Screen.isShiftDown() ? -1 : 1);
+                    this.cycle(Screen.hasShiftDown() ? -1 : 1);
                 }
 
                 this.useSuggestion();

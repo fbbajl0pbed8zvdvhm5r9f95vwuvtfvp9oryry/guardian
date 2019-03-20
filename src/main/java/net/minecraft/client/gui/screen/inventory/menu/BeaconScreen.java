@@ -126,12 +126,12 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
     @Override
     protected void renderLabels(int i, int j) {
         Lighting.turnOff();
-        this.drawCenteredString(this.textRenderer, I18n.translate("block.minecraft.beacon.primary"), 62, 10, 14737632);
-        this.drawCenteredString(this.textRenderer, I18n.translate("block.minecraft.beacon.secondary"), 169, 10, 14737632);
+        this.drawCenteredString(this.font, I18n.translate("block.minecraft.beacon.primary"), 62, 10, 14737632);
+        this.drawCenteredString(this.font, I18n.translate("block.minecraft.beacon.secondary"), 169, 10, 14737632);
 
         for (ButtonWidget buttonWidget : this.buttons) {
             if (buttonWidget.isHovered()) {
-                buttonWidget.renderTooltip(i - this.x, j - this.y);
+                buttonWidget.renderToolTip(i - this.x, j - this.y);
                 break;
             }
         }
@@ -145,7 +145,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.blit(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         this.itemRenderer.zOffset = 100.0F;
         this.itemRenderer.renderGuiItem(new ItemStack(Items.EMERALD), k + 42, l + 109);
         this.itemRenderer.renderGuiItem(new ItemStack(Items.DIAMOND), k + 42 + 22, l + 109);
@@ -183,7 +183,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
                 l += this.width * 3;
             }
 
-            this.drawTexture(this.x, this.y, l, 219, this.width, this.height);
+            this.blit(this.x, this.y, l, 219, this.width, this.height);
             this.m_0113198();
         }
 
@@ -211,7 +211,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
 
         @Override
         protected void m_0113198() {
-            this.drawTexture(this.x + 2, this.y + 2, this.f_0792069, this.f_0005664, 18, 18);
+            this.blit(this.x + 2, this.y + 2, this.f_0792069, this.f_0005664, 18, 18);
         }
     }
 
@@ -222,13 +222,13 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
         }
 
         @Override
-        public void m_9319498() {
+        public void onPress() {
             BeaconScreen.this.minecraft.player.networkHandler.sendPacket(new CloseInventoryMenuC2SPacket(BeaconScreen.this.minecraft.player.menu.networkId));
             BeaconScreen.this.minecraft.openScreen(null);
         }
 
         @Override
-        public void renderTooltip(int i, int j) {
+        public void renderToolTip(int i, int j) {
             BeaconScreen.this.renderTooltip(I18n.translate("gui.cancel"), i, j);
         }
     }
@@ -240,7 +240,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
         }
 
         @Override
-        public void m_9319498() {
+        public void onPress() {
             BeaconScreen.this.minecraft
                 .getNetworkHandler()
                 .sendPacket(new BeaconC2SPacket(StatusEffect.getId(BeaconScreen.this.f_1638011), StatusEffect.getId(BeaconScreen.this.f_8484597)));
@@ -249,7 +249,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
         }
 
         @Override
-        public void renderTooltip(int i, int j) {
+        public void renderToolTip(int i, int j) {
             BeaconScreen.this.renderTooltip(I18n.translate("gui.done"), i, j);
         }
     }
@@ -268,7 +268,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
         }
 
         @Override
-        public void m_9319498() {
+        public void onPress() {
             if (!this.isDisabled()) {
                 if (this.f_6803436) {
                     BeaconScreen.this.f_1638011 = this.effectId;
@@ -284,7 +284,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
         }
 
         @Override
-        public void renderTooltip(int i, int j) {
+        public void renderToolTip(int i, int j) {
             String string = I18n.translate(this.effectId.getTranslationKey());
             if (!this.f_6803436 && this.effectId != StatusEffects.REGENERATION) {
                 string = string + " II";
@@ -296,7 +296,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
         @Override
         protected void m_0113198() {
             Minecraft.getInstance().getTextureManager().bind(TextureAtlas.f_5891195);
-            this.drawSprite(this.x + 2, this.y + 2, this.f_5852703, 18, 18);
+            this.blit(this.x + 2, this.y + 2, this.f_5852703, 18, 18);
         }
     }
 }

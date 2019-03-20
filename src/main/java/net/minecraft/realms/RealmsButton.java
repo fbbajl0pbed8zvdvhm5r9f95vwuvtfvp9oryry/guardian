@@ -3,10 +3,9 @@ package net.minecraft.realms;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
-import net.minecraft.unmapped.C_5708222;
 
 @Environment(EnvType.CLIENT)
-public abstract class RealmsButton extends C_5708222<RealmsButtonProxy> {
+public abstract class RealmsButton extends AbstractRealmsButton<RealmsButtonProxy> {
     protected static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
     private final int f_6143627;
     private final RealmsButtonProxy proxy;
@@ -38,7 +37,7 @@ public abstract class RealmsButton extends C_5708222<RealmsButtonProxy> {
     }
 
     public int getHeight() {
-        return this.proxy.m_0346081();
+        return this.proxy.getHeight();
     }
 
     public int m_7400977() {

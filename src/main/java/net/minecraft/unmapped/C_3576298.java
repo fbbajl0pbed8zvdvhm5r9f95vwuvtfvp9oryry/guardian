@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.entity.EntityType;
@@ -36,30 +37,32 @@ public class C_3576298 extends C_2956943<LivingEntity> {
 
     @Override
     public boolean m_0488171(ServerWorld serverWorld, LivingEntity livingEntity) {
-        return this.f_2789558.test(livingEntity)
-            && livingEntity.m_2916169()
-                .m_4635818(C_9625670.f_7030087)
-                .get()
-                .stream()
-                .anyMatch(livingEntityx -> this.f_1221706.equals(livingEntityx.getType()) && this.f_9312964.test(livingEntityx));
+        return this.f_2789558.test(livingEntity) && this.m_2133421(livingEntity).stream().anyMatch(this::m_4392166);
     }
 
     @Override
     public void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         super.m_2832564(serverWorld, livingEntity, l);
         C_9009409<?> c_9009409 = livingEntity.m_2916169();
-        c_9009409.m_4635818(C_9625670.f_7030087)
+        c_9009409.m_5688486(C_9625670.f_7030087)
             .ifPresent(
                 list -> list.stream()
-                    .filter(livingEntityxx -> this.f_1221706.equals(livingEntityxx.getType()))
                     .filter(livingEntity2 -> livingEntity2.squaredDistanceTo(livingEntity) <= this.f_6106008)
-                    .filter(this.f_9312964)
+                    .filter(this::m_4392166)
                     .findFirst()
                     .ifPresent(livingEntityxx -> {
                         c_9009409.m_4814735(C_9625670.f_6235287, livingEntityxx);
                         c_9009409.m_4814735(C_9625670.f_9913996, new C_1567809(livingEntityxx));
                     })
             );
+    }
+
+    private boolean m_4392166(LivingEntity livingEntity) {
+        return this.f_1221706.equals(livingEntity.getType()) && this.f_9312964.test(livingEntity);
+    }
+
+    private List<LivingEntity> m_2133421(LivingEntity livingEntity) {
+        return livingEntity.m_2916169().m_5688486(C_9625670.f_7030087).get();
     }
 }
 

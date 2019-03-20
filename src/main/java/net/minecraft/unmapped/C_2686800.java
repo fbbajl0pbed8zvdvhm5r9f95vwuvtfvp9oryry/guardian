@@ -1,6 +1,8 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableSet;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
@@ -12,7 +14,9 @@ public class C_2686800 {
     public static final C_2686800 f_2516148 = m_2110530("butcher", C_4402181.f_0564718);
     public static final C_2686800 f_7645670 = m_2110530("cartographer", C_4402181.f_0174189);
     public static final C_2686800 f_0822461 = m_2110530("cleric", C_4402181.f_3094054);
-    public static final C_2686800 f_8752463 = m_8423535("farmer", C_4402181.f_7327299, ImmutableSet.of(Items.WHEAT, Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS));
+    public static final C_2686800 f_8752463 = m_8423535(
+        "farmer", C_4402181.f_7327299, ImmutableSet.of(Items.WHEAT, Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS), ImmutableSet.of(Blocks.FARMLAND)
+    );
     public static final C_2686800 f_3287792 = m_2110530("fisherman", C_4402181.f_7800819);
     public static final C_2686800 f_2651034 = m_2110530("fletcher", C_4402181.f_5524410);
     public static final C_2686800 f_3085493 = m_2110530("leatherworker", C_4402181.f_9752675);
@@ -25,11 +29,13 @@ public class C_2686800 {
     private final String f_5988509;
     private final C_4402181 f_6241873;
     private final ImmutableSet<Item> f_6977726;
+    private final ImmutableSet<Block> f_2730033;
 
-    private C_2686800(String string, C_4402181 c_4402181, ImmutableSet<Item> immutableSet) {
+    private C_2686800(String string, C_4402181 c_4402181, ImmutableSet<Item> immutableSet, ImmutableSet<Block> immutableSet2) {
         this.f_5988509 = string;
         this.f_6241873 = c_4402181;
         this.f_6977726 = immutableSet;
+        this.f_2730033 = immutableSet2;
     }
 
     public C_4402181 m_6946054() {
@@ -40,17 +46,21 @@ public class C_2686800 {
         return this.f_6977726;
     }
 
+    public ImmutableSet<Block> m_6959686() {
+        return this.f_2730033;
+    }
+
     @Override
     public String toString() {
         return this.f_5988509;
     }
 
     static C_2686800 m_2110530(String string, C_4402181 c_4402181) {
-        return m_8423535(string, c_4402181, ImmutableSet.of());
+        return m_8423535(string, c_4402181, ImmutableSet.of(), ImmutableSet.of());
     }
 
-    static C_2686800 m_8423535(String string, C_4402181 c_4402181, ImmutableSet<Item> immutableSet) {
-        return Registry.register(Registry.f_6709405, new Identifier(string), new C_2686800(string, c_4402181, immutableSet));
+    static C_2686800 m_8423535(String string, C_4402181 c_4402181, ImmutableSet<Item> immutableSet, ImmutableSet<Block> immutableSet2) {
+        return Registry.register(Registry.f_6709405, new Identifier(string), new C_2686800(string, c_4402181, immutableSet, immutableSet2));
     }
 }
 

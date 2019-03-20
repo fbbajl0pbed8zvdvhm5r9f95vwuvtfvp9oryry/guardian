@@ -69,33 +69,28 @@ public class Vec3i implements Comparable<Vec3i> {
         );
     }
 
-    public double distanceTo(int i, int j, int k) {
-        double d = this.getX() - i;
-        double e = this.getY() - j;
-        double f = this.getZ() - k;
-        return Math.sqrt(d * d + e * e + f * f);
+    public boolean m_1062224(Vec3i vec3i, double d) {
+        return this.squaredDistanceToCenter(vec3i.x, vec3i.y, vec3i.z, false) < d * d;
     }
 
-    public double distanceTo(Vec3i vec3i) {
-        return this.distanceTo(vec3i.getX(), vec3i.getY(), vec3i.getZ());
-    }
-
-    public double squaredDistanceTo(double d, double e, double f) {
-        double g = this.getX() - d;
-        double h = this.getY() - e;
-        double i = this.getZ() - f;
-        return g * g + h * h + i * i;
-    }
-
-    public double squaredDistanceToCenter(double d, double e, double f) {
-        double g = this.getX() + 0.5 - d;
-        double h = this.getY() + 0.5 - e;
-        double i = this.getZ() + 0.5 - f;
-        return g * g + h * h + i * i;
+    public boolean m_6350174(IPosition iPosition, double d) {
+        return this.squaredDistanceToCenter(iPosition.getX(), iPosition.getY(), iPosition.getZ(), true) < d * d;
     }
 
     public double squaredDistanceTo(Vec3i vec3i) {
-        return this.squaredDistanceTo(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+        return this.squaredDistanceToCenter(vec3i.getX(), vec3i.getY(), vec3i.getZ(), true);
+    }
+
+    public double m_9098019(IPosition iPosition, boolean bl) {
+        return this.squaredDistanceToCenter(iPosition.getX(), iPosition.getY(), iPosition.getZ(), bl);
+    }
+
+    public double squaredDistanceToCenter(double d, double e, double f, boolean bl) {
+        double g = bl ? 0.5 : 0.0;
+        double h = this.getX() + g - d;
+        double i = this.getY() + g - e;
+        double j = this.getZ() + g - f;
+        return h * h + i * i + j * j;
     }
 
     public int m_8908606(Vec3i vec3i) {

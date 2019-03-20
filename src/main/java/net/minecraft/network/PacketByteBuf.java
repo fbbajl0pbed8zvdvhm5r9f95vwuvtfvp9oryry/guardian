@@ -289,6 +289,11 @@ public class PacketByteBuf extends ByteBuf {
         return itemStack;
     }
 
+    @Environment(EnvType.CLIENT)
+    public String readString() {
+        return this.readString(32767);
+    }
+
     public String readString(int i) {
         int j = this.readVarInt();
         if (j > i * 4) {

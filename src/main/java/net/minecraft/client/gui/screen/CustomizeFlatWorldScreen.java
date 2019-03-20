@@ -68,7 +68,7 @@ public class CustomizeFlatWorldScreen extends Screen {
         this.removeLayer = this.addButton(
             new C_0818095(this.width / 2 - 155, this.height - 52, 150, 20, I18n.translate("createWorld.customize.flat.removeLayer")) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     if (CustomizeFlatWorldScreen.this.isActive()) {
                         List<FlatWorldLayer> list = CustomizeFlatWorldScreen.this.generator.getLayers();
                         int i = list.size() - CustomizeFlatWorldScreen.this.addLayer - 1;
@@ -82,7 +82,7 @@ public class CustomizeFlatWorldScreen extends Screen {
         );
         this.addButton(new C_0818095(this.width / 2 + 5, this.height - 52, 150, 20, I18n.translate("createWorld.customize.presets")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CustomizeFlatWorldScreen.this.minecraft.openScreen(new PresetsScreen(CustomizeFlatWorldScreen.this));
                 CustomizeFlatWorldScreen.this.generator.processLayers();
                 CustomizeFlatWorldScreen.this.setActive();
@@ -90,7 +90,7 @@ public class CustomizeFlatWorldScreen extends Screen {
         });
         this.addButton(new C_0818095(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CustomizeFlatWorldScreen.this.parent.generatorOptions = CustomizeFlatWorldScreen.this.m_3594364();
                 CustomizeFlatWorldScreen.this.minecraft.openScreen(CustomizeFlatWorldScreen.this.parent);
                 CustomizeFlatWorldScreen.this.generator.processLayers();
@@ -99,7 +99,7 @@ public class CustomizeFlatWorldScreen extends Screen {
         });
         this.addButton(new C_0818095(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CustomizeFlatWorldScreen.this.minecraft.openScreen(CustomizeFlatWorldScreen.this.parent);
                 CustomizeFlatWorldScreen.this.generator.processLayers();
                 CustomizeFlatWorldScreen.this.setActive();
@@ -122,10 +122,10 @@ public class CustomizeFlatWorldScreen extends Screen {
     public void render(int i, int j, float f) {
         this.renderBackground();
         this.layers.render(i, j, f);
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
+        this.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
         int k = this.width / 2 - 92 - 16;
-        this.drawString(this.textRenderer, this.blockText, k, 32, 16777215);
-        this.drawString(this.textRenderer, this.heightText, k + 2 + 213 - this.textRenderer.getWidth(this.heightText), 32, 16777215);
+        this.drawString(this.font, this.blockText, k, 32, 16777215);
+        this.drawString(this.font, this.heightText, k + 2 + 213 - this.font.getWidth(this.heightText), 32, 16777215);
         super.render(i, j, f);
     }
 
@@ -147,32 +147,32 @@ public class CustomizeFlatWorldScreen extends Screen {
         }
 
         @Override
-        protected boolean isEntrySelected(int i) {
+        protected boolean isSelectedItem(int i) {
             return i == CustomizeFlatWorldScreen.this.addLayer;
         }
 
         @Override
-        protected void m_4868929(int i) {
-            CustomizeFlatWorldScreen.this.addLayer = MathHelper.clamp(CustomizeFlatWorldScreen.this.addLayer + i, 0, this.size() - 1);
-            if (CustomizeFlatWorldScreen.this.addLayer > -1 && CustomizeFlatWorldScreen.this.addLayer < this.size()) {
-                this.m_2598063(this.getChildren().get(CustomizeFlatWorldScreen.this.addLayer));
+        protected void moveSelection(int i) {
+            CustomizeFlatWorldScreen.this.addLayer = MathHelper.clamp(CustomizeFlatWorldScreen.this.addLayer + i, 0, this.getItemCount() - 1);
+            if (CustomizeFlatWorldScreen.this.addLayer > -1 && CustomizeFlatWorldScreen.this.addLayer < this.getItemCount()) {
+                this.m_2598063(this.children().get(CustomizeFlatWorldScreen.this.addLayer));
             }
 
             CustomizeFlatWorldScreen.this.setActive();
         }
 
         @Override
-        protected boolean m_5773187() {
+        protected boolean isFocused() {
             return CustomizeFlatWorldScreen.this.getFocused() == this;
         }
 
         @Override
-        public boolean m_9957849() {
+        public boolean isPartOfFocusCycle() {
             return true;
         }
 
         @Override
-        public void changeFocus(boolean bl) {
+        public void onFocusChanged(boolean bl) {
             if (bl && CustomizeFlatWorldScreen.this.addLayer < 0) {
                 CustomizeFlatWorldScreen.this.addLayer = 0;
                 CustomizeFlatWorldScreen.this.setActive();
@@ -217,7 +217,7 @@ public class CustomizeFlatWorldScreen extends Screen {
             ItemStack itemStack = new ItemStack(item);
             String string = item.getName(itemStack).getFormattedString();
             this.m_0954369(this.getX(), this.getY(), itemStack);
-            CustomizeFlatWorldScreen.this.textRenderer.draw(string, this.getX() + 18 + 5, this.getY() + 3, 16777215);
+            CustomizeFlatWorldScreen.this.font.draw(string, this.getX() + 18 + 5, this.getY() + 3, 16777215);
             String string2;
             if (this.index == 0) {
                 string2 = I18n.translate("createWorld.customize.flat.layer.top", flatWorldLayer.getSize());
@@ -227,8 +227,8 @@ public class CustomizeFlatWorldScreen extends Screen {
                 string2 = I18n.translate("createWorld.customize.flat.layer", flatWorldLayer.getSize());
             }
 
-            CustomizeFlatWorldScreen.this.textRenderer
-                .draw(string2, this.getX() + 2 + 213 - CustomizeFlatWorldScreen.this.textRenderer.getWidth(string2), this.getY() + 3, 16777215);
+            CustomizeFlatWorldScreen.this.font
+                .draw(string2, this.getX() + 2 + 213 - CustomizeFlatWorldScreen.this.font.getWidth(string2), this.getY() + 3, 16777215);
         }
 
         @Override
@@ -260,7 +260,7 @@ public class CustomizeFlatWorldScreen extends Screen {
 
         private void m_1840129(int i, int j, int k, int l) {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            CustomizeFlatWorldScreen.this.minecraft.getTextureManager().bind(GuiElement.STATS_ICONS_LOCATION);
+            CustomizeFlatWorldScreen.this.minecraft.getTextureManager().bind(GuiElement.STATS_ICON_LOCATION);
             float f = 0.0078125F;
             float g = 0.0078125F;
             int m = 18;
@@ -268,10 +268,10 @@ public class CustomizeFlatWorldScreen extends Screen {
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder bufferBuilder = tessellator.getBuffer();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-            bufferBuilder.vertex(i + 0, j + 18, CustomizeFlatWorldScreen.this.drawOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-            bufferBuilder.vertex(i + 18, j + 18, CustomizeFlatWorldScreen.this.drawOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-            bufferBuilder.vertex(i + 18, j + 0, CustomizeFlatWorldScreen.this.drawOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-            bufferBuilder.vertex(i + 0, j + 0, CustomizeFlatWorldScreen.this.drawOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
+            bufferBuilder.vertex(i + 0, j + 18, CustomizeFlatWorldScreen.this.blitOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
+            bufferBuilder.vertex(i + 18, j + 18, CustomizeFlatWorldScreen.this.blitOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
+            bufferBuilder.vertex(i + 18, j + 0, CustomizeFlatWorldScreen.this.blitOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
+            bufferBuilder.vertex(i + 0, j + 0, CustomizeFlatWorldScreen.this.blitOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
             tessellator.end();
         }
     }

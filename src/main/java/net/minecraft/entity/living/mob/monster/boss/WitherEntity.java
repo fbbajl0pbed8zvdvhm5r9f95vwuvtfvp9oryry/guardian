@@ -562,16 +562,6 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    public void setAggressive(boolean bl) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isAggressive() {
-        return false;
-    }
-
-    @Override
     public boolean canHaveStatusEffect(StatusEffectInstance statusEffectInstance) {
         return statusEffectInstance.getEffect() == StatusEffects.WITHER ? false : super.canHaveStatusEffect(statusEffectInstance);
     }

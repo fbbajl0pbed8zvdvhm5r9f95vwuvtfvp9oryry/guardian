@@ -16,6 +16,8 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public abstract class ListWidget extends AbstractContainerEventHandler implements Widget {
+    protected static final int NO_DRAG = -1;
+    protected static final int DRAG_OUTSIDE = -2;
     protected final Minecraft minecraft;
     protected int width;
     protected int height;
@@ -23,12 +25,12 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
     protected int maxY;
     protected int maxX;
     protected int minX;
-    protected final int entryHeight;
-    protected boolean centerAlongY = true;
-    protected int mouseYStart = -2;
+    protected final int itemHeight;
+    protected boolean centerListVertically = true;
+    protected int yDrag = -2;
     protected double scrollAmount;
     protected boolean visible = true;
-    protected boolean renderSelectionHighlight = true;
+    protected boolean renderSelection = true;
     protected boolean renderHeader;
     protected int headerHeight;
     private boolean scrolling;
@@ -39,12 +41,12 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
         this.height = j;
         this.minY = k;
         this.maxY = l;
-        this.entryHeight = m;
+        this.itemHeight = m;
         this.minX = 0;
         this.maxX = i;
     }
 
-    public void setBounds(int i, int j, int k, int l) {
+    public void updateSize(int i, int j, int k, int l) {
         this.width = i;
         this.height = j;
         this.minY = k;
@@ -53,11 +55,11 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
         this.maxX = i;
     }
 
-    public void setRenderSelectionHighlight(boolean bl) {
-        this.renderSelectionHighlight = bl;
+    public void setRenderSelection(boolean bl) {
+        this.renderSelection = bl;
     }
 
-    protected void setHeader(boolean bl, int i) {
+    protected void setRenderHeader(boolean bl, int i) {
         this.renderHeader = bl;
         this.headerHeight = i;
         if (!bl) {
@@ -65,65 +67,69 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
         }
     }
 
+    public void setVisible(boolean bl) {
+        this.visible = bl;
+    }
+
     public boolean isVisible() {
         return this.visible;
     }
 
-    protected abstract int size();
+    protected abstract int getItemCount();
 
     @Override
-    public List<? extends GuiEventListener> getChildren() {
+    public List<? extends GuiEventListener> children() {
         return Collections.emptyList();
     }
 
-    protected boolean entryClicked(int i, int j, double d, double e) {
+    protected boolean selectItem(int i, int j, double d, double e) {
         return true;
     }
 
-    protected abstract boolean isEntrySelected(int i);
+    protected abstract boolean isSelectedItem(int i);
 
-    protected int getHeight() {
-        return this.size() * this.entryHeight + this.headerHeight;
+    protected int getMaxPosition() {
+        return this.getItemCount() * this.itemHeight + this.headerHeight;
     }
 
     protected abstract void renderBackground();
 
-    protected void renderEntryOutOfBounds(int i, int j, int k, float f) {
+    protected void updateItemPosition(int i, int j, int k, float f) {
     }
 
-    protected abstract void renderEntry(int i, int j, int k, int l, int m, int n, float f);
+    protected abstract void renderItem(int i, int j, int k, int l, int m, int n, float f);
 
     protected void renderHeader(int i, int j, Tessellator tessellator) {
     }
 
-    protected void headerClicked(int i, int j) {
+    protected void clickedHeader(int i, int j) {
     }
 
     protected void renderDecorations(int i, int j) {
     }
 
-    public int getEntryAt(double d, double e) {
+    public int getItemAtPosition(double d, double e) {
         int i = this.minX + this.width / 2 - this.getRowWidth() / 2;
         int j = this.minX + this.width / 2 + this.getRowWidth() / 2;
         int k = MathHelper.floor(e - this.minY) - this.headerHeight + (int)this.scrollAmount - 4;
-        int l = k / this.entryHeight;
-        return d < this.getScrollbarPosition() && d >= i && d <= j && l >= 0 && k >= 0 && l < this.size() ? l : -1;
+        int l = k / this.itemHeight;
+        return d < this.getScrollbarPosition() && d >= i && d <= j && l >= 0 && k >= 0 && l < this.getItemCount() ? l : -1;
     }
 
-    protected void capScrolling() {
+    protected void capYPosition() {
         this.scrollAmount = MathHelper.clamp(this.scrollAmount, 0.0, this.getMaxScroll());
     }
 
     public int getMaxScroll() {
-        return Math.max(0, this.getHeight() - (this.maxY - this.minY - 4));
+        return Math.max(0, this.getMaxPosition() - (this.maxY - this.minY - 4));
     }
 
-    public void scrollToEntry(int i) {
-        this.scrollAmount = i * this.entryHeight + this.entryHeight / 2 - (this.maxY - this.minY) / 2;
-        this.capScrolling();
+    public void centerScrollOn(int i) {
+        this.scrollAmount = i * this.itemHeight + this.itemHeight / 2 - (this.maxY - this.minY) / 2;
+        this.capYPosition();
     }
 
-    public int getScrollAmount() {
+    public int getScroll() {
         return (int)this.scrollAmount;
     }
 
@@ -131,10 +137,14 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
         return e >= this.minY && e <= this.maxY && d >= this.minX && d <= this.maxX;
     }
 
+    public int getScrollBottom() {
+        return (int)this.scrollAmount - this.height - this.headerHeight;
+    }
+
     public void scroll(int i) {
         this.scrollAmount += i;
-        this.capScrolling();
-        this.mouseYStart = -2;
+        this.capYPosition();
+        this.yDrag = -2;
     }
 
     @Override
@@ -143,7 +153,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
             this.renderBackground();
             int k = this.getScrollbarPosition();
             int l = k + 6;
-            this.capScrolling();
+            this.capYPosition();
             GlStateManager.disableLighting();
             GlStateManager.disableFog();
             Tessellator tessellator = Tessellator.getInstance();
@@ -204,7 +214,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
             tessellator.end();
             int p = this.getMaxScroll();
             if (p > 0) {
-                int q = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getHeight());
+                int q = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getMaxPosition());
                 q = MathHelper.clamp(q, 32, this.maxY - this.minY - 8);
                 int r = (int)this.scrollAmount * (this.maxY - this.minY - q) / p + this.minY;
                 if (r < this.minY) {
@@ -247,15 +257,15 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
     public boolean mouseClicked(double d, double e, int i) {
         this.updateScrollingState(d, e, i);
         if (this.isVisible() && this.isMouseInList(d, e)) {
-            int j = this.getEntryAt(d, e);
+            int j = this.getItemAtPosition(d, e);
             if (j == -1 && i == 0) {
-                this.headerClicked((int)(d - (this.minX + this.width / 2 - this.getRowWidth() / 2)), (int)(e - this.minY) + (int)this.scrollAmount - 4);
+                this.clickedHeader((int)(d - (this.minX + this.width / 2 - this.getRowWidth() / 2)), (int)(e - this.minY) + (int)this.scrollAmount - 4);
                 return true;
             }
 
-            if (j != -1 && this.entryClicked(j, i, d, e)) {
-                if (this.getChildren().size() > j) {
-                    this.m_2748959(this.getChildren().get(j));
+            if (j != -1 && this.selectItem(j, i, d, e)) {
+                if (this.children().size() > j) {
+                    this.m_2748959(this.children().get(j));
                 }
 
                 this.setDragging(true);
@@ -294,7 +304,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
                     h = 1.0;
                 }
 
-                int j = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getHeight());
+                int j = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getMaxPosition());
                 j = MathHelper.clamp(j, 32, this.maxY - this.minY - 8);
                 double k = h / (this.maxY - this.minY - j);
                 if (k < 1.0) {
@@ -302,7 +312,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
                 }
 
                 this.scrollAmount += g * k;
-                this.capScrolling();
+                this.capYPosition();
             }
 
             return true;
@@ -317,7 +327,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
             return false;
         }
 
-        this.scrollAmount = this.scrollAmount - f * this.entryHeight / 2.0;
+        this.scrollAmount = this.scrollAmount - f * this.itemHeight / 2.0;
         return true;
     }
 
@@ -328,17 +338,17 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
         } else if (super.keyPressed(i, j, k)) {
             return true;
         } else if (i == 264) {
-            this.m_4868929(1);
+            this.moveSelection(1);
             return true;
         } else if (i == 265) {
-            this.m_4868929(-1);
+            this.moveSelection(-1);
             return true;
         } else {
             return false;
         }
     }
 
-    protected void m_4868929(int i) {
+    protected void moveSelection(int i) {
     }
 
     @Override
@@ -347,7 +357,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
     }
 
     @Override
-    public boolean m_7947581(double d, double e) {
+    public boolean isMouseOver(double d, double e) {
         return this.isMouseInList(d, e);
     }
 
@@ -356,22 +366,22 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
     }
 
     protected void renderList(int i, int j, int k, int l, float f) {
-        int m = this.size();
+        int m = this.getItemCount();
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
 
         for (int n = 0; n < m; n++) {
-            int o = j + n * this.entryHeight + this.headerHeight;
-            int p = this.entryHeight - 4;
+            int o = j + n * this.itemHeight + this.headerHeight;
+            int p = this.itemHeight - 4;
             if (o > this.maxY || o + p < this.minY) {
-                this.renderEntryOutOfBounds(n, i, o, f);
+                this.updateItemPosition(n, i, o, f);
             }
 
-            if (this.renderSelectionHighlight && this.isEntrySelected(n)) {
+            if (this.renderSelection && this.isSelectedItem(n)) {
                 int q = this.minX + this.width / 2 - this.getRowWidth() / 2;
                 int r = this.minX + this.width / 2 + this.getRowWidth() / 2;
                 GlStateManager.disableTexture();
-                float g = this.m_5773187() ? 1.0F : 0.5F;
+                float g = this.isFocused() ? 1.0F : 0.5F;
                 GlStateManager.color4f(g, g, g, 1.0F);
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
                 bufferBuilder.vertex(q, o + p + 2, 0.0).nextVertex();
@@ -389,11 +399,11 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
                 GlStateManager.enableTexture();
             }
 
-            this.renderEntry(n, i, o, p, k, l, f);
+            this.renderItem(n, i, o, p, k, l, f);
         }
     }
 
-    protected boolean m_5773187() {
+    protected boolean isFocused() {
         return false;
     }
 
@@ -415,13 +425,13 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
         tessellator.end();
     }
 
-    public void setX(int i) {
+    public void setLeftPos(int i) {
         this.minX = i;
         this.maxX = i + this.width;
     }
 
-    public int getEntryHeight() {
-        return this.entryHeight;
+    public int getItemHeight() {
+        return this.itemHeight;
     }
 }
 

@@ -62,30 +62,30 @@ public abstract class CommandBlockMinecartScreen extends Screen {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.doneButton = this.addButton(new C_0818095(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CommandBlockMinecartScreen.this.updateCommandOutput();
             }
         });
         this.cancelButton = this.addButton(new C_0818095(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CommandBlockMinecartScreen.this.m_2295116();
             }
         });
         this.toggleOutputButton = this.addButton(new C_0818095(this.width / 2 + 150 - 20, this.getPrevY(), 20, 20, "O") {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 CommandExecutor commandExecutor = CommandBlockMinecartScreen.this.getCommandExecutor();
                 commandExecutor.setTrackOutput(!commandExecutor.trackOutput());
                 CommandBlockMinecartScreen.this.updateToggleOutputButton();
             }
         });
-        this.input = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 50, 300, 20);
+        this.input = new TextFieldWidget(this.font, this.width / 2 - 150, 50, 300, 20);
         this.input.setMaxLength(32500);
         this.input.setFormatter(this::m_1473961);
         this.input.setResponder(this::m_9212341);
         this.children.add(this.input);
-        this.output = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, this.getPrevY(), 276, 20);
+        this.output = new TextFieldWidget(this.font, this.width / 2 - 150, this.getPrevY(), 276, 20);
         this.output.setMaxLength(32500);
         this.output.setEditable(false);
         this.output.setText("-");
@@ -135,7 +135,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
     }
 
     @Override
-    public void close() {
+    public void onClose() {
         this.m_2295116();
     }
 
@@ -259,7 +259,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
         for (Entry<CommandNode<SuggestionProvider>, String> entry : map.entrySet()) {
             if (!(entry.getKey() instanceof LiteralCommandNode)) {
                 list.add(formatting + entry.getValue());
-                i = Math.max(i, this.textRenderer.getWidth(entry.getValue()));
+                i = Math.max(i, this.font.getWidth(entry.getValue()));
             }
         }
 
@@ -275,13 +275,13 @@ public abstract class CommandBlockMinecartScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.translate("advMode.setCommand"), this.width / 2, 20, 16777215);
-        this.drawString(this.textRenderer, I18n.translate("advMode.command"), this.width / 2 - 150, 40, 10526880);
+        this.drawCenteredString(this.font, I18n.translate("advMode.setCommand"), this.width / 2, 20, 16777215);
+        this.drawString(this.font, I18n.translate("advMode.command"), this.width / 2 - 150, 40, 10526880);
         this.input.render(i, j, f);
         int k = 75;
         if (!this.output.getText().isEmpty()) {
             k += 5 * 9 + 1 + this.getPrevY() - 135;
-            this.drawString(this.textRenderer, I18n.translate("advMode.previousOutput"), this.width / 2 - 150, k + 4, 10526880);
+            this.drawString(this.font, I18n.translate("advMode.previousOutput"), this.width / 2 - 150, k + 4, 10526880);
             this.output.render(i, j, f);
         }
 
@@ -293,7 +293,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
 
             for (String string : this.commandUsage) {
                 fill(this.commandUsagePosition - 1, 72 + 12 * k, this.commandUsagePosition + this.commandUsageWidth + 1, 84 + 12 * k, Integer.MIN_VALUE);
-                this.textRenderer.drawWithShadow(string, this.commandUsagePosition, 74 + 12 * k, -1);
+                this.font.drawWithShadow(string, this.commandUsagePosition, 74 + 12 * k, -1);
                 k++;
             }
         }
@@ -306,7 +306,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
                 int i = 0;
 
                 for (Suggestion suggestion : suggestions.getList()) {
-                    i = Math.max(i, this.textRenderer.getWidth(suggestion.getText()));
+                    i = Math.max(i, this.font.getWidth(suggestion.getText()));
                 }
 
                 int j = MathHelper.clamp(this.input.getScreenX(suggestions.getRange().getStart()), 0, this.input.getScreenX(0) + this.input.getInnerWidth() - i);
@@ -413,7 +413,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
                     bl5 = true;
                 }
 
-                CommandBlockMinecartScreen.this.textRenderer
+                CommandBlockMinecartScreen.this.font
                     .drawWithShadow(
                         suggestion.getText(),
                         this.f_6694495.getX() + 1,
@@ -478,7 +478,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
 
             if (i == 258) {
                 if (this.f_2863608) {
-                    this.m_4995051(Screen.isShiftDown() ? -1 : 1);
+                    this.m_4995051(Screen.hasShiftDown() ? -1 : 1);
                 }
 
                 this.m_3855179();

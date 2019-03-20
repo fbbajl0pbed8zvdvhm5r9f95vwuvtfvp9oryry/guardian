@@ -229,7 +229,7 @@ public class RecipeBookGui extends GuiElement implements Widget, GuiEventListene
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             int k = (this.width - 147) / 2 - this.offset;
             int l = (this.height - 166) / 2;
-            this.drawTexture(k, l, 1, 1, 147, 166);
+            this.blit(k, l, 1, 1, 147, 166);
             this.searchField.render(i, j, f);
             Lighting.turnOff();
 
@@ -274,7 +274,7 @@ public class RecipeBookGui extends GuiElement implements Widget, GuiEventListene
         }
 
         if (itemStack != null && this.minecraft.screen != null) {
-            this.minecraft.screen.renderTooltip(this.minecraft.screen.getTooltip(itemStack), k, l);
+            this.minecraft.screen.renderTooltip(this.minecraft.screen.getTooltipFromItem(itemStack), k, l);
         }
     }
 
@@ -294,7 +294,7 @@ public class RecipeBookGui extends GuiElement implements Widget, GuiEventListene
                     }
 
                     this.ghostRecipe.clear();
-                    this.minecraft.interactionManager.placeRecipe(this.minecraft.player.menu.networkId, recipe, Screen.isShiftDown());
+                    this.minecraft.interactionManager.placeRecipe(this.minecraft.player.menu.networkId, recipe, Screen.hasShiftDown());
                     if (!this.isOffset()) {
                         this.setGuiOpen(false);
                     }
@@ -393,7 +393,7 @@ public class RecipeBookGui extends GuiElement implements Widget, GuiEventListene
     }
 
     @Override
-    public boolean m_7947581(double d, double e) {
+    public boolean isMouseOver(double d, double e) {
         return false;
     }
 

@@ -32,7 +32,7 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
-        this.renameTextField = new TextFieldWidget(this.textRenderer, i + 62, j + 24, 103, 12);
+        this.renameTextField = new TextFieldWidget(this.font, i + 62, j + 24, 103, 12);
         this.renameTextField.setEditableColor(-1);
         this.renameTextField.setUneditableColor(-1);
         this.renameTextField.setHasBorder(false);
@@ -71,7 +71,7 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
     protected void renderLabels(int i, int j) {
         GlStateManager.disableLighting();
         GlStateManager.disableBlend();
-        this.textRenderer.draw(this.f_5314249.getFormattedString(), 60.0F, 6.0F, 4210752);
+        this.font.draw(this.f_5314249.getFormattedString(), 60.0F, 6.0F, 4210752);
         int k = this.menu.m_2558178();
         if (k > 0) {
             int l = 8453920;
@@ -87,10 +87,10 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
             }
 
             if (bl) {
-                int m = this.backgroundWidth - 8 - this.textRenderer.getWidth(string) - 2;
+                int m = this.backgroundWidth - 8 - this.font.getWidth(string) - 2;
                 int n = 69;
                 fill(m - 2, 67, this.backgroundWidth - 8, 79, 1325400064);
-                this.textRenderer.drawWithShadow(string, m, 69.0F, l);
+                this.font.drawWithShadow(string, m, 69.0F, l);
             }
         }
 
@@ -129,10 +129,10 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        this.drawTexture(k + 59, l + 20, 0, this.backgroundHeight + (this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
+        this.blit(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.blit(k + 59, l + 20, 0, this.backgroundHeight + (this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
         if ((this.menu.getSlot(0).hasItem() || this.menu.getSlot(1).hasItem()) && !this.menu.getSlot(2).hasItem()) {
-            this.drawTexture(k + 99, l + 45, this.backgroundWidth, 0, 28, 21);
+            this.blit(k + 99, l + 45, this.backgroundWidth, 0, 28, 21);
         }
     }
 

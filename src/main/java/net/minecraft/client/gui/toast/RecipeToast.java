@@ -33,7 +33,7 @@ public class RecipeToast implements Toast {
 
         toastGui.getMinecraft().getTextureManager().bind(TOASTS_LOCATION);
         GlStateManager.color3f(1.0F, 1.0F, 1.0F);
-        toastGui.drawTexture(0, 0, 0, 32, 160, 32);
+        toastGui.blit(0, 0, 0, 32, 160, 32);
         toastGui.getMinecraft().textRenderer.draw(I18n.translate("recipe.toast.title"), 30.0F, 7.0F, -11534256);
         toastGui.getMinecraft().textRenderer.draw(I18n.translate("recipe.toast.description"), 30.0F, 18.0F, -16777216);
         Lighting.turnOnGui();

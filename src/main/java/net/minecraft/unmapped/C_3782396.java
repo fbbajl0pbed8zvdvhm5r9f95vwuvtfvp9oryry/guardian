@@ -49,7 +49,7 @@ public class C_3782396 implements C_1106167 {
         C_7624804 c_7624804 = this.f_0319469.get(s);
         if (c_7624804 != null) {
             if (!c_4402181.equals(c_7624804.m_2794413())) {
-                throw new IllegalStateException("POI already registered at " + blockPos);
+                throw new IllegalStateException("POI data mismatch: already registered at " + blockPos);
             }
         } else {
             C_7624804 c_76248042 = new C_7624804(blockPos, c_4402181, this.f_0746564);
@@ -63,12 +63,12 @@ public class C_3782396 implements C_1106167 {
     public void m_9291483(BlockPos blockPos) {
         C_7624804 c_7624804 = this.f_0319469.remove(SectionPos.blockToLocalPos(blockPos));
         if (c_7624804 == null) {
-            throw new IllegalStateException("POI never registered at " + blockPos);
+            f_0023897.error("POI data mismatch: never registered at " + blockPos);
+        } else {
+            this.f_0350401.get(c_7624804.m_2794413()).remove(c_7624804);
+            f_0023897.debug(String.format("Removed POI of type %s @ %s", c_7624804.m_2794413(), c_7624804.m_9336560()));
+            this.f_0746564.run();
         }
-
-        this.f_0350401.get(c_7624804.m_2794413()).remove(c_7624804);
-        f_0023897.debug(String.format("Removed POI of type %s @ %s", c_7624804.m_2794413(), c_7624804.m_9336560()));
-        this.f_0746564.run();
     }
 
     public boolean m_0220182(BlockPos blockPos) {

@@ -96,6 +96,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.SectionPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
@@ -1168,16 +1169,15 @@ public class ServerWorld extends World {
     private boolean sendParticlePacket(ServerPlayerEntity serverPlayerEntity, boolean bl, double d, double e, double f, Packet<?> packet) {
         if (serverPlayerEntity.getServerWorld() != this) {
             return false;
+        } else {
+            BlockPos blockPos = serverPlayerEntity.getSourceBlockPos();
+            if (blockPos.m_6350174(new Vec3d(d, e, f), bl ? 512.0 : 32.0)) {
+                serverPlayerEntity.networkHandler.sendPacket(packet);
+                return true;
+            } else {
+                return false;
+            }
         }
-
-        BlockPos blockPos = serverPlayerEntity.getSourceBlockPos();
-        double g = blockPos.squaredDistanceTo(d, e, f);
-        if (!(g <= 1024.0) && (!bl || !(g <= 262144.0))) {
-            return false;
-        }
-
-        serverPlayerEntity.networkHandler.sendPacket(packet);
-        return true;
     }
 
     @Nullable
@@ -1291,11 +1291,11 @@ public class ServerWorld extends World {
         BlockPos blockPos2 = blockPos.immutable();
         C_4402181.m_7419381(blockState).ifPresent(c_4402181 -> this.getServer().execute(() -> {
             this.m_4612032().m_9396955(blockPos2);
-            C_2992739.m_5677459(this, blockPos2, blockState, false);
+            C_2992739.m_3370770(this, blockPos2);
         }));
         C_4402181.m_7419381(blockState2).ifPresent(c_4402181 -> this.getServer().execute(() -> {
             this.m_4612032().m_1809123(blockPos2, c_4402181);
-            C_2992739.m_5677459(this, blockPos2, blockState2, true);
+            C_2992739.m_4161291(this, blockPos2);
         }));
     }
 

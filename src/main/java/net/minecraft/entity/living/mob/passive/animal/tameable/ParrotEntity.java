@@ -168,7 +168,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     public void mobTick() {
         shouldImitateNearbyMob(this.world, this);
         if (this.nearbyRecordPos == null
-            || this.nearbyRecordPos.squaredDistanceTo(this.x, this.y, this.z) > 12.0
+            || !this.nearbyRecordPos.m_6350174(this.m_1784731(), 3.46)
             || this.world.getBlockState(this.nearbyRecordPos).getBlock() != Blocks.JUKEBOX) {
             this.party = false;
             this.nearbyRecordPos = null;

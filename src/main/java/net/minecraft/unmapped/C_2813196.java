@@ -11,6 +11,7 @@ public class C_2813196 extends C_2956943<VillagerEntity> {
     private final float f_5295489;
 
     public C_2813196(float f) {
+        super(Integer.MAX_VALUE);
         this.f_5295489 = f;
     }
 
@@ -41,11 +42,6 @@ public class C_2813196 extends C_2956943<VillagerEntity> {
 
     protected void m_0616353(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         this.m_8524384(villagerEntity);
-    }
-
-    @Override
-    protected boolean m_7346737(long l) {
-        return false;
     }
 
     @Override

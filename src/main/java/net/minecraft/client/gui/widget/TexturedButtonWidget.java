@@ -37,7 +37,7 @@ public abstract class TexturedButtonWidget extends C_0818095 {
             k += this.hoveredOffsetV;
         }
 
-        this.drawTexture(this.x, this.y, this.u, k, this.width, this.height);
+        this.blit(this.x, this.y, this.u, k, this.width, this.height);
         GlStateManager.enableDepthTest();
     }
 }

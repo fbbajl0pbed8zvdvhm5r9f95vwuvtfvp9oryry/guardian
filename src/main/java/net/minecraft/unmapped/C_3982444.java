@@ -51,29 +51,29 @@ public class C_3982444 {
                     ImmutableMap.of(
                         1,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.WHEAT, 20, 4, 2),
-                            new C_3982444.C_3631031(Items.POTATO, 26, 4, 2),
-                            new C_3982444.C_3631031(Items.CARROT, 22, 4, 2),
-                            new C_3982444.C_3631031(Items.BEETROOT, 15, 4, 2),
-                            new C_3982444.C_5867065(Items.BREAD, 1, 6, 1)
+                            new C_3982444.C_3631031(Items.WHEAT, 20, 8, 2),
+                            new C_3982444.C_3631031(Items.POTATO, 26, 8, 2),
+                            new C_3982444.C_3631031(Items.CARROT, 22, 8, 2),
+                            new C_3982444.C_3631031(Items.BEETROOT, 15, 8, 2),
+                            new C_3982444.C_5867065(Items.BREAD, 1, 6, 8, 1)
                         },
                         2,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Blocks.PUMPKIN, 6, 4, 10),
+                            new C_3982444.C_3631031(Blocks.PUMPKIN, 6, 6, 10),
                             new C_3982444.C_5867065(Items.PUMPKIN_PIE, 1, 4, 5),
-                            new C_3982444.C_5867065(Items.APPLE, 1, 4, 5)
+                            new C_3982444.C_5867065(Items.APPLE, 1, 4, 8, 5)
                         },
                         3,
-                        new C_3982444.C_6431897[]{new C_3982444.C_5867065(Items.COOKIE, 3, 18, 10), new C_3982444.C_3631031(Blocks.MELON_BLOCK, 4, 4, 20)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_5867065(Items.COOKIE, 3, 18, 10), new C_3982444.C_3631031(Blocks.MELON_BLOCK, 4, 6, 20)},
                         4,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_5867065(Blocks.CAKE, 1, 1, 15),
-                            new C_3982444.C_3082853(StatusEffects.SPEED, 8, 15),
-                            new C_3982444.C_3082853(StatusEffects.JUMP_BOOST, 8, 15),
-                            new C_3982444.C_3082853(StatusEffects.WEAKNESS, 7, 15),
-                            new C_3982444.C_3082853(StatusEffects.BLINDNESS, 6, 15),
-                            new C_3982444.C_3082853(StatusEffects.POISON, 14, 15),
-                            new C_3982444.C_3082853(StatusEffects.SATURATION, 8, 15)
+                            new C_3982444.C_5867065(Blocks.CAKE, 1, 1, 6, 15),
+                            new C_3982444.C_3082853(StatusEffects.SPEED, 160, 15),
+                            new C_3982444.C_3082853(StatusEffects.JUMP_BOOST, 160, 15),
+                            new C_3982444.C_3082853(StatusEffects.WEAKNESS, 140, 15),
+                            new C_3982444.C_3082853(StatusEffects.BLINDNESS, 120, 15),
+                            new C_3982444.C_3082853(StatusEffects.POISON, 280, 15),
+                            new C_3982444.C_3082853(StatusEffects.SATURATION, 160, 15)
                         },
                         5,
                         new C_3982444.C_6431897[]{
@@ -88,27 +88,27 @@ public class C_3982444 {
                     ImmutableMap.of(
                         1,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.STRING, 20, 4, 2),
-                            new C_3982444.C_3631031(Items.COAL, 10, 4, 2),
-                            new C_3982444.C_7878714(Items.COD, 6, Items.COOKED_COD, 6, 4, 1),
-                            new C_3982444.C_5867065(Items.COD_BUCKET, 3, 1, 1)
+                            new C_3982444.C_3631031(Items.STRING, 20, 8, 2),
+                            new C_3982444.C_3631031(Items.COAL, 10, 8, 2),
+                            new C_3982444.C_7878714(Items.COD, 6, Items.COOKED_COD, 6, 8, 1),
+                            new C_3982444.C_5867065(Items.COD_BUCKET, 3, 1, 8, 1)
                         },
                         2,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.COD, 15, 4, 10),
-                            new C_3982444.C_7878714(Items.SALMON, 6, Items.COOKED_SALMON, 6, 4, 5),
+                            new C_3982444.C_3631031(Items.COD, 15, 8, 10),
+                            new C_3982444.C_7878714(Items.SALMON, 6, Items.COOKED_SALMON, 6, 8, 5),
                             new C_3982444.C_5867065(Items.CAMPFIRE, 2, 1, 5)
                         },
                         3,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.SALMON, 13, 4, 20), new C_3982444.C_8564427(Items.FISHING_ROD, 3, 1, 10, 0.2F)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.SALMON, 13, 8, 20), new C_3982444.C_8564427(Items.FISHING_ROD, 3, 2, 10, 0.2F)},
                         4,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.TROPICAL_FISH, 6, 4, 30)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.TROPICAL_FISH, 6, 6, 30)},
                         5,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.PUFFERFISH, 4, 4, 30),
+                            new C_3982444.C_3631031(Items.PUFFERFISH, 4, 6, 30),
                             new C_3982444.C_7865544(
                                 1,
-                                1,
+                                6,
                                 30,
                                 ImmutableMap.<C_7594746, Item>builder()
                                     .put(C_7594746.f_6284939, Items.OAK_BOAT)
@@ -130,100 +130,100 @@ public class C_3982444 {
                     ImmutableMap.of(
                         1,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Blocks.WHITE_WOOL, 18, 4, 2),
-                            new C_3982444.C_3631031(Blocks.BROWN_WOOL, 18, 4, 2),
-                            new C_3982444.C_3631031(Blocks.BLACK_WOOL, 18, 4, 2),
-                            new C_3982444.C_3631031(Blocks.GRAY_WOOL, 18, 4, 2),
+                            new C_3982444.C_3631031(Blocks.WHITE_WOOL, 18, 8, 2),
+                            new C_3982444.C_3631031(Blocks.BROWN_WOOL, 18, 8, 2),
+                            new C_3982444.C_3631031(Blocks.BLACK_WOOL, 18, 8, 2),
+                            new C_3982444.C_3631031(Blocks.GRAY_WOOL, 18, 8, 2),
                             new C_3982444.C_5867065(Items.SHEARS, 2, 1, 1)
                         },
                         2,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.WHITE_DYE, 12, 4, 10),
-                            new C_3982444.C_3631031(Items.GRAY_DYE, 12, 4, 10),
-                            new C_3982444.C_3631031(Items.BLACK_DYE, 12, 4, 10),
-                            new C_3982444.C_3631031(Items.LIGHT_BLUE_DYE, 12, 4, 10),
-                            new C_3982444.C_3631031(Items.LIME_DYE, 12, 4, 10),
-                            new C_3982444.C_5867065(Blocks.WHITE_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.ORANGE_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.MAGENTA_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.LIGHT_BLUE_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.YELLOW_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.LIME_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.PINK_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.GRAY_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.LIGHT_GRAY_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.CYAN_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.PURPLE_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.BLUE_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.BROWN_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.GREEN_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.RED_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.BLACK_WOOL, 1, 1, 5),
-                            new C_3982444.C_5867065(Blocks.WHITE_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.ORANGE_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.MAGENTA_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.LIGHT_BLUE_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.YELLOW_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.LIME_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.PINK_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.GRAY_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.LIGHT_GRAY_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.CYAN_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.PURPLE_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.BLUE_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.BROWN_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.GREEN_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.RED_CARPET, 1, 4, 5),
-                            new C_3982444.C_5867065(Blocks.BLACK_CARPET, 1, 4, 5)
+                            new C_3982444.C_3631031(Items.WHITE_DYE, 12, 8, 10),
+                            new C_3982444.C_3631031(Items.GRAY_DYE, 12, 8, 10),
+                            new C_3982444.C_3631031(Items.BLACK_DYE, 12, 8, 10),
+                            new C_3982444.C_3631031(Items.LIGHT_BLUE_DYE, 12, 8, 10),
+                            new C_3982444.C_3631031(Items.LIME_DYE, 12, 8, 10),
+                            new C_3982444.C_5867065(Blocks.WHITE_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.ORANGE_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.MAGENTA_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.LIGHT_BLUE_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.YELLOW_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.LIME_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.PINK_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.GRAY_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.LIGHT_GRAY_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.CYAN_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.PURPLE_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.BLUE_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.BROWN_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.GREEN_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.RED_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.BLACK_WOOL, 1, 1, 8, 5),
+                            new C_3982444.C_5867065(Blocks.WHITE_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.ORANGE_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.MAGENTA_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.LIGHT_BLUE_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.YELLOW_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.LIME_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.PINK_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.GRAY_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.LIGHT_GRAY_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.CYAN_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.PURPLE_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.BLUE_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.BROWN_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.GREEN_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.RED_CARPET, 1, 4, 8, 5),
+                            new C_3982444.C_5867065(Blocks.BLACK_CARPET, 1, 4, 8, 5)
                         },
                         3,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.YELLOW_DYE, 12, 4, 20),
-                            new C_3982444.C_3631031(Items.LIGHT_GRAY_DYE, 12, 4, 20),
-                            new C_3982444.C_3631031(Items.ORANGE_DYE, 12, 4, 20),
-                            new C_3982444.C_3631031(Items.RED_DYE, 12, 4, 20),
-                            new C_3982444.C_3631031(Items.PINK_DYE, 12, 4, 20),
-                            new C_3982444.C_5867065(Blocks.WHITE_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.YELLOW_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.RED_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.BLACK_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.BLUE_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.BROWN_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.CYAN_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.GRAY_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.GREEN_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.LIGHT_BLUE_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.LIGHT_GRAY_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.LIME_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.MAGENTA_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.ORANGE_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.PINK_BED, 3, 1, 10),
-                            new C_3982444.C_5867065(Blocks.PURPLE_BED, 3, 1, 10)
+                            new C_3982444.C_3631031(Items.YELLOW_DYE, 12, 8, 20),
+                            new C_3982444.C_3631031(Items.LIGHT_GRAY_DYE, 12, 8, 20),
+                            new C_3982444.C_3631031(Items.ORANGE_DYE, 12, 8, 20),
+                            new C_3982444.C_3631031(Items.RED_DYE, 12, 8, 20),
+                            new C_3982444.C_3631031(Items.PINK_DYE, 12, 8, 20),
+                            new C_3982444.C_5867065(Blocks.WHITE_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.YELLOW_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.RED_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.BLACK_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.BLUE_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.BROWN_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.CYAN_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.GRAY_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.GREEN_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.LIGHT_BLUE_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.LIGHT_GRAY_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.LIME_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.MAGENTA_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.ORANGE_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.PINK_BED, 3, 1, 6, 10),
+                            new C_3982444.C_5867065(Blocks.PURPLE_BED, 3, 1, 6, 10)
                         },
                         4,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.BROWN_DYE, 12, 4, 30),
-                            new C_3982444.C_3631031(Items.PURPLE_DYE, 12, 4, 30),
-                            new C_3982444.C_3631031(Items.BLUE_DYE, 12, 4, 30),
-                            new C_3982444.C_3631031(Items.GREEN_DYE, 12, 4, 30),
-                            new C_3982444.C_3631031(Items.MAGENTA_DYE, 12, 4, 30),
-                            new C_3982444.C_3631031(Items.CYAN_DYE, 12, 4, 30),
-                            new C_3982444.C_5867065(Items.WHITE_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.BLUE_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.LIGHT_BLUE_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.RED_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.PINK_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.GREEN_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.LIME_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.GRAY_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.BLACK_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.PURPLE_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.MAGENTA_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.CYAN_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.BROWN_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.YELLOW_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.ORANGE_BANNER, 3, 1, 15),
-                            new C_3982444.C_5867065(Items.LIGHT_GRAY_BANNER, 3, 1, 15)
+                            new C_3982444.C_3631031(Items.BROWN_DYE, 12, 8, 30),
+                            new C_3982444.C_3631031(Items.PURPLE_DYE, 12, 8, 30),
+                            new C_3982444.C_3631031(Items.BLUE_DYE, 12, 8, 30),
+                            new C_3982444.C_3631031(Items.GREEN_DYE, 12, 8, 30),
+                            new C_3982444.C_3631031(Items.MAGENTA_DYE, 12, 8, 30),
+                            new C_3982444.C_3631031(Items.CYAN_DYE, 12, 8, 30),
+                            new C_3982444.C_5867065(Items.WHITE_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.BLUE_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.LIGHT_BLUE_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.RED_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.PINK_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.GREEN_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.LIME_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.GRAY_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.BLACK_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.PURPLE_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.MAGENTA_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.CYAN_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.BROWN_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.YELLOW_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.ORANGE_BANNER, 3, 1, 6, 15),
+                            new C_3982444.C_5867065(Items.LIGHT_GRAY_BANNER, 3, 1, 6, 15)
                         },
                         5,
                         new C_3982444.C_6431897[]{new C_3982444.C_5867065(Items.PAINTING, 2, 3, 30)}
@@ -236,21 +236,21 @@ public class C_3982444 {
                     ImmutableMap.of(
                         1,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.STICK, 32, 4, 2),
+                            new C_3982444.C_3631031(Items.STICK, 32, 8, 2),
                             new C_3982444.C_5867065(Items.ARROW, 1, 16, 1),
-                            new C_3982444.C_7878714(Blocks.GRAVEL, 10, Items.FLINT, 10, 4, 1)
+                            new C_3982444.C_7878714(Blocks.GRAVEL, 10, Items.FLINT, 10, 6, 1)
                         },
                         2,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.FLINT, 26, 4, 10), new C_3982444.C_5867065(Items.BOW, 2, 1, 5)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.FLINT, 26, 6, 10), new C_3982444.C_5867065(Items.BOW, 2, 1, 5)},
                         3,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.STRING, 14, 4, 20), new C_3982444.C_5867065(Items.CROSSBOW, 3, 1, 10)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.STRING, 14, 8, 20), new C_3982444.C_5867065(Items.CROSSBOW, 3, 1, 10)},
                         4,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.FEATHER, 24, 4, 30), new C_3982444.C_8564427(Items.BOW, 2, 1, 15)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.FEATHER, 24, 8, 30), new C_3982444.C_8564427(Items.BOW, 2, 2, 15)},
                         5,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.TRIPWIRE_HOOK, 8, 4, 30),
-                            new C_3982444.C_8564427(Items.CROSSBOW, 3, 1, 15),
-                            new C_3982444.C_1707741(Items.ARROW, 5, Items.TIPPED_ARROW, 5, 2, 4, 30)
+                            new C_3982444.C_3631031(Items.TRIPWIRE_HOOK, 8, 6, 30),
+                            new C_3982444.C_8564427(Items.CROSSBOW, 3, 2, 15),
+                            new C_3982444.C_1707741(Items.ARROW, 5, Items.TIPPED_ARROW, 5, 2, 6, 30)
                         }
                     )
                 )
@@ -262,25 +262,27 @@ public class C_3982444 {
                         .put(
                             1,
                             new C_3982444.C_6431897[]{
-                                new C_3982444.C_3631031(Items.PAPER, 24, 4, 2), new C_3982444.C_3715023(1), new C_3982444.C_5867065(Blocks.BOOKSHELF, 6, 3, 1)
+                                new C_3982444.C_3631031(Items.PAPER, 24, 8, 2),
+                                new C_3982444.C_3715023(1),
+                                new C_3982444.C_5867065(Blocks.BOOKSHELF, 6, 3, 6, 1)
                             }
                         )
                         .put(
                             2,
                             new C_3982444.C_6431897[]{
-                                new C_3982444.C_3631031(Items.BOOK, 4, 4, 10), new C_3982444.C_3715023(5), new C_3982444.C_5867065(Items.LANTERN, 1, 1, 5)
+                                new C_3982444.C_3631031(Items.BOOK, 4, 6, 10), new C_3982444.C_3715023(5), new C_3982444.C_5867065(Items.LANTERN, 1, 1, 5)
                             }
                         )
                         .put(
                             3,
                             new C_3982444.C_6431897[]{
-                                new C_3982444.C_3631031(Items.INK_SAC, 5, 4, 20), new C_3982444.C_3715023(10), new C_3982444.C_5867065(Items.GLASS, 1, 4, 10)
+                                new C_3982444.C_3631031(Items.INK_SAC, 5, 6, 20), new C_3982444.C_3715023(10), new C_3982444.C_5867065(Items.GLASS, 1, 4, 10)
                             }
                         )
                         .put(
                             4,
                             new C_3982444.C_6431897[]{
-                                new C_3982444.C_3631031(Items.WRITABLE_BOOK, 2, 4, 30),
+                                new C_3982444.C_3631031(Items.WRITABLE_BOOK, 2, 6, 30),
                                 new C_3982444.C_3715023(15),
                                 new C_3982444.C_5867065(Items.CLOCK, 5, 1, 15),
                                 new C_3982444.C_5867065(Items.COMPASS, 4, 1, 15)
@@ -295,14 +297,14 @@ public class C_3982444 {
                 m_5848657(
                     ImmutableMap.of(
                         1,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.PAPER, 24, 4, 2), new C_3982444.C_5867065(Items.EMPTY_MAP, 7, 1, 1)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.PAPER, 24, 8, 2), new C_3982444.C_5867065(Items.EMPTY_MAP, 7, 1, 1)},
                         2,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.GLASS_PANE, 10, 4, 10), new C_3982444.C_6453942(13, "Monument", MapDecoration.Type.MONUMENT, 4, 5)
+                            new C_3982444.C_3631031(Items.GLASS_PANE, 10, 8, 10), new C_3982444.C_6453942(13, "Monument", MapDecoration.Type.MONUMENT, 6, 5)
                         },
                         3,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.COMPASS, 1, 4, 20), new C_3982444.C_6453942(14, "Mansion", MapDecoration.Type.MANSION, 4, 10)
+                            new C_3982444.C_3631031(Items.COMPASS, 1, 6, 20), new C_3982444.C_6453942(14, "Mansion", MapDecoration.Type.MANSION, 6, 10)
                         },
                         4,
                         new C_3982444.C_6431897[]{
@@ -334,20 +336,20 @@ public class C_3982444 {
                 m_5848657(
                     ImmutableMap.of(
                         1,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.ROTTEN_FLESH, 32, 4, 2), new C_3982444.C_5867065(Items.REDSTONE, 1, 2, 1)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.ROTTEN_FLESH, 32, 8, 2), new C_3982444.C_5867065(Items.REDSTONE, 1, 2, 1)},
                         2,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.GOLD_INGOT, 3, 4, 10), new C_3982444.C_5867065(Items.LAPIS_LAZULI, 1, 1, 5)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.GOLD_INGOT, 3, 6, 10), new C_3982444.C_5867065(Items.LAPIS_LAZULI, 1, 1, 5)},
                         3,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.RABBIT_FOOT, 2, 4, 20), new C_3982444.C_5867065(Blocks.GLOWSTONE, 4, 1, 10)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.RABBIT_FOOT, 2, 6, 20), new C_3982444.C_5867065(Blocks.GLOWSTONE, 4, 1, 6, 10)},
                         4,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.SCUTE, 4, 4, 30),
-                            new C_3982444.C_3631031(Items.GLASS_BOTTLE, 9, 4, 30),
+                            new C_3982444.C_3631031(Items.SCUTE, 4, 6, 30),
+                            new C_3982444.C_3631031(Items.GLASS_BOTTLE, 9, 6, 30),
                             new C_3982444.C_5867065(Items.ENDER_PEARL, 5, 1, 15)
                         },
                         5,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.NETHER_WART, 22, 4, 30), new C_3982444.C_5867065(Items.EXPERIENCE_BOTTLE, 3, 1, 30)
+                            new C_3982444.C_3631031(Items.NETHER_WART, 22, 6, 30), new C_3982444.C_5867065(Items.EXPERIENCE_BOTTLE, 3, 1, 30)
                         }
                     )
                 )
@@ -358,34 +360,34 @@ public class C_3982444 {
                     ImmutableMap.of(
                         1,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.COAL, 15, 4, 2),
-                            new C_3982444.C_5867065(new ItemStack(Items.IRON_LEGGINGS), 7, 1, 4, 1, 0.2F),
-                            new C_3982444.C_5867065(new ItemStack(Items.IRON_BOOTS), 4, 1, 4, 1, 0.2F),
-                            new C_3982444.C_5867065(new ItemStack(Items.IRON_HELMET), 5, 1, 4, 1, 0.2F),
-                            new C_3982444.C_5867065(new ItemStack(Items.IRON_CHESTPLATE), 9, 1, 4, 1, 0.2F)
+                            new C_3982444.C_3631031(Items.COAL, 15, 8, 2),
+                            new C_3982444.C_5867065(new ItemStack(Items.IRON_LEGGINGS), 7, 1, 6, 1, 0.2F),
+                            new C_3982444.C_5867065(new ItemStack(Items.IRON_BOOTS), 4, 1, 6, 1, 0.2F),
+                            new C_3982444.C_5867065(new ItemStack(Items.IRON_HELMET), 5, 1, 6, 1, 0.2F),
+                            new C_3982444.C_5867065(new ItemStack(Items.IRON_CHESTPLATE), 9, 1, 6, 1, 0.2F)
                         },
                         2,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.IRON_INGOT, 4, 4, 10),
-                            new C_3982444.C_5867065(new ItemStack(Items.BELL), 36, 1, 4, 5, 0.2F),
-                            new C_3982444.C_5867065(new ItemStack(Items.CHAINMAIL_BOOTS), 1, 1, 4, 5, 0.2F),
-                            new C_3982444.C_5867065(new ItemStack(Items.CHAINMAIL_LEGGINGS), 3, 1, 4, 5, 0.2F)
+                            new C_3982444.C_3631031(Items.IRON_INGOT, 4, 6, 10),
+                            new C_3982444.C_5867065(new ItemStack(Items.BELL), 36, 1, 6, 5, 0.2F),
+                            new C_3982444.C_5867065(new ItemStack(Items.CHAINMAIL_BOOTS), 1, 1, 6, 5, 0.2F),
+                            new C_3982444.C_5867065(new ItemStack(Items.CHAINMAIL_LEGGINGS), 3, 1, 6, 5, 0.2F)
                         },
                         3,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.LAVA_BUCKET, 1, 4, 20),
-                            new C_3982444.C_3631031(Items.DIAMOND, 1, 4, 20),
-                            new C_3982444.C_5867065(new ItemStack(Items.CHAINMAIL_HELMET), 1, 1, 4, 10, 0.2F),
-                            new C_3982444.C_5867065(new ItemStack(Items.CHAINMAIL_CHESTPLATE), 4, 1, 4, 10, 0.2F),
-                            new C_3982444.C_5867065(new ItemStack(Items.SHIELD), 5, 1, 4, 10, 0.2F)
+                            new C_3982444.C_3631031(Items.LAVA_BUCKET, 1, 6, 20),
+                            new C_3982444.C_3631031(Items.DIAMOND, 1, 6, 20),
+                            new C_3982444.C_5867065(new ItemStack(Items.CHAINMAIL_HELMET), 1, 1, 6, 10, 0.2F),
+                            new C_3982444.C_5867065(new ItemStack(Items.CHAINMAIL_CHESTPLATE), 4, 1, 6, 10, 0.2F),
+                            new C_3982444.C_5867065(new ItemStack(Items.SHIELD), 5, 1, 6, 10, 0.2F)
                         },
                         4,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_8564427(Items.DIAMOND_LEGGINGS, 14, 1, 15, 0.2F), new C_3982444.C_8564427(Items.DIAMOND_BOOTS, 8, 1, 15, 0.2F)
+                            new C_3982444.C_8564427(Items.DIAMOND_LEGGINGS, 14, 2, 15, 0.2F), new C_3982444.C_8564427(Items.DIAMOND_BOOTS, 8, 2, 15, 0.2F)
                         },
                         5,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_8564427(Items.DIAMOND_HELMET, 8, 1, 30, 0.2F), new C_3982444.C_8564427(Items.DIAMOND_CHESTPLATE, 16, 1, 30, 0.2F)
+                            new C_3982444.C_8564427(Items.DIAMOND_HELMET, 8, 2, 30, 0.2F), new C_3982444.C_8564427(Items.DIAMOND_CHESTPLATE, 16, 2, 30, 0.2F)
                         }
                     )
                 )
@@ -396,22 +398,22 @@ public class C_3982444 {
                     ImmutableMap.of(
                         1,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.COAL, 15, 4, 2),
-                            new C_3982444.C_5867065(new ItemStack(Items.IRON_AXE), 3, 1, 4, 1, 0.2F),
-                            new C_3982444.C_8564427(Items.IRON_SWORD, 2, 1, 1)
+                            new C_3982444.C_3631031(Items.COAL, 15, 8, 2),
+                            new C_3982444.C_5867065(new ItemStack(Items.IRON_AXE), 3, 1, 6, 1, 0.2F),
+                            new C_3982444.C_8564427(Items.IRON_SWORD, 2, 2, 1)
                         },
                         2,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.IRON_INGOT, 4, 4, 10), new C_3982444.C_5867065(new ItemStack(Items.BELL), 36, 1, 4, 5, 0.2F)
+                            new C_3982444.C_3631031(Items.IRON_INGOT, 4, 6, 10), new C_3982444.C_5867065(new ItemStack(Items.BELL), 36, 1, 6, 5, 0.2F)
                         },
                         3,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.FLINT, 24, 4, 20)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.FLINT, 24, 6, 20)},
                         4,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.DIAMOND, 1, 4, 30), new C_3982444.C_8564427(Items.DIAMOND_AXE, 12, 1, 15, 0.2F)
+                            new C_3982444.C_3631031(Items.DIAMOND, 1, 6, 30), new C_3982444.C_8564427(Items.DIAMOND_AXE, 12, 2, 15, 0.2F)
                         },
                         5,
-                        new C_3982444.C_6431897[]{new C_3982444.C_8564427(Items.DIAMOND_SWORD, 8, 1, 30, 0.2F)}
+                        new C_3982444.C_6431897[]{new C_3982444.C_8564427(Items.DIAMOND_SWORD, 8, 2, 30, 0.2F)}
                     )
                 )
             );
@@ -421,32 +423,32 @@ public class C_3982444 {
                     ImmutableMap.of(
                         1,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.COAL, 15, 4, 2),
-                            new C_3982444.C_5867065(new ItemStack(Items.STONE_AXE), 1, 1, 4, 1, 0.2F),
-                            new C_3982444.C_5867065(new ItemStack(Items.STONE_SHOVEL), 1, 1, 4, 1, 0.2F),
-                            new C_3982444.C_5867065(new ItemStack(Items.STONE_PICKAXE), 1, 1, 4, 1, 0.2F),
-                            new C_3982444.C_5867065(new ItemStack(Items.STONE_HOE), 1, 1, 4, 1, 0.2F)
+                            new C_3982444.C_3631031(Items.COAL, 15, 8, 2),
+                            new C_3982444.C_5867065(new ItemStack(Items.STONE_AXE), 1, 1, 6, 1, 0.2F),
+                            new C_3982444.C_5867065(new ItemStack(Items.STONE_SHOVEL), 1, 1, 6, 1, 0.2F),
+                            new C_3982444.C_5867065(new ItemStack(Items.STONE_PICKAXE), 1, 1, 6, 1, 0.2F),
+                            new C_3982444.C_5867065(new ItemStack(Items.STONE_HOE), 1, 1, 6, 1, 0.2F)
                         },
                         2,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.IRON_INGOT, 4, 4, 10), new C_3982444.C_5867065(new ItemStack(Items.BELL), 36, 1, 4, 5, 0.2F)
+                            new C_3982444.C_3631031(Items.IRON_INGOT, 4, 6, 10), new C_3982444.C_5867065(new ItemStack(Items.BELL), 36, 1, 6, 5, 0.2F)
                         },
                         3,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.FLINT, 30, 4, 20),
-                            new C_3982444.C_8564427(Items.IRON_AXE, 1, 1, 10, 0.2F),
-                            new C_3982444.C_8564427(Items.IRON_SHOVEL, 2, 1, 10, 0.2F),
-                            new C_3982444.C_8564427(Items.IRON_PICKAXE, 3, 1, 10, 0.2F),
-                            new C_3982444.C_8564427(Items.DIAMOND_HOE, 9, 1, 10, 0.2F)
+                            new C_3982444.C_3631031(Items.FLINT, 30, 6, 20),
+                            new C_3982444.C_8564427(Items.IRON_AXE, 1, 2, 10, 0.2F),
+                            new C_3982444.C_8564427(Items.IRON_SHOVEL, 2, 2, 10, 0.2F),
+                            new C_3982444.C_8564427(Items.IRON_PICKAXE, 3, 2, 10, 0.2F),
+                            new C_3982444.C_8564427(Items.DIAMOND_HOE, 9, 2, 10, 0.2F)
                         },
                         4,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.DIAMOND, 1, 4, 30),
-                            new C_3982444.C_8564427(Items.DIAMOND_AXE, 12, 1, 15, 0.2F),
-                            new C_3982444.C_8564427(Items.DIAMOND_SHOVEL, 5, 1, 15, 0.2F)
+                            new C_3982444.C_3631031(Items.DIAMOND, 1, 6, 30),
+                            new C_3982444.C_8564427(Items.DIAMOND_AXE, 12, 2, 15, 0.2F),
+                            new C_3982444.C_8564427(Items.DIAMOND_SHOVEL, 5, 2, 15, 0.2F)
                         },
                         5,
-                        new C_3982444.C_6431897[]{new C_3982444.C_8564427(Items.DIAMOND_PICKAXE, 13, 1, 30, 0.2F)}
+                        new C_3982444.C_6431897[]{new C_3982444.C_8564427(Items.DIAMOND_PICKAXE, 13, 2, 30, 0.2F)}
                     )
                 )
             );
@@ -456,23 +458,23 @@ public class C_3982444 {
                     ImmutableMap.of(
                         1,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.CHICKEN, 14, 4, 2),
-                            new C_3982444.C_3631031(Items.PORKCHOP, 7, 4, 2),
-                            new C_3982444.C_3631031(Items.RABBIT, 4, 4, 2),
+                            new C_3982444.C_3631031(Items.CHICKEN, 14, 8, 2),
+                            new C_3982444.C_3631031(Items.PORKCHOP, 7, 8, 2),
+                            new C_3982444.C_3631031(Items.RABBIT, 4, 8, 2),
                             new C_3982444.C_5867065(Items.RABBIT_STEW, 1, 1, 1)
                         },
                         2,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.COAL, 15, 4, 2),
-                            new C_3982444.C_5867065(Items.COOKED_PORKCHOP, 1, 5, 5),
-                            new C_3982444.C_5867065(Items.COOKED_CHICKEN, 1, 8, 5)
+                            new C_3982444.C_3631031(Items.COAL, 15, 8, 2),
+                            new C_3982444.C_5867065(Items.COOKED_PORKCHOP, 1, 5, 8, 5),
+                            new C_3982444.C_5867065(Items.COOKED_CHICKEN, 1, 8, 8, 5)
                         },
                         3,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.MUTTON, 7, 4, 20), new C_3982444.C_3631031(Items.BEEF, 10, 4, 20)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.MUTTON, 7, 8, 20), new C_3982444.C_3631031(Items.BEEF, 10, 8, 20)},
                         4,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.DRIED_KELP_BLOCK, 10, 4, 30)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.DRIED_KELP_BLOCK, 10, 6, 30)},
                         5,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.SWEET_BERRIES, 10, 4, 30)}
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.SWEET_BERRIES, 10, 6, 30)}
                     )
                 )
             );
@@ -482,23 +484,23 @@ public class C_3982444 {
                     ImmutableMap.of(
                         1,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.LEATHER, 6, 4, 2),
+                            new C_3982444.C_3631031(Items.LEATHER, 6, 8, 2),
                             new C_3982444.C_6826938(Items.LEATHER_LEGGINGS, 3),
                             new C_3982444.C_6826938(Items.LEATHER_CHESTPLATE, 7)
                         },
                         2,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.FLINT, 26, 4, 10),
-                            new C_3982444.C_6826938(Items.LEATHER_HELMET, 5, 4, 5),
-                            new C_3982444.C_6826938(Items.LEATHER_BOOTS, 4, 4, 5)
+                            new C_3982444.C_3631031(Items.FLINT, 26, 6, 10),
+                            new C_3982444.C_6826938(Items.LEATHER_HELMET, 5, 6, 5),
+                            new C_3982444.C_6826938(Items.LEATHER_BOOTS, 4, 6, 5)
                         },
                         3,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.RABBIT_HIDE, 9, 4, 20), new C_3982444.C_6826938(Items.LEATHER_CHESTPLATE, 7)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.RABBIT_HIDE, 9, 6, 20), new C_3982444.C_6826938(Items.LEATHER_CHESTPLATE, 7)},
                         4,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.SCUTE, 4, 4, 30), new C_3982444.C_6826938(Items.LEATHER_HORSE_ARMOR, 6, 4, 15)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.SCUTE, 4, 6, 30), new C_3982444.C_6826938(Items.LEATHER_HORSE_ARMOR, 6, 6, 15)},
                         5,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_5867065(new ItemStack(Items.SADDLE), 6, 1, 4, 30, 0.2F), new C_3982444.C_6826938(Items.LEATHER_HELMET, 5, 4, 30)
+                            new C_3982444.C_5867065(new ItemStack(Items.SADDLE), 6, 1, 6, 30, 0.2F), new C_3982444.C_6826938(Items.LEATHER_HELMET, 5, 6, 30)
                         }
                     )
                 )
@@ -508,42 +510,60 @@ public class C_3982444 {
                 m_5848657(
                     ImmutableMap.of(
                         1,
-                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.CLAY_BALL, 10, 4, 2), new C_3982444.C_5867065(Items.BRICK, 1, 10, 1)},
+                        new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.CLAY_BALL, 10, 8, 2), new C_3982444.C_5867065(Items.BRICK, 1, 10, 8, 1)},
                         2,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Blocks.STONE, 20, 4, 10), new C_3982444.C_5867065(Blocks.CHISELED_STONE_BRICKS, 1, 4, 5)
+                            new C_3982444.C_3631031(Blocks.STONE, 20, 8, 10), new C_3982444.C_5867065(Blocks.CHISELED_STONE_BRICKS, 1, 4, 8, 5)
                         },
                         3,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Blocks.GRANITE, 16, 4, 20),
-                            new C_3982444.C_3631031(Blocks.ANDESITE, 16, 4, 20),
-                            new C_3982444.C_3631031(Blocks.DIORITE, 16, 4, 20),
-                            new C_3982444.C_5867065(Blocks.POLISHED_ANDESITE, 1, 4, 10),
-                            new C_3982444.C_5867065(Blocks.POLISHED_DIORITE, 1, 4, 10),
-                            new C_3982444.C_5867065(Blocks.POLISHED_GRANITE, 1, 4, 10)
+                            new C_3982444.C_3631031(Blocks.GRANITE, 16, 8, 20),
+                            new C_3982444.C_3631031(Blocks.ANDESITE, 16, 8, 20),
+                            new C_3982444.C_3631031(Blocks.DIORITE, 16, 8, 20),
+                            new C_3982444.C_5867065(Blocks.POLISHED_ANDESITE, 1, 4, 8, 10),
+                            new C_3982444.C_5867065(Blocks.POLISHED_DIORITE, 1, 4, 8, 10),
+                            new C_3982444.C_5867065(Blocks.POLISHED_GRANITE, 1, 4, 8, 10)
                         },
                         4,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.QUARTZ, 12, 4, 30),
-                            new C_3982444.C_5867065(Blocks.ORANGE_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.WHITE_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.BLUE_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.LIGHT_BLUE_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.GRAY_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.LIGHT_GRAY_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.BLACK_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.RED_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.PINK_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.MAGENTA_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.LIME_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.GREEN_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.CYAN_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.PURPLE_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.YELLOW_TERRACOTTA, 1, 1, 15),
-                            new C_3982444.C_5867065(Blocks.BROWN_TERRACOTTA, 1, 1, 15)
+                            new C_3982444.C_3631031(Items.QUARTZ, 12, 6, 30),
+                            new C_3982444.C_5867065(Blocks.ORANGE_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.WHITE_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.BLUE_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.LIGHT_BLUE_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.GRAY_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.LIGHT_GRAY_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.BLACK_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.RED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.PINK_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.MAGENTA_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.LIME_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.GREEN_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.CYAN_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.PURPLE_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.YELLOW_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.BROWN_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.ORANGE_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.WHITE_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.BLUE_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.GRAY_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.SILVER_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.BLACK_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.RED_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.PINK_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.MAGENTA_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.LIME_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.GREEN_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.CYAN_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.PURPLE_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.YELLOW_GLAZED_TERRACOTTA, 1, 1, 6, 15),
+                            new C_3982444.C_5867065(Blocks.BROWN_GLAZED_TERRACOTTA, 1, 1, 6, 15)
                         },
                         5,
-                        new C_3982444.C_6431897[]{new C_3982444.C_5867065(Blocks.QUARTZ_PILLAR, 1, 1, 30)}
+                        new C_3982444.C_6431897[]{
+                            new C_3982444.C_5867065(Blocks.QUARTZ_PILLAR, 1, 1, 6, 30), new C_3982444.C_5867065(Blocks.QUARTZ_BLOCK, 1, 1, 6, 30)
+                        }
                     )
                 )
             );
@@ -677,7 +697,7 @@ public class C_3982444 {
         public TradeOffer m_0112619(Entity entity, Random random) {
             ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW, 1);
             SuspiciousStewItem.addEffectToItem(itemStack, this.f_4078184, this.f_1289655);
-            return new TradeOffer(new ItemStack(Items.EMERALD, 1), itemStack, 4, this.f_7646505, this.f_2680901);
+            return new TradeOffer(new ItemStack(Items.EMERALD, 1), itemStack, 6, this.f_7646505, this.f_2680901);
         }
     }
 
@@ -724,7 +744,7 @@ public class C_3982444 {
                 j = 64;
             }
 
-            return new TradeOffer(new ItemStack(Items.EMERALD, j), new ItemStack(Items.BOOK), itemStack, 4, this.f_6940662, 0.2F);
+            return new TradeOffer(new ItemStack(Items.EMERALD, j), new ItemStack(Items.BOOK), itemStack, 6, this.f_6940662, 0.2F);
         }
     }
 
@@ -736,12 +756,12 @@ public class C_3982444 {
         private final int f_5340374;
         private final float f_4230711;
 
-        public C_5867065(Block block, int i, int j, int k) {
-            this(new ItemStack(block), i, j, 4, k);
+        public C_5867065(Block block, int i, int j, int k, int l) {
+            this(new ItemStack(block), i, j, k, l);
         }
 
         public C_5867065(Item item, int i, int j, int k) {
-            this(new ItemStack(item), i, j, 4, k);
+            this(new ItemStack(item), i, j, 6, k);
         }
 
         public C_5867065(Item item, int i, int j, int k, int l) {
@@ -819,7 +839,7 @@ public class C_3982444 {
         private final int f_1118093;
 
         public C_6826938(Item item, int i) {
-            this(item, i, 4, 1);
+            this(item, i, 6, 1);
         }
 
         public C_6826938(Item item, int i, int j, int k) {

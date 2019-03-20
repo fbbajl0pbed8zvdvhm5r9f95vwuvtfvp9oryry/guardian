@@ -95,7 +95,7 @@ public class TitleScreen extends Screen {
     }
 
     @Override
-    public boolean shouldPauseGame() {
+    public boolean isPauseScreen() {
         return false;
     }
 
@@ -107,7 +107,7 @@ public class TitleScreen extends Screen {
     @Override
     protected void init() {
         this.splashText = this.minecraft.m_0342558().m_3683814();
-        this.copyrightTextWidth = this.textRenderer.getWidth("Copyright Mojang AB. Do not distribute!");
+        this.copyrightTextWidth = this.font.getWidth("Copyright Mojang AB. Do not distribute!");
         this.copyrightTextX = this.width - this.copyrightTextWidth - 2;
         int i = 24;
         int j = this.height / 4 + 48;
@@ -120,7 +120,7 @@ public class TitleScreen extends Screen {
         this.addButton(
             new LanguageButton(this.width / 2 - 124, j + 72 + 12) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     TitleScreen.this.minecraft
                         .openScreen(
                             new LanguageOptionsScreen(TitleScreen.this, TitleScreen.this.minecraft.options, TitleScreen.this.minecraft.getLanguageManager())
@@ -130,19 +130,19 @@ public class TitleScreen extends Screen {
         );
         this.f_1210240 = this.addButton(new C_0818095(this.width / 2 - 100, j + 72 + 12, 98, 20, I18n.translate("menu.options")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 TitleScreen.this.minecraft.openScreen(new OptionsScreen(TitleScreen.this, TitleScreen.this.minecraft.options));
             }
         });
         this.addButton(new C_0818095(this.width / 2 + 2, j + 72 + 12, 98, 20, I18n.translate("menu.quit")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 TitleScreen.this.minecraft.stop();
             }
         });
         synchronized (this.threadedLock) {
-            this.outdatedGpuTextWidth = this.textRenderer.getWidth(this.outdatedGpuWarning);
-            this.warningTextWidth = this.textRenderer.getWidth(this.warningInfo);
+            this.outdatedGpuTextWidth = this.font.getWidth(this.outdatedGpuWarning);
+            this.warningTextWidth = this.font.getWidth(this.warningInfo);
             int k = Math.max(this.outdatedGpuTextWidth, this.warningTextWidth);
             this.x1 = (this.width - k) / 2;
             this.y1 = j - 24;
@@ -165,19 +165,19 @@ public class TitleScreen extends Screen {
     private void initWidgetsNormal(int i, int j) {
         this.addButton(new C_0818095(this.width / 2 - 100, i, I18n.translate("menu.singleplayer")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 TitleScreen.this.minecraft.openScreen(new SelectWorldScreen(TitleScreen.this));
             }
         });
         this.addButton(new C_0818095(this.width / 2 - 100, i + j * 1, I18n.translate("menu.multiplayer")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 TitleScreen.this.minecraft.openScreen(new MultiplayerScreen(TitleScreen.this));
             }
         });
         this.addButton(new C_0818095(this.width / 2 - 100, i + j * 2, I18n.translate("menu.online")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 TitleScreen.this.switchToRealms();
             }
         });
@@ -186,14 +186,14 @@ public class TitleScreen extends Screen {
     private void initWidgetsDemo(int i, int j) {
         this.addButton(new C_0818095(this.width / 2 - 100, i, I18n.translate("menu.playdemo")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 TitleScreen.this.minecraft.startGame("Demo_World", "Demo_World", MinecraftServer.f_5739802);
             }
         });
         this.buttonResetDemo = this.addButton(
             new C_0818095(this.width / 2 - 100, i + j * 1, I18n.translate("menu.resetdemo")) {
                 @Override
-                public void m_9319498() {
+                public void onPress() {
                     WorldStorageSource worldStorageSource = TitleScreen.this.minecraft.getWorldStorageSource();
                     WorldData worldData = worldStorageSource.needsConversion("Demo_World");
                     if (worldData != null) {
@@ -257,32 +257,32 @@ public class TitleScreen extends Screen {
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, this.f_5187789 ? MathHelper.ceil(MathHelper.clamp(g, 0.0F, 1.0F)) : 1.0F);
-        drawTexture(0, 0, 0.0F, 0.0F, 16, 128, this.width, this.height, 16.0F, 128.0F);
+        blit(0, 0, 0.0F, 0.0F, 16, 128, this.width, this.height, 16.0F, 128.0F);
         float h = this.f_5187789 ? MathHelper.clamp(g - 1.0F, 0.0F, 1.0F) : 1.0F;
         int n = MathHelper.ceil(h * 255.0F) << 24;
         if ((n & -67108864) != 0) {
             this.minecraft.getTextureManager().bind(TITLE_LOCATION);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, h);
             if (this.f_0755202) {
-                this.drawTexture(l + 0, 30, 0, 0, 99, 44);
-                this.drawTexture(l + 99, 30, 129, 0, 27, 44);
-                this.drawTexture(l + 99 + 26, 30, 126, 0, 3, 44);
-                this.drawTexture(l + 99 + 26 + 3, 30, 99, 0, 26, 44);
-                this.drawTexture(l + 155, 30, 0, 45, 155, 44);
+                this.blit(l + 0, 30, 0, 0, 99, 44);
+                this.blit(l + 99, 30, 129, 0, 27, 44);
+                this.blit(l + 99 + 26, 30, 126, 0, 3, 44);
+                this.blit(l + 99 + 26 + 3, 30, 99, 0, 26, 44);
+                this.blit(l + 155, 30, 0, 45, 155, 44);
             } else {
-                this.drawTexture(l + 0, 30, 0, 0, 155, 44);
-                this.drawTexture(l + 155, 30, 0, 45, 155, 44);
+                this.blit(l + 0, 30, 0, 0, 155, 44);
+                this.blit(l + 155, 30, 0, 45, 155, 44);
             }
 
             this.minecraft.getTextureManager().bind(EDITION_LOCATION);
-            drawTexture(l + 88, 67, 0.0F, 0.0F, 98, 14, 128.0F, 16.0F);
+            blit(l + 88, 67, 0.0F, 0.0F, 98, 14, 128.0F, 16.0F);
             GlStateManager.pushMatrix();
             GlStateManager.translatef(this.width / 2 + 90, 70.0F, 0.0F);
             GlStateManager.rotatef(-20.0F, 0.0F, 0.0F, 1.0F);
             float o = 1.8F - MathHelper.abs(MathHelper.sin((float)(Utils.getTimeMillis() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
-            o = o * 100.0F / (this.textRenderer.getWidth(this.splashText) + 32);
+            o = o * 100.0F / (this.font.getWidth(this.splashText) + 32);
             GlStateManager.scalef(o, o, o);
-            this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960 | n);
+            this.drawCenteredString(this.font, this.splashText, 0, -8, 16776960 | n);
             GlStateManager.popMatrix();
             String string = "Minecraft " + SharedConstants.m_0171173().getName();
             if (this.minecraft.isDemo()) {
@@ -291,16 +291,16 @@ public class TitleScreen extends Screen {
                 string = string + ("release".equalsIgnoreCase(this.minecraft.getVersionType()) ? "" : "/" + this.minecraft.getVersionType());
             }
 
-            this.drawString(this.textRenderer, string, 2, this.height - 10, 16777215 | n);
-            this.drawString(this.textRenderer, "Copyright Mojang AB. Do not distribute!", this.copyrightTextX, this.height - 10, 16777215 | n);
+            this.drawString(this.font, string, 2, this.height - 10, 16777215 | n);
+            this.drawString(this.font, "Copyright Mojang AB. Do not distribute!", this.copyrightTextX, this.height - 10, 16777215 | n);
             if (i > this.copyrightTextX && i < this.copyrightTextX + this.copyrightTextWidth && j > this.height - 10 && j < this.height) {
                 fill(this.copyrightTextX, this.height - 1, this.copyrightTextX + this.copyrightTextWidth, this.height, 16777215 | n);
             }
 
             if (this.outdatedGpuWarning != null && !this.outdatedGpuWarning.isEmpty()) {
                 fill(this.x1 - 2, this.y1 - 2, this.x2 + 2, this.y2 - 1, 1428160512);
-                this.drawString(this.textRenderer, this.outdatedGpuWarning, this.x1, this.y1, 16777215 | n);
-                this.drawString(this.textRenderer, this.warningInfo, (this.width - this.warningTextWidth) / 2, this.y1 + 12, 16777215 | n);
+                this.drawString(this.font, this.outdatedGpuWarning, this.x1, this.y1, 16777215 | n);
+                this.drawString(this.font, this.warningInfo, (this.width - this.warningTextWidth) / 2, this.y1 + 12, 16777215 | n);
             }
 
             for (ButtonWidget buttonWidget : this.buttons) {

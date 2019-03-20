@@ -47,7 +47,7 @@ public class C_2749474 extends Screen {
     }
 
     @Override
-    public void close() {
+    public void onClose() {
         this.m_6123542();
     }
 
@@ -56,25 +56,25 @@ public class C_2749474 extends Screen {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.addButton(new C_0818095(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 C_2749474.this.m_5662527();
             }
         });
         this.addButton(new C_0818095(this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 C_2749474.this.m_6123542();
             }
         });
-        this.f_0469753 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 40, 300, 20);
+        this.f_0469753 = new TextFieldWidget(this.font, this.width / 2 - 152, 40, 300, 20);
         this.f_0469753.setMaxLength(128);
         this.f_0469753.setText(this.f_0109473.getTargetPool().toString());
         this.children.add(this.f_0469753);
-        this.f_2498382 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 80, 300, 20);
+        this.f_2498382 = new TextFieldWidget(this.font, this.width / 2 - 152, 80, 300, 20);
         this.f_2498382.setMaxLength(128);
         this.f_2498382.setText(this.f_0109473.getAttachmentType().toString());
         this.children.add(this.f_2498382);
-        this.f_6111861 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 120, 300, 20);
+        this.f_6111861 = new TextFieldWidget(this.font, this.width / 2 - 152, 120, 300, 20);
         this.f_6111861.setMaxLength(256);
         this.f_6111861.setText(this.f_0109473.getFinalState());
         this.children.add(this.f_6111861);
@@ -114,11 +114,11 @@ public class C_2749474 extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawString(this.textRenderer, I18n.translate("jigsaw_block.target_pool"), this.width / 2 - 153, 30, 10526880);
+        this.drawString(this.font, I18n.translate("jigsaw_block.target_pool"), this.width / 2 - 153, 30, 10526880);
         this.f_0469753.render(i, j, f);
-        this.drawString(this.textRenderer, I18n.translate("jigsaw_block.attachement_type"), this.width / 2 - 153, 70, 10526880);
+        this.drawString(this.font, I18n.translate("jigsaw_block.attachement_type"), this.width / 2 - 153, 70, 10526880);
         this.f_2498382.render(i, j, f);
-        this.drawString(this.textRenderer, I18n.translate("jigsaw_block.final_state"), this.width / 2 - 153, 110, 10526880);
+        this.drawString(this.font, I18n.translate("jigsaw_block.final_state"), this.width / 2 - 153, 110, 10526880);
         this.f_6111861.render(i, j, f);
         super.render(i, j, f);
     }

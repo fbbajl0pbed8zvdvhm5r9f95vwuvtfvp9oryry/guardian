@@ -178,7 +178,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         } else {
             this.tickEndCrystalInteraction();
             Vec3d vec3d = this.m_9899189();
-            float k = 2.0F / (MathHelper.sqrt(m_5371521(vec3d)) + 1.0F);
+            float k = 0.2F / (MathHelper.sqrt(m_5371521(vec3d)) * 10.0F + 1.0F);
             k *= (float)Math.pow(2.0, vec3d.y);
             if (this.phaseManager.getCurrentPhase().isSitting()) {
                 this.wingPosition += 0.1F;
@@ -790,7 +790,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         double d;
         if (enderDragonPhase == EnderDragonPhase.LANDING || enderDragonPhase == EnderDragonPhase.TAKEOFF) {
             BlockPos blockPos = this.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, EndExitPortalFeature.PORTAL_POS);
-            float f = Math.max(MathHelper.sqrt(this.getSquaredDistanceToCenter(blockPos)) / 4.0F, 1.0F);
+            float f = Math.max(MathHelper.sqrt(blockPos.m_9098019(this.m_1784731(), true)) / 4.0F, 1.0F);
             d = i / f;
         } else if (enderDragonPhaseInstance.isSitting()) {
             d = i;
@@ -809,7 +809,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         Vec3d vec3d;
         if (enderDragonPhase == EnderDragonPhase.LANDING || enderDragonPhase == EnderDragonPhase.TAKEOFF) {
             BlockPos blockPos = this.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, EndExitPortalFeature.PORTAL_POS);
-            float g = Math.max(MathHelper.sqrt(this.getSquaredDistanceToCenter(blockPos)) / 4.0F, 1.0F);
+            float g = Math.max(MathHelper.sqrt(blockPos.m_9098019(this.m_1784731(), true)) / 4.0F, 1.0F);
             float h = 6.0F / g;
             float i = this.pitch;
             float j = 1.5F;

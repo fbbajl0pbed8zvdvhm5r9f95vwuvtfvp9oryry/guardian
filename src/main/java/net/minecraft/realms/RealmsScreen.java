@@ -12,7 +12,6 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
-import net.minecraft.unmapped.C_5708222;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsScreen extends RealmsGuiEventListener {
@@ -47,7 +46,7 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     public int draw(String string, int i, int j, int k, boolean bl) {
-        return this.proxy.m_6114989(string, i, j, k, bl);
+        return this.proxy.draw(string, i, j, k, bl);
     }
 
     public void drawString(String string, int i, int j, int k) {
@@ -55,19 +54,19 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     public void drawString(String string, int i, int j, int k, boolean bl) {
-        this.proxy.m_2736672(string, i, j, k, false);
+        this.proxy.drawString(string, i, j, k, false);
     }
 
     public void blit(int i, int j, int k, int l, int m, int n) {
-        this.proxy.drawTexture(i, j, k, l, m, n);
+        this.proxy.blit(i, j, k, l, m, n);
     }
 
     public static void blit(int i, int j, float f, float g, int k, int l, int m, int n, float h, float o) {
-        GuiElement.drawTexture(i, j, f, g, k, l, m, n, h, o);
+        GuiElement.blit(i, j, f, g, k, l, m, n, h, o);
     }
 
     public static void blit(int i, int j, float f, float g, int k, int l, float h, float m) {
-        GuiElement.drawTexture(i, j, f, g, k, l, h, m);
+        GuiElement.blit(i, j, f, g, k, l, h, m);
     }
 
     public void fillGradient(int i, int j, int k, int l, int m, int n) {
@@ -79,7 +78,7 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     public boolean isPauseScreen() {
-        return this.proxy.shouldPauseGame();
+        return this.proxy.isPauseScreen();
     }
 
     public void renderBackground(int i) {
@@ -87,8 +86,8 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     public void render(int i, int j, float f) {
-        for (int k = 0; k < this.proxy.getButtons().size(); k++) {
-            this.proxy.getButtons().get(k).render(i, j, f);
+        for (int k = 0; k < this.proxy.buttons().size(); k++) {
+            this.proxy.buttons().get(k).render(i, j, f);
         }
     }
 
@@ -131,47 +130,47 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     public int fontLineHeight() {
-        return this.proxy.getFontHeight();
+        return this.proxy.fontLineHeight();
     }
 
     public int fontWidth(String string) {
-        return this.proxy.m_9389924(string);
+        return this.proxy.fontWidth(string);
     }
 
     public void fontDrawShadow(String string, int i, int j, int k) {
-        this.proxy.m_3012027(string, i, j, k);
+        this.proxy.fontDrawShadow(string, i, j, k);
     }
 
     public List<String> fontSplit(String string, int i) {
-        return this.proxy.wrapLines(string, i);
+        return this.proxy.fontSplit(string, i);
     }
 
     public void childrenClear() {
-        this.proxy.m_3196148();
+        this.proxy.childrenClear();
     }
 
     public void addWidget(RealmsGuiEventListener realmsGuiEventListener) {
-        this.proxy.m_5349413(realmsGuiEventListener);
+        this.proxy.addWidget(realmsGuiEventListener);
     }
 
     public void removeWidget(RealmsGuiEventListener realmsGuiEventListener) {
-        this.proxy.m_3806739(realmsGuiEventListener);
+        this.proxy.removeWidget(realmsGuiEventListener);
     }
 
     public boolean hasWidget(RealmsGuiEventListener realmsGuiEventListener) {
-        return this.proxy.m_0783198(realmsGuiEventListener);
+        return this.proxy.hasWidget(realmsGuiEventListener);
     }
 
-    public void buttonsAdd(C_5708222<?> c_5708222) {
-        this.proxy.removeButton(c_5708222);
+    public void buttonsAdd(AbstractRealmsButton<?> abstractRealmsButton) {
+        this.proxy.buttonsAdd(abstractRealmsButton);
     }
 
-    public List<C_5708222<?>> buttons() {
-        return this.proxy.getButtons();
+    public List<AbstractRealmsButton<?>> buttons() {
+        return this.proxy.buttons();
     }
 
     protected void buttonsClear() {
-        this.proxy.m_0149242();
+        this.proxy.buttonsClear();
     }
 
     protected void focusOn(RealmsGuiEventListener realmsGuiEventListener) {
@@ -205,7 +204,7 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     protected void removeButton(RealmsButton realmsButton) {
-        this.proxy.m_1281256(realmsButton);
+        this.proxy.removeButton(realmsButton);
     }
 
     protected void setKeyboardHandlerSendRepeatsToGui(boolean bl) {

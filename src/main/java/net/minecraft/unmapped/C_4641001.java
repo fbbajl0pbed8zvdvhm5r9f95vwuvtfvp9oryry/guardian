@@ -102,40 +102,40 @@ public class C_4641001 {
             return true;
         } else if (i == 263) {
             int j = this.f_6944201.isBidirectional() ? 1 : -1;
-            if (Screen.isControlDown()) {
+            if (Screen.hasControlDown()) {
                 this.f_3575006 = this.f_6944201.m_8461406(string, j, this.f_3575006, true);
             } else {
                 this.f_3575006 = Math.max(0, Math.min(string.length(), this.f_3575006 + j));
             }
 
-            if (!Screen.isShiftDown()) {
+            if (!Screen.hasShiftDown()) {
                 this.f_5575907 = this.f_3575006;
             }
 
             return true;
         } else if (i == 262) {
             int k = this.f_6944201.isBidirectional() ? -1 : 1;
-            if (Screen.isControlDown()) {
+            if (Screen.hasControlDown()) {
                 this.f_3575006 = this.f_6944201.m_8461406(string, k, this.f_3575006, true);
             } else {
                 this.f_3575006 = Math.max(0, Math.min(string.length(), this.f_3575006 + k));
             }
 
-            if (!Screen.isShiftDown()) {
+            if (!Screen.hasShiftDown()) {
                 this.f_5575907 = this.f_3575006;
             }
 
             return true;
         } else if (i == 268) {
             this.f_3575006 = 0;
-            if (!Screen.isShiftDown()) {
+            if (!Screen.hasShiftDown()) {
                 this.f_5575907 = this.f_3575006;
             }
 
             return true;
         } else if (i == 269) {
             this.f_3575006 = this.f_4563578.get().length();
-            if (!Screen.isShiftDown()) {
+            if (!Screen.hasShiftDown()) {
                 this.f_5575907 = this.f_3575006;
             }
 

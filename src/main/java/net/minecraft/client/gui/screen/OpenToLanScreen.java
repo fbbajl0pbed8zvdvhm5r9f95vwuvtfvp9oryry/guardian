@@ -25,7 +25,7 @@ public class OpenToLanScreen extends Screen {
     protected void init() {
         this.addButton(new C_0818095(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("lanServer.start")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 OpenToLanScreen.this.minecraft.openScreen(null);
                 int i = HttpUtil.getLocalPort();
                 Text text;
@@ -40,13 +40,13 @@ public class OpenToLanScreen extends Screen {
         });
         this.addButton(new C_0818095(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 OpenToLanScreen.this.minecraft.openScreen(OpenToLanScreen.this.parent);
             }
         });
         this.gameModeButton = this.addButton(new C_0818095(this.width / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.gameMode")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 if ("spectator".equals(OpenToLanScreen.this.gameMode)) {
                     OpenToLanScreen.this.gameMode = "creative";
                 } else if ("creative".equals(OpenToLanScreen.this.gameMode)) {
@@ -62,7 +62,7 @@ public class OpenToLanScreen extends Screen {
         });
         this.allowCommandsButton = this.addButton(new C_0818095(this.width / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.allowCommands")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 OpenToLanScreen.this.allowCommands = !OpenToLanScreen.this.allowCommands;
                 OpenToLanScreen.this.updateButtonTexts();
             }
@@ -79,8 +79,8 @@ public class OpenToLanScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.translate("lanServer.title"), this.width / 2, 50, 16777215);
-        this.drawCenteredString(this.textRenderer, I18n.translate("lanServer.otherPlayers"), this.width / 2, 82, 16777215);
+        this.drawCenteredString(this.font, I18n.translate("lanServer.title"), this.width / 2, 50, 16777215);
+        this.drawCenteredString(this.font, I18n.translate("lanServer.otherPlayers"), this.width / 2, 82, 16777215);
         super.render(i, j, f);
     }
 }

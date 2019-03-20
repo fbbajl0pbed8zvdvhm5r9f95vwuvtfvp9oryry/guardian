@@ -116,7 +116,7 @@ public abstract class PlayerEntity extends LivingEntity {
         .put(C_7147563.f_2957456, C_9864909.m_5297796(0.6F, 0.6F))
         .put(C_7147563.f_8867101, C_9864909.m_5297796(0.6F, 0.6F))
         .put(C_7147563.f_3647114, C_9864909.m_5297796(0.6F, 0.6F))
-        .put(C_7147563.f_9456940, C_9864909.m_5297796(0.6F, 1.65F))
+        .put(C_7147563.f_9456940, C_9864909.m_5297796(0.6F, 1.5F))
         .put(C_7147563.f_8580014, C_9864909.m_7362519(0.2F, 0.2F))
         .build();
     private static final DataAttribute<Float> ABSORPTION_AMOUNT = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.FLOAT);
@@ -1832,7 +1832,7 @@ public abstract class PlayerEntity extends LivingEntity {
             case f_2957456:
                 return 0.4F;
             case f_9456940:
-                return 1.54F;
+                return 1.27F;
             default:
                 return 1.62F;
         }

@@ -104,18 +104,18 @@ public class AdvancementWidget extends GuiElement {
             int o = j + this.y + 13;
             int p = bl ? -16777216 : -1;
             if (bl) {
-                this.drawHorizontalLine(l, k, m - 1, p);
-                this.drawHorizontalLine(l + 1, k, m, p);
-                this.drawHorizontalLine(l, k, m + 1, p);
-                this.drawHorizontalLine(n, l - 1, o - 1, p);
-                this.drawHorizontalLine(n, l - 1, o, p);
-                this.drawHorizontalLine(n, l - 1, o + 1, p);
-                this.drawVerticalLine(l - 1, o, m, p);
-                this.drawVerticalLine(l + 1, o, m, p);
+                this.hLine(l, k, m - 1, p);
+                this.hLine(l + 1, k, m, p);
+                this.hLine(l, k, m + 1, p);
+                this.hLine(n, l - 1, o - 1, p);
+                this.hLine(n, l - 1, o, p);
+                this.hLine(n, l - 1, o + 1, p);
+                this.vLine(l - 1, o, m, p);
+                this.vLine(l + 1, o, m, p);
             } else {
-                this.drawHorizontalLine(l, k, m, p);
-                this.drawHorizontalLine(n, l, o, p);
-                this.drawVerticalLine(l, o, m, p);
+                this.hLine(l, k, m, p);
+                this.hLine(n, l, o, p);
+                this.vLine(l, o, m, p);
             }
         }
 
@@ -137,7 +137,7 @@ public class AdvancementWidget extends GuiElement {
             this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableBlend();
-            this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus.getId() * 26, 26, 26);
+            this.blit(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus.getId() * 26, 26, 26);
             Lighting.turnOnGui();
             this.minecraft.getItemRenderer().renderGuiItem(null, this.info.getIcon(), i + this.x + 8, j + this.y + 5);
         }
@@ -207,9 +207,9 @@ public class AdvancementWidget extends GuiElement {
             }
         }
 
-        this.drawTexture(q, p, 0, advancementStatus.getId() * 26, n, 26);
-        this.drawTexture(q + n, p, 200 - o, advancementStatus2.getId() * 26, o, 26);
-        this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus3.getId() * 26, 26, 26);
+        this.blit(q, p, 0, advancementStatus.getId() * 26, n, 26);
+        this.blit(q + n, p, 200 - o, advancementStatus2.getId() * 26, o, 26);
+        this.blit(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus3.getId() * 26, 26, 26);
         if (bl) {
             this.minecraft.textRenderer.drawWithShadow(this.title, q + 5, j + this.y + 9, -1);
             if (string != null) {
@@ -237,12 +237,12 @@ public class AdvancementWidget extends GuiElement {
     }
 
     protected void drawBackground(int i, int j, int k, int l, int m, int n, int o, int p, int q) {
-        this.drawTexture(i, j, p, q, m, m);
+        this.blit(i, j, p, q, m, m);
         this.m_0283859(i + m, j, k - m - m, m, p + m, q, n - m - m, o);
-        this.drawTexture(i + k - m, j, p + n - m, q, m, m);
-        this.drawTexture(i, j + l - m, p, q + o - m, m, m);
+        this.blit(i + k - m, j, p + n - m, q, m, m);
+        this.blit(i, j + l - m, p, q + o - m, m, m);
         this.m_0283859(i + m, j + l - m, k - m - m, m, p + m, q + o - m, n - m - m, o);
-        this.drawTexture(i + k - m, j + l - m, p + n - m, q + o - m, m, m);
+        this.blit(i + k - m, j + l - m, p + n - m, q + o - m, m, m);
         this.m_0283859(i, j + m, m, l - m - m, p, q + m, n, o - m - m);
         this.m_0283859(i + m, j + m, k - m - m, l - m - m, p + m, q + m, n - m - m, o - m - m);
         this.m_0283859(i + k - m, j + m, m, l - m - m, p + n - m, q + m, n, o - m - m);
@@ -259,7 +259,7 @@ public class AdvancementWidget extends GuiElement {
             while (t < l) {
                 int u = j + t;
                 int v = Math.min(p, l - t);
-                this.drawTexture(r, u, m, n, s, v);
+                this.blit(r, u, m, n, s, v);
                 t += p;
             }
 

@@ -49,16 +49,16 @@ public class BossEventOverlay extends GuiElement {
     }
 
     private void drawBossBar(int i, int j, BossEvent bossEvent) {
-        this.drawTexture(i, j, 0, bossEvent.getColor().ordinal() * 5 * 2, 182, 5);
+        this.blit(i, j, 0, bossEvent.getColor().ordinal() * 5 * 2, 182, 5);
         if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
-            this.drawTexture(i, j, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2, 182, 5);
+            this.blit(i, j, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2, 182, 5);
         }
 
         int k = (int)(bossEvent.getProgress() * 183.0F);
         if (k > 0) {
-            this.drawTexture(i, j, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, k, 5);
+            this.blit(i, j, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, k, 5);
             if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
-                this.drawTexture(i, j, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2 + 5, k, 5);
+                this.blit(i, j, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2 + 5, k, 5);
             }
         }
     }

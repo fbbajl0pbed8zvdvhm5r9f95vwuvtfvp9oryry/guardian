@@ -44,18 +44,8 @@ public interface SoundInstance {
 
     @Environment(EnvType.CLIENT)
     enum Attenuation {
-        NONE(0),
-        LINEAR(2);
-
-        private final int attenuation;
-
-        Attenuation(int i) {
-            this.attenuation = i;
-        }
-
-        public int get() {
-            return this.attenuation;
-        }
+        NONE,
+        LINEAR;
     }
 }
 

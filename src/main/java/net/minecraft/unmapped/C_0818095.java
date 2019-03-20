@@ -15,7 +15,7 @@ public abstract class C_0818095 extends ButtonWidget {
         super(i, j, k, l, string);
     }
 
-    public abstract void m_9319498();
+    public abstract void onPress();
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
@@ -27,8 +27,8 @@ public abstract class C_0818095 extends ButtonWidget {
             return false;
         }
 
-        this.playClickSound(Minecraft.getInstance().getSoundManager());
-        this.m_9319498();
+        this.playDownSound(Minecraft.getInstance().getSoundManager());
+        this.onPress();
         return true;
     }
 
@@ -36,10 +36,10 @@ public abstract class C_0818095 extends ButtonWidget {
     public boolean mouseClicked(double d, double e, int i) {
         if (this.active && this.visible) {
             if (i == 0) {
-                boolean bl = this.isMouseOver(d, e);
+                boolean bl = this.clicked(d, e);
                 if (bl) {
-                    this.playClickSound(Minecraft.getInstance().getSoundManager());
-                    this.m_9319498();
+                    this.playDownSound(Minecraft.getInstance().getSoundManager());
+                    this.onPress();
                     return true;
                 }
             }

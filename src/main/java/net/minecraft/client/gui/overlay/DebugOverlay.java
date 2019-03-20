@@ -436,7 +436,7 @@ public class DebugOverlay extends GuiElement {
             int w = frameTimeLogger.scaleFrameTime(ls[m], bl ? 30 : 60, bl ? 60 : 20);
             int x = bl ? 100 : 60;
             int y = this.getFrameColor(MathHelper.clamp(w, 0, x), 0, x / 2, x);
-            this.drawVerticalLine(n, v, v - w, y);
+            this.vLine(n, v, v - w, y);
             n++;
             m = frameTimeLogger.wrapIndex(m + 1);
         }
@@ -444,21 +444,21 @@ public class DebugOverlay extends GuiElement {
         if (bl) {
             fill(i + 1, v - 30 + 1, i + 14, v - 30 + 10, -1873784752);
             this.textRenderer.draw("60 FPS", i + 2, v - 30 + 2, 14737632);
-            this.drawHorizontalLine(i, i + p - 1, v - 30, -1);
+            this.hLine(i, i + p - 1, v - 30, -1);
             fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
             this.textRenderer.draw("30 FPS", i + 2, v - 60 + 2, 14737632);
-            this.drawHorizontalLine(i, i + p - 1, v - 60, -1);
+            this.hLine(i, i + p - 1, v - 60, -1);
         } else {
             fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
             this.textRenderer.draw("20 TPS", i + 2, v - 60 + 2, 14737632);
-            this.drawHorizontalLine(i, i + p - 1, v - 60, -1);
+            this.hLine(i, i + p - 1, v - 60, -1);
         }
 
-        this.drawHorizontalLine(i, i + p - 1, v - 1, -1);
-        this.drawVerticalLine(i, v - 60, v, -1);
-        this.drawVerticalLine(i + p - 1, v - 60, v, -1);
+        this.hLine(i, i + p - 1, v - 1, -1);
+        this.vLine(i, v - 60, v, -1);
+        this.vLine(i + p - 1, v - 60, v, -1);
         if (bl && this.minecraft.options.fpsLimit > 0 && this.minecraft.options.fpsLimit <= 250) {
-            this.drawHorizontalLine(i, i + p - 1, v - 1 - (int)(1800.0 / this.minecraft.options.fpsLimit), -16711681);
+            this.hLine(i, i + p - 1, v - 1 - (int)(1800.0 / this.minecraft.options.fpsLimit), -16711681);
         }
 
         String string = r + " ms min";

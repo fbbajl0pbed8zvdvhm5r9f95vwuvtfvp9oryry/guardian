@@ -31,7 +31,7 @@ public class ResourcePackEntry extends EntryListWidget.Entry<ResourcePackEntry> 
     }
 
     public void m_1709434(AppliedResourcePackListWidget appliedResourcePackListWidget) {
-        this.m_7336110().getPosition().insert(appliedResourcePackListWidget.getChildren(), this, ResourcePackEntry::m_7336110, true);
+        this.m_7336110().getPosition().insert(appliedResourcePackListWidget.children(), this, ResourcePackEntry::m_7336110, true);
     }
 
     protected void bindIcon() {
@@ -66,7 +66,7 @@ public class ResourcePackEntry extends EntryListWidget.Entry<ResourcePackEntry> 
 
         this.bindIcon();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GuiElement.drawTexture(n, m, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+        GuiElement.blit(n, m, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
         String string = this.getName();
         String string2 = this.getDescription();
         if (this.m_8914640() && (this.minecraft.options.touchscreen || bl)) {
@@ -82,32 +82,32 @@ public class ResourcePackEntry extends EntryListWidget.Entry<ResourcePackEntry> 
 
             if (this.canMoveRight()) {
                 if (o < 32) {
-                    GuiElement.drawTexture(n, m, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                    GuiElement.blit(n, m, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
-                    GuiElement.drawTexture(n, m, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                    GuiElement.blit(n, m, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             } else {
                 if (this.canMoveLeft()) {
                     if (o < 16) {
-                        GuiElement.drawTexture(n, m, 32.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(n, m, 32.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
-                        GuiElement.drawTexture(n, m, 32.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(n, m, 32.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                     }
                 }
 
                 if (this.canMoveUp()) {
                     if (o < 32 && o > 16 && p < 16) {
-                        GuiElement.drawTexture(n, m, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(n, m, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
-                        GuiElement.drawTexture(n, m, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(n, m, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                     }
                 }
 
                 if (this.canMoveDown()) {
                     if (o < 32 && o > 16 && p > 16) {
-                        GuiElement.drawTexture(n, m, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(n, m, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
-                        GuiElement.drawTexture(n, m, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(n, m, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                     }
                 }
             }
@@ -139,13 +139,13 @@ public class ResourcePackEntry extends EntryListWidget.Entry<ResourcePackEntry> 
     }
 
     protected boolean canMoveUp() {
-        List<ResourcePackEntry> list = this.getList().getChildren();
+        List<ResourcePackEntry> list = this.getList().children();
         int i = list.indexOf(this);
         return i > 0 && !list.get(i - 1).f_9270095.isFixed();
     }
 
     protected boolean canMoveDown() {
-        List<ResourcePackEntry> list = this.getList().getChildren();
+        List<ResourcePackEntry> list = this.getList().children();
         int i = list.indexOf(this);
         return i >= 0 && i < list.size() - 1 && !list.get(i + 1).f_9270095.isFixed();
     }
@@ -180,7 +180,7 @@ public class ResourcePackEntry extends EntryListWidget.Entry<ResourcePackEntry> 
             }
 
             if (f > 16.0 && g < 16.0 && this.canMoveUp()) {
-                List<ResourcePackEntry> list = this.getList().getChildren();
+                List<ResourcePackEntry> list = this.getList().children();
                 int j = list.indexOf(this);
                 list.remove(this);
                 list.add(j - 1, this);
@@ -189,7 +189,7 @@ public class ResourcePackEntry extends EntryListWidget.Entry<ResourcePackEntry> 
             }
 
             if (f > 16.0 && g > 16.0 && this.canMoveDown()) {
-                List<ResourcePackEntry> list2 = this.getList().getChildren();
+                List<ResourcePackEntry> list2 = this.getList().children();
                 int k = list2.indexOf(this);
                 list2.remove(this);
                 list2.add(k + 1, this);

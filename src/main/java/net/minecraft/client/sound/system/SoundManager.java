@@ -65,8 +65,8 @@ public class SoundManager extends C_0318732<SoundManager.C_6378332> {
     private final Map<Identifier, SoundPool> registry = Maps.newHashMap();
     private final SoundEngine engine;
 
-    public SoundManager(GameOptions gameOptions) {
-        this.engine = new SoundEngine(this, gameOptions);
+    public SoundManager(ResourceManager resourceManager, GameOptions gameOptions) {
+        this.engine = new SoundEngine(this, gameOptions, resourceManager);
     }
 
     protected SoundManager.C_6378332 m_5568442(ResourceManager resourceManager, C_5142493 c_5142493) {
@@ -171,7 +171,7 @@ public class SoundManager extends C_0318732<SoundManager.C_6378332> {
     }
 
     public void pause() {
-        this.engine.pause();
+        this.engine.m_4551103();
     }
 
     public void stop() {
@@ -187,7 +187,7 @@ public class SoundManager extends C_0318732<SoundManager.C_6378332> {
     }
 
     public void resume() {
-        this.engine.resume();
+        this.engine.m_0593139();
     }
 
     public void setVolume(SoundCategory soundCategory, float f) {
@@ -199,7 +199,7 @@ public class SoundManager extends C_0318732<SoundManager.C_6378332> {
     }
 
     public void stop(SoundInstance soundInstance) {
-        this.engine.stop(soundInstance);
+        this.engine.m_1234093(soundInstance);
     }
 
     public boolean isPlaying(SoundInstance soundInstance) {

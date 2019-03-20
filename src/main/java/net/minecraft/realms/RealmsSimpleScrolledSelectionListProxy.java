@@ -1,4 +1,4 @@
-package net.minecraft.unmapped;
+package net.minecraft.realms;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -8,55 +8,54 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
-import net.minecraft.realms.RealmsSimpleScrolledSelectionList;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class C_7806741 extends ListWidget {
-    private final RealmsSimpleScrolledSelectionList f_3624230;
+public class RealmsSimpleScrolledSelectionListProxy extends ListWidget {
+    private final RealmsSimpleScrolledSelectionList realmsSimpleScrolledSelectionList;
 
-    public C_7806741(RealmsSimpleScrolledSelectionList realmsSimpleScrolledSelectionList, int i, int j, int k, int l, int m) {
+    public RealmsSimpleScrolledSelectionListProxy(RealmsSimpleScrolledSelectionList realmsSimpleScrolledSelectionList, int i, int j, int k, int l, int m) {
         super(Minecraft.getInstance(), i, j, k, l, m);
-        this.f_3624230 = realmsSimpleScrolledSelectionList;
+        this.realmsSimpleScrolledSelectionList = realmsSimpleScrolledSelectionList;
     }
 
     @Override
-    protected int size() {
-        return this.f_3624230.getItemCount();
+    public int getItemCount() {
+        return this.realmsSimpleScrolledSelectionList.getItemCount();
     }
 
     @Override
-    protected boolean entryClicked(int i, int j, double d, double e) {
-        return this.f_3624230.selectItem(i, j, d, e);
+    public boolean selectItem(int i, int j, double d, double e) {
+        return this.realmsSimpleScrolledSelectionList.selectItem(i, j, d, e);
     }
 
     @Override
-    protected boolean isEntrySelected(int i) {
-        return this.f_3624230.isSelectedItem(i);
+    public boolean isSelectedItem(int i) {
+        return this.realmsSimpleScrolledSelectionList.isSelectedItem(i);
     }
 
     @Override
-    protected void renderBackground() {
-        this.f_3624230.renderBackground();
+    public void renderBackground() {
+        this.realmsSimpleScrolledSelectionList.renderBackground();
     }
 
     @Override
-    protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
-        this.f_3624230.renderItem(i, j, k, l, m, n);
+    public void renderItem(int i, int j, int k, int l, int m, int n, float f) {
+        this.realmsSimpleScrolledSelectionList.renderItem(i, j, k, l, m, n);
     }
 
-    public int m_4131600() {
+    public int getWidth() {
         return this.width;
     }
 
     @Override
-    protected int getHeight() {
-        return this.f_3624230.getMaxPosition();
+    public int getMaxPosition() {
+        return this.realmsSimpleScrolledSelectionList.getMaxPosition();
     }
 
     @Override
-    protected int getScrollbarPosition() {
-        return this.f_3624230.getScrollbarPosition();
+    public int getScrollbarPosition() {
+        return this.realmsSimpleScrolledSelectionList.getScrollbarPosition();
     }
 
     @Override
@@ -65,7 +64,7 @@ public class C_7806741 extends ListWidget {
             this.renderBackground();
             int k = this.getScrollbarPosition();
             int l = k + 6;
-            this.capScrolling();
+            this.capYPosition();
             GlStateManager.disableLighting();
             GlStateManager.disableFog();
             Tessellator tessellator = Tessellator.getInstance();
@@ -92,7 +91,7 @@ public class C_7806741 extends ListWidget {
             GlStateManager.disableTexture();
             int o = this.getMaxScroll();
             if (o > 0) {
-                int p = (this.maxY - this.minY) * (this.maxY - this.minY) / this.getHeight();
+                int p = (this.maxY - this.minY) * (this.maxY - this.minY) / this.getMaxPosition();
                 p = MathHelper.clamp(p, 32, this.maxY - this.minY - 8);
                 int q = (int)this.scrollAmount * (this.maxY - this.minY - p) / o + this.minY;
                 if (q < this.minY) {
@@ -129,22 +128,22 @@ public class C_7806741 extends ListWidget {
 
     @Override
     public boolean mouseScrolled(double d, double e, double f) {
-        return this.f_3624230.mouseScrolled(d, e, f) ? true : super.mouseScrolled(d, e, f);
+        return this.realmsSimpleScrolledSelectionList.mouseScrolled(d, e, f) ? true : super.mouseScrolled(d, e, f);
     }
 
     @Override
     public boolean mouseClicked(double d, double e, int i) {
-        return this.f_3624230.mouseClicked(d, e, i) ? true : super.mouseClicked(d, e, i);
+        return this.realmsSimpleScrolledSelectionList.mouseClicked(d, e, i) ? true : super.mouseClicked(d, e, i);
     }
 
     @Override
     public boolean mouseReleased(double d, double e, int i) {
-        return this.f_3624230.mouseReleased(d, e, i);
+        return this.realmsSimpleScrolledSelectionList.mouseReleased(d, e, i);
     }
 
     @Override
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        return this.f_3624230.mouseDragged(d, e, i, f, g);
+        return this.realmsSimpleScrolledSelectionList.mouseDragged(d, e, i, f, g);
     }
 }
 

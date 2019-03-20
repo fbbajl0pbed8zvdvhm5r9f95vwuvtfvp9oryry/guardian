@@ -66,6 +66,7 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
     protected void initGoals() {
         super.initGoals();
         this.goalSelector.addGoal(0, new SwimGoal(this));
+        this.goalSelector.addGoal(2, new C_3095931.C_3893138(this, 10.0F));
         this.goalSelector.addGoal(3, new C_0392330<>(this, 1.0, 8.0F));
         this.goalSelector.addGoal(8, new WanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 15.0F, 1.0F));
@@ -102,11 +103,6 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
     }
 
     @Override
-    public void setAggressive(boolean bl) {
-        this.setAggressive(1, bl);
-    }
-
-    @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
         NbtList nbtList = new NbtList();
@@ -119,6 +115,18 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
         }
 
         nbtCompound.put("Inventory", nbtList);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public IllagerEntity.ArmPosition getArmPosition() {
+        if (this.m_1686152()) {
+            return IllagerEntity.ArmPosition.f_9915739;
+        } else if (this.m_8680917(Items.CROSSBOW)) {
+            return IllagerEntity.ArmPosition.f_2145304;
+        } else {
+            return this.m_5066737() ? IllagerEntity.ArmPosition.ATTACKING : IllagerEntity.ArmPosition.CROSSED;
+        }
     }
 
     @Override
@@ -134,18 +142,6 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
         }
 
         this.setCanPickupLoot(true);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public IllagerEntity.ArmPosition getArmPosition() {
-        if (this.isAggressive()) {
-            return IllagerEntity.ArmPosition.ATTACKING;
-        } else if (this.m_1686152()) {
-            return IllagerEntity.ArmPosition.f_9915739;
-        } else {
-            return this.m_8680917(Items.CROSSBOW) ? IllagerEntity.ArmPosition.f_2145304 : IllagerEntity.ArmPosition.CROSSED;
-        }
     }
 
     @Override
@@ -257,12 +253,6 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
 
     public SimpleInventory m_3152623() {
         return this.f_4930266;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isAggressive() {
-        return this.isAggressive(1);
     }
 
     @Override

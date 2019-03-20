@@ -81,7 +81,7 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
     }
 
     @Override
-    protected boolean m_5773187() {
+    protected boolean isFocused() {
         return this.screen.getFocused() == this;
     }
 
@@ -91,8 +91,8 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
     }
 
     @Override
-    protected void m_4868929(int i) {
-        this.selected = MathHelper.clamp(this.selected + i, 0, this.size() - 1);
+    protected void moveSelection(int i) {
+        this.selected = MathHelper.clamp(this.selected + i, 0, this.getItemCount() - 1);
         if (this.getSelected() != null) {
             this.m_2598063(this.getSelected());
         }
@@ -101,18 +101,18 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
     }
 
     @Override
-    public boolean m_9957849() {
+    public boolean isPartOfFocusCycle() {
         return true;
     }
 
     @Override
-    protected boolean isEntrySelected(int i) {
+    protected boolean isSelectedItem(int i) {
         return i == this.selected;
     }
 
     @Nullable
     public WorldSelectionEntry getSelected() {
-        return this.selected >= 0 && this.selected < this.size() ? this.getChildren().get(this.selected) : null;
+        return this.selected >= 0 && this.selected < this.getItemCount() ? this.children().get(this.selected) : null;
     }
 
     public SelectWorldScreen getScreen() {
@@ -120,8 +120,8 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
     }
 
     @Override
-    public void changeFocus(boolean bl) {
-        if (bl && this.getSelected() == null && this.size() > 0) {
+    public void onFocusChanged(boolean bl) {
+        if (bl && this.getSelected() == null && this.getItemCount() > 0) {
             this.selected = 0;
             this.screen.updateButtons(this.getSelected());
         }

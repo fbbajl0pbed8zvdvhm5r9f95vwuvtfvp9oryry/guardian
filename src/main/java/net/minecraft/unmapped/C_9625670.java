@@ -17,6 +17,7 @@ public class C_9625670<U> {
     public static final C_9625670<C_9000156> f_7187062 = m_4280668("home", Optional.of(C_9000156::m_3787813));
     public static final C_9625670<C_9000156> f_0201124 = m_4280668("job_site", Optional.of(C_9000156::m_3787813));
     public static final C_9625670<C_9000156> f_0223361 = m_4280668("meeting_point", Optional.of(C_9000156::m_3787813));
+    public static final C_9625670<List<C_9000156>> f_1679933 = m_4280668("secondary_job_site", Optional.empty());
     public static final C_9625670<List<LivingEntity>> f_4905796 = m_4280668("mobs", Optional.empty());
     public static final C_9625670<List<LivingEntity>> f_7030087 = m_4280668("visible_mobs", Optional.empty());
     public static final C_9625670<List<PlayerEntity>> f_0372329 = m_4280668("nearest_players", Optional.empty());
@@ -30,21 +31,20 @@ public class C_9625670<U> {
     public static final C_9625670<DamageSource> f_0077127 = m_4280668("hurt_by", Optional.empty());
     public static final C_9625670<LivingEntity> f_4674264 = m_4280668("hurt_by_entity", Optional.empty());
     public static final C_9625670<LivingEntity> f_8129931 = m_4280668("nearest_hostile", Optional.empty());
+    public static final C_9625670<VillagerEntity.C_6449768> f_9317649 = m_4280668("golem_spawn_conditions", Optional.empty());
     private final Optional<Function<Dynamic<?>, U>> f_2445960;
-    private final Identifier f_1982796;
 
-    private C_9625670(String string, Optional<Function<Dynamic<?>, U>> optional) {
-        this.f_1982796 = new Identifier(string);
+    private C_9625670(Optional<Function<Dynamic<?>, U>> optional) {
         this.f_2445960 = optional;
     }
 
     public Identifier m_4993580() {
-        return this.f_1982796;
+        return Registry.f_5665685.getKey(this);
     }
 
     @Override
     public String toString() {
-        return this.f_1982796.toString();
+        return this.m_4993580().toString();
     }
 
     public Optional<Function<Dynamic<?>, U>> m_5081229() {
@@ -52,7 +52,7 @@ public class C_9625670<U> {
     }
 
     private static <U> C_9625670<U> m_4280668(String string, Optional<Function<Dynamic<?>, U>> optional) {
-        return Registry.register(Registry.f_5665685, new Identifier(string), new C_9625670<>(string, optional));
+        return Registry.register(Registry.f_5665685, new Identifier(string), new C_9625670<>(optional));
     }
 }
 

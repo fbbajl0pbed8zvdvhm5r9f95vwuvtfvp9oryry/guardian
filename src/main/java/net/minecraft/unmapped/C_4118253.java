@@ -155,8 +155,7 @@ public abstract class C_4118253 extends MonsterEntity {
             boolean bl = this.f_3451983.m_5702226();
             PathNavigation pathNavigation = this.f_3451983.getNavigation();
             if (pathNavigation.isDone()) {
-                double d = this.f_3451983.getSquaredDistanceTo(this.f_3451983.m_2967308());
-                if (bl && !(d >= 100.0)) {
+                if (bl && this.f_3451983.m_2967308().m_6350174(this.f_3451983.m_1784731(), 10.0)) {
                     this.f_3451983.m_4906657();
                 } else {
                     Vec3d vec3d = new Vec3d(this.f_3451983.m_2967308());

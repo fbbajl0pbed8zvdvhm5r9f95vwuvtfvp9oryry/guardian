@@ -46,7 +46,8 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public abstract class Screen extends AbstractContainerEventHandler implements Widget, ConfirmationListener {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Set<String> HYPERTEXT_TRANSFER_PROTOCOLS = Sets.newHashSet("http", "https");
+    private static final Set<String> ALLOWED_PROTOCOLS = Sets.newHashSet("http", "https");
+    protected static final int CONFIRM_URL_BUTTON_ID = 31102009;
     protected final List<GuiEventListener> children = Lists.newArrayList();
     protected Minecraft minecraft;
     protected ItemRenderer itemRenderer;
@@ -55,8 +56,8 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     protected final List<ButtonWidget> buttons = Lists.newArrayList();
     protected final List<LabelWidget> labels = Lists.newArrayList();
     public boolean passEvents;
-    protected TextRenderer textRenderer;
-    private URI link;
+    protected TextRenderer font;
+    private URI clickedLink;
 
     @Override
     public void render(int i, int j, float f) {
@@ -72,12 +73,12 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     @Override
     public boolean keyPressed(int i, int j, int k) {
         if (i == 256 && this.shouldCloseOnEsc()) {
-            this.close();
+            this.onClose();
             return true;
         }
 
         if (i == 258) {
-            if (isShiftDown()) {
+            if (hasShiftDown()) {
                 this.m_2101779();
             } else {
                 this.m_6816632();
@@ -93,7 +94,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         return true;
     }
 
-    public void close() {
+    public void onClose() {
         this.minecraft.openScreen(null);
     }
 
@@ -104,10 +105,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     }
 
     protected void renderTooltip(ItemStack itemStack, int i, int j) {
-        this.renderTooltip(this.getTooltip(itemStack), i, j);
+        this.renderTooltip(this.getTooltipFromItem(itemStack), i, j);
     }
 
-    public List<String> getTooltip(ItemStack itemStack) {
+    public List<String> getTooltipFromItem(ItemStack itemStack) {
         List<Text> list = itemStack.getTooltip(
             this.minecraft.player, this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL
         );
@@ -133,7 +134,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
             int k = 0;
 
             for (String string : list) {
-                int l = this.textRenderer.getWidth(string);
+                int l = this.font.getWidth(string);
                 if (l > k) {
                     k = l;
                 }
@@ -155,7 +156,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
                 n = this.height - p - 6;
             }
 
-            this.drawOffset = 300.0F;
+            this.blitOffset = 300.0F;
             this.itemRenderer.zOffset = 300.0F;
             int q = -267386864;
             this.fillGradient(m - 3, n - 4, m + o + 3, n - 3, -267386864, -267386864);
@@ -172,7 +173,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
 
             for (int t = 0; t < list.size(); t++) {
                 String string2 = list.get(t);
-                this.textRenderer.drawWithShadow(string2, m, n, -1);
+                this.font.drawWithShadow(string2, m, n, -1);
                 if (t == 0) {
                     n += 2;
                 }
@@ -180,7 +181,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
                 n += 10;
             }
 
-            this.drawOffset = 0.0F;
+            this.blitOffset = 0.0F;
             this.itemRenderer.zOffset = 0.0F;
             GlStateManager.enableLighting();
             GlStateManager.enableDepthTest();
@@ -189,7 +190,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         }
     }
 
-    protected void renderTextHoverEffect(Text text, int i, int j) {
+    protected void renderComponentHoverEffect(Text text, int i, int j) {
         if (text != null && text.getStyle().getHoverEvent() != null) {
             HoverEvent hoverEvent = text.getStyle().getHoverEvent();
             if (hoverEvent.getAction() == HoverEvent.Action.SHOW_ITEM) {
@@ -240,13 +241,13 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     protected void insertText(String string, boolean bl) {
     }
 
-    public boolean handleClickEvent(Text text) {
+    public boolean handleComponentClicked(Text text) {
         if (text == null) {
             return false;
         }
 
         ClickEvent clickEvent = text.getStyle().getClickEvent();
-        if (isShiftDown()) {
+        if (hasShiftDown()) {
             if (text.getStyle().getInsertion() != null) {
                 this.insertText(text.getStyle().getInsertion(), false);
             }
@@ -263,12 +264,12 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
                         throw new URISyntaxException(clickEvent.getValue(), "Missing protocol");
                     }
 
-                    if (!HYPERTEXT_TRANSFER_PROTOCOLS.contains(string.toLowerCase(Locale.ROOT))) {
+                    if (!ALLOWED_PROTOCOLS.contains(string.toLowerCase(Locale.ROOT))) {
                         throw new URISyntaxException(clickEvent.getValue(), "Unsupported protocol: " + string.toLowerCase(Locale.ROOT));
                     }
 
                     if (this.minecraft.options.chatLinksPrompt) {
-                        this.link = uRI;
+                        this.clickedLink = uRI;
                         this.minecraft.openScreen(new ConfirmChatLinkScreen(this, clickEvent.getValue(), 31102009, false));
                     } else {
                         this.openLink(uRI);
@@ -282,7 +283,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
             } else if (clickEvent.getAction() == ClickEvent.Action.SUGGEST_COMMAND) {
                 this.insertText(clickEvent.getValue(), true);
             } else if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                this.sendChatMessage(clickEvent.getValue(), false);
+                this.sendMessage(clickEvent.getValue(), false);
             } else {
                 LOGGER.error("Don't know how to handle {}", clickEvent);
             }
@@ -293,11 +294,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         return false;
     }
 
-    public void sendChatMessage(String string) {
-        this.sendChatMessage(string, true);
+    public void sendMessage(String string) {
+        this.sendMessage(string, true);
     }
 
-    public void sendChatMessage(String string, boolean bl) {
+    public void sendMessage(String string, boolean bl) {
         if (bl) {
             this.minecraft.gui.getChat().addRecentMessage(string);
         }
@@ -308,7 +309,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     public void init(Minecraft minecraft, int i, int j) {
         this.minecraft = minecraft;
         this.itemRenderer = minecraft.getItemRenderer();
-        this.textRenderer = minecraft.textRenderer;
+        this.font = minecraft.textRenderer;
         this.width = i;
         this.height = j;
         this.buttons.clear();
@@ -316,8 +317,13 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         this.init();
     }
 
+    public void setSize(int i, int j) {
+        this.width = i;
+        this.height = j;
+    }
+
     @Override
-    public List<? extends GuiEventListener> getChildren() {
+    public List<? extends GuiEventListener> children() {
         return this.children;
     }
 
@@ -339,11 +345,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         if (this.minecraft.world != null) {
             this.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
         } else {
-            this.drawBackgroundTexture(i);
+            this.renderDirtBackground(i);
         }
     }
 
-    public void drawBackgroundTexture(int i) {
+    public void renderDirtBackground(int i) {
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
         Tessellator tessellator = Tessellator.getInstance();
@@ -359,7 +365,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         tessellator.end();
     }
 
-    public boolean shouldPauseGame() {
+    public boolean isPauseScreen() {
         return true;
     }
 
@@ -367,10 +373,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     public void confirmResult(boolean bl, int i) {
         if (i == 31102009) {
             if (bl) {
-                this.openLink(this.link);
+                this.openLink(this.clickedLink);
             }
 
-            this.link = null;
+            this.clickedLink = null;
             this.minecraft.openScreen(this);
         }
     }
@@ -379,34 +385,34 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         Utils.getOS().openUri(uRI);
     }
 
-    public static boolean isControlDown() {
+    public static boolean hasControlDown() {
         return Minecraft.IS_MAC
             ? InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 343) || InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 347)
             : InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 341) || InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 345);
     }
 
-    public static boolean isShiftDown() {
+    public static boolean hasShiftDown() {
         return InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 340) || InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 344);
     }
 
-    public static boolean isAltDown() {
+    public static boolean hasAltDown() {
         return InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 342) || InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 346);
     }
 
     public static boolean isCut(int i) {
-        return i == 88 && isControlDown() && !isShiftDown() && !isAltDown();
+        return i == 88 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
     public static boolean isPaste(int i) {
-        return i == 86 && isControlDown() && !isShiftDown() && !isAltDown();
+        return i == 86 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
     public static boolean isCopy(int i) {
-        return i == 67 && isControlDown() && !isShiftDown() && !isAltDown();
+        return i == 67 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
     public static boolean isSelectAll(int i) {
-        return i == 65 && isControlDown() && !isShiftDown() && !isAltDown();
+        return i == 65 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
     public void resize(Minecraft minecraft, int i, int j) {
@@ -424,7 +430,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         }
     }
 
-    protected boolean m_8208714(String string, char c, int i) {
+    protected boolean isValidCharacterForName(String string, char c, int i) {
         int j = string.indexOf(58);
         int k = string.indexOf(47);
         if (c == ':') {
@@ -435,7 +441,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     }
 
     @Override
-    public boolean m_7947581(double d, double e) {
+    public boolean isMouseOver(double d, double e) {
         return true;
     }
 }

@@ -18,8 +18,8 @@ public class GenericDirtMessageScreen extends Screen {
 
     @Override
     public void render(int i, int j, float f) {
-        this.drawBackgroundTexture(0);
-        this.drawCenteredString(this.textRenderer, this.message, this.width / 2, 70, 16777215);
+        this.renderDirtBackground(0);
+        this.drawCenteredString(this.font, this.message, this.width / 2, 70, 16777215);
         super.render(i, j, f);
     }
 }

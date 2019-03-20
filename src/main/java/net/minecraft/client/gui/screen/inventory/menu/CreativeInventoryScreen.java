@@ -240,7 +240,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
         if (this.minecraft.interactionManager.hasCreativeInventory()) {
             super.init();
             this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-            this.searchField = new TextFieldWidget(this.textRenderer, this.x + 82, this.y + 6, 80, 9);
+            this.searchField = new TextFieldWidget(this.font, this.x + 82, this.y + 6, 80, 9);
             this.searchField.setMaxLength(50);
             this.searchField.setHasBorder(false);
             this.searchField.setVisible(false);
@@ -383,7 +383,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
         CreativeModeTab creativeModeTab = CreativeModeTab.ALL[selectedTab];
         if (creativeModeTab.hasTooltips()) {
             GlStateManager.disableBlend();
-            this.textRenderer.draw(I18n.translate(creativeModeTab.getDisplayName()), 8.0F, 6.0F, 4210752);
+            this.font.draw(I18n.translate(creativeModeTab.getDisplayName()), 8.0F, 6.0F, 4210752);
         }
     }
 
@@ -656,7 +656,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
         }
 
         this.minecraft.getTextureManager().bind(new Identifier("textures/gui/container/creative_inventory/tab_" + creativeModeTab.getTexture()));
-        this.drawTexture(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.blit(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
         this.searchField.render(i, j, f);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         int k = this.x + 175;
@@ -664,7 +664,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
         int m = l + 112;
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         if (creativeModeTab.hasScrollbar()) {
-            this.drawTexture(k, l + (int)((m - l - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
+            this.blit(k, l + (int)((m - l - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
         }
 
         this.renderTabIcon(creativeModeTab);
@@ -743,8 +743,8 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
         }
 
         GlStateManager.disableLighting();
-        this.drawTexture(l, m, j, k, 28, 32);
-        this.drawOffset = 100.0F;
+        this.blit(l, m, j, k, 28, 32);
+        this.blitOffset = 100.0F;
         this.itemRenderer.zOffset = 100.0F;
         l += 6;
         m += 8 + (bl2 ? 1 : -1);
@@ -752,10 +752,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
         GlStateManager.enableRescaleNormal();
         ItemStack itemStack = creativeModeTab.getIcon();
         this.itemRenderer.renderGuiItem(itemStack, l, m);
-        this.itemRenderer.renderGuiItemDecoration(this.textRenderer, itemStack, l, m);
+        this.itemRenderer.renderGuiItemDecoration(this.font, itemStack, l, m);
         GlStateManager.disableLighting();
         this.itemRenderer.zOffset = 0.0F;
-        this.drawOffset = 0.0F;
+        this.blitOffset = 0.0F;
     }
 
     public int getSelectedTab() {

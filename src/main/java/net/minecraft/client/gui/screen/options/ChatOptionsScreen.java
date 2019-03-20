@@ -57,7 +57,7 @@ public class ChatOptionsScreen extends Screen {
 
         this.addButton(new C_0818095(this.width / 2 - 100, this.height / 6 + 24 * (i + 1) / 2, I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 ChatOptionsScreen.this.minecraft.openScreen(ChatOptionsScreen.this.parent);
             }
         });
@@ -71,7 +71,7 @@ public class ChatOptionsScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.chatOptionsTitle, this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.font, this.chatOptionsTitle, this.width / 2, 20, 16777215);
         super.render(i, j, f);
     }
 

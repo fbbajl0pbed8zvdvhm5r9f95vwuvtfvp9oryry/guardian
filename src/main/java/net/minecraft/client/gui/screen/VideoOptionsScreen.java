@@ -42,7 +42,7 @@ public class VideoOptionsScreen extends Screen {
         this.title = I18n.translate("options.videoTitle");
         this.addButton(new C_0818095(this.width / 2 - 100, this.height - 27, I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 VideoOptionsScreen.this.minecraft.options.save();
                 VideoOptionsScreen.this.minecraft.window.changeFullscreenVideoMode();
                 VideoOptionsScreen.this.minecraft.openScreen(VideoOptionsScreen.this.parent);
@@ -93,7 +93,7 @@ public class VideoOptionsScreen extends Screen {
     public void render(int i, int j, float f) {
         this.renderBackground();
         this.listWidget.render(i, j, f);
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 5, 16777215);
+        this.drawCenteredString(this.font, this.title, this.width / 2, 5, 16777215);
         super.render(i, j, f);
     }
 }

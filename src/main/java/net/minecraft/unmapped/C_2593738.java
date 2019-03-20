@@ -59,7 +59,7 @@ public class C_2593738 extends Goal {
     public void tick() {
         if (this.f_9397179 != null) {
             PathNavigation pathNavigation = this.f_7992167.getNavigation();
-            if (pathNavigation.isDone() && this.f_7992167.getSquaredDistanceTo(this.f_9397179) >= 100.0) {
+            if (pathNavigation.isDone() && !this.f_9397179.m_6350174(this.f_7992167.m_1784731(), 10.0)) {
                 Vec3d vec3d = new Vec3d(this.f_9397179);
                 Vec3d vec3d2 = new Vec3d(this.f_7992167.x, this.f_7992167.y, this.f_7992167.z);
                 Vec3d vec3d3 = vec3d2.subtract(vec3d);

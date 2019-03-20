@@ -26,8 +26,8 @@ public class DispenserScreen extends InventoryMenuScreen<DispenserMenu> {
     @Override
     protected void renderLabels(int i, int j) {
         String string = this.f_5314249.getFormattedString();
-        this.textRenderer.draw(string, this.backgroundWidth / 2 - this.textRenderer.getWidth(string) / 2, 6.0F, 4210752);
-        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.font.draw(string, this.backgroundWidth / 2 - this.font.getWidth(string) / 2, 6.0F, 4210752);
+        this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -36,7 +36,7 @@ public class DispenserScreen extends InventoryMenuScreen<DispenserMenu> {
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.blit(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
     }
 }
 

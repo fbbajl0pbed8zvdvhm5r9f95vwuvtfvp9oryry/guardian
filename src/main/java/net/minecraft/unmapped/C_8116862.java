@@ -14,17 +14,19 @@ public class C_8116862 extends C_2956943<LivingEntity> {
 
     @Override
     protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
-        C_9009409<?> c_9009409 = livingEntity.m_2916169();
-        boolean bl = c_9009409.m_4613318(C_9625670.f_0077127) && c_9009409.m_4635818(C_9625670.f_0077127).isPresent();
-        boolean bl2 = c_9009409.m_4613318(C_9625670.f_8129931) && c_9009409.m_4635818(C_9625670.f_8129931).isPresent();
-        boolean bl3 = c_9009409.m_4613318(C_9625670.f_4674264)
-            && c_9009409.m_4635818(C_9625670.f_4674264).isPresent()
-            && c_9009409.m_4635818(C_9625670.f_4674264).get().squaredDistanceTo(livingEntity) <= 36.0;
-        if (!bl && !bl2 && !bl3) {
-            c_9009409.m_7753808(C_9625670.f_0077127);
-            c_9009409.m_7753808(C_9625670.f_4674264);
-            c_9009409.m_6065326(serverWorld.getTimeOfDay());
+        boolean bl = C_5854077.m_5830529(livingEntity) || C_5854077.m_0005517(livingEntity) || m_6589981(livingEntity);
+        if (!bl) {
+            livingEntity.m_2916169().m_7753808(C_9625670.f_0077127);
+            livingEntity.m_2916169().m_7753808(C_9625670.f_4674264);
+            livingEntity.m_2916169().m_6065326(serverWorld.getTimeOfDay(), serverWorld.getTime());
         }
+    }
+
+    private static boolean m_6589981(LivingEntity livingEntity) {
+        return livingEntity.m_2916169()
+            .m_4635818(C_9625670.f_4674264)
+            .filter(livingEntity2 -> livingEntity2.squaredDistanceTo(livingEntity) <= 36.0)
+            .isPresent();
     }
 }
 

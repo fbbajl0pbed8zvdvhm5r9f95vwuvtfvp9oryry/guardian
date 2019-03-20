@@ -25,8 +25,8 @@ public class HorseScreen extends InventoryMenuScreen<HorseMenu> {
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.f_5314249.getFormattedString(), 8.0F, 6.0F, 4210752);
-        this.textRenderer.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
+        this.font.draw(this.f_5314249.getFormattedString(), 8.0F, 6.0F, 4210752);
+        this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -35,23 +35,23 @@ public class HorseScreen extends InventoryMenuScreen<HorseMenu> {
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.blit(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         if (this.horse instanceof ChestedHorseEntity) {
             ChestedHorseEntity chestedHorseEntity = (ChestedHorseEntity)this.horse;
             if (chestedHorseEntity.hasChest()) {
-                this.drawTexture(k + 79, l + 17, 0, this.backgroundHeight, chestedHorseEntity.getInventoryColumns() * 18, 54);
+                this.blit(k + 79, l + 17, 0, this.backgroundHeight, chestedHorseEntity.getInventoryColumns() * 18, 54);
             }
         }
 
         if (this.horse.shouldAmbientStand()) {
-            this.drawTexture(k + 7, l + 35 - 18, 18, this.backgroundHeight + 54, 18, 18);
+            this.blit(k + 7, l + 35 - 18, 18, this.backgroundHeight + 54, 18, 18);
         }
 
         if (this.horse.hasArmorSlot()) {
             if (this.horse instanceof LlamaEntity) {
-                this.drawTexture(k + 7, l + 35, 36, this.backgroundHeight + 54, 18, 18);
+                this.blit(k + 7, l + 35, 36, this.backgroundHeight + 54, 18, 18);
             } else {
-                this.drawTexture(k + 7, l + 35, 0, this.backgroundHeight + 54, 18, 18);
+                this.blit(k + 7, l + 35, 0, this.backgroundHeight + 54, 18, 18);
             }
         }
 

@@ -109,7 +109,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(this.icon != null ? this.iconLocation : ICON_MISSING_LOCATION);
         GlStateManager.enableBlend();
-        GuiElement.drawTexture(n, m, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+        GuiElement.blit(n, m, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
         GlStateManager.disableBlend();
         if (this.minecraft.options.touchscreen || bl) {
             this.minecraft.getTextureManager().bind(ICON_OVERLAY_LOCATION);
@@ -118,15 +118,15 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
             int o = k - n;
             int p = o < 32 ? 32 : 0;
             if (this.info.markInWorldList()) {
-                GuiElement.drawTexture(n, m, 32.0F, p, 32, 32, 256.0F, 256.0F);
+                GuiElement.blit(n, m, 32.0F, p, 32, 32, 256.0F, 256.0F);
                 if (this.info.isOldCustomizedWorld()) {
-                    GuiElement.drawTexture(n, m, 96.0F, p, 32, 32, 256.0F, 256.0F);
+                    GuiElement.blit(n, m, 96.0F, p, 32, 32, 256.0F, 256.0F);
                     if (o < 32) {
                         Text text = new TranslatableText("selectWorld.tooltip.unsupported", this.info.getVersionName()).setFormatting(Formatting.RED);
                         this.screen.setTooltip(this.minecraft.textRenderer.insertLineBreaks(text.getFormattedString(), 175));
                     }
                 } else if (this.info.isTooNew()) {
-                    GuiElement.drawTexture(n, m, 96.0F, p, 32, 32, 256.0F, 256.0F);
+                    GuiElement.blit(n, m, 96.0F, p, 32, 32, 256.0F, 256.0F);
                     if (o < 32) {
                         this.screen
                             .setTooltip(
@@ -138,7 +138,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                             );
                     }
                 } else if (!SharedConstants.m_0171173().isStable()) {
-                    GuiElement.drawTexture(n, m, 64.0F, p, 32, 32, 256.0F, 256.0F);
+                    GuiElement.blit(n, m, 64.0F, p, 32, 32, 256.0F, 256.0F);
                     if (o < 32) {
                         this.screen
                             .setTooltip(
@@ -151,7 +151,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                     }
                 }
             } else {
-                GuiElement.drawTexture(n, m, 0.0F, p, 32, 32, 256.0F, 256.0F);
+                GuiElement.blit(n, m, 0.0F, p, 32, 32, 256.0F, 256.0F);
             }
         }
     }

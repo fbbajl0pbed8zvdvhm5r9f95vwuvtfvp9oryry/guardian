@@ -86,21 +86,21 @@ public class BookEditScreen extends Screen {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.signButton = this.addButton(new C_0818095(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.signButton")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 BookEditScreen.this.signing = true;
                 BookEditScreen.this.updateButtons();
             }
         });
         this.doneButton = this.addButton(new C_0818095(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.done")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 BookEditScreen.this.minecraft.openScreen(null);
                 BookEditScreen.this.finalizeBook(false);
             }
         });
         this.finalizeButton = this.addButton(new C_0818095(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.finalizeButton")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 if (BookEditScreen.this.signing) {
                     BookEditScreen.this.finalizeBook(true);
                     BookEditScreen.this.minecraft.openScreen(null);
@@ -109,7 +109,7 @@ public class BookEditScreen extends Screen {
         });
         this.cancelButton = this.addButton(new C_0818095(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.cancel")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 if (BookEditScreen.this.signing) {
                     BookEditScreen.this.signing = false;
                 }
@@ -121,23 +121,23 @@ public class BookEditScreen extends Screen {
         int j = 2;
         this.nextPageButton = this.addButton(new C_7331599(i + 116, 159, true) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 BookEditScreen.this.m_8012153();
             }
 
             @Override
-            public void playClickSound(SoundManager soundManager) {
+            public void playDownSound(SoundManager soundManager) {
                 BookEditScreen.this.m_3967774();
             }
         });
         this.previousPageButton = this.addButton(new C_7331599(i + 43, 159, false) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 BookEditScreen.this.m_9982317();
             }
 
             @Override
-            public void playClickSound(SoundManager soundManager) {
+            public void playDownSound(SoundManager soundManager) {
                 BookEditScreen.this.m_3967774();
             }
         });
@@ -316,10 +316,10 @@ public class BookEditScreen extends Screen {
                 this.m_3996816(string);
                 return true;
             case 266:
-                this.previousPageButton.m_9319498();
+                this.previousPageButton.onPress();
                 return true;
             case 267:
-                this.nextPageButton.m_9319498();
+                this.nextPageButton.onPress();
                 return true;
             case 268:
                 this.m_9884490(string);
@@ -357,27 +357,27 @@ public class BookEditScreen extends Screen {
     }
 
     private void m_6072716(String string) {
-        int i = this.textRenderer.isBidirectional() ? 1 : -1;
-        if (Screen.isControlDown()) {
-            this.f_7933263 = this.textRenderer.m_8461406(string, i, this.f_7933263, true);
+        int i = this.font.isBidirectional() ? 1 : -1;
+        if (Screen.hasControlDown()) {
+            this.f_7933263 = this.font.m_8461406(string, i, this.f_7933263, true);
         } else {
             this.f_7933263 = Math.max(0, this.f_7933263 + i);
         }
 
-        if (!Screen.isShiftDown()) {
+        if (!Screen.hasShiftDown()) {
             this.f_1715666 = this.f_7933263;
         }
     }
 
     private void m_0225064(String string) {
-        int i = this.textRenderer.isBidirectional() ? -1 : 1;
-        if (Screen.isControlDown()) {
-            this.f_7933263 = this.textRenderer.m_8461406(string, i, this.f_7933263, true);
+        int i = this.font.isBidirectional() ? -1 : 1;
+        if (Screen.hasControlDown()) {
+            this.f_7933263 = this.font.m_8461406(string, i, this.f_7933263, true);
         } else {
             this.f_7933263 = Math.min(string.length(), this.f_7933263 + i);
         }
 
-        if (!Screen.isShiftDown()) {
+        if (!Screen.hasShiftDown()) {
             this.f_1715666 = this.f_7933263;
         }
     }
@@ -387,7 +387,7 @@ public class BookEditScreen extends Screen {
             BookEditScreen.C_8940795 c_8940795 = this.m_9988241(string, this.f_7933263);
             if (c_8940795.f_8043674 == 0) {
                 this.f_7933263 = 0;
-                if (!Screen.isShiftDown()) {
+                if (!Screen.hasShiftDown()) {
                     this.f_1715666 = this.f_7933263;
                 }
             } else {
@@ -396,7 +396,7 @@ public class BookEditScreen extends Screen {
                 );
                 if (i >= 0) {
                     this.f_7933263 = i;
-                    if (!Screen.isShiftDown()) {
+                    if (!Screen.hasShiftDown()) {
                         this.f_1715666 = this.f_7933263;
                     }
                 }
@@ -407,10 +407,10 @@ public class BookEditScreen extends Screen {
     private void m_5367635(String string) {
         if (!string.isEmpty()) {
             BookEditScreen.C_8940795 c_8940795 = this.m_9988241(string, this.f_7933263);
-            int i = this.textRenderer.splitAndGetHeight(string + "" + Formatting.BLACK + "_", 114);
+            int i = this.font.splitAndGetHeight(string + "" + Formatting.BLACK + "_", 114);
             if (c_8940795.f_8043674 + 9 == i) {
                 this.f_7933263 = string.length();
-                if (!Screen.isShiftDown()) {
+                if (!Screen.hasShiftDown()) {
                     this.f_1715666 = this.f_7933263;
                 }
             } else {
@@ -419,7 +419,7 @@ public class BookEditScreen extends Screen {
                 );
                 if (j >= 0) {
                     this.f_7933263 = j;
-                    if (!Screen.isShiftDown()) {
+                    if (!Screen.hasShiftDown()) {
                         this.f_1715666 = this.f_7933263;
                     }
                 }
@@ -429,14 +429,14 @@ public class BookEditScreen extends Screen {
 
     private void m_9884490(String string) {
         this.f_7933263 = this.m_0559361(string, new BookEditScreen.C_8940795(0, this.m_9988241(string, this.f_7933263).f_8043674));
-        if (!Screen.isShiftDown()) {
+        if (!Screen.hasShiftDown()) {
             this.f_1715666 = this.f_7933263;
         }
     }
 
     private void m_6427050(String string) {
         this.f_7933263 = this.m_0559361(string, new BookEditScreen.C_8940795(113, this.m_9988241(string, this.f_7933263).f_8043674));
-        if (!Screen.isShiftDown()) {
+        if (!Screen.hasShiftDown()) {
             this.f_1715666 = this.f_7933263;
         }
     }
@@ -454,7 +454,7 @@ public class BookEditScreen extends Screen {
     }
 
     private int m_5859138(String string, int i) {
-        return (int)this.textRenderer.getWidth(string.charAt(MathHelper.clamp(i, 0, string.length() - 1)));
+        return (int)this.font.getWidth(string.charAt(MathHelper.clamp(i, 0, string.length() - 1)));
     }
 
     private boolean handleTitleKeyPresses(int i, int j, int k) {
@@ -498,7 +498,7 @@ public class BookEditScreen extends Screen {
         String string2 = this.getCurrentPageContent();
         this.f_7933263 = MathHelper.clamp(this.f_7933263, 0, string2.length());
         String string3 = new StringBuilder(string2).insert(this.f_7933263, string).toString();
-        int i = this.textRenderer.splitAndGetHeight(string3 + "" + Formatting.BLACK + "_", 114);
+        int i = this.font.splitAndGetHeight(string3 + "" + Formatting.BLACK + "_", 114);
         if (i <= 128 && string3.length() < 1024) {
             this.setPageContent(string3);
             this.f_1715666 = this.f_7933263 = Math.min(this.getCurrentPageContent().length(), this.f_7933263 + string.length());
@@ -511,7 +511,7 @@ public class BookEditScreen extends Screen {
         this.minecraft.getTextureManager().bind(C_0729582.f_5276970);
         int k = (this.width - 192) / 2;
         int l = 2;
-        this.drawTexture(k, 2, 0, 0, 192, 192);
+        this.blit(k, 2, 0, 0, 192, 192);
         if (this.signing) {
             String string = this.title;
             if (this.tickCounter / 6 % 2 == 0) {
@@ -522,24 +522,24 @@ public class BookEditScreen extends Screen {
 
             String string2 = I18n.translate("book.editTitle");
             int m = this.m_6141797(string2);
-            this.textRenderer.draw(string2, k + 36 + (114 - m) / 2, 34.0F, 0);
+            this.font.draw(string2, k + 36 + (114 - m) / 2, 34.0F, 0);
             int n = this.m_6141797(string);
-            this.textRenderer.draw(string, k + 36 + (114 - n) / 2, 50.0F, 0);
+            this.font.draw(string, k + 36 + (114 - n) / 2, 50.0F, 0);
             String string3 = I18n.translate("book.byAuthor", this.reader.getName().getString());
             int o = this.m_6141797(string3);
-            this.textRenderer.draw(Formatting.DARK_GRAY + string3, k + 36 + (114 - o) / 2, 60.0F, 0);
+            this.font.draw(Formatting.DARK_GRAY + string3, k + 36 + (114 - o) / 2, 60.0F, 0);
             String string4 = I18n.translate("book.finalizeWarning");
-            this.textRenderer.splitAndDraw(string4, k + 36, 82, 114, 0);
+            this.font.splitAndDraw(string4, k + 36, 82, 114, 0);
         } else {
             String string5 = I18n.translate("book.pageIndicator", this.currentPage + 1, this.m_0431604());
             String string6 = this.getCurrentPageContent();
             int p = this.m_6141797(string5);
-            this.textRenderer.draw(string5, k - p + 192 - 44, 18.0F, 0);
-            this.textRenderer.splitAndDraw(string6, k + 36, 32, 114, 0);
+            this.font.draw(string5, k - p + 192 - 44, 18.0F, 0);
+            this.font.splitAndDraw(string6, k + 36, 32, 114, 0);
             this.m_1406738(string6);
             if (this.tickCounter / 6 % 2 == 0) {
                 BookEditScreen.C_8940795 c_8940795 = this.m_9988241(string6, this.f_7933263);
-                if (this.textRenderer.isBidirectional()) {
+                if (this.font.isBidirectional()) {
                     this.m_9963165(c_8940795);
                     c_8940795.f_3562750 = c_8940795.f_3562750 - 4;
                 }
@@ -548,7 +548,7 @@ public class BookEditScreen extends Screen {
                 if (this.f_7933263 < string6.length()) {
                     GuiElement.fill(c_8940795.f_3562750, c_8940795.f_8043674 - 1, c_8940795.f_3562750 + 1, c_8940795.f_8043674 + 9, -16777216);
                 } else {
-                    this.textRenderer.draw("_", c_8940795.f_3562750, c_8940795.f_8043674, 0);
+                    this.font.draw("_", c_8940795.f_3562750, c_8940795.f_8043674, 0);
                 }
             }
         }
@@ -557,11 +557,11 @@ public class BookEditScreen extends Screen {
     }
 
     private int m_6141797(String string) {
-        return this.textRenderer.getWidth(this.textRenderer.isBidirectional() ? this.textRenderer.bidirectionalShaping(string) : string);
+        return this.font.getWidth(this.font.isBidirectional() ? this.font.bidirectionalShaping(string) : string);
     }
 
     private int m_5211226(String string, int i) {
-        return this.textRenderer.indexAtWidth(string, i);
+        return this.font.indexAtWidth(string, i);
     }
 
     private String m_6443087() {
@@ -576,7 +576,7 @@ public class BookEditScreen extends Screen {
             int i = Math.min(this.f_7933263, this.f_1715666);
             int j = Math.max(this.f_7933263, this.f_1715666);
             String string2 = string.substring(i, j);
-            int k = this.textRenderer.m_8461406(string, 1, j, true);
+            int k = this.font.m_8461406(string, 1, j, true);
             String string3 = string.substring(i, k);
             BookEditScreen.C_8940795 c_8940795 = this.m_9988241(string, i);
             BookEditScreen.C_8940795 c_89407952 = new BookEditScreen.C_8940795(c_8940795.f_3562750, c_8940795.f_8043674 + 9);
@@ -607,7 +607,7 @@ public class BookEditScreen extends Screen {
     private void m_8356062(BookEditScreen.C_8940795 c_8940795, BookEditScreen.C_8940795 c_89407952) {
         BookEditScreen.C_8940795 c_89407953 = new BookEditScreen.C_8940795(c_8940795.f_3562750, c_8940795.f_8043674);
         BookEditScreen.C_8940795 c_89407954 = new BookEditScreen.C_8940795(c_89407952.f_3562750, c_89407952.f_8043674);
-        if (this.textRenderer.isBidirectional()) {
+        if (this.font.isBidirectional()) {
             this.m_9963165(c_89407953);
             this.m_9963165(c_89407954);
             int i = c_89407954.f_3562750;
@@ -664,7 +664,7 @@ public class BookEditScreen extends Screen {
     }
 
     private void m_9963165(BookEditScreen.C_8940795 c_8940795) {
-        if (this.textRenderer.isBidirectional()) {
+        if (this.font.isBidirectional()) {
             c_8940795.f_3562750 = 114 - c_8940795.f_3562750;
         }
     }
@@ -690,7 +690,7 @@ public class BookEditScreen extends Screen {
 
         for (int j = 0; j < string2.length(); j++) {
             char c = string2.charAt(j);
-            float g = this.textRenderer.getWidth(c);
+            float g = this.font.getWidth(c);
             if (c == 167 && j < string2.length() - 1) {
                 c = string2.charAt(++j);
                 if (c == 'l' || c == 'L') {
@@ -763,12 +763,12 @@ public class BookEditScreen extends Screen {
                 if (j >= 0) {
                     if (j != this.f_1244710 || l - this.f_0134937 >= 250L) {
                         this.f_7933263 = j;
-                        if (!Screen.isShiftDown()) {
+                        if (!Screen.hasShiftDown()) {
                             this.f_1715666 = this.f_7933263;
                         }
                     } else if (this.f_1715666 == this.f_7933263) {
-                        this.f_1715666 = this.textRenderer.m_8461406(string, -1, j, false);
-                        this.f_7933263 = this.textRenderer.m_8461406(string, 1, j, false);
+                        this.f_1715666 = this.font.m_8461406(string, -1, j, false);
+                        this.f_7933263 = this.font.m_8461406(string, 1, j, false);
                     } else {
                         this.f_1715666 = 0;
                         this.f_7933263 = this.getCurrentPageContent().length();

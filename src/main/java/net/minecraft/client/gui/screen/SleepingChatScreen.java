@@ -14,14 +14,14 @@ public class SleepingChatScreen extends ChatScreen {
         super.init();
         this.addButton(new C_0818095(this.width / 2 - 100, this.height - 40, I18n.translate("multiplayer.stopSleeping")) {
             @Override
-            public void m_9319498() {
+            public void onPress() {
                 SleepingChatScreen.this.stopSleeping();
             }
         });
     }
 
     @Override
-    public void close() {
+    public void onClose() {
         this.stopSleeping();
     }
 

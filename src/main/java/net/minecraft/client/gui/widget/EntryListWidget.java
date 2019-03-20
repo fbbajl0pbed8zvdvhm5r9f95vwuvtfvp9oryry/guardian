@@ -17,12 +17,12 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     @Override
-    protected boolean entryClicked(int i, int j, double d, double e) {
+    protected boolean selectItem(int i, int j, double d, double e) {
         return this.getEntry(i).mouseClicked(d, e, j);
     }
 
     @Override
-    protected boolean isEntrySelected(int i) {
+    protected boolean isSelectedItem(int i) {
         return false;
     }
 
@@ -31,17 +31,17 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     @Override
-    protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
-        this.getEntry(i).render(this.getRowWidth(), l, m, n, this.isMouseInList(m, n) && this.getEntryAt(m, n) == i, f);
+    protected void renderItem(int i, int j, int k, int l, int m, int n, float f) {
+        this.getEntry(i).render(this.getRowWidth(), l, m, n, this.isMouseInList(m, n) && this.getItemAtPosition(m, n) == i, f);
     }
 
     @Override
-    protected void renderEntryOutOfBounds(int i, int j, int k, float f) {
+    protected void updateItemPosition(int i, int j, int k, float f) {
         this.getEntry(i).renderOutOfBounds(f);
     }
 
     @Override
-    public final List<E> getChildren() {
+    public final List<E> children() {
         return this.children;
     }
 
@@ -50,19 +50,19 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     public void m_2598063(E entry) {
-        int i = entry.getY() - this.minY - 4 - this.getEntryHeight();
+        int i = entry.getY() - this.minY - 4 - this.getItemHeight();
         if (i < 0) {
             this.scroll(i);
         }
 
-        int j = this.maxY - entry.getY() - this.getEntryHeight() - this.getEntryHeight();
+        int j = this.maxY - entry.getY() - this.getItemHeight() - this.getItemHeight();
         if (j < 0) {
             this.scroll(-j);
         }
     }
 
     private E getEntry(int i) {
-        return this.getChildren().get(i);
+        return this.children().get(i);
     }
 
     protected final int add(E entry) {
@@ -71,8 +71,8 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     @Override
-    protected final int size() {
-        return this.getChildren().size();
+    protected final int getItemCount() {
+        return this.children().size();
     }
 
     @Environment(EnvType.CLIENT)
@@ -89,7 +89,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         }
 
         public int getY() {
-            return this.list.minY + 4 - this.list.getScrollAmount() + this.index * this.list.entryHeight + this.list.headerHeight;
+            return this.list.minY + 4 - this.list.getScroll() + this.index * this.list.itemHeight + this.list.headerHeight;
         }
 
         protected int getX() {
@@ -102,8 +102,8 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         public abstract void render(int i, int j, int k, int l, boolean bl, float f);
 
         @Override
-        public boolean m_7947581(double d, double e) {
-            return this.list.getEntryAt(d, e) == this.index;
+        public boolean isMouseOver(double d, double e) {
+            return this.list.getItemAtPosition(d, e) == this.index;
         }
     }
 

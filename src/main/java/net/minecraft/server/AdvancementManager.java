@@ -16,6 +16,7 @@ import net.minecraft.advancement.AdvancementNode;
 import net.minecraft.advancement.AdvancementRewards;
 import net.minecraft.advancement.Advancements;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.IdentifierException;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.text.Style;
@@ -58,7 +59,7 @@ public class AdvancementManager implements C_4439974 {
                 } else {
                     map.put(identifier2, builder);
                 }
-            } catch (JsonParseException | IllegalArgumentException runtimeException) {
+            } catch (JsonParseException | IllegalArgumentException | IdentifierException runtimeException) {
                 LOGGER.error("Parsing error loading custom advancement {}: {}", identifier2, runtimeException.getMessage());
                 this.error = true;
             } catch (IOException iOException) {

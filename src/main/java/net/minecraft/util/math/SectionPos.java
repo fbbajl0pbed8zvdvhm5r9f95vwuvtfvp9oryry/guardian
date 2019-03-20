@@ -1,6 +1,8 @@
 package net.minecraft.util.math;
 
 import java.util.stream.Stream;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 
 public class SectionPos extends Vec3i {
@@ -111,6 +113,17 @@ public class SectionPos extends Vec3i {
 
     public static long m_9461445(long l) {
         return l & -1048576L;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public BlockPos origin() {
+        return new BlockPos(sectionToBlockCoord(this.x()), sectionToBlockCoord(this.y()), sectionToBlockCoord(this.z()));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public BlockPos center() {
+        int i = 8;
+        return this.origin().add(8, 8, 8);
     }
 
     public ChunkPos toChunkPos() {
