@@ -310,9 +310,8 @@ public abstract class PathNavigation {
     public void m_54909136(BlockPos blockPos) {
         if (this.path != null && !this.path.isDone() && this.path.length() != 0) {
             PathNode pathNode = this.path.getTarget();
-            double d = blockPos.squaredDistanceTo((pathNode.x + this.mob.x) / 2.0, (pathNode.y + this.mob.y) / 2.0, (pathNode.z + this.mob.z) / 2.0);
-            int i = (this.path.length() - this.path.getCurrentIndex()) * (this.path.length() - this.path.getCurrentIndex());
-            if (d < i) {
+            Vec3d vec3d = new Vec3d((pathNode.x + this.mob.x) / 2.0, (pathNode.y + this.mob.y) / 2.0, (pathNode.z + this.mob.z) / 2.0);
+            if (blockPos.m_69706092(vec3d, this.path.length() - this.path.getCurrentIndex())) {
                 this.recomputePath();
             }
         }

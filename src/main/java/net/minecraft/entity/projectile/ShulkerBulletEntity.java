@@ -153,7 +153,7 @@ public class ShulkerBulletEntity extends Entity {
         double f = blockPos.getY() + d;
         double g = blockPos.getZ() + 0.5;
         Direction direction = null;
-        if (blockPos.squaredDistanceToCenter(this.x, this.y, this.z) >= 4.0) {
+        if (!blockPos.m_69706092(this.m_91583273(), 2.0)) {
             BlockPos blockPos3 = new BlockPos(this);
             List<Direction> list = Lists.newArrayList();
             if (axis != Direction.Axis.X) {

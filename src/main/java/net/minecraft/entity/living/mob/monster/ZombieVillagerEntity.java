@@ -47,6 +47,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
     private int conversionTicks;
     private UUID converter;
     private NbtCompound f_16247873;
+    private int f_21812849;
 
     public ZombieVillagerEntity(EntityType<? extends ZombieVillagerEntity> entityType, World world) {
         super(entityType, world);
@@ -72,6 +73,8 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
         if (this.converter != null) {
             nbtCompound.putUuid("ConversionPlayer", this.converter);
         }
+
+        nbtCompound.putInt("Xp", this.f_21812849);
     }
 
     @Override
@@ -87,6 +90,12 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
 
         if (nbtCompound.contains("ConversionTime", 99) && nbtCompound.getInt("ConversionTime") > -1) {
             this.startConverting(nbtCompound.hasUuid("ConversionPlayer") ? nbtCompound.getUuid("ConversionPlayer") : null, nbtCompound.getInt("ConversionTime"));
+        }
+
+        if (nbtCompound.contains("Xp", 3)) {
+            this.f_21812849 = nbtCompound.getInt("Xp");
+        } else {
+            this.f_21812849 = C_56505508.m_00832838(this.m_18826860().m_10860073());
         }
     }
 
@@ -174,6 +183,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
             villagerEntity.m_12349712(new TradeOffers(this.f_16247873));
         }
 
+        villagerEntity.m_10473145(this.f_21812849);
         villagerEntity.initialize(serverWorld, serverWorld.getLocalDifficulty(new BlockPos(villagerEntity)), C_31453009.CONVERSION, null, null);
         if (this.isBaby()) {
             villagerEntity.setBreedingAge(-24000);
@@ -284,6 +294,10 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
     @Override
     public C_56505508 m_18826860() {
         return this.syncedData.get(PROFESSION);
+    }
+
+    public void m_15522834(int i) {
+        this.f_21812849 = i;
     }
 }
 

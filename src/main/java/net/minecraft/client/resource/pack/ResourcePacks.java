@@ -112,7 +112,7 @@ public class ResourcePacks implements RepositorySource {
                 ProgressScreen progressScreen = new ProgressScreen();
                 Map<String, String> map = getDownloadHeaders();
                 Minecraft minecraft = Minecraft.getInstance();
-                minecraft.submitAsync(() -> minecraft.openScreen(progressScreen)).join();
+                minecraft.executeBlocking(() -> minecraft.openScreen(progressScreen));
                 completableFuture = HttpUtil.downloadServerResourcePack(file, string, map, 52428800, progressScreen, minecraft.getNetworkProxy());
             }
 

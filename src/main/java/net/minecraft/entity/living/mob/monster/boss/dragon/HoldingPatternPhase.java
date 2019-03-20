@@ -60,7 +60,7 @@ public class HoldingPatternPhase extends AbstractEnderDragonPhaseInstance {
             double d = 64.0;
             PlayerEntity playerEntity = this.dragon.world.m_74058616(f_13674694, blockPos.getX(), blockPos.getY(), blockPos.getZ());
             if (playerEntity != null) {
-                d = playerEntity.getSquaredDistanceToCenter(blockPos) / 512.0;
+                d = blockPos.m_63886749(playerEntity.m_91583273(), true) / 512.0;
             }
 
             if (playerEntity != null && (this.dragon.getRandom().nextInt(MathHelper.abs((int)d) + 2) == 0 || this.dragon.getRandom().nextInt(i + 2) == 0)) {

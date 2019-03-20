@@ -16,7 +16,7 @@ public class C_37713348 extends C_49935367<LivingEntity> {
     }
 
     @Override
-    protected Set<C_72847347<?>> m_70018758() {
+    public Set<C_72847347<?>> m_70018758() {
         return ImmutableSet.of();
     }
 }

@@ -108,12 +108,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        if (this.entity.getNavigation().isDone()) {
-            return false;
-        }
-
-        float f = this.entity.m_64705399() + this.f_15015043;
-        return this.entity.getSquaredDistanceTo(this.f_12974233) > f * f;
+        return this.entity.getNavigation().isDone() ? false : !this.f_12974233.m_69706092(this.entity.m_91583273(), this.entity.m_64705399() + this.f_15015043);
     }
 
     @Override
@@ -123,7 +118,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
 
     @Override
     public void stop() {
-        if (this.entity.getNavigation().isDone() || this.entity.getSquaredDistanceTo(this.f_12974233) < this.f_15015043 * this.f_15015043) {
+        if (this.entity.getNavigation().isDone() || this.f_12974233.m_69706092(this.entity.m_91583273(), this.f_15015043)) {
             this.f_54728707.add(this.f_12974233);
         }
     }

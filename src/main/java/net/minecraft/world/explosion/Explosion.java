@@ -171,7 +171,7 @@ public class Explosion {
         for (int y = 0; y < list.size(); y++) {
             Entity entity = list.get(y);
             if (!entity.isImmuneToExplosions()) {
-                double z = entity.distanceTo(this.x, this.y, this.z) / r;
+                double z = MathHelper.sqrt(entity.squaredDistanceTo(new Vec3d(this.x, this.y, this.z))) / r;
                 if (z <= 1.0) {
                     double ab = entity.x - this.x;
                     double bb = entity.y + entity.getEyeHeight() - this.y;

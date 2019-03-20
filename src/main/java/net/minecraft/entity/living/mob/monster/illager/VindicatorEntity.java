@@ -53,6 +53,7 @@ public class VindicatorEntity extends IllagerEntity {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new VindicatorEntity.C_91566512(this));
         this.goalSelector.addGoal(2, new VindicatorEntity.C_58781782(this));
+        this.goalSelector.addGoal(3, new C_53420757.C_24270853(this, 10.0F));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
         this.targetSelector.addGoal(1, new RevengeGoal(this, C_53420757.class).m_30474081());
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
@@ -73,15 +74,6 @@ public class VindicatorEntity extends IllagerEntity {
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(5.0);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isAggressive() {
-        return this.isAggressive(1);
-    }
-
-    public void setAggressive(boolean bl) {
-        this.setAggressive(1, bl);
-    }
-
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
@@ -93,7 +85,7 @@ public class VindicatorEntity extends IllagerEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public IllagerEntity.ArmPosition getArmPosition() {
-        return this.isAggressive() ? IllagerEntity.ArmPosition.ATTACKING : IllagerEntity.ArmPosition.CROSSED;
+        return this.m_65250980() ? IllagerEntity.ArmPosition.ATTACKING : IllagerEntity.ArmPosition.CROSSED;
     }
 
     @Override
@@ -119,12 +111,6 @@ public class VindicatorEntity extends IllagerEntity {
     @Override
     protected void addRandomEquipment(LocalDifficulty localDifficulty) {
         this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_AXE));
-    }
-
-    @Override
-    protected void mobAiTick() {
-        super.mobAiTick();
-        this.setAggressive(this.getAttackTarget() != null);
     }
 
     @Override

@@ -20,7 +20,7 @@ public class ZombieModel<T extends ZombieEntity> extends C_30909473<T> {
     }
 
     public boolean m_12530353(T zombieEntity) {
-        return zombieEntity.m_93448716();
+        return zombieEntity.m_65250980();
     }
 }
 

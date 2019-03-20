@@ -32,6 +32,8 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.unmapped.C_39394311;
+import net.minecraft.unmapped.C_40419101;
+import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
@@ -134,6 +136,10 @@ public class PolarBearEntity extends AnimalEntity {
     public void tick() {
         super.tick();
         if (this.world.isClient) {
+            if (this.warningAnimationProgress != this.lastWarningAnimationProgress) {
+                this.m_84943753();
+            }
+
             this.lastWarningAnimationProgress = this.warningAnimationProgress;
             if (this.isWarning()) {
                 this.warningAnimationProgress = MathHelper.clamp(this.warningAnimationProgress + 1.0F, 0.0F, 6.0F);
@@ -144,6 +150,17 @@ public class PolarBearEntity extends AnimalEntity {
 
         if (this.warningSoundCooldown > 0) {
             this.warningSoundCooldown--;
+        }
+    }
+
+    @Override
+    public C_40419101 m_60586373(C_76709098 c_76709098) {
+        if (this.warningAnimationProgress > 0.0F) {
+            float f = this.warningAnimationProgress / 6.0F;
+            float g = 1.0F + f;
+            return super.m_60586373(c_76709098).m_38969798(1.0F, g);
+        } else {
+            return super.m_60586373(c_76709098);
         }
     }
 

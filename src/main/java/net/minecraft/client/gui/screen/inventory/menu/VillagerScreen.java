@@ -131,9 +131,10 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
                 float f = 100 / (C_56505508.m_24207026(k) - m);
                 int o = MathHelper.floor(f * (l - m));
                 this.drawTexture(i + 37, j + 16, 0, 191, o + 1, 5);
-                if (this.menu.m_63125192() > 0) {
-                    int p = Math.min(MathHelper.floor(tradeOffer.m_38277586() * f), 100 - o);
-                    this.drawTexture(i + 37 + o + 1, j + 16 + 1, 2, 182, p, 3);
+                int p = this.menu.m_63125192();
+                if (p > 0) {
+                    int q = Math.min(MathHelper.floor(p * f), 100 - o);
+                    this.drawTexture(i + 37 + o + 1, j + 16 + 1, 2, 182, q, 3);
                 }
             }
         }

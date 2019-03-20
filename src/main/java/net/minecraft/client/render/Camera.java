@@ -47,6 +47,7 @@ public class Camera {
         if (bl) {
             if (bl2) {
                 this.m_79721018(180.0F, 0.0F);
+                this.m_79721018(0.0F, -this.f_64316215 * 2.0F);
             }
 
             this.m_63887941(-this.m_90713275(4.0), 0.0, 0.0);

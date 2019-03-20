@@ -107,6 +107,7 @@ public class ChunkHolder {
     }
 
     @Nullable
+    @Environment(EnvType.CLIENT)
     public ChunkAccess m_07544169() {
         for (int i = f_53490783.size() - 1; i >= 0; i--) {
             ChunkStatus chunkStatus = f_53490783.get(i);
@@ -242,13 +243,13 @@ public class ChunkHolder {
             .thenCombine(completableFuture, (chunkAccess, either) -> either.map(chunkAccessx -> chunkAccessx, c_79647026 -> (ChunkAccess)chunkAccess));
     }
 
-    public ChunkPos getPos() {
-        return this.pos;
-    }
-
     @Environment(EnvType.CLIENT)
     public ChunkHolder.C_75441385 m_05387600() {
         return m_60429249(this.f_60002653);
+    }
+
+    public ChunkPos getPos() {
+        return this.pos;
     }
 
     public int m_45095840() {

@@ -17,39 +17,39 @@ public class C_98534968 extends C_87953623<LivingEntity> {
 
     @Override
     protected boolean m_97526978(ServerWorld serverWorld, LivingEntity livingEntity) {
-        C_64984079 c_64984079 = livingEntity.m_14073201().m_82945195(C_72847347.HOME).get();
+        C_64984079 c_64984079 = livingEntity.m_14073201().m_55745361(C_72847347.HOME).get();
         if (!Objects.equals(serverWorld.getDimension().getType(), c_64984079.m_23827134())) {
             return false;
         }
 
         BlockState blockState = serverWorld.getBlockState(c_64984079.m_98408279());
-        return livingEntity.getSquaredDistanceTo(c_64984079.m_98408279()) <= 3.0
+        return c_64984079.m_98408279().m_69706092(livingEntity.m_91583273(), 2.0)
             && blockState.getBlock().is(BlockTags.BEDS)
             && !blockState.get(BedBlock.OCCUPIED);
     }
 
     @Override
     protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.HOME, C_10635490.SET));
+        return ImmutableSet.of(Pair.of(C_72847347.HOME, C_10635490.VALUE_PRESENT));
     }
 
     @Override
     protected boolean m_37240958(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
-        Optional<C_64984079> optional = livingEntity.m_14073201().m_82945195(C_72847347.HOME);
+        Optional<C_64984079> optional = livingEntity.m_14073201().m_55745361(C_72847347.HOME);
         if (!optional.isPresent()) {
             return false;
         }
 
         BlockPos blockPos = optional.get().m_98408279();
-        return livingEntity.m_14073201().m_84743287(C_39532271.f_80471192)
+        return livingEntity.m_14073201().m_84743287(C_39532271.REST)
             && livingEntity.y > blockPos.getY() + 0.4
-            && livingEntity.getSquaredDistanceTo(blockPos) <= 1.3;
+            && blockPos.m_69706092(livingEntity.m_91583273(), 1.14);
     }
 
     @Override
     protected void m_71030287(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         if (l > this.f_19856225) {
-            livingEntity.startSleeping(livingEntity.m_14073201().m_82945195(C_72847347.HOME).get().m_98408279());
+            livingEntity.startSleeping(livingEntity.m_14073201().m_55745361(C_72847347.HOME).get().m_98408279());
         }
     }
 

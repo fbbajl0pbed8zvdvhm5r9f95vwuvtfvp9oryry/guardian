@@ -3,15 +3,13 @@ package net.minecraft.realms;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
-import net.minecraft.unmapped.C_13865880;
-import net.minecraft.unmapped.C_72272942;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public abstract class RealmsSliderButton extends C_13865880<C_72272942> {
+public abstract class RealmsSliderButton extends AbstractRealmsButton<RealmsSliderButtonProxy> {
     protected static final Identifier f_13481833 = new Identifier("textures/gui/widgets.png");
     private final int f_01817494;
-    private final C_72272942 f_71415354;
+    private final RealmsSliderButtonProxy f_71415354;
     private final double f_13714593;
     private final double f_57093906;
 
@@ -19,7 +17,7 @@ public abstract class RealmsSliderButton extends C_13865880<C_72272942> {
         this.f_01817494 = i;
         this.f_13714593 = d;
         this.f_57093906 = e;
-        this.f_71415354 = new C_72272942(this, j, k, l, 20, this.m_26170371(m));
+        this.f_71415354 = new RealmsSliderButtonProxy(this, j, k, l, 20, this.m_26170371(m));
         this.m_33412050().setMessage(this.m_80001556());
     }
 
@@ -49,7 +47,7 @@ public abstract class RealmsSliderButton extends C_13865880<C_72272942> {
     public void m_73523046(double d, double e) {
     }
 
-    public C_72272942 m_33412050() {
+    public RealmsSliderButtonProxy m_33412050() {
         return this.f_71415354;
     }
 

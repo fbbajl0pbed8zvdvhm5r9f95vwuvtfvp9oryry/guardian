@@ -18,11 +18,13 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
     }
 
     public static SimpleSoundInstance of(SoundEvent soundEvent, float f, float g) {
-        return new SimpleSoundInstance(soundEvent, SoundCategory.MASTER, g, f, false, 0, SoundInstance.Attenuation.NONE, 0.0F, 0.0F, 0.0F);
+        return new SimpleSoundInstance(soundEvent.getLocation(), SoundCategory.MASTER, g, f, false, 0, SoundInstance.Attenuation.NONE, 0.0F, 0.0F, 0.0F, true);
     }
 
     public static SimpleSoundInstance of(SoundEvent soundEvent) {
-        return new SimpleSoundInstance(soundEvent, SoundCategory.MUSIC, 1.0F, 1.0F, false, 0, SoundInstance.Attenuation.NONE, 0.0F, 0.0F, 0.0F);
+        return new SimpleSoundInstance(
+            soundEvent.getLocation(), SoundCategory.MUSIC, 1.0F, 1.0F, false, 0, SoundInstance.Attenuation.NONE, 0.0F, 0.0F, 0.0F, true
+        );
     }
 
     public static SimpleSoundInstance of(SoundEvent soundEvent, float f, float g, float h) {
@@ -45,7 +47,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         float j,
         float k
     ) {
-        this(soundEvent.getLocation(), soundCategory, f, g, bl, i, attenuation, h, j, k);
+        this(soundEvent.getLocation(), soundCategory, f, g, bl, i, attenuation, h, j, k, false);
     }
 
     public SimpleSoundInstance(
@@ -58,7 +60,8 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         SoundInstance.Attenuation attenuation,
         float h,
         float j,
-        float k
+        float k,
+        boolean bl2
     ) {
         super(identifier, soundCategory);
         this.pitch = f;
@@ -69,6 +72,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         this.looping = bl;
         this.period = i;
         this.attenuation = attenuation;
+        this.f_22606805 = bl2;
     }
 }
 

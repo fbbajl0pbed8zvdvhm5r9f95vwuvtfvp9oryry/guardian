@@ -243,7 +243,7 @@ public class StatsScreen extends Screen implements StatsListener {
             this.f_11773931 = Lists.newArrayList();
             this.f_11773931.add(Stats.MINED);
             this.f_57523728 = Lists.newArrayList(Stats.BROKEN, Stats.CRAFTED, Stats.USED, Stats.PICKED_UP, Stats.DROPPED);
-            this.setRenderSelectionHighlight(false);
+            this.setRenderSelectionHighlights(false);
             this.setHeader(true, 20);
             Set<Item> set = Sets.newIdentityHashSet();
 
@@ -442,7 +442,7 @@ public class StatsScreen extends Screen implements StatsListener {
     class C_71627285 extends EntryListWidget<StatsScreen.C_95664064> {
         public C_71627285(Minecraft minecraft) {
             super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 10);
-            this.setRenderSelectionHighlight(false);
+            this.setRenderSelectionHighlights(false);
 
             for (Stat<Identifier> stat : Stats.CUSTOM) {
                 this.add(StatsScreen.this.new C_95664064(stat));
@@ -490,7 +490,7 @@ public class StatsScreen extends Screen implements StatsListener {
     class C_74844979 extends EntryListWidget<StatsScreen.C_73048044> {
         public C_74844979(Minecraft minecraft) {
             super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 9 * 4);
-            this.setRenderSelectionHighlight(false);
+            this.setRenderSelectionHighlights(false);
 
             for (EntityType<?> entityType : Registry.ENTITY_TYPE) {
                 if (StatsScreen.this.stats.get(Stats.KILLED.get(entityType)) > 0 || StatsScreen.this.stats.get(Stats.KILLED_BY.get(entityType)) > 0) {

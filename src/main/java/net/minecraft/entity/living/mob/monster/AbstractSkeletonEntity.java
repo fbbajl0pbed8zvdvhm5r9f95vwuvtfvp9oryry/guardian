@@ -3,8 +3,6 @@ package net.minecraft.entity.living.mob.monster;
 import java.time.LocalDate;
 import java.time.temporal.ChronoField;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityData;
@@ -21,9 +19,6 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
-import net.minecraft.entity.data.DataAttribute;
-import net.minecraft.entity.data.DataSerializers;
-import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.IronGolemEntity;
@@ -49,19 +44,18 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public abstract class AbstractSkeletonEntity extends MonsterEntity implements RangedAttackMob {
-    private static final DataAttribute<Boolean> AGGRESSIVE = SyncedData.registerSerializer(AbstractSkeletonEntity.class, DataSerializers.BOOLEAN);
     private final BowAttackGoal<AbstractSkeletonEntity> rangeAttackGoal = new BowAttackGoal<>(this, 1.0, 20, 15.0F);
     private final MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, 1.2, false) {
         @Override
         public void stop() {
             super.stop();
-            AbstractSkeletonEntity.this.setAggressive(false);
+            AbstractSkeletonEntity.this.m_00959684(false);
         }
 
         @Override
         public void start() {
             super.start();
-            AbstractSkeletonEntity.this.setAggressive(true);
+            AbstractSkeletonEntity.this.m_00959684(true);
         }
     };
 
@@ -88,12 +82,6 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
-    }
-
-    @Override
-    protected void registerSyncedData() {
-        super.registerSyncedData();
-        this.syncedData.register(AGGRESSIVE, false);
     }
 
     @Override
@@ -229,17 +217,6 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
     @Override
     public double getRideHeight() {
         return -0.6;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isAggressive() {
-        return this.syncedData.get(AGGRESSIVE);
-    }
-
-    @Override
-    public void setAggressive(boolean bl) {
-        this.syncedData.set(AGGRESSIVE, bl);
     }
 }
 

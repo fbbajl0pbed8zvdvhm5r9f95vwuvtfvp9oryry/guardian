@@ -14,7 +14,7 @@ public class C_21648890 extends C_87953623<LivingEntity> {
 
     @Override
     protected void m_71030287(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
-        livingEntity.m_14073201().m_06915433(serverWorld.getTimeOfDay());
+        livingEntity.m_14073201().m_06915433(serverWorld.getTimeOfDay(), serverWorld.getTime());
     }
 }
 

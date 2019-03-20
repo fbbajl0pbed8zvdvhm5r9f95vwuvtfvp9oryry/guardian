@@ -170,7 +170,7 @@ public class EntityType<T extends Entity> {
         "creeper", EntityType.Builder.<CreeperEntity>of(CreeperEntity::new, MobCategory.MONSTER).m_68160660(0.6F, 1.7F)
     );
     public static final EntityType<DonkeyEntity> DONKEY = register(
-        "donkey", EntityType.Builder.<DonkeyEntity>of(DonkeyEntity::new, MobCategory.CREATURE).m_68160660(1.3964844F, 1.6F)
+        "donkey", EntityType.Builder.<DonkeyEntity>of(DonkeyEntity::new, MobCategory.CREATURE).m_68160660(1.3964844F, 1.5F)
     );
     public static final EntityType<DolphinEntity> DOLPHIN = register(
         "dolphin", EntityType.Builder.<DolphinEntity>of(DolphinEntity::new, MobCategory.WATER_CREATURE).m_68160660(0.9F, 0.6F)
@@ -215,13 +215,13 @@ public class EntityType<T extends Entity> {
         "firework_rocket", EntityType.Builder.<FireworksEntity>of(FireworksEntity::new, MobCategory.MISC).m_68160660(0.25F, 0.25F)
     );
     public static final EntityType<C_39394311> FOX = register(
-        "fox", EntityType.Builder.<C_39394311>of(C_39394311::new, MobCategory.CREATURE).m_68160660(0.5F, 0.7F)
+        "fox", EntityType.Builder.<C_39394311>of(C_39394311::new, MobCategory.CREATURE).m_68160660(0.6F, 0.7F)
     );
     public static final EntityType<GhastEntity> GHAST = register(
         "ghast", EntityType.Builder.<GhastEntity>of(GhastEntity::new, MobCategory.MONSTER).m_68160660(4.0F, 4.0F)
     );
     public static final EntityType<GiantEntity> GIANT = register(
-        "giant", EntityType.Builder.<GiantEntity>of(GiantEntity::new, MobCategory.MONSTER).m_68160660(3.6F, 11.7F)
+        "giant", EntityType.Builder.<GiantEntity>of(GiantEntity::new, MobCategory.MONSTER).m_68160660(3.6F, 12.0F)
     );
     public static final EntityType<GuardianEntity> GUARDIAN = register(
         "guardian", EntityType.Builder.<GuardianEntity>of(GuardianEntity::new, MobCategory.MONSTER).m_68160660(0.85F, 0.85F)
@@ -305,7 +305,7 @@ public class EntityType<T extends Entity> {
         "zombie_pigman", EntityType.Builder.<ZombiePigmanEntity>of(ZombiePigmanEntity::new, MobCategory.MONSTER).m_68160660(0.6F, 1.95F)
     );
     public static final EntityType<PolarBearEntity> POLAR_BEAR = register(
-        "polar_bear", EntityType.Builder.<PolarBearEntity>of(PolarBearEntity::new, MobCategory.CREATURE).m_68160660(1.3F, 1.4F)
+        "polar_bear", EntityType.Builder.<PolarBearEntity>of(PolarBearEntity::new, MobCategory.CREATURE).m_68160660(1.4F, 1.4F)
     );
     public static final EntityType<PrimedTntEntity> TNT = register(
         "tnt", EntityType.Builder.<PrimedTntEntity>of(PrimedTntEntity::new, MobCategory.MISC).m_68160660(0.98F, 0.98F)

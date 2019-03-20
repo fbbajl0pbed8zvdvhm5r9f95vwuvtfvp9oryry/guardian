@@ -28,6 +28,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
 
 public class ConduitBlockEntity extends BlockEntity implements Tickable {
     private static final Block[] VALID_EFFECT_BLOCKS = new Block[]{Blocks.PRISMARINE, Blocks.PRISMARINE_BRICKS, Blocks.SEA_LANTERN, Blocks.DARK_PRISMARINE};
@@ -157,7 +158,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
         List<PlayerEntity> list = this.world.m_64906942(PlayerEntity.class, box);
         if (!list.isEmpty()) {
             for (PlayerEntity playerEntity : list) {
-                if (this.pos.distanceTo(new BlockPos(playerEntity)) <= j && playerEntity.isTouchingWaterOrRain()) {
+                if (this.pos.m_53847091(new BlockPos(playerEntity), j) && playerEntity.isTouchingWaterOrRain()) {
                     playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.CONDUIT_POWER, 260, 0, true, true));
                 }
             }
@@ -167,6 +168,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
     private void updateTarget() {
         LivingEntity livingEntity = this.target;
         int i = this.effectBlocks.size();
+        Vec3i vec3i = new BlockPos(this.target);
         if (i < 42) {
             this.target = null;
         } else if (this.target == null && this.targetUuid != null) {
@@ -180,7 +182,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
             if (!list.isEmpty()) {
                 this.target = list.get(this.world.random.nextInt(list.size()));
             }
-        } else if (!this.target.isAlive() || this.pos.distanceTo(new BlockPos(this.target)) > 8.0) {
+        } else if (!this.target.isAlive() || !this.pos.m_53847091(vec3i, 8.0)) {
             this.target = null;
         }
 

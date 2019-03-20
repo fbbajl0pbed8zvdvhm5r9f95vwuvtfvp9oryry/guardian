@@ -1319,6 +1319,9 @@ public class Blocks {
     public static final Block SANDSTONE_SLAB = register(
         "sandstone_slab", new SlabBlock(Block.Properties.of(Material.STONE, MapColor.SAND).strength(2.0F, 6.0F))
     );
+    public static final Block CUT_SANDSTONE_SLAB = register(
+        "cut_sandstone_slab", new SlabBlock(Block.Properties.of(Material.STONE, MapColor.SAND).strength(2.0F, 6.0F))
+    );
     public static final Block PETRIFIED_OAK_SLAB = register(
         "petrified_oak_slab", new SlabBlock(Block.Properties.of(Material.STONE, MapColor.WOOD).strength(2.0F, 6.0F))
     );
@@ -1335,6 +1338,9 @@ public class Blocks {
     public static final Block QUARTZ_SLAB = register("quartz_slab", new SlabBlock(Block.Properties.of(Material.STONE, MapColor.QUARTZ).strength(2.0F, 6.0F)));
     public static final Block RED_SANDSTONE_SLAB = register(
         "red_sandstone_slab", new SlabBlock(Block.Properties.of(Material.STONE, MapColor.ORANGE).strength(2.0F, 6.0F))
+    );
+    public static final Block CUT_RED_SANDSTONE_SLAB = register(
+        "cut_red_sandstone_slab", new SlabBlock(Block.Properties.of(Material.STONE, MapColor.ORANGE).strength(2.0F, 6.0F))
     );
     public static final Block PURPUR_SLAB = register("purpur_slab", new SlabBlock(Block.Properties.of(Material.STONE, MapColor.MAGENTA).strength(2.0F, 6.0F)));
     public static final Block SMOOTH_STONE = register("smooth_stone", new Block(Block.Properties.of(Material.STONE, MapColor.STONE).strength(2.0F, 6.0F)));

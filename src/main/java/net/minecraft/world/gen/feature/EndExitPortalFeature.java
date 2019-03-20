@@ -29,17 +29,17 @@ public class EndExitPortalFeature extends Feature<FlowerConfiguration> {
             new BlockPos(blockPos.getX() - 4, blockPos.getY() - 1, blockPos.getZ() - 4),
             new BlockPos(blockPos.getX() + 4, blockPos.getY() + 32, blockPos.getZ() + 4)
         )) {
-            double d = blockPos2.distanceTo(blockPos.getX(), blockPos2.getY(), blockPos.getZ());
-            if (d <= 3.5) {
+            boolean bl = blockPos2.m_53847091(blockPos, 2.5);
+            if (bl || blockPos2.m_53847091(blockPos, 3.5)) {
                 if (blockPos2.getY() < blockPos.getY()) {
-                    if (d <= 2.5) {
+                    if (bl) {
                         this.setBlockState(worldAccess, blockPos2, Blocks.BEDROCK.defaultState());
                     } else if (blockPos2.getY() < blockPos.getY()) {
                         this.setBlockState(worldAccess, blockPos2, Blocks.END_STONE.defaultState());
                     }
                 } else if (blockPos2.getY() > blockPos.getY()) {
                     this.setBlockState(worldAccess, blockPos2, Blocks.AIR.defaultState());
-                } else if (d > 2.5) {
+                } else if (!bl) {
                     this.setBlockState(worldAccess, blockPos2, Blocks.BEDROCK.defaultState());
                 } else if (this.active) {
                     this.setBlockState(worldAccess, new BlockPos(blockPos2), Blocks.END_PORTAL.defaultState());

@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
@@ -43,7 +42,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
             FluidState fluidState = worldView.getFluidState(blockPos2);
             if (fluidState.is(FluidTags.WATER)) {
                 double g = blockPos2.getY() + fluidState.getHeight(worldView, blockPos2);
-                WorldRenderer.renderShape(
+                DebugRenderer.m_99961285(
                     new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, g, blockPos2.getZ() + 0.99F)
                         .moved(-d, -e, -f),
                     1.0F,

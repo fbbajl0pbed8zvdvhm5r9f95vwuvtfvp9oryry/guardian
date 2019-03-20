@@ -3,10 +3,9 @@ package net.minecraft.realms;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
-import net.minecraft.unmapped.C_13865880;
 
 @Environment(EnvType.CLIENT)
-public abstract class RealmsButton extends C_13865880<RealmsButtonProxy> {
+public abstract class RealmsButton extends AbstractRealmsButton<RealmsButtonProxy> {
     protected static final Identifier TEXTURE_LOCATION = new Identifier("textures/gui/widgets.png");
     private final int f_15338406;
     private final RealmsButtonProxy proxy;
@@ -49,7 +48,7 @@ public abstract class RealmsButton extends C_13865880<RealmsButtonProxy> {
     }
 
     public int getSuperYImage(boolean bl) {
-        return this.proxy.getSuperYImage(bl);
+        return this.proxy.m_25695969(bl);
     }
 
     public abstract void mouseClicked();

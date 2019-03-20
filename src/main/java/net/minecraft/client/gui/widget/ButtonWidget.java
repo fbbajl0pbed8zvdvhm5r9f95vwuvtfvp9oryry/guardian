@@ -22,6 +22,8 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public abstract class ButtonWidget extends GuiElement implements Widget, GuiEventListener {
     public static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
+    private static final int f_45978086 = 750;
+    private static final int f_77987464 = 200;
     protected int width;
     protected int height;
     public int x;

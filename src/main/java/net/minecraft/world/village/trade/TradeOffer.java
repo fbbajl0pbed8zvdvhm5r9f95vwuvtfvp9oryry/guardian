@@ -69,7 +69,7 @@ public class TradeOffer {
     public ItemStack m_41068099() {
         int i = this.primaryPayment.getSize();
         ItemStack itemStack = this.primaryPayment.copy();
-        int j = MathHelper.floor(i * this.f_04868124 * this.f_06471473);
+        int j = Math.max(0, MathHelper.floor(i * this.f_04868124 * this.f_06471473));
         itemStack.setSize(MathHelper.clamp(i + j + this.f_38974499, 1, 64));
         return itemStack;
     }

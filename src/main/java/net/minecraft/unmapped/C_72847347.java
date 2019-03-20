@@ -17,6 +17,7 @@ public class C_72847347<U> {
     public static final C_72847347<C_64984079> HOME = m_76973545("home", Optional.of(C_64984079::m_29181864));
     public static final C_72847347<C_64984079> JOB_SITE = m_76973545("job_site", Optional.of(C_64984079::m_29181864));
     public static final C_72847347<C_64984079> MEETING_POINT = m_76973545("meeting_point", Optional.of(C_64984079::m_29181864));
+    public static final C_72847347<List<C_64984079>> SECONDARY_JOB_SITE = m_76973545("secondary_job_site", Optional.empty());
     public static final C_72847347<List<LivingEntity>> MOBS = m_76973545("mobs", Optional.empty());
     public static final C_72847347<List<LivingEntity>> VISIBLE_MOBS = m_76973545("visible_mobs", Optional.empty());
     public static final C_72847347<List<PlayerEntity>> NEAREST_PLAYERS = m_76973545("nearest_players", Optional.empty());
@@ -30,21 +31,20 @@ public class C_72847347<U> {
     public static final C_72847347<DamageSource> HURT_BY = m_76973545("hurt_by", Optional.empty());
     public static final C_72847347<LivingEntity> HURT_BY_ENTITY = m_76973545("hurt_by_entity", Optional.empty());
     public static final C_72847347<LivingEntity> NEAREST_HOSTILE = m_76973545("nearest_hostile", Optional.empty());
+    public static final C_72847347<VillagerEntity.C_38894168> GOLEM_SPAWN_CONDITIONS = m_76973545("golem_spawn_conditions", Optional.empty());
     private final Optional<Function<Dynamic<?>, U>> f_20172702;
-    private final Identifier f_14814013;
 
-    private C_72847347(String string, Optional<Function<Dynamic<?>, U>> optional) {
-        this.f_14814013 = new Identifier(string);
+    private C_72847347(Optional<Function<Dynamic<?>, U>> optional) {
         this.f_20172702 = optional;
     }
 
     public Identifier m_95751621() {
-        return this.f_14814013;
+        return Registry.f_28758062.getKey(this);
     }
 
     @Override
     public String toString() {
-        return this.f_14814013.toString();
+        return this.m_95751621().toString();
     }
 
     public Optional<Function<Dynamic<?>, U>> m_43025915() {
@@ -52,7 +52,7 @@ public class C_72847347<U> {
     }
 
     private static <U> C_72847347<U> m_76973545(String string, Optional<Function<Dynamic<?>, U>> optional) {
-        return Registry.register(Registry.f_28758062, new Identifier(string), new C_72847347<>(string, optional));
+        return Registry.register(Registry.f_28758062, new Identifier(string), new C_72847347<>(optional));
     }
 }
 

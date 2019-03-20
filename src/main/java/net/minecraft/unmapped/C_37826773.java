@@ -11,6 +11,7 @@ public class C_37826773 extends C_87953623<VillagerEntity> {
     private final float f_22795481;
 
     public C_37826773(float f) {
+        super(Integer.MAX_VALUE);
         this.f_22795481 = f;
     }
 
@@ -44,13 +45,8 @@ public class C_37826773 extends C_87953623<VillagerEntity> {
     }
 
     @Override
-    protected boolean m_34518382(long l) {
-        return false;
-    }
-
-    @Override
     protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.WALK_TARGET, C_10635490.ANY), Pair.of(C_72847347.LOOK_TARGET, C_10635490.ANY));
+        return ImmutableSet.of(Pair.of(C_72847347.WALK_TARGET, C_10635490.REGISTERED), Pair.of(C_72847347.LOOK_TARGET, C_10635490.REGISTERED));
     }
 
     private void m_64259599(VillagerEntity villagerEntity) {

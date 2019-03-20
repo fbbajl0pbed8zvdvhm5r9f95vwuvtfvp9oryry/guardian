@@ -1,16 +1,28 @@
 package net.minecraft.client.render.debug;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
+import java.util.Optional;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.projectile.ProjectileUtils;
 import net.minecraft.unmapped.C_43995598;
 import net.minecraft.unmapped.C_75775536;
-import net.minecraft.unmapped.C_91716703;
 import net.minecraft.unmapped.C_94774494;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.EntityHitResult;
 
 @Environment(EnvType.CLIENT)
 public class DebugRenderer {
@@ -28,7 +40,6 @@ public class DebugRenderer {
     public final DebugRenderer.SimpleDebugRenderer f_12526196;
     public final C_43995598 f_15612677;
     public final C_75775536 f_76302569;
-    public final C_91716703 f_29637303;
     private boolean renderChunkBorders;
     private boolean renderPathfinding;
     private boolean renderWater;
@@ -58,7 +69,6 @@ public class DebugRenderer {
         this.f_12526196 = new C_94774494(minecraft);
         this.f_15612677 = new C_43995598(minecraft);
         this.f_76302569 = new C_75775536(minecraft);
-        this.f_29637303 = new C_91716703(minecraft);
     }
 
     public boolean shouldRender() {
@@ -125,17 +135,58 @@ public class DebugRenderer {
             this.solidFaceRenderer.render(l);
         }
 
-        if (this.f_85013030) {
-            this.f_15612677.render(l);
-        }
-
         if (this.f_30391511) {
             this.f_76302569.render(l);
         }
+    }
 
-        if (this.f_30391511) {
-            this.f_29637303.render(l);
+    public static Optional<Entity> m_19498670(@Nullable Entity entity, int i) {
+        if (entity == null) {
+            return Optional.empty();
+        } else {
+            Vec3d vec3d = entity.getEyePosition(1.0F);
+            Vec3d vec3d2 = entity.getRotationVec(1.0F).scale(i);
+            Vec3d vec3d3 = vec3d.add(vec3d2);
+            Box box = entity.getShape().m_78709828(vec3d2).expand(1.0);
+            int j = i * i;
+            Predicate<Entity> predicate = entityx -> !entityx.isSpectator() && entityx.hasCollision();
+            EntityHitResult entityHitResult = ProjectileUtils.m_12875869(entity, vec3d, vec3d3, box, predicate, j);
+            if (entityHitResult == null) {
+                return Optional.empty();
+            } else {
+                return vec3d.squaredDistanceTo(entityHitResult.getFacePos()) > j ? Optional.empty() : Optional.of(entityHitResult.getEntity());
+            }
         }
+    }
+
+    public static void m_88592620(BlockPos blockPos, BlockPos blockPos2, float f, float g, float h, float i) {
+        Camera camera = Minecraft.getInstance().gameRenderer.m_96156592();
+        if (camera.m_51558078()) {
+            Vec3d vec3d = camera.m_10610650().m_19614917();
+            Box box = new Box(blockPos, blockPos2).move(vec3d);
+            m_99961285(box, f, g, h, i);
+        }
+    }
+
+    public static void m_66875512(BlockPos blockPos, float f, float g, float h, float i, float j) {
+        Camera camera = Minecraft.getInstance().gameRenderer.m_96156592();
+        if (camera.m_51558078()) {
+            Vec3d vec3d = camera.m_10610650().m_19614917();
+            Box box = new Box(blockPos).move(vec3d).expand(f);
+            m_99961285(box, g, h, i, j);
+        }
+    }
+
+    public static void m_99961285(Box box, float f, float g, float h, float i) {
+        m_38108408(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, f, g, h, i);
+    }
+
+    public static void m_38108408(double d, double e, double f, double g, double h, double i, float j, float k, float l, float m) {
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
+        WorldRenderer.addVerticesForShape(bufferBuilder, d, e, f, g, h, i, j, k, l, m);
+        tessellator.end();
     }
 
     public static void renderText(String string, int i, int j, int k, int l) {
@@ -153,7 +204,7 @@ public class DebugRenderer {
     public static void renderText(String string, double d, double e, double f, int i, float g, boolean bl, float h, boolean bl2) {
         Minecraft minecraft = Minecraft.getInstance();
         Camera camera = minecraft.gameRenderer.m_96156592();
-        if (camera.m_51558078() && minecraft.getEntityRenderDispatcher() != null && minecraft.getEntityRenderDispatcher().options != null) {
+        if (camera.m_51558078() && minecraft.getEntityRenderDispatcher().options != null) {
             TextRenderer textRenderer = minecraft.textRenderer;
             double j = camera.m_10610650().x;
             double k = camera.m_10610650().y;
@@ -165,7 +216,6 @@ public class DebugRenderer {
             EntityRenderDispatcher entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
             GlStateManager.rotate(-entityRenderDispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotate(-entityRenderDispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-            GlStateManager.disableLighting();
             GlStateManager.enableBoundTexture();
             if (bl2) {
                 GlStateManager.disableDepth();
@@ -178,10 +228,9 @@ public class DebugRenderer {
             float m = bl ? -textRenderer.getWidth(string) / 2.0F : 0.0F;
             m -= h / g;
             textRenderer.draw(string, m, 0.0F, i);
-            GlStateManager.enableLighting();
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            GlStateManager.popMatrix();
             GlStateManager.enableDepth();
+            GlStateManager.popMatrix();
         }
     }
 

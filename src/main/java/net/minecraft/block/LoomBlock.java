@@ -42,7 +42,7 @@ public class LoomBlock extends HorizontalFacingBlock {
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        return this.defaultState().set(FACING, blockPlaceContext.getFacing());
+        return this.defaultState().set(FACING, blockPlaceContext.getFacing().getOpposite());
     }
 
     @Override

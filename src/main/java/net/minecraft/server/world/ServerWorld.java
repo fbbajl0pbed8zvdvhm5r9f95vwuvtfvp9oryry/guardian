@@ -96,6 +96,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.SectionPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
@@ -1168,16 +1169,15 @@ public class ServerWorld extends World {
     private boolean sendParticlePacket(ServerPlayerEntity serverPlayerEntity, boolean bl, double d, double e, double f, Packet<?> packet) {
         if (serverPlayerEntity.getServerWorld() != this) {
             return false;
+        } else {
+            BlockPos blockPos = serverPlayerEntity.getSourceBlockPos();
+            if (blockPos.m_69706092(new Vec3d(d, e, f), bl ? 512.0 : 32.0)) {
+                serverPlayerEntity.networkHandler.sendPacket(packet);
+                return true;
+            } else {
+                return false;
+            }
         }
-
-        BlockPos blockPos = serverPlayerEntity.getSourceBlockPos();
-        double g = blockPos.squaredDistanceTo(d, e, f);
-        if (!(g <= 1024.0) && (!bl || !(g <= 262144.0))) {
-            return false;
-        }
-
-        serverPlayerEntity.networkHandler.sendPacket(packet);
-        return true;
     }
 
     @Nullable
@@ -1291,11 +1291,11 @@ public class ServerWorld extends World {
         BlockPos blockPos2 = blockPos.immutable();
         C_99937716.m_64774336(blockState).ifPresent(c_99937716 -> this.getServer().execute(() -> {
             this.m_57890485().m_89311560(blockPos2);
-            C_58640458.m_18740391(this, blockPos2, blockState, false);
+            C_58640458.m_31357342(this, blockPos2);
         }));
         C_99937716.m_64774336(blockState2).ifPresent(c_99937716 -> this.getServer().execute(() -> {
             this.m_57890485().m_94148024(blockPos2, c_99937716);
-            C_58640458.m_18740391(this, blockPos2, blockState2, true);
+            C_58640458.m_93763690(this, blockPos2);
         }));
     }
 

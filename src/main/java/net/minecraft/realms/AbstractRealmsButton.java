@@ -1,11 +1,11 @@
-package net.minecraft.unmapped;
+package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 
 @Environment(EnvType.CLIENT)
-public abstract class C_13865880<P extends ButtonWidget & C_40362503<?>> {
+public abstract class AbstractRealmsButton<P extends ButtonWidget & RealmsAbstractButtonProxy<?>> {
     public abstract P m_56503723();
 
     public boolean m_65274438() {

@@ -2,6 +2,8 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
 import java.util.List;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.util.math.Vec3d;
 
@@ -19,13 +21,15 @@ public class LlamaFollowCaravanGoal extends Goal {
     @Override
     public boolean canStart() {
         if (!this.llama.isLeashed() && !this.llama.isInCaravan()) {
-            List<LlamaEntity> list = this.llama
-                .world
-                .m_64906942((Class<? extends LlamaEntity>)this.llama.getClass(), this.llama.getShape().grown(9.0, 4.0, 9.0));
+            List<Entity> list = this.llama.world.getEntities(this.llama, this.llama.getShape().grown(9.0, 4.0, 9.0), entity -> {
+                EntityType<?> entityType = entity.getType();
+                return entityType == EntityType.LLAMA || entityType == EntityType.TRADER_LLAMA;
+            });
             LlamaEntity llamaEntity = null;
             double d = Double.MAX_VALUE;
 
-            for (LlamaEntity llamaEntity2 : list) {
+            for (Entity entity : list) {
+                LlamaEntity llamaEntity2 = (LlamaEntity)entity;
                 if (llamaEntity2.isInCaravan() && !llamaEntity2.hasCaravanTail()) {
                     double e = this.llama.squaredDistanceTo(llamaEntity2);
                     if (!(e > d)) {
@@ -36,7 +40,8 @@ public class LlamaFollowCaravanGoal extends Goal {
             }
 
             if (llamaEntity == null) {
-                for (LlamaEntity llamaEntity3 : list) {
+                for (Entity entity2 : list) {
+                    LlamaEntity llamaEntity3 = (LlamaEntity)entity2;
                     if (llamaEntity3.isLeashed() && !llamaEntity3.hasCaravanTail()) {
                         double f = this.llama.squaredDistanceTo(llamaEntity3);
                         if (!(f > d)) {

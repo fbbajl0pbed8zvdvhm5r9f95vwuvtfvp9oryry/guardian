@@ -12,7 +12,6 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
-import net.minecraft.unmapped.C_13865880;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsScreen extends RealmsGuiEventListener {
@@ -43,7 +42,7 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     public void drawCenteredString(String string, int i, int j, int k) {
-        this.proxy.drawCenteredString(string, i, j, k);
+        this.proxy.m_57171079(string, i, j, k);
     }
 
     public int m_25010932(String string, int i, int j, int k, boolean bl) {
@@ -87,8 +86,8 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     public void render(int i, int j, float f) {
-        for (int k = 0; k < this.proxy.getButtons().size(); k++) {
-            this.proxy.getButtons().get(k).m_24171260(i, j, f);
+        for (int k = 0; k < this.proxy.m_98177321().size(); k++) {
+            this.proxy.m_98177321().get(k).m_24171260(i, j, f);
         }
     }
 
@@ -131,7 +130,7 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     public int getFontHeight() {
-        return this.proxy.getFontHeight();
+        return this.proxy.m_52018898();
     }
 
     public int m_60030915(String string) {
@@ -143,7 +142,7 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     public List<String> wrapLines(String string, int i) {
-        return this.proxy.wrapLines(string, i);
+        return this.proxy.m_42084856(string, i);
     }
 
     public void m_75989416() {
@@ -162,12 +161,12 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
         return this.proxy.m_69629986(realmsGuiEventListener);
     }
 
-    public void addButton(C_13865880<?> c_13865880) {
-        this.proxy.removeButton(c_13865880);
+    public void addButton(AbstractRealmsButton<?> abstractRealmsButton) {
+        this.proxy.m_60002116(abstractRealmsButton);
     }
 
-    public List<C_13865880<?>> m_87325516() {
-        return this.proxy.getButtons();
+    public List<AbstractRealmsButton<?>> m_87325516() {
+        return this.proxy.m_98177321();
     }
 
     protected void m_40011366() {

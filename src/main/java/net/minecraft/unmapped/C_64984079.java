@@ -63,5 +63,10 @@ public final class C_64984079 implements C_32694969 {
             )
         );
     }
+
+    @Override
+    public String toString() {
+        return this.f_65794122.toString() + " " + this.f_99145646;
+    }
 }
 

@@ -12,7 +12,6 @@ import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.text.LiteralText;
 import net.minecraft.unmapped.C_01559903;
 import net.minecraft.unmapped.C_91054669;
@@ -104,7 +103,7 @@ public class SignEditScreen extends Screen {
         GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
         BlockState blockState = this.sign.getBlockState();
         float h;
-        if (blockState.getBlock().is(BlockTags.STANDING_SIGNS)) {
+        if (blockState.getBlock() instanceof StandingSignBlock) {
             h = blockState.get(StandingSignBlock.ROTATION) * 360 / 16.0F;
         } else {
             h = blockState.get(WallSignBlock.FACING).getRotation();

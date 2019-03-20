@@ -30,6 +30,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_05162488;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.exception.WorldStorageException;
@@ -183,17 +184,12 @@ public class WorldStorageSource {
 
     @Environment(EnvType.CLIENT)
     public boolean canCreate(String string) {
-        File file = new File(this.f_71000448.toFile(), string);
-        if (file.exists()) {
-            return false;
-        }
-
         try {
-            file.mkdir();
-            file.delete();
+            Path path = this.f_71000448.resolve(string);
+            Files.createDirectory(path);
+            Files.deleteIfExists(path);
             return true;
-        } catch (Throwable throwable) {
-            f_75413794.warn("Couldn't make new level", throwable);
+        } catch (IOException iOException) {
             return false;
         }
     }
@@ -248,6 +244,11 @@ public class WorldStorageSource {
         return Files.isDirectory(this.f_71000448.resolve(string));
     }
 
+    @Environment(EnvType.CLIENT)
+    public Path m_12179772() {
+        return this.f_71000448;
+    }
+
     public File getFile(String string, String string2) {
         return this.f_71000448.resolve(string).resolve(string2).toFile();
     }
@@ -266,7 +267,6 @@ public class WorldStorageSource {
     public long makeBackup(String string) throws IOException {
         final Path path = this.getPath(string);
         String string2 = LocalDateTime.now().format(FORMATTER) + "_" + string;
-        int i = 0;
         Path path2 = this.getBackupDir();
 
         try {
@@ -275,12 +275,9 @@ public class WorldStorageSource {
             throw new RuntimeException(iOException);
         }
 
-        Path path3;
-        do {
-            path3 = path2.resolve(string2 + (i++ > 0 ? "_" + i : "") + ".zip");
-        } while (Files.exists(path3));
+        Path path3 = path2.resolve(C_05162488.m_67143748(path2, string2));
 
-        try (final ZipOutputStream zipOutputStream = new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(path3.toFile())))) {
+        try (final ZipOutputStream zipOutputStream = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(path3)))) {
             final Path path4 = Paths.get(string);
             Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
                 public FileVisitResult visitFile(Path pathx, BasicFileAttributes basicFileAttributes) throws IOException {

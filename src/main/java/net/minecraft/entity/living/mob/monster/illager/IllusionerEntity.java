@@ -214,22 +214,11 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isAggressive() {
-        return this.isAggressive(1);
-    }
-
-    @Override
-    public void setAggressive(boolean bl) {
-        this.setAggressive(1, bl);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public IllagerEntity.ArmPosition getArmPosition() {
         if (this.isCastingSpell()) {
             return IllagerEntity.ArmPosition.SPELLCASTING;
         } else {
-            return this.isAggressive() ? IllagerEntity.ArmPosition.BOW_AND_ARROW : IllagerEntity.ArmPosition.CROSSED;
+            return this.m_65250980() ? IllagerEntity.ArmPosition.BOW_AND_ARROW : IllagerEntity.ArmPosition.CROSSED;
         }
     }
 

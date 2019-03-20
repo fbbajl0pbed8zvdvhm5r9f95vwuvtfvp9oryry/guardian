@@ -63,7 +63,7 @@ public class CaveRenderer implements DebugRenderer.SimpleDebugRenderer {
             float h = blockPos3.getY() * 128 % 256 / 256.0F;
             float i = blockPos3.getZ() * 128 % 256 / 256.0F;
             float j = this.thickness.get(blockPos2);
-            if (blockPos.distanceTo(blockPos2) < 160.0) {
+            if (blockPos.m_53847091(blockPos2, 160.0)) {
                 WorldRenderer.addVerticesForShape(
                     bufferBuilder,
                     blockPos2.getX() + 0.5F - d - j,
@@ -81,7 +81,7 @@ public class CaveRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         for (BlockPos blockPos4 : this.startPositions) {
-            if (blockPos.distanceTo(blockPos4) < 160.0) {
+            if (blockPos.m_53847091(blockPos4, 160.0)) {
                 WorldRenderer.addVerticesForShape(
                     bufferBuilder,
                     blockPos4.getX() - d,

@@ -9,11 +9,13 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
@@ -23,6 +25,11 @@ public class C_55117267 extends C_90464606<List<String>> {
     private static final Identifier f_72074278 = new Identifier("texts/splashes.txt");
     private static final Random f_06473354 = new Random();
     private final List<String> f_67459411 = Lists.newArrayList();
+    private final Session f_26118589;
+
+    public C_55117267(Session session) {
+        this.f_26118589 = session;
+    }
 
     protected List<String> m_59465967(ResourceManager resourceManager, C_74621486 c_74621486) {
         try (
@@ -49,8 +56,12 @@ public class C_55117267 extends C_90464606<List<String>> {
             return "Happy new year!";
         } else if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31) {
             return "OOoooOOOoooo! Spooky!";
+        } else if (this.f_67459411.isEmpty()) {
+            return "missingno";
         } else {
-            return this.f_67459411.isEmpty() ? "missingno" : this.f_67459411.get(f_06473354.nextInt(this.f_67459411.size()));
+            return this.f_26118589 != null && f_06473354.nextInt(this.f_67459411.size()) == 42
+                ? this.f_26118589.getUsername().toUpperCase(Locale.ROOT) + " IS YOU"
+                : this.f_67459411.get(f_06473354.nextInt(this.f_67459411.size()));
         }
     }
 }

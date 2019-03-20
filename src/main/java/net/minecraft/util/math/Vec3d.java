@@ -4,7 +4,7 @@ import java.util.EnumSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-public class Vec3d {
+public class Vec3d implements IPosition {
     public static final Vec3d ZERO = new Vec3d(0.0, 0.0, 0.0);
     public final double x;
     public final double y;
@@ -78,6 +78,11 @@ public class Vec3d {
         return this.m_17023014(d, d, d);
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec3d m_19614917() {
+        return this.scale(-1.0);
+    }
+
     public Vec3d m_24245547(Vec3d vec3d) {
         return this.m_17023014(vec3d.x, vec3d.y, vec3d.z);
     }
@@ -143,6 +148,13 @@ public class Vec3d {
         return new Vec3d(d, e, i);
     }
 
+    public Vec3d align(EnumSet<Direction.Axis> enumSet) {
+        double d = enumSet.contains(Direction.Axis.X) ? MathHelper.floor(this.x) : this.x;
+        double e = enumSet.contains(Direction.Axis.Y) ? MathHelper.floor(this.y) : this.y;
+        double f = enumSet.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
+        return new Vec3d(d, e, f);
+    }
+
     @Environment(EnvType.CLIENT)
     public static Vec3d fromRotation(Vec2f vec2f) {
         return fromRotation(vec2f.x, vec2f.y);
@@ -157,15 +169,23 @@ public class Vec3d {
         return new Vec3d(i * j, k, h * j);
     }
 
-    public Vec3d align(EnumSet<Direction.Axis> enumSet) {
-        double d = enumSet.contains(Direction.Axis.X) ? MathHelper.floor(this.x) : this.x;
-        double e = enumSet.contains(Direction.Axis.Y) ? MathHelper.floor(this.y) : this.y;
-        double f = enumSet.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
-        return new Vec3d(d, e, f);
-    }
-
     public double m_06705660(Direction.Axis axis) {
         return axis.choose(this.x, this.y, this.z);
+    }
+
+    @Override
+    public final double getX() {
+        return this.x;
+    }
+
+    @Override
+    public final double getY() {
+        return this.y;
+    }
+
+    @Override
+    public final double getZ() {
+        return this.z;
     }
 }
 

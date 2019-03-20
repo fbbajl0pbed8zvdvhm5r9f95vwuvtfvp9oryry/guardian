@@ -14,7 +14,7 @@ public class C_04811859 extends C_87953623<LivingEntity> {
 
     @Override
     protected boolean m_97526978(ServerWorld serverWorld, LivingEntity livingEntity) {
-        return !livingEntity.m_14073201().m_84743287(C_39532271.f_80471192) && livingEntity.isSleeping();
+        return !livingEntity.m_14073201().m_84743287(C_39532271.REST) && livingEntity.isSleeping();
     }
 
     @Override

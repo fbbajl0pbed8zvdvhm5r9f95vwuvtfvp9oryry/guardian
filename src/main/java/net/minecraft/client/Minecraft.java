@@ -456,9 +456,9 @@ public class Minecraft extends C_08114195<Runnable> implements SnooperPopulator,
         this.onFramebufferResize();
         this.skinManager = new SkinManager(this.textureManager, new File(this.assetsDir, "skins"), this.sessionService);
         this.worldStorageSource = new WorldStorageSource(this.gameDir.toPath().resolve("saves"), this.gameDir.toPath().resolve("backups"), this.dfu);
-        this.soundManager = new SoundManager(this.options);
+        this.soundManager = new SoundManager(this.resourceManager, this.options);
         this.resourceManager.addListener(this.soundManager);
-        this.f_77560420 = new C_55117267();
+        this.f_77560420 = new C_55117267(this.session);
         this.resourceManager.addListener(this.f_77560420);
         this.musicManager = new MusicManager(this);
         this.fontManager = new FontManager(this.textureManager, this.isUnicode());

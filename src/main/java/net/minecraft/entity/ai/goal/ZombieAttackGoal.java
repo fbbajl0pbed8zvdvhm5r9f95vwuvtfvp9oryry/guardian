@@ -20,7 +20,7 @@ public class ZombieAttackGoal extends MeleeAttackGoal {
     @Override
     public void stop() {
         super.stop();
-        this.zombie.setAggressive(false);
+        this.zombie.m_00959684(false);
     }
 
     @Override
@@ -28,9 +28,9 @@ public class ZombieAttackGoal extends MeleeAttackGoal {
         super.tick();
         this.ticks++;
         if (this.ticks >= 5 && this.attackCooldown < 10) {
-            this.zombie.setAggressive(true);
+            this.zombie.m_00959684(true);
         } else {
-            this.zombie.setAggressive(false);
+            this.zombie.m_00959684(false);
         }
     }
 }

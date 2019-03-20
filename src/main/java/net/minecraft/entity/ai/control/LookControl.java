@@ -4,6 +4,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 public class LookControl {
     protected final MobEntity mob;
@@ -16,6 +17,10 @@ public class LookControl {
 
     public LookControl(MobEntity mobEntity) {
         this.mob = mobEntity;
+    }
+
+    public void m_65497880(Vec3d vec3d) {
+        this.lookAt(vec3d.x, vec3d.y, vec3d.z, this.mob.getMaxHeadRotation(), this.mob.getLookPitchSpeed());
     }
 
     public void setLookatValues(Entity entity, float f, float g) {

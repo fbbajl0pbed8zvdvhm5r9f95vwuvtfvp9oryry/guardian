@@ -355,7 +355,7 @@ public class DolphinEntity extends WaterMobEntity {
 
     protected boolean isCloseToTarget() {
         BlockPos blockPos = this.getNavigation().getTarget();
-        return blockPos != null ? this.getSquaredDistanceTo(blockPos) < 144.0 : false;
+        return blockPos != null ? blockPos.m_69706092(this.m_91583273(), 12.0) : false;
     }
 
     @Override
@@ -525,7 +525,7 @@ public class DolphinEntity extends WaterMobEntity {
         @Override
         public boolean shouldContinue() {
             BlockPos blockPos = this.dolphin.getTreasurePos();
-            return this.dolphin.getSquaredDistanceTo(new BlockPos(blockPos.getX(), this.dolphin.y, blockPos.getZ())) > 16.0
+            return !new BlockPos(blockPos.getX(), this.dolphin.y, blockPos.getZ()).m_69706092(this.dolphin.m_91583273(), 4.0)
                 && !this.stuck
                 && this.dolphin.getBreath() >= 100;
         }
@@ -556,7 +556,7 @@ public class DolphinEntity extends WaterMobEntity {
         @Override
         public void stop() {
             BlockPos blockPos = this.dolphin.getTreasurePos();
-            if (this.dolphin.getSquaredDistanceTo(new BlockPos(blockPos.getX(), this.dolphin.y, blockPos.getZ())) <= 16.0 || this.stuck) {
+            if (new BlockPos(blockPos.getX(), this.dolphin.y, blockPos.getZ()).m_69706092(this.dolphin.m_91583273(), 4.0) || this.stuck) {
                 this.dolphin.setGotFish(false);
             }
         }

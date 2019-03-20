@@ -16,6 +16,8 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public abstract class ListWidget extends AbstractContainerEventHandler implements Widget {
+    protected static final int f_37437043 = -1;
+    protected static final int f_01924923 = -2;
     protected final Minecraft minecraft;
     protected int width;
     protected int height;
@@ -53,7 +55,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
         this.maxX = i;
     }
 
-    public void setRenderSelectionHighlight(boolean bl) {
+    public void setRenderSelectionHighlights(boolean bl) {
         this.renderSelectionHighlight = bl;
     }
 
@@ -63,6 +65,10 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
         if (!bl) {
             this.headerHeight = 0;
         }
+    }
+
+    public void setVisible(boolean bl) {
+        this.visible = bl;
     }
 
     public boolean isVisible() {
@@ -129,6 +135,10 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
 
     public boolean isMouseInList(double d, double e) {
         return e >= this.minY && e <= this.maxY && d >= this.minX && d <= this.maxX;
+    }
+
+    public int m_93075252() {
+        return (int)this.scrollAmount - this.height - this.headerHeight;
     }
 
     public void scroll(int i) {

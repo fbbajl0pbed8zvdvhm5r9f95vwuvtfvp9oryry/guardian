@@ -12,7 +12,11 @@ public class C_40419101 {
     }
 
     public C_40419101 m_49182340(float f) {
-        return !this.f_35579017 && f != 1.0F ? m_68431019(this.f_94317505 * f, this.f_84971353 * f) : this;
+        return this.m_38969798(f, f);
+    }
+
+    public C_40419101 m_38969798(float f, float g) {
+        return !this.f_35579017 && (f != 1.0F || g != 1.0F) ? m_68431019(this.f_94317505 * f, this.f_84971353 * g) : this;
     }
 
     public static C_40419101 m_68431019(float f, float g) {

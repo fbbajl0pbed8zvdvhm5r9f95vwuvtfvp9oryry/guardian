@@ -116,7 +116,7 @@ public abstract class PlayerEntity extends LivingEntity {
         .put(C_76709098.FALL_FLYING, C_40419101.m_68431019(0.6F, 0.6F))
         .put(C_76709098.SWIMMING, C_40419101.m_68431019(0.6F, 0.6F))
         .put(C_76709098.SPIN_ATTACK, C_40419101.m_68431019(0.6F, 0.6F))
-        .put(C_76709098.SNEAKING, C_40419101.m_68431019(0.6F, 1.65F))
+        .put(C_76709098.SNEAKING, C_40419101.m_68431019(0.6F, 1.5F))
         .put(C_76709098.DYING, C_40419101.m_41022179(0.2F, 0.2F))
         .build();
     private static final DataAttribute<Float> ABSORPTION_AMOUNT = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.FLOAT);
@@ -1832,7 +1832,7 @@ public abstract class PlayerEntity extends LivingEntity {
             case FALL_FLYING:
                 return 0.4F;
             case SNEAKING:
-                return 1.54F;
+                return 1.27F;
             default:
                 return 1.62F;
         }

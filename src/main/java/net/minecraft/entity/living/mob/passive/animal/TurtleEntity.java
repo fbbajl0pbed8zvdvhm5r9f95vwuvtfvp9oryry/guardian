@@ -311,7 +311,7 @@ public class TurtleEntity extends AnimalEntity {
             this.updateVelocity(0.1F, vec3d);
             this.move(MoverType.SELF, this.m_94091929());
             this.m_28162558(this.m_94091929().scale(0.9));
-            if (this.getAttackTarget() == null && (!this.isLandBound() || !(this.getSquaredDistanceTo(this.getHomePos()) < 400.0))) {
+            if (this.getAttackTarget() == null && (!this.isLandBound() || !this.getHomePos().m_69706092(this.m_91583273(), 20.0))) {
                 this.m_28162558(this.m_94091929().add(0.0, -0.005, 0.0));
             }
         } else {
@@ -347,7 +347,7 @@ public class TurtleEntity extends AnimalEntity {
             } else if (this.turtle.hasEgg()) {
                 return true;
             } else {
-                return this.turtle.getRandom().nextInt(700) != 0 ? false : this.turtle.getSquaredDistanceTo(this.turtle.getHomePos()) >= 4096.0;
+                return this.turtle.getRandom().nextInt(700) != 0 ? false : !this.turtle.getHomePos().m_69706092(this.turtle.m_91583273(), 64.0);
             }
         }
 
@@ -365,13 +365,13 @@ public class TurtleEntity extends AnimalEntity {
 
         @Override
         public boolean shouldContinue() {
-            return this.turtle.getSquaredDistanceTo(this.turtle.getHomePos()) >= 49.0 && !this.noPath && this.homeReachingTryTicks <= 600;
+            return !this.turtle.getHomePos().m_69706092(this.turtle.m_91583273(), 7.0) && !this.noPath && this.homeReachingTryTicks <= 600;
         }
 
         @Override
         public void tick() {
             BlockPos blockPos = this.turtle.getHomePos();
-            boolean bl = this.turtle.getSquaredDistanceTo(blockPos) <= 256.0;
+            boolean bl = blockPos.m_69706092(this.turtle.m_91583273(), 16.0);
             if (bl) {
                 this.homeReachingTryTicks++;
             }
@@ -406,12 +406,12 @@ public class TurtleEntity extends AnimalEntity {
 
         @Override
         public boolean canStart() {
-            return this.turtle.hasEgg() && this.turtle.getSquaredDistanceTo(this.turtle.getHomePos()) < 81.0 ? super.canStart() : false;
+            return this.turtle.hasEgg() && this.turtle.getHomePos().m_69706092(this.turtle.m_91583273(), 9.0) ? super.canStart() : false;
         }
 
         @Override
         public boolean shouldContinue() {
-            return super.shouldContinue() && this.turtle.hasEgg() && this.turtle.getSquaredDistanceTo(this.turtle.getHomePos()) < 81.0;
+            return super.shouldContinue() && this.turtle.hasEgg() && this.turtle.getHomePos().m_69706092(this.turtle.m_91583273(), 9.0);
         }
 
         @Override
@@ -643,7 +643,7 @@ public class TurtleEntity extends AnimalEntity {
         private void updateVelocity() {
             if (this.turtle.isInWater()) {
                 this.turtle.m_28162558(this.turtle.m_94091929().add(0.0, 0.005, 0.0));
-                if (this.turtle.getSquaredDistanceTo(this.turtle.getHomePos()) > 256.0) {
+                if (!this.turtle.getHomePos().m_69706092(this.turtle.m_91583273(), 16.0)) {
                     this.turtle.setSpeed(Math.max(this.turtle.getSpeed() / 2.0F, 0.08F));
                 }
 

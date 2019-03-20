@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import java.io.File;
+import java.util.Comparator;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
@@ -63,12 +64,9 @@ public class C_94545702 extends C_20669541<C_82261543> {
 
     public Optional<BlockPos> m_07256638(Predicate<C_99937716> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i) {
         return this.m_19712875(predicate, blockPos, i, C_94545702.C_69834923.HAS_SPACE)
+            .sorted(Comparator.comparingDouble(c_86523096 -> c_86523096.m_24181449().squaredDistanceTo(blockPos)))
             .filter(c_86523096 -> predicate2.test(c_86523096.m_24181449()))
-            .reduce(
-                (c_86523096, c_865230962) -> c_86523096.m_24181449().squaredDistanceTo(blockPos) < c_865230962.m_24181449().squaredDistanceTo(blockPos)
-                    ? c_86523096
-                    : c_865230962
-            )
+            .findFirst()
             .map(c_86523096 -> {
                 c_86523096.m_85228693();
                 return c_86523096.m_24181449();
@@ -84,7 +82,8 @@ public class C_94545702 extends C_20669541<C_82261543> {
     }
 
     public Optional<C_99937716> m_45447779(BlockPos blockPos) {
-        return this.m_21978066(SectionPos.of(blockPos).toLong()).m_50471046(blockPos);
+        C_82261543 c_82261543 = this.m_21978066(SectionPos.of(blockPos).toLong());
+        return c_82261543.m_50471046(blockPos);
     }
 
     public int m_31903998(SectionPos sectionPos) {

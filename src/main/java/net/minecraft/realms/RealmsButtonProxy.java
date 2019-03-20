@@ -4,20 +4,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.unmapped.C_01559903;
-import net.minecraft.unmapped.C_40362503;
 
 @Environment(EnvType.CLIENT)
-public class RealmsButtonProxy extends C_01559903 implements C_40362503<RealmsButton> {
-    private final RealmsButton delegate;
+public class RealmsButtonProxy extends C_01559903 implements RealmsAbstractButtonProxy<RealmsButton> {
+    private final RealmsButton f_34736096;
 
     public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, String string) {
         super(i, j, string);
-        this.delegate = realmsButton;
+        this.f_34736096 = realmsButton;
     }
 
     public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, String string, int k, int l) {
         super(i, j, k, l, string);
-        this.delegate = realmsButton;
+        this.f_34736096 = realmsButton;
     }
 
     @Override
@@ -56,29 +55,29 @@ public class RealmsButtonProxy extends C_01559903 implements C_40362503<RealmsBu
 
     @Override
     public void m_83430595() {
-        this.delegate.mouseClicked();
+        this.f_34736096.mouseClicked();
     }
 
     @Override
     public void release(double d, double e) {
-        this.delegate.mouseReleased(d, e);
+        this.f_34736096.mouseReleased(d, e);
     }
 
     @Override
     public void renderBackground(Minecraft minecraft, int i, int j) {
-        this.delegate.renderBackground(i, j);
+        this.f_34736096.renderBackground(i, j);
     }
 
-    public RealmsButton get() {
-        return this.delegate;
+    public RealmsButton m_63636182() {
+        return this.f_34736096;
     }
 
     @Override
     public int getYImage(boolean bl) {
-        return this.delegate.getSuperYImage(bl);
+        return this.f_34736096.getSuperYImage(bl);
     }
 
-    public int getSuperYImage(boolean bl) {
+    public int m_25695969(boolean bl) {
         return super.getYImage(bl);
     }
 

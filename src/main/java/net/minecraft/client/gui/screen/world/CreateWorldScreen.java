@@ -5,7 +5,6 @@ import com.mojang.datafixers.types.JsonOps;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.screen.CustomizeFlatWorldScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -13,12 +12,12 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.unmapped.C_01559903;
+import net.minecraft.unmapped.C_05162488;
 import net.minecraft.unmapped.C_68193274;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.gen.WorldGeneratorType;
-import net.minecraft.world.storage.WorldStorageSource;
 import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
@@ -50,32 +49,6 @@ public class CreateWorldScreen extends Screen {
     private String worldName;
     private int generatorType;
     public NbtCompound generatorOptions = new NbtCompound();
-    private static final String[] ILLEGAL_FOLDER_NAMES = new String[]{
-        "CON",
-        "COM",
-        "PRN",
-        "AUX",
-        "CLOCK$",
-        "NUL",
-        "COM1",
-        "COM2",
-        "COM3",
-        "COM4",
-        "COM5",
-        "COM6",
-        "COM7",
-        "COM8",
-        "COM9",
-        "LPT1",
-        "LPT2",
-        "LPT3",
-        "LPT4",
-        "LPT5",
-        "LPT6",
-        "LPT7",
-        "LPT8",
-        "LPT9"
-    };
 
     public CreateWorldScreen(Screen screen) {
         this.parent = screen;
@@ -229,16 +202,21 @@ public class CreateWorldScreen extends Screen {
 
     private void getSaveDirectoryName() {
         this.worldSaveName = this.displayNameField.getText().trim();
-
-        for (char c : SharedConstants.INVALID_FILE_CHARS) {
-            this.worldSaveName = this.worldSaveName.replace(c, '_');
-        }
-
-        if (StringUtils.isEmpty(this.worldSaveName)) {
+        if (this.worldSaveName.length() == 0) {
             this.worldSaveName = "World";
         }
 
-        this.worldSaveName = getWorldSaveName(this.minecraft.getWorldStorageSource(), this.worldSaveName);
+        try {
+            this.worldSaveName = C_05162488.m_67143748(this.minecraft.getWorldStorageSource().m_12179772(), this.worldSaveName);
+        } catch (Exception exception) {
+            this.worldSaveName = "World";
+
+            try {
+                this.worldSaveName = C_05162488.m_67143748(this.minecraft.getWorldStorageSource().m_12179772(), this.worldSaveName);
+            } catch (Exception exception2) {
+                throw new RuntimeException("Could not create save folder", exception2);
+            }
+        }
     }
 
     private void updateSettingsLabels() {
@@ -252,22 +230,6 @@ public class CreateWorldScreen extends Screen {
             .setMessage(I18n.translate("selectWorld.mapType") + ' ' + I18n.translate(WorldGeneratorType.BY_ID[this.generatorType].getTranslationKey()));
         this.allowCommandsButton
             .setMessage(I18n.translate("selectWorld.allowCommands") + ' ' + I18n.translate(this.allowCommands && !this.hardcore ? "options.on" : "options.off"));
-    }
-
-    public static String getWorldSaveName(WorldStorageSource worldStorageSource, String string) {
-        string = string.replaceAll("[\\./\"]", "_");
-
-        for (String string2 : ILLEGAL_FOLDER_NAMES) {
-            if (string.equalsIgnoreCase(string2)) {
-                string = "_" + string + "_";
-            }
-        }
-
-        while (worldStorageSource.needsConversion(string) != null) {
-            string = string + "-";
-        }
-
-        return string;
     }
 
     @Override
@@ -399,7 +361,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     public void copyWorld(WorldData worldData) {
-        this.worldName = I18n.translate("selectWorld.newWorld.copyOf", worldData.getName());
+        this.worldName = worldData.getName();
         this.seed = worldData.getSeed() + "";
         WorldGeneratorType worldGeneratorType = worldData.getGeneratorType() == WorldGeneratorType.CUSTOMIZED
             ? WorldGeneratorType.DEFAULT

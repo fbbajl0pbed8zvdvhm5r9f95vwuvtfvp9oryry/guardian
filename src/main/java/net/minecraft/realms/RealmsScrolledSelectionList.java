@@ -3,14 +3,13 @@ package net.minecraft.realms;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiEventListener;
-import net.minecraft.unmapped.C_39378648;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsScrolledSelectionList extends RealmsGuiEventListener {
-    private final C_39378648 f_56062285;
+    private final RealmsScrolledSelectionListProxy f_56062285;
 
     public RealmsScrolledSelectionList(int i, int j, int k, int l, int m) {
-        this.f_56062285 = new C_39378648(this, i, j, k, l, m);
+        this.f_56062285 = new RealmsScrolledSelectionListProxy(this, i, j, k, l, m);
     }
 
     public void m_89072669(int i, int j, float f) {

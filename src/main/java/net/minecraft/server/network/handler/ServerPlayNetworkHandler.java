@@ -266,7 +266,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
     public void sendDisconnect(Text text) {
         this.connection.send(new DisconnectS2CPacket(text), future -> this.connection.disconnect(text));
         this.connection.disableAutoRead();
-        this.server.submitAsync(this.connection::handleDisconnection).join();
+        this.server.executeBlocking(this.connection::handleDisconnection);
     }
 
     @Override

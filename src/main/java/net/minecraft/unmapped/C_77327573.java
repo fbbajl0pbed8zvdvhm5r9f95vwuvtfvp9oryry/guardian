@@ -1,0 +1,109 @@
+package net.minecraft.unmapped;
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
+import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.WheatBlock;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
+import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+
+public class C_77327573 extends C_87953623<VillagerEntity> {
+    @Nullable
+    private BlockPos f_95021905;
+    private boolean f_10055023;
+    private boolean f_50566119;
+    private long f_86425335;
+
+    @Override
+    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
+        return ImmutableSet.of(Pair.of(C_72847347.LOOK_TARGET, C_10635490.VALUE_ABSENT), Pair.of(C_72847347.SECONDARY_JOB_SITE, C_10635490.VALUE_PRESENT));
+    }
+
+    protected boolean m_78001225(ServerWorld serverWorld, VillagerEntity villagerEntity) {
+        if (!serverWorld.getGameRules().getBoolean("mobGriefing")) {
+            return false;
+        } else if (villagerEntity.m_18826860().m_90064816() != C_12106340.FARMER) {
+            return false;
+        } else {
+            Set<BlockPos> set = villagerEntity.m_14073201()
+                .m_55745361(C_72847347.SECONDARY_JOB_SITE)
+                .get()
+                .stream()
+                .map(C_64984079::m_98408279)
+                .collect(Collectors.toSet());
+            BlockPos blockPos = new BlockPos(villagerEntity);
+            List<BlockPos> list = ImmutableList.of(blockPos.down(), blockPos.south(), blockPos.north(), blockPos.east(), blockPos.west())
+                .stream()
+                .filter(set::contains)
+                .collect(Collectors.toList());
+            if (!list.isEmpty()) {
+                this.f_95021905 = list.get(serverWorld.getRandom().nextInt(list.size()));
+                this.f_10055023 = villagerEntity.m_48383655();
+                this.f_50566119 = villagerEntity.hasRoomForHarvest();
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
+
+    protected void m_79892301(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
+        if (l > this.f_86425335 && this.f_95021905 != null) {
+            villagerEntity.m_14073201().m_67864849(C_72847347.LOOK_TARGET, new C_86404415(this.f_95021905));
+            BlockPos blockPos = this.f_95021905.up();
+            BlockState blockState = serverWorld.getBlockState(blockPos);
+            Block block = blockState.getBlock();
+            if (block instanceof WheatBlock && ((WheatBlock)block).isMaxAge(blockState) && this.f_50566119) {
+                serverWorld.breakBlock(blockPos, true);
+            } else if (blockState.isAir() && this.f_10055023) {
+                SimpleInventory simpleInventory = villagerEntity.m_64947042();
+
+                for (int i = 0; i < simpleInventory.getSize(); i++) {
+                    ItemStack itemStack = simpleInventory.getItem(i);
+                    boolean bl = false;
+                    if (!itemStack.isEmpty()) {
+                        if (itemStack.getItem() == Items.WHEAT_SEEDS) {
+                            serverWorld.setBlockState(blockPos, Blocks.WHEAT.defaultState(), 3);
+                            bl = true;
+                        } else if (itemStack.getItem() == Items.POTATO) {
+                            serverWorld.setBlockState(blockPos, Blocks.POTATOES.defaultState(), 3);
+                            bl = true;
+                        } else if (itemStack.getItem() == Items.CARROT) {
+                            serverWorld.setBlockState(blockPos, Blocks.CARROTS.defaultState(), 3);
+                            bl = true;
+                        } else if (itemStack.getItem() == Items.BEETROOT_SEEDS) {
+                            serverWorld.setBlockState(blockPos, Blocks.BEETROOTS.defaultState(), 3);
+                            bl = true;
+                        }
+                    }
+
+                    if (bl) {
+                        itemStack.decrease(1);
+                        if (itemStack.isEmpty()) {
+                            simpleInventory.setItem(i, ItemStack.EMPTY);
+                        }
+                        break;
+                    }
+                }
+            }
+
+            this.f_86425335 = l + 20L;
+        }
+    }
+
+    protected void m_96918776(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
+        villagerEntity.m_14073201().m_23697047(C_72847347.LOOK_TARGET);
+    }
+}
+

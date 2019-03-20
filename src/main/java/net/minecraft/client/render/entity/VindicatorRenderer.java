@@ -17,7 +17,7 @@ public class VindicatorRenderer extends C_39814277<VindicatorEntity> {
         super(entityRenderDispatcher, new IllagerModel<>(0.0F, 0.0F, 64, 64), 0.5F);
         this.addLayer(new ItemInHandLayer<VindicatorEntity, IllagerModel<VindicatorEntity>>(this) {
             public void render(VindicatorEntity vindicatorEntity, float f, float g, float h, float i, float j, float k, float l) {
-                if (vindicatorEntity.isAggressive()) {
+                if (vindicatorEntity.m_65250980()) {
                     super.render(vindicatorEntity, f, g, h, i, j, k, l);
                 }
             }

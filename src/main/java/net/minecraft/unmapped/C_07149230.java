@@ -11,20 +11,20 @@ public class C_07149230<E extends LivingEntity> extends C_87953623<E> {
     private final Set<Pair<C_72847347<?>, C_10635490>> f_26804358;
     private final Set<C_72847347<?>> f_77537848;
     private final C_07149230.C_61213305 f_51271172;
-    private final C_07149230.C_38821694 f_01347022;
+    private final C_07149230.C_49069379 f_01347022;
     private final C_99486433<C_87953623<? super E>> f_68492065 = new C_99486433<>();
 
     public C_07149230(
         Set<Pair<C_72847347<?>, C_10635490>> set,
         Set<C_72847347<?>> set2,
         C_07149230.C_61213305 c_61213305,
-        C_07149230.C_38821694 c_38821694,
+        C_07149230.C_49069379 c_49069379,
         List<Pair<C_87953623<? super E>, Integer>> list
     ) {
         this.f_26804358 = set;
         this.f_77537848 = set2;
         this.f_51271172 = c_61213305;
-        this.f_01347022 = c_38821694;
+        this.f_01347022 = c_49069379;
         list.forEach(pair -> this.f_68492065.m_76277077(pair.getFirst(), pair.getSecond()));
     }
 
@@ -44,18 +44,7 @@ public class C_07149230<E extends LivingEntity> extends C_87953623<E> {
     @Override
     protected void m_71030287(ServerWorld serverWorld, E livingEntity, long l) {
         this.f_51271172.m_76085140(this.f_68492065);
-        if (this.f_01347022 == C_07149230.C_38821694.RUN_ONE) {
-            this.f_68492065
-                .m_38628687()
-                .filter(c_87953623 -> c_87953623.m_02292951() == C_87953623.C_23805395.STOPPED)
-                .filter(c_87953623 -> c_87953623.m_40767729(serverWorld, livingEntity, l))
-                .findFirst();
-        } else if (this.f_01347022 == C_07149230.C_38821694.TRY_ALL) {
-            this.f_68492065
-                .m_38628687()
-                .filter(c_87953623 -> c_87953623.m_02292951() == C_87953623.C_23805395.STOPPED)
-                .forEach(c_87953623 -> c_87953623.m_40767729(serverWorld, livingEntity, l));
-        }
+        this.f_01347022.m_73487076(this.f_68492065, serverWorld, livingEntity, l);
     }
 
     @Override
@@ -72,13 +61,37 @@ public class C_07149230<E extends LivingEntity> extends C_87953623<E> {
             .m_38628687()
             .filter(c_87953623 -> c_87953623.m_02292951() == C_87953623.C_23805395.RUNNING)
             .forEach(c_87953623 -> c_87953623.m_42205324(serverWorld, livingEntity, l));
-        C_51222497<?> c_51222497 = livingEntity.m_14073201();
-        this.f_77537848.forEach(c_51222497::m_23697047);
+        this.f_77537848.forEach(livingEntity.m_14073201()::m_23697047);
     }
 
-    enum C_38821694 {
-        RUN_ONE,
-        TRY_ALL;
+    @Override
+    public String toString() {
+        return this.getClass().getSimpleName() + "[" + this.f_68492065 + "]";
+    }
+
+    enum C_49069379 {
+        RUN_ONE {
+            @Override
+            public <E extends LivingEntity> void m_73487076(C_99486433<C_87953623<? super E>> c_99486433, ServerWorld serverWorld, E livingEntity, long l) {
+                c_99486433.m_38628687()
+                    .filter(c_87953623 -> c_87953623.m_02292951() == C_87953623.C_23805395.STOPPED)
+                    .filter(c_87953623 -> c_87953623.m_40767729(serverWorld, livingEntity, l))
+                    .findFirst();
+            }
+        },
+        TRY_ALL {
+            @Override
+            public <E extends LivingEntity> void m_73487076(C_99486433<C_87953623<? super E>> c_99486433, ServerWorld serverWorld, E livingEntity, long l) {
+                c_99486433.m_38628687()
+                    .filter(c_87953623 -> c_87953623.m_02292951() == C_87953623.C_23805395.STOPPED)
+                    .forEach(c_87953623 -> c_87953623.m_40767729(serverWorld, livingEntity, l));
+            }
+        };
+
+        C_49069379() {
+        }
+
+        public abstract <E extends LivingEntity> void m_73487076(C_99486433<C_87953623<? super E>> c_99486433, ServerWorld serverWorld, E livingEntity, long l);
     }
 
     enum C_61213305 {

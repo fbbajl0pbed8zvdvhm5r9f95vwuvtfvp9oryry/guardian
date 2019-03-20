@@ -40,7 +40,7 @@ public class C_75775536 implements DebugRenderer.SimpleDebugRenderer {
         this.f_93644898.forEach((string, list) -> {
             for (int i = 0; i < list.size(); i++) {
                 C_75775536.C_52051088 c_52051088 = list.get(i);
-                if (blockPos.distanceTo(c_52051088.f_97466120) < 160.0) {
+                if (blockPos.m_53847091(c_52051088.f_97466120, 160.0)) {
                     double d = c_52051088.f_97466120.getX() + 0.5;
                     double e = c_52051088.f_97466120.getY() + 2.0 + i * 0.25;
                     double f = c_52051088.f_97466120.getZ() + 0.5;

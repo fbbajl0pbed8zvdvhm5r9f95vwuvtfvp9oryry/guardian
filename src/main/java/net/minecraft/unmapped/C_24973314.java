@@ -11,7 +11,7 @@ import net.minecraft.util.registry.Registry;
 public class C_24973314 extends C_87953623<VillagerEntity> {
     @Override
     protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.JOB_SITE, C_10635490.SET));
+        return ImmutableSet.of(Pair.of(C_72847347.JOB_SITE, C_10635490.VALUE_PRESENT));
     }
 
     protected boolean m_30913235(ServerWorld serverWorld, VillagerEntity villagerEntity) {
@@ -19,7 +19,7 @@ public class C_24973314 extends C_87953623<VillagerEntity> {
     }
 
     protected void m_52956427(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
-        C_64984079 c_64984079 = villagerEntity.m_14073201().m_82945195(C_72847347.JOB_SITE).get();
+        C_64984079 c_64984079 = villagerEntity.m_14073201().m_55745361(C_72847347.JOB_SITE).get();
         MinecraftServer minecraftServer = serverWorld.getServer();
         minecraftServer.getWorld(c_64984079.m_23827134())
             .m_57890485()

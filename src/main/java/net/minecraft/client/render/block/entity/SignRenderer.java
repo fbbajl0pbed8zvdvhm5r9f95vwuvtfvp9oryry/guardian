@@ -18,7 +18,6 @@ import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.block.entity.SignModel;
 import net.minecraft.resource.Identifier;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
@@ -35,7 +34,7 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         BlockState blockState = signBlockEntity.getBlockState();
         GlStateManager.pushMatrix();
         float h = 0.6666667F;
-        if (blockState.getBlock().is(BlockTags.STANDING_SIGNS)) {
+        if (blockState.getBlock() instanceof StandingSignBlock) {
             GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
             GlStateManager.rotate(-(blockState.get(StandingSignBlock.ROTATION) * 360 / 16.0F), 0.0F, 1.0F, 0.0F);
             this.model.getPole().visible = true;

@@ -121,7 +121,7 @@ public abstract class Registry<T> implements IdObjectIterable<T> {
         "sensor_type", new DefaultedIdRegistry<>("dummy"), () -> C_42064137.f_97250983
     );
     public static final IdRegistry<C_03262695> f_27488096 = m_92307553("schedule", new IdRegistry<>(), () -> C_03262695.f_06549581);
-    public static final IdRegistry<C_39532271> f_56092622 = m_92307553("activity", new IdRegistry<>(), () -> C_39532271.f_45848307);
+    public static final IdRegistry<C_39532271> f_56092622 = m_92307553("activity", new IdRegistry<>(), () -> C_39532271.IDLE);
 
     private static <T> void m_18351485(String string, Supplier<T> supplier) {
         f_81997657.put(new Identifier(string), supplier);

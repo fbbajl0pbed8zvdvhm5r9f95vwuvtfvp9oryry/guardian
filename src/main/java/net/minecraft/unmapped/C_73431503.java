@@ -18,7 +18,7 @@ public class C_73431503 extends C_87953623<PathFinderMobEntity> {
 
     @Override
     protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.WALK_TARGET, C_10635490.UNSET));
+        return ImmutableSet.of(Pair.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT));
     }
 
     protected void m_97608291(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity, long l) {

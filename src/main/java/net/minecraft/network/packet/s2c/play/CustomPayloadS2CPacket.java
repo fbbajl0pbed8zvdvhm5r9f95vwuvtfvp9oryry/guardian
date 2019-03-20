@@ -15,7 +15,10 @@ public class CustomPayloadS2CPacket implements Packet<ClientPlayPacketHandler> {
     public static final Identifier DEBUG_CAVES = new Identifier("debug/caves");
     public static final Identifier DEBUG_STRUCTURES = new Identifier("debug/structures");
     public static final Identifier DEBUG_WORLDGEN_ATTEMPT = new Identifier("debug/worldgen_attempt");
-    public static final Identifier f_54390283 = new Identifier("debug/poi");
+    public static final Identifier f_40464889 = new Identifier("debug/poi_ticket_count");
+    public static final Identifier f_81856716 = new Identifier("debug/poi_added");
+    public static final Identifier f_58926586 = new Identifier("debug/poi_removed");
+    public static final Identifier f_21380044 = new Identifier("debug/village_sections");
     public static final Identifier f_68345230 = new Identifier("debug/goal_selector");
     public static final Identifier f_08572583 = new Identifier("debug/brain");
     private Identifier channel;

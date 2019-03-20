@@ -48,13 +48,13 @@ public class BowAttackGoal<T extends MonsterEntity & RangedAttackMob> extends Go
     @Override
     public void start() {
         super.start();
-        this.mobEntity.setAggressive(true);
+        this.mobEntity.m_00959684(true);
     }
 
     @Override
     public void stop() {
         super.stop();
-        this.mobEntity.setAggressive(false);
+        this.mobEntity.m_00959684(false);
         this.targetVisibleTicks = 0;
         this.attackCountdown = -1;
         this.mobEntity.clearItemInUse();

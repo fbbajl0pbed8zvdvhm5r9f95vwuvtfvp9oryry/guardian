@@ -1,4 +1,4 @@
-package net.minecraft.unmapped;
+package net.minecraft.realms;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -8,40 +8,39 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
-import net.minecraft.realms.RealmsSimpleScrolledSelectionList;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class C_60409858 extends ListWidget {
+public class RealmsSimpleScrolledSelectionListProxy extends ListWidget {
     private final RealmsSimpleScrolledSelectionList f_96566579;
 
-    public C_60409858(RealmsSimpleScrolledSelectionList realmsSimpleScrolledSelectionList, int i, int j, int k, int l, int m) {
+    public RealmsSimpleScrolledSelectionListProxy(RealmsSimpleScrolledSelectionList realmsSimpleScrolledSelectionList, int i, int j, int k, int l, int m) {
         super(Minecraft.getInstance(), i, j, k, l, m);
         this.f_96566579 = realmsSimpleScrolledSelectionList;
     }
 
     @Override
-    protected int size() {
+    public int size() {
         return this.f_96566579.m_39761354();
     }
 
     @Override
-    protected boolean entryClicked(int i, int j, double d, double e) {
+    public boolean entryClicked(int i, int j, double d, double e) {
         return this.f_96566579.m_37672738(i, j, d, e);
     }
 
     @Override
-    protected boolean isEntrySelected(int i) {
+    public boolean isEntrySelected(int i) {
         return this.f_96566579.m_13145658(i);
     }
 
     @Override
-    protected void renderBackground() {
+    public void renderBackground() {
         this.f_96566579.m_20060187();
     }
 
     @Override
-    protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
+    public void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
         this.f_96566579.m_65060137(i, j, k, l, m, n);
     }
 
@@ -50,12 +49,12 @@ public class C_60409858 extends ListWidget {
     }
 
     @Override
-    protected int getHeight() {
+    public int getHeight() {
         return this.f_96566579.m_02516299();
     }
 
     @Override
-    protected int getScrollbarPosition() {
+    public int getScrollbarPosition() {
         return this.f_96566579.m_18148881();
     }
 

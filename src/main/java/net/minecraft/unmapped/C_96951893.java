@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
@@ -66,17 +67,22 @@ public class C_96951893 {
         }
 
         BlockPos blockPos = playerEntity.getSourceBlockPos();
-        BlockPos blockPos2 = this.m_33504559(blockPos, 48);
-        if (blockPos2 != null) {
-            C_19852238 c_19852238 = EntityType.WANDERING_TRADER.m_27747205(this.f_87752097, null, null, null, blockPos2, C_31453009.EVENT, false, false);
+        int i = 48;
+        C_94545702 c_94545702 = this.f_87752097.m_57890485();
+        Optional<BlockPos> optional = c_94545702.m_72717661(C_99937716.MEETING.m_07288650(), blockPosx -> true, blockPos, 48, C_94545702.C_69834923.ANY);
+        BlockPos blockPos2 = optional.orElse(blockPos);
+        BlockPos blockPos3 = this.m_33504559(blockPos2, 48);
+        if (blockPos3 != null) {
+            C_19852238 c_19852238 = EntityType.WANDERING_TRADER.m_27747205(this.f_87752097, null, null, null, blockPos3, C_31453009.EVENT, false, false);
             if (c_19852238 != null) {
-                for (int i = 0; i < 2; i++) {
+                for (int j = 0; j < 2; j++) {
                     this.m_57352507(c_19852238, 8);
                 }
 
                 this.f_87752097.getData().m_32641749(c_19852238.getUuid());
                 c_19852238.m_73671048(48000);
-                c_19852238.m_88871501(new BlockPos(playerEntity.x, playerEntity.y, playerEntity.z));
+                c_19852238.m_88871501(blockPos2);
+                c_19852238.m_31609154(blockPos2, 16);
                 return true;
             }
         }

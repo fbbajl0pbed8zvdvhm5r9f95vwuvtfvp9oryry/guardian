@@ -283,6 +283,7 @@ public class C_93955679 extends AnimalEntity {
         return this.m_40030570() == C_93955679.C_94508551.WEAK;
     }
 
+    @Override
     public boolean m_65250980() {
         return this.m_40030570() == C_93955679.C_94508551.AGGRESSIVE;
     }

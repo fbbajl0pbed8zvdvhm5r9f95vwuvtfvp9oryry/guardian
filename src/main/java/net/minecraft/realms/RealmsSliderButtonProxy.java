@@ -1,16 +1,15 @@
-package net.minecraft.unmapped;
+package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.OptionSliderWidget;
-import net.minecraft.realms.RealmsSliderButton;
 
 @Environment(EnvType.CLIENT)
-public class C_72272942 extends OptionSliderWidget implements C_40362503<RealmsSliderButton> {
+public class RealmsSliderButtonProxy extends OptionSliderWidget implements RealmsAbstractButtonProxy<RealmsSliderButton> {
     private final RealmsSliderButton f_48180074;
 
-    public C_72272942(RealmsSliderButton realmsSliderButton, int i, int j, int k, int l, double d) {
+    public RealmsSliderButtonProxy(RealmsSliderButton realmsSliderButton, int i, int j, int k, int l, double d) {
         super(i, j, k, l, d);
         this.f_48180074 = realmsSliderButton;
     }
@@ -60,12 +59,12 @@ public class C_72272942 extends OptionSliderWidget implements C_40362503<RealmsS
     }
 
     @Override
-    protected void update() {
+    public void update() {
         this.f_48180074.m_29028089();
     }
 
     @Override
-    protected void m_10325391() {
+    public void m_10325391() {
         this.f_48180074.m_63154378();
     }
 
@@ -89,6 +88,10 @@ public class C_72272942 extends OptionSliderWidget implements C_40362503<RealmsS
     @Override
     public int getYImage(boolean bl) {
         return this.f_48180074.m_52384351(bl);
+    }
+
+    public int m_81864881(boolean bl) {
+        return super.getYImage(bl);
     }
 
     public int m_09971756() {

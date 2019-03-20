@@ -112,6 +112,10 @@ public abstract class GuiElement {
         textRenderer.drawWithShadow(string, i - textRenderer.getWidth(string) / 2, j, k);
     }
 
+    public void drawRightAlignedString(TextRenderer textRenderer, String string, int i, int j, int k) {
+        textRenderer.drawWithShadow(string, i - textRenderer.getWidth(string), j, k);
+    }
+
     public void drawString(TextRenderer textRenderer, String string, int i, int j, int k) {
         textRenderer.drawWithShadow(string, i, j, k);
     }

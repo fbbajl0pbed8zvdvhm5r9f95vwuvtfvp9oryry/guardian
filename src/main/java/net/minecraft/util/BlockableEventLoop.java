@@ -47,16 +47,19 @@ public abstract class BlockableEventLoop<R extends Runnable> implements C_701780
         return this.shouldScheduleTasks() ? CompletableFuture.supplyAsync(supplier, this) : CompletableFuture.completedFuture(supplier.get());
     }
 
-    public CompletableFuture<Object> submitAsync(Runnable runnable) {
-        if (this.shouldScheduleTasks()) {
-            return CompletableFuture.supplyAsync(() -> {
-                runnable.run();
-                return null;
-            }, this);
-        }
+    private CompletableFuture<Object> submitAsync(Runnable runnable) {
+        return CompletableFuture.supplyAsync(() -> {
+            runnable.run();
+            return null;
+        }, this);
+    }
 
-        runnable.run();
-        return CompletableFuture.completedFuture(null);
+    public void executeBlocking(Runnable runnable) {
+        if (!this.isOnSameThread()) {
+            this.submitAsync(runnable).join();
+        } else {
+            runnable.run();
+        }
     }
 
     public void tell(R runnable) {
@@ -73,14 +76,14 @@ public abstract class BlockableEventLoop<R extends Runnable> implements C_701780
         }
     }
 
-    protected void runAllTasks() {
-        while (this.runNextTask()) {
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     protected void clearTasks() {
         this.tasks.clear();
+    }
+
+    protected void runAllTasks() {
+        while (this.runNextTask()) {
+        }
     }
 
     protected boolean runNextTask() {

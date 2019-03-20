@@ -25,7 +25,7 @@ public class C_12775526 implements C_85554347 {
 
     @Override
     public boolean m_67566560(LivingEntity livingEntity) {
-        Optional<List<LivingEntity>> optional = livingEntity.m_14073201().m_82945195(C_72847347.VISIBLE_MOBS);
+        Optional<List<LivingEntity>> optional = livingEntity.m_14073201().m_55745361(C_72847347.VISIBLE_MOBS);
         return this.f_34662891.isAlive() && optional.isPresent() && optional.get().contains(this.f_34662891);
     }
 

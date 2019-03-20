@@ -47,6 +47,7 @@ import org.apache.logging.log4j.Logger;
 public abstract class Screen extends AbstractContainerEventHandler implements Widget, ConfirmationListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Set<String> HYPERTEXT_TRANSFER_PROTOCOLS = Sets.newHashSet("http", "https");
+    protected static final int f_07022011 = 31102009;
     protected final List<GuiEventListener> children = Lists.newArrayList();
     protected Minecraft minecraft;
     protected ItemRenderer itemRenderer;
@@ -314,6 +315,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         this.buttons.clear();
         this.children.clear();
         this.init();
+    }
+
+    public void resize(int i, int j) {
+        this.width = i;
+        this.height = j;
     }
 
     @Override

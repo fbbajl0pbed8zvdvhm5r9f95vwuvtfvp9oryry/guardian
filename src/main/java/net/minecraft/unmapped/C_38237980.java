@@ -18,13 +18,13 @@ public class C_38237980 extends C_87953623<LivingEntity> {
 
     @Override
     protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.LOOK_TARGET, C_10635490.UNSET), Pair.of(C_72847347.VISIBLE_MOBS, C_10635490.SET));
+        return ImmutableSet.of(Pair.of(C_72847347.LOOK_TARGET, C_10635490.VALUE_ABSENT), Pair.of(C_72847347.VISIBLE_MOBS, C_10635490.VALUE_PRESENT));
     }
 
     @Override
     protected boolean m_97526978(ServerWorld serverWorld, LivingEntity livingEntity) {
         return livingEntity.m_14073201()
-            .m_82945195(C_72847347.VISIBLE_MOBS)
+            .m_55745361(C_72847347.VISIBLE_MOBS)
             .get()
             .stream()
             .anyMatch(livingEntityx -> this.f_11104854.equals(livingEntityx.getType()));
@@ -33,7 +33,7 @@ public class C_38237980 extends C_87953623<LivingEntity> {
     @Override
     protected void m_71030287(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         C_51222497<?> c_51222497 = livingEntity.m_14073201();
-        c_51222497.m_82945195(C_72847347.VISIBLE_MOBS)
+        c_51222497.m_55745361(C_72847347.VISIBLE_MOBS)
             .ifPresent(
                 list -> list.stream()
                     .filter(livingEntityxx -> this.f_11104854.equals(livingEntityxx.getType()))

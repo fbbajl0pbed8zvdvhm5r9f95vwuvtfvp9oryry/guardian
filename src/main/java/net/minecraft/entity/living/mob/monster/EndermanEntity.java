@@ -339,6 +339,7 @@ public class EndermanEntity extends MonsterEntity {
         private int creepySoundTimer;
         private int targetFarAwayTicks;
         private final C_33411697 f_43856314;
+        private final C_33411697 f_98897937 = new C_33411697().m_64308598();
 
         public LookAtPlayerGoal(EndermanEntity endermanEntity) {
             super(endermanEntity, PlayerEntity.class, false);
@@ -376,7 +377,7 @@ public class EndermanEntity extends MonsterEntity {
                 this.enderman.lookAt(this.pendingTarget, 10.0F, 10.0F);
                 return true;
             } else {
-                return this.target != null && this.target.isAlive() ? true : super.shouldContinue();
+                return this.target != null && this.f_98897937.m_86801959(this.enderman, this.target) ? true : super.shouldContinue();
             }
         }
 

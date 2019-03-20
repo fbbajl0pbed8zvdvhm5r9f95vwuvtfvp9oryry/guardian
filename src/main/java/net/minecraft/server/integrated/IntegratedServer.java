@@ -256,13 +256,13 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public void stop(boolean bl) {
-        this.submitAsync(() -> {
+        this.executeBlocking(() -> {
             for (ServerPlayerEntity serverPlayerEntity : Lists.newArrayList(this.getPlayerManager().getAll())) {
                 if (!serverPlayerEntity.getUuid().equals(this.localPlayerUuid)) {
                     this.getPlayerManager().remove(serverPlayerEntity);
                 }
             }
-        }).join();
+        });
         super.stop(bl);
         if (this.pinger != null) {
             this.pinger.interrupt();

@@ -249,16 +249,6 @@ public class WitchEntity extends C_53420757 implements RangedAttackMob {
     }
 
     @Override
-    public void setAggressive(boolean bl) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isAggressive() {
-        return false;
-    }
-
-    @Override
     public void m_26849191(int i, boolean bl) {
     }
 

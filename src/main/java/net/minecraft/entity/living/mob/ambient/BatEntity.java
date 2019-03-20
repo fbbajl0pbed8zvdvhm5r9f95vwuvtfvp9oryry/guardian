@@ -133,7 +133,7 @@ public class BatEntity extends AmbientMobEntity {
                 this.hangPos = null;
             }
 
-            if (this.hangPos == null || this.random.nextInt(30) == 0 || this.hangPos.squaredDistanceTo((int)this.x, (int)this.y, (int)this.z) < 4.0) {
+            if (this.hangPos == null || this.random.nextInt(30) == 0 || this.hangPos.m_69706092(this.m_91583273(), 2.0)) {
                 this.hangPos = new BlockPos(
                     (int)this.x + this.random.nextInt(7) - this.random.nextInt(7),
                     (int)this.y + this.random.nextInt(6) - 2,

@@ -629,7 +629,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public int getMaxHeadRotation() {
-        return 75;
+        return 10;
     }
 
     public void lookAt(Entity entity, float f, float g) {
@@ -1143,12 +1143,21 @@ public abstract class MobEntity extends LivingEntity {
         this.syncedData.set(SHARED_FLAGS, bl ? (byte)(b | 2) : (byte)(b & -3));
     }
 
+    public void m_00959684(boolean bl) {
+        byte b = this.syncedData.get(SHARED_FLAGS);
+        this.syncedData.set(SHARED_FLAGS, bl ? (byte)(b | 4) : (byte)(b & -5));
+    }
+
     public boolean isNoAi() {
         return (this.syncedData.get(SHARED_FLAGS) & 1) != 0;
     }
 
     public boolean isLeftHanded() {
         return (this.syncedData.get(SHARED_FLAGS) & 2) != 0;
+    }
+
+    public boolean m_65250980() {
+        return (this.syncedData.get(SHARED_FLAGS) & 4) != 0;
     }
 
     @Override

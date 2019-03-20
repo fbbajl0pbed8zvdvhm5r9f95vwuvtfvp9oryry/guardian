@@ -46,6 +46,7 @@ import net.minecraft.server.ChunkMap;
 import net.minecraft.server.TrackedEntity;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
@@ -79,7 +80,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     private final LongSet f_45432423 = new LongOpenHashSet();
     private final ServerWorld f_90630102;
     private final ChunkMap f_63590765;
-    private final Executor f_21090113;
+    private final BlockableEventLoop<?> f_21090113;
     private final AbstractChunkGenerator<?> f_66075486;
     private final Supplier<SavedDataStorage> f_33846313;
     private final C_94545702 f_63310451;
@@ -104,7 +105,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         DataFixer dataFixer,
         StructureManager structureManager,
         Executor executor,
-        Executor executor2,
+        BlockableEventLoop<?> blockableEventLoop,
         C_23010493 c_23010493,
         AbstractChunkGenerator<?> abstractChunkGenerator,
         C_27121018 c_27121018,
@@ -117,9 +118,9 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         this.f_67384067 = serverWorld.getDimension().getType().getDir(file);
         this.f_90630102 = serverWorld;
         this.f_66075486 = abstractChunkGenerator;
-        this.f_21090113 = executor2;
+        this.f_21090113 = blockableEventLoop;
         C_38572019<Runnable> c_38572019 = C_38572019.m_29112897(executor, "worldgen");
-        C_38572019<Runnable> c_385720192 = C_38572019.m_29112897(executor2, "main");
+        C_38572019<Runnable> c_385720192 = C_38572019.m_29112897(blockableEventLoop, "main");
         this.f_62339408 = c_27121018;
         C_38572019<Runnable> c_385720193 = C_38572019.m_29112897(executor, "light");
         this.f_97153118 = new C_27540468(ImmutableList.of(c_38572019, c_385720192, c_385720193), executor, Integer.MAX_VALUE);
@@ -128,7 +129,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         this.f_63590765 = new ChunkMap(
             c_23010493, this, this.f_90630102.getDimension().hasSkyLight(), c_385720193, this.f_97153118.m_18093623(c_385720193, false)
         );
-        this.f_35264413 = new C_60332046.C_58751600(executor, executor2);
+        this.f_35264413 = new C_60332046.C_58751600(executor, blockableEventLoop);
         this.f_33846313 = supplier;
         this.f_63310451 = new C_94545702(new File(this.f_67384067, "poi"));
         this.m_77213616(i, j);
@@ -309,7 +310,14 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     }
 
     protected void m_31625480(boolean bl) {
-        this.f_65841868.values().stream().map(ChunkHolder::m_07544169).filter(Objects::nonNull).forEach(this::m_12093324);
+        this.f_65841868.values().stream().map(chunkHolder -> chunkHolder.m_41494639(ChunkStatus.FULL_CHUNK)).forEach(completableFuture -> {
+            if (bl) {
+                this.f_21090113.managedBlock(completableFuture::isDone);
+                completableFuture.join().ifLeft(this::m_12093324);
+            } else {
+                completableFuture.getNow(ChunkHolder.f_84074002).ifLeft(this::m_12093324);
+            }
+        });
         if (bl) {
             f_13317690.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", this.f_67384067.getName());
         }
@@ -553,7 +561,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                         this.m_14750652(serverPlayerEntity, packets, worldChunk);
                     }
 
-                    C_58640458.m_27545961(this.f_90630102, this.f_63310451, chunkPos, serverPlayerEntity);
+                    C_58640458.m_64161663(this.f_90630102, chunkPos);
                 }
             }
 
@@ -582,7 +590,9 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     }
 
     boolean m_31313483(ChunkPos chunkPos) {
-        return this.f_42345225.m_31487869(chunkPos.toLong()).noneMatch(serverPlayerEntity -> m_51507429(chunkPos, serverPlayerEntity) < 16384.0);
+        return this.f_42345225
+            .m_31487869(chunkPos.toLong())
+            .noneMatch(serverPlayerEntity -> !serverPlayerEntity.isSpectator() && m_51507429(chunkPos, serverPlayerEntity) < 16384.0);
     }
 
     private boolean m_53230987(ServerPlayerEntity serverPlayerEntity) {
@@ -769,7 +779,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         }
 
         serverPlayerEntity.m_93900877(worldChunk.getPos(), packets[0], packets[1]);
-        C_58640458.m_27545961(this.f_90630102, this.f_63310451, worldChunk.getPos(), serverPlayerEntity);
+        C_58640458.m_64161663(this.f_90630102, worldChunk.getPos());
         List<Entity> list = Lists.newArrayList();
         List<Entity> list2 = Lists.newArrayList();
 

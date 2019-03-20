@@ -780,6 +780,8 @@ public class C_63583284 implements Consumer<BiConsumer<Identifier, LootTable.C_9
         this.m_97099237(Blocks.QUARTZ_SLAB, C_63583284::m_26714110);
         this.m_97099237(Blocks.RED_SANDSTONE_SLAB, C_63583284::m_26714110);
         this.m_97099237(Blocks.SANDSTONE_SLAB, C_63583284::m_26714110);
+        this.m_97099237(Blocks.CUT_RED_SANDSTONE_SLAB, C_63583284::m_26714110);
+        this.m_97099237(Blocks.CUT_SANDSTONE_SLAB, C_63583284::m_26714110);
         this.m_97099237(Blocks.SPRUCE_SLAB, C_63583284::m_26714110);
         this.m_97099237(Blocks.STONE_BRICK_SLAB, C_63583284::m_26714110);
         this.m_97099237(Blocks.STONE_SLAB, C_63583284::m_26714110);

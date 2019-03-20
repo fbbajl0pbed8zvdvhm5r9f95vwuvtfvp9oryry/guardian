@@ -14,36 +14,38 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.MathHelper;
 
 public class C_93929312 extends C_87953623<VillagerEntity> {
-    private final int f_55677272 = 5;
     private Set<Item> f_50900297 = ImmutableSet.of();
 
+    @Override
+    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
+        return ImmutableSet.of(Pair.of(C_72847347.INTERACTION_TARGET, C_10635490.VALUE_PRESENT), Pair.of(C_72847347.VISIBLE_MOBS, C_10635490.VALUE_PRESENT));
+    }
+
     protected boolean m_84533470(ServerWorld serverWorld, VillagerEntity villagerEntity) {
-        return this.m_18830142(villagerEntity.m_14073201(), C_72847347.INTERACTION_TARGET, EntityType.VILLAGER);
+        return C_79291064.m_78010715(villagerEntity.m_14073201(), C_72847347.INTERACTION_TARGET, EntityType.VILLAGER);
     }
 
     protected boolean m_35584727(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
-        return this.m_18830142(villagerEntity.m_14073201(), C_72847347.INTERACTION_TARGET, EntityType.VILLAGER);
+        return this.m_84533470(serverWorld, villagerEntity);
     }
 
     protected void m_51620832(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
-        VillagerEntity villagerEntity2 = (VillagerEntity)villagerEntity.m_14073201().m_82945195(C_72847347.INTERACTION_TARGET).get();
-        this.m_46554185(villagerEntity, villagerEntity2);
-        ImmutableSet<Item> immutableSet = villagerEntity2.m_18826860().m_90064816().m_74806685();
-        ImmutableSet<Item> immutableSet2 = villagerEntity.m_18826860().m_90064816().m_74806685();
-        this.f_50900297 = immutableSet.stream().filter(item -> !immutableSet2.contains(item)).collect(Collectors.toSet());
+        VillagerEntity villagerEntity2 = (VillagerEntity)villagerEntity.m_14073201().m_55745361(C_72847347.INTERACTION_TARGET).get();
+        C_79291064.m_44178858(villagerEntity, villagerEntity2);
+        this.f_50900297 = m_06994853(villagerEntity, villagerEntity2);
     }
 
     protected void m_33591590(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
-        VillagerEntity villagerEntity2 = (VillagerEntity)villagerEntity.m_14073201().m_82945195(C_72847347.INTERACTION_TARGET).get();
+        VillagerEntity villagerEntity2 = (VillagerEntity)villagerEntity.m_14073201().m_55745361(C_72847347.INTERACTION_TARGET).get();
         if (!(villagerEntity.squaredDistanceTo(villagerEntity2) > 5.0)) {
-            this.m_46554185(villagerEntity, villagerEntity2);
+            C_79291064.m_44178858(villagerEntity, villagerEntity2);
             villagerEntity.m_67795120(villagerEntity2, l);
             if (villagerEntity.wantsMoreFood() && villagerEntity2.hasRoomForHarvest()) {
-                this.m_92974828(villagerEntity, VillagerEntity.f_58917746.keySet());
+                m_92974828(villagerEntity, VillagerEntity.f_58917746.keySet());
             }
 
             if (!this.f_50900297.isEmpty() && villagerEntity.m_64947042().m_87163524(this.f_50900297)) {
-                this.m_92974828(villagerEntity, this.f_50900297);
+                m_92974828(villagerEntity, this.f_50900297);
             }
         }
     }
@@ -52,12 +54,13 @@ public class C_93929312 extends C_87953623<VillagerEntity> {
         villagerEntity.m_14073201().m_23697047(C_72847347.INTERACTION_TARGET);
     }
 
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.INTERACTION_TARGET, C_10635490.SET), Pair.of(C_72847347.VISIBLE_MOBS, C_10635490.SET));
+    private static Set<Item> m_06994853(VillagerEntity villagerEntity, VillagerEntity villagerEntity2) {
+        ImmutableSet<Item> immutableSet = villagerEntity2.m_18826860().m_90064816().m_74806685();
+        ImmutableSet<Item> immutableSet2 = villagerEntity.m_18826860().m_90064816().m_74806685();
+        return immutableSet.stream().filter(item -> !immutableSet2.contains(item)).collect(Collectors.toSet());
     }
 
-    private void m_92974828(VillagerEntity villagerEntity, Set<Item> set) {
+    private static void m_92974828(VillagerEntity villagerEntity, Set<Item> set) {
         SimpleInventory simpleInventory = villagerEntity.m_64947042();
         ItemStack itemStack = ItemStack.EMPTY;
 

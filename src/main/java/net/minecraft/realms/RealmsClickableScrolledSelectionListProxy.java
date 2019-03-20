@@ -1,43 +1,43 @@
-package net.minecraft.unmapped;
+package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
-import net.minecraft.realms.RealmsClickableScrolledSelectionList;
-import net.minecraft.realms.Tezzelator;
 
 @Environment(EnvType.CLIENT)
-public class C_65415580 extends ListWidget {
+public class RealmsClickableScrolledSelectionListProxy extends ListWidget {
     private final RealmsClickableScrolledSelectionList f_93974343;
 
-    public C_65415580(RealmsClickableScrolledSelectionList realmsClickableScrolledSelectionList, int i, int j, int k, int l, int m) {
+    public RealmsClickableScrolledSelectionListProxy(
+        RealmsClickableScrolledSelectionList realmsClickableScrolledSelectionList, int i, int j, int k, int l, int m
+    ) {
         super(Minecraft.getInstance(), i, j, k, l, m);
         this.f_93974343 = realmsClickableScrolledSelectionList;
     }
 
     @Override
-    protected int size() {
+    public int size() {
         return this.f_93974343.m_24937026();
     }
 
     @Override
-    protected boolean entryClicked(int i, int j, double d, double e) {
+    public boolean entryClicked(int i, int j, double d, double e) {
         return this.f_93974343.m_33182724(i, j, d, e);
     }
 
     @Override
-    protected boolean isEntrySelected(int i) {
+    public boolean isEntrySelected(int i) {
         return this.f_93974343.m_65004080(i);
     }
 
     @Override
-    protected void renderBackground() {
+    public void renderBackground() {
         this.f_93974343.m_91732685();
     }
 
     @Override
-    protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
+    public void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
         this.f_93974343.m_23423900(i, j, k, l, m, n);
     }
 
@@ -46,13 +46,17 @@ public class C_65415580 extends ListWidget {
     }
 
     @Override
-    protected int getHeight() {
+    public int getHeight() {
         return this.f_93974343.m_68743105();
     }
 
     @Override
-    protected int getScrollbarPosition() {
+    public int getScrollbarPosition() {
         return this.f_93974343.m_97975207();
+    }
+
+    public void m_16866137(int i, int j, int k, int l, int m) {
+        this.f_93974343.m_87546991(i, j, k, l, m);
     }
 
     @Override
@@ -80,7 +84,7 @@ public class C_65415580 extends ListWidget {
     }
 
     @Override
-    protected void renderList(int i, int j, int k, int l, float f) {
+    public void renderList(int i, int j, int k, int l, float f) {
         int m = this.size();
 
         for (int n = 0; n < m; n++) {

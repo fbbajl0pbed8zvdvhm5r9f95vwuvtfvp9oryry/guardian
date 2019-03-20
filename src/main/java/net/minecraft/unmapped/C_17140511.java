@@ -2,6 +2,8 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
@@ -18,21 +20,39 @@ public class C_17140511 extends C_49935367<LivingEntity> {
         .build();
 
     @Override
-    public void m_18266863(ServerWorld serverWorld, LivingEntity livingEntity) {
-        C_51222497<?> c_51222497 = livingEntity.m_14073201();
-        c_51222497.m_82945195(C_72847347.VISIBLE_MOBS)
-            .ifPresent(
-                list -> list.stream()
-                    .filter(livingEntityxx -> f_74546898.containsKey(livingEntityxx.getType()))
-                    .filter(livingEntity2 -> livingEntity2.squaredDistanceTo(livingEntity) <= f_74546898.get(livingEntity2.getType()).floatValue())
-                    .findFirst()
-                    .ifPresent(livingEntityxx -> c_51222497.m_67864849(C_72847347.NEAREST_HOSTILE, livingEntityxx))
-            );
+    public Set<C_72847347<?>> m_70018758() {
+        return ImmutableSet.of(C_72847347.NEAREST_HOSTILE);
     }
 
     @Override
-    protected Set<C_72847347<?>> m_70018758() {
-        return ImmutableSet.of(C_72847347.NEAREST_HOSTILE);
+    public void m_18266863(ServerWorld serverWorld, LivingEntity livingEntity) {
+        livingEntity.m_14073201().m_08908582(C_72847347.NEAREST_HOSTILE, this.m_42882836(livingEntity));
+    }
+
+    private Optional<LivingEntity> m_42882836(LivingEntity livingEntity) {
+        return this.m_37093542(livingEntity)
+            .flatMap(
+                list -> list.stream()
+                    .filter(this::m_62990701)
+                    .filter(livingEntity2 -> this.m_50819448(livingEntity, livingEntity2))
+                    .min((livingEntity2, livingEntity3) -> this.m_71069365(livingEntity, livingEntity2, livingEntity3))
+            );
+    }
+
+    private Optional<List<LivingEntity>> m_37093542(LivingEntity livingEntity) {
+        return livingEntity.m_14073201().m_82945195(C_72847347.VISIBLE_MOBS);
+    }
+
+    private int m_71069365(LivingEntity livingEntity, LivingEntity livingEntity2, LivingEntity livingEntity3) {
+        return (int)livingEntity2.squaredDistanceTo(livingEntity) - (int)livingEntity3.squaredDistanceTo(livingEntity);
+    }
+
+    private boolean m_50819448(LivingEntity livingEntity, LivingEntity livingEntity2) {
+        return livingEntity2.squaredDistanceTo(livingEntity) <= f_74546898.get(livingEntity2.getType()).floatValue();
+    }
+
+    private boolean m_62990701(LivingEntity livingEntity) {
+        return f_74546898.containsKey(livingEntity.getType());
     }
 }
 
