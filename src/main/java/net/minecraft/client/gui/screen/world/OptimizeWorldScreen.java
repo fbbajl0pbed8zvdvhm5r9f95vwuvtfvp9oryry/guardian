@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
 import net.minecraft.unmapped.C_7124129;
 import net.minecraft.util.Utils;
@@ -28,6 +29,7 @@ public class OptimizeWorldScreen extends Screen {
     private final C_7124129 f_5102854;
 
     public OptimizeWorldScreen(ConfirmationListener confirmationListener, String string, WorldStorageSource worldStorageSource) {
+        super(new TranslatableText("optimizeWorld.title", worldStorageSource.needsConversion(string).getName()));
         this.f_9606486 = confirmationListener;
         this.f_5102854 = new C_7124129(string, worldStorageSource, worldStorageSource.needsConversion(string));
     }
@@ -35,13 +37,10 @@ public class OptimizeWorldScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 150, I18n.translate("gui.cancel")) {
-            @Override
-            public void onPress() {
-                OptimizeWorldScreen.this.f_5102854.m_6518870();
-                OptimizeWorldScreen.this.f_9606486.confirmResult(false, 0);
-            }
-        });
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 150, 200, 20, I18n.translate("gui.cancel"), c_0818095 -> {
+            this.f_5102854.m_6518870();
+            this.f_9606486.confirmResult(false, 0);
+        }));
     }
 
     @Override
@@ -59,7 +58,7 @@ public class OptimizeWorldScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.font, I18n.translate("optimizeWorld.title", this.f_5102854.m_2632896()), this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 20, 16777215);
         int k = this.width / 2 - 150;
         int l = this.width / 2 + 150;
         int m = this.height / 4 + 100;

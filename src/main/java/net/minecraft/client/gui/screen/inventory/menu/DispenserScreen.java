@@ -25,7 +25,7 @@ public class DispenserScreen extends InventoryMenuScreen<DispenserMenu> {
 
     @Override
     protected void renderLabels(int i, int j) {
-        String string = this.f_5314249.getFormattedString();
+        String string = this.title.getFormattedString();
         this.font.draw(string, this.backgroundWidth / 2 - this.font.getWidth(string) / 2, 6.0F, 4210752);
         this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }

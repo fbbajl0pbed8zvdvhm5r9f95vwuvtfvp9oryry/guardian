@@ -21,6 +21,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.FlatWorldLayer;
@@ -30,7 +31,6 @@ import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 public class CustomizeFlatWorldScreen extends Screen {
     private final CreateWorldScreen parent;
     private FlatChunkGeneratorSettings generator = FlatChunkGeneratorSettings.ofDefault();
-    private String title;
     private String blockText;
     private String heightText;
     private CustomizeFlatWorldScreen.C_5154083 layers;
@@ -38,6 +38,7 @@ public class CustomizeFlatWorldScreen extends Screen {
     public int addLayer = -1;
 
     public CustomizeFlatWorldScreen(CreateWorldScreen createWorldScreen, NbtCompound nbtCompound) {
+        super(new TranslatableText("createWorld.customize.flat.title"));
         this.parent = createWorldScreen;
         this.m_0048999(nbtCompound);
     }
@@ -60,51 +61,38 @@ public class CustomizeFlatWorldScreen extends Screen {
 
     @Override
     protected void init() {
-        this.title = I18n.translate("createWorld.customize.flat.title");
         this.blockText = I18n.translate("createWorld.customize.flat.tile");
         this.heightText = I18n.translate("createWorld.customize.flat.height");
         this.layers = new CustomizeFlatWorldScreen.C_5154083();
         this.children.add(this.layers);
         this.removeLayer = this.addButton(
-            new C_0818095(this.width / 2 - 155, this.height - 52, 150, 20, I18n.translate("createWorld.customize.flat.removeLayer")) {
-                @Override
-                public void onPress() {
-                    if (CustomizeFlatWorldScreen.this.isActive()) {
-                        List<FlatWorldLayer> list = CustomizeFlatWorldScreen.this.generator.getLayers();
-                        int i = list.size() - CustomizeFlatWorldScreen.this.addLayer - 1;
-                        list.remove(i);
-                        CustomizeFlatWorldScreen.this.addLayer = Math.min(CustomizeFlatWorldScreen.this.addLayer, list.size() - 1);
-                        CustomizeFlatWorldScreen.this.generator.processLayers();
-                        CustomizeFlatWorldScreen.this.setActive();
-                    }
+            new C_0818095(this.width / 2 - 155, this.height - 52, 150, 20, I18n.translate("createWorld.customize.flat.removeLayer"), c_0818095 -> {
+                if (this.isActive()) {
+                    List<FlatWorldLayer> list = this.generator.getLayers();
+                    int i = list.size() - this.addLayer - 1;
+                    list.remove(i);
+                    this.addLayer = Math.min(this.addLayer, list.size() - 1);
+                    this.generator.processLayers();
+                    this.setActive();
                 }
-            }
+            })
         );
-        this.addButton(new C_0818095(this.width / 2 + 5, this.height - 52, 150, 20, I18n.translate("createWorld.customize.presets")) {
-            @Override
-            public void onPress() {
-                CustomizeFlatWorldScreen.this.minecraft.openScreen(new PresetsScreen(CustomizeFlatWorldScreen.this));
-                CustomizeFlatWorldScreen.this.generator.processLayers();
-                CustomizeFlatWorldScreen.this.setActive();
-            }
-        });
-        this.addButton(new C_0818095(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("gui.done")) {
-            @Override
-            public void onPress() {
-                CustomizeFlatWorldScreen.this.parent.generatorOptions = CustomizeFlatWorldScreen.this.m_3594364();
-                CustomizeFlatWorldScreen.this.minecraft.openScreen(CustomizeFlatWorldScreen.this.parent);
-                CustomizeFlatWorldScreen.this.generator.processLayers();
-                CustomizeFlatWorldScreen.this.setActive();
-            }
-        });
-        this.addButton(new C_0818095(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
-            @Override
-            public void onPress() {
-                CustomizeFlatWorldScreen.this.minecraft.openScreen(CustomizeFlatWorldScreen.this.parent);
-                CustomizeFlatWorldScreen.this.generator.processLayers();
-                CustomizeFlatWorldScreen.this.setActive();
-            }
-        });
+        this.addButton(new C_0818095(this.width / 2 + 5, this.height - 52, 150, 20, I18n.translate("createWorld.customize.presets"), c_0818095 -> {
+            this.minecraft.openScreen(new PresetsScreen(this));
+            this.generator.processLayers();
+            this.setActive();
+        }));
+        this.addButton(new C_0818095(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("gui.done"), c_0818095 -> {
+            this.parent.f_9214224 = this.m_3594364();
+            this.minecraft.openScreen(this.parent);
+            this.generator.processLayers();
+            this.setActive();
+        }));
+        this.addButton(new C_0818095(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel"), c_0818095 -> {
+            this.minecraft.openScreen(this.parent);
+            this.generator.processLayers();
+            this.setActive();
+        }));
         this.generator.processLayers();
         this.setActive();
     }
@@ -122,7 +110,7 @@ public class CustomizeFlatWorldScreen extends Screen {
     public void render(int i, int j, float f) {
         this.renderBackground();
         this.layers.render(i, j, f);
-        this.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
+        this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 8, 16777215);
         int k = this.width / 2 - 92 - 16;
         this.drawString(this.font, this.blockText, k, 32, 16777215);
         this.drawString(this.font, this.heightText, k + 2 + 213 - this.font.getWidth(this.heightText), 32, 16777215);

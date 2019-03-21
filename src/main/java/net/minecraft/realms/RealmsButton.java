@@ -11,13 +11,12 @@ public abstract class RealmsButton extends AbstractRealmsButton<RealmsButtonProx
     private final RealmsButtonProxy proxy;
 
     public RealmsButton(int i, int j, int k, String string) {
-        this.f_6143627 = i;
-        this.proxy = new RealmsButtonProxy(this, j, k, string);
+        this(i, j, k, 200, 20, string);
     }
 
     public RealmsButton(int i, int j, int k, int l, int m, String string) {
         this.f_6143627 = i;
-        this.proxy = new RealmsButtonProxy(this, j, k, string, l, m);
+        this.proxy = new RealmsButtonProxy(this, j, k, string, l, m, c_0818095 -> this.onPress());
     }
 
     public RealmsButtonProxy getProxy() {

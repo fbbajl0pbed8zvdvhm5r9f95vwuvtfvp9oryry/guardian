@@ -43,8 +43,7 @@ public abstract class AbstractRailBlock extends Block {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.down();
-        return worldView.getBlockState(blockPos2).isFullBlock(worldView, blockPos2);
+        return m_9200892(worldView, blockPos.down());
     }
 
     @Override
@@ -65,24 +64,24 @@ public abstract class AbstractRailBlock extends Block {
             RailShape railShape = blockState.get(this.getShapeProperty());
             boolean bl = false;
             BlockPos blockPos3 = blockPos.down();
-            if (!world.getBlockState(blockPos3).isFullBlock(world, blockPos3)) {
+            if (!m_9200892(world, blockPos3)) {
                 bl = true;
             }
 
             BlockPos blockPos4 = blockPos.east();
-            if (railShape == RailShape.ASCENDING_EAST && !world.getBlockState(blockPos4).isFullBlock(world, blockPos4)) {
+            if (railShape == RailShape.ASCENDING_EAST && !m_9200892(world, blockPos4)) {
                 bl = true;
             } else {
                 BlockPos blockPos5 = blockPos.west();
-                if (railShape == RailShape.ASCENDING_WEST && !world.getBlockState(blockPos5).isFullBlock(world, blockPos5)) {
+                if (railShape == RailShape.ASCENDING_WEST && !m_9200892(world, blockPos5)) {
                     bl = true;
                 } else {
                     BlockPos blockPos6 = blockPos.north();
-                    if (railShape == RailShape.ASCENDING_NORTH && !world.getBlockState(blockPos6).isFullBlock(world, blockPos6)) {
+                    if (railShape == RailShape.ASCENDING_NORTH && !m_9200892(world, blockPos6)) {
                         bl = true;
                     } else {
                         BlockPos blockPos7 = blockPos.south();
-                        if (railShape == RailShape.ASCENDING_SOUTH && !world.getBlockState(blockPos7).isFullBlock(world, blockPos7)) {
+                        if (railShape == RailShape.ASCENDING_SOUTH && !m_9200892(world, blockPos7)) {
                             bl = true;
                         }
                     }

@@ -72,11 +72,6 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public boolean isFullBlock(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return !blockState.get(EXTENDED) || blockState.get(FACING) == Direction.DOWN;
-    }
-
-    @Override
     public boolean isSolid(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return false;
     }

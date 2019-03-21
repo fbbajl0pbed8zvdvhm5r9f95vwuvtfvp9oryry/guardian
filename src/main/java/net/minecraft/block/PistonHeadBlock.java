@@ -95,11 +95,6 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
-    public boolean isFullBlock(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.get(FACING) == Direction.UP;
-    }
-
-    @Override
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         if (!world.isClient && playerEntity.abilities.creativeMode) {
             BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());

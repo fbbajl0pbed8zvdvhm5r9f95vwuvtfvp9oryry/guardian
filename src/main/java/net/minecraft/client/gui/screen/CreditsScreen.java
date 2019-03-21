@@ -14,6 +14,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.text.Formatting;
@@ -35,6 +36,7 @@ public class CreditsScreen extends Screen {
     private float speed = 0.5F;
 
     public CreditsScreen(boolean bl, Runnable runnable) {
+        super(NarratorChatListener.f_9799699);
         this.poem = bl;
         this.respawn = runnable;
         if (!bl) {

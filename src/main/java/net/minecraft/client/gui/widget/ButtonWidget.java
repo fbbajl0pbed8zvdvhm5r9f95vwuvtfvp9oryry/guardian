@@ -14,8 +14,6 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.MessageType;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 
@@ -89,9 +87,7 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
         if (this.active && this.isHovered() && Utils.getTimeMillis() > this.nextNarration) {
             String string = this.getNarrationMessage();
             if (!string.isEmpty()) {
-                NarratorChatListener narratorChatListener = NarratorChatListener.INSTANCE;
-                narratorChatListener.clear();
-                narratorChatListener.handle(MessageType.SYSTEM, new LiteralText(string));
+                NarratorChatListener.INSTANCE.m_5113231(string);
                 this.nextNarration = Long.MAX_VALUE;
             }
         }

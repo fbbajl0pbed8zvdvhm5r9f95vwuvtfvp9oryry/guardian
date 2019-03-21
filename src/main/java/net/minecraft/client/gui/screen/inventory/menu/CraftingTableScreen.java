@@ -32,18 +32,12 @@ public class CraftingTableScreen extends InventoryMenuScreen<CraftingTableMenu> 
         this.x = this.recipeBook.updatePosition(this.f_2813468, this.width, this.backgroundWidth);
         this.children.add(this.recipeBook);
         this.m_2748959(this.recipeBook);
-        this.addButton(
-            new TexturedButtonWidget(this.x + 5, this.height / 2 - 49, 20, 18, 0, 0, 19, f_1665553) {
-                @Override
-                public void onPress() {
-                    CraftingTableScreen.this.recipeBook.initGui(CraftingTableScreen.this.f_2813468);
-                    CraftingTableScreen.this.recipeBook.toggleGuiOpen();
-                    CraftingTableScreen.this.x = CraftingTableScreen.this.recipeBook
-                        .updatePosition(CraftingTableScreen.this.f_2813468, CraftingTableScreen.this.width, CraftingTableScreen.this.backgroundWidth);
-                    this.setPos(CraftingTableScreen.this.x + 5, CraftingTableScreen.this.height / 2 - 49);
-                }
-            }
-        );
+        this.addButton(new TexturedButtonWidget(this.x + 5, this.height / 2 - 49, 20, 18, 0, 0, 19, f_1665553, c_0818095 -> {
+            this.recipeBook.initGui(this.f_2813468);
+            this.recipeBook.toggleGuiOpen();
+            this.x = this.recipeBook.updatePosition(this.f_2813468, this.width, this.backgroundWidth);
+            ((TexturedButtonWidget)c_0818095).setPos(this.x + 5, this.height / 2 - 49);
+        }));
     }
 
     @Override
@@ -71,7 +65,7 @@ public class CraftingTableScreen extends InventoryMenuScreen<CraftingTableMenu> 
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.font.draw(this.f_5314249.getFormattedString(), 28.0F, 6.0F, 4210752);
+        this.font.draw(this.title.getFormattedString(), 28.0F, 6.0F, 4210752);
         this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 

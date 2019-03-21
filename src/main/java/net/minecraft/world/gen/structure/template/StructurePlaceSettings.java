@@ -9,7 +9,7 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.gen.WorldGenRandom;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.structure.StructureBox;
 
 public class StructurePlaceSettings {
@@ -128,7 +128,7 @@ public class StructurePlaceSettings {
         } else if (this.seed != null) {
             return this.seed == 0L ? new Random(Utils.getTimeMillis()) : new Random(this.seed);
         } else {
-            return blockPos == null ? new Random(Utils.getTimeMillis()) : WorldGenRandom.seedSlimeChunk(blockPos.getX(), blockPos.getZ(), 0L, 987234911L);
+            return blockPos == null ? new Random(Utils.getTimeMillis()) : new Random(MathHelper.hashCode(blockPos));
         }
     }
 

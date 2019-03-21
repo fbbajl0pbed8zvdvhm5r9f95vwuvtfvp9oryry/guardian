@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screen.resourcepack.ResourcePackEntry;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.pack.UnopenedResourcePack;
 import net.minecraft.resource.pack.repository.PackRepository;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
 import net.minecraft.util.Utils;
 
@@ -22,49 +23,51 @@ public class ResourcePacksScreen extends Screen {
     private boolean changed;
 
     public ResourcePacksScreen(Screen screen) {
+        super(new TranslatableText("resourcePack.title"));
         this.parent = screen;
     }
 
     @Override
     protected void init() {
-        this.addButton(new C_0818095(this.width / 2 - 154, this.height - 48, 150, 20, I18n.translate("resourcePack.openFolder")) {
-            @Override
-            public void onPress() {
-                Utils.getOS().openFile(ResourcePacksScreen.this.minecraft.m_1102940());
-            }
-        });
-        this.addButton(new C_0818095(this.width / 2 + 4, this.height - 48, 150, 20, I18n.translate("gui.done")) {
-            @Override
-            public void onPress() {
-                if (ResourcePacksScreen.this.changed) {
-                    List<UnopenedResourcePack> list = Lists.newArrayList();
+        this.addButton(
+            new C_0818095(
+                this.width / 2 - 154,
+                this.height - 48,
+                150,
+                20,
+                I18n.translate("resourcePack.openFolder"),
+                c_0818095 -> Utils.getOS().openFile(this.minecraft.m_1102940())
+            )
+        );
+        this.addButton(new C_0818095(this.width / 2 + 4, this.height - 48, 150, 20, I18n.translate("gui.done"), c_0818095 -> {
+            if (this.changed) {
+                List<UnopenedResourcePack> listx = Lists.newArrayList();
 
-                    for (ResourcePackEntry resourcePackEntry : ResourcePacksScreen.this.appliedPacksWidget.children()) {
-                        list.add(resourcePackEntry.m_7336110());
-                    }
+                for (ResourcePackEntry resourcePackEntry : this.appliedPacksWidget.children()) {
+                    listx.add(resourcePackEntry.m_7336110());
+                }
 
-                    Collections.reverse(list);
-                    ResourcePacksScreen.this.minecraft.getPackRepository().select(list);
-                    ResourcePacksScreen.this.minecraft.options.resourcePacks.clear();
-                    ResourcePacksScreen.this.minecraft.options.incompatibleResourcePacks.clear();
+                Collections.reverse(listx);
+                this.minecraft.getPackRepository().select(listx);
+                this.minecraft.options.resourcePacks.clear();
+                this.minecraft.options.incompatibleResourcePacks.clear();
 
-                    for (UnopenedResourcePack unopenedResourcePack : list) {
-                        if (!unopenedResourcePack.isFixed()) {
-                            ResourcePacksScreen.this.minecraft.options.resourcePacks.add(unopenedResourcePack.getId());
-                            if (!unopenedResourcePack.getCompatibility().isCompatible()) {
-                                ResourcePacksScreen.this.minecraft.options.incompatibleResourcePacks.add(unopenedResourcePack.getId());
-                            }
+                for (UnopenedResourcePack unopenedResourcePack : listx) {
+                    if (!unopenedResourcePack.isFixed()) {
+                        this.minecraft.options.resourcePacks.add(unopenedResourcePack.getId());
+                        if (!unopenedResourcePack.getCompatibility().isCompatible()) {
+                            this.minecraft.options.incompatibleResourcePacks.add(unopenedResourcePack.getId());
                         }
                     }
-
-                    ResourcePacksScreen.this.minecraft.options.save();
-                    ResourcePacksScreen.this.minecraft.openScreen(ResourcePacksScreen.this.parent);
-                    ResourcePacksScreen.this.minecraft.reloadResources();
-                } else {
-                    ResourcePacksScreen.this.minecraft.openScreen(ResourcePacksScreen.this.parent);
                 }
+
+                this.minecraft.options.save();
+                this.minecraft.openScreen(this.parent);
+                this.minecraft.reloadResources();
+            } else {
+                this.minecraft.openScreen(this.parent);
             }
-        });
+        }));
         AvailableResourcePackListWidget availableResourcePackListWidget = this.f_2152867;
         AppliedResourcePackListWidget appliedResourcePackListWidget = this.appliedPacksWidget;
         this.f_2152867 = new AvailableResourcePackListWidget(this.minecraft, 200, this.height);
@@ -120,7 +123,7 @@ public class ResourcePacksScreen extends Screen {
         this.renderDirtBackground(0);
         this.f_2152867.render(i, j, f);
         this.appliedPacksWidget.render(i, j, f);
-        this.drawCenteredString(this.font, I18n.translate("resourcePack.title"), this.width / 2, 16, 16777215);
+        this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 16, 16777215);
         this.drawCenteredString(this.font, I18n.translate("resourcePack.folderInfo"), this.width / 2 - 77, this.height - 26, 8421504);
         super.render(i, j, f);
     }

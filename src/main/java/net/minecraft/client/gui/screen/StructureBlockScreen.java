@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.StructureBlockC2SPacket;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
 import net.minecraft.util.math.BlockPos;
 
@@ -53,6 +54,7 @@ public class StructureBlockScreen extends Screen {
     private final DecimalFormat decimalFormat = new DecimalFormat("0.0###");
 
     public StructureBlockScreen(StructureBlockEntity structureBlockEntity) {
+        super(new TranslatableText(Blocks.STRUCTURE_BLOCK.getTranslationKey()));
         this.structureBlock = structureBlockEntity;
         this.decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
     }
@@ -90,118 +92,74 @@ public class StructureBlockScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.doneButton = this.addButton(new C_0818095(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done")) {
-            @Override
-            public void onPress() {
-                StructureBlockScreen.this.m_4146659();
+        this.doneButton = this.addButton(new C_0818095(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done"), c_0818095 -> this.m_4146659()));
+        this.cancelButton = this.addButton(new C_0818095(this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel"), c_0818095 -> this.m_8894608()));
+        this.saveButton = this.addButton(new C_0818095(this.width / 2 + 4 + 100, 185, 50, 20, I18n.translate("structure_block.button.save"), c_0818095 -> {
+            if (this.structureBlock.getMode() == StructureBlockMode.SAVE) {
+                this.m_3220839(StructureBlockEntity.UpdateType.f_4086606);
+                this.minecraft.openScreen(null);
             }
-        });
-        this.cancelButton = this.addButton(new C_0818095(this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel")) {
-            @Override
-            public void onPress() {
-                StructureBlockScreen.this.m_8894608();
+        }));
+        this.loadButton = this.addButton(new C_0818095(this.width / 2 + 4 + 100, 185, 50, 20, I18n.translate("structure_block.button.load"), c_0818095 -> {
+            if (this.structureBlock.getMode() == StructureBlockMode.LOAD) {
+                this.m_3220839(StructureBlockEntity.UpdateType.f_3904730);
+                this.minecraft.openScreen(null);
             }
-        });
-        this.saveButton = this.addButton(new C_0818095(this.width / 2 + 4 + 100, 185, 50, 20, I18n.translate("structure_block.button.save")) {
-            @Override
-            public void onPress() {
-                if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockMode.SAVE) {
-                    StructureBlockScreen.this.m_3220839(StructureBlockEntity.UpdateType.f_4086606);
-                    StructureBlockScreen.this.minecraft.openScreen(null);
+        }));
+        this.modeButton = this.addButton(new C_0818095(this.width / 2 - 4 - 150, 185, 50, 20, "MODE", c_0818095 -> {
+            this.structureBlock.cycleMode();
+            this.modeChanged();
+        }));
+        this.detectSizeButton = this.addButton(
+            new C_0818095(this.width / 2 + 4 + 100, 120, 50, 20, I18n.translate("structure_block.button.detect_size"), c_0818095 -> {
+                if (this.structureBlock.getMode() == StructureBlockMode.SAVE) {
+                    this.m_3220839(StructureBlockEntity.UpdateType.f_9079939);
+                    this.minecraft.openScreen(null);
                 }
+            })
+        );
+        this.ignoreEntitiesButton = this.addButton(new C_0818095(this.width / 2 + 4 + 100, 160, 50, 20, "ENTITIES", c_0818095 -> {
+            this.structureBlock.setIgnoreEntities(!this.structureBlock.ignoreEntities());
+            this.toggleIgnoreEntities();
+        }));
+        this.mirrorButton = this.addButton(new C_0818095(this.width / 2 - 20, 185, 40, 20, "MIRROR", c_0818095 -> {
+            switch (this.structureBlock.getMirror()) {
+                case NONE:
+                    this.structureBlock.setMirror(BlockMirror.LEFT_RIGHT);
+                    break;
+                case LEFT_RIGHT:
+                    this.structureBlock.setMirror(BlockMirror.FRONT_BACK);
+                    break;
+                case FRONT_BACK:
+                    this.structureBlock.setMirror(BlockMirror.NONE);
             }
-        });
-        this.loadButton = this.addButton(new C_0818095(this.width / 2 + 4 + 100, 185, 50, 20, I18n.translate("structure_block.button.load")) {
-            @Override
-            public void onPress() {
-                if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockMode.LOAD) {
-                    StructureBlockScreen.this.m_3220839(StructureBlockEntity.UpdateType.f_3904730);
-                    StructureBlockScreen.this.minecraft.openScreen(null);
-                }
-            }
-        });
-        this.modeButton = this.addButton(new C_0818095(this.width / 2 - 4 - 150, 185, 50, 20, "MODE") {
-            @Override
-            public void onPress() {
-                StructureBlockScreen.this.structureBlock.cycleMode();
-                StructureBlockScreen.this.modeChanged();
-            }
-        });
-        this.detectSizeButton = this.addButton(new C_0818095(this.width / 2 + 4 + 100, 120, 50, 20, I18n.translate("structure_block.button.detect_size")) {
-            @Override
-            public void onPress() {
-                if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockMode.SAVE) {
-                    StructureBlockScreen.this.m_3220839(StructureBlockEntity.UpdateType.f_9079939);
-                    StructureBlockScreen.this.minecraft.openScreen(null);
-                }
-            }
-        });
-        this.ignoreEntitiesButton = this.addButton(new C_0818095(this.width / 2 + 4 + 100, 160, 50, 20, "ENTITIES") {
-            @Override
-            public void onPress() {
-                StructureBlockScreen.this.structureBlock.setIgnoreEntities(!StructureBlockScreen.this.structureBlock.ignoreEntities());
-                StructureBlockScreen.this.toggleIgnoreEntities();
-            }
-        });
-        this.mirrorButton = this.addButton(new C_0818095(this.width / 2 - 20, 185, 40, 20, "MIRROR") {
-            @Override
-            public void onPress() {
-                switch (StructureBlockScreen.this.structureBlock.getMirror()) {
-                    case NONE:
-                        StructureBlockScreen.this.structureBlock.setMirror(BlockMirror.LEFT_RIGHT);
-                        break;
-                    case LEFT_RIGHT:
-                        StructureBlockScreen.this.structureBlock.setMirror(BlockMirror.FRONT_BACK);
-                        break;
-                    case FRONT_BACK:
-                        StructureBlockScreen.this.structureBlock.setMirror(BlockMirror.NONE);
-                }
 
-                StructureBlockScreen.this.cycleMirror();
-            }
-        });
-        this.showAirToggle = this.addButton(new C_0818095(this.width / 2 + 4 + 100, 80, 50, 20, "SHOWAIR") {
-            @Override
-            public void onPress() {
-                StructureBlockScreen.this.structureBlock.setShowAir(!StructureBlockScreen.this.structureBlock.showAir());
-                StructureBlockScreen.this.toggleShowAir();
-            }
-        });
-        this.boundingBoxToggle = this.addButton(new C_0818095(this.width / 2 + 4 + 100, 80, 50, 20, "SHOWBB") {
-            @Override
-            public void onPress() {
-                StructureBlockScreen.this.structureBlock.setShowBoundingBox(!StructureBlockScreen.this.structureBlock.showBoundingBox());
-                StructureBlockScreen.this.toggleBoundingBox();
-            }
-        });
-        this.rot0Button = this.addButton(new C_0818095(this.width / 2 - 1 - 40 - 1 - 40 - 20, 185, 40, 20, "0") {
-            @Override
-            public void onPress() {
-                StructureBlockScreen.this.structureBlock.setRotation(BlockRotation.NONE);
-                StructureBlockScreen.this.updateRotationButtons();
-            }
-        });
-        this.rot90Button = this.addButton(new C_0818095(this.width / 2 - 1 - 40 - 20, 185, 40, 20, "90") {
-            @Override
-            public void onPress() {
-                StructureBlockScreen.this.structureBlock.setRotation(BlockRotation.CLOCKWISE_90);
-                StructureBlockScreen.this.updateRotationButtons();
-            }
-        });
-        this.rot180Button = this.addButton(new C_0818095(this.width / 2 + 1 + 20, 185, 40, 20, "180") {
-            @Override
-            public void onPress() {
-                StructureBlockScreen.this.structureBlock.setRotation(BlockRotation.CLOCKWISE_180);
-                StructureBlockScreen.this.updateRotationButtons();
-            }
-        });
-        this.rot270Button = this.addButton(new C_0818095(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20, "270") {
-            @Override
-            public void onPress() {
-                StructureBlockScreen.this.structureBlock.setRotation(BlockRotation.COUNTERCLOCKWISE_90);
-                StructureBlockScreen.this.updateRotationButtons();
-            }
-        });
+            this.cycleMirror();
+        }));
+        this.showAirToggle = this.addButton(new C_0818095(this.width / 2 + 4 + 100, 80, 50, 20, "SHOWAIR", c_0818095 -> {
+            this.structureBlock.setShowAir(!this.structureBlock.showAir());
+            this.toggleShowAir();
+        }));
+        this.boundingBoxToggle = this.addButton(new C_0818095(this.width / 2 + 4 + 100, 80, 50, 20, "SHOWBB", c_0818095 -> {
+            this.structureBlock.setShowBoundingBox(!this.structureBlock.showBoundingBox());
+            this.toggleBoundingBox();
+        }));
+        this.rot0Button = this.addButton(new C_0818095(this.width / 2 - 1 - 40 - 1 - 40 - 20, 185, 40, 20, "0", c_0818095 -> {
+            this.structureBlock.setRotation(BlockRotation.NONE);
+            this.updateRotationButtons();
+        }));
+        this.rot90Button = this.addButton(new C_0818095(this.width / 2 - 1 - 40 - 20, 185, 40, 20, "90", c_0818095 -> {
+            this.structureBlock.setRotation(BlockRotation.CLOCKWISE_90);
+            this.updateRotationButtons();
+        }));
+        this.rot180Button = this.addButton(new C_0818095(this.width / 2 + 1 + 20, 185, 40, 20, "180", c_0818095 -> {
+            this.structureBlock.setRotation(BlockRotation.CLOCKWISE_180);
+            this.updateRotationButtons();
+        }));
+        this.rot270Button = this.addButton(new C_0818095(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20, "270", c_0818095 -> {
+            this.structureBlock.setRotation(BlockRotation.COUNTERCLOCKWISE_90);
+            this.updateRotationButtons();
+        }));
         this.nameField = new TextFieldWidget(this.font, this.width / 2 - 152, 40, 300, 20) {
             @Override
             public boolean charTyped(char c, int i) {
@@ -497,7 +455,7 @@ public class StructureBlockScreen extends Screen {
     public void render(int i, int j, float f) {
         this.renderBackground();
         StructureBlockMode structureBlockMode = this.structureBlock.getMode();
-        this.drawCenteredString(this.font, I18n.translate(Blocks.STRUCTURE_BLOCK.getTranslationKey()), this.width / 2, 10, 16777215);
+        this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 10, 16777215);
         if (structureBlockMode != StructureBlockMode.DATA) {
             this.drawString(this.font, I18n.translate("structure_block.structure_name"), this.width / 2 - 153, 30, 10526880);
             this.nameField.render(i, j, f);

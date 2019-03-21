@@ -9,15 +9,16 @@ import net.minecraft.unmapped.C_0818095;
 
 @Environment(EnvType.CLIENT)
 public class SleepingChatScreen extends ChatScreen {
+    public SleepingChatScreen() {
+        super("");
+    }
+
     @Override
     protected void init() {
         super.init();
-        this.addButton(new C_0818095(this.width / 2 - 100, this.height - 40, I18n.translate("multiplayer.stopSleeping")) {
-            @Override
-            public void onPress() {
-                SleepingChatScreen.this.stopSleeping();
-            }
-        });
+        this.addButton(
+            new C_0818095(this.width / 2 - 100, this.height - 40, 200, 20, I18n.translate("multiplayer.stopSleeping"), c_0818095 -> this.stopSleeping())
+        );
     }
 
     @Override

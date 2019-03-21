@@ -41,7 +41,6 @@ import net.minecraft.util.registry.Registry;
 @Environment(EnvType.CLIENT)
 public class StatsScreen extends Screen implements StatsListener {
     protected final Screen parent;
-    protected String title = "Select world";
     private StatsScreen.C_9162207 generalStats;
     private StatsScreen.C_2569618 itemStats;
     private StatsScreen.C_0931888 mobStats;
@@ -51,13 +50,13 @@ public class StatsScreen extends Screen implements StatsListener {
     private boolean downloadingStats = true;
 
     public StatsScreen(Screen screen, PlayerStats playerStats) {
+        super(new TranslatableText("gui.stats"));
         this.parent = screen;
         this.stats = playerStats;
     }
 
     @Override
     protected void init() {
-        this.title = I18n.translate("gui.stats");
         this.downloadingStats = true;
         this.minecraft.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.REQUEST_STATS));
     }
@@ -69,30 +68,18 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     public void addButtons() {
-        this.addButton(new C_0818095(this.width / 2 - 100, this.height - 28, I18n.translate("gui.done")) {
-            @Override
-            public void onPress() {
-                StatsScreen.this.minecraft.openScreen(StatsScreen.this.parent);
-            }
-        });
-        this.addButton(new C_0818095(this.width / 2 - 120, this.height - 52, 80, 20, I18n.translate("stat.generalButton")) {
-            @Override
-            public void onPress() {
-                StatsScreen.this.m_4156142(StatsScreen.this.generalStats);
-            }
-        });
-        C_0818095 c_0818095 = this.addButton(new C_0818095(this.width / 2 - 40, this.height - 52, 80, 20, I18n.translate("stat.itemsButton")) {
-            @Override
-            public void onPress() {
-                StatsScreen.this.m_4156142(StatsScreen.this.itemStats);
-            }
-        });
-        C_0818095 c_08180952 = this.addButton(new C_0818095(this.width / 2 + 40, this.height - 52, 80, 20, I18n.translate("stat.mobsButton")) {
-            @Override
-            public void onPress() {
-                StatsScreen.this.m_4156142(StatsScreen.this.mobStats);
-            }
-        });
+        this.addButton(
+            new C_0818095(this.width / 2 - 100, this.height - 28, 200, 20, I18n.translate("gui.done"), c_0818095x -> this.minecraft.openScreen(this.parent))
+        );
+        this.addButton(
+            new C_0818095(this.width / 2 - 120, this.height - 52, 80, 20, I18n.translate("stat.generalButton"), c_0818095x -> this.m_4156142(this.generalStats))
+        );
+        C_0818095 c_0818095 = this.addButton(
+            new C_0818095(this.width / 2 - 40, this.height - 52, 80, 20, I18n.translate("stat.itemsButton"), c_0818095x -> this.m_4156142(this.itemStats))
+        );
+        C_0818095 c_08180952 = this.addButton(
+            new C_0818095(this.width / 2 + 40, this.height - 52, 80, 20, I18n.translate("stat.mobsButton"), c_0818095x -> this.m_4156142(this.mobStats))
+        );
         if (this.itemStats.children().isEmpty()) {
             c_0818095.active = false;
         }
@@ -116,7 +103,7 @@ public class StatsScreen extends Screen implements StatsListener {
             );
         } else {
             this.m_8386293().render(i, j, f);
-            this.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
+            this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 20, 16777215);
             super.render(i, j, f);
         }
     }

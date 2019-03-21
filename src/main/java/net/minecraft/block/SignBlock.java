@@ -74,7 +74,7 @@ public abstract class SignBlock extends BlockWithBlockEntity implements C_143523
         if (blockEntity instanceof SignBlockEntity) {
             SignBlockEntity signBlockEntity = (SignBlockEntity)blockEntity;
             ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-            if (itemStack.getItem() instanceof DyeItem && playerEntity.abilities.creativeMode) {
+            if (itemStack.getItem() instanceof DyeItem && playerEntity.abilities.canModifyWorld) {
                 boolean bl = signBlockEntity.m_4172783(((DyeItem)itemStack.getItem()).getColor());
                 if (bl && !playerEntity.isCreative()) {
                     itemStack.decrease(1);

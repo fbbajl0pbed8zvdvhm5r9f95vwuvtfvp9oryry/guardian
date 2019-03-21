@@ -89,12 +89,17 @@ public class LeavesBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        BlockPos blockPos2 = blockPos.down();
-        if (world.isRaining(blockPos.up()) && !world.getBlockState(blockPos2).isFullBlock(world, blockPos2) && random.nextInt(15) == 1) {
-            double d = blockPos.getX() + random.nextFloat();
-            double e = blockPos.getY() - 0.05;
-            double f = blockPos.getZ() + random.nextFloat();
-            world.addParticle(ParticleTypes.DRIPPING_WATER, d, e, f, 0.0, 0.0, 0.0);
+        if (world.isRaining(blockPos.up())) {
+            if (random.nextInt(15) == 1) {
+                BlockPos blockPos2 = blockPos.down();
+                BlockState blockState2 = world.getBlockState(blockPos2);
+                if (!blockState2.hasAmbientOcclusion() || !Block.isFaceFull(blockState2.getOcclusionShape(world, blockPos2), Direction.UP)) {
+                    double d = blockPos.getX() + random.nextFloat();
+                    double e = blockPos.getY() - 0.05;
+                    double f = blockPos.getZ() + random.nextFloat();
+                    world.addParticle(ParticleTypes.DRIPPING_WATER, d, e, f, 0.0, 0.0, 0.0);
+                }
+            }
         }
     }
 

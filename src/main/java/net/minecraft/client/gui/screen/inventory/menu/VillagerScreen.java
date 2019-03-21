@@ -39,29 +39,23 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
         super.init();
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
-        this.buttonForward = this.addButton(new VillagerScreen.PaginationButton(i + 120 + 27, j + 24 - 1, true) {
-            @Override
-            public void onPress() {
-                VillagerScreen.this.currentPage++;
-                TradeOffers tradeOffers = VillagerScreen.this.menu.m_5281913();
-                if (tradeOffers != null && VillagerScreen.this.currentPage >= tradeOffers.size()) {
-                    VillagerScreen.this.currentPage = tradeOffers.size() - 1;
-                }
-
-                VillagerScreen.this.m_8591688();
+        this.buttonForward = this.addButton(new VillagerScreen.PaginationButton(i + 120 + 27, j + 24 - 1, true, c_0818095 -> {
+            this.currentPage++;
+            TradeOffers tradeOffers = this.menu.m_5281913();
+            if (tradeOffers != null && this.currentPage >= tradeOffers.size()) {
+                this.currentPage = tradeOffers.size() - 1;
             }
-        });
-        this.buttonBack = this.addButton(new VillagerScreen.PaginationButton(i + 36 - 19, j + 24 - 1, false) {
-            @Override
-            public void onPress() {
-                VillagerScreen.this.currentPage--;
-                if (VillagerScreen.this.currentPage < 0) {
-                    VillagerScreen.this.currentPage = 0;
-                }
 
-                VillagerScreen.this.m_8591688();
+            this.m_8591688();
+        }));
+        this.buttonBack = this.addButton(new VillagerScreen.PaginationButton(i + 36 - 19, j + 24 - 1, false, c_0818095 -> {
+            this.currentPage--;
+            if (this.currentPage < 0) {
+                this.currentPage = 0;
             }
-        });
+
+            this.m_8591688();
+        }));
         this.buttonForward.active = false;
         this.buttonBack.active = false;
     }
@@ -70,7 +64,7 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
     protected void renderLabels(int i, int j) {
         int k = this.menu.m_0666496();
         if (k > 0 && k <= 5 && this.menu.m_5484774()) {
-            String string = this.f_5314249.getFormattedString();
+            String string = this.title.getFormattedString();
             String string2 = "- " + I18n.translate("merchant.level." + k);
             int l = this.font.getWidth(string);
             int m = this.font.getWidth(string2);
@@ -80,7 +74,7 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
             this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
             this.font.draw(string2, o + l + 3, 6.0F, 4210752);
         } else {
-            String string3 = this.f_5314249.getFormattedString();
+            String string3 = this.title.getFormattedString();
             this.font.draw(string3, this.backgroundWidth / 2 - this.font.getWidth(string3) / 2, 6.0F, 4210752);
             this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
         }
@@ -206,11 +200,11 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
     }
 
     @Environment(EnvType.CLIENT)
-    abstract static class PaginationButton extends C_0818095 {
+    static class PaginationButton extends C_0818095 {
         private final boolean hasHeight;
 
-        public PaginationButton(int i, int j, boolean bl) {
-            super(i, j, 12, 19, "");
+        public PaginationButton(int i, int j, boolean bl, C_0818095.C_6298894 c_6298894) {
+            super(i, j, 12, 19, "", c_6298894);
             this.hasHeight = bl;
         }
 

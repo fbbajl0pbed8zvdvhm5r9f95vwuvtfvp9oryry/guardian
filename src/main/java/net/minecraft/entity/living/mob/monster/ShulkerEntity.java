@@ -222,12 +222,12 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             }
 
             BlockPos blockPos2 = blockPos.offset(this.getAttachedFace());
-            if (!this.world.isSolidBlockingCube(blockPos2)) {
+            if (!this.world.isSolidBlockingCube(blockPos2, this)) {
                 boolean bl = false;
 
                 for (Direction direction3 : Direction.values()) {
                     blockPos2 = blockPos.offset(direction3);
-                    if (this.world.isSolidBlockingCube(blockPos2)) {
+                    if (this.world.isSolidBlockingCube(blockPos2, this)) {
                         this.syncedData.set(ATTACH_FACE, direction3);
                         bl = true;
                         break;
@@ -240,7 +240,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             }
 
             BlockPos blockPos3 = blockPos.offset(this.getAttachedFace().getOpposite());
-            if (this.world.isSolidBlockingCube(blockPos3)) {
+            if (this.world.isSolidBlockingCube(blockPos3, this)) {
                 this.tryTeleport();
             }
         }
@@ -328,7 +328,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                     boolean bl = false;
 
                     for (Direction direction : Direction.values()) {
-                        if (this.world.isSolidBlockingCube(blockPos2.offset(direction))) {
+                        if (this.world.isSolidBlockingCube(blockPos2.offset(direction), this)) {
                             this.syncedData.set(ATTACH_FACE, direction);
                             bl = true;
                             break;

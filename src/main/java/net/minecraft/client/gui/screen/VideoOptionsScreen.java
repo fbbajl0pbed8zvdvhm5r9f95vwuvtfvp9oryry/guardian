@@ -6,12 +6,12 @@ import net.minecraft.client.gui.widget.OptionListWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
 
 @Environment(EnvType.CLIENT)
 public class VideoOptionsScreen extends Screen {
     private final Screen parent;
-    protected String title = "Video Settings";
     private final GameOptions options;
     private OptionListWidget listWidget;
     private static final Option[] VIDEO_OPTIONS = new Option[]{
@@ -33,21 +33,18 @@ public class VideoOptionsScreen extends Screen {
     };
 
     public VideoOptionsScreen(Screen screen, GameOptions gameOptions) {
+        super(new TranslatableText("options.videoTitle"));
         this.parent = screen;
         this.options = gameOptions;
     }
 
     @Override
     protected void init() {
-        this.title = I18n.translate("options.videoTitle");
-        this.addButton(new C_0818095(this.width / 2 - 100, this.height - 27, I18n.translate("gui.done")) {
-            @Override
-            public void onPress() {
-                VideoOptionsScreen.this.minecraft.options.save();
-                VideoOptionsScreen.this.minecraft.window.changeFullscreenVideoMode();
-                VideoOptionsScreen.this.minecraft.openScreen(VideoOptionsScreen.this.parent);
-            }
-        });
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height - 27, 200, 20, I18n.translate("gui.done"), c_0818095 -> {
+            this.minecraft.options.save();
+            this.minecraft.window.changeFullscreenVideoMode();
+            this.minecraft.openScreen(this.parent);
+        }));
         this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
         this.children.add(this.listWidget);
     }
@@ -93,7 +90,7 @@ public class VideoOptionsScreen extends Screen {
     public void render(int i, int j, float f) {
         this.renderBackground();
         this.listWidget.render(i, j, f);
-        this.drawCenteredString(this.font, this.title, this.width / 2, 5, 16777215);
+        this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 5, 16777215);
         super.render(i, j, f);
     }
 }

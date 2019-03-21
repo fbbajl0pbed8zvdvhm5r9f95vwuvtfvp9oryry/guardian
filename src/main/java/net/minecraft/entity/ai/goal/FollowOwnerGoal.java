@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
-import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ai.pathing.AirPathNavigation;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
@@ -11,12 +10,11 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 
 public class FollowOwnerGoal extends Goal {
-    private final TameableEntity pet;
+    protected final TameableEntity pet;
     private LivingEntity owner;
     protected final WorldView world;
     private final double speed;
@@ -96,7 +94,7 @@ public class FollowOwnerGoal extends Goal {
 
                             for (int l = 0; l <= 4; l++) {
                                 for (int m = 0; m <= 4; m++) {
-                                    if ((l < 1 || m < 1 || l > 3 || m > 3) && this.canTeleportTo(i, j, k, l, m)) {
+                                    if ((l < 1 || m < 1 || l > 3 || m > 3) && this.canTeleportTo(new BlockPos(i + l, k - 1, j + m))) {
                                         this.pet.setPositionAndAngles(i + l + 0.5F, k, j + m + 0.5F, this.pet.yaw, this.pet.pitch);
                                         this.navigation.stop();
                                         return;
@@ -110,10 +108,9 @@ public class FollowOwnerGoal extends Goal {
         }
     }
 
-    protected boolean canTeleportTo(int i, int j, int k, int l, int m) {
-        BlockPos blockPos = new BlockPos(i + l, k - 1, j + m);
+    protected boolean canTeleportTo(BlockPos blockPos) {
         BlockState blockState = this.world.getBlockState(blockPos);
-        return Block.isFaceFull(blockState.getCollisionShape(this.world, blockPos), Direction.DOWN)
+        return blockState.isFullBlock(this.world, blockPos, this.pet)
             && blockState.canSpawn(this.pet)
             && this.world.isAir(blockPos.up())
             && this.world.isAir(blockPos.up(2));

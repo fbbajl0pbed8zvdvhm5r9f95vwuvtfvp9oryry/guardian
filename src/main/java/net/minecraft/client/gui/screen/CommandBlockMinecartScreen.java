@@ -21,6 +21,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.command.SuggestionProvider;
@@ -48,6 +49,10 @@ public abstract class CommandBlockMinecartScreen extends Screen {
     protected CommandBlockMinecartScreen.SuggestionsList suggestions;
     private boolean keepSuggestions;
 
+    public CommandBlockMinecartScreen() {
+        super(NarratorChatListener.f_9799699);
+    }
+
     @Override
     public void tick() {
         this.input.tick();
@@ -60,26 +65,17 @@ public abstract class CommandBlockMinecartScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.doneButton = this.addButton(new C_0818095(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")) {
-            @Override
-            public void onPress() {
-                CommandBlockMinecartScreen.this.updateCommandOutput();
-            }
-        });
-        this.cancelButton = this.addButton(new C_0818095(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")) {
-            @Override
-            public void onPress() {
-                CommandBlockMinecartScreen.this.m_2295116();
-            }
-        });
-        this.toggleOutputButton = this.addButton(new C_0818095(this.width / 2 + 150 - 20, this.getPrevY(), 20, 20, "O") {
-            @Override
-            public void onPress() {
-                CommandExecutor commandExecutor = CommandBlockMinecartScreen.this.getCommandExecutor();
-                commandExecutor.setTrackOutput(!commandExecutor.trackOutput());
-                CommandBlockMinecartScreen.this.updateToggleOutputButton();
-            }
-        });
+        this.doneButton = this.addButton(
+            new C_0818095(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done"), c_0818095 -> this.updateCommandOutput())
+        );
+        this.cancelButton = this.addButton(
+            new C_0818095(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel"), c_0818095 -> this.m_2295116())
+        );
+        this.toggleOutputButton = this.addButton(new C_0818095(this.width / 2 + 150 - 20, this.getPrevY(), 20, 20, "O", c_0818095 -> {
+            CommandExecutor commandExecutor = this.getCommandExecutor();
+            commandExecutor.setTrackOutput(!commandExecutor.trackOutput());
+            this.updateToggleOutputButton();
+        }));
         this.input = new TextFieldWidget(this.font, this.width / 2 - 150, 50, 300, 20);
         this.input.setMaxLength(32500);
         this.input.setFormatter(this::m_1473961);

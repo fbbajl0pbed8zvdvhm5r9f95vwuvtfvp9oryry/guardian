@@ -467,7 +467,7 @@ public class WorldChunk implements ChunkAccess {
         this.dirty = true;
     }
 
-    public void getEntities(@Nullable Entity entity, Box box, List<Entity> list, Predicate<? super Entity> predicate) {
+    public void getEntities(@Nullable Entity entity, Box box, List<Entity> list, @Nullable Predicate<? super Entity> predicate) {
         int i = MathHelper.floor((box.minY - 2.0) / 16.0);
         int j = MathHelper.floor((box.maxY + 2.0) / 16.0);
         i = MathHelper.clamp(i, 0, this.entities.length - 1);

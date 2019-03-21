@@ -16,6 +16,8 @@ import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
@@ -731,9 +733,10 @@ public class ServerWorld extends World {
 
     public List<Entity> m_2635271(@Nullable EntityType<?> entityType, Predicate<? super Entity> predicate) {
         List<Entity> list = Lists.newArrayList();
+        ServerChunkCache serverChunkCache = this.getChunkSource();
 
         for (Entity entity : this.f_0274293.values()) {
-            if ((entityType == null || entity.getType() == entityType) && predicate.test(entity)) {
+            if ((entityType == null || entity.getType() == entityType) && serverChunkCache.m_9814056(entity) && predicate.test(entity)) {
                 list.add(entity);
             }
         }
@@ -1289,14 +1292,18 @@ public class ServerWorld extends World {
     @Override
     public void m_4928540(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
         BlockPos blockPos2 = blockPos.immutable();
-        C_4402181.m_7419381(blockState).ifPresent(c_4402181 -> this.getServer().execute(() -> {
-            this.m_4612032().m_9396955(blockPos2);
-            C_2992739.m_3370770(this, blockPos2);
-        }));
-        C_4402181.m_7419381(blockState2).ifPresent(c_4402181 -> this.getServer().execute(() -> {
-            this.m_4612032().m_1809123(blockPos2, c_4402181);
-            C_2992739.m_4161291(this, blockPos2);
-        }));
+        Optional<C_4402181> optional = C_4402181.m_7419381(blockState);
+        Optional<C_4402181> optional2 = C_4402181.m_7419381(blockState2);
+        if (!Objects.equals(optional, optional2)) {
+            optional.ifPresent(c_4402181 -> this.getServer().execute(() -> {
+                this.m_4612032().m_9396955(blockPos2);
+                C_2992739.m_3370770(this, blockPos2);
+            }));
+            optional2.ifPresent(c_4402181 -> this.getServer().execute(() -> {
+                this.m_4612032().m_1809123(blockPos2, c_4402181);
+                C_2992739.m_4161291(this, blockPos2);
+            }));
+        }
     }
 
     public C_6863048 m_4612032() {

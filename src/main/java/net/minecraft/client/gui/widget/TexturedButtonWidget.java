@@ -8,14 +8,14 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_0818095;
 
 @Environment(EnvType.CLIENT)
-public abstract class TexturedButtonWidget extends C_0818095 {
+public class TexturedButtonWidget extends C_0818095 {
     private final Identifier texture;
     private final int u;
     private final int v;
     private final int hoveredOffsetV;
 
-    public TexturedButtonWidget(int i, int j, int k, int l, int m, int n, int o, Identifier identifier) {
-        super(i, j, k, l, "");
+    public TexturedButtonWidget(int i, int j, int k, int l, int m, int n, int o, Identifier identifier, C_0818095.C_6298894 c_6298894) {
+        super(i, j, k, l, "", c_6298894);
         this.u = m;
         this.v = n;
         this.hoveredOffsetV = o;

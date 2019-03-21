@@ -4,14 +4,19 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
+import net.minecraft.client.sound.system.SoundManager;
+import net.minecraft.sound.SoundEvents;
 
 @Environment(EnvType.CLIENT)
-abstract class C_7331599 extends C_0818095 {
+public class C_7331599 extends C_0818095 {
     private final boolean f_7333806;
+    private final boolean f_4489925;
 
-    public C_7331599(int i, int j, boolean bl) {
-        super(i, j, 23, 13, "");
+    public C_7331599(int i, int j, boolean bl, C_0818095.C_6298894 c_6298894, boolean bl2) {
+        super(i, j, 23, 13, "", c_6298894);
         this.f_7333806 = bl;
+        this.f_4489925 = bl2;
     }
 
     @Override
@@ -29,6 +34,13 @@ abstract class C_7331599 extends C_0818095 {
         }
 
         this.blit(this.x, this.y, k, l, 23, 13);
+    }
+
+    @Override
+    public void playDownSound(SoundManager soundManager) {
+        if (this.f_4489925) {
+            soundManager.play(SimpleSoundInstance.of(SoundEvents.f_7289514, 1.0F));
+        }
     }
 }
 

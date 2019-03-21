@@ -3,24 +3,30 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.LiteralText;
 import net.minecraft.unmapped.C_0818095;
 
 @Environment(EnvType.CLIENT)
 public class OutOfMemoryScreen extends Screen {
+    public OutOfMemoryScreen() {
+        super(new LiteralText("Out of memory!"));
+    }
+
     @Override
     protected void init() {
-        this.addButton(new C_0818095(this.width / 2 - 155, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.toTitle")) {
-            @Override
-            public void onPress() {
-                OutOfMemoryScreen.this.minecraft.openScreen(new TitleScreen());
-            }
-        });
-        this.addButton(new C_0818095(this.width / 2 - 155 + 160, this.height / 4 + 120 + 12, 150, 20, I18n.translate("menu.quit")) {
-            @Override
-            public void onPress() {
-                OutOfMemoryScreen.this.minecraft.stop();
-            }
-        });
+        this.addButton(
+            new C_0818095(
+                this.width / 2 - 155,
+                this.height / 4 + 120 + 12,
+                150,
+                20,
+                I18n.translate("gui.toTitle"),
+                c_0818095 -> this.minecraft.openScreen(new TitleScreen())
+            )
+        );
+        this.addButton(
+            new C_0818095(this.width / 2 - 155 + 160, this.height / 4 + 120 + 12, 150, 20, I18n.translate("menu.quit"), c_0818095 -> this.minecraft.stop())
+        );
     }
 
     @Override
@@ -31,7 +37,7 @@ public class OutOfMemoryScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.font, "Out of memory!", this.width / 2, this.height / 4 - 60 + 20, 16777215);
+        this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, this.height / 4 - 60 + 20, 16777215);
         this.drawString(this.font, "Minecraft has run out of memory.", this.width / 2 - 140, this.height / 4 - 60 + 60 + 0, 10526880);
         this.drawString(this.font, "This could be caused by a bug in the game or by the", this.width / 2 - 140, this.height / 4 - 60 + 60 + 18, 10526880);
         this.drawString(this.font, "Java Virtual Machine not being allocated enough", this.width / 2 - 140, this.height / 4 - 60 + 60 + 27, 10526880);

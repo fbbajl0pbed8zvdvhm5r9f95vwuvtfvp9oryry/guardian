@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.world;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -10,7 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.widget.EntryListWidget;
-import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.storage.WorldSaveInfo;
 import net.minecraft.world.storage.WorldStorageSource;
@@ -54,7 +55,7 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
                 this.f_8436787 = worldStorageSource.getAll();
             } catch (WorldStorageException worldStorageException) {
                 LOGGER.error("Couldn't load level list", worldStorageException);
-                this.minecraft.openScreen(new FatalErrorScreen(I18n.translate("selectWorld.unable_to_load"), worldStorageException.getMessage()));
+                this.minecraft.openScreen(new FatalErrorScreen(new TranslatableText("selectWorld.unable_to_load"), worldStorageException.getMessage()));
                 return;
             }
 
@@ -87,17 +88,15 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
 
     public void select(int i) {
         this.selected = i;
-        this.screen.updateButtons(this.getSelected());
+        this.screen.m_4849118(this.getSelected().isPresent());
     }
 
     @Override
     protected void moveSelection(int i) {
         this.selected = MathHelper.clamp(this.selected + i, 0, this.getItemCount() - 1);
-        if (this.getSelected() != null) {
-            this.m_2598063(this.getSelected());
-        }
-
-        this.screen.updateButtons(this.getSelected());
+        Optional<WorldSelectionEntry> optional = this.getSelected();
+        optional.ifPresent(this::m_2598063);
+        this.screen.m_4849118(optional.isPresent());
     }
 
     @Override
@@ -110,9 +109,8 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
         return i == this.selected;
     }
 
-    @Nullable
-    public WorldSelectionEntry getSelected() {
-        return this.selected >= 0 && this.selected < this.getItemCount() ? this.children().get(this.selected) : null;
+    public Optional<WorldSelectionEntry> getSelected() {
+        return this.selected >= 0 && this.selected < this.getItemCount() ? Optional.of(this.children().get(this.selected)) : Optional.empty();
     }
 
     public SelectWorldScreen getScreen() {
@@ -121,9 +119,9 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
 
     @Override
     public void onFocusChanged(boolean bl) {
-        if (bl && this.getSelected() == null && this.getItemCount() > 0) {
+        if (bl && !this.getSelected().isPresent() && this.getItemCount() > 0) {
             this.selected = 0;
-            this.screen.updateButtons(this.getSelected());
+            this.screen.m_4849118(false);
         }
     }
 }

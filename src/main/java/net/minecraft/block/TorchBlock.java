@@ -3,11 +3,12 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -42,11 +43,8 @@ public class TorchBlock extends Block {
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState2 = worldView.getBlockState(blockPos2);
         Block block = blockState2.getBlock();
-        boolean bl = block.is(BlockTags.f_1995398)
-            || block instanceof StainedGlassBlock
-            || block == Blocks.GLASS
-            || block.is(BlockTags.f_7578940)
-            || blockState2.isFullBlock(worldView, blockPos2);
+        VoxelShape voxelShape = blockState2.getCollisionShape(worldView, blockPos2).getFaceShape(Direction.UP);
+        boolean bl = !VoxelShapes.overlap(FLOOR_SHAPE, voxelShape, BooleanOp.ONLY_FIRST);
         return bl && block != Blocks.END_GATEWAY;
     }
 

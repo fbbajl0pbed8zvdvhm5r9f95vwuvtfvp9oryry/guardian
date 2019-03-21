@@ -13,6 +13,7 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
 import net.minecraft.unmapped.C_4641001;
 
@@ -24,18 +25,14 @@ public class SignEditScreen extends Screen {
     private C_4641001 doneButton;
 
     public SignEditScreen(SignBlockEntity signBlockEntity) {
+        super(new TranslatableText("sign.edit"));
         this.sign = signBlockEntity;
     }
 
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 120, I18n.translate("gui.done")) {
-            @Override
-            public void onPress() {
-                SignEditScreen.this.m_4140510();
-            }
-        });
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 120, 200, 20, I18n.translate("gui.done"), c_0818095 -> this.m_4140510()));
         this.sign.setEditable(false);
         this.doneButton = new C_4641001(
             this.minecraft, () -> this.sign.getLine(this.row).getString(), string -> this.sign.setLine(this.row, new LiteralText(string)), 90
@@ -94,7 +91,7 @@ public class SignEditScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.font, I18n.translate("sign.edit"), this.width / 2, 40, 16777215);
+        this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 40, 16777215);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.pushMatrix();
         GlStateManager.translatef(this.width / 2, 0.0F, 50.0F);

@@ -326,7 +326,9 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         @Override
         protected boolean isValidTarget(WorldView worldView, BlockPos blockPos) {
             BlockPos blockPos2 = blockPos.up();
-            return worldView.isAir(blockPos2) && worldView.isAir(blockPos2.up()) ? worldView.getBlockState(blockPos).isFullBlock(worldView, blockPos) : false;
+            return worldView.isAir(blockPos2) && worldView.isAir(blockPos2.up())
+                ? worldView.getBlockState(blockPos).isFullBlock(worldView, blockPos, this.downed)
+                : false;
         }
 
         @Override

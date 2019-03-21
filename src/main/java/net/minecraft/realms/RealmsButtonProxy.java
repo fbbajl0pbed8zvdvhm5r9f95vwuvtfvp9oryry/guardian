@@ -9,13 +9,8 @@ import net.minecraft.unmapped.C_0818095;
 public class RealmsButtonProxy extends C_0818095 implements RealmsAbstractButtonProxy<RealmsButton> {
     private final RealmsButton button;
 
-    public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, String string) {
-        super(i, j, string);
-        this.button = realmsButton;
-    }
-
-    public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, String string, int k, int l) {
-        super(i, j, k, l, string);
+    public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, String string, int k, int l, C_0818095.C_6298894 c_6298894) {
+        super(i, j, k, l, string, c_6298894);
         this.button = realmsButton;
     }
 
@@ -54,7 +49,7 @@ public class RealmsButtonProxy extends C_0818095 implements RealmsAbstractButton
     }
 
     @Override
-    public void onPress() {
+    public void onClick(double d, double e) {
         this.button.onPress();
     }
 

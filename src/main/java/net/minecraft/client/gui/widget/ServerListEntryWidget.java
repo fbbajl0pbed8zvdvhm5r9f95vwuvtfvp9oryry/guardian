@@ -13,6 +13,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerServerListWidget;
@@ -21,6 +22,7 @@ import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import org.apache.commons.lang3.Validate;
@@ -248,6 +250,7 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_6890414
             this.screen.connect();
         }
 
+        NarratorChatListener.INSTANCE.m_5113231(new TranslatableText("narrator.select", this.entry.name).getString());
         this.lastMouseClickedTime = Utils.getTimeMillis();
         return false;
     }

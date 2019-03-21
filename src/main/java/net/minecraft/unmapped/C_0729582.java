@@ -8,12 +8,10 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.sound.instance.SimpleSoundInstance;
-import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -21,7 +19,6 @@ import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
@@ -49,13 +46,20 @@ public class C_0729582 extends Screen {
     private int f_0570116 = -1;
     private C_7331599 f_9253208;
     private C_7331599 f_1016233;
+    private final boolean f_4479548;
 
     public C_0729582(C_0729582.C_6940260 c_6940260) {
-        this.f_7136897 = c_6940260;
+        this(c_6940260, true);
     }
 
     public C_0729582() {
-        this(f_1104380);
+        this(f_1104380, false);
+    }
+
+    private C_0729582(C_0729582.C_6940260 c_6940260, boolean bl) {
+        super(NarratorChatListener.f_9799699);
+        this.f_7136897 = c_6940260;
+        this.f_4479548 = bl;
     }
 
     public void m_0129542(C_0729582.C_6940260 c_6940260) {
@@ -88,39 +92,14 @@ public class C_0729582 extends Screen {
     }
 
     protected void m_9521805() {
-        this.addButton(new C_0818095(this.width / 2 - 100, 196, 200, 20, I18n.translate("gui.done")) {
-            @Override
-            public void onPress() {
-                C_0729582.this.minecraft.openScreen(null);
-            }
-        });
+        this.addButton(new C_0818095(this.width / 2 - 100, 196, 200, 20, I18n.translate("gui.done"), c_0818095 -> this.minecraft.openScreen(null)));
     }
 
     protected void m_6529004() {
         int i = (this.width - 192) / 2;
         int j = 2;
-        this.f_9253208 = this.addButton(new C_7331599(i + 116, 159, true) {
-            @Override
-            public void onPress() {
-                C_0729582.this.m_6756277();
-            }
-
-            @Override
-            public void playDownSound(SoundManager soundManager) {
-                C_0729582.this.m_2467892();
-            }
-        });
-        this.f_1016233 = this.addButton(new C_7331599(i + 43, 159, false) {
-            @Override
-            public void onPress() {
-                C_0729582.this.m_5068666();
-            }
-
-            @Override
-            public void playDownSound(SoundManager soundManager) {
-                C_0729582.this.m_2467892();
-            }
-        });
+        this.f_9253208 = this.addButton(new C_7331599(i + 116, 159, true, c_0818095 -> this.m_6756277(), this.f_4479548));
+        this.f_1016233 = this.addButton(new C_7331599(i + 43, 159, false, c_0818095 -> this.m_5068666(), this.f_4479548));
         this.m_8821732();
     }
 
@@ -284,10 +263,6 @@ public class C_0729582 extends Screen {
         }
 
         return builder.build();
-    }
-
-    protected void m_2467892() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.of(SoundEvents.f_7289514, 1.0F));
     }
 
     @Environment(EnvType.CLIENT)

@@ -105,8 +105,8 @@ public class ItemInHandRenderer {
         LocalClientPlayerEntity localClientPlayerEntity = this.minecraft.player;
         float g = MathHelper.m_0266501(f, localClientPlayerEntity.lastEasedPitch, localClientPlayerEntity.easedPitch);
         float h = MathHelper.m_0266501(f, localClientPlayerEntity.lastEasedYaw, localClientPlayerEntity.easedYaw);
-        GlStateManager.rotatef((localClientPlayerEntity.pitch - g) * 0.1F, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotatef((localClientPlayerEntity.yaw - h) * 0.1F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef((localClientPlayerEntity.getPitch(f) - g) * 0.1F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotatef((localClientPlayerEntity.getYaw(f) - h) * 0.1F, 0.0F, 1.0F, 0.0F);
     }
 
     private float getMapPitch(float f) {

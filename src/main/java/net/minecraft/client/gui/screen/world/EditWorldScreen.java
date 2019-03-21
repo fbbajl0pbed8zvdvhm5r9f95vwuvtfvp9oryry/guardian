@@ -31,6 +31,7 @@ public class EditWorldScreen extends Screen {
     private final String worldName;
 
     public EditWorldScreen(ConfirmationListener confirmationListener, String string) {
+        super(new TranslatableText("selectWorld.edit.title"));
         this.parent = confirmationListener;
         this.worldName = string;
     }
@@ -43,85 +44,58 @@ public class EditWorldScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        C_0818095 c_0818095 = this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 24 + 5, I18n.translate("selectWorld.edit.resetIcon")) {
-            @Override
-            public void onPress() {
-                WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
-                FileUtils.deleteQuietly(worldStorageSource.getFile(EditWorldScreen.this.worldName, "icon.png"));
-                this.active = false;
-            }
-        });
-        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 48 + 5, I18n.translate("selectWorld.edit.openFolder")) {
-            @Override
-            public void onPress() {
-                WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
-                Utils.getOS().openFile(worldStorageSource.getFile(EditWorldScreen.this.worldName, "icon.png").getParentFile());
-            }
-        });
-        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 72 + 5, I18n.translate("selectWorld.edit.backup")) {
-            @Override
-            public void onPress() {
-                WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
-                EditWorldScreen.m_9348861(worldStorageSource, EditWorldScreen.this.worldName);
-                EditWorldScreen.this.parent.confirmResult(false, 0);
-            }
-        });
-        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 96 + 5, I18n.translate("selectWorld.edit.backupFolder")) {
-            @Override
-            public void onPress() {
-                WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
-                Path path = worldStorageSource.getBackupDir();
-
-                try {
-                    Files.createDirectories(Files.exists(path) ? path.toRealPath() : path);
-                } catch (IOException iOException) {
-                    throw new RuntimeException(iOException);
-                }
-
-                Utils.getOS().openFile(path.toFile());
-            }
-        });
-        this.addButton(
-            new C_0818095(this.width / 2 - 100, this.height / 4 + 120 + 5, I18n.translate("selectWorld.edit.optimize")) {
-                @Override
-                public void onPress() {
-                    EditWorldScreen.this.minecraft
-                        .openScreen(
-                            new C_8714735(
-                                EditWorldScreen.this,
-                                bl -> {
-                                    if (bl) {
-                                        EditWorldScreen.m_9348861(EditWorldScreen.this.minecraft.getWorldStorageSource(), EditWorldScreen.this.worldName);
-                                    }
-
-                                    EditWorldScreen.this.minecraft
-                                        .openScreen(
-                                            new OptimizeWorldScreen(
-                                                EditWorldScreen.this.parent,
-                                                EditWorldScreen.this.worldName,
-                                                EditWorldScreen.this.minecraft.getWorldStorageSource()
-                                            )
-                                        );
-                                },
-                                I18n.translate("optimizeWorld.confirm.title"),
-                                I18n.translate("optimizeWorld.confirm.description")
-                            )
-                        );
-                }
-            }
+        C_0818095 c_0818095 = this.addButton(
+            new C_0818095(this.width / 2 - 100, this.height / 4 + 24 + 5, 200, 20, I18n.translate("selectWorld.edit.resetIcon"), c_0818095x -> {
+                WorldStorageSource worldStorageSourcex = this.minecraft.getWorldStorageSource();
+                FileUtils.deleteQuietly(worldStorageSourcex.getFile(this.worldName, "icon.png"));
+                c_0818095x.active = false;
+            })
         );
-        this.f_1862906 = this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 144 + 5, 98, 20, I18n.translate("selectWorld.edit.save")) {
-            @Override
-            public void onPress() {
-                EditWorldScreen.this.m_2468591();
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 48 + 5, 200, 20, I18n.translate("selectWorld.edit.openFolder"), c_0818095x -> {
+            WorldStorageSource worldStorageSourcex = this.minecraft.getWorldStorageSource();
+            Utils.getOS().openFile(worldStorageSourcex.getFile(this.worldName, "icon.png").getParentFile());
+        }));
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 72 + 5, 200, 20, I18n.translate("selectWorld.edit.backup"), c_0818095x -> {
+            WorldStorageSource worldStorageSourcex = this.minecraft.getWorldStorageSource();
+            m_9348861(worldStorageSourcex, this.worldName);
+            this.parent.confirmResult(false, 0);
+        }));
+        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 4 + 96 + 5, 200, 20, I18n.translate("selectWorld.edit.backupFolder"), c_0818095x -> {
+            WorldStorageSource worldStorageSourcex = this.minecraft.getWorldStorageSource();
+            Path path = worldStorageSourcex.getBackupDir();
+
+            try {
+                Files.createDirectories(Files.exists(path) ? path.toRealPath() : path);
+            } catch (IOException iOException) {
+                throw new RuntimeException(iOException);
             }
-        });
-        this.addButton(new C_0818095(this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, I18n.translate("gui.cancel")) {
-            @Override
-            public void onPress() {
-                EditWorldScreen.this.parent.confirmResult(false, 0);
-            }
-        });
+
+            Utils.getOS().openFile(path.toFile());
+        }));
+        this.addButton(
+            new C_0818095(
+                this.width / 2 - 100,
+                this.height / 4 + 120 + 5,
+                200,
+                20,
+                I18n.translate("selectWorld.edit.optimize"),
+                c_0818095x -> this.minecraft.openScreen(new C_8714735(this, bl -> {
+                    if (bl) {
+                        m_9348861(this.minecraft.getWorldStorageSource(), this.worldName);
+                    }
+
+                    this.minecraft.openScreen(new OptimizeWorldScreen(this.parent, this.worldName, this.minecraft.getWorldStorageSource()));
+                }, new TranslatableText("optimizeWorld.confirm.title"), new TranslatableText("optimizeWorld.confirm.description")))
+            )
+        );
+        this.f_1862906 = this.addButton(
+            new C_0818095(this.width / 2 - 100, this.height / 4 + 144 + 5, 98, 20, I18n.translate("selectWorld.edit.save"), c_0818095x -> this.m_2468591())
+        );
+        this.addButton(
+            new C_0818095(
+                this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, I18n.translate("gui.cancel"), c_0818095x -> this.parent.confirmResult(false, 0)
+            )
+        );
         c_0818095.active = this.minecraft.getWorldStorageSource().getFile(this.worldName, "icon.png").isFile();
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
         WorldData worldData = worldStorageSource.needsConversion(this.worldName);
@@ -178,7 +152,7 @@ public class EditWorldScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.font, I18n.translate("selectWorld.edit.title"), this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 20, 16777215);
         this.drawString(this.font, I18n.translate("selectWorld.enterName"), this.width / 2 - 100, 40, 10526880);
         this.searchField.render(i, j, f);
         super.render(i, j, f);

@@ -178,11 +178,6 @@ public class StairsBlock extends Block implements C_1435238 {
     }
 
     @Override
-    public boolean isFullBlock(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.get(HALF) == StairHalf.TOP;
-    }
-
-    @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         Direction direction = blockPlaceContext.getFace();
         BlockPos blockPos = blockPlaceContext.getPos();

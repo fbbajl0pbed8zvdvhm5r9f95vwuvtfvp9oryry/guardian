@@ -2,12 +2,12 @@ package net.minecraft.client.gui.screen.world;
 
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -26,6 +26,7 @@ public class SelectWorldScreen extends Screen {
     private WorldSelectionList worldList;
 
     public SelectWorldScreen(Screen screen) {
+        super(new TranslatableText("selectWorld.title"));
         this.parent = screen;
     }
 
@@ -42,7 +43,6 @@ public class SelectWorldScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.title = I18n.translate("selectWorld.title");
         this.f_8575388 = new TextFieldWidget(this.font, this.width / 2 - 100, 22, 200, 20, this.f_8575388);
         this.f_8575388.setResponder(string -> this.worldList.load(() -> string, false));
         this.worldList = new WorldSelectionList(
@@ -50,58 +50,60 @@ public class SelectWorldScreen extends Screen {
         );
         this.children.add(this.f_8575388);
         this.children.add(this.worldList);
-        this.playSelectedWorldButton = this.addButton(new C_0818095(this.width / 2 - 154, this.height - 52, 150, 20, I18n.translate("selectWorld.select")) {
-            @Override
-            public void onPress() {
-                WorldSelectionEntry worldSelectionEntry = SelectWorldScreen.this.worldList.getSelected();
-                if (worldSelectionEntry != null) {
-                    worldSelectionEntry.select();
-                }
-            }
-        });
-        this.addButton(new C_0818095(this.width / 2 + 4, this.height - 52, 150, 20, I18n.translate("selectWorld.create")) {
-            @Override
-            public void onPress() {
-                SelectWorldScreen.this.minecraft.openScreen(new CreateWorldScreen(SelectWorldScreen.this));
-            }
-        });
-        this.renameWorldButton = this.addButton(new C_0818095(this.width / 2 - 154, this.height - 28, 72, 20, I18n.translate("selectWorld.edit")) {
-            @Override
-            public void onPress() {
-                WorldSelectionEntry worldSelectionEntry = SelectWorldScreen.this.worldList.getSelected();
-                if (worldSelectionEntry != null) {
-                    worldSelectionEntry.edit();
-                }
-            }
-        });
-        this.deleteWorldButton = this.addButton(new C_0818095(this.width / 2 - 76, this.height - 28, 72, 20, I18n.translate("selectWorld.delete")) {
-            @Override
-            public void onPress() {
-                WorldSelectionEntry worldSelectionEntry = SelectWorldScreen.this.worldList.getSelected();
-                if (worldSelectionEntry != null) {
-                    worldSelectionEntry.delete();
-                }
-            }
-        });
-        this.recreateWorldButton = this.addButton(new C_0818095(this.width / 2 + 4, this.height - 28, 72, 20, I18n.translate("selectWorld.recreate")) {
-            @Override
-            public void onPress() {
-                WorldSelectionEntry worldSelectionEntry = SelectWorldScreen.this.worldList.getSelected();
-                if (worldSelectionEntry != null) {
-                    worldSelectionEntry.recreate();
-                }
-            }
-        });
-        this.addButton(new C_0818095(this.width / 2 + 82, this.height - 28, 72, 20, I18n.translate("gui.cancel")) {
-            @Override
-            public void onPress() {
-                SelectWorldScreen.this.minecraft.openScreen(SelectWorldScreen.this.parent);
-            }
-        });
-        this.playSelectedWorldButton.active = false;
-        this.deleteWorldButton.active = false;
-        this.renameWorldButton.active = false;
-        this.recreateWorldButton.active = false;
+        this.playSelectedWorldButton = this.addButton(
+            new C_0818095(
+                this.width / 2 - 154,
+                this.height - 52,
+                150,
+                20,
+                I18n.translate("selectWorld.select"),
+                c_0818095 -> this.worldList.getSelected().ifPresent(WorldSelectionEntry::select)
+            )
+        );
+        this.addButton(
+            new C_0818095(
+                this.width / 2 + 4,
+                this.height - 52,
+                150,
+                20,
+                I18n.translate("selectWorld.create"),
+                c_0818095 -> this.minecraft.openScreen(new CreateWorldScreen(this))
+            )
+        );
+        this.renameWorldButton = this.addButton(
+            new C_0818095(
+                this.width / 2 - 154,
+                this.height - 28,
+                72,
+                20,
+                I18n.translate("selectWorld.edit"),
+                c_0818095 -> this.worldList.getSelected().ifPresent(WorldSelectionEntry::edit)
+            )
+        );
+        this.deleteWorldButton = this.addButton(
+            new C_0818095(
+                this.width / 2 - 76,
+                this.height - 28,
+                72,
+                20,
+                I18n.translate("selectWorld.delete"),
+                c_0818095 -> this.worldList.getSelected().ifPresent(WorldSelectionEntry::delete)
+            )
+        );
+        this.recreateWorldButton = this.addButton(
+            new C_0818095(
+                this.width / 2 + 4,
+                this.height - 28,
+                72,
+                20,
+                I18n.translate("selectWorld.recreate"),
+                c_0818095 -> this.worldList.getSelected().ifPresent(WorldSelectionEntry::recreate)
+            )
+        );
+        this.addButton(
+            new C_0818095(this.width / 2 + 82, this.height - 28, 72, 20, I18n.translate("gui.cancel"), c_0818095 -> this.minecraft.openScreen(this.parent))
+        );
+        this.m_4849118(false);
         this.m_2748959(this.f_8575388);
     }
 
@@ -131,8 +133,7 @@ public class SelectWorldScreen extends Screen {
         this.tooltip = string;
     }
 
-    public void updateButtons(@Nullable WorldSelectionEntry worldSelectionEntry) {
-        boolean bl = worldSelectionEntry != null;
+    public void m_4849118(boolean bl) {
         this.playSelectedWorldButton.active = bl;
         this.deleteWorldButton.active = bl;
         this.renameWorldButton.active = bl;

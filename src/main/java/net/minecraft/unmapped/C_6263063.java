@@ -9,6 +9,8 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 
 public class C_6263063 extends C_0209968<LivingEntity> {
+    private static final C_8688443 f_9856709 = new C_8688443().m_6070274(16.0).m_0961017().m_5465426().m_4720291();
+
     @Override
     public void m_6918443(ServerWorld serverWorld, LivingEntity livingEntity) {
         this.f_3951183 = serverWorld.getTime();
@@ -18,7 +20,10 @@ public class C_6263063 extends C_0209968<LivingEntity> {
         list.sort(Comparator.comparingDouble(livingEntity::squaredDistanceTo));
         C_9009409<?> c_9009409 = livingEntity.m_2916169();
         c_9009409.m_4814735(C_9625670.f_4905796, list);
-        c_9009409.m_4814735(C_9625670.f_7030087, list.stream().filter(livingEntity::canSee).collect(Collectors.toList()));
+        c_9009409.m_4814735(
+            C_9625670.f_7030087,
+            list.stream().filter(livingEntity2 -> f_9856709.m_8200193(livingEntity, livingEntity2)).filter(livingEntity::canSee).collect(Collectors.toList())
+        );
     }
 
     @Override

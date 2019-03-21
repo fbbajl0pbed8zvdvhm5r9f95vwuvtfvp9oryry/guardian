@@ -7,9 +7,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.unmapped.C_0818095;
 
 @Environment(EnvType.CLIENT)
-public abstract class LanguageButton extends C_0818095 {
-    public LanguageButton(int i, int j) {
-        super(i, j, 20, 20, "");
+public class LanguageButton extends C_0818095 {
+    public LanguageButton(int i, int j, C_0818095.C_6298894 c_6298894) {
+        super(i, j, 20, 20, "", c_6298894);
     }
 
     @Override

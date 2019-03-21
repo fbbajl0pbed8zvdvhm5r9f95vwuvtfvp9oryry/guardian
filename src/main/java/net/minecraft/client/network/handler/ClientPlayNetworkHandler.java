@@ -1107,7 +1107,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         int i = inventoryMenuSlotContentS2CPacket.getSlotId();
         this.minecraft.getTutorial().onPickUpItem(itemStack);
         if (inventoryMenuSlotContentS2CPacket.getMenuId() == -1) {
-            playerEntity.inventory.setCursorItem(itemStack);
+            if (!(this.minecraft.screen instanceof CreativeInventoryScreen)) {
+                playerEntity.inventory.setCursorItem(itemStack);
+            }
         } else if (inventoryMenuSlotContentS2CPacket.getMenuId() == -2) {
             playerEntity.inventory.setItem(i, itemStack);
         } else {
@@ -1527,7 +1529,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (playerCombatS2CPacket.event == PlayerCombatS2CPacket.Event.ENTITY_DIED) {
             Entity entity = this.world.getEntity(playerCombatS2CPacket.playerId);
             if (entity == this.minecraft.player) {
-                this.minecraft.openScreen(new DeathScreen(playerCombatS2CPacket.message));
+                this.minecraft.openScreen(new DeathScreen(playerCombatS2CPacket.message, this.world.getData().isHardcore()));
             }
         }
     }
@@ -1745,7 +1747,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
                         ServerList.update(serverListEntryx);
                         this.minecraft.openScreen(null);
-                    }, I18n.translate("multiplayer.texturePrompt.line1"), I18n.translate("multiplayer.texturePrompt.line2"), 0)));
+                    }, new TranslatableText("multiplayer.texturePrompt.line1"), new TranslatableText("multiplayer.texturePrompt.line2"), 0)));
                 }
             }
         }

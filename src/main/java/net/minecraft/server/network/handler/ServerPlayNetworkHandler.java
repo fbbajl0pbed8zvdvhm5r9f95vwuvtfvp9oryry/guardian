@@ -1322,6 +1322,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 }
 
                 this.player.playerMenu.setSynced(this.player, true);
+                this.player.playerMenu.updateListeners();
             } else if (bl && bl3 && this.dropItemCooldown < 200) {
                 this.dropItemCooldown += 20;
                 ItemEntity itemEntity = this.player.dropItem(itemStack, true);

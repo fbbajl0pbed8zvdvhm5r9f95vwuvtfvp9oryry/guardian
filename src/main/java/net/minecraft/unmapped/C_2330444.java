@@ -14,6 +14,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
@@ -30,12 +31,12 @@ public class C_2330444 extends Screen {
     private final CreateWorldScreen f_5124542;
     private final List<Identifier> f_2340390 = Lists.newArrayList();
     private final Identifier[] f_8693590 = new Identifier[Registry.BIOME.keySet().size()];
-    private String f_2099059;
     private C_2330444.C_1060512 f_7471771;
     private int f_3691505;
     private C_0818095 f_4765971;
 
     public C_2330444(CreateWorldScreen createWorldScreen, NbtCompound nbtCompound) {
+        super(new TranslatableText("createWorld.customize.buffet.title"));
         this.f_5124542 = createWorldScreen;
         int i = 0;
 
@@ -100,7 +101,6 @@ public class C_2330444 extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.f_2099059 = I18n.translate("createWorld.customize.buffet.title");
         this.addButton(
             new C_0818095(
                 (this.width - 200) / 2,
@@ -109,38 +109,30 @@ public class C_2330444 extends Screen {
                 20,
                 I18n.translate("createWorld.customize.buffet.generatortype")
                     + " "
-                    + I18n.translate(Utils.makeTranslationKey("generator", f_3873140.get(this.f_3691505)))
-            ) {
-                @Override
-                public void onPress() {
-                    C_2330444.this.f_3691505++;
-                    if (C_2330444.this.f_3691505 >= C_2330444.f_3873140.size()) {
-                        C_2330444.this.f_3691505 = 0;
+                    + I18n.translate(Utils.makeTranslationKey("generator", f_3873140.get(this.f_3691505))),
+                c_0818095 -> {
+                    this.f_3691505++;
+                    if (this.f_3691505 >= f_3873140.size()) {
+                        this.f_3691505 = 0;
                     }
 
-                    this.setMessage(
+                    c_0818095.setMessage(
                         I18n.translate("createWorld.customize.buffet.generatortype")
                             + " "
-                            + I18n.translate(Utils.makeTranslationKey("generator", C_2330444.f_3873140.get(C_2330444.this.f_3691505)))
+                            + I18n.translate(Utils.makeTranslationKey("generator", f_3873140.get(this.f_3691505)))
                     );
                 }
-            }
+            )
         );
         this.f_7471771 = new C_2330444.C_1060512();
         this.children.add(this.f_7471771);
-        this.f_4765971 = this.addButton(new C_0818095(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("gui.done")) {
-            @Override
-            public void onPress() {
-                C_2330444.this.f_5124542.generatorOptions = C_2330444.this.m_7559404();
-                C_2330444.this.minecraft.openScreen(C_2330444.this.f_5124542);
-            }
-        });
-        this.addButton(new C_0818095(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
-            @Override
-            public void onPress() {
-                C_2330444.this.minecraft.openScreen(C_2330444.this.f_5124542);
-            }
-        });
+        this.f_4765971 = this.addButton(new C_0818095(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("gui.done"), c_0818095 -> {
+            this.f_5124542.f_9214224 = this.m_7559404();
+            this.minecraft.openScreen(this.f_5124542);
+        }));
+        this.addButton(
+            new C_0818095(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel"), c_0818095 -> this.minecraft.openScreen(this.f_5124542))
+        );
         this.m_3441902();
     }
 
@@ -152,7 +144,7 @@ public class C_2330444 extends Screen {
     public void render(int i, int j, float f) {
         this.renderDirtBackground(0);
         this.f_7471771.render(i, j, f);
-        this.drawCenteredString(this.font, this.f_2099059, this.width / 2, 8, 16777215);
+        this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 8, 16777215);
         this.drawCenteredString(this.font, I18n.translate("createWorld.customize.buffet.generator"), this.width / 2, 30, 10526880);
         this.drawCenteredString(this.font, I18n.translate("createWorld.customize.buffet.biome"), this.width / 2, 68, 10526880);
         super.render(i, j, f);

@@ -16,6 +16,11 @@ public class GlassBlock extends TransparentBlock {
     }
 
     @Override
+    public boolean m_9148842(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
+
+    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
     }

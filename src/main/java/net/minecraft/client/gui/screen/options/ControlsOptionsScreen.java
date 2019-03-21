@@ -8,6 +8,7 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
 import net.minecraft.util.Utils;
 
@@ -15,7 +16,6 @@ import net.minecraft.util.Utils;
 public class ControlsOptionsScreen extends Screen {
     private static final Option[] OPTIONS = new Option[]{Option.INVERT_MOUSE, Option.SENSITIVITY, Option.TOUCHSCREEN, Option.AUTO_JUMP};
     private final Screen parent;
-    protected String title = "Controls";
     private final GameOptions options;
     public KeyBinding selectedKeyBinding;
     public long time;
@@ -23,6 +23,7 @@ public class ControlsOptionsScreen extends Screen {
     private C_0818095 resetAllButton;
 
     public ControlsOptionsScreen(Screen screen, GameOptions gameOptions) {
+        super(new TranslatableText("controls.title"));
         this.parent = screen;
         this.options = gameOptions;
     }
@@ -32,23 +33,18 @@ public class ControlsOptionsScreen extends Screen {
         this.controlsList = new ControlsListWidget(this, this.minecraft);
         this.children.add(this.controlsList);
         this.m_2748959(this.controlsList);
-        this.addButton(new C_0818095(this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("gui.done")) {
-            @Override
-            public void onPress() {
-                ControlsOptionsScreen.this.minecraft.openScreen(ControlsOptionsScreen.this.parent);
+        this.addButton(
+            new C_0818095(
+                this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("gui.done"), c_0818095 -> this.minecraft.openScreen(this.parent)
+            )
+        );
+        this.resetAllButton = this.addButton(new C_0818095(this.width / 2 - 155, this.height - 29, 150, 20, I18n.translate("controls.resetAll"), c_0818095 -> {
+            for (KeyBinding keyBinding : this.minecraft.options.keyBindings) {
+                keyBinding.setKey(keyBinding.getDefaultKey());
             }
-        });
-        this.resetAllButton = this.addButton(new C_0818095(this.width / 2 - 155, this.height - 29, 150, 20, I18n.translate("controls.resetAll")) {
-            @Override
-            public void onPress() {
-                for (KeyBinding keyBinding : ControlsOptionsScreen.this.minecraft.options.keyBindings) {
-                    keyBinding.setKey(keyBinding.getDefaultKey());
-                }
 
-                KeyBinding.resetMapping();
-            }
-        });
-        this.title = I18n.translate("controls.title");
+            KeyBinding.resetMapping();
+        }));
         int i = 0;
 
         for (Option option : OPTIONS) {
@@ -106,7 +102,7 @@ public class ControlsOptionsScreen extends Screen {
     public void render(int i, int j, float f) {
         this.renderBackground();
         this.controlsList.render(i, j, f);
-        this.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
+        this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 8, 16777215);
         boolean bl = false;
 
         for (KeyBinding keyBinding : this.options.keyBindings) {

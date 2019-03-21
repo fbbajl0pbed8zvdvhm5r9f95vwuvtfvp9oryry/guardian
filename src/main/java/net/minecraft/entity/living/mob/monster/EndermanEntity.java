@@ -485,7 +485,10 @@ public class EndermanEntity extends MonsterEntity {
         private boolean canPlaceBlock(
             WorldView worldView, BlockPos blockPos, BlockState blockState, BlockState blockState2, BlockState blockState3, BlockPos blockPos2
         ) {
-            return blockState2.isAir() && !blockState3.isAir() && blockState3.isCube(worldView, blockPos2) && blockState.canSurvive(worldView, blockPos);
+            return blockState2.isAir()
+                && !blockState3.isAir()
+                && Block.isShapeFullBlock(blockState3.getCollisionShape(worldView, blockPos2))
+                && blockState.canSurvive(worldView, blockPos);
         }
     }
 }

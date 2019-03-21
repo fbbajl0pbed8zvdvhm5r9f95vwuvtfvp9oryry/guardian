@@ -8,6 +8,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
 public class C_8068111 extends Screen {
@@ -16,24 +17,22 @@ public class C_8068111 extends Screen {
     };
     private final Screen f_0237529;
     private final GameOptions f_8944486;
-    private String f_9884148;
     private ButtonWidget f_9079906;
 
     public C_8068111(Screen screen, GameOptions gameOptions) {
+        super(new TranslatableText("options.accessibility.title"));
         this.f_0237529 = screen;
         this.f_8944486 = gameOptions;
     }
 
     @Override
     protected void init() {
-        this.f_9884148 = I18n.translate("options.accessibility.title");
         int i = 0;
 
         for (Option option : f_3683941) {
             int j = this.width / 2 - 155 + i % 2 * 160;
             int k = this.height / 6 + 24 * (i >> 1);
-            ButtonWidget buttonWidget = option.createButton(this.minecraft.options, j, k, 150);
-            this.addButton(buttonWidget);
+            ButtonWidget buttonWidget = this.addButton(option.createButton(this.minecraft.options, j, k, 150));
             if (option == Option.NARRATOR) {
                 this.f_9079906 = buttonWidget;
                 buttonWidget.active = NarratorChatListener.INSTANCE.isActive();
@@ -42,12 +41,11 @@ public class C_8068111 extends Screen {
             i++;
         }
 
-        this.addButton(new C_0818095(this.width / 2 - 100, this.height / 6 + 144, I18n.translate("gui.done")) {
-            @Override
-            public void onPress() {
-                C_8068111.this.minecraft.openScreen(C_8068111.this.f_0237529);
-            }
-        });
+        this.addButton(
+            new C_0818095(
+                this.width / 2 - 100, this.height / 6 + 144, 200, 20, I18n.translate("gui.done"), c_0818095 -> this.minecraft.openScreen(this.f_0237529)
+            )
+        );
     }
 
     @Override
@@ -58,7 +56,7 @@ public class C_8068111 extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.font, this.f_9884148, this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 20, 16777215);
         super.render(i, j, f);
     }
 

@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -73,8 +74,12 @@ public class C_6595028 {
         return c_9909401 != null ? c_9909401.m_2375902(predicate) : 0;
     }
 
-    public long m_4675832(C_1098427 c_1098427) {
-        return this.f_5428567.values().stream().filter(c_9909401 -> c_9909401.f_7905395.containsKey(c_1098427)).count();
+    public long m_4675832(C_1098427 c_1098427, DoublePredicate doublePredicate) {
+        return this.f_5428567
+            .values()
+            .stream()
+            .filter(c_9909401 -> doublePredicate.test(c_9909401.f_7905395.getOrDefault(c_1098427, 0) * c_1098427.f_8910424))
+            .count();
     }
 
     public void m_4385597(UUID uUID, C_1098427 c_1098427, int i) {

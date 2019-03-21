@@ -52,7 +52,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState2 = worldView.getBlockState(blockPos2);
-        return blockState2.isFullBlock(worldView, blockPos2) || blockState2.getBlock().is(BlockTags.f_1995398);
+        return Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), Direction.UP) || blockState2.getBlock().is(BlockTags.f_1995398);
     }
 
     @Override

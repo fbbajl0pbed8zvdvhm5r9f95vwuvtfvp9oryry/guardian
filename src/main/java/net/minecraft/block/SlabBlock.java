@@ -56,11 +56,6 @@ public class SlabBlock extends Block implements C_1435238 {
         }
     }
 
-    @Override
-    public boolean isFullBlock(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.get(HALF) == SlabType.DOUBLE || blockState.get(HALF) == SlabType.TOP;
-    }
-
     @Nullable
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {

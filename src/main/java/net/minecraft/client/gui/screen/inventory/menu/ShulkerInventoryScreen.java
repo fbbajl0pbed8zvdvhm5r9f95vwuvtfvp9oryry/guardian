@@ -26,7 +26,7 @@ public class ShulkerInventoryScreen extends InventoryMenuScreen<ShulkerBoxMenu> 
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.font.draw(this.f_5314249.getFormattedString(), 8.0F, 6.0F, 4210752);
+        this.font.draw(this.title.getFormattedString(), 8.0F, 6.0F, 4210752);
         this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
 

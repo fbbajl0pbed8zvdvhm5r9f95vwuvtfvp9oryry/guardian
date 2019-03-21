@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -24,6 +25,7 @@ public class RealmsScreenProxy extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
 
     public RealmsScreenProxy(RealmsScreen realmsScreen) {
+        super(NarratorChatListener.f_9799699);
         this.screen = realmsScreen;
     }
 

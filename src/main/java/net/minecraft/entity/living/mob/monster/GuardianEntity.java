@@ -210,7 +210,7 @@ public class GuardianEntity extends MonsterEntity {
                         this.world.playSound(this.x, this.y, this.z, this.getFlopSoundEvent(), this.getSoundCategory(), 1.0F, 1.0F, false);
                     }
 
-                    this.flopping = vec3d.y < 0.0 && this.world.isSolidBlockingCube(new BlockPos(this).down());
+                    this.flopping = vec3d.y < 0.0 && this.world.isSolidBlockingCube(new BlockPos(this).down(), this);
                 } else if (this.isMoving()) {
                     if (this.spikesExtensionRate < 0.5F) {
                         this.spikesExtensionRate = 4.0F;

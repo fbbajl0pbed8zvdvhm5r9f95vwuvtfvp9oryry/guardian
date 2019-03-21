@@ -19,10 +19,12 @@ public abstract class FurnaceScreen<T extends FurnaceMenu> extends InventoryMenu
     private static final Identifier f_2178339 = new Identifier("textures/gui/recipe_button.png");
     public final C_7095320 f_6026182;
     private boolean f_3292899;
+    private final Identifier f_8913712;
 
-    public FurnaceScreen(T furnaceMenu, C_7095320 c_7095320, PlayerInventory playerInventory, Text text) {
+    public FurnaceScreen(T furnaceMenu, C_7095320 c_7095320, PlayerInventory playerInventory, Text text, Identifier identifier) {
         super(furnaceMenu, playerInventory, text);
         this.f_6026182 = c_7095320;
+        this.f_8913712 = identifier;
     }
 
     @Override
@@ -31,21 +33,13 @@ public abstract class FurnaceScreen<T extends FurnaceMenu> extends InventoryMenu
         this.f_3292899 = this.width < 379;
         this.f_6026182.init(this.width, this.height, this.minecraft, this.f_3292899, this.menu);
         this.x = this.f_6026182.updatePosition(this.f_3292899, this.width, this.backgroundWidth);
-        this.addButton(
-            new TexturedButtonWidget(this.x + 20, this.height / 2 - 49, 20, 18, 0, 0, 19, f_2178339) {
-                @Override
-                public void onPress() {
-                    FurnaceScreen.this.f_6026182.initGui(FurnaceScreen.this.f_3292899);
-                    FurnaceScreen.this.f_6026182.toggleGuiOpen();
-                    FurnaceScreen.this.x = FurnaceScreen.this.f_6026182
-                        .updatePosition(FurnaceScreen.this.f_3292899, FurnaceScreen.this.width, FurnaceScreen.this.backgroundWidth);
-                    this.setPos(FurnaceScreen.this.x + 20, FurnaceScreen.this.height / 2 - 49);
-                }
-            }
-        );
+        this.addButton(new TexturedButtonWidget(this.x + 20, this.height / 2 - 49, 20, 18, 0, 0, 19, f_2178339, c_0818095 -> {
+            this.f_6026182.initGui(this.f_3292899);
+            this.f_6026182.toggleGuiOpen();
+            this.x = this.f_6026182.updatePosition(this.f_3292899, this.width, this.backgroundWidth);
+            ((TexturedButtonWidget)c_0818095).setPos(this.x + 20, this.height / 2 - 49);
+        }));
     }
-
-    protected abstract Identifier m_6016723();
 
     @Override
     public void tick() {
@@ -71,7 +65,7 @@ public abstract class FurnaceScreen<T extends FurnaceMenu> extends InventoryMenu
 
     @Override
     protected void renderLabels(int i, int j) {
-        String string = this.f_5314249.getFormattedString();
+        String string = this.title.getFormattedString();
         this.font.draw(string, this.backgroundWidth / 2 - this.font.getWidth(string) / 2, 6.0F, 4210752);
         this.font.draw(this.f_0748300.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 96 + 2, 4210752);
     }
@@ -79,7 +73,7 @@ public abstract class FurnaceScreen<T extends FurnaceMenu> extends InventoryMenu
     @Override
     protected void renderMenuBackground(float f, int i, int j) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(this.m_6016723());
+        this.minecraft.getTextureManager().bind(this.f_8913712);
         int k = this.x;
         int l = this.y;
         this.blit(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);

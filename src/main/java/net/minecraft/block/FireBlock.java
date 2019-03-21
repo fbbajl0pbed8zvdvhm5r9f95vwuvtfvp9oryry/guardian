@@ -72,7 +72,7 @@ public class FireBlock extends Block {
     public BlockState getPlacementState(BlockView blockView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState = blockView.getBlockState(blockPos2);
-        if (!blockState.isFullBlock(blockView, blockPos2) && !this.canBurn(blockState)) {
+        if (!this.canBurn(blockState) && !Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos2), Direction.UP)) {
             BlockState blockState2 = this.defaultState();
 
             for (Direction direction : Direction.values()) {
@@ -91,7 +91,8 @@ public class FireBlock extends Block {
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        return worldView.getBlockState(blockPos2).isFullBlock(worldView, blockPos2) || this.isFlammable(worldView, blockPos);
+        return Block.isFaceFull(worldView.getBlockState(blockPos2).getCollisionShape(worldView, blockPos2), Direction.UP)
+            || this.isFlammable(worldView, blockPos);
     }
 
     @Override
@@ -122,7 +123,7 @@ public class FireBlock extends Block {
                     world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world) + random.nextInt(10));
                     if (!this.isFlammable(world, blockPos)) {
                         BlockPos blockPos2 = blockPos.down();
-                        if (!world.getBlockState(blockPos2).isFullBlock(world, blockPos2) || i > 3) {
+                        if (!Block.isFaceFull(world.getBlockState(blockPos2).getCollisionShape(world, blockPos2), Direction.UP) || i > 3) {
                             world.removeBlock(blockPos);
                         }
 
@@ -274,7 +275,7 @@ public class FireBlock extends Block {
 
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState2 = world.getBlockState(blockPos2);
-        if (!blockState2.isFullBlock(world, blockPos2) && !this.canBurn(blockState2)) {
+        if (!this.canBurn(blockState2) && !Block.isFaceFull(blockState2.getCollisionShape(world, blockPos2), Direction.UP)) {
             if (this.canBurn(world.getBlockState(blockPos.west()))) {
                 for (int j = 0; j < 2; j++) {
                     double g = blockPos.getX() + random.nextDouble() * 0.1F;

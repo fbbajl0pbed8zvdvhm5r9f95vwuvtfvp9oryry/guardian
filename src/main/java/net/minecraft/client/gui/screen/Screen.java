@@ -17,6 +17,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -48,7 +49,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Set<String> ALLOWED_PROTOCOLS = Sets.newHashSet("http", "https");
     protected static final int CONFIRM_URL_BUTTON_ID = 31102009;
+    protected final Text title;
     protected final List<GuiEventListener> children = Lists.newArrayList();
+    @Nullable
     protected Minecraft minecraft;
     protected ItemRenderer itemRenderer;
     public int width;
@@ -58,6 +61,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     public boolean passEvents;
     protected TextRenderer font;
     private URI clickedLink;
+
+    protected Screen(Text text) {
+        this.title = text;
+    }
+
+    public Text getTitle() {
+        return this.title;
+    }
 
     @Override
     public void render(int i, int j, float f) {
