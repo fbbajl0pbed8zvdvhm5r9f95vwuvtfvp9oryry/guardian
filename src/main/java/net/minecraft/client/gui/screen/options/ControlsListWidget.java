@@ -80,22 +80,16 @@ public class ControlsListWidget extends EntryListWidget<ControlsListWidget.C_739
         private final C_01559903 keyBindingButton;
         private final C_01559903 resetButton;
 
-        private KeyBindingEntry(final KeyBinding keyBinding) {
+        private KeyBindingEntry(KeyBinding keyBinding) {
             this.keyBinding = keyBinding;
             this.name = I18n.translate(keyBinding.getName());
-            this.keyBindingButton = new C_01559903(0, 0, 75, 20, I18n.translate(keyBinding.getName())) {
-                @Override
-                public void m_83430595() {
-                    ControlsListWidget.this.parent.selectedKeyBinding = keyBinding;
-                }
-            };
-            this.resetButton = new C_01559903(0, 0, 50, 20, I18n.translate("controls.reset")) {
-                @Override
-                public void m_83430595() {
-                    ControlsListWidget.this.minecraft.options.setKeyCode(keyBinding, keyBinding.getDefaultKey());
-                    KeyBinding.resetMapping();
-                }
-            };
+            this.keyBindingButton = new C_01559903(
+                0, 0, 75, 20, I18n.translate(keyBinding.getName()), c_01559903 -> ControlsListWidget.this.parent.selectedKeyBinding = keyBinding
+            );
+            this.resetButton = new C_01559903(0, 0, 50, 20, I18n.translate("controls.reset"), c_01559903 -> {
+                ControlsListWidget.this.minecraft.options.setKeyCode(keyBinding, keyBinding.getDefaultKey());
+                KeyBinding.resetMapping();
+            });
         }
 
         @Override

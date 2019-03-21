@@ -6,60 +6,49 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_01559903;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmScreen extends Screen {
     protected final ConfirmationListener listener;
-    protected final String title;
-    private final String description;
+    private final Text description;
     private final List<String> descriptionLines = Lists.newArrayList();
     protected String confirmText;
     protected String abortText;
     protected final int id;
     private int buttonEnableTimer;
 
-    public ConfirmScreen(ConfirmationListener confirmationListener, String string, String string2, int i) {
-        this.listener = confirmationListener;
-        this.title = string;
-        this.description = string2;
-        this.id = i;
-        this.confirmText = I18n.translate("gui.yes");
-        this.abortText = I18n.translate("gui.no");
+    public ConfirmScreen(ConfirmationListener confirmationListener, Text text, Text text2, int i) {
+        this(confirmationListener, text, text2, I18n.translate("gui.yes"), I18n.translate("gui.no"), i);
     }
 
-    public ConfirmScreen(ConfirmationListener confirmationListener, String string, String string2, String string3, String string4, int i) {
+    public ConfirmScreen(ConfirmationListener confirmationListener, Text text, Text text2, String string, String string2, int i) {
+        super(text);
         this.listener = confirmationListener;
-        this.title = string;
-        this.description = string2;
-        this.confirmText = string3;
-        this.abortText = string4;
+        this.description = text2;
+        this.confirmText = string;
+        this.abortText = string2;
         this.id = i;
     }
 
     @Override
     protected void init() {
         super.init();
-        this.addButton(new C_01559903(this.width / 2 - 155, this.height / 6 + 96, 150, 20, this.confirmText) {
-            @Override
-            public void m_83430595() {
-                ConfirmScreen.this.listener.confirmResult(true, ConfirmScreen.this.id);
-            }
-        });
-        this.addButton(new C_01559903(this.width / 2 - 155 + 160, this.height / 6 + 96, 150, 20, this.abortText) {
-            @Override
-            public void m_83430595() {
-                ConfirmScreen.this.listener.confirmResult(false, ConfirmScreen.this.id);
-            }
-        });
+        this.addButton(
+            new C_01559903(this.width / 2 - 155, this.height / 6 + 96, 150, 20, this.confirmText, c_01559903 -> this.listener.confirmResult(true, this.id))
+        );
+        this.addButton(
+            new C_01559903(this.width / 2 - 155 + 160, this.height / 6 + 96, 150, 20, this.abortText, c_01559903 -> this.listener.confirmResult(false, this.id))
+        );
         this.descriptionLines.clear();
-        this.descriptionLines.addAll(this.textRenderer.split(this.description, this.width - 50));
+        this.descriptionLines.addAll(this.textRenderer.split(this.description.getFormattedString(), this.width - 50));
     }
 
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 70, 16777215);
+        this.drawCenteredString(this.textRenderer, this.f_89436361.getFormattedString(), this.width / 2, 70, 16777215);
         int k = 90;
 
         for (String string : this.descriptionLines) {

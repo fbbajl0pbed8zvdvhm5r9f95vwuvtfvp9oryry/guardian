@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -26,6 +27,7 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         super(anvilMenu, playerInventory, text);
     }
 
+    @Nullable
     @Override
     protected void init() {
         super.init();
@@ -71,7 +73,7 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
     protected void renderLabels(int i, int j) {
         GlStateManager.disableLighting();
         GlStateManager.disableBlend();
-        this.textRenderer.draw(this.f_38434764.getFormattedString(), 60.0F, 6.0F, 4210752);
+        this.textRenderer.draw(this.f_89436361.getFormattedString(), 60.0F, 6.0F, 4210752);
         int k = this.menu.m_46069567();
         if (k > 0) {
             int l = 8453920;

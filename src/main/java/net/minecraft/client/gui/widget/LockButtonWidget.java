@@ -7,11 +7,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.unmapped.C_01559903;
 
 @Environment(EnvType.CLIENT)
-public abstract class LockButtonWidget extends C_01559903 {
+public class LockButtonWidget extends C_01559903 {
     private boolean locked;
 
-    public LockButtonWidget(int i, int j) {
-        super(i, j, 20, 20, "");
+    public LockButtonWidget(int i, int j, C_01559903.C_55920227 c_55920227) {
+        super(i, j, 20, 20, "", c_55920227);
     }
 
     public boolean isLocked() {

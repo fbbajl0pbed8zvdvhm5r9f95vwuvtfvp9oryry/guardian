@@ -206,7 +206,7 @@ public class RecipeOverlay extends GuiElement implements Widget, GuiEventListene
         protected final List<RecipeOverlay.RecipeButton.C_70005236> f_75362173 = Lists.newArrayList();
 
         public RecipeButton(int i, int j, Recipe<?> recipe, boolean bl) {
-            super(i, j, "");
+            super(i, j, 200, 20, "");
             this.width = 24;
             this.height = 24;
             this.recipe = recipe;

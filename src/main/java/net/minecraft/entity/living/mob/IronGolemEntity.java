@@ -233,7 +233,7 @@ public class IronGolemEntity extends GolemEntity {
         BlockPos blockPos = new BlockPos(this);
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState = worldView.getBlockState(blockPos2);
-        if (!blockState.isFullBlock(worldView, blockPos2)) {
+        if (!blockState.isFullBlock(worldView, blockPos2, this)) {
             return false;
         }
 

@@ -31,7 +31,6 @@ public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Scree
     protected int backgroundHeight = 166;
     protected final T menu;
     protected final PlayerInventory f_62286912;
-    protected final Text f_38434764;
     protected int x;
     protected int y;
     protected InventorySlot hoveredSlot;
@@ -58,9 +57,9 @@ public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Scree
     private ItemStack shiftClickedItem = ItemStack.EMPTY;
 
     public InventoryMenuScreen(T inventoryMenu, PlayerInventory playerInventory, Text text) {
+        super(text);
         this.menu = inventoryMenu;
         this.f_62286912 = playerInventory;
-        this.f_38434764 = text;
         this.cancelNextMouseRelease = true;
     }
 

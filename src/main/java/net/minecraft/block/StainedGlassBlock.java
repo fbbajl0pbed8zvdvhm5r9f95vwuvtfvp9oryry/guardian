@@ -20,6 +20,11 @@ public class StainedGlassBlock extends TransparentBlock {
         return true;
     }
 
+    @Override
+    public boolean m_20883305(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
+
     public DyeColor getColor() {
         return this.color;
     }

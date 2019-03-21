@@ -10,19 +10,16 @@ import java.util.ListIterator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.sound.instance.SimpleSoundInstance;
-import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.network.packet.c2s.play.EditBookC2SPacket;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Formatting;
 import net.minecraft.unmapped.C_01559903;
 import net.minecraft.unmapped.C_41700772;
@@ -54,6 +51,7 @@ public class BookEditScreen extends Screen {
     private final InteractionHand f_39795361;
 
     public BookEditScreen(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
+        super(NarratorChatListener.f_24725610);
         this.reader = playerEntity;
         this.book = itemStack;
         this.f_39795361 = interactionHand;
@@ -84,68 +82,32 @@ public class BookEditScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.signButton = this.addButton(new C_01559903(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.signButton")) {
-            @Override
-            public void m_83430595() {
-                BookEditScreen.this.signing = true;
-                BookEditScreen.this.updateButtons();
+        this.signButton = this.addButton(new C_01559903(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.signButton"), c_01559903 -> {
+            this.signing = true;
+            this.updateButtons();
+        }));
+        this.doneButton = this.addButton(new C_01559903(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.done"), c_01559903 -> {
+            this.minecraft.openScreen(null);
+            this.finalizeBook(false);
+        }));
+        this.finalizeButton = this.addButton(new C_01559903(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.finalizeButton"), c_01559903 -> {
+            if (this.signing) {
+                this.finalizeBook(true);
+                this.minecraft.openScreen(null);
             }
-        });
-        this.doneButton = this.addButton(new C_01559903(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.done")) {
-            @Override
-            public void m_83430595() {
-                BookEditScreen.this.minecraft.openScreen(null);
-                BookEditScreen.this.finalizeBook(false);
+        }));
+        this.cancelButton = this.addButton(new C_01559903(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.cancel"), c_01559903 -> {
+            if (this.signing) {
+                this.signing = false;
             }
-        });
-        this.finalizeButton = this.addButton(new C_01559903(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.finalizeButton")) {
-            @Override
-            public void m_83430595() {
-                if (BookEditScreen.this.signing) {
-                    BookEditScreen.this.finalizeBook(true);
-                    BookEditScreen.this.minecraft.openScreen(null);
-                }
-            }
-        });
-        this.cancelButton = this.addButton(new C_01559903(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.cancel")) {
-            @Override
-            public void m_83430595() {
-                if (BookEditScreen.this.signing) {
-                    BookEditScreen.this.signing = false;
-                }
 
-                BookEditScreen.this.updateButtons();
-            }
-        });
+            this.updateButtons();
+        }));
         int i = (this.width - 192) / 2;
         int j = 2;
-        this.nextPageButton = this.addButton(new C_62213745(i + 116, 159, true) {
-            @Override
-            public void m_83430595() {
-                BookEditScreen.this.m_86003265();
-            }
-
-            @Override
-            public void playClickSound(SoundManager soundManager) {
-                BookEditScreen.this.m_67168066();
-            }
-        });
-        this.previousPageButton = this.addButton(new C_62213745(i + 43, 159, false) {
-            @Override
-            public void m_83430595() {
-                BookEditScreen.this.m_12862920();
-            }
-
-            @Override
-            public void playClickSound(SoundManager soundManager) {
-                BookEditScreen.this.m_67168066();
-            }
-        });
+        this.nextPageButton = this.addButton(new C_62213745(i + 116, 159, true, c_01559903 -> this.m_86003265(), true));
+        this.previousPageButton = this.addButton(new C_62213745(i + 43, 159, false, c_01559903 -> this.m_12862920(), true));
         this.updateButtons();
-    }
-
-    protected void m_67168066() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.of(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.0F));
     }
 
     private String m_28788046(String string) {

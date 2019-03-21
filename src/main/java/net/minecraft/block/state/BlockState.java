@@ -128,17 +128,17 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().mirror(this, blockMirror);
     }
 
-    public boolean isCube(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().blocksAmbientLight(this, blockView, blockPos);
+    @Environment(EnvType.CLIENT)
+    public boolean hasCustomMiningProgress() {
+        return this.getBlock().hasCustomMiningProgress(this);
     }
 
     public RenderType getRenderType() {
         return this.getBlock().getRenderType(this);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasCustomMiningProgress() {
-        return this.getBlock().hasCustomMiningProgress(this);
+    public boolean isSolid(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().isSolid(this, blockView, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
@@ -149,14 +149,6 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getAmbientOcclusionLightLevel(this, blockView, blockPos);
-    }
-
-    public boolean blocksAmbientLight(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().m_18288584(this, blockView, blockPos);
-    }
-
-    public boolean isSolid(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().isSolid(this, blockView, blockPos);
     }
 
     public boolean isSignalSource() {
@@ -228,8 +220,8 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().getInteractionShape(this, blockView, blockPos);
     }
 
-    public boolean isFullBlock(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().isFullBlock(this, blockView, blockPos);
+    public final boolean isFullBlock(BlockView blockView, BlockPos blockPos, Entity entity) {
+        return Block.isFaceFull(this.m_97764628(blockView, blockPos, C_76113457.m_90894710(entity)), Direction.UP);
     }
 
     public Vec3d getOffset(BlockView blockView, BlockPos blockPos) {

@@ -17,6 +17,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -48,7 +49,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Set<String> HYPERTEXT_TRANSFER_PROTOCOLS = Sets.newHashSet("http", "https");
     protected static final int f_07022011 = 31102009;
+    protected final Text f_89436361;
     protected final List<GuiEventListener> children = Lists.newArrayList();
+    @Nullable
     protected Minecraft minecraft;
     protected ItemRenderer itemRenderer;
     public int width;
@@ -58,6 +61,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     public boolean passEvents;
     protected TextRenderer textRenderer;
     private URI link;
+
+    protected Screen(Text text) {
+        this.f_89436361 = text;
+    }
+
+    public Text m_39550710() {
+        return this.f_89436361;
+    }
 
     @Override
     public void render(int i, int j, float f) {

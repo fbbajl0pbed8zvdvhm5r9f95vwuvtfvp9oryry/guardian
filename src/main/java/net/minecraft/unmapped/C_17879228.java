@@ -36,7 +36,7 @@ public class C_17879228 extends InventoryMenuScreen<C_98375408> {
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.f_38434764.getFormattedString(), 8.0F, 4.0F, 4210752);
+        this.textRenderer.draw(this.f_89436361.getFormattedString(), 8.0F, 4.0F, 4210752);
         this.textRenderer.draw(this.f_62286912.getDisplayName().getFormattedString(), 8.0F, this.backgroundHeight - 94, 4210752);
     }
 

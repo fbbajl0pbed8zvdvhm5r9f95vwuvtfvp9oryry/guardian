@@ -5,13 +5,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.EntryListWidget;
-import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.Language;
 import net.minecraft.client.resource.language.LanguageManager;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
+import net.minecraft.unmapped.C_10331675;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -20,11 +21,12 @@ public class LanguageOptionsScreen extends Screen {
     private LanguageOptionsScreen.C_07646499 languageSelectionListWidget;
     private final GameOptions options;
     private final LanguageManager languageManager;
-    private OptionButtonWidget f_51203792;
+    private C_10331675 f_51203792;
     private C_01559903 doneButton;
     private int f_33090021 = -1;
 
     public LanguageOptionsScreen(Screen screen, GameOptions gameOptions, LanguageManager languageManager) {
+        super(new TranslatableText("options.language"));
         this.parent = screen;
         this.options = gameOptions;
         this.languageManager = languageManager;
@@ -35,41 +37,31 @@ public class LanguageOptionsScreen extends Screen {
         this.languageSelectionListWidget = new LanguageOptionsScreen.C_07646499(this.minecraft);
         this.children.add(this.languageSelectionListWidget);
         this.f_51203792 = this.addButton(
-            new OptionButtonWidget(
-                this.width / 2 - 155, this.height - 38, 150, 20, Option.FORCE_UNICODE_FONT, Option.FORCE_UNICODE_FONT.m_71416015(this.options)
-            ) {
-                @Override
-                public void m_83430595() {
-                    Option.FORCE_UNICODE_FONT.m_79837481(LanguageOptionsScreen.this.options);
-                    LanguageOptionsScreen.this.options.save();
-                    this.setMessage(Option.FORCE_UNICODE_FONT.m_71416015(LanguageOptionsScreen.this.options));
-                    LanguageOptionsScreen.this.m_42796362();
+            new C_10331675(
+                this.width / 2 - 155, this.height - 38, 150, 20, Option.FORCE_UNICODE_FONT, Option.FORCE_UNICODE_FONT.m_71416015(this.options), c_01559903 -> {
+                    Option.FORCE_UNICODE_FONT.m_79837481(this.options);
+                    this.options.save();
+                    c_01559903.setMessage(Option.FORCE_UNICODE_FONT.m_71416015(this.options));
+                    this.m_42796362();
+                }
+            )
+        );
+        this.doneButton = this.addButton(new C_01559903(this.width / 2 - 155 + 160, this.height - 38, 150, 20, I18n.translate("gui.done"), c_01559903 -> {
+            if (this.f_33090021 > -1) {
+                LanguageOptionsScreen.C_65618544 c_65618544 = this.languageSelectionListWidget.getChildren().get(this.f_33090021);
+                if (!c_65618544.f_48348392.getCode().equals(this.languageManager.getLanguage().getCode())) {
+                    this.languageManager.setLanguage(c_65618544.f_48348392);
+                    this.options.language = c_65618544.f_48348392.getCode();
+                    this.minecraft.reloadResources();
+                    this.textRenderer.setBidirectional(this.languageManager.isBidirectional());
+                    this.doneButton.setMessage(I18n.translate("gui.done"));
+                    this.f_51203792.setMessage(Option.FORCE_UNICODE_FONT.m_71416015(this.options));
+                    this.options.save();
                 }
             }
-        );
-        this.doneButton = this.addButton(
-            new C_01559903(this.width / 2 - 155 + 160, this.height - 38, 150, 20, I18n.translate("gui.done")) {
-                @Override
-                public void m_83430595() {
-                    if (LanguageOptionsScreen.this.f_33090021 > -1) {
-                        LanguageOptionsScreen.C_65618544 c_65618544 = LanguageOptionsScreen.this.languageSelectionListWidget
-                            .getChildren()
-                            .get(LanguageOptionsScreen.this.f_33090021);
-                        if (!c_65618544.f_48348392.getCode().equals(LanguageOptionsScreen.this.languageManager.getLanguage().getCode())) {
-                            LanguageOptionsScreen.this.languageManager.setLanguage(c_65618544.f_48348392);
-                            LanguageOptionsScreen.this.options.language = c_65618544.f_48348392.getCode();
-                            LanguageOptionsScreen.this.minecraft.reloadResources();
-                            LanguageOptionsScreen.this.textRenderer.setBidirectional(LanguageOptionsScreen.this.languageManager.isBidirectional());
-                            LanguageOptionsScreen.this.doneButton.setMessage(I18n.translate("gui.done"));
-                            LanguageOptionsScreen.this.f_51203792.setMessage(Option.FORCE_UNICODE_FONT.m_71416015(LanguageOptionsScreen.this.options));
-                            LanguageOptionsScreen.this.options.save();
-                        }
-                    }
 
-                    LanguageOptionsScreen.this.minecraft.openScreen(LanguageOptionsScreen.this.parent);
-                }
-            }
-        );
+            this.minecraft.openScreen(this.parent);
+        }));
         super.init();
     }
 
@@ -80,7 +72,7 @@ public class LanguageOptionsScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.languageSelectionListWidget.render(i, j, f);
-        this.drawCenteredString(this.textRenderer, I18n.translate("options.language"), this.width / 2, 16, 16777215);
+        this.drawCenteredString(this.textRenderer, this.f_89436361.getFormattedString(), this.width / 2, 16, 16777215);
         this.drawCenteredString(this.textRenderer, "(" + I18n.translate("options.languageWarning") + ")", this.width / 2, this.height - 56, 8421504);
         super.render(i, j, f);
     }

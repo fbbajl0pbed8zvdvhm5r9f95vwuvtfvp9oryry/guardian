@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.monster.illager;
 
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -27,6 +28,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.unmapped.C_33411697;
 import net.minecraft.unmapped.C_35862624;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -186,7 +188,13 @@ public class EvokerEntity extends IllagerSpellcaster {
             double j = 0.0;
 
             do {
-                if (!EvokerEntity.this.world.isSolidBlockingCube(blockPos) && EvokerEntity.this.world.isSolidBlockingCube(blockPos.down())) {
+                BlockPos blockPos2 = blockPos.down();
+                if (!Block.isFaceFull(
+                        EvokerEntity.this.world.getBlockState(blockPos).m_97764628(EvokerEntity.this.world, blockPos, C_76113457.m_79502571()), Direction.UP
+                    )
+                    && Block.isFaceFull(
+                        EvokerEntity.this.world.getBlockState(blockPos2).m_97764628(EvokerEntity.this.world, blockPos2, C_76113457.m_79502571()), Direction.UP
+                    )) {
                     if (!EvokerEntity.this.world.isAir(blockPos)) {
                         BlockState blockState = EvokerEntity.this.world.getBlockState(blockPos);
                         VoxelShape voxelShape = blockState.getCollisionShape(EvokerEntity.this.world, blockPos);

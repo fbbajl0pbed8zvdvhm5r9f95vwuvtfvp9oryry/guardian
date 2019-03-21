@@ -50,16 +50,12 @@ public class PortalBlock extends Block {
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (world.dimension.isNatural() && world.getGameRules().getBoolean("doMobSpawning") && random.nextInt(2000) < world.getDifficulty().getId()) {
-            int i = blockPos.getY();
-            BlockPos blockPos2 = blockPos;
-
-            while (!world.getBlockState(blockPos2).isFullBlock(world, blockPos2) && blockPos2.getY() > 0) {
-                blockPos2 = blockPos2.down();
+            while (world.getBlockState(blockPos).getBlock() == this) {
+                blockPos = blockPos.down();
             }
 
-            BlockPos blockPos3 = blockPos2.up();
-            if (i > 0 && !world.getBlockState(blockPos3).isSolid(world, blockPos3)) {
-                Entity entity = EntityType.ZOMBIE_PIGMAN.m_27747205(world, null, null, null, blockPos3, C_31453009.STRUCTURE, false, false);
+            if (Block.isFaceFull(world.getBlockState(blockPos).getCollisionShape(world, blockPos), Direction.UP)) {
+                Entity entity = EntityType.ZOMBIE_PIGMAN.m_27747205(world, null, null, null, blockPos.up(), C_31453009.STRUCTURE, false, false);
                 if (entity != null) {
                     entity.portalCooldown = entity.getPortalCooldown();
                 }

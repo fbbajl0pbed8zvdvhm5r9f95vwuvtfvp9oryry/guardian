@@ -139,7 +139,7 @@ public class AirPathNavigation extends PathNavigation {
 
     @Override
     public boolean isStableDestination(BlockPos blockPos) {
-        return this.world.getBlockState(blockPos).isFullBlock(this.world, blockPos);
+        return this.world.getBlockState(blockPos).isFullBlock(this.world, blockPos, this.mob);
     }
 }
 

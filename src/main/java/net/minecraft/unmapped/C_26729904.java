@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
@@ -30,6 +31,7 @@ public class C_26729904 extends Screen {
     });
 
     public C_26729904(C_94984965 c_94984965) {
+        super(NarratorChatListener.f_24725610);
         this.f_86391506 = c_94984965;
     }
 

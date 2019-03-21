@@ -61,18 +61,8 @@ public class C_33440622 extends C_41700772 implements C_20060509<C_78554740> {
     @Override
     protected void m_84877155() {
         if (this.minecraft.player.canModifyWorld()) {
-            this.addButton(new C_01559903(this.width / 2 - 100, 196, 98, 20, I18n.translate("gui.done")) {
-                @Override
-                public void m_83430595() {
-                    C_33440622.this.minecraft.openScreen(null);
-                }
-            });
-            this.addButton(new C_01559903(this.width / 2 + 2, 196, 98, 20, I18n.translate("lectern.take_book")) {
-                @Override
-                public void m_83430595() {
-                    C_33440622.this.m_57305111(3);
-                }
-            });
+            this.addButton(new C_01559903(this.width / 2 - 100, 196, 98, 20, I18n.translate("gui.done"), c_01559903 -> this.minecraft.openScreen(null)));
+            this.addButton(new C_01559903(this.width / 2 + 2, 196, 98, 20, I18n.translate("lectern.take_book"), c_01559903 -> this.m_57305111(3)));
         } else {
             super.m_84877155();
         }
@@ -96,10 +86,6 @@ public class C_33440622 extends C_41700772 implements C_20060509<C_78554740> {
         } else {
             return false;
         }
-    }
-
-    @Override
-    protected void m_30496038() {
     }
 
     private void m_57305111(int i) {

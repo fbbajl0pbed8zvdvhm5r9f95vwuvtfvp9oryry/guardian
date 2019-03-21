@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
 import net.minecraft.util.Utils;
 
@@ -13,23 +14,21 @@ import net.minecraft.util.Utils;
 public class DemoScreen extends Screen {
     private static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/demo_background.png");
 
+    public DemoScreen() {
+        super(new TranslatableText("demo.help.title"));
+    }
+
     @Override
     protected void init() {
         int i = -16;
-        this.addButton(new C_01559903(this.width / 2 - 116, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.buy")) {
-            @Override
-            public void m_83430595() {
-                this.active = false;
-                Utils.getOS().openUri("http://www.minecraft.net/store?source=demo");
-            }
-        });
-        this.addButton(new C_01559903(this.width / 2 + 2, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.later")) {
-            @Override
-            public void m_83430595() {
-                DemoScreen.this.minecraft.openScreen(null);
-                DemoScreen.this.minecraft.mouseHandler.grabMouse();
-            }
-        });
+        this.addButton(new C_01559903(this.width / 2 - 116, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.buy"), c_01559903 -> {
+            c_01559903.active = false;
+            Utils.getOS().openUri("http://www.minecraft.net/store?source=demo");
+        }));
+        this.addButton(new C_01559903(this.width / 2 + 2, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.later"), c_01559903 -> {
+            this.minecraft.openScreen(null);
+            this.minecraft.mouseHandler.grabMouse();
+        }));
     }
 
     @Override
@@ -47,7 +46,7 @@ public class DemoScreen extends Screen {
         this.renderBackground();
         int k = (this.width - 248) / 2 + 10;
         int l = (this.height - 166) / 2 + 8;
-        this.textRenderer.draw(I18n.translate("demo.help.title"), k, l, 2039583);
+        this.textRenderer.draw(this.f_89436361.getFormattedString(), k, l, 2039583);
         l += 12;
         GameOptions gameOptions = this.minecraft.options;
         this.textRenderer

@@ -22,6 +22,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
@@ -34,7 +35,6 @@ import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 public class PresetsScreen extends Screen {
     private static final List<PresetsScreen.FlatWorldPreset> PRESETS = Lists.newArrayList();
     private final CustomizeFlatWorldScreen parent;
-    private String titleText;
     private String shareText;
     private String listText;
     private PresetsScreen.C_42029325 listWidget;
@@ -43,6 +43,7 @@ public class PresetsScreen extends Screen {
     public int f_50870228 = -1;
 
     public PresetsScreen(CustomizeFlatWorldScreen customizeFlatWorldScreen) {
+        super(new TranslatableText("createWorld.customize.presets.title"));
         this.parent = customizeFlatWorldScreen;
     }
 
@@ -53,26 +54,19 @@ public class PresetsScreen extends Screen {
         this.customPresetField.setMaxLength(1230);
         this.customPresetField.setText(this.parent.getGeneratorOptions());
         this.children.add(this.customPresetField);
-        this.titleText = I18n.translate("createWorld.customize.presets.title");
         this.shareText = I18n.translate("createWorld.customize.presets.share");
         this.listText = I18n.translate("createWorld.customize.presets.list");
         this.listWidget = new PresetsScreen.C_42029325();
         this.children.add(this.listWidget);
         this.selectButton = this.addButton(
-            new C_01559903(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("createWorld.customize.presets.select")) {
-                @Override
-                public void m_83430595() {
-                    PresetsScreen.this.parent.setGeneratorOptions(PresetsScreen.this.customPresetField.getText());
-                    PresetsScreen.this.minecraft.openScreen(PresetsScreen.this.parent);
-                }
-            }
+            new C_01559903(this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("createWorld.customize.presets.select"), c_01559903 -> {
+                this.parent.setGeneratorOptions(this.customPresetField.getText());
+                this.minecraft.openScreen(this.parent);
+            })
         );
-        this.addButton(new C_01559903(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
-            @Override
-            public void m_83430595() {
-                PresetsScreen.this.minecraft.openScreen(PresetsScreen.this.parent);
-            }
-        });
+        this.addButton(
+            new C_01559903(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel"), c_01559903 -> this.minecraft.openScreen(this.parent))
+        );
         this.activateSelectButtonIfPresetSelected();
     }
 
@@ -97,7 +91,7 @@ public class PresetsScreen extends Screen {
     public void render(int i, int j, float f) {
         this.renderBackground();
         this.listWidget.render(i, j, f);
-        this.drawCenteredString(this.textRenderer, this.titleText, this.width / 2, 8, 16777215);
+        this.drawCenteredString(this.textRenderer, this.f_89436361.getFormattedString(), this.width / 2, 8, 16777215);
         this.drawString(this.textRenderer, this.shareText, 50, 30, 10526880);
         this.drawString(this.textRenderer, this.listText, 50, 70, 10526880);
         this.customPresetField.render(i, j, f);

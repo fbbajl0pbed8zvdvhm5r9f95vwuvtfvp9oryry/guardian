@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiPredicate;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -32,6 +33,7 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.SimpleInventory;
@@ -632,14 +634,17 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
 
     public void m_67795120(VillagerEntity villagerEntity, long l) {
         if ((l < this.f_00488915 || l >= this.f_00488915 + 1200L) && (l < villagerEntity.f_00488915 || l >= villagerEntity.f_00488915 + 1200L)) {
-            if (this.m_22310134(this) || this.m_05875433(l)) {
+            boolean bl = this.m_05875433(l);
+            if (this.m_22310134(this) || bl) {
                 this.f_26686061.m_03191078(this.getUuid(), C_63389796.GOLEM, C_63389796.GOLEM.f_47537913);
             }
 
             this.f_26686061.m_21250944(villagerEntity.f_26686061, this.random, 10);
             this.f_00488915 = l;
             villagerEntity.f_00488915 = l;
-            this.m_70964292();
+            if (bl) {
+                this.m_70964292();
+            }
         }
     }
 
@@ -649,10 +654,18 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
             Optional<VillagerEntity.C_38894168> optional = this.m_14073201().m_55745361(C_72847347.GOLEM_SPAWN_CONDITIONS);
             if (optional.isPresent()) {
                 if (optional.get().m_58766636(this.world.getTime())) {
-                    if (this.f_26686061.m_89344811(C_63389796.GOLEM) >= 10L) {
+                    LivingEntity livingEntity = this.getAttacker();
+                    boolean bl = livingEntity instanceof ZombieEntity && this.ticks - this.getLastAttackedTime() <= 1200;
+                    boolean bl2 = this.f_26686061.m_89344811(C_63389796.GOLEM, d -> d > 30.0) >= 5L;
+                    if (bl || bl2) {
                         Box box = this.getShape().expanded(80.0, 80.0, 80.0);
-                        List<VillagerEntity> list = this.world.m_07436051(VillagerEntity.class, box, this::m_22310134);
-                        if (list.size() >= 10) {
+                        List<VillagerEntity> list = this.world
+                            .m_07436051(VillagerEntity.class, box, this::m_22310134)
+                            .stream()
+                            .limit(5L)
+                            .collect(Collectors.toList());
+                        boolean bl3 = list.size() >= 5;
+                        if (bl || bl3) {
                             IronGolemEntity ironGolemEntity = this.m_85143109();
                             if (ironGolemEntity != null) {
                                 UUID uUID = ironGolemEntity.getUuid();

@@ -161,14 +161,13 @@ public class ResourcePackEntry extends EntryListWidget.Entry<ResourcePackEntry> 
                 if (packCompatibility.isCompatible()) {
                     this.m_38990825().m_50682501(this);
                 } else {
-                    String string = INCOMPATIBLE_TOO_OLD.getFormattedString();
-                    String string2 = packCompatibility.getConfirmation().getFormattedString();
+                    Text text = packCompatibility.getConfirmation();
                     this.minecraft.openScreen(new ConfirmScreen((bl, ix) -> {
                         this.minecraft.openScreen(this.m_38990825());
                         if (bl) {
                             this.m_38990825().m_50682501(this);
                         }
-                    }, string, string2, 0));
+                    }, INCOMPATIBLE_TOO_OLD, text, 0));
                 }
 
                 return true;

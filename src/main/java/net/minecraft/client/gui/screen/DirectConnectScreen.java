@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
 
 @Environment(EnvType.CLIENT)
@@ -16,6 +17,7 @@ public class DirectConnectScreen extends Screen {
     private TextFieldWidget serverField;
 
     public DirectConnectScreen(Screen screen, ServerListEntry serverListEntry) {
+        super(new TranslatableText("selectServer.direct"));
         this.parent = screen;
         this.server = serverListEntry;
     }
@@ -28,18 +30,14 @@ public class DirectConnectScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.f_57492814 = this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("selectServer.select")) {
-            @Override
-            public void m_83430595() {
-                DirectConnectScreen.this.m_93307596();
-            }
-        });
-        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")) {
-            @Override
-            public void m_83430595() {
-                DirectConnectScreen.this.parent.confirmResult(false, 0);
-            }
-        });
+        this.f_57492814 = this.addButton(
+            new C_01559903(this.width / 2 - 100, this.height / 4 + 96 + 12, 200, 20, I18n.translate("selectServer.select"), c_01559903 -> this.m_93307596())
+        );
+        this.addButton(
+            new C_01559903(
+                this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20, I18n.translate("gui.cancel"), c_01559903 -> this.parent.confirmResult(false, 0)
+            )
+        );
         this.serverField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 116, 200, 20);
         this.serverField.setMaxLength(128);
         this.serverField.setFocused(true);
@@ -76,7 +74,7 @@ public class DirectConnectScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.translate("selectServer.direct"), this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, this.f_89436361.getFormattedString(), this.width / 2, 20, 16777215);
         this.drawString(this.textRenderer, I18n.translate("addServer.enterIp"), this.width / 2 - 100, 100, 10526880);
         this.serverField.render(i, j, f);
         super.render(i, j, f);

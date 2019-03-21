@@ -847,8 +847,13 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         return isOutsideWorldHeight(blockPos) ? false : this.chunkSource.m_78010890(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
 
-    public boolean isSolidBlockingCube(BlockPos blockPos) {
-        return this.isLoaded(blockPos) && this.getBlockState(blockPos).isFullBlock(this, blockPos);
+    public boolean isSolidBlockingCube(BlockPos blockPos, Entity entity) {
+        if (isOutsideWorldHeight(blockPos)) {
+            return false;
+        }
+
+        ChunkAccess chunkAccess = this.m_62555072(blockPos.getX() >> 4, blockPos.getZ() >> 4, ChunkStatus.FULL_CHUNK, false);
+        return chunkAccess == null ? false : chunkAccess.getBlockState(blockPos).isFullBlock(this, blockPos, entity);
     }
 
     public void calculateAmbientDarkness() {
@@ -886,8 +891,9 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
 
         for (int m = i; m <= j; m++) {
             for (int n = k; n <= l; n++) {
-                if (this.isChunkLoaded(m, n)) {
-                    this.m_27928573(m, n).getEntities(entity, box, list, predicate);
+                WorldChunk worldChunk = this.getChunkSource().m_67323892(m, n, false);
+                if (worldChunk != null) {
+                    worldChunk.getEntities(entity, box, list, predicate);
                 }
             }
         }

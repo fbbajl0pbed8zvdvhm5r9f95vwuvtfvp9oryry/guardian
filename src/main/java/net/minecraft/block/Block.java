@@ -79,6 +79,7 @@ public class Block implements ItemLike {
     private static final Direction[] UPDATE_SHAPE_ORDER = new Direction[]{
         Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP
     };
+    protected static final VoxelShape f_74398438 = VoxelShapes.join(VoxelShapes.block(), block(2.0, 0.0, 2.0, 14.0, 16.0, 14.0), BooleanOp.ONLY_FIRST);
     protected final int light;
     protected final float miningTime;
     protected final float blastResistance;
@@ -141,6 +142,12 @@ public class Block implements ItemLike {
 
     public static VoxelShape block(double d, double e, double f, double g, double h, double i) {
         return VoxelShapes.block(d / 16.0, e / 16.0, f / 16.0, g / 16.0, h / 16.0, i / 16.0);
+    }
+
+    protected static boolean m_18288584(BlockView blockView, BlockPos blockPos) {
+        return !VoxelShapes.overlap(
+            blockView.getBlockState(blockPos).getCollisionShape(blockView, blockPos).getFaceShape(Direction.UP), f_74398438, BooleanOp.ONLY_SECOND
+        );
     }
 
     @Deprecated
@@ -266,27 +273,15 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public final boolean m_18288584(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos));
-    }
-
-    @Deprecated
     public boolean isSolid(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.getMaterial().isSolidBlocking() && blockState.isCube(blockView, blockPos) && !blockState.isSignalSource();
+        return blockState.getMaterial().isSolidBlocking()
+            && isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos))
+            && !blockState.isSignalSource();
     }
 
     @Deprecated
     public boolean m_20883305(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return this.material.blocksMovement() && blockState.isCube(blockView, blockPos);
-    }
-
-    public final boolean blocksAmbientLight(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.blocksAmbientLight(blockView, blockPos);
-    }
-
-    @Deprecated
-    public boolean isFullBlock(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.getMaterial().isSolidBlocking() && blockState.isCube(blockView, blockPos);
+        return this.material.blocksMovement() && isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos));
     }
 
     @Deprecated
@@ -693,7 +688,7 @@ public class Block implements ItemLike {
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.blocksAmbientLight(blockView, blockPos) ? 0.2F : 1.0F;
+        return isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos)) ? 0.2F : 1.0F;
     }
 
     public void beforeCollision(BlockView blockView, Entity entity) {

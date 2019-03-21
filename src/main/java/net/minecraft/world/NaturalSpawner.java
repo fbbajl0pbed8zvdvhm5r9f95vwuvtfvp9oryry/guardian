@@ -19,9 +19,11 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_31453009;
+import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
@@ -169,7 +171,7 @@ public final class NaturalSpawner {
     }
 
     public static boolean canSpawnInside(BlockView blockView, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (blockState.blocksAmbientLight(blockView, blockPos)) {
+        if (Block.isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos))) {
             return false;
         } else if (blockState.isSignalSource()) {
             return false;
@@ -194,7 +196,8 @@ public final class NaturalSpawner {
                 case ON_GROUND:
                 default:
                     BlockState blockState2 = worldView.getBlockState(blockPos3);
-                    if (!blockState2.isFullBlock(worldView, blockPos3) && !SpawnPlacement.isValidBlock(entityType, blockState2)) {
+                    if (!Block.isFaceFull(blockState2.m_97764628(worldView, blockPos3, C_76113457.m_79502571()), Direction.UP)
+                        && !SpawnPlacement.isValidBlock(entityType, blockState2)) {
                         return false;
                     } else {
                         Block block = blockState2.getBlock();

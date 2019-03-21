@@ -29,8 +29,8 @@ public class BrewingStandScreen extends InventoryMenuScreen<BrewingStandMenu> {
     protected void renderLabels(int i, int j) {
         this.textRenderer
             .draw(
-                this.f_38434764.getFormattedString(),
-                this.backgroundWidth / 2 - this.textRenderer.getWidth(this.f_38434764.getFormattedString()) / 2,
+                this.f_89436361.getFormattedString(),
+                this.backgroundWidth / 2 - this.textRenderer.getWidth(this.f_89436361.getFormattedString()) / 2,
                 6.0F,
                 4210752
             );

@@ -6,16 +6,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
 
 @Environment(EnvType.CLIENT)
-public abstract class C_01559903 extends ButtonWidget {
-    public C_01559903(int i, int j, String string) {
-        super(i, j, string);
-    }
+public class C_01559903 extends ButtonWidget {
+    protected final C_01559903.C_55920227 f_19589033;
 
-    public C_01559903(int i, int j, int k, int l, String string) {
+    public C_01559903(int i, int j, int k, int l, String string, C_01559903.C_55920227 c_55920227) {
         super(i, j, k, l, string);
+        this.f_19589033 = c_55920227;
     }
 
-    public abstract void m_83430595();
+    public void m_83430595() {
+        this.f_19589033.m_47938761(this);
+    }
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
@@ -48,6 +49,11 @@ public abstract class C_01559903 extends ButtonWidget {
         } else {
             return false;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface C_55920227 {
+        void m_47938761(C_01559903 c_01559903);
     }
 }
 

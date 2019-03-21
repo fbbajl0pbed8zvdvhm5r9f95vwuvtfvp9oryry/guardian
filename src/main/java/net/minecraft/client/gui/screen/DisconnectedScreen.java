@@ -5,19 +5,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
 
 @Environment(EnvType.CLIENT)
 public class DisconnectedScreen extends Screen {
-    private final String title;
     private final Text reason;
     private List<String> textLines;
     private final Screen parent;
     private int textHeight;
 
     public DisconnectedScreen(Screen screen, String string, Text text) {
+        super(new TranslatableText(string));
         this.parent = screen;
-        this.title = I18n.translate(string);
         this.reason = text;
     }
 
@@ -31,19 +31,23 @@ public class DisconnectedScreen extends Screen {
         this.textLines = this.textRenderer.split(this.reason.getFormattedString(), this.width - 50);
         this.textHeight = this.textLines.size() * 9;
         this.addButton(
-            new C_01559903(this.width / 2 - 100, Math.min(this.height / 2 + this.textHeight / 2 + 9, this.height - 30), I18n.translate("gui.toMenu")) {
-                @Override
-                public void m_83430595() {
-                    DisconnectedScreen.this.minecraft.openScreen(DisconnectedScreen.this.parent);
-                }
-            }
+            new C_01559903(
+                this.width / 2 - 100,
+                Math.min(this.height / 2 + this.textHeight / 2 + 9, this.height - 30),
+                200,
+                20,
+                I18n.translate("gui.toMenu"),
+                c_01559903 -> this.minecraft.openScreen(this.parent)
+            )
         );
     }
 
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, this.height / 2 - this.textHeight / 2 - 9 * 2, 11184810);
+        this.drawCenteredString(
+            this.textRenderer, this.f_89436361.getFormattedString(), this.width / 2, this.height / 2 - this.textHeight / 2 - 9 * 2, 11184810
+        );
         int k = this.height / 2 - this.textHeight / 2;
         if (this.textLines != null) {
             for (String string : this.textLines) {

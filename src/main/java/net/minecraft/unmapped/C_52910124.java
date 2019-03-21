@@ -12,7 +12,6 @@ import net.minecraft.text.Text;
 @Environment(EnvType.CLIENT)
 public class C_52910124 extends Screen {
     private final Runnable f_65307484;
-    protected final Text f_66881245;
     protected final Text f_47675616;
     private final List<String> f_98062308 = Lists.newArrayList();
     protected final String f_82497030;
@@ -23,8 +22,8 @@ public class C_52910124 extends Screen {
     }
 
     public C_52910124(Runnable runnable, Text text, Text text2, String string) {
+        super(text);
         this.f_65307484 = runnable;
-        this.f_66881245 = text;
         this.f_47675616 = text2;
         this.f_82497030 = I18n.translate(string);
     }
@@ -32,12 +31,7 @@ public class C_52910124 extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 6 + 168, this.f_82497030) {
-            @Override
-            public void m_83430595() {
-                C_52910124.this.f_65307484.run();
-            }
-        });
+        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 6 + 168, 200, 20, this.f_82497030, c_01559903 -> this.f_65307484.run()));
         this.f_98062308.clear();
         this.f_98062308.addAll(this.textRenderer.split(this.f_47675616.getFormattedString(), this.width - 50));
     }
@@ -45,7 +39,7 @@ public class C_52910124 extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.f_66881245.getFormattedString(), this.width / 2, 70, 16777215);
+        this.drawCenteredString(this.textRenderer, this.f_89436361.getFormattedString(), this.width / 2, 70, 16777215);
         int k = 90;
 
         for (String string : this.f_98062308) {

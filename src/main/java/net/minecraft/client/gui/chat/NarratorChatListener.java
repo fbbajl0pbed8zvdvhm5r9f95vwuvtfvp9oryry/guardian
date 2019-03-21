@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.toast.SystemToast;
 import net.minecraft.client.gui.toast.ToastGui;
 import net.minecraft.client.options.NarratorMode;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -16,6 +17,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class NarratorChatListener implements ChatListener {
+    public static final Text f_24725610 = new LiteralText("");
     private static final Logger f_26448857 = LogManager.getLogger();
     public static final NarratorChatListener INSTANCE = new NarratorChatListener();
     private final Narrator narrator = Narrator.getNarrator();
@@ -27,21 +29,32 @@ public class NarratorChatListener implements ChatListener {
             if (narratorMode == NarratorMode.ALL
                 || narratorMode == NarratorMode.CHAT && messageType == MessageType.CHAT
                 || narratorMode == NarratorMode.SYSTEM && messageType == MessageType.SYSTEM) {
+                Text text2;
                 if (text instanceof TranslatableText && "chat.type.text".equals(((TranslatableText)text).getKey())) {
-                    this.m_44343934(new TranslatableText("chat.type.text.narrate", ((TranslatableText)text).getArgs()), messageType.m_58142419());
+                    text2 = new TranslatableText("chat.type.text.narrate", ((TranslatableText)text).getArgs());
                 } else {
-                    this.m_44343934(text, messageType.m_58142419());
+                    text2 = text;
                 }
+
+                this.m_44343934(messageType.m_58142419(), text2.getString());
             }
         }
     }
 
-    private void m_44343934(Text text, boolean bl) {
+    public void m_23498058(String string) {
+        NarratorMode narratorMode = Minecraft.getInstance().options.narrator;
+        if (this.narrator.active() && narratorMode != NarratorMode.OFF && narratorMode != NarratorMode.CHAT && !string.isEmpty()) {
+            this.narrator.clear();
+            this.m_44343934(true, string);
+        }
+    }
+
+    private void m_44343934(boolean bl, String string) {
         if (SharedConstants.isDevelopment) {
-            f_26448857.debug("Narrating: {}", text.getString());
+            f_26448857.debug("Narrating: {}", string);
         }
 
-        this.narrator.say(text.getString(), bl);
+        this.narrator.say(string, bl);
     }
 
     public void updateStatus(NarratorMode narratorMode) {

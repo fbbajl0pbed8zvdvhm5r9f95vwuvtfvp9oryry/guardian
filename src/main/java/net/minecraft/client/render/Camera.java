@@ -38,7 +38,7 @@ public class Camera {
         this.camera = entity;
         this.f_04373172 = bl;
         this.f_92048820 = bl2;
-        this.m_26363754(entity.yaw, entity.pitch);
+        this.m_26363754(entity.getYaw(f), entity.getPitch(f));
         this.m_18760484(
             MathHelper.m_23874002(f, entity.lastX, entity.x),
             MathHelper.m_23874002(f, entity.lastY, entity.y) + MathHelper.m_59757993(f, this.f_19552535, this.f_02643237),

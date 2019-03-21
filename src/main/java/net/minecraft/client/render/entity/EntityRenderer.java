@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.Tessellator;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
@@ -215,7 +216,7 @@ public abstract class EntityRenderer<T extends Entity> {
         double j,
         double k
     ) {
-        if (blockState.isCube(worldView, blockPos)) {
+        if (Block.isShapeFullBlock(blockState.getCollisionShape(worldView, blockPos))) {
             VoxelShape voxelShape = blockState.m_61086433(this.getWorld(), blockPos2.down());
             if (!voxelShape.isEmpty()) {
                 Tessellator tessellator = Tessellator.getInstance();

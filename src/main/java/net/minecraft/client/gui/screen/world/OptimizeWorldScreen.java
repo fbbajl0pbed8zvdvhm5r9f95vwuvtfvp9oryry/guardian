@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
 import net.minecraft.unmapped.C_63795010;
 import net.minecraft.util.Utils;
@@ -28,6 +29,7 @@ public class OptimizeWorldScreen extends Screen {
     private final C_63795010 f_74425895;
 
     public OptimizeWorldScreen(ConfirmationListener confirmationListener, String string, WorldStorageSource worldStorageSource) {
+        super(new TranslatableText("optimizeWorld.title", worldStorageSource.needsConversion(string).getName()));
         this.f_50009866 = confirmationListener;
         this.f_74425895 = new C_63795010(string, worldStorageSource, worldStorageSource.needsConversion(string));
     }
@@ -35,13 +37,10 @@ public class OptimizeWorldScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 150, I18n.translate("gui.cancel")) {
-            @Override
-            public void m_83430595() {
-                OptimizeWorldScreen.this.f_74425895.m_67141268();
-                OptimizeWorldScreen.this.f_50009866.confirmResult(false, 0);
-            }
-        });
+        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 150, 200, 20, I18n.translate("gui.cancel"), c_01559903 -> {
+            this.f_74425895.m_67141268();
+            this.f_50009866.confirmResult(false, 0);
+        }));
     }
 
     @Override
@@ -59,7 +58,7 @@ public class OptimizeWorldScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.translate("optimizeWorld.title", this.f_74425895.m_14874332()), this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, this.f_89436361.getFormattedString(), this.width / 2, 20, 16777215);
         int k = this.width / 2 - 150;
         int l = this.width / 2 + 150;
         int m = this.height / 4 + 100;

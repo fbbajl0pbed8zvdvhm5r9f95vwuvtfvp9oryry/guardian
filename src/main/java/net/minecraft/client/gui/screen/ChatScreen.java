@@ -27,6 +27,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.text.Formatting;
@@ -42,8 +43,8 @@ public class ChatScreen extends Screen {
     private String lastChatMessage = "";
     private int messageHistorySize = -1;
     protected TextFieldWidget chatField;
-    private String initialChatText = "";
-    protected final List<String> commandUsage = Lists.newArrayList();
+    private String f_50564073 = "";
+    protected final List<String> f_45632501 = Lists.newArrayList();
     protected int commandUsagePosition;
     protected int commandUsageWidth;
     private ParseResults<SuggestionProvider> currentParse;
@@ -52,11 +53,9 @@ public class ChatScreen extends Screen {
     private boolean hasEdits;
     private boolean keepSuggestions;
 
-    public ChatScreen() {
-    }
-
     public ChatScreen(String string) {
-        this.initialChatText = string;
+        super(NarratorChatListener.f_24725610);
+        this.f_50564073 = string;
     }
 
     @Override
@@ -66,7 +65,7 @@ public class ChatScreen extends Screen {
         this.chatField = new TextFieldWidget(this.textRenderer, 4, this.height - 12, this.width - 4, 12);
         this.chatField.setMaxLength(256);
         this.chatField.setHasBorder(false);
-        this.chatField.setText(this.initialChatText);
+        this.chatField.setText(this.f_50564073);
         this.chatField.setFormatter(this::formatChat);
         this.chatField.setResponder(this::onEdited);
         this.children.add(this.chatField);
@@ -95,7 +94,7 @@ public class ChatScreen extends Screen {
 
     private void onEdited(String string) {
         String string2 = this.chatField.getText();
-        this.hasEdits = !string2.equals(this.initialChatText);
+        this.hasEdits = !string2.equals(this.f_50564073);
         this.updateCommandInfo();
     }
 
@@ -185,7 +184,7 @@ public class ChatScreen extends Screen {
             this.suggestions = null;
         }
 
-        this.commandUsage.clear();
+        this.f_45632501.clear();
         StringReader stringReader = new StringReader(string);
         if (stringReader.canRead() && stringReader.peek() == '/') {
             stringReader.skip();
@@ -222,18 +221,18 @@ public class ChatScreen extends Screen {
                 if (commandSyntaxException.getType() == CommandSyntaxException.BUILT_IN_EXCEPTIONS.literalIncorrect()) {
                     i++;
                 } else {
-                    this.commandUsage.add(commandSyntaxException.getMessage());
+                    this.f_45632501.add(commandSyntaxException.getMessage());
                 }
             }
 
             if (i > 0) {
-                this.commandUsage.add(CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().create().getMessage());
+                this.f_45632501.add(CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().create().getMessage());
             }
         }
 
         this.commandUsagePosition = 0;
         this.commandUsageWidth = this.width;
-        if (this.commandUsage.isEmpty()) {
+        if (this.f_45632501.isEmpty()) {
             this.m_50084540(Formatting.GRAY);
         }
 
@@ -367,7 +366,7 @@ public class ChatScreen extends Screen {
         } else {
             int k = 0;
 
-            for (String string : this.commandUsage) {
+            for (String string : this.f_45632501) {
                 fill(
                     this.commandUsagePosition - 1,
                     this.height - 14 - 13 - 12 * k,
@@ -412,7 +411,7 @@ public class ChatScreen extends Screen {
         }
 
         if (!list.isEmpty()) {
-            this.commandUsage.addAll(list);
+            this.f_45632501.addAll(list);
             this.commandUsagePosition = MathHelper.clamp(this.chatField.getScreenX(suggestionContext.startPos), 0, this.width - i);
             this.commandUsageWidth = i;
         }

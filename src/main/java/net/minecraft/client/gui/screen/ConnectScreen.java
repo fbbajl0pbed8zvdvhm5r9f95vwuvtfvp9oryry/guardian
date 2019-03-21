@@ -6,6 +6,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.network.handler.ClientLoginNetworkHandler;
 import net.minecraft.client.options.ServerListEntry;
@@ -31,6 +32,7 @@ public class ConnectScreen extends Screen {
     private Text f_16970008 = new TranslatableText("connect.connecting");
 
     public ConnectScreen(Screen screen, Minecraft minecraft, ServerListEntry serverListEntry) {
+        super(NarratorChatListener.f_24725610);
         this.minecraft = minecraft;
         this.parent = screen;
         ServerAddress serverAddress = ServerAddress.parse(serverListEntry.ip);
@@ -40,6 +42,7 @@ public class ConnectScreen extends Screen {
     }
 
     public ConnectScreen(Screen screen, Minecraft minecraft, String string, int i) {
+        super(NarratorChatListener.f_24725610);
         this.minecraft = minecraft;
         this.parent = screen;
         minecraft.m_36970406();
@@ -131,17 +134,14 @@ public class ConnectScreen extends Screen {
 
     @Override
     protected void init() {
-        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")) {
-            @Override
-            public void m_83430595() {
-                ConnectScreen.this.aborted = true;
-                if (ConnectScreen.this.connection != null) {
-                    ConnectScreen.this.connection.disconnect(new TranslatableText("connect.aborted"));
-                }
-
-                ConnectScreen.this.minecraft.openScreen(ConnectScreen.this.parent);
+        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20, I18n.translate("gui.cancel"), c_01559903 -> {
+            this.aborted = true;
+            if (this.connection != null) {
+                this.connection.disconnect(new TranslatableText("connect.aborted"));
             }
-        });
+
+            this.minecraft.openScreen(this.parent);
+        }));
     }
 
     @Override

@@ -1600,13 +1600,14 @@ public abstract class LivingEntity extends Entity {
                     Box box2 = box.moved(s, 0.0, t);
                     if (this.world.hasNoCollisions(this, box2)) {
                         BlockPos blockPos = new BlockPos(u, this.y, v);
-                        if (this.world.getBlockState(blockPos).isFullBlock(this.world, blockPos)) {
+                        if (this.world.getBlockState(blockPos).isFullBlock(this.world, blockPos, this)) {
                             this.teleport(u, this.y + 1.0, v);
                             return;
                         }
 
                         BlockPos blockPos2 = new BlockPos(u, this.y - 1.0, v);
-                        if (this.world.getBlockState(blockPos2).isFullBlock(this.world, blockPos2) || this.world.getFluidState(blockPos2).is(FluidTags.WATER)) {
+                        if (this.world.getBlockState(blockPos2).isFullBlock(this.world, blockPos2, this)
+                            || this.world.getFluidState(blockPos2).is(FluidTags.WATER)) {
                             l = u;
                             m = this.y + 1.0;
                             n = v;
@@ -1614,7 +1615,7 @@ public abstract class LivingEntity extends Entity {
                     } else {
                         BlockPos blockPos3 = new BlockPos(u, this.y + 1.0, v);
                         if (this.world.hasNoCollisions(this, box2.moved(0.0, 1.0, 0.0))
-                            && this.world.getBlockState(blockPos3).isFullBlock(this.world, blockPos3)) {
+                            && this.world.getBlockState(blockPos3).isFullBlock(this.world, blockPos3, this)) {
                             l = u;
                             m = this.y + 2.0;
                             n = v;

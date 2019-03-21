@@ -93,7 +93,6 @@ import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.ModelManager;
@@ -741,7 +740,7 @@ public class Minecraft extends C_08114195<Runnable> implements SnooperPopulator,
         if (screen == null && this.world == null) {
             screen = new TitleScreen();
         } else if (screen == null && this.player.getHealth() <= 0.0F) {
-            screen = new DeathScreen(null);
+            screen = new DeathScreen(null, this.world.getData().isHardcore());
         }
 
         if (screen instanceof TitleScreen || screen instanceof MultiplayerScreen) {
@@ -755,6 +754,7 @@ public class Minecraft extends C_08114195<Runnable> implements SnooperPopulator,
             KeyBinding.releaseAll();
             screen.init(this, this.window.getGuiScaledWidth(), this.window.getGuiScaledHeight());
             this.skipGameRender = false;
+            NarratorChatListener.INSTANCE.m_23498058(screen.m_39550710().getString());
         } else {
             this.soundManager.resume();
             this.mouseHandler.grabMouse();
@@ -984,7 +984,7 @@ public class Minecraft extends C_08114195<Runnable> implements SnooperPopulator,
                 this.server.stop(true);
             }
 
-            this.m_62273487(new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
+            this.m_62273487(new GenericDirtMessageScreen(new TranslatableText("menu.savingLevel")));
         } catch (Throwable var2) {
         }
 
@@ -1421,7 +1421,7 @@ public class Minecraft extends C_08114195<Runnable> implements SnooperPopulator,
         boolean bl3 = this.options.chatVisibility != ChatVisibility.HIDDEN;
         if (bl3) {
             while (this.options.chatKey.consumeClick()) {
-                this.openScreen(new ChatScreen());
+                this.openScreen(new ChatScreen(""));
             }
 
             if (this.screen == null && this.overlay == null && this.options.commandKey.consumeClick()) {

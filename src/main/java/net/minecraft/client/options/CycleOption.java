@@ -5,7 +5,7 @@ import java.util.function.BiFunction;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.OptionButtonWidget;
+import net.minecraft.unmapped.C_10331675;
 
 @Environment(EnvType.CLIENT)
 public class CycleOption extends Option {
@@ -24,14 +24,11 @@ public class CycleOption extends Option {
     }
 
     @Override
-    public ButtonWidget createButton(final GameOptions gameOptions, int i, int j, int k) {
-        return new OptionButtonWidget(i, j, k, 20, this, this.m_98884569(gameOptions)) {
-            @Override
-            public void m_83430595() {
-                CycleOption.this.m_43844856(gameOptions, 1);
-                this.setMessage(CycleOption.this.m_98884569(gameOptions));
-            }
-        };
+    public ButtonWidget createButton(GameOptions gameOptions, int i, int j, int k) {
+        return new C_10331675(i, j, k, 20, this, this.m_98884569(gameOptions), c_01559903 -> {
+            this.m_43844856(gameOptions, 1);
+            c_01559903.setMessage(this.m_98884569(gameOptions));
+        });
     }
 
     public String m_98884569(GameOptions gameOptions) {

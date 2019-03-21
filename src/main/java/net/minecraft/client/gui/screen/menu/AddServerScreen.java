@@ -10,6 +10,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.StringUtils;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
 
 @Environment(EnvType.CLIENT)
@@ -39,6 +40,7 @@ public class AddServerScreen extends Screen {
     };
 
     public AddServerScreen(Screen screen, ServerListEntry serverListEntry) {
+        super(new TranslatableText("addServer.title"));
         this.parent = screen;
         this.server = serverListEntry;
     }
@@ -67,36 +69,28 @@ public class AddServerScreen extends Screen {
             new C_01559903(
                 this.width / 2 - 100,
                 this.height / 4 + 72,
-                I18n.translate("addServer.resourcePack") + ": " + this.server.getResourcePackStatus().getMessage().getFormattedString()
-            ) {
-                @Override
-                public void m_83430595() {
-                    AddServerScreen.this.server
+                200,
+                20,
+                I18n.translate("addServer.resourcePack") + ": " + this.server.getResourcePackStatus().getMessage().getFormattedString(),
+                c_01559903 -> {
+                    this.server
                         .setResourcePackStatus(
-                            ServerListEntry.ResourcePackStatus.values()[(AddServerScreen.this.server.getResourcePackStatus().ordinal() + 1)
+                            ServerListEntry.ResourcePackStatus.values()[(this.server.getResourcePackStatus().ordinal() + 1)
                                 % ServerListEntry.ResourcePackStatus.values().length]
                         );
-                    AddServerScreen.this.resourcePackButton
-                        .setMessage(
-                            I18n.translate("addServer.resourcePack")
-                                + ": "
-                                + AddServerScreen.this.server.getResourcePackStatus().getMessage().getFormattedString()
-                        );
+                    this.resourcePackButton
+                        .setMessage(I18n.translate("addServer.resourcePack") + ": " + this.server.getResourcePackStatus().getMessage().getFormattedString());
                 }
-            }
+            )
         );
-        this.f_67403220 = this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 96 + 18, I18n.translate("addServer.add")) {
-            @Override
-            public void m_83430595() {
-                AddServerScreen.this.m_75145233();
-            }
-        });
-        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 120 + 18, I18n.translate("gui.cancel")) {
-            @Override
-            public void m_83430595() {
-                AddServerScreen.this.parent.confirmResult(false, 0);
-            }
-        });
+        this.f_67403220 = this.addButton(
+            new C_01559903(this.width / 2 - 100, this.height / 4 + 96 + 18, 200, 20, I18n.translate("addServer.add"), c_01559903 -> this.m_75145233())
+        );
+        this.addButton(
+            new C_01559903(
+                this.width / 2 - 100, this.height / 4 + 120 + 18, 200, 20, I18n.translate("gui.cancel"), c_01559903 -> this.parent.confirmResult(false, 0)
+            )
+        );
         this.close();
     }
 
@@ -134,7 +128,7 @@ public class AddServerScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.translate("addServer.title"), this.width / 2, 17, 16777215);
+        this.drawCenteredString(this.textRenderer, this.f_89436361.getFormattedString(), this.width / 2, 17, 16777215);
         this.drawString(this.textRenderer, I18n.translate("addServer.enterName"), this.width / 2 - 100, 53, 10526880);
         this.drawString(this.textRenderer, I18n.translate("addServer.enterIp"), this.width / 2 - 100, 94, 10526880);
         this.serverNameField.render(i, j, f);

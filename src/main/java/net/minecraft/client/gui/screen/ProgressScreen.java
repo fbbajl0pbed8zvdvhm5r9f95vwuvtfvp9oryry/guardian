@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.ProgressListener;
@@ -13,6 +14,10 @@ public class ProgressScreen extends Screen implements ProgressListener {
     private String task = "";
     private int progress;
     private boolean done;
+
+    public ProgressScreen() {
+        super(NarratorChatListener.f_24725610);
+    }
 
     @Override
     public boolean shouldCloseOnEsc() {

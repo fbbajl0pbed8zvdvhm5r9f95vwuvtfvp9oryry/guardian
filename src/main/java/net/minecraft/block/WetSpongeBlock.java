@@ -18,35 +18,38 @@ public class WetSpongeBlock extends Block {
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         Direction direction = Direction.pick(random);
-        BlockPos blockPos2 = blockPos.offset(direction);
-        if (direction != Direction.UP && !world.getBlockState(blockPos2).isFullBlock(world, blockPos2)) {
-            double d = blockPos.getX();
-            double e = blockPos.getY();
-            double f = blockPos.getZ();
-            if (direction == Direction.DOWN) {
-                e -= 0.05;
-                d += random.nextDouble();
-                f += random.nextDouble();
-            } else {
-                e += random.nextDouble() * 0.8;
-                if (direction.getAxis() == Direction.Axis.X) {
-                    f += random.nextDouble();
-                    if (direction == Direction.EAST) {
-                        d += 1.1;
-                    } else {
-                        d += 0.05;
-                    }
-                } else {
+        if (direction != Direction.UP) {
+            BlockPos blockPos2 = blockPos.offset(direction);
+            BlockState blockState2 = world.getBlockState(blockPos2);
+            if (!blockState.hasAmbientOcclusion() || !Block.isFaceFull(blockState2.getOcclusionShape(world, blockPos2), direction.getOpposite())) {
+                double d = blockPos.getX();
+                double e = blockPos.getY();
+                double f = blockPos.getZ();
+                if (direction == Direction.DOWN) {
+                    e -= 0.05;
                     d += random.nextDouble();
-                    if (direction == Direction.SOUTH) {
-                        f += 1.1;
+                    f += random.nextDouble();
+                } else {
+                    e += random.nextDouble() * 0.8;
+                    if (direction.getAxis() == Direction.Axis.X) {
+                        f += random.nextDouble();
+                        if (direction == Direction.EAST) {
+                            d += 1.1;
+                        } else {
+                            d += 0.05;
+                        }
                     } else {
-                        f += 0.05;
+                        d += random.nextDouble();
+                        if (direction == Direction.SOUTH) {
+                            f += 1.1;
+                        } else {
+                            f += 0.05;
+                        }
                     }
                 }
-            }
 
-            world.addParticle(ParticleTypes.DRIPPING_WATER, d, e, f, 0.0, 0.0, 0.0);
+                world.addParticle(ParticleTypes.DRIPPING_WATER, d, e, f, 0.0, 0.0, 0.0);
+            }
         }
     }
 }

@@ -12,12 +12,7 @@ public class C_85226616 extends FurnaceScreen<C_15220194> {
     private static final Identifier f_32047657 = new Identifier("textures/gui/container/blast_furnace.png");
 
     public C_85226616(C_15220194 c_15220194, PlayerInventory playerInventory, Text text) {
-        super(c_15220194, new C_28357396(), playerInventory, text);
-    }
-
-    @Override
-    protected Identifier m_76500297() {
-        return f_32047657;
+        super(c_15220194, new C_28357396(), playerInventory, text, f_32047657);
     }
 }
 

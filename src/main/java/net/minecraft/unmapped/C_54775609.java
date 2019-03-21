@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.JigsawBlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -17,6 +18,7 @@ public class C_54775609 extends Screen {
     private TextFieldWidget f_03489587;
 
     public C_54775609(JigsawBlockEntity jigsawBlockEntity) {
+        super(NarratorChatListener.f_24725610);
         this.f_77950218 = jigsawBlockEntity;
     }
 
@@ -54,18 +56,8 @@ public class C_54775609 extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addButton(new C_01559903(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done")) {
-            @Override
-            public void m_83430595() {
-                C_54775609.this.m_44929168();
-            }
-        });
-        this.addButton(new C_01559903(this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel")) {
-            @Override
-            public void m_83430595() {
-                C_54775609.this.m_81756251();
-            }
-        });
+        this.addButton(new C_01559903(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done"), c_01559903 -> this.m_44929168()));
+        this.addButton(new C_01559903(this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel"), c_01559903 -> this.m_81756251()));
         this.f_43216799 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 40, 300, 20);
         this.f_43216799.setMaxLength(128);
         this.f_43216799.setText(this.f_77950218.getTargetPool().toString());

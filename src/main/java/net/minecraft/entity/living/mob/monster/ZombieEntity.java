@@ -299,7 +299,8 @@ public class ZombieEntity extends MonsterEntity {
                     int n = j + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
                     int o = k + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
                     BlockPos blockPos = new BlockPos(m, n - 1, o);
-                    if (this.world.getBlockState(blockPos).isFullBlock(this.world, blockPos) && this.world.getRawBrightness(new BlockPos(m, n, o)) < 10) {
+                    if (this.world.getBlockState(blockPos).isFullBlock(this.world, blockPos, zombieEntity)
+                        && this.world.getRawBrightness(new BlockPos(m, n, o)) < 10) {
                         zombieEntity.setPosition(m, n, o);
                         if (!this.world.m_33281895(m, n, o, 7.0)
                             && this.world.isUnobstructed(zombieEntity)

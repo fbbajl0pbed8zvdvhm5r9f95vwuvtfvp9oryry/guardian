@@ -15,6 +15,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.gui.widget.EntryListWidget;
@@ -166,6 +167,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
             this.select();
             return true;
         } else {
+            NarratorChatListener.INSTANCE.m_23498058(new TranslatableText("narrator.select", this.info.getName()).getString());
             this.lastClickTime = Utils.getTimeMillis();
             return false;
         }
@@ -173,23 +175,23 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
 
     public void select() {
         if (this.info.isOutdated() || this.info.isOldCustomizedWorld()) {
-            String string = I18n.translate("selectWorld.backupQuestion");
-            String string2 = I18n.translate(
+            Text text = new TranslatableText("selectWorld.backupQuestion");
+            Text text2 = new TranslatableText(
                 "selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), SharedConstants.m_66841122().getName()
             );
             if (this.info.isOldCustomizedWorld()) {
-                string = I18n.translate("selectWorld.backupQuestion.customized");
-                string2 = I18n.translate("selectWorld.backupWarning.customized");
+                text = new TranslatableText("selectWorld.backupQuestion.customized");
+                text2 = new TranslatableText("selectWorld.backupWarning.customized");
             }
 
             this.minecraft.openScreen(new C_16027341(this.screen, bl -> {
                 if (bl) {
-                    String stringx = this.info.getSaveName();
-                    EditWorldScreen.m_32128473(this.minecraft.getWorldStorageSource(), stringx);
+                    String string = this.info.getSaveName();
+                    EditWorldScreen.m_32128473(this.minecraft.getWorldStorageSource(), string);
                 }
 
                 this.join();
-            }, string, string2));
+            }, text, text2));
         } else if (this.info.isTooNew()) {
             this.minecraft
                 .openScreen(
@@ -213,8 +215,8 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                                 this.minecraft.openScreen(this.screen);
                             }
                         },
-                        I18n.translate("selectWorld.versionQuestion"),
-                        I18n.translate("selectWorld.versionWarning", this.info.getVersionName().getFormattedString()),
+                        new TranslatableText("selectWorld.versionQuestion"),
+                        new TranslatableText("selectWorld.versionWarning", this.info.getVersionName().getFormattedString()),
                         I18n.translate("selectWorld.versionJoinButton"),
                         I18n.translate("gui.cancel"),
                         0
@@ -239,8 +241,8 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
 
                         this.minecraft.openScreen(this.screen);
                     },
-                    I18n.translate("selectWorld.deleteQuestion"),
-                    I18n.translate("selectWorld.deleteWarning", this.info.getName()),
+                    new TranslatableText("selectWorld.deleteQuestion"),
+                    new TranslatableText("selectWorld.deleteWarning", this.info.getName()),
                     I18n.translate("selectWorld.deleteButton"),
                     I18n.translate("gui.cancel"),
                     0
@@ -277,8 +279,8 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                                         this.minecraft.openScreen(this.screen);
                                     }
                                 },
-                                I18n.translate("selectWorld.recreate.customized.title"),
-                                I18n.translate("selectWorld.recreate.customized.text"),
+                                new TranslatableText("selectWorld.recreate.customized.title"),
+                                new TranslatableText("selectWorld.recreate.customized.text"),
                                 I18n.translate("gui.proceed"),
                                 I18n.translate("gui.cancel"),
                                 0

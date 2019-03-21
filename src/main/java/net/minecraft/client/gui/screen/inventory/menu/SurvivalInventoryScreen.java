@@ -54,25 +54,19 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen<PlayerMenu> i
             this.x = this.recipeBookGui.updatePosition(this.slim, this.width, this.backgroundWidth);
             this.children.add(this.recipeBookGui);
             this.m_79018430(this.recipeBookGui);
-            this.addButton(
-                new TexturedButtonWidget(this.x + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION) {
-                    @Override
-                    public void m_83430595() {
-                        SurvivalInventoryScreen.this.recipeBookGui.initGui(SurvivalInventoryScreen.this.slim);
-                        SurvivalInventoryScreen.this.recipeBookGui.toggleGuiOpen();
-                        SurvivalInventoryScreen.this.x = SurvivalInventoryScreen.this.recipeBookGui
-                            .updatePosition(SurvivalInventoryScreen.this.slim, SurvivalInventoryScreen.this.width, SurvivalInventoryScreen.this.backgroundWidth);
-                        this.setPos(SurvivalInventoryScreen.this.x + 104, SurvivalInventoryScreen.this.height / 2 - 22);
-                        SurvivalInventoryScreen.this.skipNextMouseRelease = true;
-                    }
-                }
-            );
+            this.addButton(new TexturedButtonWidget(this.x + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION, c_01559903 -> {
+                this.recipeBookGui.initGui(this.slim);
+                this.recipeBookGui.toggleGuiOpen();
+                this.x = this.recipeBookGui.updatePosition(this.slim, this.width, this.backgroundWidth);
+                ((TexturedButtonWidget)c_01559903).setPos(this.x + 104, this.height / 2 - 22);
+                this.skipNextMouseRelease = true;
+            }));
         }
     }
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(this.f_38434764.getFormattedString(), 97.0F, 8.0F, 4210752);
+        this.textRenderer.draw(this.f_89436361.getFormattedString(), 97.0F, 8.0F, 4210752);
     }
 
     @Override
@@ -181,7 +175,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen<PlayerMenu> i
     }
 
     @Override
-    public void drawStatusEffects() {
+    public void recipesUpdated() {
         this.recipeBookGui.recipesUpdated();
     }
 

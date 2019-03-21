@@ -30,7 +30,6 @@ import net.minecraft.unmapped.C_34362112;
 import net.minecraft.unmapped.C_66061785;
 import net.minecraft.unmapped.C_74689257;
 import net.minecraft.unmapped.C_99760851;
-import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
@@ -85,17 +84,12 @@ public class SoundEngine {
     private synchronized void start() {
         if (!this.started) {
             try {
-                Thread thread = new Thread(() -> {
-                    this.started = true;
-                    this.f_62053140.m_07816106();
-                    this.f_41516297.m_64213465();
-                    this.f_41516297.m_15687448(this.options.getSoundCategoryVolume(SoundCategory.MASTER));
-                    this.f_53758635.m_20836564(this.preloadQueue).join();
-                    this.preloadQueue.clear();
-                    LOGGER.info(MARKER, "Sound engine started");
-                }, "Sound Library Loader");
-                thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
-                thread.start();
+                this.started = true;
+                this.f_62053140.m_07816106();
+                this.f_41516297.m_64213465();
+                this.f_41516297.m_15687448(this.options.getSoundCategoryVolume(SoundCategory.MASTER));
+                this.f_53758635.m_20836564(this.preloadQueue).thenRun(this.preloadQueue::clear);
+                LOGGER.info(MARKER, "Sound engine started");
             } catch (RuntimeException runtimeException) {
                 LOGGER.error(MARKER, "Error starting SoundSystem. Turning off sounds & music", runtimeException);
                 this.options.setSoundCategoryVolume(SoundCategory.MASTER, 0.0F);

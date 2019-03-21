@@ -7,7 +7,6 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.unmapped.C_46816539;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 
 public class BlockRotProcessor extends StructureProcessor {
@@ -30,7 +29,7 @@ public class BlockRotProcessor extends StructureProcessor {
         StructureTemplate.StructureBlock structureBlock2,
         StructurePlaceSettings structurePlaceSettings
     ) {
-        Random random = new Random(MathHelper.hashCode(structureBlock2.pos));
+        Random random = structurePlaceSettings.getRandom(blockPos);
         return !(this.integrity >= 1.0F) && !(random.nextFloat() <= this.integrity) ? null : structureBlock2;
     }
 

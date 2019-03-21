@@ -8,6 +8,7 @@ import net.minecraft.block.entity.LootInventoryBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
@@ -42,32 +43,16 @@ public class BonusChestFeature extends Feature<FlowerConfiguration> {
             BlockPos blockPos2 = blockPos.add(
                 random.nextInt(4) - random.nextInt(4), random.nextInt(3) - random.nextInt(3), random.nextInt(4) - random.nextInt(4)
             );
-            BlockPos blockPos3 = blockPos2.down();
-            if (worldAccess.isAir(blockPos2) && worldAccess.getBlockState(blockPos3).isFullBlock(worldAccess, blockPos3)) {
+            if (worldAccess.isAir(blockPos2)) {
                 worldAccess.setBlockState(blockPos2, Blocks.CHEST.defaultState(), 2);
                 LootInventoryBlockEntity.setLootTable(worldAccess, random, blockPos2, BuiltInLootTables.SPAWN_BONUS_CHEST);
-                BlockPos blockPos4 = blockPos2.east();
-                BlockPos blockPos5 = blockPos2.west();
-                BlockPos blockPos6 = blockPos2.north();
-                BlockPos blockPos7 = blockPos2.south();
-                BlockPos blockPos8 = blockPos5.down();
-                if (worldAccess.isAir(blockPos5) && worldAccess.getBlockState(blockPos8).isFullBlock(worldAccess, blockPos8)) {
-                    worldAccess.setBlockState(blockPos5, Blocks.TORCH.defaultState(), 2);
-                }
+                BlockState blockState2 = Blocks.TORCH.defaultState();
 
-                BlockPos blockPos9 = blockPos4.down();
-                if (worldAccess.isAir(blockPos4) && worldAccess.getBlockState(blockPos9).isFullBlock(worldAccess, blockPos9)) {
-                    worldAccess.setBlockState(blockPos4, Blocks.TORCH.defaultState(), 2);
-                }
-
-                BlockPos blockPos10 = blockPos6.down();
-                if (worldAccess.isAir(blockPos6) && worldAccess.getBlockState(blockPos10).isFullBlock(worldAccess, blockPos10)) {
-                    worldAccess.setBlockState(blockPos6, Blocks.TORCH.defaultState(), 2);
-                }
-
-                BlockPos blockPos11 = blockPos7.down();
-                if (worldAccess.isAir(blockPos7) && worldAccess.getBlockState(blockPos11).isFullBlock(worldAccess, blockPos11)) {
-                    worldAccess.setBlockState(blockPos7, Blocks.TORCH.defaultState(), 2);
+                for (Direction direction : Direction.Plane.HORIZONTAL) {
+                    BlockPos blockPos3 = blockPos2.offset(direction);
+                    if (blockState2.canSurvive(worldAccess, blockPos3)) {
+                        worldAccess.setBlockState(blockPos3, blockState2, 2);
+                    }
                 }
 
                 return true;

@@ -224,10 +224,5 @@ public class C_63795010 {
     public Text m_25779707() {
         return this.f_85152595;
     }
-
-    @Environment(EnvType.CLIENT)
-    public String m_14874332() {
-        return this.f_15835245;
-    }
 }
 

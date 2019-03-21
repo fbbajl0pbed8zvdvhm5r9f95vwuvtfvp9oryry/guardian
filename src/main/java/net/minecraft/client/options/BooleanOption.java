@@ -5,8 +5,8 @@ import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_10331675;
 
 @Environment(EnvType.CLIENT)
 public class BooleanOption extends Option {
@@ -37,14 +37,11 @@ public class BooleanOption extends Option {
     }
 
     @Override
-    public ButtonWidget createButton(final GameOptions gameOptions, int i, int j, int k) {
-        return new OptionButtonWidget(i, j, k, 20, this, this.m_71416015(gameOptions)) {
-            @Override
-            public void m_83430595() {
-                BooleanOption.this.m_79837481(gameOptions);
-                this.setMessage(BooleanOption.this.m_71416015(gameOptions));
-            }
-        };
+    public ButtonWidget createButton(GameOptions gameOptions, int i, int j, int k) {
+        return new C_10331675(i, j, k, 20, this, this.m_71416015(gameOptions), c_01559903 -> {
+            this.m_79837481(gameOptions);
+            c_01559903.setMessage(this.m_71416015(gameOptions));
+        });
     }
 
     public String m_71416015(GameOptions gameOptions) {

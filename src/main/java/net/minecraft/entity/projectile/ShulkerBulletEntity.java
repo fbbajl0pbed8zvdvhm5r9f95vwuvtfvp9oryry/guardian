@@ -278,7 +278,7 @@ public class ShulkerBulletEntity extends Entity {
                 if (this.direction != null) {
                     BlockPos blockPos = new BlockPos(this);
                     Direction.Axis axis = this.direction.getAxis();
-                    if (this.world.isSolidBlockingCube(blockPos.offset(this.direction))) {
+                    if (this.world.isSolidBlockingCube(blockPos.offset(this.direction), this)) {
                         this.chooseDirectionAxis(axis);
                     } else {
                         BlockPos blockPos2 = new BlockPos(this.target);

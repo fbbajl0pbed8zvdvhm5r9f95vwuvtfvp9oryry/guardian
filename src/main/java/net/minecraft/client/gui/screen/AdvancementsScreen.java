@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.client.ClientAdvancements;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SeenAdvancementsC2SPacket;
@@ -25,6 +26,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     private boolean dragging;
 
     public AdvancementsScreen(ClientAdvancements clientAdvancements) {
+        super(NarratorChatListener.f_24725610);
         this.advancements = clientAdvancements;
     }
 

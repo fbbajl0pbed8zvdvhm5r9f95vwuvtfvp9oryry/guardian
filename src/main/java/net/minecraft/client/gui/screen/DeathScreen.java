@@ -9,16 +9,21 @@ import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
 
 @Environment(EnvType.CLIENT)
 public class DeathScreen extends Screen {
     private int ticksSinceDeath;
     private final Text text;
+    private final boolean f_56397661;
 
-    public DeathScreen(@Nullable Text text) {
+    public DeathScreen(@Nullable Text text, boolean bl) {
+        super(new TranslatableText(bl ? "deathScreen.title.hardcore" : "deathScreen.title"));
         this.text = text;
+        this.f_56397661 = bl;
     }
 
     @Override
@@ -26,7 +31,7 @@ public class DeathScreen extends Screen {
         this.ticksSinceDeath = 0;
         String string;
         String string2;
-        if (this.minecraft.world.getData().isHardcore()) {
+        if (this.f_56397661) {
             string = I18n.translate("deathScreen.spectate");
             string2 = I18n.translate("deathScreen." + (this.minecraft.isIntegratedServerRunning() ? "deleteWorld" : "leaveServer"));
         } else {
@@ -34,35 +39,36 @@ public class DeathScreen extends Screen {
             string2 = I18n.translate("deathScreen.titleScreen");
         }
 
-        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 72, string) {
-            @Override
-            public void m_83430595() {
-                DeathScreen.this.minecraft.player.respawn();
-                DeathScreen.this.minecraft.openScreen(null);
-            }
-        });
+        this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 72, 200, 20, string, c_01559903x -> {
+            this.minecraft.player.respawn();
+            this.minecraft.openScreen(null);
+        }));
         C_01559903 c_01559903 = this.addButton(
-            new C_01559903(this.width / 2 - 100, this.height / 4 + 96, string2) {
-                @Override
-                public void m_83430595() {
-                    if (DeathScreen.this.minecraft.world.getData().isHardcore()) {
-                        DeathScreen.this.minecraft.openScreen(new TitleScreen());
+            new C_01559903(
+                this.width / 2 - 100,
+                this.height / 4 + 96,
+                200,
+                20,
+                string2,
+                c_01559903x -> {
+                    if (this.f_56397661) {
+                        this.minecraft.openScreen(new TitleScreen());
                     } else {
                         ConfirmScreen confirmScreen = new ConfirmScreen(
-                            DeathScreen.this,
-                            I18n.translate("deathScreen.quit.confirm"),
-                            "",
+                            this,
+                            new TranslatableText("deathScreen.quit.confirm"),
+                            new LiteralText(""),
                             I18n.translate("deathScreen.titleScreen"),
                             I18n.translate("deathScreen.respawn"),
                             0
                         );
-                        DeathScreen.this.minecraft.openScreen(confirmScreen);
+                        this.minecraft.openScreen(confirmScreen);
                         confirmScreen.disableButtons(20);
                     }
                 }
-            }
+            )
         );
-        if (!this.minecraft.world.getData().isHardcore() && this.minecraft.getSession() == null) {
+        if (!this.f_56397661 && this.minecraft.getSession() == null) {
             c_01559903.active = false;
         }
 
@@ -85,7 +91,7 @@ public class DeathScreen extends Screen {
                 this.minecraft.world.disconnect();
             }
 
-            this.minecraft.m_62273487(new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
+            this.minecraft.m_62273487(new GenericDirtMessageScreen(new TranslatableText("menu.savingLevel")));
             this.minecraft.openScreen(new TitleScreen());
         } else {
             this.minecraft.player.respawn();
@@ -95,11 +101,10 @@ public class DeathScreen extends Screen {
 
     @Override
     public void render(int i, int j, float f) {
-        boolean bl = this.minecraft.world.getData().isHardcore();
         this.fillGradient(0, 0, this.width, this.height, 1615855616, -1602211792);
         GlStateManager.pushMatrix();
         GlStateManager.scale(2.0F, 2.0F, 2.0F);
-        this.drawCenteredString(this.textRenderer, I18n.translate(bl ? "deathScreen.title.hardcore" : "deathScreen.title"), this.width / 2 / 2, 30, 16777215);
+        this.drawCenteredString(this.textRenderer, this.f_89436361.getFormattedString(), this.width / 2 / 2, 30, 16777215);
         GlStateManager.popMatrix();
         if (this.text != null) {
             this.drawCenteredString(this.textRenderer, this.text.getFormattedString(), this.width / 2, 85, 16777215);

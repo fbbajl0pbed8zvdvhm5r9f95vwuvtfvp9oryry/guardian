@@ -20,6 +20,7 @@ public class C_73592572 extends C_87953623<MobEntity> {
     @Nullable
     private BlockPos f_39054925;
     private float f_76103785;
+    private int f_17213879;
 
     public C_73592572(int i) {
         super(i);
@@ -31,18 +32,14 @@ public class C_73592572 extends C_87953623<MobEntity> {
     }
 
     protected boolean m_80931655(ServerWorld serverWorld, MobEntity mobEntity) {
-        if (serverWorld.random.nextInt(100) < 15) {
-            return false;
+        C_51222497<?> c_51222497 = mobEntity.m_14073201();
+        C_13556111 c_13556111 = c_51222497.m_55745361(C_72847347.WALK_TARGET).get();
+        if (!this.m_51798988(mobEntity, c_13556111) && this.m_11983167(mobEntity, c_13556111)) {
+            this.f_39054925 = c_13556111.m_22040720().m_52161289();
+            return true;
         } else {
-            C_51222497<?> c_51222497 = mobEntity.m_14073201();
-            C_13556111 c_13556111 = c_51222497.m_55745361(C_72847347.WALK_TARGET).get();
-            if (!this.m_51798988(mobEntity, c_13556111) && this.m_11983167(mobEntity, c_13556111)) {
-                this.f_39054925 = c_13556111.m_22040720().m_52161289();
-                return true;
-            } else {
-                c_51222497.m_23697047(C_72847347.WALK_TARGET);
-                return false;
-            }
+            c_51222497.m_23697047(C_72847347.WALK_TARGET);
+            return false;
         }
     }
 
@@ -66,20 +63,24 @@ public class C_73592572 extends C_87953623<MobEntity> {
     protected void m_94271254(ServerWorld serverWorld, MobEntity mobEntity, long l) {
         mobEntity.m_14073201().m_67864849(C_72847347.PATH, this.f_98359384);
         mobEntity.getNavigation().moveAlong(this.f_98359384, this.f_76103785);
+        this.f_17213879 = serverWorld.getRandom().nextInt(10);
     }
 
     protected void m_41601476(ServerWorld serverWorld, MobEntity mobEntity, long l) {
-        Path path = mobEntity.getNavigation().getPath();
-        if (this.f_98359384 != path) {
-            this.f_98359384 = path;
-            mobEntity.m_14073201().m_67864849(C_72847347.PATH, path);
-        }
+        this.f_17213879--;
+        if (this.f_17213879 <= 0) {
+            Path path = mobEntity.getNavigation().getPath();
+            if (this.f_98359384 != path) {
+                this.f_98359384 = path;
+                mobEntity.m_14073201().m_67864849(C_72847347.PATH, path);
+            }
 
-        if (path != null && this.f_39054925 != null) {
-            C_13556111 c_13556111 = mobEntity.m_14073201().m_55745361(C_72847347.WALK_TARGET).get();
-            if (c_13556111.m_22040720().m_52161289().squaredDistanceTo(this.f_39054925) > 4.0 && this.m_11983167(mobEntity, c_13556111)) {
-                this.f_39054925 = c_13556111.m_22040720().m_52161289();
-                this.m_94271254(serverWorld, mobEntity, l);
+            if (path != null && this.f_39054925 != null) {
+                C_13556111 c_13556111 = mobEntity.m_14073201().m_55745361(C_72847347.WALK_TARGET).get();
+                if (c_13556111.m_22040720().m_52161289().squaredDistanceTo(this.f_39054925) > 4.0 && this.m_11983167(mobEntity, c_13556111)) {
+                    this.f_39054925 = c_13556111.m_22040720().m_52161289();
+                    this.m_94271254(serverWorld, mobEntity, l);
+                }
             }
         }
     }
