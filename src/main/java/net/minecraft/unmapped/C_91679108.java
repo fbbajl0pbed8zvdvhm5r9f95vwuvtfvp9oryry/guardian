@@ -48,6 +48,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -274,7 +275,7 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
     }
 
     private boolean m_89524741(Item item) {
-        return this.m_68664768() ? item == Items.WHITE_BANNER : false;
+        return this.m_68664768() && item == Items.WHITE_BANNER;
     }
 
     @Override
@@ -294,25 +295,31 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
 
     @Override
     public void m_26849191(int i, boolean bl) {
-        if (i > 3) {
-            int j = 5;
-            if (this.random.nextInt(Math.max(6 - i, 1)) == 0) {
-                ItemStack itemStack = new ItemStack(Items.CROSSBOW);
-                Map<Enchantment, Integer> map = Maps.newHashMap();
-                if (i > 6) {
-                    map.put(Enchantments.QUICK_CHARGE, 2);
-                }
-
-                map.put(Enchantments.MULTISHOT, 1);
-                EnchantmentHelper.setEnchantments(map, itemStack);
-                this.setEquipment(EquipmentSlot.MAIN_HAND, itemStack);
+        C_08779115 c_08779115 = this.m_69952107();
+        boolean bl2 = this.random.nextFloat() <= c_08779115.m_02037160();
+        if (bl2) {
+            ItemStack itemStack = new ItemStack(Items.CROSSBOW);
+            Map<Enchantment, Integer> map = Maps.newHashMap();
+            if (i > c_08779115.m_15843373(Difficulty.NORMAL)) {
+                map.put(Enchantments.QUICK_CHARGE, 2);
+            } else if (i > c_08779115.m_15843373(Difficulty.EASY)) {
+                map.put(Enchantments.QUICK_CHARGE, 1);
             }
+
+            map.put(Enchantments.MULTISHOT, 1);
+            EnchantmentHelper.setEnchantments(map, itemStack);
+            this.setEquipment(EquipmentSlot.MAIN_HAND, itemStack);
         }
     }
 
     @Override
     public boolean m_86677722() {
         return super.m_86677722() && this.m_20193145().isEmpty();
+    }
+
+    @Override
+    public SoundEvent m_15852964() {
+        return SoundEvents.ENTITY_PILLAGER_CELEBRATE;
     }
 
     @Override

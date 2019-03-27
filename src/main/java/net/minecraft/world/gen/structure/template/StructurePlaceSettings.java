@@ -25,8 +25,6 @@ public class StructurePlaceSettings {
     @Nullable
     private Random random;
     @Nullable
-    private Long seed;
-    @Nullable
     private Integer preferredPalette;
     private int palette;
     private final List<StructureProcessor> f_67107768 = Lists.newArrayList();
@@ -42,7 +40,6 @@ public class StructurePlaceSettings {
         structurePlaceSettings.box = this.box;
         structurePlaceSettings.keepLiquids = this.keepLiquids;
         structurePlaceSettings.random = this.random;
-        structurePlaceSettings.seed = this.seed;
         structurePlaceSettings.preferredPalette = this.preferredPalette;
         structurePlaceSettings.palette = this.palette;
         structurePlaceSettings.f_67107768.addAll(this.f_67107768);
@@ -77,11 +74,6 @@ public class StructurePlaceSettings {
 
     public StructurePlaceSettings setBox(StructureBox structureBox) {
         this.box = structureBox;
-        return this;
-    }
-
-    public StructurePlaceSettings setSeed(@Nullable Long long_) {
-        this.seed = long_;
         return this;
     }
 
@@ -125,8 +117,6 @@ public class StructurePlaceSettings {
     public Random getRandom(@Nullable BlockPos blockPos) {
         if (this.random != null) {
             return this.random;
-        } else if (this.seed != null) {
-            return this.seed == 0L ? new Random(Utils.getTimeMillis()) : new Random(this.seed);
         } else {
             return blockPos == null ? new Random(Utils.getTimeMillis()) : new Random(MathHelper.hashCode(blockPos));
         }

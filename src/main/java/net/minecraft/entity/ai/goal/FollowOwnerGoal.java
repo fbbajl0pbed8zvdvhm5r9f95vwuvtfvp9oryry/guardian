@@ -110,10 +110,7 @@ public class FollowOwnerGoal extends Goal {
 
     protected boolean canTeleportTo(BlockPos blockPos) {
         BlockState blockState = this.world.getBlockState(blockPos);
-        return blockState.isFullBlock(this.world, blockPos, this.pet)
-            && blockState.canSpawn(this.pet)
-            && this.world.isAir(blockPos.up())
-            && this.world.isAir(blockPos.up(2));
+        return blockState.canSpawn(this.world, blockPos, this.pet.getType()) && this.world.isAir(blockPos.up()) && this.world.isAir(blockPos.up(2));
     }
 }
 

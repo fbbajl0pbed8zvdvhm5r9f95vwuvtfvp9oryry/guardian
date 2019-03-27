@@ -26,7 +26,7 @@ public class C_87220717<T extends MonsterEntity & RangedAttackMob & C_81770888> 
 
     @Override
     public boolean canStart() {
-        return this.f_92571406.getAttackTarget() != null && this.m_66997111();
+        return this.m_71750913() && this.m_66997111();
     }
 
     private boolean m_66997111() {
@@ -35,13 +35,18 @@ public class C_87220717<T extends MonsterEntity & RangedAttackMob & C_81770888> 
 
     @Override
     public boolean shouldContinue() {
-        return (this.canStart() || !this.f_92571406.getNavigation().isDone()) && this.m_66997111();
+        return this.m_71750913() && (this.canStart() || !this.f_92571406.getNavigation().isDone()) && this.m_66997111();
+    }
+
+    private boolean m_71750913() {
+        return this.f_92571406.getAttackTarget() != null && this.f_92571406.getAttackTarget().isAlive();
     }
 
     @Override
     public void stop() {
         super.stop();
         this.f_92571406.m_00959684(false);
+        this.f_92571406.setAttackTarget(null);
         this.f_06638830 = 0;
         if (this.f_92571406.isUsingItem()) {
             this.f_92571406.clearItemInUse();

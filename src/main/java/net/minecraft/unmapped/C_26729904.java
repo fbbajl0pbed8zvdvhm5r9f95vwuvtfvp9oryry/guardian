@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.ChunkStatus;
@@ -13,6 +14,7 @@ import net.minecraft.world.chunk.ChunkStatus;
 @Environment(EnvType.CLIENT)
 public class C_26729904 extends Screen {
     private final C_94984965 f_86391506;
+    private long f_10023197 = -1L;
     private static final Object2IntMap<ChunkStatus> f_21777858 = Utils.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
         object2IntOpenHashMap.defaultReturnValue(0);
         object2IntOpenHashMap.put(ChunkStatus.EMPTY, 5526612);
@@ -43,11 +45,17 @@ public class C_26729904 extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
+        long l = Utils.getTimeMillis();
+        if (l - this.f_10023197 > 2000L) {
+            this.f_10023197 = l;
+            NarratorChatListener.INSTANCE.m_23498058(new TranslatableText("narrator.loading").getString());
+        }
+
         int k = this.width / 2;
-        int l = this.height / 2;
-        int m = 30;
-        m_15436410(this.f_86391506, k, l + 30, 2, 0);
-        this.drawCenteredString(this.textRenderer, MathHelper.clamp(this.f_86391506.m_92737831(), 0, 100) + "%", k, l - 9 / 2 - 30, 16777215);
+        int m = this.height / 2;
+        int n = 30;
+        m_15436410(this.f_86391506, k, m + 30, 2, 0);
+        this.drawCenteredString(this.textRenderer, MathHelper.clamp(this.f_86391506.m_92737831(), 0, 100) + "%", k, m - 9 / 2 - 30, 16777215);
     }
 
     public static void m_15436410(C_94984965 c_94984965, int i, int j, int k, int l) {

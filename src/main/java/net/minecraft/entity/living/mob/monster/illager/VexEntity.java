@@ -49,7 +49,6 @@ public class VexEntity extends MonsterEntity {
 
     public VexEntity(EntityType<? extends VexEntity> entityType, World world) {
         super(entityType, world);
-        this.immuneToFire = true;
         this.movementControl = new VexEntity.VexMoveControl(this);
         this.xpDrop = 3;
     }

@@ -102,7 +102,7 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     }
 
     @Override
-    protected Biome m_48692507(WorldGenRegion worldGenRegion, int i, int j) {
+    protected Biome m_48692507(WorldGenRegion worldGenRegion, BlockPos blockPos) {
         return this.biome;
     }
 

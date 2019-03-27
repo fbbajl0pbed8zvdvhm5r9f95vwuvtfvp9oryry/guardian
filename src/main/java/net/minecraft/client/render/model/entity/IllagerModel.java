@@ -164,6 +164,17 @@ public class IllagerModel<T extends IllagerEntity> extends Model<T> implements C
             float n = MathHelper.clamp(this.f_14665581, 0.0F, 25.0F);
             this.leftArm.rotationY = MathHelper.m_59757993(n / 25.0F, 0.4F, 0.85F);
             this.leftArm.rotationX = MathHelper.m_59757993(n / 25.0F, this.leftArm.rotationX, (float) (-Math.PI / 2));
+        } else if (armPosition == IllagerEntity.ArmPosition.CELEBRATING) {
+            this.rightArm.z = 0.0F;
+            this.rightArm.x = -5.0F;
+            this.rightArm.rotationX = MathHelper.cos(h * 0.6662F) * 0.05F;
+            this.rightArm.rotationZ = 2.670354F;
+            this.rightArm.rotationY = 0.0F;
+            this.leftArm.z = 0.0F;
+            this.leftArm.x = 5.0F;
+            this.leftArm.rotationX = MathHelper.cos(h * 0.6662F) * 0.05F;
+            this.leftArm.rotationZ = (float) (-Math.PI * 3.0 / 4.0);
+            this.leftArm.rotationY = 0.0F;
         }
     }
 

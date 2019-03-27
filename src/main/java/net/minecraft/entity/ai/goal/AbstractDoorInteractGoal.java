@@ -39,6 +39,15 @@ public abstract class AbstractDoorInteractGoal extends Goal {
         }
     }
 
+    protected void m_25874961(boolean bl) {
+        if (this.f_78828961) {
+            BlockState blockState = this.mob.world.getBlockState(this.doorPos);
+            if (blockState.getBlock() instanceof DoorBlock) {
+                ((DoorBlock)blockState.getBlock()).updateOpenState(this.mob.world, this.doorPos, bl);
+            }
+        }
+    }
+
     @Override
     public boolean canStart() {
         if (!this.mob.collidingHorizontally) {

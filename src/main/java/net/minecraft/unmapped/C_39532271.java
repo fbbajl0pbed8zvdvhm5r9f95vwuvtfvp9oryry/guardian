@@ -11,6 +11,9 @@ public class C_39532271 {
     public static final C_39532271 REST = m_44143964("rest");
     public static final C_39532271 MEET = m_44143964("meet");
     public static final C_39532271 PANIC = m_44143964("panic");
+    public static final C_39532271 RAID = m_44143964("raid");
+    public static final C_39532271 PRE_RAID = m_44143964("pre_raid");
+    public static final C_39532271 HIDE = m_44143964("hide");
     private final String f_14767627;
 
     private C_39532271(String string) {

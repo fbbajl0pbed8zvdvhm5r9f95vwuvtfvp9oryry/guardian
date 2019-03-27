@@ -139,7 +139,7 @@ public class ScaffoldingBlock extends Block implements C_95330409 {
         int i = 7;
         if (blockState.getBlock() == this) {
             i = blockState.get(DISTANCE);
-        } else if (Block.isFaceFull(blockState.getCollisionShape(blockView, mutable), Direction.UP)) {
+        } else if (Block.m_32626984(blockState, blockView, mutable, Direction.UP)) {
             return 0;
         }
 

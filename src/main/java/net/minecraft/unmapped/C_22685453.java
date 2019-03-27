@@ -93,6 +93,11 @@ public class C_22685453 extends C_53420757 {
     }
 
     @Override
+    public SoundEvent m_15852964() {
+        return SoundEvents.ENTITY_RAVAGER_CELEBRATE;
+    }
+
+    @Override
     protected PathNavigation createNavigation(World world) {
         return new C_22685453.C_73630529(this, world);
     }

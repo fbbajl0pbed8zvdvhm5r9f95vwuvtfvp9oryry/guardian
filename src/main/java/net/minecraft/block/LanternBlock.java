@@ -8,7 +8,6 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -59,17 +58,7 @@ public class LanternBlock extends Block {
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Direction direction = m_74775872(blockState).getOpposite();
-        BlockPos blockPos2 = blockPos.offset(direction);
-        BlockState blockState2 = worldView.getBlockState(blockPos2);
-        Block block = blockState2.getBlock();
-        if (isExceptionForPlacement(block)) {
-            return false;
-        }
-
-        boolean bl = Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), direction.getOpposite())
-            || block.is(BlockTags.FENCES)
-            || block.is(BlockTags.WALLS);
-        return direction == Direction.UP ? block == Blocks.HOPPER || bl : !isExceptionForAttachment(block) && bl;
+        return Block.m_30289923(worldView, blockPos.offset(direction), direction.getOpposite());
     }
 
     protected static Direction m_74775872(BlockState blockState) {

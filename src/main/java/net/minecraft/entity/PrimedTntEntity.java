@@ -23,7 +23,6 @@ public class PrimedTntEntity extends Entity {
     public PrimedTntEntity(EntityType<? extends PrimedTntEntity> entityType, World world) {
         super(entityType, world);
         this.blocksBuilding = true;
-        this.immuneToFire = true;
     }
 
     public PrimedTntEntity(World world, double d, double e, double f, @Nullable LivingEntity livingEntity) {

@@ -10,7 +10,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -22,14 +21,15 @@ public class C_80540570 extends C_87953623<PathFinderMobEntity> {
     @Override
     protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
         return ImmutableSet.of(
+            Pair.of(C_72847347.VISIBLE_VILLAGER_BABIES, C_10635490.VALUE_PRESENT),
             Pair.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT),
             Pair.of(C_72847347.LOOK_TARGET, C_10635490.REGISTERED),
-            Pair.of(C_72847347.VISIBLE_MOBS, C_10635490.VALUE_PRESENT)
+            Pair.of(C_72847347.INTERACTION_TARGET, C_10635490.REGISTERED)
         );
     }
 
     protected boolean m_98643792(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity) {
-        return serverWorld.getRandom().nextInt(10) == 0 && this.m_81100320(pathFinderMobEntity);
+        return serverWorld.getRandom().nextInt(10) == 0 && this.m_83110843(pathFinderMobEntity);
     }
 
     protected void m_88938818(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity, long l) {
@@ -64,7 +64,7 @@ public class C_80540570 extends C_87953623<PathFinderMobEntity> {
     }
 
     private Optional<LivingEntity> m_90863984(PathFinderMobEntity pathFinderMobEntity) {
-        return this.m_00236946(pathFinderMobEntity).stream().filter(this::m_83110843).findAny();
+        return this.m_00236946(pathFinderMobEntity).stream().findAny();
     }
 
     private Optional<LivingEntity> m_09574233(PathFinderMobEntity pathFinderMobEntity) {
@@ -79,14 +79,14 @@ public class C_80540570 extends C_87953623<PathFinderMobEntity> {
 
     private Map<LivingEntity, Integer> m_29903114(PathFinderMobEntity pathFinderMobEntity) {
         Map<LivingEntity, Integer> map = Maps.newHashMap();
-        this.m_00236946(pathFinderMobEntity).stream().filter(this::m_83110843).filter(this::m_07130926).forEach(livingEntity -> {
+        this.m_00236946(pathFinderMobEntity).stream().filter(this::m_07130926).forEach(livingEntity -> {
             Integer var10000 = map.compute(this.m_62517503(livingEntity), (livingEntityx, integer) -> integer == null ? 1 : integer + 1);
         });
         return map;
     }
 
     private List<LivingEntity> m_00236946(PathFinderMobEntity pathFinderMobEntity) {
-        return pathFinderMobEntity.m_14073201().m_55745361(C_72847347.VISIBLE_MOBS).get();
+        return pathFinderMobEntity.m_14073201().m_55745361(C_72847347.VISIBLE_VILLAGER_BABIES).get();
     }
 
     private LivingEntity m_62517503(LivingEntity livingEntity) {
@@ -96,17 +96,12 @@ public class C_80540570 extends C_87953623<PathFinderMobEntity> {
     @Nullable
     private LivingEntity m_74512357(LivingEntity livingEntity) {
         return livingEntity.m_14073201()
-            .m_55745361(C_72847347.VISIBLE_MOBS)
+            .m_55745361(C_72847347.VISIBLE_VILLAGER_BABIES)
             .get()
             .stream()
-            .filter(this::m_83110843)
             .filter(livingEntity2 -> this.m_61970537(livingEntity, livingEntity2))
             .findAny()
             .orElse(null);
-    }
-
-    private boolean m_83110843(LivingEntity livingEntity) {
-        return EntityType.VILLAGER.equals(livingEntity.getType()) && livingEntity.isBaby() && livingEntity.isAlive() && !livingEntity.isSleeping();
     }
 
     private boolean m_07130926(LivingEntity livingEntity) {
@@ -117,8 +112,8 @@ public class C_80540570 extends C_87953623<PathFinderMobEntity> {
         return livingEntity2.m_14073201().m_55745361(C_72847347.INTERACTION_TARGET).filter(livingEntity2x -> livingEntity2x == livingEntity).isPresent();
     }
 
-    private boolean m_81100320(PathFinderMobEntity pathFinderMobEntity) {
-        return this.m_00236946(pathFinderMobEntity).stream().anyMatch(this::m_83110843);
+    private boolean m_83110843(PathFinderMobEntity pathFinderMobEntity) {
+        return pathFinderMobEntity.m_14073201().m_04079643(C_72847347.VISIBLE_VILLAGER_BABIES);
     }
 }
 

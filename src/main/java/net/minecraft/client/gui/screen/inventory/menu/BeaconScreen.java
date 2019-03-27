@@ -22,6 +22,7 @@ import net.minecraft.network.packet.c2s.play.BeaconC2SPacket;
 import net.minecraft.network.packet.c2s.play.CloseInventoryMenuC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_18392283;
 import net.minecraft.util.DefaultedList;
 
 @Environment(EnvType.CLIENT)
@@ -160,7 +161,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
     }
 
     @Environment(EnvType.CLIENT)
-    abstract static class BeaconButtonWidget extends ButtonWidget {
+    abstract static class BeaconButtonWidget extends C_18392283 {
         private boolean disabled;
 
         protected BeaconButtonWidget(int i, int j) {
@@ -220,7 +221,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
         }
 
         @Override
-        public void m_15978786(double d, double e) {
+        public void m_83430595() {
             BeaconScreen.this.minecraft.player.networkHandler.sendPacket(new CloseInventoryMenuC2SPacket(BeaconScreen.this.minecraft.player.menu.networkId));
             BeaconScreen.this.minecraft.openScreen(null);
         }
@@ -238,7 +239,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
         }
 
         @Override
-        public void m_15978786(double d, double e) {
+        public void m_83430595() {
             BeaconScreen.this.minecraft
                 .getNetworkHandler()
                 .sendPacket(new BeaconC2SPacket(StatusEffect.getId(BeaconScreen.this.f_12441074), StatusEffect.getId(BeaconScreen.this.f_45836808)));
@@ -266,7 +267,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
         }
 
         @Override
-        public void m_15978786(double d, double e) {
+        public void m_83430595() {
             if (!this.isDisabled()) {
                 if (this.f_77319924) {
                     BeaconScreen.this.f_12441074 = this.effectId;

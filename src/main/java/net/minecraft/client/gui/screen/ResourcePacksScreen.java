@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.resourcepack.AppliedResourcePackListWidget;
 import net.minecraft.client.gui.screen.resourcepack.AvailableResourcePackListWidget;
-import net.minecraft.client.gui.screen.resourcepack.ResourcePackEntry;
+import net.minecraft.client.gui.screen.resourcepack.ResourcePackListWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.pack.UnopenedResourcePack;
 import net.minecraft.resource.pack.repository.PackRepository;
@@ -43,8 +43,8 @@ public class ResourcePacksScreen extends Screen {
             if (this.changed) {
                 List<UnopenedResourcePack> listx = Lists.newArrayList();
 
-                for (ResourcePackEntry resourcePackEntry : this.appliedPacksWidget.getChildren()) {
-                    listx.add(resourcePackEntry.m_56391725());
+                for (ResourcePackListWidget.C_71600243 c_71600243 : this.appliedPacksWidget.getChildren()) {
+                    listx.add(c_71600243.m_79194509());
                 }
 
                 Collections.reverse(listx);
@@ -93,29 +93,29 @@ public class ResourcePacksScreen extends Screen {
             list.removeAll(packRepository.getSelected());
 
             for (UnopenedResourcePack unopenedResourcePack : list) {
-                this.f_43461157.m_37843945(new ResourcePackEntry(this, unopenedResourcePack));
+                this.f_43461157.m_37843945(this.f_43461157.new C_71600243(this, unopenedResourcePack));
             }
 
             for (UnopenedResourcePack unopenedResourcePack2 : Lists.reverse(Lists.newArrayList(packRepository.getSelected()))) {
-                this.appliedPacksWidget.m_37843945(new ResourcePackEntry(this, unopenedResourcePack2));
+                this.appliedPacksWidget.m_37843945(this.f_43461157.new C_71600243(this, unopenedResourcePack2));
             }
         }
     }
 
-    public void m_50682501(ResourcePackEntry resourcePackEntry) {
-        this.f_43461157.getChildren().remove(resourcePackEntry);
-        resourcePackEntry.m_01132539(this.appliedPacksWidget);
+    public void m_50682501(ResourcePackListWidget.C_71600243 c_71600243) {
+        this.f_43461157.getChildren().remove(c_71600243);
+        c_71600243.m_48182244(this.appliedPacksWidget);
         this.setChanged();
     }
 
-    public void m_10605340(ResourcePackEntry resourcePackEntry) {
-        this.appliedPacksWidget.getChildren().remove(resourcePackEntry);
-        this.f_43461157.m_37843945(resourcePackEntry);
+    public void m_10605340(ResourcePackListWidget.C_71600243 c_71600243) {
+        this.appliedPacksWidget.getChildren().remove(c_71600243);
+        this.f_43461157.m_37843945(c_71600243);
         this.setChanged();
     }
 
-    public boolean isApplied(ResourcePackEntry resourcePackEntry) {
-        return this.appliedPacksWidget.getChildren().contains(resourcePackEntry);
+    public boolean isApplied(ResourcePackListWidget.C_71600243 c_71600243) {
+        return this.appliedPacksWidget.getChildren().contains(c_71600243);
     }
 
     @Override

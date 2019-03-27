@@ -134,7 +134,7 @@ import org.apache.logging.log4j.Logger;
 public class EntityType<T extends Entity> {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final EntityType<AreaEffectCloudEntity> AREA_EFFECT_CLOUD = register(
-        "area_effect_cloud", EntityType.Builder.<AreaEffectCloudEntity>of(AreaEffectCloudEntity::new, MobCategory.MISC).m_68160660(6.0F, 0.5F)
+        "area_effect_cloud", EntityType.Builder.<AreaEffectCloudEntity>of(AreaEffectCloudEntity::new, MobCategory.MISC).m_41929949().m_68160660(6.0F, 0.5F)
     );
     public static final EntityType<ArmorStandEntity> ARMOR_STAND = register(
         "armor_stand", EntityType.Builder.<ArmorStandEntity>of(ArmorStandEntity::new, MobCategory.MISC).m_68160660(0.5F, 1.975F)
@@ -146,7 +146,7 @@ public class EntityType<T extends Entity> {
         "bat", EntityType.Builder.<BatEntity>of(BatEntity::new, MobCategory.AMBIENT).m_68160660(0.5F, 0.9F)
     );
     public static final EntityType<BlazeEntity> BLAZE = register(
-        "blaze", EntityType.Builder.<BlazeEntity>of(BlazeEntity::new, MobCategory.MONSTER).m_68160660(0.6F, 1.8F)
+        "blaze", EntityType.Builder.<BlazeEntity>of(BlazeEntity::new, MobCategory.MONSTER).m_41929949().m_68160660(0.6F, 1.8F)
     );
     public static final EntityType<BoatEntity> BOAT = register(
         "boat", EntityType.Builder.<BoatEntity>of(BoatEntity::new, MobCategory.MISC).m_68160660(1.375F, 0.5625F)
@@ -188,7 +188,7 @@ public class EntityType<T extends Entity> {
         "end_crystal", EntityType.Builder.<EnderCrystalEntity>of(EnderCrystalEntity::new, MobCategory.MISC).m_68160660(2.0F, 2.0F)
     );
     public static final EntityType<EnderDragonEntity> ENDER_DRAGON = register(
-        "ender_dragon", EntityType.Builder.<EnderDragonEntity>of(EnderDragonEntity::new, MobCategory.MONSTER).m_68160660(16.0F, 8.0F)
+        "ender_dragon", EntityType.Builder.<EnderDragonEntity>of(EnderDragonEntity::new, MobCategory.MONSTER).m_41929949().m_68160660(16.0F, 8.0F)
     );
     public static final EntityType<EndermanEntity> ENDERMAN = register(
         "enderman", EntityType.Builder.<EndermanEntity>of(EndermanEntity::new, MobCategory.MONSTER).m_68160660(0.6F, 2.9F)
@@ -218,7 +218,7 @@ public class EntityType<T extends Entity> {
         "fox", EntityType.Builder.<C_39394311>of(C_39394311::new, MobCategory.CREATURE).m_68160660(0.6F, 0.7F)
     );
     public static final EntityType<GhastEntity> GHAST = register(
-        "ghast", EntityType.Builder.<GhastEntity>of(GhastEntity::new, MobCategory.MONSTER).m_68160660(4.0F, 4.0F)
+        "ghast", EntityType.Builder.<GhastEntity>of(GhastEntity::new, MobCategory.MONSTER).m_41929949().m_68160660(4.0F, 4.0F)
     );
     public static final EntityType<GiantEntity> GIANT = register(
         "giant", EntityType.Builder.<GiantEntity>of(GiantEntity::new, MobCategory.MONSTER).m_68160660(3.6F, 12.0F)
@@ -254,7 +254,7 @@ public class EntityType<T extends Entity> {
         "llama_spit", EntityType.Builder.<LlamaSpitEntity>of(LlamaSpitEntity::new, MobCategory.MISC).m_68160660(0.25F, 0.25F)
     );
     public static final EntityType<MagmaCubeEntity> MAGMA_CUBE = register(
-        "magma_cube", EntityType.Builder.<MagmaCubeEntity>of(MagmaCubeEntity::new, MobCategory.MONSTER).m_68160660(2.04F, 2.04F)
+        "magma_cube", EntityType.Builder.<MagmaCubeEntity>of(MagmaCubeEntity::new, MobCategory.MONSTER).m_41929949().m_68160660(2.04F, 2.04F)
     );
     public static final EntityType<RideableMinecartEntity> MINECART = register(
         "minecart", EntityType.Builder.<RideableMinecartEntity>of(RideableMinecartEntity::new, MobCategory.MISC).m_68160660(0.98F, 0.7F)
@@ -302,13 +302,13 @@ public class EntityType<T extends Entity> {
         "pufferfish", EntityType.Builder.<PufferfishEntity>of(PufferfishEntity::new, MobCategory.WATER_CREATURE).m_68160660(0.7F, 0.7F)
     );
     public static final EntityType<ZombiePigmanEntity> ZOMBIE_PIGMAN = register(
-        "zombie_pigman", EntityType.Builder.<ZombiePigmanEntity>of(ZombiePigmanEntity::new, MobCategory.MONSTER).m_68160660(0.6F, 1.95F)
+        "zombie_pigman", EntityType.Builder.<ZombiePigmanEntity>of(ZombiePigmanEntity::new, MobCategory.MONSTER).m_41929949().m_68160660(0.6F, 1.95F)
     );
     public static final EntityType<PolarBearEntity> POLAR_BEAR = register(
         "polar_bear", EntityType.Builder.<PolarBearEntity>of(PolarBearEntity::new, MobCategory.CREATURE).m_68160660(1.4F, 1.4F)
     );
     public static final EntityType<PrimedTntEntity> TNT = register(
-        "tnt", EntityType.Builder.<PrimedTntEntity>of(PrimedTntEntity::new, MobCategory.MISC).m_68160660(0.98F, 0.98F)
+        "tnt", EntityType.Builder.<PrimedTntEntity>of(PrimedTntEntity::new, MobCategory.MISC).m_41929949().m_68160660(0.98F, 0.98F)
     );
     public static final EntityType<RabbitEntity> RABBIT = register(
         "rabbit", EntityType.Builder.<RabbitEntity>of(RabbitEntity::new, MobCategory.CREATURE).m_68160660(0.4F, 0.5F)
@@ -320,7 +320,7 @@ public class EntityType<T extends Entity> {
         "sheep", EntityType.Builder.<SheepEntity>of(SheepEntity::new, MobCategory.CREATURE).m_68160660(0.9F, 1.3F)
     );
     public static final EntityType<ShulkerEntity> SHULKER = register(
-        "shulker", EntityType.Builder.<ShulkerEntity>of(ShulkerEntity::new, MobCategory.MONSTER).m_68160660(1.0F, 1.0F)
+        "shulker", EntityType.Builder.<ShulkerEntity>of(ShulkerEntity::new, MobCategory.MONSTER).m_41929949().m_68160660(1.0F, 1.0F)
     );
     public static final EntityType<ShulkerBulletEntity> SHULKER_BULLET = register(
         "shulker_bullet", EntityType.Builder.<ShulkerBulletEntity>of(ShulkerBulletEntity::new, MobCategory.MISC).m_68160660(0.3125F, 0.3125F)
@@ -381,7 +381,7 @@ public class EntityType<T extends Entity> {
         "trident", EntityType.Builder.<TridentEntity>of(TridentEntity::new, MobCategory.MISC).m_68160660(0.5F, 0.5F)
     );
     public static final EntityType<VexEntity> VEX = register(
-        "vex", EntityType.Builder.<VexEntity>of(VexEntity::new, MobCategory.MONSTER).m_68160660(0.4F, 0.8F)
+        "vex", EntityType.Builder.<VexEntity>of(VexEntity::new, MobCategory.MONSTER).m_41929949().m_68160660(0.4F, 0.8F)
     );
     public static final EntityType<VillagerEntity> VILLAGER = register(
         "villager", EntityType.Builder.<VillagerEntity>of(VillagerEntity::new, MobCategory.CREATURE).m_68160660(0.6F, 1.95F)
@@ -402,10 +402,10 @@ public class EntityType<T extends Entity> {
         "witch", EntityType.Builder.<WitchEntity>of(WitchEntity::new, MobCategory.MONSTER).m_68160660(0.6F, 1.95F)
     );
     public static final EntityType<WitherEntity> WITCHER = register(
-        "wither", EntityType.Builder.<WitherEntity>of(WitherEntity::new, MobCategory.MONSTER).m_68160660(0.9F, 3.5F)
+        "wither", EntityType.Builder.<WitherEntity>of(WitherEntity::new, MobCategory.MONSTER).m_41929949().m_68160660(0.9F, 3.5F)
     );
     public static final EntityType<WitherSkeletonEntity> WITHER_SKELETON = register(
-        "wither_skeleton", EntityType.Builder.<WitherSkeletonEntity>of(WitherSkeletonEntity::new, MobCategory.MONSTER).m_68160660(0.7F, 2.4F)
+        "wither_skeleton", EntityType.Builder.<WitherSkeletonEntity>of(WitherSkeletonEntity::new, MobCategory.MONSTER).m_41929949().m_68160660(0.7F, 2.4F)
     );
     public static final EntityType<WitherSkullEntity> WITHER_SKULL = register(
         "wither_skull", EntityType.Builder.<WitherSkullEntity>of(WitherSkullEntity::new, MobCategory.MISC).m_68160660(0.3125F, 0.3125F)
@@ -441,6 +441,7 @@ public class EntityType<T extends Entity> {
     private final MobCategory type;
     private final boolean serializable;
     private final boolean summonable;
+    private final boolean f_07646626;
     @Nullable
     private String key;
     @Nullable
@@ -463,11 +464,14 @@ public class EntityType<T extends Entity> {
         return Registry.ENTITY_TYPE.m_45772998(Identifier.parse(string));
     }
 
-    public EntityType(EntityType.C_34376702<T> c_34376702, MobCategory mobCategory, boolean bl, boolean bl2, @Nullable Type<?> type, C_40419101 c_40419101) {
+    public EntityType(
+        EntityType.C_34376702<T> c_34376702, MobCategory mobCategory, boolean bl, boolean bl2, boolean bl3, @Nullable Type<?> type, C_40419101 c_40419101
+    ) {
         this.factory = c_34376702;
         this.type = mobCategory;
         this.serializable = bl;
         this.summonable = bl2;
+        this.f_07646626 = bl3;
         this.f_58223149 = type;
         this.f_77501583 = c_40419101;
     }
@@ -580,6 +584,10 @@ public class EntityType<T extends Entity> {
 
     public boolean isSummonable() {
         return this.summonable;
+    }
+
+    public boolean m_03533563() {
+        return this.f_07646626;
     }
 
     public MobCategory getType() {
@@ -767,6 +775,7 @@ public class EntityType<T extends Entity> {
         private final MobCategory type;
         private boolean serializable = true;
         private boolean summonable = true;
+        private boolean f_95540244 = false;
         private C_40419101 f_08013311 = C_40419101.m_68431019(0.6F, 1.8F);
 
         private Builder(EntityType.C_34376702<T> c_34376702, MobCategory mobCategory) {
@@ -797,6 +806,11 @@ public class EntityType<T extends Entity> {
             return this;
         }
 
+        public EntityType.Builder<T> m_41929949() {
+            this.f_95540244 = true;
+            return this;
+        }
+
         public EntityType<T> build(String string) {
             Type<?> type = null;
             if (this.serializable) {
@@ -813,7 +827,7 @@ public class EntityType<T extends Entity> {
                 }
             }
 
-            return new EntityType<>(this.factory, this.type, this.serializable, this.summonable, type, this.f_08013311);
+            return new EntityType<>(this.factory, this.type, this.serializable, this.summonable, this.f_95540244, type, this.f_08013311);
         }
     }
 

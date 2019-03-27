@@ -14,6 +14,7 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.DyeColor;
 import net.minecraft.unmapped.C_53340811;
+import net.minecraft.unmapped.C_97172724;
 import net.minecraft.util.registry.Registry;
 
 public class Blocks {
@@ -84,7 +85,7 @@ public class Blocks {
         "dark_oak_sapling",
         new SaplingBlock(new DarkOakTreeGenerator(), Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS))
     );
-    public static final Block BEDROCK = register("bedrock", new Block(Block.Properties.of(Material.STONE).strength(-1.0F, 3600000.0F).m_04992092()));
+    public static final Block BEDROCK = register("bedrock", new C_97172724(Block.Properties.of(Material.STONE).strength(-1.0F, 3600000.0F).m_04992092()));
     public static final Block WATER = register(
         "water", new LiquidBlock(Fluids.WATER, Block.Properties.of(Material.WATER).noCollision().strength(100.0F).m_04992092())
     );

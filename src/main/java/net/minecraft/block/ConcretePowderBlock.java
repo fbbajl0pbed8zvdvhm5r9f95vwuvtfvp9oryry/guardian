@@ -42,7 +42,7 @@ public class ConcretePowderBlock extends FallingBlock {
             if (direction != Direction.DOWN || canHardenConcrete(blockState)) {
                 mutable.set(blockPos).move(direction);
                 blockState = blockView.getBlockState(mutable);
-                if (canHardenConcrete(blockState) && !Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), direction.getOpposite())) {
+                if (canHardenConcrete(blockState) && !Block.m_32626984(blockState, blockView, blockPos, direction.getOpposite())) {
                     bl = true;
                     break;
                 }

@@ -84,16 +84,14 @@ public class SoundEngine {
     private synchronized void start() {
         if (!this.started) {
             try {
-                this.started = true;
                 this.f_62053140.m_07816106();
                 this.f_41516297.m_64213465();
                 this.f_41516297.m_15687448(this.options.getSoundCategoryVolume(SoundCategory.MASTER));
                 this.f_53758635.m_20836564(this.preloadQueue).thenRun(this.preloadQueue::clear);
+                this.started = true;
                 LOGGER.info(MARKER, "Sound engine started");
             } catch (RuntimeException runtimeException) {
                 LOGGER.error(MARKER, "Error starting SoundSystem. Turning off sounds & music", runtimeException);
-                this.options.setSoundCategoryVolume(SoundCategory.MASTER, 0.0F);
-                this.options.save();
             }
         }
     }
@@ -161,7 +159,15 @@ public class SoundEngine {
         this.listeners.remove(soundEventListener);
     }
 
-    public void tick() {
+    public void m_95546456(boolean bl) {
+        if (!bl) {
+            this.tick();
+        }
+
+        this.f_69976874.m_80237575();
+    }
+
+    private void tick() {
         this.ticks++;
 
         for (TickableSoundInstance tickableSoundInstance : this.tickableEvents) {
@@ -231,8 +237,6 @@ public class SoundEngine {
                 iterator2.remove();
             }
         }
-
-        this.f_69976874.m_80237575();
     }
 
     public boolean isPlaying(SoundInstance soundInstance) {
@@ -335,11 +339,15 @@ public class SoundEngine {
     }
 
     public void m_29899686() {
-        this.f_69976874.m_36345955(stream -> stream.forEach(C_15920857::m_25952205));
+        if (this.started) {
+            this.f_69976874.m_36345955(stream -> stream.forEach(C_15920857::m_25952205));
+        }
     }
 
     public void m_85162542() {
-        this.f_69976874.m_36345955(stream -> stream.forEach(C_15920857::m_25783204));
+        if (this.started) {
+            this.f_69976874.m_36345955(stream -> stream.forEach(C_15920857::m_25783204));
+        }
     }
 
     public void playLater(SoundInstance soundInstance, int i) {

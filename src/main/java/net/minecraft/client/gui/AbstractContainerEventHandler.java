@@ -23,7 +23,7 @@ public abstract class AbstractContainerEventHandler extends GuiElement implement
 
     @Nullable
     @Override
-    public GuiEventListener getFocused() {
+    public GuiEventListener m_47978329() {
         return this.focused;
     }
 

@@ -40,13 +40,13 @@ public class VideoOptionsScreen extends Screen {
 
     @Override
     protected void init() {
+        this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
+        this.children.add(this.listWidget);
         this.addButton(new C_01559903(this.width / 2 - 100, this.height - 27, 200, 20, I18n.translate("gui.done"), c_01559903 -> {
             this.minecraft.options.save();
             this.minecraft.window.changeFullscreenVideoMode();
             this.minecraft.openScreen(this.parent);
         }));
-        this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
-        this.children.add(this.listWidget);
     }
 
     @Override

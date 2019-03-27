@@ -14,10 +14,10 @@ import net.minecraft.util.math.BlockPos;
 @Environment(EnvType.CLIENT)
 public class C_75775536 implements DebugRenderer.SimpleDebugRenderer {
     private final Minecraft f_20419471;
-    private final Map<String, List<C_75775536.C_52051088>> f_93644898 = Maps.newHashMap();
+    private final Map<Integer, List<C_75775536.C_52051088>> f_93644898 = Maps.newHashMap();
 
-    public void m_41244966(int i, String string, BlockPos blockPos, List<C_75775536.C_52051088> list) {
-        this.f_93644898.put(string, list);
+    public void m_41244966(int i, List<C_75775536.C_52051088> list) {
+        this.f_93644898.put(i, list);
     }
 
     public C_75775536(Minecraft minecraft) {
@@ -37,7 +37,7 @@ public class C_75775536 implements DebugRenderer.SimpleDebugRenderer {
         );
         GlStateManager.disableBoundTexture();
         BlockPos blockPos = new BlockPos(camera.m_10610650().x, 0.0, camera.m_10610650().z);
-        this.f_93644898.forEach((string, list) -> {
+        this.f_93644898.forEach((integer, list) -> {
             for (int i = 0; i < list.size(); i++) {
                 C_75775536.C_52051088 c_52051088 = list.get(i);
                 if (blockPos.m_53847091(c_52051088.f_97466120, 160.0)) {

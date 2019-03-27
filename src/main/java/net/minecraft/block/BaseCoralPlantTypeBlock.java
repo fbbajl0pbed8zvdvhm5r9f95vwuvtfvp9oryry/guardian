@@ -80,7 +80,7 @@ public class BaseCoralPlantTypeBlock extends Block implements C_95330409 {
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        return Block.isFaceFull(worldView.getBlockState(blockPos2).getCollisionShape(worldView, blockPos2), Direction.UP);
+        return Block.m_32626984(worldView.getBlockState(blockPos2), worldView, blockPos2, Direction.UP);
     }
 
     @Override

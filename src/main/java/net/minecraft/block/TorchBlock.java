@@ -3,9 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -40,12 +38,7 @@ public class TorchBlock extends Block {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.down();
-        BlockState blockState2 = worldView.getBlockState(blockPos2);
-        Block block = blockState2.getBlock();
-        VoxelShape voxelShape = blockState2.getCollisionShape(worldView, blockPos2).getFaceShape(Direction.UP);
-        boolean bl = !VoxelShapes.overlap(FLOOR_SHAPE, voxelShape, BooleanOp.ONLY_FIRST);
-        return bl && block != Blocks.END_GATEWAY;
+        return m_30289923(worldView, blockPos.down(), Direction.UP);
     }
 
     @Environment(EnvType.CLIENT)

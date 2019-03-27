@@ -40,12 +40,12 @@ public class ProjectileAttackGoal extends Goal {
     @Override
     public boolean canStart() {
         LivingEntity livingEntity = this.mob.getAttackTarget();
-        if (livingEntity == null) {
+        if (livingEntity != null && livingEntity.isAlive()) {
+            this.target = livingEntity;
+            return true;
+        } else {
             return false;
         }
-
-        this.target = livingEntity;
-        return true;
     }
 
     @Override

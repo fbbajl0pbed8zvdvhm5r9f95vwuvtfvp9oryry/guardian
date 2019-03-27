@@ -139,6 +139,24 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
     }
 
     @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        if (this.active && this.visible) {
+            if (i == 0) {
+                boolean bl = this.isMouseOver(d, e);
+                if (bl) {
+                    this.playClickSound(Minecraft.getInstance().getSoundManager());
+                    this.m_15978786(d, e);
+                    return true;
+                }
+            }
+
+            return false;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
     public boolean mouseReleased(double d, double e, int i) {
         if (i == 0) {
             this.release(d, e);
@@ -167,8 +185,8 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
     }
 
     @Override
-    public void changeFocus(boolean bl) {
-        this.focused = bl;
+    public void changeFocus(boolean bl, boolean bl2) {
+        this.focused = bl2;
     }
 
     @Override

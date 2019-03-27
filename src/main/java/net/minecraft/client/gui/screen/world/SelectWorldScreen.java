@@ -9,14 +9,10 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SelectWorldScreen extends Screen {
-    private static final Logger LOGGER = LogManager.getLogger();
     protected final Screen parent;
-    protected String title = "Select world";
     private String tooltip;
     private C_01559903 deleteWorldButton;
     private C_01559903 playSelectedWorldButton;
@@ -57,7 +53,7 @@ public class SelectWorldScreen extends Screen {
                 150,
                 20,
                 I18n.translate("selectWorld.select"),
-                c_01559903 -> this.worldList.getSelected().ifPresent(WorldSelectionEntry::select)
+                c_01559903 -> this.worldList.m_10460571().ifPresent(WorldSelectionList.C_13896933::m_29356828)
             )
         );
         this.addButton(
@@ -77,7 +73,7 @@ public class SelectWorldScreen extends Screen {
                 72,
                 20,
                 I18n.translate("selectWorld.edit"),
-                c_01559903 -> this.worldList.getSelected().ifPresent(WorldSelectionEntry::edit)
+                c_01559903 -> this.worldList.m_10460571().ifPresent(WorldSelectionList.C_13896933::m_30553931)
             )
         );
         this.deleteWorldButton = this.addButton(
@@ -87,7 +83,7 @@ public class SelectWorldScreen extends Screen {
                 72,
                 20,
                 I18n.translate("selectWorld.delete"),
-                c_01559903 -> this.worldList.getSelected().ifPresent(WorldSelectionEntry::delete)
+                c_01559903 -> this.worldList.m_10460571().ifPresent(WorldSelectionList.C_13896933::m_23399258)
             )
         );
         this.recreateWorldButton = this.addButton(
@@ -97,14 +93,14 @@ public class SelectWorldScreen extends Screen {
                 72,
                 20,
                 I18n.translate("selectWorld.recreate"),
-                c_01559903 -> this.worldList.getSelected().ifPresent(WorldSelectionEntry::recreate)
+                c_01559903 -> this.worldList.m_10460571().ifPresent(WorldSelectionList.C_13896933::m_77358018)
             )
         );
         this.addButton(
             new C_01559903(this.width / 2 + 82, this.height - 28, 72, 20, I18n.translate("gui.cancel"), c_01559903 -> this.minecraft.openScreen(this.parent))
         );
         this.m_83910302(false);
-        this.m_79018430(this.f_33034138);
+        this.m_53778949(this.f_33034138);
     }
 
     @Override
@@ -122,7 +118,7 @@ public class SelectWorldScreen extends Screen {
         this.tooltip = null;
         this.worldList.render(i, j, f);
         this.f_33034138.render(i, j, f);
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
+        this.drawCenteredString(this.textRenderer, this.f_89436361.getFormattedString(), this.width / 2, 8, 16777215);
         super.render(i, j, f);
         if (this.tooltip != null) {
             this.renderTooltip(Lists.newArrayList(Splitter.on("\n").split(this.tooltip)), i, j);
@@ -143,7 +139,7 @@ public class SelectWorldScreen extends Screen {
     @Override
     public void removed() {
         if (this.worldList != null) {
-            this.worldList.getChildren().forEach(WorldSelectionEntry::close);
+            this.worldList.getChildren().forEach(WorldSelectionList.C_13896933::close);
         }
     }
 }

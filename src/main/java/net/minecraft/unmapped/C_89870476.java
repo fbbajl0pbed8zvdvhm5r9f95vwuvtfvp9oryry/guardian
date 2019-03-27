@@ -29,17 +29,22 @@ public class C_89870476 extends C_87953623<VillagerEntity> {
         C_51222497<?> c_51222497 = villagerEntity.m_14073201();
         c_51222497.m_55745361(this.f_51917923).ifPresent(c_64984079 -> {
             if (this.m_49081134(serverWorld, villagerEntity, c_64984079)) {
-                c_51222497.m_67864849(C_72847347.WALK_TARGET, new C_13556111(c_64984079.m_98408279(), this.f_90319153, this.f_34077609));
-            } else {
                 villagerEntity.m_68296443(this.f_51917923);
                 c_51222497.m_23697047(this.f_51917923);
+            } else if (!this.m_40189327(serverWorld, villagerEntity, c_64984079)) {
+                c_51222497.m_67864849(C_72847347.WALK_TARGET, new C_13556111(c_64984079.m_98408279(), this.f_90319153, this.f_34077609));
             }
         });
     }
 
     private boolean m_49081134(ServerWorld serverWorld, VillagerEntity villagerEntity, C_64984079 c_64984079) {
+        return c_64984079.m_23827134() != serverWorld.getDimension().getType()
+            || c_64984079.m_98408279().m_48374946(new BlockPos(villagerEntity)) > this.f_08694372;
+    }
+
+    private boolean m_40189327(ServerWorld serverWorld, VillagerEntity villagerEntity, C_64984079 c_64984079) {
         return c_64984079.m_23827134() == serverWorld.getDimension().getType()
-            && c_64984079.m_98408279().m_48374946(new BlockPos(villagerEntity)) < this.f_08694372;
+            && c_64984079.m_98408279().m_48374946(new BlockPos(villagerEntity)) <= this.f_34077609;
     }
 }
 

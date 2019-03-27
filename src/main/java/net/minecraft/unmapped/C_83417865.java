@@ -9,13 +9,16 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 import net.minecraft.util.math.BlockPos;
 
-@Environment(EnvType.CLIENT)
 public class C_83417865 implements Packet<ServerPlayPacketHandler> {
     private BlockPos f_08726941;
     private Identifier f_93343992;
     private Identifier f_36705452;
     private String f_31461528;
 
+    public C_83417865() {
+    }
+
+    @Environment(EnvType.CLIENT)
     public C_83417865(BlockPos blockPos, Identifier identifier, Identifier identifier2, String string) {
         this.f_08726941 = blockPos;
         this.f_93343992 = identifier;

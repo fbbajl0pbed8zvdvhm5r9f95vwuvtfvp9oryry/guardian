@@ -1,7 +1,5 @@
 package net.minecraft.server.network.handler;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.handler.PacketHandler;
 import net.minecraft.network.packet.c2s.play.AcceptTeleportC2SPacket;
 import net.minecraft.network.packet.c2s.play.ArmSwingC2SPacket;
@@ -128,7 +126,6 @@ public interface ServerPlayPacketHandler extends PacketHandler {
 
     void handleQueryBlockEntityNbt(QueryBlockEntityNbtC2SPacket queryBlockEntityNbtC2SPacket);
 
-    @Environment(EnvType.CLIENT)
     void m_43067844(C_83417865 c_83417865);
 
     void m_18154206(C_42092314 c_42092314);

@@ -1,9 +1,15 @@
 package net.minecraft.entity.living.mob.monster.illager;
 
+import com.google.common.collect.Maps;
 import java.util.EnumSet;
+import java.util.Map;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -17,14 +23,12 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
-import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -32,6 +36,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_08779115;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.unmapped.C_35862624;
 import net.minecraft.unmapped.C_53420757;
@@ -41,6 +46,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class VindicatorEntity extends IllagerEntity {
+    private static final Predicate<Difficulty> f_63985590 = difficulty -> difficulty == Difficulty.NORMAL || difficulty == Difficulty.HARD;
     private boolean isJohnny;
 
     public VindicatorEntity(EntityType<? extends VindicatorEntity> entityType, World world) {
@@ -52,7 +58,6 @@ public class VindicatorEntity extends IllagerEntity {
         super.initGoals();
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new VindicatorEntity.C_91566512(this));
-        this.goalSelector.addGoal(2, new VindicatorEntity.C_58781782(this));
         this.goalSelector.addGoal(3, new C_53420757.C_24270853(this, 10.0F));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
         this.targetSelector.addGoal(1, new RevengeGoal(this, C_53420757.class).m_30474081());
@@ -85,7 +90,11 @@ public class VindicatorEntity extends IllagerEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public IllagerEntity.ArmPosition getArmPosition() {
-        return this.m_65250980() ? IllagerEntity.ArmPosition.ATTACKING : IllagerEntity.ArmPosition.CROSSED;
+        if (this.m_65250980()) {
+            return IllagerEntity.ArmPosition.ATTACKING;
+        } else {
+            return this.m_80528931() ? IllagerEntity.ArmPosition.CELEBRATING : IllagerEntity.ArmPosition.CROSSED;
+        }
     }
 
     @Override
@@ -94,6 +103,11 @@ public class VindicatorEntity extends IllagerEntity {
         if (nbtCompound.contains("Johnny", 99)) {
             this.isJohnny = nbtCompound.getBoolean("Johnny");
         }
+    }
+
+    @Override
+    public SoundEvent m_15852964() {
+        return SoundEvents.ENTITY_VINDICATOR_CELEBRATE;
     }
 
     @Nullable
@@ -110,7 +124,9 @@ public class VindicatorEntity extends IllagerEntity {
 
     @Override
     protected void addRandomEquipment(LocalDifficulty localDifficulty) {
-        this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+        if (this.m_69952107() == null) {
+            this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+        }
     }
 
     @Override
@@ -149,36 +165,40 @@ public class VindicatorEntity extends IllagerEntity {
 
     @Override
     public void m_26849191(int i, boolean bl) {
-    }
-
-    static class C_58781782 extends WanderThroughVillageAtNightGoal {
-        public C_58781782(PathFinderMobEntity pathFinderMobEntity) {
-            super(pathFinderMobEntity, 1.0, false, 2, () -> true);
+        C_08779115 c_08779115 = this.m_69952107();
+        int j = 1;
+        ItemStack itemStack;
+        if (i <= c_08779115.m_15843373(Difficulty.EASY)) {
+            itemStack = new ItemStack(Items.WOODEN_AXE);
+        } else if (i <= c_08779115.m_15843373(Difficulty.NORMAL)) {
+            itemStack = new ItemStack(Items.STONE_AXE);
+        } else {
+            itemStack = new ItemStack(Items.IRON_AXE);
+            j = 2;
         }
 
-        @Override
-        public boolean canStart() {
-            VindicatorEntity vindicatorEntity = (VindicatorEntity)this.entity;
-            return vindicatorEntity.m_32492631() && vindicatorEntity.m_68664768() && super.canStart();
+        boolean bl2 = this.random.nextFloat() <= c_08779115.m_02037160();
+        if (bl2) {
+            Map<Enchantment, Integer> map = Maps.newHashMap();
+            map.put(Enchantments.SHARPNESS, j);
+            EnchantmentHelper.setEnchantments(map, itemStack);
         }
 
-        @Override
-        public void start() {
-            super.start();
-            this.entity.m_43992679(0);
-        }
+        this.setEquipment(EquipmentSlot.MAIN_HAND, itemStack);
     }
 
     static class C_91566512 extends BreakDoorGoal {
         public C_91566512(MobEntity mobEntity) {
-            super(mobEntity, 6);
+            super(mobEntity, 6, VindicatorEntity.f_63985590);
             this.setControls(EnumSet.of(Goal.C_33472295.MOVE));
         }
 
         @Override
         public boolean canStart() {
             VindicatorEntity vindicatorEntity = (VindicatorEntity)this.mob;
-            return this.mob.world.getDifficulty() == Difficulty.HARD && vindicatorEntity.m_32492631() && vindicatorEntity.m_68664768() && super.canStart();
+            Difficulty difficulty = this.mob.world.getDifficulty();
+            boolean bl = difficulty == Difficulty.NORMAL || difficulty == Difficulty.HARD;
+            return bl && vindicatorEntity.m_68664768() && super.canStart();
         }
 
         @Override

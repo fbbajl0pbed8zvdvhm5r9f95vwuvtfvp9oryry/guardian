@@ -9,9 +9,11 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
@@ -62,6 +64,11 @@ public class IceBlock extends TransparentBlock {
     @Override
     public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
         return PistonMoveBehavior.NORMAL;
+    }
+
+    @Override
+    public boolean canSpawn(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityType<?> entityType) {
+        return entityType == EntityType.POLAR_BEAR;
     }
 }
 

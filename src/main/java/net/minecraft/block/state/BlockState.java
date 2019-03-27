@@ -24,6 +24,7 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
@@ -77,8 +78,8 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().getMaterial(this);
     }
 
-    public boolean canSpawn(Entity entity) {
-        return this.getBlock().canSpawn(this, entity);
+    public boolean canSpawn(BlockView blockView, BlockPos blockPos, EntityType<?> entityType) {
+        return this.getBlock().canSpawn(this, blockView, blockPos, entityType);
     }
 
     public boolean propagateSkylight(BlockView blockView, BlockPos blockPos) {

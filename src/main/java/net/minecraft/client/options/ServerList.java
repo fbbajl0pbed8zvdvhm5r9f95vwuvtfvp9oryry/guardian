@@ -61,8 +61,8 @@ public class ServerList {
         return this.entries.get(i);
     }
 
-    public void remove(int i) {
-        this.entries.remove(i);
+    public void remove(ServerListEntry serverListEntry) {
+        this.entries.remove(serverListEntry);
     }
 
     public void add(ServerListEntry serverListEntry) {

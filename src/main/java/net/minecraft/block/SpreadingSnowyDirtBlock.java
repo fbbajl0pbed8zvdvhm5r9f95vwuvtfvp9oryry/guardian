@@ -3,7 +3,9 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_71862855;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -12,29 +14,31 @@ public abstract class SpreadingSnowyDirtBlock extends PodzolBlock {
         super(properties);
     }
 
-    private static boolean canBeGrass(WorldView worldView, BlockPos blockPos) {
+    private static boolean canBeGrass(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
-        return worldView.getRawBrightness(blockPos2) >= 4 || worldView.getBlockState(blockPos2).getOpacity(worldView, blockPos2) < worldView.getMaxLight();
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
+        int i = C_71862855.m_15283789(worldView, blockState, blockPos, blockState2, blockPos2, Direction.UP, blockState2.getOpacity(worldView, blockPos2));
+        return i < worldView.getMaxLight();
     }
 
-    private static boolean canSpread(WorldView worldView, BlockPos blockPos) {
+    private static boolean canSpread(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
-        return worldView.getRawBrightness(blockPos2) >= 4
-            && worldView.getBlockState(blockPos2).getOpacity(worldView, blockPos2) < worldView.getMaxLight()
-            && !worldView.getFluidState(blockPos2).is(FluidTags.WATER);
+        return canBeGrass(blockState, worldView, blockPos) && !worldView.getFluidState(blockPos2).is(FluidTags.WATER);
     }
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!world.isClient) {
-            if (!canBeGrass(world, blockPos)) {
+            if (!canBeGrass(blockState, world, blockPos)) {
                 world.setBlockState(blockPos, Blocks.DIRT.defaultState());
-            } else {
+            } else if (world.getRawBrightness(blockPos.up()) >= 4) {
                 if (world.getRawBrightness(blockPos.up()) >= 9) {
+                    BlockState blockState2 = this.defaultState();
+
                     for (int i = 0; i < 4; i++) {
                         BlockPos blockPos2 = blockPos.add(random.nextInt(3) - 1, random.nextInt(5) - 3, random.nextInt(3) - 1);
-                        if (world.getBlockState(blockPos2).getBlock() == Blocks.DIRT && canSpread(world, blockPos2)) {
-                            world.setBlockState(blockPos2, this.defaultState());
+                        if (world.getBlockState(blockPos2).getBlock() == Blocks.DIRT && canSpread(blockState2, world, blockPos2)) {
+                            world.setBlockState(blockPos2, blockState2);
                         }
                     }
                 }

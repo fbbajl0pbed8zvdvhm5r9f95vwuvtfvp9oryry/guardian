@@ -18,6 +18,7 @@ import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
+import net.minecraft.util.Utils;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -30,6 +31,7 @@ public class ConnectScreen extends Screen {
     private boolean aborted;
     private final Screen parent;
     private Text f_16970008 = new TranslatableText("connect.connecting");
+    private long f_58993237 = -1L;
 
     public ConnectScreen(Screen screen, Minecraft minecraft, ServerListEntry serverListEntry) {
         super(NarratorChatListener.f_24725610);
@@ -147,6 +149,12 @@ public class ConnectScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
+        long l = Utils.getTimeMillis();
+        if (l - this.f_58993237 > 2000L) {
+            this.f_58993237 = l;
+            NarratorChatListener.INSTANCE.m_23498058(new TranslatableText("narrator.joining").getString());
+        }
+
         this.drawCenteredString(this.textRenderer, this.f_16970008.getFormattedString(), this.width / 2, this.height / 2 - 50, 16777215);
         super.render(i, j, f);
     }

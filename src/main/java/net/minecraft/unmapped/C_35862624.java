@@ -111,6 +111,10 @@ public abstract class C_35862624 extends PassiveEntity implements Npc, Trader {
         return bl ? SoundEvents.ENTITY_VILLAGER_YES : SoundEvents.ENTITY_VILLAGER_NO;
     }
 
+    public void m_46391084() {
+        this.playSound(SoundEvents.ENTITY_VILLAGER_CELEBRATE, this.getSoundVolume(), this.getSoundPitch());
+    }
+
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
@@ -148,11 +152,6 @@ public abstract class C_35862624 extends PassiveEntity implements Npc, Trader {
         }
     }
 
-    @Override
-    public boolean isTameable(PlayerEntity playerEntity) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     protected void m_91487542(ParticleOptions particleOptions) {
         for (int i = 0; i < 5; i++) {
@@ -170,6 +169,11 @@ public abstract class C_35862624 extends PassiveEntity implements Npc, Trader {
                     f
                 );
         }
+    }
+
+    @Override
+    public boolean isTameable(PlayerEntity playerEntity) {
+        return false;
     }
 
     public SimpleInventory m_64947042() {

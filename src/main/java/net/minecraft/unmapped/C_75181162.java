@@ -21,40 +21,40 @@ public class C_75181162<T extends C_53420757> extends Goal {
 
     @Override
     public boolean canStart() {
-        return this.f_86336119.getAttackTarget() == null && !this.f_86336119.hasPassengers() && this.f_86336119.m_68664768();
+        return this.f_86336119.getAttackTarget() == null
+            && !this.f_86336119.hasPassengers()
+            && this.f_86336119.m_68664768()
+            && !this.f_86336119.m_69952107().m_28392676()
+            && !((ServerWorld)this.f_86336119.world).m_26091050(new BlockPos(this.f_86336119));
     }
 
     @Override
     public boolean shouldContinue() {
-        return this.f_86336119.world instanceof ServerWorld && !((ServerWorld)this.f_86336119.world).m_26091050(new BlockPos(this.f_86336119));
+        return this.f_86336119.m_68664768()
+            && !this.f_86336119.m_69952107().m_28392676()
+            && this.f_86336119.world instanceof ServerWorld
+            && !((ServerWorld)this.f_86336119.world).m_26091050(new BlockPos(this.f_86336119));
     }
 
     @Override
     public void tick() {
         if (this.f_86336119.m_68664768()) {
             C_08779115 c_08779115 = this.f_86336119.m_69952107();
-            if (this.f_86336119.m_02004831()) {
-                this.f_86336119.m_84937317(c_08779115.m_31539408());
-            } else {
-                C_53420757 c_53420757 = c_08779115.m_71231646(this.f_86336119.m_41289701());
-                if (c_53420757 != null && c_53420757.m_21469609()) {
-                    this.f_86336119.m_84937317(c_53420757.m_07892902());
-                }
+            if (this.f_86336119.ticks % 20 == 0) {
+                this.m_87520796(c_08779115);
             }
 
-            this.m_87520796(c_08779115);
-        }
-
-        if (!this.f_86336119.isNavigating() && this.f_86336119.m_21469609()) {
-            Vec3d vec3d = new Vec3d(this.f_86336119.m_07892902());
-            Vec3d vec3d2 = new Vec3d(this.f_86336119.x, this.f_86336119.y, this.f_86336119.z);
-            Vec3d vec3d3 = vec3d2.subtract(vec3d);
-            vec3d = vec3d3.scale(0.4).add(vec3d);
-            Vec3d vec3d4 = vec3d.subtract(vec3d2).normalize().scale(10.0).add(vec3d2);
-            BlockPos blockPos = new BlockPos(vec3d4);
-            blockPos = this.f_86336119.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos);
-            if (!this.f_86336119.getNavigation().moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 1.0)) {
-                this.m_49904967();
+            if (!this.f_86336119.isNavigating()) {
+                Vec3d vec3d = new Vec3d(c_08779115.m_31539408());
+                Vec3d vec3d2 = new Vec3d(this.f_86336119.x, this.f_86336119.y, this.f_86336119.z);
+                Vec3d vec3d3 = vec3d2.subtract(vec3d);
+                vec3d = vec3d3.scale(0.4).add(vec3d);
+                Vec3d vec3d4 = vec3d.subtract(vec3d2).normalize().scale(10.0).add(vec3d2);
+                BlockPos blockPos = new BlockPos(vec3d4);
+                blockPos = this.f_86336119.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos);
+                if (!this.f_86336119.getNavigation().moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 1.0)) {
+                    this.m_49904967();
+                }
             }
         }
     }

@@ -30,14 +30,17 @@ public class ControlsOptionsScreen extends Screen {
 
     @Override
     protected void init() {
+        int i = 0;
+
+        for (Option option : OPTIONS) {
+            int j = this.width / 2 - 155 + i % 2 * 160;
+            int k = 18 + 24 * (i >> 1);
+            this.addButton(option.createButton(this.minecraft.options, j, k, 150));
+            i++;
+        }
+
         this.controlsList = new ControlsListWidget(this, this.minecraft);
         this.children.add(this.controlsList);
-        this.m_79018430(this.controlsList);
-        this.addButton(
-            new C_01559903(
-                this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("gui.done"), c_01559903 -> this.minecraft.openScreen(this.parent)
-            )
-        );
         this.resetAllButton = this.addButton(
             new C_01559903(this.width / 2 - 155, this.height - 29, 150, 20, I18n.translate("controls.resetAll"), c_01559903 -> {
                 for (KeyBinding keyBinding : this.minecraft.options.keyBindings) {
@@ -47,14 +50,11 @@ public class ControlsOptionsScreen extends Screen {
                 KeyBinding.resetMapping();
             })
         );
-        int i = 0;
-
-        for (Option option : OPTIONS) {
-            int j = this.width / 2 - 155 + i % 2 * 160;
-            int k = 18 + 24 * (i >> 1);
-            this.addButton(option.createButton(this.minecraft.options, j, k, 150));
-            i++;
-        }
+        this.addButton(
+            new C_01559903(
+                this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("gui.done"), c_01559903 -> this.minecraft.openScreen(this.parent)
+            )
+        );
     }
 
     @Override

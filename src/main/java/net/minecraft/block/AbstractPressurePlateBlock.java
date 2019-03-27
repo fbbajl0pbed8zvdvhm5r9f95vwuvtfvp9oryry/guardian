@@ -5,7 +5,6 @@ import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -51,8 +50,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        BlockState blockState2 = worldView.getBlockState(blockPos2);
-        return Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), Direction.UP) || blockState2.getBlock().is(BlockTags.FENCES);
+        return m_18288584(worldView, blockPos2) || m_30289923(worldView, blockPos2, Direction.UP);
     }
 
     @Override

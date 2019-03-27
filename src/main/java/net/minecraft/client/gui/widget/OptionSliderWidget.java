@@ -38,22 +38,14 @@ public abstract class OptionSliderWidget extends ButtonWidget {
     protected void renderBackground(Minecraft minecraft, int i, int j) {
         minecraft.getTextureManager().bind(WIDGETS_LOCATION);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        this.drawTexture(this.x + (int)(this.value * (this.width - 8)), this.y, 0, 66, 4, 20);
-        this.drawTexture(this.x + (int)(this.value * (this.width - 8)) + 4, this.y, 196, 66, 4, 20);
+        int k = (this.isHovered() ? 2 : 1) * 20;
+        this.drawTexture(this.x + (int)(this.value * (this.width - 8)), this.y, 0, 46 + k, 4, 20);
+        this.drawTexture(this.x + (int)(this.value * (this.width - 8)) + 4, this.y, 196, 46 + k, 4, 20);
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (i == 0) {
-            boolean bl = this.isMouseOver(d, e);
-            if (bl) {
-                this.playClickSound(Minecraft.getInstance().getSoundManager());
-                this.m_06980439(d);
-                return true;
-            }
-        }
-
-        return false;
+    public void m_15978786(double d, double e) {
+        this.m_06980439(d);
     }
 
     @Override

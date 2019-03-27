@@ -86,7 +86,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
         this.output.setEditable(false);
         this.output.setText("-");
         this.children.add(this.output);
-        this.m_79018430(this.input);
+        this.m_53778949(this.input);
         this.updateCommandInfo();
     }
 
@@ -150,7 +150,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
         }
 
         if (i != 257 && i != 335) {
-            if (i == 258 && this.getFocused() == this.input) {
+            if (i == 258 && this.m_47978329() == this.input) {
                 this.m_27041948();
             }
 

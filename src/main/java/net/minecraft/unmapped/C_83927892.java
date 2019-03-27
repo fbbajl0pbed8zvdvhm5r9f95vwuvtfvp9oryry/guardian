@@ -139,7 +139,10 @@ public abstract class C_83927892 extends MonsterEntity {
 
         @Override
         public boolean canStart() {
-            return this.f_92459570.getAttackTarget() == null && !this.f_92459570.hasPassengers() && this.f_92459570.m_21469609();
+            return this.f_92459570.m_31319746()
+                && this.f_92459570.getAttackTarget() == null
+                && !this.f_92459570.hasPassengers()
+                && this.f_92459570.m_21469609();
         }
 
         @Override

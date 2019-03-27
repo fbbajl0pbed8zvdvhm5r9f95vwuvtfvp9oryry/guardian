@@ -16,6 +16,7 @@ public class C_54775609 extends Screen {
     private TextFieldWidget f_81387755;
     private TextFieldWidget f_43216799;
     private TextFieldWidget f_03489587;
+    private C_01559903 f_96576209;
 
     public C_54775609(JigsawBlockEntity jigsawBlockEntity) {
         super(NarratorChatListener.f_24725610);
@@ -56,21 +57,28 @@ public class C_54775609 extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addButton(new C_01559903(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done"), c_01559903 -> this.m_44929168()));
+        this.f_96576209 = this.addButton(new C_01559903(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done"), c_01559903 -> this.m_44929168()));
         this.addButton(new C_01559903(this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel"), c_01559903 -> this.m_81756251()));
         this.f_43216799 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 40, 300, 20);
         this.f_43216799.setMaxLength(128);
         this.f_43216799.setText(this.f_77950218.getTargetPool().toString());
+        this.f_43216799.setResponder(string -> this.m_56877758());
         this.children.add(this.f_43216799);
         this.f_81387755 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 80, 300, 20);
         this.f_81387755.setMaxLength(128);
         this.f_81387755.setText(this.f_77950218.getAttachmentType().toString());
+        this.f_81387755.setResponder(string -> this.m_56877758());
         this.children.add(this.f_81387755);
         this.f_03489587 = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 120, 300, 20);
         this.f_03489587.setMaxLength(256);
         this.f_03489587.setText(this.f_77950218.getFinalState());
         this.children.add(this.f_03489587);
-        this.m_79018430(this.f_43216799);
+        this.m_53778949(this.f_43216799);
+        this.m_56877758();
+    }
+
+    protected void m_56877758() {
+        this.f_96576209.active = Identifier.m_14705766(this.f_81387755.getText()) & Identifier.m_14705766(this.f_43216799.getText());
     }
 
     @Override

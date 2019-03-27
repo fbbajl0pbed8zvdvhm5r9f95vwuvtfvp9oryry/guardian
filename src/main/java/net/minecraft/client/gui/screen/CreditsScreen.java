@@ -47,7 +47,7 @@ public class CreditsScreen extends Screen {
     @Override
     public void tick() {
         this.minecraft.getMusicManager().m_50878336();
-        this.minecraft.getSoundManager().m_92084301();
+        this.minecraft.getSoundManager().m_92084301(false);
         float f = (this.creditsHeight + this.height + this.height + 24) / this.speed;
         if (this.ticksOpen > f) {
             this.respawn();

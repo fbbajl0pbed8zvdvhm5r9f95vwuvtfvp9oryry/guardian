@@ -53,7 +53,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen<PlayerMenu> i
             this.f_30171887 = true;
             this.x = this.recipeBookGui.updatePosition(this.slim, this.width, this.backgroundWidth);
             this.children.add(this.recipeBookGui);
-            this.m_79018430(this.recipeBookGui);
+            this.m_53778949(this.recipeBookGui);
             this.addButton(new TexturedButtonWidget(this.x + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION, c_01559903 -> {
                 this.recipeBookGui.initGui(this.slim);
                 this.recipeBookGui.toggleGuiOpen();
@@ -86,7 +86,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen<PlayerMenu> i
         this.recipeBookGui.renderTooltip(this.x, this.y, i, j);
         this.mouseX = i;
         this.mouseY = j;
-        this.m_79018430(this.recipeBookGui);
+        this.m_14484882(this.recipeBookGui);
     }
 
     @Override

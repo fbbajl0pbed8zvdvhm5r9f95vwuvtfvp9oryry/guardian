@@ -90,7 +90,7 @@ public class TridentEntity extends AbstractArrowEntity {
 
     private boolean isOwnerAlive() {
         Entity entity = this.getEntity();
-        return entity == null || !entity.isAlive() ? false : !(entity instanceof ServerPlayerEntity) || !((ServerPlayerEntity)entity).isSpectator();
+        return entity == null || !entity.isAlive() ? false : !(entity instanceof ServerPlayerEntity) || !entity.isSpectator();
     }
 
     @Override

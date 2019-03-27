@@ -148,14 +148,8 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
     }
 
     @Override
-    public boolean isAlliedTo(Entity entity) {
-        if (super.isAlliedTo(entity)) {
-            return true;
-        } else {
-            return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() == MobType.ILLAGER
-                ? this.getTeam() == null && entity.getTeam() == null
-                : false;
-        }
+    public SoundEvent m_15852964() {
+        return SoundEvents.ENTITY_ILLUSION_ILLAGER_AMBIENT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -173,6 +167,17 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
         }
 
         return vec3ds;
+    }
+
+    @Override
+    public boolean isAlliedTo(Entity entity) {
+        if (super.isAlliedTo(entity)) {
+            return true;
+        } else {
+            return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() == MobType.ILLAGER
+                ? this.getTeam() == null && entity.getTeam() == null
+                : false;
+        }
     }
 
     @Override

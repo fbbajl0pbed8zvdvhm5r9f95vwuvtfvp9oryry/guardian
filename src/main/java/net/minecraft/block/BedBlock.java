@@ -254,9 +254,10 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
 
     protected static boolean isValidSpawnPos(BlockView blockView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        return Block.isFaceFull(blockView.getBlockState(blockPos2).getCollisionShape(blockView, blockPos2), Direction.UP)
-            && !blockView.getBlockState(blockPos).isAir()
-            && !blockView.getBlockState(blockPos.up()).isAir();
+        BlockPos blockPos3 = blockPos.up();
+        return Block.m_32626984(blockView.getBlockState(blockPos2), blockView, blockPos2, Direction.UP)
+            && blockView.getBlockState(blockPos).getCollisionShape(blockView, blockPos).isEmpty()
+            && blockView.getBlockState(blockPos3).getCollisionShape(blockView, blockPos3).isEmpty();
     }
 
     @Override

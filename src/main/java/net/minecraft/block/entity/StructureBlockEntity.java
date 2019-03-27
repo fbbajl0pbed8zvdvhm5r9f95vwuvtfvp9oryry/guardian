@@ -3,6 +3,7 @@ package net.minecraft.block.entity;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -22,6 +23,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.resource.IdentifierException;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.StringUtils;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.structure.StructureBox;
@@ -399,6 +401,10 @@ public class StructureBlockEntity extends BlockEntity {
         return this.loadStructure(true);
     }
 
+    private static Random m_38851299(long l) {
+        return l == 0L ? new Random(Utils.getTimeMillis()) : new Random(l);
+    }
+
     public boolean loadStructure(boolean bl) {
         if (this.mode == StructureBlockMode.LOAD && !this.world.isClient && this.structureName != null) {
             BlockPos blockPos = this.getPos();
@@ -440,7 +446,9 @@ public class StructureBlockEntity extends BlockEntity {
                 .setIgnoreEntities(this.ignoreEntities)
                 .setPos(null);
             if (this.integrity < 1.0F) {
-                structurePlaceSettings.m_48218271().m_70285938(new BlockRotProcessor(MathHelper.clamp(this.integrity, 0.0F, 1.0F))).setSeed(this.seed);
+                structurePlaceSettings.m_48218271()
+                    .m_70285938(new BlockRotProcessor(MathHelper.clamp(this.integrity, 0.0F, 1.0F)))
+                    .setRandom(m_38851299(this.seed));
             }
 
             structureTemplate.placeInChunk(this.world, blockPos2, structurePlaceSettings);
@@ -481,22 +489,22 @@ public class StructureBlockEntity extends BlockEntity {
         this.powered = bl;
     }
 
+    public void setShowAir(boolean bl) {
+        this.showAir = bl;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean showAir() {
         return this.showAir;
     }
 
-    public void setShowAir(boolean bl) {
-        this.showAir = bl;
+    @Environment(EnvType.CLIENT)
+    public boolean showBoundingBox() {
+        return this.showBoundingBox;
     }
 
     public void setShowBoundingBox(boolean bl) {
         this.showBoundingBox = bl;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean showBoundingBox() {
-        return this.showBoundingBox;
     }
 
     public enum UpdateType {

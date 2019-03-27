@@ -28,7 +28,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.unmapped.C_33411697;
 import net.minecraft.unmapped.C_35862624;
-import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -76,6 +75,11 @@ public class EvokerEntity extends IllagerSpellcaster {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
+    }
+
+    @Override
+    public SoundEvent m_15852964() {
+        return SoundEvents.ENTITY_EVOKER_CELEBRATE;
     }
 
     @Override
@@ -189,15 +193,11 @@ public class EvokerEntity extends IllagerSpellcaster {
 
             do {
                 BlockPos blockPos2 = blockPos.down();
-                if (!Block.isFaceFull(
-                        EvokerEntity.this.world.getBlockState(blockPos).m_97764628(EvokerEntity.this.world, blockPos, C_76113457.m_79502571()), Direction.UP
-                    )
-                    && Block.isFaceFull(
-                        EvokerEntity.this.world.getBlockState(blockPos2).m_97764628(EvokerEntity.this.world, blockPos2, C_76113457.m_79502571()), Direction.UP
-                    )) {
+                BlockState blockState = EvokerEntity.this.world.getBlockState(blockPos2);
+                if (Block.m_32626984(blockState, EvokerEntity.this.world, blockPos2, Direction.UP)) {
                     if (!EvokerEntity.this.world.isAir(blockPos)) {
-                        BlockState blockState = EvokerEntity.this.world.getBlockState(blockPos);
-                        VoxelShape voxelShape = blockState.getCollisionShape(EvokerEntity.this.world, blockPos);
+                        BlockState blockState2 = EvokerEntity.this.world.getBlockState(blockPos);
+                        VoxelShape voxelShape = blockState2.getCollisionShape(EvokerEntity.this.world, blockPos);
                         if (!voxelShape.isEmpty()) {
                             j = voxelShape.max(Direction.Axis.Y);
                         }

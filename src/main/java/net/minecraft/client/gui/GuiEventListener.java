@@ -1,16 +1,10 @@
 package net.minecraft.client.gui;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface GuiEventListener {
-    @Nullable
-    default GuiEventListener m_60825575(double d, double e) {
-        return null;
-    }
-
     default void mouseMoved(double d, double e) {
     }
 
@@ -42,11 +36,18 @@ public interface GuiEventListener {
         return false;
     }
 
-    default void changeFocus(boolean bl) {
+    default boolean m_92379633(boolean bl) {
+        return false;
+    }
+
+    default void changeFocus(boolean bl, boolean bl2) {
+        if (bl2) {
+            this.m_92379633(bl);
+        }
     }
 
     default boolean m_09071144() {
-        return false;
+        return true;
     }
 
     default boolean m_74503738(double d, double e) {

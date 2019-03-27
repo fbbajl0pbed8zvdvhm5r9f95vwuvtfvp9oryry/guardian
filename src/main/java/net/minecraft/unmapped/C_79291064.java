@@ -1,8 +1,12 @@
 package net.minecraft.unmapped;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public class C_79291064 {
     public static void m_44178858(LivingEntity livingEntity, LivingEntity livingEntity2) {
@@ -32,15 +36,30 @@ public class C_79291064 {
     }
 
     public static void m_56928486(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        m_47425565(livingEntity, livingEntity2);
-        m_47425565(livingEntity2, livingEntity);
+        int i = 2;
+        m_47425565(livingEntity, livingEntity2, 2);
+        m_47425565(livingEntity2, livingEntity, 2);
     }
 
-    public static void m_47425565(LivingEntity livingEntity, LivingEntity livingEntity2) {
+    public static void m_47425565(LivingEntity livingEntity, LivingEntity livingEntity2, int i) {
         float f = (float)livingEntity.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();
-        int i = 2;
-        C_13556111 c_13556111 = new C_13556111(new C_12775526(livingEntity2), f, 2);
+        C_12775526 c_12775526 = new C_12775526(livingEntity2);
+        C_13556111 c_13556111 = new C_13556111(c_12775526, f, i);
+        livingEntity.m_14073201().m_67864849(C_72847347.LOOK_TARGET, c_12775526);
         livingEntity.m_14073201().m_67864849(C_72847347.WALK_TARGET, c_13556111);
+    }
+
+    public static void m_32878478(LivingEntity livingEntity, ItemStack itemStack, LivingEntity livingEntity2) {
+        double d = livingEntity.y - 0.3F + livingEntity.getEyeHeight();
+        ItemEntity itemEntity = new ItemEntity(livingEntity.world, livingEntity.x, d, livingEntity.z, itemStack);
+        BlockPos blockPos = new BlockPos(livingEntity2);
+        BlockPos blockPos2 = new BlockPos(livingEntity);
+        float f = 0.3F;
+        Vec3d vec3d = new Vec3d(blockPos.subtract(blockPos2));
+        vec3d = vec3d.normalize().scale(0.3F);
+        itemEntity.m_28162558(vec3d);
+        itemEntity.setDefaultPickUpDelay();
+        livingEntity.world.addEntity(itemEntity);
     }
 }
 

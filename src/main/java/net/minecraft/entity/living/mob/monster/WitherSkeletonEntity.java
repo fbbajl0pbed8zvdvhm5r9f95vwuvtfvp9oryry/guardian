@@ -27,7 +27,6 @@ import net.minecraft.world.WorldAccess;
 public class WitherSkeletonEntity extends AbstractSkeletonEntity {
     public WitherSkeletonEntity(EntityType<? extends WitherSkeletonEntity> entityType, World world) {
         super(entityType, world);
-        this.immuneToFire = true;
         this.setPathfindingPenalty(PathBlockingType.LAVA, 8.0F);
     }
 

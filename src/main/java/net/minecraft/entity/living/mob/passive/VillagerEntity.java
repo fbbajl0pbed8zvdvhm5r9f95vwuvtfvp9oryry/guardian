@@ -53,6 +53,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_03262695;
+import net.minecraft.unmapped.C_08779115;
 import net.minecraft.unmapped.C_09561300;
 import net.minecraft.unmapped.C_10635490;
 import net.minecraft.unmapped.C_12106340;
@@ -110,6 +111,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         C_72847347.MEETING_POINT,
         C_72847347.MOBS,
         C_72847347.VISIBLE_MOBS,
+        C_72847347.VISIBLE_VILLAGER_BABIES,
         C_72847347.NEAREST_PLAYERS,
         C_72847347.NEAREST_VISIBLE_PLAYER,
         C_72847347.WALK_TARGET,
@@ -118,14 +120,24 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         C_72847347.BREED_TARGET,
         C_72847347.PATH,
         C_72847347.INTERACTABLE_DOORS,
+        C_72847347.NEAREST_BED,
         C_72847347.HURT_BY,
         C_72847347.HURT_BY_ENTITY,
         C_72847347.NEAREST_HOSTILE,
         C_72847347.SECONDARY_JOB_SITE,
-        C_72847347.GOLEM_SPAWN_CONDITIONS
+        C_72847347.GOLEM_SPAWN_CONDITIONS,
+        C_72847347.HIDING_PLACE,
+        C_72847347.HEARD_BELL_TIME
     );
     private static final ImmutableList<C_42064137<? extends C_49935367<? super VillagerEntity>>> f_40805822 = ImmutableList.of(
-        C_42064137.f_38861799, C_42064137.f_87509394, C_42064137.f_65892089, C_42064137.f_71440091, C_42064137.f_26556988, C_42064137.f_08952267
+        C_42064137.f_38861799,
+        C_42064137.f_87509394,
+        C_42064137.f_65892089,
+        C_42064137.f_09208798,
+        C_42064137.f_71440091,
+        C_42064137.f_26556988,
+        C_42064137.f_24591280,
+        C_42064137.f_08952267
     );
     public static final Map<C_72847347<C_64984079>, BiPredicate<VillagerEntity, C_99937716>> f_05482033 = ImmutableMap.of(
         C_72847347.HOME,
@@ -144,7 +156,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         super(entityType, world);
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
         this.setCanPickupLoot(true);
-        this.setProfession(this.m_18826860().m_68879866(C_12106340.NONE));
+        this.setProfession(this.m_18826860().m_58774715(c_21963375).m_68879866(C_12106340.NONE));
         this.f_97351903 = this.m_00351985(new Dynamic<>(NbtOps.INSTANCE, new NbtCompound()));
     }
 
@@ -172,7 +184,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         float f = (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();
         if (this.isBaby()) {
             c_51222497.m_18222571(C_03262695.f_98201099);
-            c_51222497.m_10747250(C_39532271.PLAY, C_48784713.m_30169152());
+            c_51222497.m_10747250(C_39532271.PLAY, C_48784713.m_69536976(f));
         } else {
             c_51222497.m_18222571(C_03262695.f_29284085);
             c_51222497.m_98448079(
@@ -187,6 +199,9 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         c_51222497.m_98448079(C_39532271.REST, C_48784713.m_26060570(c_12106340, f), ImmutableSet.of(Pair.of(C_72847347.HOME, C_10635490.VALUE_PRESENT)));
         c_51222497.m_10747250(C_39532271.IDLE, C_48784713.m_66036259(c_12106340, f));
         c_51222497.m_10747250(C_39532271.PANIC, C_48784713.m_73287206(c_12106340, f));
+        c_51222497.m_10747250(C_39532271.PRE_RAID, C_48784713.m_03832502(c_12106340, f));
+        c_51222497.m_10747250(C_39532271.RAID, C_48784713.m_51688403(c_12106340, f));
+        c_51222497.m_10747250(C_39532271.HIDE, C_48784713.m_75798501(c_12106340, f));
         c_51222497.m_47439859(ImmutableSet.of(C_39532271.CORE));
         c_51222497.m_49923402(C_39532271.IDLE);
         c_51222497.m_06915433(this.world.getTimeOfDay(), this.world.getTime());
@@ -229,6 +244,13 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
             this.f_48590416 = null;
         }
 
+        if (!this.isNoAi() && this.random.nextInt(100) == 0) {
+            C_08779115 c_08779115 = ((ServerWorld)this.world).m_94621343(new BlockPos(this));
+            if (c_08779115 != null && c_08779115.m_91540410() && !c_08779115.m_28392676()) {
+                this.world.doEntityEvent(this, (byte)42);
+            }
+        }
+
         super.mobAiTick();
     }
 
@@ -255,12 +277,8 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
                 return super.interactMob(playerEntity, interactionHand);
             }
 
-            if (this.world instanceof ServerWorld && !this.f_05653971.isEmpty()) {
-                if (((ServerWorld)this.world).m_87713093(new BlockPos(this))) {
-                    this.world.doEntityEvent(this, (byte)42);
-                } else {
-                    this.m_06603437(playerEntity);
-                }
+            if (!this.world.isClient && !this.f_05653971.isEmpty()) {
+                this.m_06603437(playerEntity);
             }
 
             return true;
@@ -289,6 +307,17 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         if (i != 0) {
             for (TradeOffer tradeOffer : this.getOffers()) {
                 tradeOffer.increaseMaxUses(-MathHelper.floor(i * tradeOffer.m_95281353()));
+            }
+        }
+
+        if (playerEntity.hasStatusEffect(StatusEffects.HERO_OF_THE_VILLAGE)) {
+            StatusEffectInstance statusEffectInstance = playerEntity.getEffectInstance(StatusEffects.HERO_OF_THE_VILLAGE);
+            int j = statusEffectInstance.getAmplifier();
+
+            for (TradeOffer tradeOffer2 : this.getOffers()) {
+                double d = 0.3 + 0.0625 * j;
+                int k = (int)Math.floor(d * tradeOffer2.getPrimaryPayment().getSize());
+                tradeOffer2.increaseMaxUses(-Math.max(k, 1));
             }
         }
     }

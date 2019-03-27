@@ -265,7 +265,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
 
             if (j != -1 && this.entryClicked(j, i, d, e)) {
                 if (this.getChildren().size() > j) {
-                    this.m_79018430(this.getChildren().get(j));
+                    this.m_57880574(this.getChildren().get(j));
                 }
 
                 this.setDragging(true);
@@ -280,8 +280,8 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
 
     @Override
     public boolean mouseReleased(double d, double e, int i) {
-        if (this.getFocused() != null) {
-            this.getFocused().mouseReleased(d, e, i);
+        if (this.m_47978329() != null) {
+            this.m_47978329().mouseReleased(d, e, i);
         }
 
         return false;

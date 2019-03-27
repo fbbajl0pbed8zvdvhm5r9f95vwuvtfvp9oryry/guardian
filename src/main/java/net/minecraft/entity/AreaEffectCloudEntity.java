@@ -59,7 +59,6 @@ public class AreaEffectCloudEntity extends Entity {
     public AreaEffectCloudEntity(EntityType<? extends AreaEffectCloudEntity> entityType, World world) {
         super(entityType, world);
         this.noClip = true;
-        this.immuneToFire = true;
         this.setRadius(3.0F);
     }
 

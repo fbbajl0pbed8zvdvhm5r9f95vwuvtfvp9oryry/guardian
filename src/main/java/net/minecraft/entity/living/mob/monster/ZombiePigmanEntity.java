@@ -41,7 +41,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     public ZombiePigmanEntity(EntityType<? extends ZombiePigmanEntity> entityType, World world) {
         super(entityType, world);
-        this.immuneToFire = true;
         this.setPathfindingPenalty(PathBlockingType.LAVA, 8.0F);
     }
 

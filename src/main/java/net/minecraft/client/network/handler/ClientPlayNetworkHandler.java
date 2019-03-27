@@ -262,6 +262,7 @@ import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_03940885;
 import net.minecraft.unmapped.C_04050123;
 import net.minecraft.unmapped.C_08834914;
 import net.minecraft.unmapped.C_24077952;
@@ -308,6 +309,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private final ClientSuggestionProvider suggestionProvider;
     private TagManager tags = new TagManager();
     private final DebugQueryHandler debugQueryHandler = new DebugQueryHandler(this);
+    private int f_12392039 = 3;
     private final Random random = new Random();
     private CommandDispatcher<SuggestionProvider> commands = new CommandDispatcher<>();
     private final CraftingManager craftingManager = new CraftingManager();
@@ -338,10 +340,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleLogin(LoginS2CPacket loginS2CPacket) {
         PacketUtils.ensureOnSameThread(loginS2CPacket, this, this.minecraft);
         this.minecraft.interactionManager = new ClientPlayerInteractionManager(this.minecraft, this);
+        this.f_12392039 = loginS2CPacket.m_99824040();
         this.world = new ClientWorld(
             this,
             new WorldSettings(0L, loginS2CPacket.getGameMode(), false, loginS2CPacket.getHardcore(), loginS2CPacket.getGeneratorType()),
             loginS2CPacket.getDimension(),
+            this.f_12392039,
             this.minecraft.m_04248554(),
             this.minecraft.worldRenderer
         );
@@ -1024,6 +1028,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     0L, playerRespawnS2CPacket.getGameMode(), false, this.minecraft.world.getData().isHardcore(), playerRespawnS2CPacket.getGeneratorType()
                 ),
                 playerRespawnS2CPacket.getDimension(),
+                this.f_12392039,
                 this.minecraft.m_04248554(),
                 this.minecraft.worldRenderer
             );
@@ -1923,51 +1928,51 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             } else if (CustomPayloadS2CPacket.f_68345230.equals(identifier)) {
                 int v = packetByteBuf.readInt();
                 BlockPos blockPos6 = packetByteBuf.readBlockPos();
-                String string2 = packetByteBuf.readString(255);
                 int w = packetByteBuf.readInt();
+                int x = packetByteBuf.readInt();
                 List<C_75775536.C_52051088> list5 = Lists.newArrayList();
 
-                for (int x = 0; x < w; x++) {
-                    int y = packetByteBuf.readInt();
+                for (int y = 0; y < x; y++) {
+                    int z = packetByteBuf.readInt();
                     boolean bl = packetByteBuf.readBoolean();
-                    String string3 = packetByteBuf.readString(255);
-                    list5.add(new C_75775536.C_52051088(blockPos6, y, string3, bl));
+                    String string2 = packetByteBuf.readString(255);
+                    list5.add(new C_75775536.C_52051088(blockPos6, z, string2, bl));
                 }
 
-                this.minecraft.debugRenderer.f_76302569.m_41244966(v, string2, blockPos6, list5);
+                this.minecraft.debugRenderer.f_76302569.m_41244966(w, list5);
             } else if (CustomPayloadS2CPacket.f_08572583.equals(identifier)) {
                 double d = packetByteBuf.readDouble();
                 double e = packetByteBuf.readDouble();
                 double g = packetByteBuf.readDouble();
                 IPosition iPosition = new Position(d, e, g);
                 UUID uUID = packetByteBuf.readUuid();
-                int z = packetByteBuf.readInt();
-                String string4 = packetByteBuf.readString();
-                C_43995598.C_57732524 c_57732524 = new C_43995598.C_57732524(uUID, z, string4, iPosition);
                 int ab = packetByteBuf.readInt();
+                String string3 = packetByteBuf.readString();
+                C_43995598.C_57732524 c_57732524 = new C_43995598.C_57732524(uUID, ab, string3, iPosition);
+                int bb = packetByteBuf.readInt();
 
-                for (int bb = 0; bb < ab; bb++) {
+                for (int cb = 0; cb < bb; cb++) {
+                    String string4 = packetByteBuf.readString();
+                    c_57732524.f_04368260.add(string4);
+                }
+
+                int db = packetByteBuf.readInt();
+
+                for (int eb = 0; eb < db; eb++) {
                     String string5 = packetByteBuf.readString();
-                    c_57732524.f_04368260.add(string5);
+                    c_57732524.f_54626335.add(string5);
                 }
 
-                int cb = packetByteBuf.readInt();
+                int fb = packetByteBuf.readInt();
 
-                for (int db = 0; db < cb; db++) {
+                for (int gb = 0; gb < fb; gb++) {
                     String string6 = packetByteBuf.readString();
-                    c_57732524.f_54626335.add(string6);
+                    c_57732524.f_02033445.add(string6);
                 }
 
-                int eb = packetByteBuf.readInt();
+                int hb = packetByteBuf.readInt();
 
-                for (int fb = 0; fb < eb; fb++) {
-                    String string7 = packetByteBuf.readString();
-                    c_57732524.f_02033445.add(string7);
-                }
-
-                int gb = packetByteBuf.readInt();
-
-                for (int hb = 0; hb < gb; hb++) {
+                for (int ib = 0; ib < hb; ib++) {
                     BlockPos blockPos7 = packetByteBuf.readBlockPos();
                     c_57732524.f_99910678.add(blockPos7);
                 }
@@ -2195,6 +2200,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             ((TraderMenu)inventoryMenu).m_41715457(c_24077952.m_52271318());
             ((TraderMenu)inventoryMenu).m_03592499(c_24077952.m_36122627());
         }
+    }
+
+    @Override
+    public void m_01069069(C_03940885 c_03940885) {
+        PacketUtils.ensureOnSameThread(c_03940885, this, this.minecraft);
+        this.f_12392039 = c_03940885.m_87144614();
+        this.world.getChunkSource().m_49107435(c_03940885.m_87144614());
     }
 
     private void m_76577900(int i, int j, C_04050123 c_04050123, LightType lightType, int k, int l, Iterator<byte[]> iterator) {

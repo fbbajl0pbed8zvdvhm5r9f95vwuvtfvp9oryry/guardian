@@ -43,7 +43,7 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         this.children.add(this.renameTextField);
         this.menu.addListener(this);
         this.renameTextField.setFocused(true);
-        this.m_79018430(this.renameTextField);
+        this.m_53778949(this.renameTextField);
     }
 
     @Override

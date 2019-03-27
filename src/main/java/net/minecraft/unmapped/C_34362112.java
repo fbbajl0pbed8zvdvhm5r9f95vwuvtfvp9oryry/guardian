@@ -26,12 +26,12 @@ public class C_34362112 {
     private final C_74689257 f_86183579 = new C_74689257();
 
     public void m_07816106() {
-        this.f_96901466 = ALC10.alcOpenDevice((ByteBuffer)null);
-        if (this.f_96901466 == 0L) {
-            throw new IllegalStateException("Failed to open default device");
+        this.f_96901466 = m_94166317();
+        ALCCapabilities aLCCapabilities = ALC.createCapabilities(this.f_96901466);
+        if (C_32052139.m_36548909(this.f_96901466, "Get capabilities")) {
+            throw new IllegalStateException("Failed to get OpenAL capabilities");
         }
 
-        ALCCapabilities aLCCapabilities = ALC.createCapabilities(this.f_96901466);
         if (!aLCCapabilities.OpenALC10) {
             throw new IllegalStateException("OpenAL 1.0 not supported");
         }
@@ -51,6 +51,17 @@ public class C_34362112 {
 
         C_32052139.m_47589736("Enable per-source distance models");
         f_87092892.info("OpenAL initialized.");
+    }
+
+    private static long m_94166317() {
+        for (int i = 0; i < 3; i++) {
+            long l = ALC10.alcOpenDevice((ByteBuffer)null);
+            if (l != 0L && !C_32052139.m_36548909(l, "Open device")) {
+                return l;
+            }
+        }
+
+        throw new IllegalStateException("Failed to open OpenAL device");
     }
 
     public void m_88721981() {
