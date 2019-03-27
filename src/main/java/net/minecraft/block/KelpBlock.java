@@ -73,9 +73,7 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState2 = worldView.getBlockState(blockPos2);
         Block block = blockState2.getBlock();
-        return block == Blocks.MAGMA
-            ? false
-            : block == this || block == Blocks.KELP_PLANT || Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), Direction.UP);
+        return block == Blocks.MAGMA ? false : block == this || block == Blocks.KELP_PLANT || Block.m_2291999(blockState2, worldView, blockPos2, Direction.UP);
     }
 
     @Override

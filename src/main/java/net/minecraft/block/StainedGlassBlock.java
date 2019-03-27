@@ -3,26 +3,16 @@ package net.minecraft.block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.DyeColor;
+import net.minecraft.unmapped.C_8536877;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
-public class StainedGlassBlock extends TransparentBlock {
+public class StainedGlassBlock extends C_8536877 {
     private final DyeColor color;
 
     public StainedGlassBlock(DyeColor dyeColor, Block.Properties properties) {
         super(properties);
         this.color = dyeColor;
-    }
-
-    @Override
-    public boolean propagatesSkyLight(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return true;
-    }
-
-    @Override
-    public boolean m_9148842(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return false;
     }
 
     public DyeColor getColor() {
@@ -32,11 +22,6 @@ public class StainedGlassBlock extends TransparentBlock {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.TRANSLUCENT;
-    }
-
-    @Override
-    public boolean isSolid(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return false;
     }
 
     @Override

@@ -495,8 +495,8 @@ public class TextFieldWidget extends GuiElement implements Widget, GuiEventListe
     }
 
     @Override
-    public void onFocusChanged(boolean bl) {
-        this.setFocused(bl);
+    public void onFocusChanged(boolean bl, boolean bl2) {
+        this.setFocused(bl2);
     }
 
     @Override

@@ -25,7 +25,6 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.unmapped.C_2273071;
 import net.minecraft.unmapped.C_3178861;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.unmapped.C_8688443;
@@ -76,6 +75,11 @@ public class EvokerEntity extends IllagerSpellcaster {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
+    }
+
+    @Override
+    public SoundEvent m_5837920() {
+        return SoundEvents.f_3594658;
     }
 
     @Override
@@ -189,15 +193,11 @@ public class EvokerEntity extends IllagerSpellcaster {
 
             do {
                 BlockPos blockPos2 = blockPos.down();
-                if (!Block.isFaceFull(
-                        EvokerEntity.this.world.getBlockState(blockPos).m_5027221(EvokerEntity.this.world, blockPos, C_2273071.m_3265165()), Direction.UP
-                    )
-                    && Block.isFaceFull(
-                        EvokerEntity.this.world.getBlockState(blockPos2).m_5027221(EvokerEntity.this.world, blockPos2, C_2273071.m_3265165()), Direction.UP
-                    )) {
+                BlockState blockState = EvokerEntity.this.world.getBlockState(blockPos2);
+                if (Block.m_2291999(blockState, EvokerEntity.this.world, blockPos2, Direction.UP)) {
                     if (!EvokerEntity.this.world.isAir(blockPos)) {
-                        BlockState blockState = EvokerEntity.this.world.getBlockState(blockPos);
-                        VoxelShape voxelShape = blockState.getCollisionShape(EvokerEntity.this.world, blockPos);
+                        BlockState blockState2 = EvokerEntity.this.world.getBlockState(blockPos);
+                        VoxelShape voxelShape = blockState2.getCollisionShape(EvokerEntity.this.world, blockPos);
                         if (!voxelShape.isEmpty()) {
                             j = voxelShape.max(Direction.Axis.Y);
                         }

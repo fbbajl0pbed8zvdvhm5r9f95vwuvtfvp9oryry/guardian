@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
+import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 
@@ -31,6 +32,11 @@ public class BarrierBlock extends Block {
     @Override
     public float getAmbientOcclusionLightLevel(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return 1.0F;
+    }
+
+    @Override
+    public boolean canSpawn(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityType<?> entityType) {
+        return false;
     }
 }
 

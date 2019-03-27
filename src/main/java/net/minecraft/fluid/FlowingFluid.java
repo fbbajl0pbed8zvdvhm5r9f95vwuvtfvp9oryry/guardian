@@ -13,7 +13,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.LiquidBlockContainer;
-import net.minecraft.block.StairsBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -106,22 +105,14 @@ public abstract class FlowingFluid extends Fluid {
 
     protected boolean isSolidFace(BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockState blockState = blockView.getBlockState(blockPos);
-        Block block = blockState.getBlock();
         FluidState fluidState = blockView.getFluidState(blockPos);
         if (fluidState.getFluid().is(this)) {
             return false;
-        }
-
-        if (direction == Direction.UP) {
+        } else if (direction == Direction.UP) {
             return true;
+        } else {
+            return blockState.getMaterial() == Material.ICE ? false : Block.m_2291999(blockState, blockView, blockPos, direction);
         }
-
-        if (blockState.getMaterial() == Material.ICE) {
-            return false;
-        }
-
-        boolean bl = Block.isExceptionForAttachment(block) || block instanceof StairsBlock;
-        return !bl && Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), direction);
     }
 
     protected void spread(WorldAccess worldAccess, BlockPos blockPos, FluidState fluidState) {

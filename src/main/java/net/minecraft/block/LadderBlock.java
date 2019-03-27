@@ -48,8 +48,7 @@ public class LadderBlock extends Block implements C_1435238 {
 
     private boolean canAttach(BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockState blockState = blockView.getBlockState(blockPos);
-        boolean bl = isExceptionForAttachment(blockState.getBlock());
-        return !bl && Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), direction) && !blockState.isSignalSource();
+        return !blockState.isSignalSource() && Block.m_2291999(blockState, blockView, blockPos, direction);
     }
 
     @Override

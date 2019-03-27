@@ -72,6 +72,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
                     this.moveEntities();
                     this.stage = ShulkerBoxBlockEntity.AnimationStage.OPENED;
                     this.progress = 1.0F;
+                    this.m_9802168();
                 }
                 break;
             case CLOSING:
@@ -79,6 +80,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
                 if (this.progress <= 0.0F) {
                     this.stage = ShulkerBoxBlockEntity.AnimationStage.CLOSED;
                     this.progress = 0.0F;
+                    this.m_9802168();
                 }
                 break;
             case OPENED:
@@ -95,13 +97,8 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
     }
 
     public Box getShape(Direction direction) {
-        return VoxelShapes.block()
-            .bounds()
-            .expanded(
-                0.5F * this.getProgress(1.0F) * direction.getOffsetX(),
-                0.5F * this.getProgress(1.0F) * direction.getOffsetY(),
-                0.5F * this.getProgress(1.0F) * direction.getOffsetZ()
-            );
+        float f = this.getProgress(1.0F);
+        return VoxelShapes.block().bounds().expanded(0.5F * f * direction.getOffsetX(), 0.5F * f * direction.getOffsetY(), 0.5F * f * direction.getOffsetZ());
     }
 
     private Box getLidShape(Direction direction) {
@@ -170,16 +167,22 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
             this.viewerCount = j;
             if (j == 0) {
                 this.stage = ShulkerBoxBlockEntity.AnimationStage.CLOSING;
+                this.m_9802168();
             }
 
             if (j == 1) {
                 this.stage = ShulkerBoxBlockEntity.AnimationStage.OPENING;
+                this.m_9802168();
             }
 
             return true;
         } else {
             return super.doEvent(i, j);
         }
+    }
+
+    private void m_9802168() {
+        this.getBlockState().updateNeighborShapes(this.getWorld(), this.getPos(), 3);
     }
 
     @Override

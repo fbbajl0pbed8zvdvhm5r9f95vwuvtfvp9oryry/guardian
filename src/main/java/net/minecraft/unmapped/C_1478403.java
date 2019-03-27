@@ -14,6 +14,8 @@ public class C_1478403 {
             Pair.of(0, new C_5465117(45, 90)),
             Pair.of(0, new C_5854077()),
             Pair.of(0, new C_2732112()),
+            Pair.of(0, new C_3051738()),
+            Pair.of(0, new C_9318395()),
             Pair.of(1, new C_9421690(60)),
             Pair.of(2, new C_2813196(f)),
             Pair.of(
@@ -51,13 +53,32 @@ public class C_1478403 {
             Pair.of(10, new C_1845204(400, 1600)),
             Pair.of(10, new C_3576298(EntityType.PLAYER, 4)),
             Pair.of(2, new C_9153818(C_9625670.f_0201124, f, 9, 100)),
+            Pair.of(3, new C_7163110(100)),
             Pair.of(3, new C_3439899(c_2686800.m_6946054(), C_9625670.f_0201124)),
             Pair.of(99, new C_7937932())
         );
     }
 
-    public static ImmutableList<Pair<Integer, ? extends C_2956943<? super VillagerEntity>>> m_5491088() {
-        return ImmutableList.of(Pair.of(0, new C_9421690(100)), Pair.of(5, new C_7785215()), Pair.of(99, new C_7937932()));
+    public static ImmutableList<Pair<Integer, ? extends C_2956943<? super VillagerEntity>>> m_9859426(float f) {
+        return ImmutableList.of(
+            Pair.of(0, new C_9421690(100)),
+            Pair.of(5, new C_7785215()),
+            Pair.of(
+                5,
+                new C_0819242<>(
+                    ImmutableSet.of(Pair.of(C_9625670.f_2495080, C_6869777.f_9124570)),
+                    ImmutableList.of(
+                        Pair.of(C_6038672.m_6554076(EntityType.VILLAGER, 8, C_9625670.f_6235287, f, 2), 2),
+                        Pair.of(C_6038672.m_6554076(EntityType.f_1035284, 8, C_9625670.f_6235287, f, 2), 1),
+                        Pair.of(new C_8549158(f), 1),
+                        Pair.of(new C_7954522(f, 2), 1),
+                        Pair.of(new C_9033273(f), 2),
+                        Pair.of(new C_1151112(20, 40), 2)
+                    )
+                )
+            ),
+            Pair.of(99, new C_7937932())
+        );
     }
 
     public static ImmutableList<Pair<Integer, ? extends C_2956943<? super VillagerEntity>>> m_9776372(C_2686800 c_2686800, float f) {
@@ -75,6 +96,7 @@ public class C_1478403 {
             Pair.of(10, new C_1845204(400, 1600)),
             Pair.of(10, new C_3576298(EntityType.PLAYER, 4)),
             Pair.of(2, new C_9153818(C_9625670.f_0223361, f, 6, 100)),
+            Pair.of(3, new C_7163110(100)),
             Pair.of(3, new C_3439899(C_4402181.f_3899472, C_9625670.f_0223361)),
             Pair.of(
                 3,
@@ -100,14 +122,15 @@ public class C_1478403 {
                         Pair.of(new C_6038672<>(EntityType.VILLAGER, 8, VillagerEntity::m_5227295, VillagerEntity::m_5227295, C_9625670.f_8181158, f, 2), 1),
                         Pair.of(C_6038672.m_6554076(EntityType.f_1035284, 8, C_9625670.f_6235287, f, 2), 1),
                         Pair.of(new C_8549158(f), 1),
-                        Pair.of(new C_7954522(f), 1),
+                        Pair.of(new C_7954522(f, 2), 1),
+                        Pair.of(new C_9033273(f), 1),
                         Pair.of(new C_1151112(30, 60), 1)
                     )
                 )
             ),
+            Pair.of(3, new C_7163110(100)),
             Pair.of(3, new C_3576298(EntityType.PLAYER, 4)),
             Pair.of(3, new C_1845204(400, 1600)),
-            Pair.of(3, new C_1006859()),
             Pair.of(
                 3,
                 new C_0985670<>(
@@ -140,6 +163,27 @@ public class C_1478403 {
             Pair.of(1, new C_7768310(C_9625670.f_4674264, g)),
             Pair.of(3, new C_8549158(g))
         );
+    }
+
+    public static ImmutableList<Pair<Integer, ? extends C_2956943<? super VillagerEntity>>> m_4686340(C_2686800 c_2686800, float f) {
+        return ImmutableList.of(
+            Pair.of(0, new C_9513525()),
+            Pair.of(0, new C_0819242<>(ImmutableList.of(Pair.of(new C_9153818(C_9625670.f_0223361, f * 1.5F, 3, 150), 6), Pair.of(new C_8549158(f * 1.5F), 2)))),
+            Pair.of(99, new C_6478225())
+        );
+    }
+
+    public static ImmutableList<Pair<Integer, ? extends C_2956943<? super VillagerEntity>>> m_5570386(C_2686800 c_2686800, float f) {
+        return ImmutableList.of(
+            Pair.of(0, new C_0819242<>(ImmutableList.of(Pair.of(new C_8730006(f), 5), Pair.of(new C_4182785(f * 1.1F), 2)))),
+            Pair.of(0, new C_6848236(600, 600)),
+            Pair.of(2, new C_1040301(24, f * 1.4F)),
+            Pair.of(99, new C_6478225())
+        );
+    }
+
+    public static ImmutableList<Pair<Integer, ? extends C_2956943<? super VillagerEntity>>> m_3970372(C_2686800 c_2686800, float f) {
+        return ImmutableList.of(Pair.of(0, new C_8941124(15)), Pair.of(1, new C_3010919(32, f * 1.3F, 2, false)));
     }
 }
 

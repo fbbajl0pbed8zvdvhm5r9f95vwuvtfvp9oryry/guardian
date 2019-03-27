@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -47,6 +48,7 @@ public class C_0948943 extends C_0318732<List<String>> {
         this.f_6521034.addAll(list);
     }
 
+    @Nullable
     public String m_3683814() {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(new Date());
@@ -57,7 +59,7 @@ public class C_0948943 extends C_0318732<List<String>> {
         } else if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31) {
             return "OOoooOOOoooo! Spooky!";
         } else if (this.f_6521034.isEmpty()) {
-            return "missingno";
+            return null;
         } else {
             return this.f_9561888 != null && f_1010192.nextInt(this.f_6521034.size()) == 42
                 ? this.f_9561888.getUsername().toUpperCase(Locale.ROOT) + " IS YOU"

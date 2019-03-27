@@ -5,13 +5,12 @@ import com.mojang.datafixers.util.Pair;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.MathHelper;
 
 public class C_2721768 extends C_2956943<VillagerEntity> {
     private Set<Item> f_7196261 = ImmutableSet.of();
@@ -41,11 +40,11 @@ public class C_2721768 extends C_2956943<VillagerEntity> {
             C_3607982.m_9446254(villagerEntity, villagerEntity2);
             villagerEntity.m_4258222(villagerEntity2, l);
             if (villagerEntity.wantsMoreFood() && villagerEntity2.hasRoomForHarvest()) {
-                m_5797689(villagerEntity, VillagerEntity.f_7184195.keySet());
+                m_5797689(villagerEntity, VillagerEntity.f_7184195.keySet(), villagerEntity2);
             }
 
             if (!this.f_7196261.isEmpty() && villagerEntity.m_7778622().m_9715716(this.f_7196261)) {
-                m_5797689(villagerEntity, this.f_7196261);
+                m_5797689(villagerEntity, this.f_7196261, villagerEntity2);
             }
         }
     }
@@ -60,7 +59,7 @@ public class C_2721768 extends C_2956943<VillagerEntity> {
         return immutableSet.stream().filter(item -> !immutableSet2.contains(item)).collect(Collectors.toSet());
     }
 
-    private static void m_5797689(VillagerEntity villagerEntity, Set<Item> set) {
+    private static void m_5797689(VillagerEntity villagerEntity, Set<Item> set, LivingEntity livingEntity) {
         SimpleInventory simpleInventory = villagerEntity.m_7778622();
         ItemStack itemStack = ItemStack.EMPTY;
 
@@ -78,18 +77,7 @@ public class C_2721768 extends C_2956943<VillagerEntity> {
         }
 
         if (!itemStack.isEmpty()) {
-            double d = villagerEntity.y - 0.3F + villagerEntity.getEyeHeight();
-            ItemEntity itemEntity = new ItemEntity(villagerEntity.world, villagerEntity.x, d, villagerEntity.z, itemStack);
-            float f = 0.3F;
-            float g = villagerEntity.headYaw;
-            float h = villagerEntity.pitch;
-            itemEntity.m_3016726(
-                0.3F * -MathHelper.sin(g * (float) (Math.PI / 180.0)) * MathHelper.cos(h * (float) (Math.PI / 180.0)),
-                0.3F * -MathHelper.sin(h * (float) (Math.PI / 180.0)) + 0.1F,
-                0.3F * MathHelper.cos(g * (float) (Math.PI / 180.0)) * MathHelper.cos(h * (float) (Math.PI / 180.0))
-            );
-            itemEntity.setDefaultPickUpDelay();
-            villagerEntity.world.addEntity(itemEntity);
+            C_3607982.m_0335628(villagerEntity, itemStack, livingEntity);
         }
     }
 }

@@ -10,11 +10,13 @@ import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -24,7 +26,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.FlatWorldLayer;
@@ -40,7 +41,6 @@ public class PresetsScreen extends Screen {
     private PresetsScreen.C_2307656 listWidget;
     private C_0818095 selectButton;
     private TextFieldWidget customPresetField;
-    public int f_7213735 = -1;
 
     public PresetsScreen(CustomizeFlatWorldScreen customizeFlatWorldScreen) {
         super(new TranslatableText("createWorld.customize.presets.title"));
@@ -67,7 +67,7 @@ public class PresetsScreen extends Screen {
         this.addButton(
             new C_0818095(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel"), c_0818095 -> this.minecraft.openScreen(this.parent))
         );
-        this.activateSelectButtonIfPresetSelected();
+        this.m_2708032(this.listWidget.getSelected() != null);
     }
 
     @Override
@@ -104,12 +104,8 @@ public class PresetsScreen extends Screen {
         super.tick();
     }
 
-    public void activateSelectButtonIfPresetSelected() {
-        this.selectButton.active = this.isPresetSelected();
-    }
-
-    private boolean isPresetSelected() {
-        return this.f_7213735 > -1 && this.f_7213735 < PRESETS.size() || this.customPresetField.getText().length() > 1;
+    public void m_2708032(boolean bl) {
+        this.selectButton.active = bl || this.customPresetField.getText().length() > 1;
     }
 
     private static void addFlatWorldPreset(String string, ItemLike itemLike, Biome biome, List<String> list, FlatWorldLayer... flatWorldLayers) {
@@ -219,46 +215,32 @@ public class PresetsScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_2307656 extends EntryListWidget<PresetsScreen.PresetsListWidget> {
+    class C_2307656 extends EntryListWidget<PresetsScreen.C_2307656.C_0187322> {
         public C_2307656() {
             super(PresetsScreen.this.minecraft, PresetsScreen.this.width, PresetsScreen.this.height, 80, PresetsScreen.this.height - 37, 24);
 
             for (int i = 0; i < PresetsScreen.PRESETS.size(); i++) {
-                this.add(PresetsScreen.this.new PresetsListWidget());
+                this.add(new PresetsScreen.C_2307656.C_0187322());
+            }
+        }
+
+        public void setSelected(@Nullable PresetsScreen.C_2307656.C_0187322 c_0187322) {
+            super.setSelected(c_0187322);
+            if (c_0187322 != null) {
+                NarratorChatListener.INSTANCE
+                    .m_5113231(new TranslatableText("narrator.select", PresetsScreen.PRESETS.get(this.children().indexOf(c_0187322)).presetName).getString());
             }
         }
 
         @Override
-        protected boolean isSelectedItem(int i) {
-            return i == PresetsScreen.this.f_7213735;
+        protected void m_5530595(int i) {
+            super.m_5530595(i);
+            PresetsScreen.this.m_2708032(true);
         }
 
         @Override
-        protected void moveSelection(int i) {
-            PresetsScreen.this.f_7213735 = MathHelper.clamp(PresetsScreen.this.f_7213735 + i, 0, this.getItemCount() - 1);
-            if (PresetsScreen.this.f_7213735 > -1 && PresetsScreen.this.f_7213735 < PresetsScreen.PRESETS.size()) {
-                this.m_2598063(this.children().get(PresetsScreen.this.f_7213735));
-            }
-
-            PresetsScreen.this.activateSelectButtonIfPresetSelected();
-        }
-
-        @Override
-        protected boolean isFocused() {
+        protected boolean m_8025042() {
             return PresetsScreen.this.getFocused() == this;
-        }
-
-        @Override
-        public boolean isPartOfFocusCycle() {
-            return true;
-        }
-
-        @Override
-        public void onFocusChanged(boolean bl) {
-            if (bl && PresetsScreen.this.f_7213735 < 0) {
-                PresetsScreen.this.f_7213735 = 0;
-                PresetsScreen.this.activateSelectButtonIfPresetSelected();
-            }
         }
 
         @Override
@@ -267,11 +249,67 @@ public class PresetsScreen extends Screen {
                 return true;
             }
 
-            if ((i == 257 || i == 335) && PresetsScreen.this.f_7213735 > -1 && PresetsScreen.this.f_7213735 < PresetsScreen.PRESETS.size()) {
-                this.children().get(PresetsScreen.this.f_7213735).m_9111822();
+            if ((i == 257 || i == 335) && this.getSelected() != null) {
+                this.getSelected().m_9111822();
             }
 
             return false;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public class C_0187322 extends EntryListWidget.Entry<PresetsScreen.C_2307656.C_0187322> {
+            @Override
+            public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+                PresetsScreen.FlatWorldPreset flatWorldPreset = PresetsScreen.PRESETS.get(i);
+                this.m_5748882(k, j, flatWorldPreset.presetItem);
+                PresetsScreen.this.font.draw(flatWorldPreset.presetName, k + 18 + 5, j + 6, 16777215);
+            }
+
+            @Override
+            public boolean mouseClicked(double d, double e, int i) {
+                if (i == 0) {
+                    this.m_9111822();
+                }
+
+                return false;
+            }
+
+            private void m_9111822() {
+                C_2307656.this.setSelected(this);
+                PresetsScreen.this.m_2708032(true);
+                PresetsScreen.this.customPresetField.setText(PresetsScreen.PRESETS.get(C_2307656.this.children().indexOf(this)).presetLayers);
+                PresetsScreen.this.customPresetField.setCursorToStart();
+            }
+
+            private void m_5748882(int i, int j, Item item) {
+                this.m_9788797(i + 1, j + 1);
+                GlStateManager.enableRescaleNormal();
+                Lighting.turnOnGui();
+                PresetsScreen.this.itemRenderer.renderGuiItemModel(new ItemStack(item), i + 2, j + 2);
+                Lighting.turnOff();
+                GlStateManager.disableRescaleNormal();
+            }
+
+            private void m_9788797(int i, int j) {
+                this.m_0313045(i, j, 0, 0);
+            }
+
+            private void m_0313045(int i, int j, int k, int l) {
+                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                C_2307656.this.minecraft.getTextureManager().bind(GuiElement.STATS_ICON_LOCATION);
+                float f = 0.0078125F;
+                float g = 0.0078125F;
+                int m = 18;
+                int n = 18;
+                Tessellator tessellator = Tessellator.getInstance();
+                BufferBuilder bufferBuilder = tessellator.getBuffer();
+                bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
+                bufferBuilder.vertex(i + 0, j + 18, C_2307656.this.blitOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
+                bufferBuilder.vertex(i + 18, j + 18, C_2307656.this.blitOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
+                bufferBuilder.vertex(i + 18, j + 0, C_2307656.this.blitOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
+                bufferBuilder.vertex(i + 0, j + 0, C_2307656.this.blitOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
+                tessellator.end();
+            }
         }
     }
 
@@ -285,62 +323,6 @@ public class PresetsScreen extends Screen {
             this.presetItem = item;
             this.presetName = string;
             this.presetLayers = string2;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public class PresetsListWidget extends EntryListWidget.Entry<PresetsScreen.PresetsListWidget> {
-        @Override
-        public void render(int i, int j, int k, int l, boolean bl, float f) {
-            PresetsScreen.FlatWorldPreset flatWorldPreset = PresetsScreen.PRESETS.get(this.index);
-            this.renderEntry(this.getX(), this.getY(), flatWorldPreset.presetItem);
-            PresetsScreen.this.font.draw(flatWorldPreset.presetName, this.getX() + 18 + 5, this.getY() + 6, 16777215);
-        }
-
-        @Override
-        public boolean mouseClicked(double d, double e, int i) {
-            if (i == 0) {
-                this.m_9111822();
-            }
-
-            return false;
-        }
-
-        private void m_9111822() {
-            PresetsScreen.this.f_7213735 = this.index;
-            PresetsScreen.this.activateSelectButtonIfPresetSelected();
-            PresetsScreen.this.customPresetField.setText(PresetsScreen.PRESETS.get(this.index).presetLayers);
-            PresetsScreen.this.customPresetField.setCursorToStart();
-        }
-
-        private void renderEntry(int i, int j, Item item) {
-            this.render(i + 1, j + 1);
-            GlStateManager.enableRescaleNormal();
-            Lighting.turnOnGui();
-            PresetsScreen.this.itemRenderer.renderGuiItemModel(new ItemStack(item), i + 2, j + 2);
-            Lighting.turnOff();
-            GlStateManager.disableRescaleNormal();
-        }
-
-        private void render(int i, int j) {
-            this.render(i, j, 0, 0);
-        }
-
-        private void render(int i, int j, int k, int l) {
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            PresetsScreen.this.minecraft.getTextureManager().bind(GuiElement.STATS_ICON_LOCATION);
-            float f = 0.0078125F;
-            float g = 0.0078125F;
-            int m = 18;
-            int n = 18;
-            Tessellator tessellator = Tessellator.getInstance();
-            BufferBuilder bufferBuilder = tessellator.getBuffer();
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-            bufferBuilder.vertex(i + 0, j + 18, PresetsScreen.this.blitOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-            bufferBuilder.vertex(i + 18, j + 18, PresetsScreen.this.blitOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-            bufferBuilder.vertex(i + 18, j + 0, PresetsScreen.this.blitOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-            bufferBuilder.vertex(i + 0, j + 0, PresetsScreen.this.blitOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-            tessellator.end();
         }
     }
 }

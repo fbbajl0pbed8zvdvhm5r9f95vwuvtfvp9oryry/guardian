@@ -51,8 +51,8 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
         return chunkAccess.m_8916721(BlockPos.ORIGIN);
     }
 
-    protected Biome m_6245897(WorldGenRegion worldGenRegion, int i, int j) {
-        return worldGenRegion.m_0668165(i + 1, j + 1).getBiomes()[0];
+    protected Biome m_6245897(WorldGenRegion worldGenRegion, BlockPos blockPos) {
+        return this.biomeSource.getBiome(blockPos);
     }
 
     public void m_1530121(ChunkAccess chunkAccess, GenerationStep.Carving carving) {
@@ -92,7 +92,7 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
         int k = i * 16;
         int l = j * 16;
         BlockPos blockPos = new BlockPos(k, 0, l);
-        Biome biome = this.m_6245897(worldGenRegion, i, j);
+        Biome biome = this.m_6245897(worldGenRegion, blockPos.add(8, 8, 8));
         WorldGenRandom worldGenRandom = new WorldGenRandom();
         long m = worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), k, l);
 

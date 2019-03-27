@@ -3,6 +3,8 @@ package net.minecraft.unmapped;
 import com.google.common.collect.Maps;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -37,7 +39,7 @@ public class C_9200083 extends SavedData {
 
         while (iterator.hasNext()) {
             C_1227692 c_1227692 = iterator.next();
-            if (c_1227692.m_2020950()) {
+            if (c_1227692.m_6489940()) {
                 iterator.remove();
                 this.markDirty();
             } else {
@@ -53,6 +55,7 @@ public class C_9200083 extends SavedData {
     public static boolean m_9047128(C_3095931 c_3095931, C_1227692 c_1227692) {
         return c_3095931 != null && c_1227692 != null && c_1227692.m_4278414() != null
             ? c_3095931.isAlive()
+                && c_3095931.m_4690971()
                 && c_3095931.getDespawnTimer() <= 2400
                 && c_3095931.world.getDimension().getType() == c_1227692.m_4278414().getDimension().getType()
             : false;
@@ -64,15 +67,31 @@ public class C_9200083 extends SavedData {
 
     @Nullable
     public C_1227692 m_7813885(ServerPlayerEntity serverPlayerEntity) {
-        C_1227692 c_1227692 = this.m_5201620(serverPlayerEntity.getServerWorld(), new BlockPos(serverPlayerEntity));
-        if (!c_1227692.m_1706018() && !serverPlayerEntity.isSpectator()) {
+        if (serverPlayerEntity.isSpectator()) {
+            return null;
+        }
+
+        BlockPos blockPos = new BlockPos(serverPlayerEntity);
+        Optional<BlockPos> optional = this.f_0533156
+            .m_4612032()
+            .m_1575682(c_4402181 -> c_4402181 == C_4402181.f_3899472, Objects::nonNull, blockPos, 15, C_6863048.C_8566788.f_1782613);
+        if (!optional.isPresent()) {
+            optional = Optional.of(blockPos);
+        }
+
+        C_1227692 c_1227692 = this.m_5201620(serverPlayerEntity.getServerWorld(), optional.get());
+        boolean bl = false;
+        if (!c_1227692.m_1706018()) {
             if (!this.f_7932687.containsKey(c_1227692.m_5212719())) {
                 this.f_7932687.put(c_1227692.m_5212719(), c_1227692);
             }
 
-            c_1227692.m_7120020(serverPlayerEntity);
-            serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, (byte)43));
+            bl = true;
         } else if (c_1227692.m_7092487() < c_1227692.m_6393467()) {
+            bl = true;
+        }
+
+        if (bl) {
             c_1227692.m_7120020(serverPlayerEntity);
             serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, (byte)43));
         }
@@ -81,8 +100,7 @@ public class C_9200083 extends SavedData {
         return c_1227692;
     }
 
-    @Nullable
-    public C_1227692 m_5201620(ServerWorld serverWorld, BlockPos blockPos) {
+    private C_1227692 m_5201620(ServerWorld serverWorld, BlockPos blockPos) {
         C_1227692 c_1227692 = serverWorld.m_9692470(blockPos);
         return c_1227692 != null ? c_1227692 : new C_1227692(this.m_3679163(), serverWorld, blockPos);
     }
@@ -131,7 +149,7 @@ public class C_9200083 extends SavedData {
 
         for (C_1227692 c_12276922 : this.f_7932687.values()) {
             double e = c_12276922.m_7023110().squaredDistanceTo(blockPos);
-            if (c_12276922.m_2915035() && e < d) {
+            if (c_12276922.m_4055726() && e < d) {
                 c_1227692 = c_12276922;
                 d = e;
             }

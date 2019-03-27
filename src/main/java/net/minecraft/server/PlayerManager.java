@@ -55,6 +55,7 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_2088086;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldAccess;
@@ -132,6 +133,7 @@ public abstract class PlayerManager {
                 serverWorld.dimension.getType(),
                 this.getMaxCount(),
                 worldData.getGeneratorType(),
+                this.viewDistance,
                 serverWorld.getGameRules().getBoolean("reducedDebugInfo")
             )
         );
@@ -753,6 +755,8 @@ public abstract class PlayerManager {
                 serverWorld.getChunkSource().m_5351683(i, j);
             }
         }
+
+        this.sendPacket(new C_2088086(i));
     }
 
     public List<ServerPlayerEntity> getAll() {

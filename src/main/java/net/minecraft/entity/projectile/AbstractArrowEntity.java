@@ -68,7 +68,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     private int inAirTicks;
     private double damage = 2.0;
     private int punchLevel;
-    private SoundEvent f_4276843 = SoundEvents.ENTITY_ARROW_HIT;
+    private SoundEvent f_4276843 = this.getHitSound();
     private IntOpenHashSet f_6257753;
     private List<Entity> f_1852222;
 
@@ -326,7 +326,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.x = this.x - vec3d2.x;
             this.y = this.y - vec3d2.y;
             this.z = this.z - vec3d2.z;
-            this.playSound(this.getHitSound(), 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+            this.playSound(this.m_3042842(), 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
             this.inGround = true;
             this.shake = 7;
             this.setCritical(false);
@@ -446,6 +446,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     }
 
     protected SoundEvent getHitSound() {
+        return SoundEvents.ENTITY_ARROW_HIT;
+    }
+
+    protected final SoundEvent m_3042842() {
         return this.f_4276843;
     }
 
@@ -531,7 +535,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
 
         if (nbtCompound.contains("SoundEvent", 8)) {
-            this.f_4276843 = Registry.SOUND_EVENT.m_6375686(new Identifier(nbtCompound.getString("SoundEvent"))).orElse(SoundEvents.ENTITY_ARROW_HIT);
+            this.f_4276843 = Registry.SOUND_EVENT.m_6375686(new Identifier(nbtCompound.getString("SoundEvent"))).orElse(this.getHitSound());
         }
 
         this.m_4742221(nbtCompound.getBoolean("ShotFromCrossbow"));

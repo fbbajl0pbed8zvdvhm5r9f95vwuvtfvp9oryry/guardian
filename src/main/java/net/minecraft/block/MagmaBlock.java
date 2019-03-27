@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -87,8 +88,8 @@ public class MagmaBlock extends Block {
     }
 
     @Override
-    public boolean canSpawn(BlockState blockState, Entity entity) {
-        return entity.isImmuneToFire();
+    public boolean canSpawn(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityType<?> entityType) {
+        return entityType.m_4697208();
     }
 
     @Override

@@ -40,7 +40,6 @@ public class BlazeEntity extends MonsterEntity {
         this.setPathfindingPenalty(PathBlockingType.LAVA, 8.0F);
         this.setPathfindingPenalty(PathBlockingType.DANGER_FIRE, 0.0F);
         this.setPathfindingPenalty(PathBlockingType.DAMAGE_FIRE, 0.0F);
-        this.immuneToFire = true;
         this.xpDrop = 10;
     }
 

@@ -157,7 +157,6 @@ public abstract class Entity implements Nameable, CommandSource {
     protected boolean submergedInWater;
     public int invulnerableTimer;
     protected boolean firstTick = true;
-    protected boolean immuneToFire;
     protected final SyncedData syncedData;
     protected static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(Entity.class, DataSerializers.BYTE);
     private static final DataAttribute<Integer> BREATH = SyncedData.registerSerializer(Entity.class, DataSerializers.INTEGER);
@@ -370,7 +369,7 @@ public abstract class Entity implements Nameable, CommandSource {
         if (this.world.isClient) {
             this.extinguish();
         } else if (this.onFireTimer > 0) {
-            if (this.immuneToFire) {
+            if (this.isImmuneToFire()) {
                 this.onFireTimer -= 4;
                 if (this.onFireTimer < 0) {
                     this.extinguish();
@@ -412,7 +411,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     protected void takeLavaDamage() {
-        if (!this.immuneToFire) {
+        if (!this.isImmuneToFire()) {
             this.setOnFireFor(15);
             this.takeDamage(DamageSource.LAVA, 4.0F);
         }
@@ -854,13 +853,13 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     protected void takeFireDamage(int i) {
-        if (!this.immuneToFire) {
+        if (!this.isImmuneToFire()) {
             this.takeDamage(DamageSource.FIRE, i);
         }
     }
 
     public final boolean isImmuneToFire() {
-        return this.immuneToFire;
+        return this.getType().m_4697208();
     }
 
     public void takeFallDamage(float f, float g) {
@@ -1730,7 +1729,7 @@ public abstract class Entity implements Nameable, CommandSource {
 
     public boolean isOnFire() {
         boolean bl = this.world != null && this.world.isClient;
-        return !this.immuneToFire && (this.onFireTimer > 0 || bl && this.getFlag(0));
+        return !this.isImmuneToFire() && (this.onFireTimer > 0 || bl && this.getFlag(0));
     }
 
     public boolean isRiding() {

@@ -60,7 +60,7 @@ public class WallTorchBlock extends TorchBlock {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
         BlockState blockState2 = worldView.getBlockState(blockPos2);
-        return Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), direction) && !isExceptionForAttachment(blockState2.getBlock());
+        return Block.m_2291999(blockState2, worldView, blockPos2, direction);
     }
 
     @Nullable

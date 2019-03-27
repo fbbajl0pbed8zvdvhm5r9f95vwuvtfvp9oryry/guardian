@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.resourcepack.AppliedResourcePackListWidget;
 import net.minecraft.client.gui.screen.resourcepack.AvailableResourcePackListWidget;
-import net.minecraft.client.gui.screen.resourcepack.ResourcePackEntry;
+import net.minecraft.client.gui.screen.resourcepack.ResourcePackListWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.pack.UnopenedResourcePack;
 import net.minecraft.resource.pack.repository.PackRepository;
@@ -43,8 +43,8 @@ public class ResourcePacksScreen extends Screen {
             if (this.changed) {
                 List<UnopenedResourcePack> listx = Lists.newArrayList();
 
-                for (ResourcePackEntry resourcePackEntry : this.appliedPacksWidget.children()) {
-                    listx.add(resourcePackEntry.m_7336110());
+                for (ResourcePackListWidget.C_7180889 c_7180889 : this.appliedPacksWidget.children()) {
+                    listx.add(c_7180889.m_2675089());
                 }
 
                 Collections.reverse(listx);
@@ -71,14 +71,14 @@ public class ResourcePacksScreen extends Screen {
         AvailableResourcePackListWidget availableResourcePackListWidget = this.f_2152867;
         AppliedResourcePackListWidget appliedResourcePackListWidget = this.appliedPacksWidget;
         this.f_2152867 = new AvailableResourcePackListWidget(this.minecraft, 200, this.height);
-        this.f_2152867.setLeftPos(this.width / 2 - 4 - 200);
+        this.f_2152867.setX(this.width / 2 - 4 - 200);
         if (availableResourcePackListWidget != null) {
             this.f_2152867.children().addAll(availableResourcePackListWidget.children());
         }
 
         this.children.add(this.f_2152867);
         this.appliedPacksWidget = new AppliedResourcePackListWidget(this.minecraft, 200, this.height);
-        this.appliedPacksWidget.setLeftPos(this.width / 2 + 4);
+        this.appliedPacksWidget.setX(this.width / 2 + 4);
         if (appliedResourcePackListWidget != null) {
             this.appliedPacksWidget.children().addAll(appliedResourcePackListWidget.children());
         }
@@ -93,29 +93,29 @@ public class ResourcePacksScreen extends Screen {
             list.removeAll(packRepository.getSelected());
 
             for (UnopenedResourcePack unopenedResourcePack : list) {
-                this.f_2152867.m_6223216(new ResourcePackEntry(this, unopenedResourcePack));
+                this.f_2152867.m_6223216(this.f_2152867.new C_7180889(this, unopenedResourcePack));
             }
 
             for (UnopenedResourcePack unopenedResourcePack2 : Lists.reverse(Lists.newArrayList(packRepository.getSelected()))) {
-                this.appliedPacksWidget.m_6223216(new ResourcePackEntry(this, unopenedResourcePack2));
+                this.appliedPacksWidget.m_6223216(this.f_2152867.new C_7180889(this, unopenedResourcePack2));
             }
         }
     }
 
-    public void m_5700512(ResourcePackEntry resourcePackEntry) {
-        this.f_2152867.children().remove(resourcePackEntry);
-        resourcePackEntry.m_1709434(this.appliedPacksWidget);
+    public void m_5700512(ResourcePackListWidget.C_7180889 c_7180889) {
+        this.f_2152867.children().remove(c_7180889);
+        c_7180889.m_5597144(this.appliedPacksWidget);
         this.setChanged();
     }
 
-    public void m_0664469(ResourcePackEntry resourcePackEntry) {
-        this.appliedPacksWidget.children().remove(resourcePackEntry);
-        this.f_2152867.m_6223216(resourcePackEntry);
+    public void m_0664469(ResourcePackListWidget.C_7180889 c_7180889) {
+        this.appliedPacksWidget.children().remove(c_7180889);
+        this.f_2152867.m_6223216(c_7180889);
         this.setChanged();
     }
 
-    public boolean isApplied(ResourcePackEntry resourcePackEntry) {
-        return this.appliedPacksWidget.children().contains(resourcePackEntry);
+    public boolean isApplied(ResourcePackListWidget.C_7180889 c_7180889) {
+        return this.appliedPacksWidget.children().contains(c_7180889);
     }
 
     @Override

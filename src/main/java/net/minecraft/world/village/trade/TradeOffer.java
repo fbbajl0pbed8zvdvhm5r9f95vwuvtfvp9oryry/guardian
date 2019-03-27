@@ -1,7 +1,5 @@
 package net.minecraft.world.village.trade;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
@@ -61,7 +59,6 @@ public class TradeOffer {
         this.f_5464698 = f;
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemStack getPrimaryPayment() {
         return this.primaryPayment;
     }

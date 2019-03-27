@@ -19,16 +19,12 @@ public class FaceAttachedHorizontalFacingBlock extends HorizontalFacingBlock {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        Direction direction = getFacing(blockState).getOpposite();
-        BlockPos blockPos2 = blockPos.offset(direction);
-        BlockState blockState2 = worldView.getBlockState(blockPos2);
-        Block block = blockState2.getBlock();
-        if (isExceptionForPlacement(block)) {
-            return false;
-        }
+        return m_6250367(worldView, blockPos, getFacing(blockState).getOpposite());
+    }
 
-        boolean bl = Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), direction.getOpposite());
-        return direction == Direction.UP ? block == Blocks.HOPPER || bl : !isExceptionForAttachment(block) && bl;
+    public static boolean m_6250367(WorldView worldView, BlockPos blockPos, Direction direction) {
+        BlockPos blockPos2 = blockPos.offset(direction);
+        return Block.m_2291999(worldView.getBlockState(blockPos2), worldView, blockPos2, direction.getOpposite());
     }
 
     @Nullable

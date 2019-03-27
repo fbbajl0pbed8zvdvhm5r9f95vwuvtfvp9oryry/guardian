@@ -7,12 +7,14 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
 import com.mojang.datafixers.Dynamic;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -23,7 +25,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.FlatWorldLayer;
 import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 
@@ -35,7 +36,6 @@ public class CustomizeFlatWorldScreen extends Screen {
     private String heightText;
     private CustomizeFlatWorldScreen.C_5154083 layers;
     private C_0818095 removeLayer;
-    public int addLayer = -1;
 
     public CustomizeFlatWorldScreen(CreateWorldScreen createWorldScreen, NbtCompound nbtCompound) {
         super(new TranslatableText("createWorld.customize.flat.title"));
@@ -69,9 +69,10 @@ public class CustomizeFlatWorldScreen extends Screen {
             new C_0818095(this.width / 2 - 155, this.height - 52, 150, 20, I18n.translate("createWorld.customize.flat.removeLayer"), c_0818095 -> {
                 if (this.isActive()) {
                     List<FlatWorldLayer> list = this.generator.getLayers();
-                    int i = list.size() - this.addLayer - 1;
-                    list.remove(i);
-                    this.addLayer = Math.min(this.addLayer, list.size() - 1);
+                    int i = this.layers.children().indexOf(this.layers.getSelected());
+                    int j = list.size() - i - 1;
+                    list.remove(j);
+                    this.layers.setSelected(list.isEmpty() ? null : this.layers.children().get(Math.min(i, list.size() - 1)));
                     this.generator.processLayers();
                     this.setActive();
                 }
@@ -103,7 +104,7 @@ public class CustomizeFlatWorldScreen extends Screen {
     }
 
     private boolean isActive() {
-        return this.addLayer > -1 && this.addLayer < this.generator.getLayers().size();
+        return this.layers.getSelected() != null;
     }
 
     @Override
@@ -118,7 +119,7 @@ public class CustomizeFlatWorldScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_5154083 extends EntryListWidget<CustomizeFlatWorldScreen.C_9639128> {
+    class C_5154083 extends EntryListWidget<CustomizeFlatWorldScreen.C_5154083.C_7581914> {
         public C_5154083() {
             super(
                 CustomizeFlatWorldScreen.this.minecraft,
@@ -130,137 +131,133 @@ public class CustomizeFlatWorldScreen extends Screen {
             );
 
             for (int i = 0; i < CustomizeFlatWorldScreen.this.generator.getLayers().size(); i++) {
-                this.add(CustomizeFlatWorldScreen.this.new C_9639128());
+                this.add(new CustomizeFlatWorldScreen.C_5154083.C_7581914());
+            }
+        }
+
+        public void setSelected(@Nullable CustomizeFlatWorldScreen.C_5154083.C_7581914 c_7581914) {
+            super.setSelected(c_7581914);
+            if (c_7581914 != null) {
+                FlatWorldLayer flatWorldLayer = CustomizeFlatWorldScreen.this.generator
+                    .getLayers()
+                    .get(CustomizeFlatWorldScreen.this.generator.getLayers().size() - this.children().indexOf(c_7581914) - 1);
+                Item item = flatWorldLayer.getBlockState().getBlock().asItem();
+                if (item != Items.AIR) {
+                    NarratorChatListener.INSTANCE.m_5113231(new TranslatableText("narrator.select", item.getName(new ItemStack(item))).getString());
+                }
             }
         }
 
         @Override
-        protected boolean isSelectedItem(int i) {
-            return i == CustomizeFlatWorldScreen.this.addLayer;
-        }
-
-        @Override
-        protected void moveSelection(int i) {
-            CustomizeFlatWorldScreen.this.addLayer = MathHelper.clamp(CustomizeFlatWorldScreen.this.addLayer + i, 0, this.getItemCount() - 1);
-            if (CustomizeFlatWorldScreen.this.addLayer > -1 && CustomizeFlatWorldScreen.this.addLayer < this.getItemCount()) {
-                this.m_2598063(this.children().get(CustomizeFlatWorldScreen.this.addLayer));
-            }
-
+        protected void m_5530595(int i) {
+            super.m_5530595(i);
             CustomizeFlatWorldScreen.this.setActive();
         }
 
         @Override
-        protected boolean isFocused() {
+        protected boolean m_8025042() {
             return CustomizeFlatWorldScreen.this.getFocused() == this;
         }
 
         @Override
-        public boolean isPartOfFocusCycle() {
-            return true;
-        }
-
-        @Override
-        public void onFocusChanged(boolean bl) {
-            if (bl && CustomizeFlatWorldScreen.this.addLayer < 0) {
-                CustomizeFlatWorldScreen.this.addLayer = 0;
-                CustomizeFlatWorldScreen.this.setActive();
-            }
-        }
-
-        @Override
-        protected int getScrollbarPosition() {
+        protected int m_2063474() {
             return this.width - 70;
         }
 
         public void m_2346016() {
+            int i = this.children().indexOf(this.getSelected());
             this.clear();
 
-            for (int i = 0; i < CustomizeFlatWorldScreen.this.generator.getLayers().size(); i++) {
-                this.add(CustomizeFlatWorldScreen.this.new C_9639128());
+            for (int j = 0; j < CustomizeFlatWorldScreen.this.generator.getLayers().size(); j++) {
+                this.add(new CustomizeFlatWorldScreen.C_5154083.C_7581914());
+            }
+
+            List<CustomizeFlatWorldScreen.C_5154083.C_7581914> list = this.children();
+            if (i >= 0 && i < list.size()) {
+                this.setSelected(list.get(i));
             }
         }
-    }
 
-    @Environment(EnvType.CLIENT)
-    class C_9639128 extends EntryListWidget.Entry<CustomizeFlatWorldScreen.C_9639128> {
-        private C_9639128() {
-        }
+        @Environment(EnvType.CLIENT)
+        class C_7581914 extends EntryListWidget.Entry<CustomizeFlatWorldScreen.C_5154083.C_7581914> {
+            private C_7581914() {
+            }
 
-        @Override
-        public void render(int i, int j, int k, int l, boolean bl, float f) {
-            FlatWorldLayer flatWorldLayer = CustomizeFlatWorldScreen.this.generator
-                .getLayers()
-                .get(CustomizeFlatWorldScreen.this.generator.getLayers().size() - this.index - 1);
-            BlockState blockState = flatWorldLayer.getBlockState();
-            Block block = blockState.getBlock();
-            Item item = block.asItem();
-            if (item == Items.AIR) {
-                if (block == Blocks.WATER) {
-                    item = Items.WATER_BUCKET;
-                } else if (block == Blocks.LAVA) {
-                    item = Items.LAVA_BUCKET;
+            @Override
+            public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+                FlatWorldLayer flatWorldLayer = CustomizeFlatWorldScreen.this.generator
+                    .getLayers()
+                    .get(CustomizeFlatWorldScreen.this.generator.getLayers().size() - i - 1);
+                BlockState blockState = flatWorldLayer.getBlockState();
+                Block block = blockState.getBlock();
+                Item item = block.asItem();
+                if (item == Items.AIR) {
+                    if (block == Blocks.WATER) {
+                        item = Items.WATER_BUCKET;
+                    } else if (block == Blocks.LAVA) {
+                        item = Items.LAVA_BUCKET;
+                    }
+                }
+
+                ItemStack itemStack = new ItemStack(item);
+                String string = item.getName(itemStack).getFormattedString();
+                this.m_0954369(k, j, itemStack);
+                CustomizeFlatWorldScreen.this.font.draw(string, k + 18 + 5, j + 3, 16777215);
+                String string2;
+                if (i == 0) {
+                    string2 = I18n.translate("createWorld.customize.flat.layer.top", flatWorldLayer.getSize());
+                } else if (i == CustomizeFlatWorldScreen.this.generator.getLayers().size() - 1) {
+                    string2 = I18n.translate("createWorld.customize.flat.layer.bottom", flatWorldLayer.getSize());
+                } else {
+                    string2 = I18n.translate("createWorld.customize.flat.layer", flatWorldLayer.getSize());
+                }
+
+                CustomizeFlatWorldScreen.this.font.draw(string2, k + 2 + 213 - CustomizeFlatWorldScreen.this.font.getWidth(string2), j + 3, 16777215);
+            }
+
+            @Override
+            public boolean mouseClicked(double d, double e, int i) {
+                if (i == 0) {
+                    C_5154083.this.setSelected(this);
+                    CustomizeFlatWorldScreen.this.setActive();
+                    return true;
+                } else {
+                    return false;
                 }
             }
 
-            ItemStack itemStack = new ItemStack(item);
-            String string = item.getName(itemStack).getFormattedString();
-            this.m_0954369(this.getX(), this.getY(), itemStack);
-            CustomizeFlatWorldScreen.this.font.draw(string, this.getX() + 18 + 5, this.getY() + 3, 16777215);
-            String string2;
-            if (this.index == 0) {
-                string2 = I18n.translate("createWorld.customize.flat.layer.top", flatWorldLayer.getSize());
-            } else if (this.index == CustomizeFlatWorldScreen.this.generator.getLayers().size() - 1) {
-                string2 = I18n.translate("createWorld.customize.flat.layer.bottom", flatWorldLayer.getSize());
-            } else {
-                string2 = I18n.translate("createWorld.customize.flat.layer", flatWorldLayer.getSize());
+            private void m_0954369(int i, int j, ItemStack itemStack) {
+                this.m_9201731(i + 1, j + 1);
+                GlStateManager.enableRescaleNormal();
+                if (!itemStack.isEmpty()) {
+                    Lighting.turnOnGui();
+                    CustomizeFlatWorldScreen.this.itemRenderer.renderGuiItemModel(itemStack, i + 2, j + 2);
+                    Lighting.turnOff();
+                }
+
+                GlStateManager.disableRescaleNormal();
             }
 
-            CustomizeFlatWorldScreen.this.font
-                .draw(string2, this.getX() + 2 + 213 - CustomizeFlatWorldScreen.this.font.getWidth(string2), this.getY() + 3, 16777215);
-        }
-
-        @Override
-        public boolean mouseClicked(double d, double e, int i) {
-            if (i == 0) {
-                CustomizeFlatWorldScreen.this.addLayer = this.index;
-                CustomizeFlatWorldScreen.this.setActive();
-                return true;
-            } else {
-                return false;
-            }
-        }
-
-        private void m_0954369(int i, int j, ItemStack itemStack) {
-            this.m_9201731(i + 1, j + 1);
-            GlStateManager.enableRescaleNormal();
-            if (!itemStack.isEmpty()) {
-                Lighting.turnOnGui();
-                CustomizeFlatWorldScreen.this.itemRenderer.renderGuiItemModel(itemStack, i + 2, j + 2);
-                Lighting.turnOff();
+            private void m_9201731(int i, int j) {
+                this.m_1840129(i, j, 0, 0);
             }
 
-            GlStateManager.disableRescaleNormal();
-        }
-
-        private void m_9201731(int i, int j) {
-            this.m_1840129(i, j, 0, 0);
-        }
-
-        private void m_1840129(int i, int j, int k, int l) {
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            CustomizeFlatWorldScreen.this.minecraft.getTextureManager().bind(GuiElement.STATS_ICON_LOCATION);
-            float f = 0.0078125F;
-            float g = 0.0078125F;
-            int m = 18;
-            int n = 18;
-            Tessellator tessellator = Tessellator.getInstance();
-            BufferBuilder bufferBuilder = tessellator.getBuffer();
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-            bufferBuilder.vertex(i + 0, j + 18, CustomizeFlatWorldScreen.this.blitOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-            bufferBuilder.vertex(i + 18, j + 18, CustomizeFlatWorldScreen.this.blitOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-            bufferBuilder.vertex(i + 18, j + 0, CustomizeFlatWorldScreen.this.blitOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-            bufferBuilder.vertex(i + 0, j + 0, CustomizeFlatWorldScreen.this.blitOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-            tessellator.end();
+            private void m_1840129(int i, int j, int k, int l) {
+                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                C_5154083.this.minecraft.getTextureManager().bind(GuiElement.STATS_ICON_LOCATION);
+                float f = 0.0078125F;
+                float g = 0.0078125F;
+                int m = 18;
+                int n = 18;
+                Tessellator tessellator = Tessellator.getInstance();
+                BufferBuilder bufferBuilder = tessellator.getBuffer();
+                bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
+                bufferBuilder.vertex(i + 0, j + 18, C_5154083.this.blitOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
+                bufferBuilder.vertex(i + 18, j + 18, C_5154083.this.blitOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
+                bufferBuilder.vertex(i + 18, j + 0, C_5154083.this.blitOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
+                bufferBuilder.vertex(i + 0, j + 0, C_5154083.this.blitOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
+                tessellator.end();
+            }
         }
     }
 }

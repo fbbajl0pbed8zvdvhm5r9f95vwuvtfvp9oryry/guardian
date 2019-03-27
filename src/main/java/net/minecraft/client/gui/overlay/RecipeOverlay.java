@@ -89,6 +89,11 @@ public class RecipeOverlay extends GuiElement implements Widget, GuiEventListene
         this.lastClickedRecipe = null;
     }
 
+    @Override
+    public boolean isPartOfFocusCycle() {
+        return false;
+    }
+
     public RecipeCollection getRecipes() {
         return this.recipes;
     }

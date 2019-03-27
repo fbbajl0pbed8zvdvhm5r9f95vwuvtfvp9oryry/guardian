@@ -29,7 +29,7 @@ public class BlockRotProcessor extends StructureProcessor {
         StructureTemplate.StructureBlock structureBlock2,
         StructurePlaceSettings structurePlaceSettings
     ) {
-        Random random = structurePlaceSettings.getRandom(blockPos);
+        Random random = structurePlaceSettings.getRandom(structureBlock2.pos);
         return !(this.integrity >= 1.0F) && !(random.nextFloat() <= this.integrity) ? null : structureBlock2;
     }
 

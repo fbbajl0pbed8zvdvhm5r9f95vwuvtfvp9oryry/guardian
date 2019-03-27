@@ -736,7 +736,9 @@ public class ServerWorld extends World {
         ServerChunkCache serverChunkCache = this.getChunkSource();
 
         for (Entity entity : this.f_0274293.values()) {
-            if ((entityType == null || entity.getType() == entityType) && serverChunkCache.m_9814056(entity) && predicate.test(entity)) {
+            if ((entityType == null || entity.getType() == entityType)
+                && serverChunkCache.m_1631706(MathHelper.floor(entity.x) >> 4, MathHelper.floor(entity.z) >> 4)
+                && predicate.test(entity)) {
                 list.add(entity);
             }
         }

@@ -11,8 +11,6 @@ import it.unimi.dsi.fastutil.ints.Int2ShortOpenHashMap;
 import java.util.Collections;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.criterion.CriterionTriggers;
@@ -618,7 +616,6 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void m_0812635(C_8588874 c_8588874) {
         PacketUtils.m_8824082(c_8588874, this, this.player.getServerWorld());

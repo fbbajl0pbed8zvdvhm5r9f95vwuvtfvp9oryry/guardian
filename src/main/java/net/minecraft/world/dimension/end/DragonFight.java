@@ -153,7 +153,7 @@ public class DragonFight {
         }
 
         if (!this.bossEvent.getPlayers().isEmpty()) {
-            this.world.getChunkSource().m_2807050(C_0971125.f_1755838, new ChunkPos(0, 0), 8, C_8987975.f_8720562);
+            this.world.getChunkSource().m_2807050(C_0971125.f_1755838, new ChunkPos(0, 0), 9, C_8987975.f_8720562);
             boolean bl = this.areChunksLoaded();
             if (this.shouldScanForLegacyFight && bl) {
                 this.scanForLegacyFight();
@@ -181,7 +181,7 @@ public class DragonFight {
                 }
             }
         } else {
-            this.world.getChunkSource().m_0228457(C_0971125.f_1755838, new ChunkPos(0, 0), 8, C_8987975.f_8720562);
+            this.world.getChunkSource().m_0228457(C_0971125.f_1755838, new ChunkPos(0, 0), 9, C_8987975.f_8720562);
         }
     }
 

@@ -1,41 +1,34 @@
 package net.minecraft.unmapped;
 
 import java.util.List;
+import java.util.ListIterator;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.ContainerEventHandler;
 import net.minecraft.client.gui.GuiEventListener;
-import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public interface C_5751893 extends ContainerEventHandler {
+public interface C_5751893 extends GuiEventListener {
     List<? extends GuiEventListener> children();
 
-    boolean isDragging();
-
-    void setDragging(boolean bl);
-
-    void setFocused(@Nullable GuiEventListener guiEventListener);
-
-    @Nullable
-    @Override
-    default GuiEventListener m_8598532(double d, double e) {
+    default Optional<GuiEventListener> m_8598532(double d, double e) {
         for (GuiEventListener guiEventListener : this.children()) {
             if (guiEventListener.isMouseOver(d, e)) {
-                return guiEventListener;
+                return Optional.of(guiEventListener);
             }
         }
 
-        return null;
+        return Optional.empty();
     }
 
     @Override
     default boolean mouseClicked(double d, double e, int i) {
         for (GuiEventListener guiEventListener : this.children()) {
-            boolean bl = guiEventListener.mouseClicked(d, e, i);
-            if (bl) {
-                this.m_2748959(guiEventListener);
+            if (guiEventListener.mouseClicked(d, e, i)) {
+                this.m_7812179(guiEventListener);
                 if (i == 0) {
                     this.setDragging(true);
                 }
@@ -48,8 +41,9 @@ public interface C_5751893 extends ContainerEventHandler {
     }
 
     @Override
-    default boolean keyPressed(int i, int j, int k) {
-        return ContainerEventHandler.super.keyPressed(i, j, k);
+    default boolean mouseReleased(double d, double e, int i) {
+        this.setDragging(false);
+        return this.m_8598532(d, e).filter(guiEventListener -> guiEventListener.mouseReleased(d, e, i)).isPresent();
     }
 
     @Override
@@ -57,71 +51,96 @@ public interface C_5751893 extends ContainerEventHandler {
         return this.getFocused() != null && this.isDragging() && i == 0 ? this.getFocused().mouseDragged(d, e, i, f, g) : false;
     }
 
+    boolean isDragging();
+
+    void setDragging(boolean bl);
+
     @Override
-    default boolean mouseReleased(double d, double e, int i) {
-        this.setDragging(false);
-        return ContainerEventHandler.super.mouseReleased(d, e, i);
+    default boolean mouseScrolled(double d, double e, double f) {
+        return this.m_8598532(d, e).filter(guiEventListener -> guiEventListener.mouseScrolled(d, e, f)).isPresent();
     }
 
-    default void m_2748959(@Nullable GuiEventListener guiEventListener) {
-        this.m_2200208(guiEventListener, this.children().indexOf(this.getFocused()));
+    @Override
+    default boolean keyPressed(int i, int j, int k) {
+        return this.getFocused() != null && this.getFocused().keyPressed(i, j, k);
     }
 
-    default void m_6816632() {
-        int i = this.children().indexOf(this.getFocused());
-        int j = i == -1 ? 0 : (i + 1) % this.children().size();
-        this.m_2200208(this.m_7361427(j), i);
+    @Override
+    default boolean keyReleased(int i, int j, int k) {
+        return this.getFocused() != null && this.getFocused().keyReleased(i, j, k);
     }
 
-    default void m_2101779() {
-        int i = this.children().indexOf(this.getFocused());
-        int j = i == -1 ? this.children().size() - 1 : MathHelper.floorMod(i - 1, this.children().size());
-        this.m_2200208(this.m_5080476(j), i);
-    }
-
-    @Nullable
-    default GuiEventListener m_7361427(int i) {
-        List<? extends GuiEventListener> list = this.children();
-        int j = list.size();
-
-        for (int k = 0; k < j; k++) {
-            GuiEventListener guiEventListener = list.get((i + k) % j);
-            if (guiEventListener.isPartOfFocusCycle()) {
-                return guiEventListener;
-            }
-        }
-
-        return null;
+    @Override
+    default boolean charTyped(char c, int i) {
+        return this.getFocused() != null && this.getFocused().charTyped(c, i);
     }
 
     @Nullable
-    default GuiEventListener m_5080476(int i) {
-        List<? extends GuiEventListener> list = this.children();
-        int j = list.size();
+    GuiEventListener getFocused();
 
-        for (int k = 0; k < j; k++) {
-            GuiEventListener guiEventListener = list.get(MathHelper.floorMod(i - k, j));
-            if (guiEventListener.isPartOfFocusCycle()) {
-                return guiEventListener;
-            }
-        }
+    void setFocused(@Nullable GuiEventListener guiEventListener);
 
-        return null;
-    }
-
-    default void m_2200208(@Nullable GuiEventListener guiEventListener, int i) {
-        GuiEventListener guiEventListener2 = i == -1 ? null : this.children().get(i);
+    default void m_7812179(@Nullable GuiEventListener guiEventListener) {
+        GuiEventListener guiEventListener2 = this.getFocused();
         if (guiEventListener2 != guiEventListener) {
             if (guiEventListener2 != null) {
-                guiEventListener2.onFocusChanged(false);
+                guiEventListener2.onFocusChanged(true, false);
             }
 
             if (guiEventListener != null) {
-                guiEventListener.onFocusChanged(true);
+                guiEventListener.onFocusChanged(true, true);
             }
 
             this.setFocused(guiEventListener);
         }
+    }
+
+    default void m_6584723(@Nullable GuiEventListener guiEventListener) {
+        this.m_7812179(guiEventListener);
+    }
+
+    default void m_1048665(@Nullable GuiEventListener guiEventListener) {
+        this.m_7812179(guiEventListener);
+    }
+
+    @Override
+    default boolean m_5620210(boolean bl) {
+        GuiEventListener guiEventListener = this.getFocused();
+        boolean bl2 = guiEventListener != null;
+        if (bl2) {
+            if (guiEventListener.m_5620210(bl)) {
+                return true;
+            }
+
+            guiEventListener.onFocusChanged(bl, false);
+        }
+
+        List<? extends GuiEventListener> list = this.children();
+        int i = list.indexOf(guiEventListener);
+        int j;
+        if (bl2 && i >= 0) {
+            j = i + (bl ? 1 : 0);
+        } else if (bl) {
+            j = 0;
+        } else {
+            j = list.size();
+        }
+
+        ListIterator<? extends GuiEventListener> listIterator = list.listIterator(j);
+        BooleanSupplier booleanSupplier = bl ? listIterator::hasNext : listIterator::hasPrevious;
+        Supplier<? extends GuiEventListener> supplier = bl ? listIterator::next : listIterator::previous;
+
+        while (booleanSupplier.getAsBoolean()) {
+            GuiEventListener guiEventListener2 = supplier.get();
+            if (guiEventListener2.isPartOfFocusCycle()) {
+                guiEventListener2.onFocusChanged(bl, true);
+                this.setFocused(guiEventListener2);
+                return true;
+            }
+        }
+
+        this.setFocused(null);
+        return false;
     }
 }
 

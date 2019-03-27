@@ -10,6 +10,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.server.ChunkHolder;
 import net.minecraft.unmapped.C_5079592;
 import net.minecraft.util.Utils;
@@ -31,6 +33,17 @@ public class EmptyChunk extends WorldChunk {
     @Override
     public BlockState getBlockState(BlockPos blockPos) {
         return Blocks.VOID_AIR.defaultState();
+    }
+
+    @Nullable
+    @Override
+    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, boolean bl) {
+        return null;
+    }
+
+    @Override
+    public FluidState getFluidState(BlockPos blockPos) {
+        return Fluids.EMPTY.defaultState();
     }
 
     @Nullable

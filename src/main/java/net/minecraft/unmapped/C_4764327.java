@@ -147,7 +147,7 @@ public class C_4764327 implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (this.m_4542580(c_0764660)) {
-            for (String string3 : c_0764660.f_8804460) {
+            for (String string3 : Lists.reverse(c_0764660.f_8804460)) {
                 m_8200314(c_0764660.f_2616758, i, string3, -3355444, 0.02F);
                 i++;
             }

@@ -31,7 +31,7 @@ public class CraftingTableScreen extends InventoryMenuScreen<CraftingTableMenu> 
         this.recipeBook.init(this.width, this.height, this.minecraft, this.f_2813468, this.menu);
         this.x = this.recipeBook.updatePosition(this.f_2813468, this.width, this.backgroundWidth);
         this.children.add(this.recipeBook);
-        this.m_2748959(this.recipeBook);
+        this.m_6584723(this.recipeBook);
         this.addButton(new TexturedButtonWidget(this.x + 5, this.height / 2 - 49, 20, 18, 0, 0, 19, f_1665553, c_0818095 -> {
             this.recipeBook.initGui(this.f_2813468);
             this.recipeBook.toggleGuiOpen();
@@ -60,7 +60,7 @@ public class CraftingTableScreen extends InventoryMenuScreen<CraftingTableMenu> 
 
         this.renderTooltip(i, j);
         this.recipeBook.renderTooltip(this.x, this.y, i, j);
-        this.m_2748959(this.recipeBook);
+        this.m_1048665(this.recipeBook);
     }
 
     @Override

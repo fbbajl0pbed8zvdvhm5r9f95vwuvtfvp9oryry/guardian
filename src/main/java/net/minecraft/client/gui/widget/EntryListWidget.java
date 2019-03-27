@@ -1,43 +1,77 @@
 package net.minecraft.client.gui.widget;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.AbstractList;
 import java.util.List;
+import java.util.Objects;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.AbstractContainerEventHandler;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extends ListWidget {
+public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extends AbstractContainerEventHandler implements Widget {
+    protected final Minecraft minecraft;
+    protected final int itemHeight;
     private final List<E> children = new EntryListWidget.EntryList();
+    protected int width;
+    protected int height;
+    protected int minY;
+    protected int maxY;
+    protected int maxX;
+    protected int minX;
+    protected boolean f_1988699 = true;
+    protected int f_0891150 = -2;
+    private double f_2391400;
+    protected boolean renderSelectionHighlight = true;
+    protected boolean renderHeader;
+    protected int headerHeight;
+    private boolean f_1270941;
+    private E selected;
 
     public EntryListWidget(Minecraft minecraft, int i, int j, int k, int l, int m) {
-        super(minecraft, i, j, k, l, m);
+        this.minecraft = minecraft;
+        this.width = i;
+        this.height = j;
+        this.minY = k;
+        this.maxY = l;
+        this.itemHeight = m;
+        this.minX = 0;
+        this.maxX = i;
     }
 
-    @Override
-    protected boolean selectItem(int i, int j, double d, double e) {
-        return this.getEntry(i).mouseClicked(d, e, j);
+    protected void setHeader(boolean bl, int i) {
+        this.renderHeader = bl;
+        this.headerHeight = i;
+        if (!bl) {
+            this.headerHeight = 0;
+        }
     }
 
-    @Override
-    protected boolean isSelectedItem(int i) {
-        return false;
+    public int getRowWidth() {
+        return 220;
     }
 
-    @Override
-    protected void renderBackground() {
+    @Nullable
+    public E getSelected() {
+        return this.selected;
     }
 
-    @Override
-    protected void renderItem(int i, int j, int k, int l, int m, int n, float f) {
-        this.getEntry(i).render(this.getRowWidth(), l, m, n, this.isMouseInList(m, n) && this.getItemAtPosition(m, n) == i, f);
+    public void setSelected(@Nullable E entry) {
+        this.selected = entry;
     }
 
-    @Override
-    protected void updateItemPosition(int i, int j, int k, float f) {
-        this.getEntry(i).renderOutOfBounds(f);
+    @Nullable
+    public E getFocused() {
+        return (E)super.getFocused();
     }
 
     @Override
@@ -49,18 +83,6 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.children.clear();
     }
 
-    public void m_2598063(E entry) {
-        int i = entry.getY() - this.minY - 4 - this.getItemHeight();
-        if (i < 0) {
-            this.scroll(i);
-        }
-
-        int j = this.maxY - entry.getY() - this.getItemHeight() - this.getItemHeight();
-        if (j < 0) {
-            this.scroll(-j);
-        }
-    }
-
     private E getEntry(int i) {
         return this.children().get(i);
     }
@@ -70,40 +92,397 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         return this.children.size() - 1;
     }
 
-    @Override
-    protected final int getItemCount() {
+    protected final int size() {
         return this.children().size();
+    }
+
+    @Override
+    public void onFocusChanged(boolean bl, boolean bl2) {
+        if (bl2 && this.getSelected() == null && this.size() > 0) {
+            this.m_5530595(1);
+        }
+    }
+
+    protected boolean isSelected(int i) {
+        return Objects.equals(this.getSelected(), this.children().get(i));
+    }
+
+    @Nullable
+    protected final E getEntryAt(double d, double e) {
+        int i = this.getRowWidth() / 2;
+        int j = this.minX + this.width / 2;
+        int k = j - i;
+        int l = j + i;
+        int m = MathHelper.floor(e - this.minY) - this.headerHeight + (int)this.m_0600217() - 4;
+        int n = m / this.itemHeight;
+        return d < this.m_2063474() && d >= k && d <= l && n >= 0 && m >= 0 && n < this.size() ? this.children().get(n) : null;
+    }
+
+    public void setBounds(int i, int j, int k, int l) {
+        this.width = i;
+        this.height = j;
+        this.minY = k;
+        this.maxY = l;
+        this.minX = 0;
+        this.maxX = i;
+    }
+
+    public void setX(int i) {
+        this.minX = i;
+        this.maxX = i + this.width;
+    }
+
+    protected int getHeight() {
+        return this.size() * this.itemHeight + this.headerHeight;
+    }
+
+    protected void m_2776767(int i, int j) {
+    }
+
+    protected void m_0758571(int i, int j, Tessellator tessellator) {
+    }
+
+    protected void m_4049376() {
+    }
+
+    protected void m_4959404(int i, int j) {
+    }
+
+    @Override
+    public void render(int i, int j, float f) {
+        this.m_4049376();
+        int k = this.m_2063474();
+        int l = k + 6;
+        GlStateManager.disableLighting();
+        GlStateManager.disableFog();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        float g = 32.0F;
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.vertex(this.minX, this.maxY, 0.0)
+            .texture(this.minX / 32.0F, (this.maxY + (int)this.m_0600217()) / 32.0F)
+            .color(32, 32, 32, 255)
+            .nextVertex();
+        bufferBuilder.vertex(this.maxX, this.maxY, 0.0)
+            .texture(this.maxX / 32.0F, (this.maxY + (int)this.m_0600217()) / 32.0F)
+            .color(32, 32, 32, 255)
+            .nextVertex();
+        bufferBuilder.vertex(this.maxX, this.minY, 0.0)
+            .texture(this.maxX / 32.0F, (this.minY + (int)this.m_0600217()) / 32.0F)
+            .color(32, 32, 32, 255)
+            .nextVertex();
+        bufferBuilder.vertex(this.minX, this.minY, 0.0)
+            .texture(this.minX / 32.0F, (this.minY + (int)this.m_0600217()) / 32.0F)
+            .color(32, 32, 32, 255)
+            .nextVertex();
+        tessellator.end();
+        int m = this.m_6865243();
+        int n = this.minY + 4 - (int)this.m_0600217();
+        if (this.renderHeader) {
+            this.m_0758571(m, n, tessellator);
+        }
+
+        this.m_6320440(m, n, i, j, f);
+        GlStateManager.disableDepthTest();
+        this.m_3167453(0, this.minY, 255, 255);
+        this.m_3167453(this.maxY, this.height, 255, 255);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ZERO,
+            GlStateManager.DestFactor.ONE
+        );
+        GlStateManager.disableAlphaTest();
+        GlStateManager.shadeModel(7425);
+        GlStateManager.disableTexture();
+        int o = 4;
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.vertex(this.minX, this.minY + 4, 0.0).texture(0.0, 1.0).color(0, 0, 0, 0).nextVertex();
+        bufferBuilder.vertex(this.maxX, this.minY + 4, 0.0).texture(1.0, 1.0).color(0, 0, 0, 0).nextVertex();
+        bufferBuilder.vertex(this.maxX, this.minY, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).nextVertex();
+        bufferBuilder.vertex(this.minX, this.minY, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).nextVertex();
+        tessellator.end();
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.vertex(this.minX, this.maxY, 0.0).texture(0.0, 1.0).color(0, 0, 0, 255).nextVertex();
+        bufferBuilder.vertex(this.maxX, this.maxY, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).nextVertex();
+        bufferBuilder.vertex(this.maxX, this.maxY - 4, 0.0).texture(1.0, 0.0).color(0, 0, 0, 0).nextVertex();
+        bufferBuilder.vertex(this.minX, this.maxY - 4, 0.0).texture(0.0, 0.0).color(0, 0, 0, 0).nextVertex();
+        tessellator.end();
+        int p = this.m_8119073();
+        if (p > 0) {
+            int q = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getHeight());
+            q = MathHelper.clamp(q, 32, this.maxY - this.minY - 8);
+            int r = (int)this.m_0600217() * (this.maxY - this.minY - q) / p + this.minY;
+            if (r < this.minY) {
+                r = this.minY;
+            }
+
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferBuilder.vertex(k, this.maxY, 0.0).texture(0.0, 1.0).color(0, 0, 0, 255).nextVertex();
+            bufferBuilder.vertex(l, this.maxY, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).nextVertex();
+            bufferBuilder.vertex(l, this.minY, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).nextVertex();
+            bufferBuilder.vertex(k, this.minY, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).nextVertex();
+            tessellator.end();
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferBuilder.vertex(k, r + q, 0.0).texture(0.0, 1.0).color(128, 128, 128, 255).nextVertex();
+            bufferBuilder.vertex(l, r + q, 0.0).texture(1.0, 1.0).color(128, 128, 128, 255).nextVertex();
+            bufferBuilder.vertex(l, r, 0.0).texture(1.0, 0.0).color(128, 128, 128, 255).nextVertex();
+            bufferBuilder.vertex(k, r, 0.0).texture(0.0, 0.0).color(128, 128, 128, 255).nextVertex();
+            tessellator.end();
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferBuilder.vertex(k, r + q - 1, 0.0).texture(0.0, 1.0).color(192, 192, 192, 255).nextVertex();
+            bufferBuilder.vertex(l - 1, r + q - 1, 0.0).texture(1.0, 1.0).color(192, 192, 192, 255).nextVertex();
+            bufferBuilder.vertex(l - 1, r, 0.0).texture(1.0, 0.0).color(192, 192, 192, 255).nextVertex();
+            bufferBuilder.vertex(k, r, 0.0).texture(0.0, 0.0).color(192, 192, 192, 255).nextVertex();
+            tessellator.end();
+        }
+
+        this.m_4959404(i, j);
+        GlStateManager.enableTexture();
+        GlStateManager.shadeModel(7424);
+        GlStateManager.enableAlphaTest();
+        GlStateManager.disableBlend();
+    }
+
+    protected void m_4719949(E entry) {
+        this.m_1395266(this.children().indexOf(entry) * this.itemHeight + this.itemHeight / 2 - (this.maxY - this.minY) / 2);
+    }
+
+    protected void m_6323419(E entry) {
+        int i = this.m_8041804(this.children().indexOf(entry));
+        int j = i - this.minY - 4 - this.itemHeight;
+        if (j < 0) {
+            this.m_7152785(j);
+        }
+
+        int k = this.maxY - i - this.itemHeight - this.itemHeight;
+        if (k < 0) {
+            this.m_7152785(-k);
+        }
+    }
+
+    private void m_7152785(int i) {
+        this.m_1395266(this.m_0600217() + i);
+        this.f_0891150 = -2;
+    }
+
+    public double m_0600217() {
+        return this.f_2391400;
+    }
+
+    public void m_1395266(double d) {
+        this.f_2391400 = MathHelper.clamp(d, 0.0, this.m_8119073());
+    }
+
+    private int m_8119073() {
+        return Math.max(0, this.getHeight() - (this.maxY - this.minY - 4));
+    }
+
+    protected void m_9764135(double d, double e, int i) {
+        this.f_1270941 = i == 0 && d >= this.m_2063474() && d < this.m_2063474() + 6;
+    }
+
+    protected int m_2063474() {
+        return this.width / 2 + 124;
+    }
+
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        this.m_9764135(d, e, i);
+        if (!this.isMouseOver(d, e)) {
+            return false;
+        }
+
+        E entry = this.getEntryAt(d, e);
+        if (entry != null) {
+            if (entry.mouseClicked(d, e, i)) {
+                if (this.children().contains(entry)) {
+                    this.m_7812179(entry);
+                }
+
+                this.setDragging(true);
+                return true;
+            }
+        } else if (i == 0) {
+            this.m_2776767((int)(d - (this.minX + this.width / 2 - this.getRowWidth() / 2)), (int)(e - this.minY) + (int)this.m_0600217() - 4);
+            return true;
+        }
+
+        return this.f_1270941;
+    }
+
+    @Override
+    public boolean mouseReleased(double d, double e, int i) {
+        if (this.getFocused() != null) {
+            this.getFocused().mouseReleased(d, e, i);
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        if (super.mouseDragged(d, e, i, f, g)) {
+            return true;
+        }
+
+        if (i == 0 && this.f_1270941) {
+            if (e < this.minY) {
+                this.m_1395266(0.0);
+            } else if (e > this.maxY) {
+                this.m_1395266(this.m_8119073());
+            } else {
+                double h = Math.max(1, this.m_8119073());
+                int j = this.maxY - this.minY;
+                int k = MathHelper.clamp((int)((float)(j * j) / this.getHeight()), 32, j - 8);
+                double l = Math.max(1.0, h / (j - k));
+                this.m_1395266(this.m_0600217() + g * l);
+            }
+
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double d, double e, double f) {
+        this.m_1395266(this.m_0600217() - f * this.itemHeight / 2.0);
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        if (super.keyPressed(i, j, k)) {
+            return true;
+        } else if (i == 264) {
+            this.m_5530595(1);
+            return true;
+        } else if (i == 265) {
+            this.m_5530595(-1);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    protected void m_5530595(int i) {
+        if (!this.children().isEmpty()) {
+            int j = this.children().indexOf(this.getSelected());
+            int k = MathHelper.clamp(j + i, 0, this.size() - 1);
+            E entry = this.children().get(k);
+            this.setSelected(entry);
+            this.m_6323419(entry);
+        }
+    }
+
+    @Override
+    public boolean isMouseOver(double d, double e) {
+        return e >= this.minY && e <= this.maxY && d >= this.minX && d <= this.maxX;
+    }
+
+    protected void m_6320440(int i, int j, int k, int l, float f) {
+        int m = this.size();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+
+        for (int n = 0; n < m; n++) {
+            int o = j + n * this.itemHeight + this.headerHeight;
+            int p = this.itemHeight - 4;
+            E entry = this.getEntry(n);
+            if (o > this.maxY || o + p < this.minY) {
+                entry.renderOutOfBounds(f);
+            }
+
+            int q = this.getRowWidth();
+            if (this.renderSelectionHighlight && this.isSelected(n)) {
+                int r = this.minX + this.width / 2 - q / 2;
+                int s = this.minX + this.width / 2 + q / 2;
+                GlStateManager.disableTexture();
+                float g = this.m_8025042() ? 1.0F : 0.5F;
+                GlStateManager.color4f(g, g, g, 1.0F);
+                bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+                bufferBuilder.vertex(r, o + p + 2, 0.0).nextVertex();
+                bufferBuilder.vertex(s, o + p + 2, 0.0).nextVertex();
+                bufferBuilder.vertex(s, o - 2, 0.0).nextVertex();
+                bufferBuilder.vertex(r, o - 2, 0.0).nextVertex();
+                tessellator.end();
+                GlStateManager.color4f(0.0F, 0.0F, 0.0F, 1.0F);
+                bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+                bufferBuilder.vertex(r + 1, o + p + 1, 0.0).nextVertex();
+                bufferBuilder.vertex(s - 1, o + p + 1, 0.0).nextVertex();
+                bufferBuilder.vertex(s - 1, o - 1, 0.0).nextVertex();
+                bufferBuilder.vertex(r + 1, o - 1, 0.0).nextVertex();
+                tessellator.end();
+                GlStateManager.enableTexture();
+            }
+
+            int t = this.m_8041804(n);
+            int u = this.m_6865243();
+            entry.render(n, t, u, q, p, k, l, this.isMouseOver(k, l) && Objects.equals(this.getEntryAt(k, l), entry), f);
+        }
+    }
+
+    protected int m_6865243() {
+        return this.minX + this.width / 2 - this.getRowWidth() / 2 + 2;
+    }
+
+    protected int m_8041804(int i) {
+        return this.minY + 4 - (int)this.m_0600217() + i * this.itemHeight + this.headerHeight;
+    }
+
+    protected boolean m_8025042() {
+        return false;
+    }
+
+    protected void m_3167453(int i, int j, int k, int l) {
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        float f = 32.0F;
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.vertex(this.minX, j, 0.0).texture(0.0, j / 32.0F).color(64, 64, 64, l).nextVertex();
+        bufferBuilder.vertex(this.minX + this.width, j, 0.0).texture(this.width / 32.0F, j / 32.0F).color(64, 64, 64, l).nextVertex();
+        bufferBuilder.vertex(this.minX + this.width, i, 0.0).texture(this.width / 32.0F, i / 32.0F).color(64, 64, 64, k).nextVertex();
+        bufferBuilder.vertex(this.minX, i, 0.0).texture(0.0, i / 32.0F).color(64, 64, 64, k).nextVertex();
+        tessellator.end();
+    }
+
+    @Override
+    public boolean m_5620210(boolean bl) {
+        if (super.m_5620210(bl)) {
+            E entry = this.getFocused();
+            if (this.children().contains(entry)) {
+                this.m_6323419(entry);
+            }
+
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Environment(EnvType.CLIENT)
     public abstract static class Entry<E extends EntryListWidget.Entry<E>> implements GuiEventListener {
         protected EntryListWidget<E> list;
-        protected int index;
-
-        protected EntryListWidget<E> getList() {
-            return this.list;
-        }
-
-        protected int getIndex() {
-            return this.index;
-        }
-
-        public int getY() {
-            return this.list.minY + 4 - this.list.getScroll() + this.index * this.list.itemHeight + this.list.headerHeight;
-        }
-
-        protected int getX() {
-            return this.list.minX + this.list.width / 2 - this.list.getRowWidth() / 2 + 2;
-        }
 
         protected void renderOutOfBounds(float f) {
         }
 
-        public abstract void render(int i, int j, int k, int l, boolean bl, float f);
+        public abstract void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f);
 
         @Override
         public boolean isMouseOver(double d, double e) {
-            return this.list.getItemAtPosition(d, e) == this.index;
+            return Objects.equals(this.list.getEntryAt(d, e), this);
+        }
+
+        @Override
+        public boolean isPartOfFocusCycle() {
+            return false;
         }
     }
 
@@ -126,30 +505,16 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         public E set(int i, E entry) {
             E entry2 = this.entries.set(i, entry);
             entry.list = EntryListWidget.this;
-            entry.index = i;
             return entry2;
         }
 
         public void add(int i, E entry) {
             this.entries.add(i, entry);
             entry.list = EntryListWidget.this;
-            entry.index = i;
-            int j = i + 1;
-
-            while (j < this.size()) {
-                this.get(j).index = j++;
-            }
         }
 
         public E remove(int i) {
-            E entry = this.entries.remove(i);
-            int j = i;
-
-            while (j < this.size()) {
-                this.get(j).index = j++;
-            }
-
-            return entry;
+            return this.entries.remove(i);
         }
     }
 }

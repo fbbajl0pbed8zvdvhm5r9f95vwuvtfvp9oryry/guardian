@@ -24,7 +24,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.AbstractContainerEventHandler;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.LabelWidget;
 import net.minecraft.client.gui.widget.Widget;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
@@ -57,7 +56,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     public int width;
     public int height;
     protected final List<ButtonWidget> buttons = Lists.newArrayList();
-    protected final List<LabelWidget> labels = Lists.newArrayList();
     public boolean passEvents;
     protected TextRenderer font;
     private URI clickedLink;
@@ -70,14 +68,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         return this.title;
     }
 
+    public String getNarrationMessage() {
+        return this.getTitle().getString();
+    }
+
     @Override
     public void render(int i, int j, float f) {
         for (int k = 0; k < this.buttons.size(); k++) {
             this.buttons.get(k).render(i, j, f);
-        }
-
-        for (int l = 0; l < this.labels.size(); l++) {
-            this.labels.get(l).render(i, j, f);
         }
     }
 
@@ -89,10 +87,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         }
 
         if (i == 258) {
-            if (hasShiftDown()) {
-                this.m_2101779();
-            } else {
-                this.m_6816632();
+            boolean bl = !hasShiftDown();
+            if (!this.m_5620210(bl)) {
+                this.m_5620210(bl);
             }
 
             return true;
@@ -339,7 +336,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     }
 
     protected void init() {
-        this.children.addAll(this.labels);
     }
 
     public void tick() {

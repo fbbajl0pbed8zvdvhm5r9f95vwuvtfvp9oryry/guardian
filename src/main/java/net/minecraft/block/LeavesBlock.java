@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
@@ -93,7 +94,7 @@ public class LeavesBlock extends Block {
             if (random.nextInt(15) == 1) {
                 BlockPos blockPos2 = blockPos.down();
                 BlockState blockState2 = world.getBlockState(blockPos2);
-                if (!blockState2.hasAmbientOcclusion() || !Block.isFaceFull(blockState2.getOcclusionShape(world, blockPos2), Direction.UP)) {
+                if (!blockState2.hasAmbientOcclusion() || !Block.m_2291999(blockState2, world, blockPos2, Direction.UP)) {
                     double d = blockPos.getX() + random.nextFloat();
                     double e = blockPos.getY() - 0.05;
                     double f = blockPos.getZ() + random.nextFloat();
@@ -121,6 +122,11 @@ public class LeavesBlock extends Block {
     @Override
     public boolean m_9148842(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return false;
+    }
+
+    @Override
+    public boolean canSpawn(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityType<?> entityType) {
+        return entityType == EntityType.OCELOT || entityType == EntityType.PARROT;
     }
 
     @Override

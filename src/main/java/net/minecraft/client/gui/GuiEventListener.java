@@ -1,16 +1,10 @@
 package net.minecraft.client.gui;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface GuiEventListener {
-    @Nullable
-    default GuiEventListener m_8598532(double d, double e) {
-        return null;
-    }
-
     default void mouseMoved(double d, double e) {
     }
 
@@ -42,11 +36,18 @@ public interface GuiEventListener {
         return false;
     }
 
-    default void onFocusChanged(boolean bl) {
+    default boolean m_5620210(boolean bl) {
+        return false;
+    }
+
+    default void onFocusChanged(boolean bl, boolean bl2) {
+        if (bl2) {
+            this.m_5620210(bl);
+        }
     }
 
     default boolean isPartOfFocusCycle() {
-        return false;
+        return true;
     }
 
     default boolean isMouseOver(double d, double e) {

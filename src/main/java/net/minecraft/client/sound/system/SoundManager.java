@@ -182,8 +182,8 @@ public class SoundManager extends C_0318732<SoundManager.C_6378332> {
         this.engine.close();
     }
 
-    public void m_1038022() {
-        this.engine.tick();
+    public void m_1038022(boolean bl) {
+        this.engine.m_9315124(bl);
     }
 
     public void resume() {

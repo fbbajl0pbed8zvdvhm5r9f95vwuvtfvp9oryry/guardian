@@ -14,9 +14,6 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.nio.file.InvalidPathException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.security.AccessController;
 import java.security.PrivilegedActionException;
 import java.time.Instant;
@@ -38,7 +35,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
-import java.util.regex.Pattern;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -59,9 +55,6 @@ public class Utils {
     private static final ExecutorService f_2368186 = m_2437501();
     public static LongSupplier time = System::nanoTime;
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Pattern ILLEGAL_PATHS = Pattern.compile(
-        ".*\\.|(?:CON|PRN|AUX|NUL|COM1|COM2|COM3|COM4|COM5|COM6|COM7|COM8|COM9|LPT1|LPT2|LPT3|LPT4|LPT5|LPT6|LPT7|LPT8|LPT9)(?:\\..*)?", 2
-    );
 
     public static <K, V> Collector<Entry<? extends K, ? extends V>, ?, Map<K, V>> mapCollector() {
         return Collectors.toMap(Entry::getKey, Entry::getValue);
@@ -160,31 +153,6 @@ public class Utils {
     public static Stream<String> getVmArguments() {
         RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
         return runtimeMXBean.getInputArguments().stream().filter(string -> string.startsWith("-X"));
-    }
-
-    public static boolean isNormalized(Path path) {
-        Path path2 = path.normalize();
-        return path2.equals(path);
-    }
-
-    public static boolean isLegalPath(Path path) {
-        for (Path path2 : path) {
-            if (ILLEGAL_PATHS.matcher(path2.toString()).matches()) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    public static Path m_9790122(Path path, String string, String string2) {
-        String string3 = string + string2;
-        Path path2 = Paths.get(string3);
-        if (path2.endsWith(string2)) {
-            throw new InvalidPathException(string3, "empty resource name");
-        } else {
-            return path.resolve(path2);
-        }
     }
 
     public static <T> T findNext(Iterable<T> iterable, @Nullable T object) {

@@ -24,7 +24,7 @@ import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.unmapped.C_4439974;
-import net.minecraft.util.Utils;
+import net.minecraft.unmapped.C_6865188;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -141,7 +141,7 @@ public class StructureManager implements C_4439974 {
         try {
             Path path = this.generatedDir.resolve(identifier.getNamespace());
             Path path2 = path.resolve("structures");
-            return Utils.m_9790122(path2, identifier.getPath(), string);
+            return C_6865188.m_3241579(path2, identifier.getPath(), string);
         } catch (InvalidPathException invalidPathException) {
             throw new IdentifierException("Invalid resource path: " + identifier, invalidPathException);
         }
@@ -152,7 +152,7 @@ public class StructureManager implements C_4439974 {
             throw new IdentifierException("Invalid resource path: " + identifier);
         } else {
             Path path = this.getLocation(identifier, string);
-            if (path.startsWith(this.generatedDir) && Utils.isNormalized(path) && Utils.isLegalPath(path)) {
+            if (path.startsWith(this.generatedDir) && C_6865188.m_7742604(path) && C_6865188.m_2997392(path)) {
                 return path;
             } else {
                 throw new IdentifierException("Invalid resource path: " + path);

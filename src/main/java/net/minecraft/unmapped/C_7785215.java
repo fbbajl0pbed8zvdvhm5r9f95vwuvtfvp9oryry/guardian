@@ -10,7 +10,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -22,14 +21,15 @@ public class C_7785215 extends C_2956943<PathFinderMobEntity> {
     @Override
     protected Set<Pair<C_9625670<?>, C_6869777>> m_7086530() {
         return ImmutableSet.of(
+            Pair.of(C_9625670.f_2495080, C_6869777.f_0436064),
             Pair.of(C_9625670.f_4659237, C_6869777.f_9124570),
             Pair.of(C_9625670.f_9913996, C_6869777.f_5419773),
-            Pair.of(C_9625670.f_7030087, C_6869777.f_0436064)
+            Pair.of(C_9625670.f_6235287, C_6869777.f_5419773)
         );
     }
 
     protected boolean m_0488171(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity) {
-        return serverWorld.getRandom().nextInt(10) == 0 && this.m_2006861(pathFinderMobEntity);
+        return serverWorld.getRandom().nextInt(10) == 0 && this.m_3504434(pathFinderMobEntity);
     }
 
     protected void m_2832564(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity, long l) {
@@ -64,7 +64,7 @@ public class C_7785215 extends C_2956943<PathFinderMobEntity> {
     }
 
     private Optional<LivingEntity> m_1724955(PathFinderMobEntity pathFinderMobEntity) {
-        return this.m_2005182(pathFinderMobEntity).stream().filter(this::m_3504434).findAny();
+        return this.m_2005182(pathFinderMobEntity).stream().findAny();
     }
 
     private Optional<LivingEntity> m_1670369(PathFinderMobEntity pathFinderMobEntity) {
@@ -79,14 +79,14 @@ public class C_7785215 extends C_2956943<PathFinderMobEntity> {
 
     private Map<LivingEntity, Integer> m_4515371(PathFinderMobEntity pathFinderMobEntity) {
         Map<LivingEntity, Integer> map = Maps.newHashMap();
-        this.m_2005182(pathFinderMobEntity).stream().filter(this::m_3504434).filter(this::m_4683002).forEach(livingEntity -> {
+        this.m_2005182(pathFinderMobEntity).stream().filter(this::m_4683002).forEach(livingEntity -> {
             Integer var10000 = map.compute(this.m_3288958(livingEntity), (livingEntityx, integer) -> integer == null ? 1 : integer + 1);
         });
         return map;
     }
 
     private List<LivingEntity> m_2005182(PathFinderMobEntity pathFinderMobEntity) {
-        return pathFinderMobEntity.m_2916169().m_5688486(C_9625670.f_7030087).get();
+        return pathFinderMobEntity.m_2916169().m_5688486(C_9625670.f_2495080).get();
     }
 
     private LivingEntity m_3288958(LivingEntity livingEntity) {
@@ -96,17 +96,12 @@ public class C_7785215 extends C_2956943<PathFinderMobEntity> {
     @Nullable
     private LivingEntity m_0329802(LivingEntity livingEntity) {
         return livingEntity.m_2916169()
-            .m_5688486(C_9625670.f_7030087)
+            .m_5688486(C_9625670.f_2495080)
             .get()
             .stream()
-            .filter(this::m_3504434)
             .filter(livingEntity2 -> this.m_9362355(livingEntity, livingEntity2))
             .findAny()
             .orElse(null);
-    }
-
-    private boolean m_3504434(LivingEntity livingEntity) {
-        return EntityType.VILLAGER.equals(livingEntity.getType()) && livingEntity.isBaby() && livingEntity.isAlive() && !livingEntity.isSleeping();
     }
 
     private boolean m_4683002(LivingEntity livingEntity) {
@@ -117,8 +112,8 @@ public class C_7785215 extends C_2956943<PathFinderMobEntity> {
         return livingEntity2.m_2916169().m_5688486(C_9625670.f_6235287).filter(livingEntity2x -> livingEntity2x == livingEntity).isPresent();
     }
 
-    private boolean m_2006861(PathFinderMobEntity pathFinderMobEntity) {
-        return this.m_2005182(pathFinderMobEntity).stream().anyMatch(this::m_3504434);
+    private boolean m_3504434(PathFinderMobEntity pathFinderMobEntity) {
+        return pathFinderMobEntity.m_2916169().m_4613318(C_9625670.f_2495080);
     }
 }
 

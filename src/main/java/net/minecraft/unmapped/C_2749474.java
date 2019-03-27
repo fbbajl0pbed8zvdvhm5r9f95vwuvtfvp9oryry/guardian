@@ -16,6 +16,7 @@ public class C_2749474 extends Screen {
     private TextFieldWidget f_2498382;
     private TextFieldWidget f_0469753;
     private TextFieldWidget f_6111861;
+    private C_0818095 f_3606408;
 
     public C_2749474(JigsawBlockEntity jigsawBlockEntity) {
         super(NarratorChatListener.f_9799699);
@@ -56,21 +57,28 @@ public class C_2749474 extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addButton(new C_0818095(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done"), c_0818095 -> this.m_5662527()));
+        this.f_3606408 = this.addButton(new C_0818095(this.width / 2 - 4 - 150, 210, 150, 20, I18n.translate("gui.done"), c_0818095 -> this.m_5662527()));
         this.addButton(new C_0818095(this.width / 2 + 4, 210, 150, 20, I18n.translate("gui.cancel"), c_0818095 -> this.m_6123542()));
         this.f_0469753 = new TextFieldWidget(this.font, this.width / 2 - 152, 40, 300, 20);
         this.f_0469753.setMaxLength(128);
         this.f_0469753.setText(this.f_0109473.getTargetPool().toString());
+        this.f_0469753.setResponder(string -> this.m_5875413());
         this.children.add(this.f_0469753);
         this.f_2498382 = new TextFieldWidget(this.font, this.width / 2 - 152, 80, 300, 20);
         this.f_2498382.setMaxLength(128);
         this.f_2498382.setText(this.f_0109473.getAttachmentType().toString());
+        this.f_2498382.setResponder(string -> this.m_5875413());
         this.children.add(this.f_2498382);
         this.f_6111861 = new TextFieldWidget(this.font, this.width / 2 - 152, 120, 300, 20);
         this.f_6111861.setMaxLength(256);
         this.f_6111861.setText(this.f_0109473.getFinalState());
         this.children.add(this.f_6111861);
-        this.m_2748959(this.f_0469753);
+        this.m_6584723(this.f_0469753);
+        this.m_5875413();
+    }
+
+    protected void m_5875413() {
+        this.f_3606408.active = Identifier.m_1724915(this.f_2498382.getText()) & Identifier.m_1724915(this.f_0469753.getText());
     }
 
     @Override

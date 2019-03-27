@@ -48,9 +48,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.gui.ContainerEventHandler;
 import net.minecraft.client.gui.GameGui;
-import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.AdvancementsScreen;
 import net.minecraft.client.gui.screen.ChatScreen;
@@ -200,7 +198,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, WindowCallbacks, ContainerEventHandler, AutoCloseable {
+public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, WindowCallbacks, AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final boolean IS_MAC = Utils.getOS() == Utils.OperatingSystem.MAC_OS_X;
     public static final Identifier DEFAULT_FONT_LOCATION = new Identifier("default");
@@ -720,18 +718,6 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
         return this.worldStorageSource;
     }
 
-    @Nullable
-    @Override
-    public GuiEventListener getFocused() {
-        return this.overlay == null ? this.screen : null;
-    }
-
-    @Nullable
-    @Override
-    public GuiEventListener m_8598532(double d, double e) {
-        return this.overlay == null && this.screen != null && d >= 0.0 && d < this.screen.width && e >= 0.0 && e < this.screen.height ? this.screen : null;
-    }
-
     public void openScreen(@Nullable Screen screen) {
         if (this.screen != null) {
             this.screen.removed();
@@ -754,7 +740,7 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
             KeyBinding.releaseAll();
             screen.init(this, this.window.getGuiScaledWidth(), this.window.getGuiScaledHeight());
             this.skipGameRender = false;
-            NarratorChatListener.INSTANCE.m_5113231(screen.getTitle().getString());
+            NarratorChatListener.INSTANCE.m_5113231(screen.getNarrationMessage());
         } else {
             this.soundManager.resume();
             this.mouseHandler.grabMouse();
@@ -1316,9 +1302,9 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
 
         if (!this.paused) {
             this.musicManager.m_6629364();
-            this.soundManager.m_1038022();
         }
 
+        this.soundManager.m_1038022(this.paused);
         if (this.world != null) {
             if (!this.paused) {
                 this.world.setAllowedMobSpawns(this.world.getDifficulty() != Difficulty.PEACEFUL, true);
@@ -2111,11 +2097,6 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
     @Nullable
     public Overlay m_4347496() {
         return this.overlay;
-    }
-
-    @Override
-    public boolean isMouseOver(double d, double e) {
-        return true;
     }
 }
 

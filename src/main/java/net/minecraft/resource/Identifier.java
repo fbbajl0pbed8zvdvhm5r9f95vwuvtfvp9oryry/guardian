@@ -12,6 +12,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.lang.reflect.Type;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -24,11 +26,11 @@ public class Identifier implements Comparable<Identifier> {
     protected Identifier(String[] strings) {
         this.namespace = StringUtils.isEmpty(strings[0]) ? "minecraft" : strings[0];
         this.path = strings[1];
-        if (!this.namespace.chars().allMatch(i -> i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57 || i == 46)) {
+        if (!m_0824721(this.namespace)) {
             throw new IdentifierException("Non [a-z0-9_.-] character in namespace of location: " + this.namespace + ':' + this.path);
         }
 
-        if (!this.path.chars().allMatch(i -> i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57 || i == 47 || i == 46)) {
+        if (!m_8656868(this.path)) {
             throw new IdentifierException("Non [a-z0-9/._-] character in path of location: " + this.namespace + ':' + this.path);
         }
     }
@@ -127,6 +129,20 @@ public class Identifier implements Comparable<Identifier> {
 
     public static boolean isCharAllowed(char c) {
         return c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c == '_' || c == ':' || c == '/' || c == '.' || c == '-';
+    }
+
+    private static boolean m_8656868(String string) {
+        return string.chars().allMatch(i -> i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57 || i == 47 || i == 46);
+    }
+
+    private static boolean m_0824721(String string) {
+        return string.chars().allMatch(i -> i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57 || i == 46);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static boolean m_1724915(String string) {
+        String[] strings = splitIdentifier(string, ':');
+        return m_0824721(StringUtils.isEmpty(strings[0]) ? "minecraft" : strings[0]) && m_8656868(strings[1]);
     }
 
     public static class Serializer implements JsonDeserializer<Identifier>, JsonSerializer<Identifier> {

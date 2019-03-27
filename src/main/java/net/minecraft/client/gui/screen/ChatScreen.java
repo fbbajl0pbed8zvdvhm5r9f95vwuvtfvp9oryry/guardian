@@ -70,7 +70,7 @@ public class ChatScreen extends Screen {
         this.chatField.setResponder(this::onEdited);
         this.children.add(this.chatField);
         this.updateCommandInfo();
-        this.m_2748959(this.chatField);
+        this.m_6584723(this.chatField);
     }
 
     @Override

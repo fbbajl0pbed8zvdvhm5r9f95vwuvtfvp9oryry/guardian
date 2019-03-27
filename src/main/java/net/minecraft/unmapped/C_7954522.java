@@ -8,9 +8,11 @@ import net.minecraft.server.world.ServerWorld;
 
 public class C_7954522 extends C_2956943<LivingEntity> {
     private final float f_8984331;
+    private final int f_1250904;
 
-    public C_7954522(float f) {
+    public C_7954522(float f, int i) {
         this.f_8984331 = f;
+        this.f_1250904 = i;
     }
 
     @Override
@@ -22,7 +24,7 @@ public class C_7954522 extends C_2956943<LivingEntity> {
     protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         C_9009409<?> c_9009409 = livingEntity.m_2916169();
         C_6780151 c_6780151 = c_9009409.m_5688486(C_9625670.f_9913996).get();
-        c_9009409.m_4814735(C_9625670.f_4659237, new C_8555533(c_6780151, this.f_8984331, 0));
+        c_9009409.m_4814735(C_9625670.f_4659237, new C_8555533(c_6780151, this.f_8984331, this.f_1250904));
     }
 }
 

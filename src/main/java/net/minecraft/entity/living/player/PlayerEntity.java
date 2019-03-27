@@ -595,10 +595,6 @@ public abstract class PlayerEntity extends LivingEntity {
     public void die(DamageSource damageSource) {
         super.die(damageSource);
         this.setPosition(this.x, this.y, this.z);
-        if ("Notch".equals(this.getName().getString())) {
-            this.dropItem(new ItemStack(Items.APPLE), true, false);
-        }
-
         if (!this.isSpectator()) {
             this.m_6911118(damageSource);
         }
@@ -2020,6 +2016,7 @@ public abstract class PlayerEntity extends LivingEntity {
     public ItemStack m_0167134(World world, ItemStack itemStack) {
         this.getHungerManager().add(itemStack.getItem(), itemStack);
         this.incrementStat(Stats.USED.get(itemStack.getItem()));
+        world.playSound(null, this.x, this.y, this.z, SoundEvents.f_3085692, SoundCategory.PLAYERS, 0.5F, world.random.nextFloat() * 0.1F + 0.9F);
         if (this instanceof ServerPlayerEntity) {
             CriterionTriggers.CONSUME_ITEM.run((ServerPlayerEntity)this, itemStack);
         }

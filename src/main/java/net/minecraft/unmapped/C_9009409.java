@@ -71,7 +71,11 @@ public class C_9009409<E extends LivingEntity> implements C_1106167 {
 
     public <U> void m_5713492(C_9625670<U> c_9625670, Optional<U> optional) {
         if (this.f_9563613.containsKey(c_9625670)) {
-            this.f_9563613.put(c_9625670, optional);
+            if (optional.isPresent() && this.m_8008011(optional.get())) {
+                this.m_7753808(c_9625670);
+            } else {
+                this.f_9563613.put(c_9625670, optional);
+            }
         }
     }
 
@@ -226,6 +230,10 @@ public class C_9009409<E extends LivingEntity> implements C_1106167 {
             C_6869777 c_6869777 = pair.getSecond();
             return this.m_5561431(c_9625670, c_6869777);
         });
+    }
+
+    private boolean m_8008011(Object object) {
+        return object instanceof Collection && ((Collection)object).isEmpty();
     }
 }
 

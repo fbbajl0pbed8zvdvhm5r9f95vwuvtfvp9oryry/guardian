@@ -44,7 +44,7 @@ public class DirectConnectScreen extends Screen {
         this.serverField.setText(this.minecraft.options.lastServer);
         this.serverField.setResponder(string -> this.m_8075714());
         this.children.add(this.serverField);
-        this.m_2748959(this.serverField);
+        this.m_6584723(this.serverField);
         this.m_8075714();
     }
 

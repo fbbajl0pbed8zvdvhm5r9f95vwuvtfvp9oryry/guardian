@@ -1,10 +1,14 @@
 package net.minecraft.client.gui.screen.options;
 
+import com.google.common.collect.ImmutableList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.widget.EntryListWidget;
+import net.minecraft.client.gui.GuiEventListener;
+import net.minecraft.client.gui.widget.ObjectListWidget;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Formatting;
@@ -12,15 +16,13 @@ import net.minecraft.unmapped.C_0818095;
 import org.apache.commons.lang3.ArrayUtils;
 
 @Environment(EnvType.CLIENT)
-public class ControlsListWidget extends EntryListWidget<ControlsListWidget.C_6257154> {
+public class ControlsListWidget extends ObjectListWidget<ControlsListWidget.C_6257154> {
     private final ControlsOptionsScreen parent;
-    private final Minecraft minecraft;
     private int maxKeyNameLength;
 
     public ControlsListWidget(ControlsOptionsScreen controlsOptionsScreen, Minecraft minecraft) {
         super(minecraft, controlsOptionsScreen.width + 45, controlsOptionsScreen.height, 63, controlsOptionsScreen.height - 32, 20);
         this.parent = controlsOptionsScreen;
-        this.minecraft = minecraft;
         KeyBinding[] keyBindings = ArrayUtils.clone(minecraft.options.keyBindings);
         Arrays.sort(keyBindings);
         String string = null;
@@ -42,8 +44,8 @@ public class ControlsListWidget extends EntryListWidget<ControlsListWidget.C_625
     }
 
     @Override
-    protected int getScrollbarPosition() {
-        return super.getScrollbarPosition() + 15;
+    protected int m_2063474() {
+        return super.m_2063474() + 15;
     }
 
     @Override
@@ -52,7 +54,7 @@ public class ControlsListWidget extends EntryListWidget<ControlsListWidget.C_625
     }
 
     @Environment(EnvType.CLIENT)
-    public abstract static class C_6257154 extends EntryListWidget.Entry<ControlsListWidget.C_6257154> {
+    public abstract static class C_6257154 extends ObjectListWidget.Entry<ControlsListWidget.C_6257154> {
     }
 
     @Environment(EnvType.CLIENT)
@@ -66,10 +68,20 @@ public class ControlsListWidget extends EntryListWidget<ControlsListWidget.C_625
         }
 
         @Override
-        public void render(int i, int j, int k, int l, boolean bl, float f) {
+        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             ControlsListWidget.this.minecraft
                 .textRenderer
-                .draw(this.name, ControlsListWidget.this.minecraft.screen.width / 2 - this.nameWidth / 2, this.getY() + j - 9 - 1, 16777215);
+                .draw(this.name, ControlsListWidget.this.minecraft.screen.width / 2 - this.nameWidth / 2, j + m - 9 - 1, 16777215);
+        }
+
+        @Override
+        public boolean isPartOfFocusCycle() {
+            return false;
+        }
+
+        @Override
+        public List<? extends GuiEventListener> children() {
+            return Collections.emptyList();
         }
     }
 
@@ -93,17 +105,15 @@ public class ControlsListWidget extends EntryListWidget<ControlsListWidget.C_625
         }
 
         @Override
-        public void render(int i, int j, int k, int l, boolean bl, float f) {
-            int m = this.getY();
-            int n = this.getX();
+        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             boolean bl2 = ControlsListWidget.this.parent.selectedKeyBinding == this.keyBinding;
-            ControlsListWidget.this.minecraft.textRenderer.draw(this.name, n + 90 - ControlsListWidget.this.maxKeyNameLength, m + j / 2 - 9 / 2, 16777215);
-            this.resetButton.x = n + 190;
-            this.resetButton.y = m;
+            ControlsListWidget.this.minecraft.textRenderer.draw(this.name, k + 90 - ControlsListWidget.this.maxKeyNameLength, j + m / 2 - 9 / 2, 16777215);
+            this.resetButton.x = k + 190;
+            this.resetButton.y = j;
             this.resetButton.active = !this.keyBinding.isDefault();
-            this.resetButton.render(k, l, f);
-            this.keyBindingButton.x = n + 105;
-            this.keyBindingButton.y = m;
+            this.resetButton.render(n, o, f);
+            this.keyBindingButton.x = k + 105;
+            this.keyBindingButton.y = j;
             this.keyBindingButton.setMessage(this.keyBinding.getDisplayName());
             boolean bl3 = false;
             if (!this.keyBinding.isUnbound()) {
@@ -121,7 +131,12 @@ public class ControlsListWidget extends EntryListWidget<ControlsListWidget.C_625
                 this.keyBindingButton.setMessage(Formatting.RED + this.keyBindingButton.getMessage());
             }
 
-            this.keyBindingButton.render(k, l, f);
+            this.keyBindingButton.render(n, o, f);
+        }
+
+        @Override
+        public List<? extends GuiEventListener> children() {
+            return ImmutableList.of(this.keyBindingButton, this.resetButton);
         }
 
         @Override

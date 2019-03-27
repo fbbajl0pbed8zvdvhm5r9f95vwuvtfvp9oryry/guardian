@@ -111,18 +111,24 @@ public abstract class C_9800569<M extends C_3403949<M>, S extends C_3449060<M>> 
             }
 
             BlockState blockState2 = blockView3.getBlockState(this.f_5958409);
-            boolean bl = blockState2.hasAmbientOcclusion() && blockState2.m_5284400();
-            boolean bl2 = blockState.hasAmbientOcclusion() && blockState.m_5284400();
-            if (!bl && !bl2) {
-                return o;
-            }
-
-            VoxelShape voxelShape = bl ? blockState2.getOcclusionShape(blockView2, this.f_5958409) : VoxelShapes.empty();
-            VoxelShape voxelShape2 = bl2 ? blockState.getOcclusionShape(blockView2, this.f_2114883) : VoxelShapes.empty();
-            return VoxelShapes.adjacentSidesCoverSquare(voxelShape, voxelShape2, direction) ? 16 : o;
+            return m_2397827(blockView2, blockState2, this.f_5958409, blockState, this.f_2114883, direction, o);
         } else {
             return 0;
         }
+    }
+
+    public static int m_2397827(
+        BlockView blockView, BlockState blockState, BlockPos blockPos, BlockState blockState2, BlockPos blockPos2, Direction direction, int i
+    ) {
+        boolean bl = blockState.hasAmbientOcclusion() && blockState.m_5284400();
+        boolean bl2 = blockState2.hasAmbientOcclusion() && blockState2.m_5284400();
+        if (!bl && !bl2) {
+            return i;
+        }
+
+        VoxelShape voxelShape = bl ? blockState.getOcclusionShape(blockView, blockPos) : VoxelShapes.empty();
+        VoxelShape voxelShape2 = bl2 ? blockState2.getOcclusionShape(blockView, blockPos2) : VoxelShapes.empty();
+        return VoxelShapes.adjacentSidesCoverSquare(voxelShape, voxelShape2, direction) ? 16 : i;
     }
 
     @Override

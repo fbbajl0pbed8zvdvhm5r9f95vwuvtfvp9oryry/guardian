@@ -37,7 +37,6 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
     public GhastEntity(EntityType<? extends GhastEntity> entityType, World world) {
         super(entityType, world);
-        this.immuneToFire = true;
         this.xpDrop = 5;
         this.movementControl = new GhastEntity.MovementControl(this);
     }

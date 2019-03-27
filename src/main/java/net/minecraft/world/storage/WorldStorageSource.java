@@ -275,7 +275,7 @@ public class WorldStorageSource {
             throw new RuntimeException(iOException);
         }
 
-        Path path3 = path2.resolve(C_6865188.m_5831573(path2, string2));
+        Path path3 = path2.resolve(C_6865188.m_5831573(path2, string2, ".zip"));
 
         try (final ZipOutputStream zipOutputStream = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(path3)))) {
             final Path path4 = Paths.get(string);

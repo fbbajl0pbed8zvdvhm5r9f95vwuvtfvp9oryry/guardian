@@ -3,10 +3,14 @@ package net.minecraft.unmapped;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import java.io.File;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.block.state.BlockState;
@@ -48,6 +52,14 @@ public class C_6863048 extends C_6222595<C_3782396> {
         return this.m_7848075(predicate, blockPos, i, c_8566788).map(C_7624804::m_9336560).filter(predicate2).findFirst();
     }
 
+    public Optional<BlockPos> m_1575682(Predicate<C_4402181> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, C_6863048.C_8566788 c_8566788) {
+        return this.m_7848075(predicate, blockPos, i, c_8566788)
+            .map(C_7624804::m_9336560)
+            .sorted(Comparator.comparingDouble(blockPos2 -> blockPos2.squaredDistanceTo(blockPos)))
+            .filter(predicate2)
+            .findFirst();
+    }
+
     public Optional<BlockPos> m_9844144(Predicate<C_4402181> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i) {
         return this.m_7848075(predicate, blockPos, i, C_6863048.C_8566788.f_9773064)
             .filter(c_7624804 -> predicate2.test(c_7624804.m_9336560()))
@@ -67,6 +79,14 @@ public class C_6863048 extends C_6222595<C_3782396> {
                 c_7624804.m_0684193();
                 return c_7624804.m_9336560();
             });
+    }
+
+    public Optional<BlockPos> m_2937799(
+        Predicate<C_4402181> predicate, Predicate<BlockPos> predicate2, C_6863048.C_8566788 c_8566788, BlockPos blockPos, int i, Random random
+    ) {
+        List<C_7624804> list = this.m_7848075(predicate, blockPos, i, c_8566788).collect(Collectors.toList());
+        Collections.shuffle(list, random);
+        return list.stream().filter(c_7624804 -> predicate2.test(c_7624804.m_9336560())).findFirst().map(C_7624804::m_9336560);
     }
 
     public boolean m_4606701(BlockPos blockPos) {

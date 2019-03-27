@@ -93,6 +93,11 @@ public class C_9609197 extends C_3095931 {
     }
 
     @Override
+    public SoundEvent m_5837920() {
+        return SoundEvents.f_6233519;
+    }
+
+    @Override
     protected PathNavigation createNavigation(World world) {
         return new C_9609197.C_5945636(this, world);
     }

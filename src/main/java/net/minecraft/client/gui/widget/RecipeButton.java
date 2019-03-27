@@ -136,22 +136,5 @@ public class RecipeButton extends ButtonWidget {
     public int getWidth() {
         return 25;
     }
-
-    @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (i == 0 || i == 1) {
-            boolean bl = this.clicked(d, e);
-            if (bl) {
-                this.playDownSound(Minecraft.getInstance().getSoundManager());
-                if (i == 0) {
-                    this.onClick(d, e);
-                }
-
-                return true;
-            }
-        }
-
-        return false;
-    }
 }
 

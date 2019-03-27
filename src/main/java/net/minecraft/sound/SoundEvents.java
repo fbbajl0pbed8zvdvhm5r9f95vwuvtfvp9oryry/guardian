@@ -206,6 +206,7 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_END_PORTAL_SPAWN = m_5166394("block.end_portal.spawn");
     public static final SoundEvent ENTITY_EVOCATION_ILLAGER_AMBIENT = m_5166394("entity.evoker.ambient");
     public static final SoundEvent ENTITY_EVOCATION_ILLAGER_CAST_SPELL = m_5166394("entity.evoker.cast_spell");
+    public static final SoundEvent f_3594658 = m_5166394("entity.evoker.celebrate");
     public static final SoundEvent ENTITY_EVOCATION_ILLAGER_DEATH = m_5166394("entity.evoker.death");
     public static final SoundEvent ENTITY_EVOCATION_FANGS_ATTACK = m_5166394("entity.evoker_fangs.attack");
     public static final SoundEvent ENTITY_EVOCATION_ILLAGER_HURT = m_5166394("entity.evoker.hurt");
@@ -318,6 +319,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_HUSK_STEP = m_5166394("entity.husk.step");
     public static final SoundEvent f_6186929 = m_5166394("entity.ravager.ambient");
     public static final SoundEvent f_1182724 = m_5166394("entity.ravager.attack");
+    public static final SoundEvent f_6233519 = m_5166394("entity.ravager.celebrate");
     public static final SoundEvent f_8705546 = m_5166394("entity.ravager.death");
     public static final SoundEvent f_0741122 = m_5166394("entity.ravager.hurt");
     public static final SoundEvent f_4667548 = m_5166394("entity.ravager.step");
@@ -488,6 +490,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_PIG_SADDLE = m_5166394("entity.pig.saddle");
     public static final SoundEvent ENTITY_PIG_STEP = m_5166394("entity.pig.step");
     public static final SoundEvent f_2385588 = m_5166394("entity.pillager.ambient");
+    public static final SoundEvent f_9482481 = m_5166394("entity.pillager.celebrate");
     public static final SoundEvent f_2193189 = m_5166394("entity.pillager.death");
     public static final SoundEvent f_1021639 = m_5166394("entity.pillager.hurt");
     public static final SoundEvent BLOCK_PISTON_CONTRACT = m_5166394("block.piston.contract");
@@ -500,7 +503,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_PLAYER_ATTACK_WEAK = m_5166394("entity.player.attack.weak");
     public static final SoundEvent ENTITY_PLAYER_BIG_FALL = m_5166394("entity.player.big_fall");
     public static final SoundEvent ENTITY_PLAYER_BREATH = m_5166394("entity.player.breath");
-    public static final SoundEvent ENTITY_PLAYER_BURP = m_5166394("entity.player.burp");
+    public static final SoundEvent f_3085692 = m_5166394("entity.player.burp");
     public static final SoundEvent ENTITY_PLAYER_DEATH = m_5166394("entity.player.death");
     public static final SoundEvent ENTITY_PLAYER_HURT = m_5166394("entity.player.hurt");
     public static final SoundEvent ENTITY_PLAYER_HURT_DROWN = m_5166394("entity.player.hurt_drown");
@@ -697,6 +700,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_VEX_DEATH = m_5166394("entity.vex.death");
     public static final SoundEvent ENTITY_VEX_HURT = m_5166394("entity.vex.hurt");
     public static final SoundEvent ENTITY_VILLAGER_AMBIENT = m_5166394("entity.villager.ambient");
+    public static final SoundEvent f_7157396 = m_5166394("entity.villager.celebrate");
     public static final SoundEvent ENTITY_VILLAGER_DEATH = m_5166394("entity.villager.death");
     public static final SoundEvent ENTITY_VILLAGER_HURT = m_5166394("entity.villager.hurt");
     public static final SoundEvent ENTITY_VILLAGER_NO = m_5166394("entity.villager.no");
@@ -716,6 +720,7 @@ public class SoundEvents {
     public static final SoundEvent f_0299918 = m_5166394("entity.villager.work_toolsmith");
     public static final SoundEvent f_1931254 = m_5166394("entity.villager.work_weaponsmith");
     public static final SoundEvent ENTITY_VINDICATION_ILLAGER_AMBIENT = m_5166394("entity.vindicator.ambient");
+    public static final SoundEvent f_9072007 = m_5166394("entity.vindicator.celebrate");
     public static final SoundEvent ENTITY_VINDICATION_ILLAGER_DEATH = m_5166394("entity.vindicator.death");
     public static final SoundEvent ENTITY_VINDICATION_ILLAGER_HURT = m_5166394("entity.vindicator.hurt");
     public static final SoundEvent BLOCK_WATERLILY_PLACE = m_5166394("block.lily_pad.place");
@@ -733,6 +738,7 @@ public class SoundEvents {
     public static final SoundEvent WEATHER_RAIN = m_5166394("weather.rain");
     public static final SoundEvent WEATHER_RAIN_ABOVE = m_5166394("weather.rain.above");
     public static final SoundEvent ENTITY_WITCH_AMBIENT = m_5166394("entity.witch.ambient");
+    public static final SoundEvent f_7939901 = m_5166394("entity.witch.celebrate");
     public static final SoundEvent ENTITY_WITCH_DEATH = m_5166394("entity.witch.death");
     public static final SoundEvent ENTITY_WITCH_DRINK = m_5166394("entity.witch.drink");
     public static final SoundEvent ENTITY_WITCH_HURT = m_5166394("entity.witch.hurt");

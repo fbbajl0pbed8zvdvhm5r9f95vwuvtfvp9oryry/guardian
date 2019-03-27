@@ -17,18 +17,20 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
     private DimensionType dimension;
     private int maxPlayerCount;
     private WorldGeneratorType generatorType;
+    private int f_9620932;
     private boolean reducedDebugInfo;
 
     public LoginS2CPacket() {
     }
 
-    public LoginS2CPacket(int i, GameMode gameMode, boolean bl, DimensionType dimensionType, int j, WorldGeneratorType worldGeneratorType, boolean bl2) {
+    public LoginS2CPacket(int i, GameMode gameMode, boolean bl, DimensionType dimensionType, int j, WorldGeneratorType worldGeneratorType, int k, boolean bl2) {
         this.gameVersion = i;
         this.dimension = dimensionType;
         this.gameMode = gameMode;
         this.maxPlayerCount = j;
         this.hardcore = bl;
         this.generatorType = worldGeneratorType;
+        this.f_9620932 = k;
         this.reducedDebugInfo = bl2;
     }
 
@@ -46,6 +48,7 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
             this.generatorType = WorldGeneratorType.DEFAULT;
         }
 
+        this.f_9620932 = packetByteBuf.readVarInt();
         this.reducedDebugInfo = packetByteBuf.readBoolean();
     }
 
@@ -61,6 +64,7 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeInt(this.dimension.getId());
         packetByteBuf.writeByte(this.maxPlayerCount);
         packetByteBuf.writeString(this.generatorType.getKey());
+        packetByteBuf.writeVarInt(this.f_9620932);
         packetByteBuf.writeBoolean(this.reducedDebugInfo);
     }
 
@@ -91,6 +95,11 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Environment(EnvType.CLIENT)
     public WorldGeneratorType getGeneratorType() {
         return this.generatorType;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_0719120() {
+        return this.f_9620932;
     }
 
     @Environment(EnvType.CLIENT)

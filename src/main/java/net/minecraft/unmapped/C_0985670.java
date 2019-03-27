@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 
@@ -42,6 +43,11 @@ public class C_0985670<E extends LivingEntity> extends C_2956943<E> {
     }
 
     @Override
+    protected boolean m_7346737(long l) {
+        return false;
+    }
+
+    @Override
     protected void m_2832564(ServerWorld serverWorld, E livingEntity, long l) {
         this.f_5846719.m_3370017(this.f_7496522);
         this.f_3701220.m_7252948(this.f_7496522, serverWorld, livingEntity, l);
@@ -66,7 +72,11 @@ public class C_0985670<E extends LivingEntity> extends C_2956943<E> {
 
     @Override
     public String toString() {
-        return this.getClass().getSimpleName() + "[" + this.f_7496522 + "]";
+        Set<? extends C_2956943<? super E>> set = this.f_7496522
+            .m_7673117()
+            .filter(c_2956943 -> c_2956943.m_4485686() == C_2956943.C_1099498.f_1230579)
+            .collect(Collectors.toSet());
+        return "(" + this.getClass().getSimpleName() + "): " + set;
     }
 
     enum C_3436528 {

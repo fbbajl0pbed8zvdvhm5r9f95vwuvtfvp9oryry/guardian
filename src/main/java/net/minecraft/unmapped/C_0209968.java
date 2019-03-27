@@ -5,11 +5,19 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 
 public abstract class C_0209968<E extends LivingEntity> {
-    private final int f_0317200 = 10;
+    private final int f_0317200;
     protected long f_3951183;
 
+    public C_0209968(int i) {
+        this.f_0317200 = i;
+    }
+
+    public C_0209968() {
+        this(10);
+    }
+
     public boolean m_4171322(ServerWorld serverWorld, E livingEntity) {
-        return serverWorld.getTime() - this.f_3951183 >= 10L;
+        return serverWorld.getTime() - this.f_3951183 >= this.f_0317200;
     }
 
     public abstract void m_6918443(ServerWorld serverWorld, E livingEntity);

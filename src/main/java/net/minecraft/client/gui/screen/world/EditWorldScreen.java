@@ -104,7 +104,7 @@ public class EditWorldScreen extends Screen {
         this.searchField.setText(string);
         this.searchField.setResponder(stringx -> this.f_1862906.active = !stringx.trim().isEmpty());
         this.children.add(this.searchField);
-        this.m_2748959(this.searchField);
+        this.m_6584723(this.searchField);
     }
 
     @Override

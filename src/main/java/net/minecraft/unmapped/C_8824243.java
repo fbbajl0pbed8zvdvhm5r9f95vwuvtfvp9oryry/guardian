@@ -49,9 +49,7 @@ public abstract class C_8824243 extends Feature<FlowerConfiguration> {
     private boolean m_0532222(WorldAccess worldAccess, BlockPos blockPos, Random random) {
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState = worldAccess.getBlockState(blockPos2);
-        return blockState.getBlock() == Blocks.GRASS_PATH
-            ? random.nextBoolean()
-            : Block.isFaceFull(blockState.getCollisionShape(worldAccess, blockPos2), Direction.UP);
+        return blockState.getBlock() == Blocks.GRASS_PATH ? random.nextBoolean() : Block.m_2291999(blockState, worldAccess, blockPos2, Direction.UP);
     }
 
     private void m_6020720(WorldAccess worldAccess, BlockPos blockPos, Random random) {

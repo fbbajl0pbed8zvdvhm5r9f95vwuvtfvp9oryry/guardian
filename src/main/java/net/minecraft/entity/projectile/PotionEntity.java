@@ -95,13 +95,9 @@ public class PotionEntity extends ThrownEntity implements C_5517963 {
             if (hitResult.getType() == HitResult.Type.BLOCK && bl) {
                 BlockHitResult blockHitResult = (BlockHitResult)hitResult;
                 Direction direction = blockHitResult.getFace();
-                BlockPos blockPos = blockHitResult.getPos();
-                BlockState blockState = this.world.getBlockState(blockPos);
-                if (blockState.getBlock() == Blocks.FIRE) {
-                    blockPos = blockPos.offset(direction);
-                }
-
+                BlockPos blockPos = blockHitResult.getPos().offset(direction);
                 this.extinguishFire(blockPos, direction);
+                this.extinguishFire(blockPos.offset(direction.getOpposite()), direction);
 
                 for (Direction direction2 : Direction.Plane.HORIZONTAL) {
                     this.extinguishFire(blockPos.offset(direction2), direction2);

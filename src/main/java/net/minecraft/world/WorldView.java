@@ -57,6 +57,7 @@ public interface WorldView extends BlockBiomeView {
     @Nullable
     ChunkAccess m_4529093(int i, int j, ChunkStatus chunkStatus, boolean bl);
 
+    @Deprecated
     boolean isChunkLoaded(int i, int j);
 
     BlockPos getHeight(HeightMap.Type type, BlockPos blockPos);
@@ -257,14 +258,17 @@ public interface WorldView extends BlockBiomeView {
         }
     }
 
+    @Deprecated
     default boolean isChunkLoaded(BlockPos blockPos) {
         return this.isChunkLoaded(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
 
+    @Deprecated
     default boolean isAreaLoaded(BlockPos blockPos, BlockPos blockPos2) {
         return this.isAreaLoaded(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
     }
 
+    @Deprecated
     default boolean isAreaLoaded(int i, int j, int k, int l, int m, int n) {
         if (m >= 0 && j < 256) {
             i >>= 4;

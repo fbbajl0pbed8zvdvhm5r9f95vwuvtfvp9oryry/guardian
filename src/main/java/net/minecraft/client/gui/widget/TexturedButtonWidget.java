@@ -12,13 +12,27 @@ public class TexturedButtonWidget extends C_0818095 {
     private final Identifier texture;
     private final int u;
     private final int v;
+    private final int f_0238509;
     private final int hoveredOffsetV;
+    private final int f_0050946;
 
     public TexturedButtonWidget(int i, int j, int k, int l, int m, int n, int o, Identifier identifier, C_0818095.C_6298894 c_6298894) {
-        super(i, j, k, l, "", c_6298894);
+        this(i, j, k, l, m, n, o, identifier, 256, 256, c_6298894);
+    }
+
+    public TexturedButtonWidget(int i, int j, int k, int l, int m, int n, int o, Identifier identifier, int p, int q, C_0818095.C_6298894 c_6298894) {
+        this(i, j, k, l, m, n, o, identifier, p, q, c_6298894, "");
+    }
+
+    public TexturedButtonWidget(
+        int i, int j, int k, int l, int m, int n, int o, Identifier identifier, int p, int q, C_0818095.C_6298894 c_6298894, String string
+    ) {
+        super(i, j, k, l, string, c_6298894);
+        this.hoveredOffsetV = p;
+        this.f_0050946 = q;
         this.u = m;
         this.v = n;
-        this.hoveredOffsetV = o;
+        this.f_0238509 = o;
         this.texture = identifier;
     }
 
@@ -34,10 +48,10 @@ public class TexturedButtonWidget extends C_0818095 {
         GlStateManager.disableDepthTest();
         int k = this.v;
         if (this.isHovered()) {
-            k += this.hoveredOffsetV;
+            k += this.f_0238509;
         }
 
-        this.blit(this.x, this.y, this.u, k, this.width, this.height);
+        blit(this.x, this.y, this.u, k, this.width, this.height, this.hoveredOffsetV, this.f_0050946);
         GlStateManager.enableDepthTest();
     }
 }

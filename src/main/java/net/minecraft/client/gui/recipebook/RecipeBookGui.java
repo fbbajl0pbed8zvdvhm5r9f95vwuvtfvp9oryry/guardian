@@ -112,6 +112,11 @@ public class RecipeBookGui extends GuiElement implements Widget, GuiEventListene
         this.updateTabs();
     }
 
+    @Override
+    public boolean isPartOfFocusCycle() {
+        return false;
+    }
+
     protected void m_9069774() {
         this.filterButton.setTexture(152, 41, 28, 18, RECIPE_BOOK_LOCATION);
     }

@@ -46,7 +46,11 @@ public abstract class IllagerSpellcaster extends IllagerEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public IllagerEntity.ArmPosition getArmPosition() {
-        return this.isCastingSpell() ? IllagerEntity.ArmPosition.SPELLCASTING : IllagerEntity.ArmPosition.CROSSED;
+        if (this.isCastingSpell()) {
+            return IllagerEntity.ArmPosition.SPELLCASTING;
+        } else {
+            return this.m_2060426() ? IllagerEntity.ArmPosition.f_2216569 : IllagerEntity.ArmPosition.CROSSED;
+        }
     }
 
     public boolean isCastingSpell() {

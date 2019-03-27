@@ -82,10 +82,11 @@ public class ClientWorld extends World {
         ClientPlayNetworkHandler clientPlayNetworkHandler,
         WorldSettings worldSettings,
         DimensionType dimensionType,
+        int i,
         C_5142493 c_5142493,
         WorldRenderer worldRenderer
     ) {
-        super(new WorldData(worldSettings, "MpServer"), dimensionType, (world, dimension) -> new ClientChunkCache((ClientWorld)world), c_5142493, true);
+        super(new WorldData(worldSettings, "MpServer"), dimensionType, (world, dimension) -> new ClientChunkCache((ClientWorld)world, i), c_5142493, true);
         this.networkHandler = clientPlayNetworkHandler;
         this.worldRenderer = worldRenderer;
         this.setSpawnPoint(new BlockPos(8, 64, 8));
@@ -362,7 +363,7 @@ public class ClientWorld extends World {
             fluidState.randomDisplayTick(this, mutable, random);
             ParticleOptions particleOptions = fluidState.getDripParticle();
             if (particleOptions != null && this.random.nextInt(10) == 0) {
-                boolean bl2 = Block.isFaceFull(blockState.getCollisionShape(this, mutable), Direction.DOWN);
+                boolean bl2 = Block.m_2291999(blockState, this, mutable, Direction.DOWN);
                 BlockPos blockPos = mutable.down();
                 this.addDripParticles(blockPos, this.getBlockState(blockPos), particleOptions, bl2);
             }

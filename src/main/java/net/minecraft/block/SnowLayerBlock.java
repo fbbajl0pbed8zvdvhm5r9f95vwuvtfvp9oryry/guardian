@@ -9,7 +9,6 @@ import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -72,9 +71,7 @@ public class SnowLayerBlock extends Block {
         BlockState blockState2 = worldView.getBlockState(blockPos.down());
         Block block = blockState2.getBlock();
         return block != Blocks.ICE && block != Blocks.PACKED_ICE && block != Blocks.BARRIER
-            ? Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos.down()), Direction.UP)
-                || blockState2.is(BlockTags.LEAVES)
-                || block == this && blockState2.get(LAYERS) == 8
+            ? Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos.down()), Direction.UP) || block == this && blockState2.get(LAYERS) == 8
             : false;
     }
 

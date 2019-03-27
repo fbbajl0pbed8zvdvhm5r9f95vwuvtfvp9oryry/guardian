@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BellBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
@@ -10,16 +11,20 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BellAttachment;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.unmapped.C_2273071;
+import net.minecraft.unmapped.C_9625670;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
@@ -63,13 +68,19 @@ public class BellBlock extends BlockWithBlockEntity {
         return this.m_1510718(world, blockState, world.getBlockEntity(blockPos), blockHitResult);
     }
 
-    private boolean m_1510718(World world, BlockState blockState, @Nullable BlockEntity blockEntity, BlockHitResult blockHitResult) {
+    public boolean m_1510718(World world, BlockState blockState, @Nullable BlockEntity blockEntity, BlockHitResult blockHitResult) {
         Direction direction = blockHitResult.getFace();
-        if (!world.isClient
-            && blockEntity instanceof BellBlockEntity
-            && this.m_3565588(blockState, direction, blockHitResult.getFacePos().y - blockHitResult.getPos().getY())) {
+        BlockPos blockPos = blockHitResult.getPos();
+        if (!world.isClient && blockEntity instanceof BellBlockEntity && this.m_3565588(blockState, direction, blockHitResult.getFacePos().y - blockPos.getY())
+            )
+         {
             ((BellBlockEntity)blockEntity).onRing(direction);
-            this.m_7270402(world, blockHitResult.getPos());
+            this.m_7270402(world, blockPos);
+            if (world instanceof ServerWorld) {
+                List<LivingEntity> list = world.m_8025410(LivingEntity.class, new Box(blockPos).grown(64.0, 12.0, 64.0));
+                list.forEach(livingEntity -> livingEntity.m_2916169().m_4814735(C_9625670.f_6517305, world.getTime()));
+            }
+
             return true;
         } else {
             return false;
@@ -149,11 +160,11 @@ public class BellBlock extends BlockWithBlockEntity {
             }
         } else {
             boolean bl = axis == Direction.Axis.X
-                    && this.m_3912010(world.getBlockState(blockPos.west()), world, blockPos.west(), Direction.EAST)
-                    && this.m_3912010(world.getBlockState(blockPos.east()), world, blockPos.east(), Direction.WEST)
+                    && m_2291999(world.getBlockState(blockPos.west()), world, blockPos.west(), Direction.EAST)
+                    && m_2291999(world.getBlockState(blockPos.east()), world, blockPos.east(), Direction.WEST)
                 || axis == Direction.Axis.Z
-                    && this.m_3912010(world.getBlockState(blockPos.north()), world, blockPos.north(), Direction.SOUTH)
-                    && this.m_3912010(world.getBlockState(blockPos.south()), world, blockPos.south(), Direction.NORTH);
+                    && m_2291999(world.getBlockState(blockPos.north()), world, blockPos.north(), Direction.SOUTH)
+                    && m_2291999(world.getBlockState(blockPos.south()), world, blockPos.south(), Direction.NORTH);
             BlockState blockState2 = this.defaultState()
                 .set(FACING, direction.getOpposite())
                 .set(ATTACHMENT, bl ? BellAttachment.f_4367352 : BellAttachment.f_7572337);
@@ -163,10 +174,6 @@ public class BellBlock extends BlockWithBlockEntity {
         }
 
         return null;
-    }
-
-    private boolean m_3912010(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, Direction direction) {
-        return isFaceFull(blockState.getCollisionShape(worldAccess, blockPos), direction) && !isExceptionForPlacement(blockState.getBlock());
     }
 
     @Override
@@ -180,13 +187,13 @@ public class BellBlock extends BlockWithBlockEntity {
         }
 
         if (direction.getAxis() == blockState.get(FACING).getAxis()) {
-            if (bellAttachment == BellAttachment.f_4367352 && !this.m_3912010(blockState2, worldAccess, blockPos2, direction)) {
+            if (bellAttachment == BellAttachment.f_4367352 && !m_2291999(blockState2, worldAccess, blockPos2, direction)) {
                 return blockState.set(ATTACHMENT, BellAttachment.f_7572337).set(FACING, direction.getOpposite());
             }
 
             if (bellAttachment == BellAttachment.f_7572337
                 && direction2.getOpposite() == direction
-                && this.m_3912010(blockState2, worldAccess, blockPos2, blockState.get(FACING))) {
+                && m_2291999(blockState2, worldAccess, blockPos2, blockState.get(FACING))) {
                 return blockState.set(ATTACHMENT, BellAttachment.f_4367352);
             }
         }
@@ -196,16 +203,7 @@ public class BellBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        Direction direction = m_4288658(blockState).getOpposite();
-        BlockPos blockPos2 = blockPos.offset(direction);
-        BlockState blockState2 = worldView.getBlockState(blockPos2);
-        Block block = blockState2.getBlock();
-        if (isExceptionForPlacement(block)) {
-            return false;
-        }
-
-        boolean bl = Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), direction.getOpposite());
-        return direction == Direction.UP ? block == Blocks.HOPPER || bl : !isExceptionForAttachment(block) && bl;
+        return FaceAttachedHorizontalFacingBlock.m_6250367(worldView, blockPos, m_4288658(blockState).getOpposite());
     }
 
     private static Direction m_4288658(BlockState blockState) {

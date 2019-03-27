@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.unmapped.C_0818095;
 
 @Environment(EnvType.CLIENT)
@@ -11,7 +12,14 @@ public class LockButtonWidget extends C_0818095 {
     private boolean locked;
 
     public LockButtonWidget(int i, int j, C_0818095.C_6298894 c_6298894) {
-        super(i, j, 20, 20, "", c_6298894);
+        super(i, j, 20, 20, I18n.translate("narrator.button.difficulty_lock"), c_6298894);
+    }
+
+    @Override
+    protected String getNarrationMessage() {
+        return super.getNarrationMessage()
+            + ". "
+            + (this.isLocked() ? I18n.translate("narrator.button.difficulty_lock.locked") : I18n.translate("narrator.button.difficulty_lock.unlocked"));
     }
 
     public boolean isLocked() {

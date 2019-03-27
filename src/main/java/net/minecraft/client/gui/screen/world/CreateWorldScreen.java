@@ -170,7 +170,7 @@ public class CreateWorldScreen extends Screen {
             new C_0818095(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel"), c_0818095 -> this.minecraft.openScreen(this.parent))
         );
         this.setScreen(this.moreOptionsOpen);
-        this.m_2748959(this.displayNameField);
+        this.m_6584723(this.displayNameField);
         this.getSaveDirectoryName();
         this.updateSettingsLabels();
     }
@@ -182,12 +182,12 @@ public class CreateWorldScreen extends Screen {
         }
 
         try {
-            this.worldSaveName = C_6865188.m_5831573(this.minecraft.getWorldStorageSource().m_4027237(), this.worldSaveName);
+            this.worldSaveName = C_6865188.m_5831573(this.minecraft.getWorldStorageSource().m_4027237(), this.worldSaveName, "");
         } catch (Exception exception) {
             this.worldSaveName = "World";
 
             try {
-                this.worldSaveName = C_6865188.m_5831573(this.minecraft.getWorldStorageSource().m_4027237(), this.worldSaveName);
+                this.worldSaveName = C_6865188.m_5831573(this.minecraft.getWorldStorageSource().m_4027237(), this.worldSaveName, "");
             } catch (Exception exception2) {
                 throw new RuntimeException("Could not create save folder", exception2);
             }

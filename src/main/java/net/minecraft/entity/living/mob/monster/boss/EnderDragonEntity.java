@@ -89,7 +89,6 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         this.parts = new EnderDragonPart[]{this.head, this.neck, this.body, this.tailBase, this.tailMiddle, this.tailEnd, this.rightWing, this.leftWing};
         this.setHealth(this.getMaxHealth());
         this.noClip = true;
-        this.immuneToFire = true;
         this.ignoreCameraFrustum = true;
         if (!world.isClient && world.dimension instanceof TheEndDimension) {
             this.fight = ((TheEndDimension)world.dimension).getDragonFight();

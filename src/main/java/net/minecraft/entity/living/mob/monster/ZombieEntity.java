@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoField;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -68,7 +69,8 @@ public class ZombieEntity extends MonsterEntity {
     private static final DataAttribute<Boolean> BABY = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> TYPE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Boolean> CONVERTING_IN_WATER = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
-    private final BreakDoorGoal breakDoorGoal = new BreakDoorGoal(this);
+    private static final Predicate<Difficulty> f_8435494 = difficulty -> difficulty == Difficulty.HARD;
+    private final BreakDoorGoal breakDoorGoal = new BreakDoorGoal(this, f_8435494);
     private boolean canBreakDoors;
     private int inWaterTime;
     private int ticksUntilWaterConversion;

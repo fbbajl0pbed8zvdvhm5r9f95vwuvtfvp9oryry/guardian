@@ -5,7 +5,6 @@ import java.util.Objects;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -18,12 +17,10 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
-import net.minecraft.unmapped.C_2273071;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
@@ -196,16 +193,10 @@ public final class NaturalSpawner {
                 case ON_GROUND:
                 default:
                     BlockState blockState2 = worldView.getBlockState(blockPos3);
-                    if (!Block.isFaceFull(blockState2.m_5027221(worldView, blockPos3, C_2273071.m_3265165()), Direction.UP)
-                        && !SpawnPlacement.isValidBlock(entityType, blockState2)) {
-                        return false;
-                    } else {
-                        Block block = blockState2.getBlock();
-                        boolean bl = block != Blocks.BEDROCK && block != Blocks.BARRIER;
-                        return bl
-                            && canSpawnInside(worldView, blockPos, blockState, fluidState)
+                    return !blockState2.canSpawn(worldView, blockPos3, entityType)
+                        ? false
+                        : canSpawnInside(worldView, blockPos, blockState, fluidState)
                             && canSpawnInside(worldView, blockPos2, worldView.getBlockState(blockPos2), worldView.getFluidState(blockPos2));
-                    }
             }
         } else {
             return false;

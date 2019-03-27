@@ -6,6 +6,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -14,7 +15,7 @@ import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
 import net.minecraft.client.gui.screen.options.OptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.LanguageButton;
+import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.realms.RealmsBridge;
@@ -25,6 +26,7 @@ import net.minecraft.text.StringUtils;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
 import net.minecraft.unmapped.C_7960165;
+import net.minecraft.unmapped.C_8068111;
 import net.minecraft.unmapped.C_9169016;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
@@ -35,7 +37,9 @@ import net.minecraft.world.storage.WorldStorageSource;
 public class TitleScreen extends Screen {
     public static final C_9169016 f_3637898 = new C_9169016(new Identifier("textures/gui/title/background/panorama"));
     private static final Identifier f_7357553 = new Identifier("textures/gui/title/background/panorama_overlay.png");
+    private static final Identifier f_4583826 = new Identifier("textures/gui/accessibility.png");
     private final boolean f_0755202;
+    @Nullable
     private String splashText;
     private C_0818095 f_1210240;
     private C_0818095 buttonResetDemo;
@@ -108,7 +112,10 @@ public class TitleScreen extends Screen {
 
     @Override
     protected void init() {
-        this.splashText = this.minecraft.m_0342558().m_3683814();
+        if (this.splashText == null) {
+            this.splashText = this.minecraft.m_0342558().m_3683814();
+        }
+
         this.copyrightTextWidth = this.font.getWidth("Copyright Mojang AB. Do not distribute!");
         this.copyrightTextX = this.width - this.copyrightTextWidth - 2;
         int i = 24;
@@ -120,10 +127,19 @@ public class TitleScreen extends Screen {
         }
 
         this.addButton(
-            new LanguageButton(
+            new TexturedButtonWidget(
                 this.width / 2 - 124,
                 j + 72 + 12,
-                c_0818095 -> this.minecraft.openScreen(new LanguageOptionsScreen(this, this.minecraft.options, this.minecraft.getLanguageManager()))
+                20,
+                20,
+                0,
+                106,
+                20,
+                C_0818095.WIDGETS_LOCATION,
+                256,
+                256,
+                c_0818095 -> this.minecraft.openScreen(new LanguageOptionsScreen(this, this.minecraft.options, this.minecraft.getLanguageManager())),
+                I18n.translate("narrator.button.language")
             )
         );
         this.f_1210240 = this.addButton(
@@ -137,6 +153,22 @@ public class TitleScreen extends Screen {
             )
         );
         this.addButton(new C_0818095(this.width / 2 + 2, j + 72 + 12, 98, 20, I18n.translate("menu.quit"), c_0818095 -> this.minecraft.stop()));
+        this.addButton(
+            new TexturedButtonWidget(
+                this.width / 2 + 104,
+                j + 72 + 12,
+                20,
+                20,
+                0,
+                0,
+                20,
+                f_4583826,
+                32,
+                64,
+                c_0818095 -> this.minecraft.openScreen(new C_8068111(this, this.minecraft.options)),
+                I18n.translate("narrator.button.accessibility")
+            )
+        );
         synchronized (this.threadedLock) {
             this.outdatedGpuTextWidth = this.font.getWidth(this.outdatedGpuWarning);
             this.warningTextWidth = this.font.getWidth(this.warningInfo);
@@ -279,14 +311,17 @@ public class TitleScreen extends Screen {
 
             this.minecraft.getTextureManager().bind(EDITION_LOCATION);
             blit(l + 88, 67, 0.0F, 0.0F, 98, 14, 128.0F, 16.0F);
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef(this.width / 2 + 90, 70.0F, 0.0F);
-            GlStateManager.rotatef(-20.0F, 0.0F, 0.0F, 1.0F);
-            float o = 1.8F - MathHelper.abs(MathHelper.sin((float)(Utils.getTimeMillis() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
-            o = o * 100.0F / (this.font.getWidth(this.splashText) + 32);
-            GlStateManager.scalef(o, o, o);
-            this.drawCenteredString(this.font, this.splashText, 0, -8, 16776960 | n);
-            GlStateManager.popMatrix();
+            if (this.splashText != null) {
+                GlStateManager.pushMatrix();
+                GlStateManager.translatef(this.width / 2 + 90, 70.0F, 0.0F);
+                GlStateManager.rotatef(-20.0F, 0.0F, 0.0F, 1.0F);
+                float o = 1.8F - MathHelper.abs(MathHelper.sin((float)(Utils.getTimeMillis() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
+                o = o * 100.0F / (this.font.getWidth(this.splashText) + 32);
+                GlStateManager.scalef(o, o, o);
+                this.drawCenteredString(this.font, this.splashText, 0, -8, 16776960 | n);
+                GlStateManager.popMatrix();
+            }
+
             String string = "Minecraft " + SharedConstants.m_0171173().getName();
             if (this.minecraft.isDemo()) {
                 string = string + " Demo";

@@ -33,6 +33,11 @@ public class ConfirmScreen extends Screen {
     }
 
     @Override
+    public String getNarrationMessage() {
+        return super.getNarrationMessage() + ". " + this.description.getString();
+    }
+
+    @Override
     protected void init() {
         super.init();
         this.addButton(

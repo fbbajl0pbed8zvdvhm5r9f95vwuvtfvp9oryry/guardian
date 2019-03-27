@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.openal.AL10;
+import org.lwjgl.openal.ALC10;
 
 @Environment(EnvType.CLIENT)
 public class C_1255463 {
@@ -33,6 +34,33 @@ public class C_1255463 {
         int i = AL10.alGetError();
         if (i != 0) {
             f_9629926.error("{}: {}", string, m_3138640(i));
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private static String m_2541187(int i) {
+        switch (i) {
+            case 40961:
+                return "Invalid device.";
+            case 40962:
+                return "Invalid context.";
+            case 40963:
+                return "Illegal enum.";
+            case 40964:
+                return "Invalid value.";
+            case 40965:
+                return "Unable to allocate memory.";
+            default:
+                return "An unrecognized error occurred.";
+        }
+    }
+
+    static boolean m_8948016(long l, String string) {
+        int i = ALC10.alcGetError(l);
+        if (i != 0) {
+            f_9629926.error("{}{}: {}", string, l, m_2541187(i));
             return true;
         } else {
             return false;

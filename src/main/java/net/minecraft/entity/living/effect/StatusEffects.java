@@ -94,7 +94,7 @@ public class StatusEffects {
 
         @Override
         public void apply(LivingEntity livingEntity, int i) {
-            if (livingEntity instanceof ServerPlayerEntity) {
+            if (livingEntity instanceof ServerPlayerEntity && !livingEntity.isSpectator()) {
                 ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)livingEntity;
                 ServerWorld serverWorld = serverPlayerEntity.getServerWorld();
                 if (serverWorld.getDifficulty() == Difficulty.PEACEFUL) {
@@ -107,6 +107,7 @@ public class StatusEffects {
             }
         }
     });
+    public static final StatusEffect f_2952921 = m_2259573(32, "hero_of_the_village", new StatusEffect(C_3995554.f_4782797, 4521796));
 
     private static StatusEffect m_2259573(int i, String string, StatusEffect statusEffect) {
         return Registry.register(Registry.STATUS_EFFECT, i, string, statusEffect);

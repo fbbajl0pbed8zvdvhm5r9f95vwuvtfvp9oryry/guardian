@@ -10,7 +10,6 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
@@ -110,19 +109,7 @@ public class VineBlock extends Block {
 
     public static boolean canGrowOn(BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockState blockState = blockView.getBlockState(blockPos);
-        return Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), direction.getOpposite()) && !canGrowOn(blockState.getBlock());
-    }
-
-    protected static boolean canGrowOn(Block block) {
-        return block instanceof ShulkerBoxBlock
-            || block instanceof StainedGlassBlock
-            || block == Blocks.BEACON
-            || block == Blocks.CAULDRON
-            || block == Blocks.GLASS
-            || block == Blocks.PISTON
-            || block == Blocks.STICKY_PISTON
-            || block == Blocks.PISTON_HEAD
-            || block.is(BlockTags.WOODEN_TRAPDOORS);
+        return Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), direction.getOpposite());
     }
 
     private BlockState updateConnections(BlockState blockState, BlockView blockView, BlockPos blockPos) {

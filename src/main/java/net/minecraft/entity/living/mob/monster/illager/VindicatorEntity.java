@@ -1,9 +1,15 @@
 package net.minecraft.entity.living.mob.monster.illager;
 
+import com.google.common.collect.Maps;
 import java.util.EnumSet;
+import java.util.Map;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -17,14 +23,12 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
-import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -32,6 +36,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_1227692;
 import net.minecraft.unmapped.C_3095931;
 import net.minecraft.unmapped.C_3178861;
 import net.minecraft.unmapped.C_6558498;
@@ -41,6 +46,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class VindicatorEntity extends IllagerEntity {
+    private static final Predicate<Difficulty> f_9019586 = difficulty -> difficulty == Difficulty.NORMAL || difficulty == Difficulty.HARD;
     private boolean isJohnny;
 
     public VindicatorEntity(EntityType<? extends VindicatorEntity> entityType, World world) {
@@ -52,7 +58,6 @@ public class VindicatorEntity extends IllagerEntity {
         super.initGoals();
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new VindicatorEntity.C_3911882(this));
-        this.goalSelector.addGoal(2, new VindicatorEntity.C_6104869(this));
         this.goalSelector.addGoal(3, new C_3095931.C_3893138(this, 10.0F));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
         this.targetSelector.addGoal(1, new RevengeGoal(this, C_3095931.class).m_0133861());
@@ -85,7 +90,11 @@ public class VindicatorEntity extends IllagerEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public IllagerEntity.ArmPosition getArmPosition() {
-        return this.m_5066737() ? IllagerEntity.ArmPosition.ATTACKING : IllagerEntity.ArmPosition.CROSSED;
+        if (this.m_5066737()) {
+            return IllagerEntity.ArmPosition.ATTACKING;
+        } else {
+            return this.m_2060426() ? IllagerEntity.ArmPosition.f_2216569 : IllagerEntity.ArmPosition.CROSSED;
+        }
     }
 
     @Override
@@ -94,6 +103,11 @@ public class VindicatorEntity extends IllagerEntity {
         if (nbtCompound.contains("Johnny", 99)) {
             this.isJohnny = nbtCompound.getBoolean("Johnny");
         }
+    }
+
+    @Override
+    public SoundEvent m_5837920() {
+        return SoundEvents.f_9072007;
     }
 
     @Nullable
@@ -110,7 +124,9 @@ public class VindicatorEntity extends IllagerEntity {
 
     @Override
     protected void addRandomEquipment(LocalDifficulty localDifficulty) {
-        this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+        if (this.m_8653670() == null) {
+            this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+        }
     }
 
     @Override
@@ -149,42 +165,46 @@ public class VindicatorEntity extends IllagerEntity {
 
     @Override
     public void m_9948230(int i, boolean bl) {
+        C_1227692 c_1227692 = this.m_8653670();
+        int j = 1;
+        ItemStack itemStack;
+        if (i <= c_1227692.m_5663454(Difficulty.EASY)) {
+            itemStack = new ItemStack(Items.WOODEN_AXE);
+        } else if (i <= c_1227692.m_5663454(Difficulty.NORMAL)) {
+            itemStack = new ItemStack(Items.STONE_AXE);
+        } else {
+            itemStack = new ItemStack(Items.IRON_AXE);
+            j = 2;
+        }
+
+        boolean bl2 = this.random.nextFloat() <= c_1227692.m_8864744();
+        if (bl2) {
+            Map<Enchantment, Integer> map = Maps.newHashMap();
+            map.put(Enchantments.SHARPNESS, j);
+            EnchantmentHelper.setEnchantments(map, itemStack);
+        }
+
+        this.setEquipment(EquipmentSlot.MAIN_HAND, itemStack);
     }
 
     static class C_3911882 extends BreakDoorGoal {
         public C_3911882(MobEntity mobEntity) {
-            super(mobEntity, 6);
+            super(mobEntity, 6, VindicatorEntity.f_9019586);
             this.setControls(EnumSet.of(Goal.C_6614172.f_0740888));
         }
 
         @Override
         public boolean canStart() {
             VindicatorEntity vindicatorEntity = (VindicatorEntity)this.mob;
-            return this.mob.world.getDifficulty() == Difficulty.HARD && vindicatorEntity.m_4690971() && vindicatorEntity.m_7319228() && super.canStart();
+            Difficulty difficulty = this.mob.world.getDifficulty();
+            boolean bl = difficulty == Difficulty.NORMAL || difficulty == Difficulty.HARD;
+            return bl && vindicatorEntity.m_7319228() && super.canStart();
         }
 
         @Override
         public void start() {
             super.start();
             this.mob.m_8801491(0);
-        }
-    }
-
-    static class C_6104869 extends WanderThroughVillageAtNightGoal {
-        public C_6104869(PathFinderMobEntity pathFinderMobEntity) {
-            super(pathFinderMobEntity, 1.0, false, 2, () -> true);
-        }
-
-        @Override
-        public boolean canStart() {
-            VindicatorEntity vindicatorEntity = (VindicatorEntity)this.entity;
-            return vindicatorEntity.m_4690971() && vindicatorEntity.m_7319228() && super.canStart();
-        }
-
-        @Override
-        public void start() {
-            super.start();
-            this.entity.m_8801491(0);
         }
     }
 

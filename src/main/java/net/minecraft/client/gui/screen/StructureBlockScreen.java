@@ -219,7 +219,7 @@ public class StructureBlockScreen extends Screen {
         this.toggleShowAir();
         this.initialShowBoundingBox = this.structureBlock.showBoundingBox();
         this.toggleBoundingBox();
-        this.m_2748959(this.nameField);
+        this.m_6584723(this.nameField);
     }
 
     @Override

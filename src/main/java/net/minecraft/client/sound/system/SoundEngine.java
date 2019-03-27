@@ -84,16 +84,14 @@ public class SoundEngine {
     private synchronized void start() {
         if (!this.started) {
             try {
-                this.started = true;
                 this.f_1373231.m_7794083();
                 this.f_2346901.m_3748797();
                 this.f_2346901.m_1980130(this.options.getSoundCategoryVolume(SoundCategory.MASTER));
                 this.f_1935556.m_7476714(this.preloadQueue).thenRun(this.preloadQueue::clear);
+                this.started = true;
                 LOGGER.info(MARKER, "Sound engine started");
             } catch (RuntimeException runtimeException) {
                 LOGGER.error(MARKER, "Error starting SoundSystem. Turning off sounds & music", runtimeException);
-                this.options.setSoundCategoryVolume(SoundCategory.MASTER, 0.0F);
-                this.options.save();
             }
         }
     }
@@ -161,7 +159,15 @@ public class SoundEngine {
         this.listeners.remove(soundEventListener);
     }
 
-    public void tick() {
+    public void m_9315124(boolean bl) {
+        if (!bl) {
+            this.tick();
+        }
+
+        this.f_2564557.m_2840645();
+    }
+
+    private void tick() {
         this.ticks++;
 
         for (TickableSoundInstance tickableSoundInstance : this.tickableEvents) {
@@ -231,8 +237,6 @@ public class SoundEngine {
                 iterator2.remove();
             }
         }
-
-        this.f_2564557.m_2840645();
     }
 
     public boolean isPlaying(SoundInstance soundInstance) {
@@ -335,11 +339,15 @@ public class SoundEngine {
     }
 
     public void m_4551103() {
-        this.f_2564557.m_5003928(stream -> stream.forEach(C_8913799::m_6231607));
+        if (this.started) {
+            this.f_2564557.m_5003928(stream -> stream.forEach(C_8913799::m_6231607));
+        }
     }
 
     public void m_0593139() {
-        this.f_2564557.m_5003928(stream -> stream.forEach(C_8913799::m_5981672));
+        if (this.started) {
+            this.f_2564557.m_5003928(stream -> stream.forEach(C_8913799::m_5981672));
+        }
     }
 
     public void playLater(SoundInstance soundInstance, int i) {

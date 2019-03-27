@@ -2,8 +2,10 @@ package net.minecraft.entity.living.mob.monster;
 
 import java.util.List;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -27,6 +29,7 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
@@ -36,11 +39,14 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_0920805;
 import net.minecraft.unmapped.C_3095931;
 import net.minecraft.unmapped.C_4147749;
+import net.minecraft.unmapped.C_6558498;
 import net.minecraft.unmapped.C_7147563;
 import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class WitchEntity extends C_3095931 implements RangedAttackMob {
     private static final UUID DRINKING_SPEED_PENALTY_UUID = UUID.fromString("5CD17E52-A79A-43D3-A529-90FDE04B181E");
@@ -60,7 +66,9 @@ public class WitchEntity extends C_3095931 implements RangedAttackMob {
     @Override
     protected void initGoals() {
         super.initGoals();
-        this.f_2913377 = new C_0920805<>(this, C_3095931.class, true, livingEntity -> livingEntity != null && this.m_7319228());
+        this.f_2913377 = new C_0920805<>(
+            this, C_3095931.class, true, livingEntity -> livingEntity != null && this.m_7319228() && livingEntity.getType() != EntityType.WITCH
+        );
         this.f_0996659 = new C_4147749<>(this, PlayerEntity.class, 10, true, false, null);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 60, 10.0F));
@@ -173,6 +181,11 @@ public class WitchEntity extends C_3095931 implements RangedAttackMob {
         super.mobTick();
     }
 
+    @Override
+    public SoundEvent m_5837920() {
+        return SoundEvents.f_7939901;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -255,6 +268,18 @@ public class WitchEntity extends C_3095931 implements RangedAttackMob {
     @Override
     public boolean m_2709692() {
         return false;
+    }
+
+    @Nullable
+    @Override
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        if (c_6558498 == C_6558498.f_4203633) {
+            this.m_7608998(false);
+        }
+
+        return super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
     }
 }
 

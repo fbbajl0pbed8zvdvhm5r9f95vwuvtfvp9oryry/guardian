@@ -205,9 +205,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
     private BlockState getStateForFluid(World world, BlockState blockState, BlockPos blockPos) {
         FluidState fluidState = blockState.getFluidState();
-        return !fluidState.isEmpty() && !Block.isFaceFull(blockState.getCollisionShape(world, blockPos), Direction.UP)
-            ? fluidState.getLegacyBlockState()
-            : blockState;
+        return !fluidState.isEmpty() && !Block.m_2291999(blockState, world, blockPos, Direction.UP) ? fluidState.getLegacyBlockState() : blockState;
     }
 
     private static boolean isLand(Biome[] biomes, int i, int j, int k) {

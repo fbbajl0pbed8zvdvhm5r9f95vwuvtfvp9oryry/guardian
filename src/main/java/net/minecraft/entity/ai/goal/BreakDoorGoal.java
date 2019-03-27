@@ -1,20 +1,23 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.function.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.world.Difficulty;
 
 public class BreakDoorGoal extends AbstractDoorInteractGoal {
+    private final Predicate<Difficulty> f_5113094;
     protected int breakProgress;
     protected int previousBreakProgress = -1;
     protected int f_3072733 = -1;
 
-    public BreakDoorGoal(MobEntity mobEntity) {
+    public BreakDoorGoal(MobEntity mobEntity, Predicate<Difficulty> predicate) {
         super(mobEntity);
+        this.f_5113094 = predicate;
     }
 
-    public BreakDoorGoal(MobEntity mobEntity, int i) {
-        this(mobEntity);
+    public BreakDoorGoal(MobEntity mobEntity, int i, Predicate<Difficulty> predicate) {
+        this(mobEntity, predicate);
         this.f_3072733 = i;
     }
 
@@ -27,7 +30,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
         if (!super.canStart()) {
             return false;
         } else {
-            return !this.mob.world.getGameRules().getBoolean("mobGriefing") ? false : !this.m_7526704();
+            return !this.mob.world.getGameRules().getBoolean("mobGriefing") ? false : this.m_6428639(this.mob.world.getDifficulty()) && !this.m_7526704();
         }
     }
 
@@ -39,7 +42,10 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
 
     @Override
     public boolean shouldContinue() {
-        return this.breakProgress <= this.m_8351522() && !this.m_7526704() && this.doorPos.m_6350174(this.mob.m_1784731(), 2.0);
+        return this.breakProgress <= this.m_8351522()
+            && !this.m_7526704()
+            && this.doorPos.m_6350174(this.mob.m_1784731(), 2.0)
+            && this.m_6428639(this.mob.world.getDifficulty());
     }
 
     @Override
@@ -65,11 +71,15 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
             this.previousBreakProgress = i;
         }
 
-        if (this.breakProgress == this.m_8351522() && this.mob.world.getDifficulty() == Difficulty.HARD) {
+        if (this.breakProgress == this.m_8351522() && this.m_6428639(this.mob.world.getDifficulty())) {
             this.mob.world.removeBlock(this.doorPos);
             this.mob.world.doEvent(1021, this.doorPos, 0);
             this.mob.world.doEvent(2001, this.doorPos, Block.serialize(this.mob.world.getBlockState(this.doorPos)));
         }
+    }
+
+    private boolean m_6428639(Difficulty difficulty) {
+        return this.f_5113094.test(difficulty);
     }
 }
 

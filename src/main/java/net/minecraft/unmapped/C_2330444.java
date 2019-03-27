@@ -1,11 +1,13 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.Lists;
-import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.widget.EntryListWidget;
@@ -16,10 +18,8 @@ import net.minecraft.nbt.NbtString;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.source.BiomeSourceType;
-import org.apache.commons.lang3.ArrayUtils;
 
 @Environment(EnvType.CLIENT)
 public class C_2330444 extends Screen {
@@ -29,8 +29,7 @@ public class C_2330444 extends Screen {
         .filter(identifier -> Registry.CHUNK_GENERATOR_TYPE.getOrDefault(identifier).isPublic())
         .collect(Collectors.toList());
     private final CreateWorldScreen f_5124542;
-    private final List<Identifier> f_2340390 = Lists.newArrayList();
-    private final Identifier[] f_8693590 = new Identifier[Registry.BIOME.keySet().size()];
+    private final NbtCompound f_6768170;
     private C_2330444.C_1060512 f_7471771;
     private int f_3691505;
     private C_0818095 f_4765971;
@@ -38,64 +37,7 @@ public class C_2330444 extends Screen {
     public C_2330444(CreateWorldScreen createWorldScreen, NbtCompound nbtCompound) {
         super(new TranslatableText("createWorld.customize.buffet.title"));
         this.f_5124542 = createWorldScreen;
-        int i = 0;
-
-        for (Identifier identifier : Registry.BIOME.keySet()) {
-            this.f_8693590[i] = identifier;
-            i++;
-        }
-
-        Arrays.sort(this.f_8693590, (identifierx, identifier2) -> {
-            String string = Registry.BIOME.getOrDefault(identifierx).getName().getString();
-            String string2 = Registry.BIOME.getOrDefault(identifier2).getName().getString();
-            return string.compareTo(string2);
-        });
-        this.m_2487822(nbtCompound);
-    }
-
-    private void m_2487822(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("chunk_generator", 10) && nbtCompound.getCompound("chunk_generator").contains("type", 8)) {
-            Identifier identifier = new Identifier(nbtCompound.getCompound("chunk_generator").getString("type"));
-
-            for (int i = 0; i < f_3873140.size(); i++) {
-                if (f_3873140.get(i).equals(identifier)) {
-                    this.f_3691505 = i;
-                    break;
-                }
-            }
-        }
-
-        if (nbtCompound.contains("biome_source", 10) && nbtCompound.getCompound("biome_source").contains("biomes", 9)) {
-            NbtList nbtList = nbtCompound.getCompound("biome_source").getList("biomes", 8);
-
-            for (int j = 0; j < nbtList.size(); j++) {
-                this.f_2340390.add(new Identifier(nbtList.getString(j)));
-            }
-        }
-    }
-
-    private NbtCompound m_7559404() {
-        NbtCompound nbtCompound = new NbtCompound();
-        NbtCompound nbtCompound2 = new NbtCompound();
-        nbtCompound2.putString("type", Registry.BIOME_SOURCE_TYPE.getKey(BiomeSourceType.FIXED).toString());
-        NbtCompound nbtCompound3 = new NbtCompound();
-        NbtList nbtList = new NbtList();
-
-        for (Identifier identifier : this.f_2340390) {
-            nbtList.add(new NbtString(identifier.toString()));
-        }
-
-        nbtCompound3.put("biomes", nbtList);
-        nbtCompound2.put("options", nbtCompound3);
-        NbtCompound nbtCompound4 = new NbtCompound();
-        NbtCompound nbtCompound5 = new NbtCompound();
-        nbtCompound4.putString("type", f_3873140.get(this.f_3691505).toString());
-        nbtCompound5.putString("default_block", "minecraft:stone");
-        nbtCompound5.putString("default_fluid", "minecraft:water");
-        nbtCompound4.put("options", nbtCompound5);
-        nbtCompound.put("biome_source", nbtCompound2);
-        nbtCompound.put("chunk_generator", nbtCompound4);
-        return nbtCompound;
+        this.f_6768170 = nbtCompound;
     }
 
     @Override
@@ -133,11 +75,60 @@ public class C_2330444 extends Screen {
         this.addButton(
             new C_0818095(this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel"), c_0818095 -> this.minecraft.openScreen(this.f_5124542))
         );
+        this.m_2487822();
         this.m_3441902();
     }
 
+    private void m_2487822() {
+        if (this.f_6768170.contains("chunk_generator", 10) && this.f_6768170.getCompound("chunk_generator").contains("type", 8)) {
+            Identifier identifier = new Identifier(this.f_6768170.getCompound("chunk_generator").getString("type"));
+
+            for (int i = 0; i < f_3873140.size(); i++) {
+                if (f_3873140.get(i).equals(identifier)) {
+                    this.f_3691505 = i;
+                    break;
+                }
+            }
+        }
+
+        if (this.f_6768170.contains("biome_source", 10) && this.f_6768170.getCompound("biome_source").contains("biomes", 9)) {
+            NbtList nbtList = this.f_6768170.getCompound("biome_source").getList("biomes", 8);
+
+            for (int j = 0; j < nbtList.size(); j++) {
+                Identifier identifier2 = new Identifier(nbtList.getString(j));
+                this.f_7471771
+                    .setSelected(
+                        this.f_7471771.children().stream().filter(c_3043124 -> Objects.equals(c_3043124.f_2642462, identifier2)).findFirst().orElse(null)
+                    );
+            }
+        }
+
+        this.f_6768170.remove("chunk_generator");
+        this.f_6768170.remove("biome_source");
+    }
+
+    private NbtCompound m_7559404() {
+        NbtCompound nbtCompound = new NbtCompound();
+        NbtCompound nbtCompound2 = new NbtCompound();
+        nbtCompound2.putString("type", Registry.BIOME_SOURCE_TYPE.getKey(BiomeSourceType.FIXED).toString());
+        NbtCompound nbtCompound3 = new NbtCompound();
+        NbtList nbtList = new NbtList();
+        nbtList.add(new NbtString(this.f_7471771.getSelected().toString()));
+        nbtCompound3.put("biomes", nbtList);
+        nbtCompound2.put("options", nbtCompound3);
+        NbtCompound nbtCompound4 = new NbtCompound();
+        NbtCompound nbtCompound5 = new NbtCompound();
+        nbtCompound4.putString("type", f_3873140.get(this.f_3691505).toString());
+        nbtCompound5.putString("default_block", "minecraft:stone");
+        nbtCompound5.putString("default_fluid", "minecraft:water");
+        nbtCompound4.put("options", nbtCompound5);
+        nbtCompound.put("biome_source", nbtCompound2);
+        nbtCompound.put("chunk_generator", nbtCompound4);
+        return nbtCompound;
+    }
+
     public void m_3441902() {
-        this.f_4765971.active = !this.f_2340390.isEmpty();
+        this.f_4765971.active = this.f_7471771.getSelected() != null;
     }
 
     @Override
@@ -151,78 +142,57 @@ public class C_2330444 extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_1060512 extends EntryListWidget<C_2330444.C_9705940> {
+    class C_1060512 extends EntryListWidget<C_2330444.C_1060512.C_3043124> {
         private C_1060512() {
             super(C_2330444.this.minecraft, C_2330444.this.width, C_2330444.this.height, 80, C_2330444.this.height - 37, 16);
-
-            for (int i = 0; i < C_2330444.this.f_8693590.length; i++) {
-                this.add(C_2330444.this.new C_9705940());
-            }
+            Registry.BIOME
+                .keySet()
+                .stream()
+                .sorted(Comparator.comparing(identifier -> Registry.BIOME.getOrDefault(identifier).getName().getString()))
+                .forEach(identifier -> this.add(new C_2330444.C_1060512.C_3043124(identifier)));
         }
 
         @Override
-        protected boolean isSelectedItem(int i) {
-            return C_2330444.this.f_2340390.contains(C_2330444.this.f_8693590[i]);
-        }
-
-        @Override
-        public boolean isPartOfFocusCycle() {
-            return true;
-        }
-
-        @Override
-        protected boolean isFocused() {
+        protected boolean m_8025042() {
             return C_2330444.this.getFocused() == this;
         }
 
-        @Override
-        public void onFocusChanged(boolean bl) {
-            if (bl && C_2330444.this.f_2340390.isEmpty() && this.getItemCount() > 0) {
-                C_2330444.this.f_2340390.add(C_2330444.this.f_8693590[0]);
+        public void setSelected(@Nullable C_2330444.C_1060512.C_3043124 c_3043124) {
+            super.setSelected(c_3043124);
+            if (c_3043124 != null) {
+                NarratorChatListener.INSTANCE
+                    .m_5113231(new TranslatableText("narrator.select", Registry.BIOME.getOrDefault(c_3043124.f_2642462).getName().getString()).getString());
             }
         }
 
         @Override
-        protected void moveSelection(int i) {
-            if (C_2330444.this.f_2340390.size() == 1) {
-                C_2330444.this.f_2340390
-                    .set(
-                        0,
-                        C_2330444.this.f_8693590[MathHelper.clamp(
-                            ArrayUtils.indexOf(C_2330444.this.f_8693590, C_2330444.this.f_2340390.get(0)) + i, 0, this.getItemCount() - 1
-                        )]
-                    );
-                this.m_2598063(this.children().get(ArrayUtils.indexOf(C_2330444.this.f_8693590, C_2330444.this.f_2340390.get(0))));
-                C_2330444.this.m_3441902();
+        protected void m_5530595(int i) {
+            super.m_5530595(i);
+            C_2330444.this.m_3441902();
+        }
+
+        @Environment(EnvType.CLIENT)
+        class C_3043124 extends EntryListWidget.Entry<C_2330444.C_1060512.C_3043124> {
+            private final Identifier f_2642462;
+
+            public C_3043124(Identifier identifier) {
+                this.f_2642462 = identifier;
             }
-        }
-    }
 
-    @Environment(EnvType.CLIENT)
-    class C_9705940 extends EntryListWidget.Entry<C_2330444.C_9705940> {
-        private C_9705940() {
-        }
+            @Override
+            public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+                C_1060512.this.drawString(C_2330444.this.font, Registry.BIOME.getOrDefault(this.f_2642462).getName().getString(), k + 5, j + 2, 16777215);
+            }
 
-        @Override
-        public void render(int i, int j, int k, int l, boolean bl, float f) {
-            C_2330444.this.drawString(
-                C_2330444.this.font,
-                Registry.BIOME.getOrDefault(C_2330444.this.f_8693590[this.index]).getName().getString(),
-                this.getX() + 5,
-                this.getY() + 2,
-                16777215
-            );
-        }
-
-        @Override
-        public boolean mouseClicked(double d, double e, int i) {
-            if (i == 0) {
-                C_2330444.this.f_2340390.clear();
-                C_2330444.this.f_2340390.add(C_2330444.this.f_8693590[this.index]);
-                C_2330444.this.m_3441902();
-                return true;
-            } else {
-                return false;
+            @Override
+            public boolean mouseClicked(double d, double e, int i) {
+                if (i == 0) {
+                    C_1060512.this.setSelected(this);
+                    C_2330444.this.m_3441902();
+                    return true;
+                } else {
+                    return false;
+                }
             }
         }
     }

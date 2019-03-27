@@ -1,8 +1,10 @@
 package net.minecraft.client.gui.screen.options;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.options.GameOptions;
@@ -13,7 +15,6 @@ import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0040056;
 import net.minecraft.unmapped.C_0818095;
-import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class LanguageOptionsScreen extends Screen {
@@ -23,7 +24,6 @@ public class LanguageOptionsScreen extends Screen {
     private final LanguageManager languageManager;
     private C_0040056 f_3258648;
     private C_0818095 doneButton;
-    private int f_3718766 = -1;
 
     public LanguageOptionsScreen(Screen screen, GameOptions gameOptions, LanguageManager languageManager) {
         super(new TranslatableText("options.language"));
@@ -47,17 +47,15 @@ public class LanguageOptionsScreen extends Screen {
             )
         );
         this.doneButton = this.addButton(new C_0818095(this.width / 2 - 155 + 160, this.height - 38, 150, 20, I18n.translate("gui.done"), c_0818095 -> {
-            if (this.f_3718766 > -1) {
-                LanguageOptionsScreen.C_1427824 c_1427824 = this.languageSelectionListWidget.children().get(this.f_3718766);
-                if (!c_1427824.f_1822943.getCode().equals(this.languageManager.getLanguage().getCode())) {
-                    this.languageManager.setLanguage(c_1427824.f_1822943);
-                    this.options.language = c_1427824.f_1822943.getCode();
-                    this.minecraft.reloadResources();
-                    this.font.setBidirectional(this.languageManager.isBidirectional());
-                    this.doneButton.setMessage(I18n.translate("gui.done"));
-                    this.f_3258648.setMessage(Option.FORCE_UNICODE_FONT.m_1698520(this.options));
-                    this.options.save();
-                }
+            LanguageOptionsScreen.C_4364694.C_9317755 c_9317755 = this.languageSelectionListWidget.getSelected();
+            if (c_9317755 != null && !c_9317755.f_1822943.getCode().equals(this.languageManager.getLanguage().getCode())) {
+                this.languageManager.setLanguage(c_9317755.f_1822943);
+                this.options.language = c_9317755.f_1822943.getCode();
+                this.minecraft.reloadResources();
+                this.font.setBidirectional(this.languageManager.isBidirectional());
+                this.doneButton.setMessage(I18n.translate("gui.done"));
+                this.f_3258648.setMessage(Option.FORCE_UNICODE_FONT.m_1698520(this.options));
+                this.options.save();
             }
 
             this.minecraft.openScreen(this.parent);
@@ -78,88 +76,68 @@ public class LanguageOptionsScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    public class C_1427824 extends EntryListWidget.Entry<LanguageOptionsScreen.C_1427824> {
-        private final Language f_1822943;
-
-        public C_1427824(Language language) {
-            this.f_1822943 = language;
-        }
-
-        @Override
-        public void render(int i, int j, int k, int l, boolean bl, float f) {
-            LanguageOptionsScreen.this.font.setBidirectional(true);
-            LanguageOptionsScreen.this.drawCenteredString(
-                LanguageOptionsScreen.this.font, this.f_1822943.toString(), LanguageOptionsScreen.this.width / 2, this.getY() + 1, 16777215
-            );
-            LanguageOptionsScreen.this.font.setBidirectional(LanguageOptionsScreen.this.languageManager.getLanguage().isBidirectional());
-        }
-
-        @Override
-        public boolean mouseClicked(double d, double e, int i) {
-            if (i == 0) {
-                this.m_7925060();
-                return true;
-            } else {
-                return false;
-            }
-        }
-
-        private void m_7925060() {
-            LanguageOptionsScreen.this.f_3718766 = this.list.children().indexOf(this);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class C_4364694 extends EntryListWidget<LanguageOptionsScreen.C_1427824> {
+    class C_4364694 extends EntryListWidget<LanguageOptionsScreen.C_4364694.C_9317755> {
         public C_4364694(Minecraft minecraft) {
             super(minecraft, LanguageOptionsScreen.this.width, LanguageOptionsScreen.this.height, 32, LanguageOptionsScreen.this.height - 65 + 4, 18);
 
             for (Language language : LanguageOptionsScreen.this.languageManager.getLanguages()) {
-                LanguageOptionsScreen.C_1427824 c_1427824 = LanguageOptionsScreen.this.new C_1427824(language);
-                int i = this.add(c_1427824);
+                LanguageOptionsScreen.C_4364694.C_9317755 c_9317755 = new LanguageOptionsScreen.C_4364694.C_9317755(language);
+                this.add(c_9317755);
                 if (LanguageOptionsScreen.this.languageManager.getLanguage().getCode().equals(language.getCode())) {
-                    LanguageOptionsScreen.this.f_3718766 = i;
+                    this.setSelected(c_9317755);
                 }
             }
 
-            if (LanguageOptionsScreen.this.f_3718766 >= 0) {
-                this.centerScrollOn(LanguageOptionsScreen.this.f_3718766);
+            if (this.getSelected() != null) {
+                this.m_4719949(this.getSelected());
+            }
+        }
+
+        public void setSelected(@Nullable LanguageOptionsScreen.C_4364694.C_9317755 c_9317755) {
+            super.setSelected(c_9317755);
+            if (c_9317755 != null) {
+                NarratorChatListener.INSTANCE.m_5113231(new TranslatableText("narrator.select", c_9317755.f_1822943).getString());
             }
         }
 
         @Override
-        protected boolean isSelectedItem(int i) {
-            return i == LanguageOptionsScreen.this.f_3718766;
-        }
-
-        @Override
-        public boolean isPartOfFocusCycle() {
-            return true;
-        }
-
-        @Override
-        protected void moveSelection(int i) {
-            LanguageOptionsScreen.this.f_3718766 = MathHelper.clamp(LanguageOptionsScreen.this.f_3718766 + i, 0, this.getItemCount() - 1);
-            if (LanguageOptionsScreen.this.f_3718766 >= 0) {
-                this.m_2598063(this.children().get(LanguageOptionsScreen.this.f_3718766));
-            }
-        }
-
-        @Override
-        protected void renderBackground() {
+        protected void m_4049376() {
             LanguageOptionsScreen.this.renderBackground();
         }
 
         @Override
-        public void onFocusChanged(boolean bl) {
-            if (bl && LanguageOptionsScreen.this.f_3718766 < 0 && this.getItemCount() > 0) {
-                LanguageOptionsScreen.this.f_3718766 = 0;
-            }
+        protected boolean m_8025042() {
+            return LanguageOptionsScreen.this.getFocused() == this;
         }
 
-        @Override
-        protected boolean isFocused() {
-            return LanguageOptionsScreen.this.getFocused() == this;
+        @Environment(EnvType.CLIENT)
+        public class C_9317755 extends EntryListWidget.Entry<LanguageOptionsScreen.C_4364694.C_9317755> {
+            private final Language f_1822943;
+
+            public C_9317755(Language language) {
+                this.f_1822943 = language;
+            }
+
+            @Override
+            public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+                LanguageOptionsScreen.this.font.setBidirectional(true);
+                C_4364694.this.drawCenteredString(LanguageOptionsScreen.this.font, this.f_1822943.toString(), C_4364694.this.width / 2, j + 1, 16777215);
+                LanguageOptionsScreen.this.font.setBidirectional(LanguageOptionsScreen.this.languageManager.getLanguage().isBidirectional());
+            }
+
+            @Override
+            public boolean mouseClicked(double d, double e, int i) {
+                if (i == 0) {
+                    this.m_7925060();
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+
+            private void m_7925060() {
+                C_4364694.this.setSelected(this);
+            }
         }
     }
 }

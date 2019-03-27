@@ -59,22 +59,5 @@ public class ToggleButton extends ButtonWidget {
         this.blit(this.x, this.y, k, l, this.width, this.height);
         GlStateManager.enableDepthTest();
     }
-
-    @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (this.active && this.visible) {
-            if (i == 0) {
-                boolean bl = this.clicked(d, e);
-                if (bl) {
-                    this.playDownSound(Minecraft.getInstance().getSoundManager());
-                    return true;
-                }
-            }
-
-            return false;
-        } else {
-            return false;
-        }
-    }
 }
 

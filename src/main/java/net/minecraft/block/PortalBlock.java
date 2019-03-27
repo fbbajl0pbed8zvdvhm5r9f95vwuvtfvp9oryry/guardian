@@ -54,7 +54,7 @@ public class PortalBlock extends Block {
                 blockPos = blockPos.down();
             }
 
-            if (Block.isFaceFull(world.getBlockState(blockPos).getCollisionShape(world, blockPos), Direction.UP)) {
+            if (world.getBlockState(blockPos).canSpawn(world, blockPos, EntityType.ZOMBIE_PIGMAN)) {
                 Entity entity = EntityType.ZOMBIE_PIGMAN.m_6566248(world, null, null, null, blockPos.up(), C_6558498.f_9632671, false, false);
                 if (entity != null) {
                     entity.portalCooldown = entity.getPortalCooldown();
