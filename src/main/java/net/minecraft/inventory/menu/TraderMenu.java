@@ -31,18 +31,18 @@ public class TraderMenu extends InventoryMenu {
         super(C_1533903.f_5196998, i);
         this.trader = trader;
         this.inventory = new TraderInventory(trader);
-        this.addSlot(new InventorySlot(this.inventory, 0, 36, 53));
-        this.addSlot(new InventorySlot(this.inventory, 1, 62, 53));
-        this.addSlot(new TradeResultSlot(playerInventory.player, trader, this.inventory, 2, 120, 53));
+        this.addSlot(new InventorySlot(this.inventory, 0, 136, 37));
+        this.addSlot(new InventorySlot(this.inventory, 1, 162, 37));
+        this.addSlot(new TradeResultSlot(playerInventory.player, trader, this.inventory, 2, 220, 37));
 
         for (int j = 0; j < 3; j++) {
             for (int k = 0; k < 9; k++) {
-                this.addSlot(new InventorySlot(playerInventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
+                this.addSlot(new InventorySlot(playerInventory, k + j * 9 + 9, 108 + k * 18, 84 + j * 18));
             }
         }
 
         for (int l = 0; l < 9; l++) {
-            this.addSlot(new InventorySlot(playerInventory, l, 8 + l * 18, 142));
+            this.addSlot(new InventorySlot(playerInventory, l, 108 + l * 18, 142));
         }
     }
 
@@ -154,12 +154,65 @@ public class TraderMenu extends InventoryMenu {
         }
     }
 
+    public void m_7147090(int i) {
+        if (this.m_5281913().size() > i) {
+            ItemStack itemStack = this.inventory.getItem(0);
+            if (!itemStack.isEmpty()) {
+                if (!this.moveItem(itemStack, 3, 39, true)) {
+                    return;
+                }
+
+                this.inventory.setItem(0, itemStack);
+            }
+
+            ItemStack itemStack2 = this.inventory.getItem(1);
+            if (!itemStack2.isEmpty()) {
+                if (!this.moveItem(itemStack2, 3, 39, true)) {
+                    return;
+                }
+
+                this.inventory.setItem(1, itemStack2);
+            }
+
+            if (this.inventory.getItem(0).isEmpty() && this.inventory.getItem(1).isEmpty()) {
+                ItemStack itemStack3 = this.m_5281913().get(i).m_3311100();
+                this.m_3044545(0, itemStack3);
+                ItemStack itemStack4 = this.m_5281913().get(i).getSecondaryPayment();
+                this.m_3044545(1, itemStack4);
+            }
+        }
+    }
+
+    private void m_3044545(int i, ItemStack itemStack) {
+        if (!itemStack.isEmpty()) {
+            for (int j = 3; j < 39; j++) {
+                ItemStack itemStack2 = this.slots.get(j).getItem();
+                if (!itemStack2.isEmpty() && this.m_8767468(itemStack, itemStack2)) {
+                    ItemStack itemStack3 = this.inventory.getItem(i);
+                    int k = itemStack3.isEmpty() ? 0 : itemStack3.getSize();
+                    int l = Math.min(64 - k, itemStack2.getSize());
+                    ItemStack itemStack4 = itemStack2.copy();
+                    int m = k + l;
+                    itemStack2.decrease(l);
+                    itemStack4.setSize(m);
+                    this.inventory.setItem(i, itemStack4);
+                    if (m >= 64) {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    private boolean m_8767468(ItemStack itemStack, ItemStack itemStack2) {
+        return itemStack.getItem() == itemStack2.getItem() && ItemStack.matchesNbt(itemStack, itemStack2);
+    }
+
     @Environment(EnvType.CLIENT)
     public void m_7909099(TradeOffers tradeOffers) {
         this.trader.setOffers(tradeOffers);
     }
 
-    @Environment(EnvType.CLIENT)
     public TradeOffers m_5281913() {
         return this.trader.getOffers();
     }

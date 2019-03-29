@@ -34,7 +34,7 @@ public class IceBlock extends TransparentBlock {
         super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
         if (EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) == 0) {
             if (world.dimension.yeetsWater()) {
-                world.removeBlock(blockPos);
+                world.removeBlock(blockPos, false);
                 return;
             }
 
@@ -54,7 +54,7 @@ public class IceBlock extends TransparentBlock {
 
     protected void melt(BlockState blockState, World world, BlockPos blockPos) {
         if (world.dimension.yeetsWater()) {
-            world.removeBlock(blockPos);
+            world.removeBlock(blockPos, false);
         } else {
             world.setBlockState(blockPos, Blocks.WATER.defaultState());
             world.neighborChanged(blockPos, Blocks.WATER, blockPos);

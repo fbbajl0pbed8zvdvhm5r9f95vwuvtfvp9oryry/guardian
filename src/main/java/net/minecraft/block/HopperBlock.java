@@ -110,7 +110,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState2.getBlock() != blockState.getBlock()) {
             this.updateEnabled(world, blockPos, blockState);
         }
@@ -134,7 +134,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         this.updateEnabled(world, blockPos, blockState);
     }
 

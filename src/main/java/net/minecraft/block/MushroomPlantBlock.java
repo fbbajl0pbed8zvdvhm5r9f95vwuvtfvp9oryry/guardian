@@ -71,7 +71,7 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     public boolean grow(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, Random random) {
-        worldAccess.removeBlock(blockPos);
+        worldAccess.removeBlock(blockPos, false);
         Feature<FlowerConfiguration> feature = null;
         if (this == Blocks.BROWN_MUSHROOM) {
             feature = Feature.HUGE_BROWN_MUSHROOM;

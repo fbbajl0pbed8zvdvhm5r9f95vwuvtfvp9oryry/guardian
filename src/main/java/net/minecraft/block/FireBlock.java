@@ -103,14 +103,14 @@ public class FireBlock extends Block {
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (world.getGameRules().getBoolean("doFireTick")) {
             if (!blockState.canSurvive(world, blockPos)) {
-                world.removeBlock(blockPos);
+                world.removeBlock(blockPos, false);
             }
 
             Block block = world.getBlockState(blockPos.down()).getBlock();
             boolean bl = world.dimension instanceof TheEndDimension && block == Blocks.BEDROCK || block == Blocks.NETHERRACK || block == Blocks.MAGMA;
             int i = blockState.get(AGE);
             if (!bl && world.isRaining() && this.shouldExtinguish(world, blockPos) && random.nextFloat() < 0.2F + i * 0.03F) {
-                world.removeBlock(blockPos);
+                world.removeBlock(blockPos, false);
             } else {
                 int j = Math.min(15, i + random.nextInt(3) / 2);
                 if (i != j) {
@@ -123,14 +123,14 @@ public class FireBlock extends Block {
                     if (!this.isFlammable(world, blockPos)) {
                         BlockPos blockPos2 = blockPos.down();
                         if (!Block.m_2291999(world.getBlockState(blockPos2), world, blockPos2, Direction.UP) || i > 3) {
-                            world.removeBlock(blockPos);
+                            world.removeBlock(blockPos, false);
                         }
 
                         return;
                     }
 
                     if (i == 15 && random.nextInt(4) == 0 && !this.canBurn(world.getBlockState(blockPos.down()))) {
-                        world.removeBlock(blockPos);
+                        world.removeBlock(blockPos, false);
                         return;
                     }
                 }
@@ -203,7 +203,7 @@ public class FireBlock extends Block {
                 int l = Math.min(j + random.nextInt(5) / 4, 15);
                 world.setBlockState(blockPos, this.getPlacementState(world, blockPos).set(AGE, l), 3);
             } else {
-                world.removeBlock(blockPos);
+                world.removeBlock(blockPos, false);
             }
 
             Block block = blockState.getBlock();
@@ -243,12 +243,12 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState2.getBlock() != blockState.getBlock()) {
             if (world.dimension.getType() != DimensionType.OVERWORLD && world.dimension.getType() != DimensionType.NETHER
                 || !((PortalBlock)Blocks.NETHER_PORTAL).create(world, blockPos)) {
                 if (!blockState.canSurvive(world, blockPos)) {
-                    world.removeBlock(blockPos);
+                    world.removeBlock(blockPos, false);
                 } else {
                     world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world) + world.random.nextInt(10));
                 }

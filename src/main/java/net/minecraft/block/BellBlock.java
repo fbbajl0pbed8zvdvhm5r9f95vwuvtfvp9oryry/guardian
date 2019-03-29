@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BellBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
@@ -11,20 +10,16 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BellAttachment;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.unmapped.C_2273071;
-import net.minecraft.unmapped.C_9625670;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
@@ -76,11 +71,6 @@ public class BellBlock extends BlockWithBlockEntity {
          {
             ((BellBlockEntity)blockEntity).onRing(direction);
             this.m_7270402(world, blockPos);
-            if (world instanceof ServerWorld) {
-                List<LivingEntity> list = world.m_8025410(LivingEntity.class, new Box(blockPos).grown(64.0, 12.0, 64.0));
-                list.forEach(livingEntity -> livingEntity.m_2916169().m_4814735(C_9625670.f_6517305, world.getTime()));
-            }
-
             return true;
         } else {
             return false;
@@ -108,7 +98,7 @@ public class BellBlock extends BlockWithBlockEntity {
     }
 
     private void m_7270402(World world, BlockPos blockPos) {
-        world.playSound(null, blockPos, SoundEvents.f_1829754, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        world.playSound(null, blockPos, SoundEvents.f_1829754, SoundCategory.BLOCKS, 2.0F, 1.0F);
     }
 
     private VoxelShape m_9562518(BlockState blockState) {

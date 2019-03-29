@@ -160,7 +160,7 @@ public class VineBlock extends Block {
                     world.setBlockState(blockPos, blockState2, 2);
                 } else {
                     dropItems(blockState, world, blockPos);
-                    world.removeBlock(blockPos);
+                    world.removeBlock(blockPos, false);
                 }
             } else if (world.random.nextInt(4) == 0) {
                 Direction direction = Direction.pick(random);

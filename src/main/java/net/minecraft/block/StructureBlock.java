@@ -66,17 +66,17 @@ public class StructureBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         if (!world.isClient) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof StructureBlockEntity) {
                 StructureBlockEntity structureBlockEntity = (StructureBlockEntity)blockEntity;
-                boolean bl = world.hasNeighborSignal(blockPos);
-                boolean bl2 = structureBlockEntity.isPowered();
-                if (bl && !bl2) {
+                boolean bl2 = world.hasNeighborSignal(blockPos);
+                boolean bl3 = structureBlockEntity.isPowered();
+                if (bl2 && !bl3) {
                     structureBlockEntity.setPowered(true);
                     this.activate(structureBlockEntity);
-                } else if (!bl && bl2) {
+                } else if (!bl2 && bl3) {
                     structureBlockEntity.setPowered(false);
                 }
             }

@@ -86,7 +86,7 @@ public class ObserverBlock extends FacingBlock {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState.getBlock() != blockState2.getBlock()) {
             if (!world.isClient() && blockState.get(POWERED) && !world.getBlockTicks().hasScheduledTick(blockPos, this)) {
                 BlockState blockState3 = blockState.set(POWERED, false);

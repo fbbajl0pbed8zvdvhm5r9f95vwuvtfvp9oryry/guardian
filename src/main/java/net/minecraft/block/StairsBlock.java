@@ -141,10 +141,10 @@ public class StairsBlock extends Block implements C_1435238 {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState.getBlock() != blockState.getBlock()) {
-            this.baseState.neighborChanged(world, blockPos, Blocks.AIR, blockPos);
-            this.baseBlock.onAdded(this.baseState, world, blockPos, blockState2);
+            this.baseState.neighborChanged(world, blockPos, Blocks.AIR, blockPos, false);
+            this.baseBlock.onAdded(this.baseState, world, blockPos, blockState2, false);
         }
     }
 

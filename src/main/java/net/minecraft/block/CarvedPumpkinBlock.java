@@ -37,7 +37,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState2.getBlock() != blockState.getBlock()) {
             this.trySpawnGolem(world, blockPos);
         }

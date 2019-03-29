@@ -19,16 +19,16 @@ public class SpongeBlock extends Block {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState2.getBlock() != blockState.getBlock()) {
             this.getWet(world, blockPos);
         }
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         this.getWet(world, blockPos);
-        super.neighborChanged(blockState, world, blockPos, block, blockPos2);
+        super.neighborChanged(blockState, world, blockPos, block, blockPos2, bl);
     }
 
     protected void getWet(World world, BlockPos blockPos) {

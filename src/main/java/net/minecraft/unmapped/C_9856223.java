@@ -11,6 +11,7 @@ public class C_9856223 {
     private static TagCollection<EntityType<?>> f_3620348 = new TagCollection<>(identifier -> Optional.empty(), "", false, "");
     private static int f_5041318;
     public static final Tag<EntityType<?>> f_8256137 = m_9467812("skeletons");
+    public static final Tag<EntityType<?>> f_8069084 = m_9467812("raiders");
 
     public static void m_1710197(TagCollection<EntityType<?>> tagCollection) {
         f_3620348 = tagCollection;

@@ -108,14 +108,14 @@ public class DetectorRailBlock extends AbstractRailBlock {
 
         for (BlockPos blockPos2 : railNode.getConnections()) {
             BlockState blockState2 = world.getBlockState(blockPos2);
-            blockState2.neighborChanged(world, blockPos2, blockState2.getBlock(), blockPos);
+            blockState2.neighborChanged(world, blockPos2, blockState2.getBlock(), blockPos, false);
         }
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState2.getBlock() != blockState.getBlock()) {
-            super.onAdded(blockState, world, blockPos, blockState2);
+            super.onAdded(blockState, world, blockPos, blockState2, bl);
             this.updateOutputState(world, blockPos, blockState);
         }
     }

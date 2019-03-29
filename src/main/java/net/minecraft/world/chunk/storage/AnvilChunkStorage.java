@@ -165,13 +165,11 @@ public class AnvilChunkStorage {
         NbtCompound nbtCompound4 = nbtCompound2.getCompound("Heightmaps");
         EnumSet<HeightMap.Type> enumSet = EnumSet.noneOf(HeightMap.Type.class);
 
-        for (HeightMap.Type type : HeightMap.Type.values()) {
+        for (HeightMap.Type type : chunkAccess.getStatus().updateHeightMaps()) {
             String string = type.getId();
             if (nbtCompound4.contains(string, 12)) {
-                if (chunkType == ChunkStatus.ChunkType.PROTO_CHUNK || type.m_3603213()) {
-                    chunkAccess.setHeightMap(type, nbtCompound4.getLongArray(string));
-                }
-            } else if (chunkType == ChunkStatus.ChunkType.WORLD_CHUNK && type.m_3603213()) {
+                chunkAccess.setHeightMap(type, nbtCompound4.getLongArray(string));
+            } else {
                 enumSet.add(type);
             }
         }
@@ -378,7 +376,7 @@ public class AnvilChunkStorage {
         NbtCompound nbtCompound9 = new NbtCompound();
 
         for (Entry<HeightMap.Type, HeightMap> entry : chunkAccess.getHeightMapTypes()) {
-            if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.PROTO_CHUNK || entry.getKey().m_3603213()) {
+            if (chunkAccess.getStatus().updateHeightMaps().contains(entry.getKey())) {
                 nbtCompound9.put(entry.getKey().getId(), new NbtLongArray(entry.getValue().getRawData()));
             }
         }

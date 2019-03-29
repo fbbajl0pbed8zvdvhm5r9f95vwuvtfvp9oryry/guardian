@@ -37,7 +37,7 @@ public class LeavesBlock extends Block {
     public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!blockState.get(PERSISTENT) && blockState.get(DISTANCE) == 7) {
             dropItems(blockState, world, blockPos);
-            world.removeBlock(blockPos);
+            world.removeBlock(blockPos, false);
         }
     }
 

@@ -478,19 +478,19 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
 
     public void m_9203707() {
         if (this.f_4498778 < 12 && this.m_0636235() != 0) {
-            Set<Item> set = f_7184195.keySet();
-
             for (int i = 0; i < this.m_7778622().getSize(); i++) {
                 ItemStack itemStack = this.m_7778622().getItem(i);
-                Item item = itemStack.getItem();
-                if (!itemStack.isEmpty() || set.contains(item)) {
-                    int j = itemStack.getSize();
+                if (!itemStack.isEmpty()) {
+                    Integer integer = f_7184195.get(itemStack.getItem());
+                    if (integer != null) {
+                        int j = itemStack.getSize();
 
-                    for (int k = j; k > 0; k--) {
-                        this.f_4498778 = (byte)(this.f_4498778 + f_7184195.get(item));
-                        this.m_7778622().removeItem(i, 1);
-                        if (this.f_4498778 >= 12) {
-                            return;
+                        for (int k = j; k > 0; k--) {
+                            this.f_4498778 = (byte)(this.f_4498778 + integer);
+                            this.m_7778622().removeItem(i, 1);
+                            if (this.f_4498778 >= 12) {
+                                return;
+                            }
                         }
                     }
                 }

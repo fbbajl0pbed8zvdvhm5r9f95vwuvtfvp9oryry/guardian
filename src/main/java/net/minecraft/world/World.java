@@ -235,9 +235,9 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
     }
 
     @Override
-    public boolean removeBlock(BlockPos blockPos) {
+    public boolean removeBlock(BlockPos blockPos, boolean bl) {
         FluidState fluidState = this.getFluidState(blockPos);
-        return this.setBlockState(blockPos, fluidState.getLegacyBlockState(), 3);
+        return this.setBlockState(blockPos, fluidState.getLegacyBlockState(), 3 | (bl ? 64 : 0));
     }
 
     @Override
@@ -313,7 +313,7 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
             BlockState blockState = this.getBlockState(blockPos);
 
             try {
-                blockState.neighborChanged(this, blockPos, block, blockPos2);
+                blockState.neighborChanged(this, blockPos, block, blockPos2, false);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Exception while updating neighbours");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block being updated");
@@ -752,7 +752,7 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         blockPos = blockPos.offset(direction);
         if (this.getBlockState(blockPos).getBlock() == Blocks.FIRE) {
             this.doEvent(playerEntity, 1009, blockPos, 0);
-            this.removeBlock(blockPos);
+            this.removeBlock(blockPos, false);
             return true;
         } else {
             return false;
@@ -1209,12 +1209,12 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
             if (this.isChunkLoaded(blockPos2)) {
                 BlockState blockState = this.getBlockState(blockPos2);
                 if (blockState.getBlock() == Blocks.COMPARATOR) {
-                    blockState.neighborChanged(this, blockPos2, block, blockPos);
+                    blockState.neighborChanged(this, blockPos2, block, blockPos, false);
                 } else if (blockState.isSolid(this, blockPos2)) {
                     blockPos2 = blockPos2.offset(direction);
                     blockState = this.getBlockState(blockPos2);
                     if (blockState.getBlock() == Blocks.COMPARATOR) {
-                        blockState.neighborChanged(this, blockPos2, block, blockPos);
+                        blockState.neighborChanged(this, blockPos2, block, blockPos, false);
                     }
                 }
             }

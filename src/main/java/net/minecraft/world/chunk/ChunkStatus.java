@@ -21,14 +21,18 @@ import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class ChunkStatus {
+    private static final EnumSet<HeightMap.Type> f_2258218 = EnumSet.of(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+    private static final EnumSet<HeightMap.Type> f_6328015 = EnumSet.of(
+        HeightMap.Type.OCEAN_FLOOR, HeightMap.Type.WORLD_SURFACE, HeightMap.Type.MOTION_BLOCKING, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES
+    );
     public static final ChunkStatus EMPTY = m_4232696(
-        "empty", null, -1, false, ChunkStatus.ChunkType.PROTO_CHUNK, (serverWorld, abstractChunkGenerator, list, chunkAccess) -> {}
+        "empty", null, -1, f_2258218, ChunkStatus.ChunkType.PROTO_CHUNK, (serverWorld, abstractChunkGenerator, list, chunkAccess) -> {}
     );
     public static final ChunkStatus f_0220240 = m_0735529(
         "structure_starts",
         EMPTY,
         0,
-        false,
+        f_2258218,
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (chunkStatus, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
             if (!chunkAccess.getStatus().isAtLeast(m_8131443()) || !chunkAccess.updatesHeightMaps()) {
@@ -53,7 +57,7 @@ public class ChunkStatus {
         "structure_references",
         f_0220240,
         8,
-        false,
+        f_2258218,
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1893809(new WorldGenRegion(serverWorld, list), chunkAccess)
     );
@@ -61,7 +65,7 @@ public class ChunkStatus {
         "biomes",
         f_1486285,
         0,
-        false,
+        f_2258218,
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_9109516(chunkAccess)
     );
@@ -69,7 +73,7 @@ public class ChunkStatus {
         "noise",
         f_2737686,
         8,
-        false,
+        f_2258218,
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_6318238(new WorldGenRegion(serverWorld, list), chunkAccess)
     );
@@ -77,7 +81,7 @@ public class ChunkStatus {
         "surface",
         f_9665686,
         0,
-        false,
+        f_2258218,
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_6667540(chunkAccess)
     );
@@ -85,7 +89,7 @@ public class ChunkStatus {
         "carvers",
         BASE,
         0,
-        false,
+        f_2258218,
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1530121(chunkAccess, GenerationStep.Carving.AIR)
     );
@@ -93,7 +97,7 @@ public class ChunkStatus {
         "liquid_carvers",
         CARVED,
         0,
-        true,
+        f_6328015,
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1530121(chunkAccess, GenerationStep.Carving.LIQUID)
     );
@@ -101,7 +105,7 @@ public class ChunkStatus {
         "features",
         LIQUID_CARVED,
         8,
-        true,
+        f_6328015,
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (serverWorld, abstractChunkGenerator, list, chunkAccess) -> {
             HeightMap.m_7564007(
@@ -115,7 +119,7 @@ public class ChunkStatus {
         "light",
         DECORATED,
         1,
-        true,
+        f_6328015,
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (chunkStatus, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
             chunkAccess.m_0379505(chunkMap);
@@ -131,18 +135,18 @@ public class ChunkStatus {
         "spawn",
         LIGHTED,
         0,
-        true,
+        f_6328015,
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1060834(new WorldGenRegion(serverWorld, list))
     );
     public static final ChunkStatus FINALIZED = m_4232696(
-        "heightmaps", MOBS_SPAWNED, 0, true, ChunkStatus.ChunkType.PROTO_CHUNK, (serverWorld, abstractChunkGenerator, list, chunkAccess) -> {}
+        "heightmaps", MOBS_SPAWNED, 0, f_6328015, ChunkStatus.ChunkType.PROTO_CHUNK, (serverWorld, abstractChunkGenerator, list, chunkAccess) -> {}
     );
     public static final ChunkStatus FULL_CHUNK = m_0735529(
         "full",
         FINALIZED,
         0,
-        true,
+        f_6328015,
         ChunkStatus.ChunkType.WORLD_CHUNK,
         (chunkStatus, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> function.apply(chunkAccess)
     );
@@ -166,18 +170,28 @@ public class ChunkStatus {
     private final ChunkStatus.C_6638778 task;
     private final int range;
     private final ChunkStatus.ChunkType chunkType;
-    private final boolean updateHeightMaps;
+    private final EnumSet<HeightMap.Type> updateHeightMaps;
 
     private static ChunkStatus m_4232696(
-        String string, @Nullable ChunkStatus chunkStatus, int i, boolean bl, ChunkStatus.ChunkType chunkType, ChunkStatus.C_0879457 c_0879457
+        String string,
+        @Nullable ChunkStatus chunkStatus,
+        int i,
+        EnumSet<HeightMap.Type> enumSet,
+        ChunkStatus.ChunkType chunkType,
+        ChunkStatus.C_0879457 c_0879457
     ) {
-        return m_0735529(string, chunkStatus, i, bl, chunkType, c_0879457);
+        return m_0735529(string, chunkStatus, i, enumSet, chunkType, c_0879457);
     }
 
     private static ChunkStatus m_0735529(
-        String string, @Nullable ChunkStatus chunkStatus, int i, boolean bl, ChunkStatus.ChunkType chunkType, ChunkStatus.C_6638778 c_6638778
+        String string,
+        @Nullable ChunkStatus chunkStatus,
+        int i,
+        EnumSet<HeightMap.Type> enumSet,
+        ChunkStatus.ChunkType chunkType,
+        ChunkStatus.C_6638778 c_6638778
     ) {
-        return Registry.register(Registry.f_3397741, string, new ChunkStatus(string, chunkStatus, i, bl, chunkType, c_6638778));
+        return Registry.register(Registry.f_3397741, string, new ChunkStatus(string, chunkStatus, i, enumSet, chunkType, c_6638778));
     }
 
     public static List<ChunkStatus> m_3027297() {
@@ -213,13 +227,20 @@ public class ChunkStatus {
         return f_9802016.getInt(chunkStatus.m_0881561());
     }
 
-    ChunkStatus(String string, @Nullable ChunkStatus chunkStatus, int i, boolean bl, ChunkStatus.ChunkType chunkType, ChunkStatus.C_6638778 c_6638778) {
+    ChunkStatus(
+        String string,
+        @Nullable ChunkStatus chunkStatus,
+        int i,
+        EnumSet<HeightMap.Type> enumSet,
+        ChunkStatus.ChunkType chunkType,
+        ChunkStatus.C_6638778 c_6638778
+    ) {
         this.key = string;
         this.f_4420016 = chunkStatus == null ? this : chunkStatus;
         this.task = c_6638778;
         this.range = i;
         this.chunkType = chunkType;
-        this.updateHeightMaps = bl;
+        this.updateHeightMaps = enumSet;
         this.f_7966881 = chunkStatus == null ? 0 : chunkStatus.m_0881561() + 1;
     }
 
@@ -258,7 +279,7 @@ public class ChunkStatus {
         return Registry.f_3397741.getOrDefault(Identifier.parse(string));
     }
 
-    public boolean updateHeightMaps() {
+    public EnumSet<HeightMap.Type> updateHeightMaps() {
         return this.updateHeightMaps;
     }
 

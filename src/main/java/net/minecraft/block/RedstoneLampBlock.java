@@ -23,8 +23,8 @@ public class RedstoneLampBlock extends Block {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        super.onAdded(blockState, world, blockPos, blockState2);
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        super.onAdded(blockState, world, blockPos, blockState2, bl);
     }
 
     @Nullable
@@ -34,11 +34,11 @@ public class RedstoneLampBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         if (!world.isClient) {
-            boolean bl = blockState.get(LIT);
-            if (bl != world.hasNeighborSignal(blockPos)) {
-                if (bl) {
+            boolean bl2 = blockState.get(LIT);
+            if (bl2 != world.hasNeighborSignal(blockPos)) {
+                if (bl2) {
                     world.getBlockTicks().scheduleTick(blockPos, this, 4);
                 } else {
                     world.setBlockState(blockPos, blockState.m_2552062(LIT), 2);

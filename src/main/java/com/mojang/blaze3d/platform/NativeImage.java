@@ -445,7 +445,7 @@ public final class NativeImage implements AutoCloseable {
 
     public static NativeImage decode(String string) throws IOException {
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            ByteBuffer byteBuffer = memoryStack.UTF8(string, false);
+            ByteBuffer byteBuffer = memoryStack.UTF8(string.replaceAll("\n", ""), false);
             ByteBuffer byteBuffer2 = Base64.getDecoder().decode(byteBuffer);
             ByteBuffer byteBuffer3 = memoryStack.malloc(byteBuffer2.remaining());
             byteBuffer3.put(byteBuffer2);

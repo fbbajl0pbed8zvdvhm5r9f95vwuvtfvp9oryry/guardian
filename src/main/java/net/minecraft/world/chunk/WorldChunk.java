@@ -105,7 +105,7 @@ public class WorldChunk implements ChunkAccess {
         this.upgradeData = upgradeData;
 
         for (HeightMap.Type type : HeightMap.Type.values()) {
-            if (type.m_3603213()) {
+            if (ChunkStatus.FULL_CHUNK.updateHeightMaps().contains(type)) {
                 this.heightMaps.put(type, new HeightMap(this, type));
             }
         }
@@ -162,7 +162,7 @@ public class WorldChunk implements ChunkAccess {
         this.setStructureReferences(protoChunk.getStructureReferences());
 
         for (Entry<HeightMap.Type, HeightMap> entry : protoChunk.getHeightMapTypes()) {
-            if (entry.getKey().m_3603213()) {
+            if (ChunkStatus.FULL_CHUNK.updateHeightMaps().contains(entry.getKey())) {
                 this.getHeightMap(entry.getKey()).setRawData(entry.getValue().getRawData());
             }
         }
@@ -297,7 +297,7 @@ public class WorldChunk implements ChunkAccess {
         }
 
         if (!this.world.isClient) {
-            blockState.onAdded(this.world, blockPos, blockState2);
+            blockState.onAdded(this.world, blockPos, blockState2, bl);
         }
 
         if (block instanceof BlockEntityProvider) {

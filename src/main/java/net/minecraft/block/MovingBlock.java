@@ -62,7 +62,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
         BlockState blockState2 = worldAccess.getBlockState(blockPos2);
         if (blockState2.getBlock() instanceof PistonBaseBlock && blockState2.get(PistonBaseBlock.EXTENDED)) {
-            worldAccess.removeBlock(blockPos2);
+            worldAccess.removeBlock(blockPos2, false);
         }
     }
 
@@ -72,11 +72,21 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public boolean isSolid(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
+
+    @Override
+    public boolean m_9148842(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return false;
+    }
+
+    @Override
     public boolean use(
         BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (!world.isClient && world.getBlockEntity(blockPos) == null) {
-            world.removeBlock(blockPos);
+            world.removeBlock(blockPos, false);
             return true;
         } else {
             return false;

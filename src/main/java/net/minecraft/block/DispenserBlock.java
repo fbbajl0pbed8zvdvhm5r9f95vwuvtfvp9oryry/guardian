@@ -97,13 +97,13 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        boolean bl = world.hasNeighborSignal(blockPos) || world.hasNeighborSignal(blockPos.up());
-        boolean bl2 = blockState.get(TRIGGERED);
-        if (bl && !bl2) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
+        boolean bl2 = world.hasNeighborSignal(blockPos) || world.hasNeighborSignal(blockPos.up());
+        boolean bl3 = blockState.get(TRIGGERED);
+        if (bl2 && !bl3) {
             world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
             world.setBlockState(blockPos, blockState.set(TRIGGERED, true), 4);
-        } else if (!bl && bl2) {
+        } else if (!bl2 && bl3) {
             world.setBlockState(blockPos, blockState.set(TRIGGERED, false), 4);
         }
     }

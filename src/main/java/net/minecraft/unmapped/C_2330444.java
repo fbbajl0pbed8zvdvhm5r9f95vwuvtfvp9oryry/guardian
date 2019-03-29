@@ -113,7 +113,7 @@ public class C_2330444 extends Screen {
         nbtCompound2.putString("type", Registry.BIOME_SOURCE_TYPE.getKey(BiomeSourceType.FIXED).toString());
         NbtCompound nbtCompound3 = new NbtCompound();
         NbtList nbtList = new NbtList();
-        nbtList.add(new NbtString(this.f_7471771.getSelected().toString()));
+        nbtList.add(new NbtString(this.f_7471771.getSelected().f_2642462.toString()));
         nbtCompound3.put("biomes", nbtList);
         nbtCompound2.put("options", nbtCompound3);
         NbtCompound nbtCompound4 = new NbtCompound();

@@ -43,14 +43,14 @@ public class NoteBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        boolean bl = world.hasNeighborSignal(blockPos);
-        if (bl != blockState.get(POWERED)) {
-            if (bl) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
+        boolean bl2 = world.hasNeighborSignal(blockPos);
+        if (bl2 != blockState.get(POWERED)) {
+            if (bl2) {
                 this.playNote(world, blockPos);
             }
 
-            world.setBlockState(blockPos, blockState.set(POWERED, bl), 3);
+            world.setBlockState(blockPos, blockState.set(POWERED, bl2), 3);
         }
     }
 

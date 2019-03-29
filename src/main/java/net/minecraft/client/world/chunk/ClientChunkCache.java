@@ -41,7 +41,7 @@ public class ClientChunkCache extends ChunkSource {
         this.f_0087004 = clientWorld;
         this.empty = new EmptyChunk(clientWorld, new ChunkPos(0, 0));
         this.f_6983895 = new C_5079592(this, true, clientWorld.getDimension().hasSkyLight());
-        this.f_7152168 = new ClientChunkCache.C_0026473(i);
+        this.f_7152168 = new ClientChunkCache.C_0026473(m_7589759(i));
     }
 
     @Override
@@ -133,7 +133,7 @@ public class ClientChunkCache extends ChunkSource {
     public void m_1073397(int i) {
         this.m_5622906();
         int j = this.f_7152168.f_0438530;
-        int k = Math.max(2, i) + 3;
+        int k = m_7589759(i);
         if (j != k) {
             ClientChunkCache.C_0026473 c_0026473 = new ClientChunkCache.C_0026473(k);
 
@@ -151,6 +151,10 @@ public class ClientChunkCache extends ChunkSource {
 
             this.f_7152168 = c_0026473;
         }
+    }
+
+    private static int m_7589759(int i) {
+        return Math.max(2, i) + 3;
     }
 
     @Override

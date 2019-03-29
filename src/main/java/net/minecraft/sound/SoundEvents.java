@@ -55,6 +55,7 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_BEACON_DEACTIVATE = m_5166394("block.beacon.deactivate");
     public static final SoundEvent BLOCK_BEACON_POWER_SELECT = m_5166394("block.beacon.power_select");
     public static final SoundEvent f_1829754 = m_5166394("block.bell.use");
+    public static final SoundEvent f_2446715 = m_5166394("block.bell.resonate");
     public static final SoundEvent ENTITY_BLAZE_AMBIENT = m_5166394("entity.blaze.ambient");
     public static final SoundEvent ENTITY_BLAZE_BURN = m_5166394("entity.blaze.burn");
     public static final SoundEvent ENTITY_BLAZE_DEATH = m_5166394("entity.blaze.death");

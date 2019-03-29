@@ -133,6 +133,19 @@ public abstract class GuiElement {
         tessellator.end();
     }
 
+    public void blit(int i, int j, int k, int l, int m, int n, float f) {
+        float g = 1.0F / f;
+        float h = 0.00390625F;
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
+        bufferBuilder.vertex(i + 0, j + n, this.blitOffset).texture((k + 0) * g, (l + n) * 0.00390625F).nextVertex();
+        bufferBuilder.vertex(i + m, j + n, this.blitOffset).texture((k + m) * g, (l + n) * 0.00390625F).nextVertex();
+        bufferBuilder.vertex(i + m, j + 0, this.blitOffset).texture((k + m) * g, (l + 0) * 0.00390625F).nextVertex();
+        bufferBuilder.vertex(i + 0, j + 0, this.blitOffset).texture((k + 0) * g, (l + 0) * 0.00390625F).nextVertex();
+        tessellator.end();
+    }
+
     public void blit(float f, float g, int i, int j, int k, int l) {
         float h = 0.00390625F;
         float m = 0.00390625F;

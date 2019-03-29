@@ -28,7 +28,7 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
     public int y;
     private String message;
     private boolean wasHovered;
-    private boolean isHovered;
+    protected boolean isHovered;
     public boolean active = true;
     public boolean visible = true;
     protected float alpha = 1.0F;

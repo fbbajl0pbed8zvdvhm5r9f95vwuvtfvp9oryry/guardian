@@ -16,6 +16,15 @@ public class C_3728954 extends TagsProvider<EntityType<?>> {
     @Override
     protected void addTags() {
         this.getBuilder(C_9856223.f_8256137).add(EntityType.SKELETON, EntityType.STRAY, EntityType.WITHER_SKELETON);
+        this.getBuilder(C_9856223.f_8069084)
+            .add(
+                EntityType.EVOCATION_ILLAGER,
+                EntityType.f_8352723,
+                EntityType.f_1709052,
+                EntityType.VINDICATION_ILLAGER,
+                EntityType.ILLUSION_ILLAGER,
+                EntityType.WITCH
+            );
     }
 
     @Override

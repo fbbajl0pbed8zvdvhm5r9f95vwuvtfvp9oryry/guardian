@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -63,6 +64,11 @@ public class LanternBlock extends Block {
 
     protected static Direction m_3025401(BlockState blockState) {
         return blockState.get(HANGING) ? Direction.DOWN : Direction.UP;
+    }
+
+    @Override
+    public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
+        return PistonMoveBehavior.DESTROY;
     }
 
     @Override

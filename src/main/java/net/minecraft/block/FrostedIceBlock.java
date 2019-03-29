@@ -52,12 +52,12 @@ public class FrostedIceBlock extends IceBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         if (block == this && this.hasFewerNeighborsThan(world, blockPos, 2)) {
             this.melt(blockState, world, blockPos);
         }
 
-        super.neighborChanged(blockState, world, blockPos, block, blockPos2);
+        super.neighborChanged(blockState, world, blockPos, block, blockPos2, bl);
     }
 
     private boolean hasFewerNeighborsThan(BlockView blockView, BlockPos blockPos, int i) {

@@ -75,7 +75,7 @@ public class ScaffoldingBlock extends Block implements C_1435238 {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (!world.isClient) {
             world.getBlockTicks().scheduleTick(blockPos, this, 1);
         }

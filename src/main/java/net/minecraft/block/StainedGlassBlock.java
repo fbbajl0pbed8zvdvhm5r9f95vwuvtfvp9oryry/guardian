@@ -25,7 +25,7 @@ public class StainedGlassBlock extends C_8536877 {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState2.getBlock() != blockState.getBlock()) {
             if (!world.isClient) {
                 BeaconBlock.updateBeam(world, blockPos);
