@@ -29,20 +29,20 @@ public class TntBlock extends Block {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState2.getBlock() != blockState.getBlock()) {
             if (world.hasNeighborSignal(blockPos)) {
                 ignite(world, blockPos);
-                world.removeBlock(blockPos);
+                world.removeBlock(blockPos, false);
             }
         }
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         if (world.hasNeighborSignal(blockPos)) {
             ignite(world, blockPos);
-            world.removeBlock(blockPos);
+            world.removeBlock(blockPos, false);
         }
     }
 
@@ -104,7 +104,7 @@ public class TntBlock extends Block {
             Entity entity2 = abstractArrowEntity.getEntity();
             if (abstractArrowEntity.isOnFire()) {
                 ignite(world, blockPos, entity2 instanceof LivingEntity ? (LivingEntity)entity2 : null);
-                world.removeBlock(blockPos);
+                world.removeBlock(blockPos, false);
             }
         }
     }

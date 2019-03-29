@@ -90,7 +90,9 @@ public class BambooBlock extends Block implements Fertilizable {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (blockState.get(STAGE) == 0) {
+        if (!blockState.canSurvive(world, blockPos)) {
+            world.breakBlock(blockPos, true);
+        } else if (blockState.get(STAGE) == 0) {
             if (random.nextInt(3) == 0 && world.isAir(blockPos.up()) && world.getLight(blockPos.up(), 0) >= 9) {
                 int i = this.m_37821323(world, blockPos) + 1;
                 if (i < 16) {
@@ -110,7 +112,7 @@ public class BambooBlock extends Block implements Fertilizable {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (!blockState.canSurvive(worldAccess, blockPos)) {
-            return Blocks.AIR.defaultState();
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
 
         if (direction == Direction.UP && blockState2.getBlock() == Blocks.BAMBOO && blockState2.get(AGE) > blockState.get(AGE)) {

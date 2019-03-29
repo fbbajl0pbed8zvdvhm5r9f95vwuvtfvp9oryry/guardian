@@ -105,16 +105,16 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements C_95330409 {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         if (!world.isClient) {
-            boolean bl = world.hasNeighborSignal(blockPos);
-            if (bl != blockState.get(POWERED)) {
-                if (blockState.get(OPEN) != bl) {
-                    blockState = blockState.set(OPEN, bl);
-                    this.doWorldEvent(null, world, blockPos, bl);
+            boolean bl2 = world.hasNeighborSignal(blockPos);
+            if (bl2 != blockState.get(POWERED)) {
+                if (blockState.get(OPEN) != bl2) {
+                    blockState = blockState.set(OPEN, bl2);
+                    this.doWorldEvent(null, world, blockPos, bl2);
                 }
 
-                world.setBlockState(blockPos, blockState.set(POWERED, bl), 2);
+                world.setBlockState(blockPos, blockState.set(POWERED, bl2), 2);
                 if (blockState.get(WATERLOGGED)) {
                     world.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(world));
                 }

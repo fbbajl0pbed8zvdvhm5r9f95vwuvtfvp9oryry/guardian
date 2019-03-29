@@ -433,7 +433,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                     Block block = blockState.getBlock();
                     if (!blockState.isAir() && blockState.getMaterial() != Material.FIRE) {
                         if (this.world.getGameRules().getBoolean("mobGriefing") && !BlockTags.DRAGON_IMMUNE.contains(block)) {
-                            bl2 = this.world.removeBlock(blockPos) || bl2;
+                            bl2 = this.world.removeBlock(blockPos, false) || bl2;
                         } else {
                             bl = true;
                         }

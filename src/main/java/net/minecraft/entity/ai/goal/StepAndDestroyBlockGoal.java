@@ -102,7 +102,7 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
             }
 
             if (this.f_47044819 > 60) {
-                world.removeBlock(blockPos2);
+                world.removeBlock(blockPos2, false);
                 if (!world.isClient) {
                     for (int i = 0; i < 20; i++) {
                         double e = random.nextGaussian() * 0.02;

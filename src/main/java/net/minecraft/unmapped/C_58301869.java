@@ -6,7 +6,7 @@ import net.minecraft.util.math.BlockPos;
 
 public class C_58301869 extends C_19240402 {
     public C_58301869(int i, float f) {
-        super(i, f, 1, true);
+        super(i, f, 1);
     }
 
     @Override

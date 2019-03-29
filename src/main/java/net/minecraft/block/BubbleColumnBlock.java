@@ -73,7 +73,7 @@ public class BubbleColumnBlock extends Block implements Bucketable {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         growColumn(world, blockPos.up(), getDrag(world, blockPos.down()));
     }
 

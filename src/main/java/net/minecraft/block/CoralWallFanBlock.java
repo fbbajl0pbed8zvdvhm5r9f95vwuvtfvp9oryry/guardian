@@ -17,7 +17,7 @@ public class CoralWallFanBlock extends BaseCoralWallFanBlock {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         this.checkLivingConditions(blockState, world, blockPos);
     }
 

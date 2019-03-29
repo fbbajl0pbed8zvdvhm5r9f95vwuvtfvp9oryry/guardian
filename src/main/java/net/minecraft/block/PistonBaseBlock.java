@@ -84,14 +84,14 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         if (!world.isClient) {
             this.checkExtended(world, blockPos, blockState);
         }
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState2.getBlock() != blockState.getBlock()) {
             if (!world.isClient && world.getBlockEntity(blockPos) == null) {
                 this.checkExtended(world, blockPos, blockState);
@@ -214,13 +214,13 @@ public class PistonBaseBlock extends FacingBlock {
                         || blockState2.isAir()
                         || !canMoveBlock(blockState2, world, blockPos2, direction.getOpposite(), false, direction)
                         || blockState2.getPistonMoveBehavior() != PistonMoveBehavior.NORMAL && block != Blocks.PISTON && block != Blocks.STICKY_PISTON) {
-                        world.removeBlock(blockPos.offset(direction));
+                        world.removeBlock(blockPos.offset(direction), false);
                     } else {
                         this.move(world, blockPos, direction, false);
                     }
                 }
             } else {
-                world.removeBlock(blockPos.offset(direction));
+                world.removeBlock(blockPos.offset(direction), false);
             }
 
             world.playSound(null, blockPos, SoundEvents.BLOCK_PISTON_CONTRACT, SoundCategory.BLOCKS, 0.5F, world.random.nextFloat() * 0.15F + 0.6F);

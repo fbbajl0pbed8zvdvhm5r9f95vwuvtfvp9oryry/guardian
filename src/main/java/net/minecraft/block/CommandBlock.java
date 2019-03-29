@@ -43,16 +43,16 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         if (!world.isClient) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof CommandBlockBlockEntity) {
                 CommandBlockBlockEntity commandBlockBlockEntity = (CommandBlockBlockEntity)blockEntity;
-                boolean bl = world.hasNeighborSignal(blockPos);
-                boolean bl2 = commandBlockBlockEntity.isPowered();
-                commandBlockBlockEntity.setPowered(bl);
-                if (!bl2 && !commandBlockBlockEntity.isAuto() && commandBlockBlockEntity.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE) {
-                    if (bl) {
+                boolean bl2 = world.hasNeighborSignal(blockPos);
+                boolean bl3 = commandBlockBlockEntity.isPowered();
+                commandBlockBlockEntity.setPowered(bl2);
+                if (!bl3 && !commandBlockBlockEntity.isAuto() && commandBlockBlockEntity.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE) {
+                    if (bl2) {
                         commandBlockBlockEntity.markConditionMet();
                         world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
                     }

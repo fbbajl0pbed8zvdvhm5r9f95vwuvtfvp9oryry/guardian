@@ -188,7 +188,8 @@ public class C_48784713 {
     }
 
     public static ImmutableList<Pair<Integer, ? extends C_87953623<? super VillagerEntity>>> m_75798501(C_12106340 c_12106340, float f) {
-        return ImmutableList.of(Pair.of(0, new C_37050929(15)), Pair.of(1, new C_19240402(32, f * 1.3F, 2, false)));
+        int i = 2;
+        return ImmutableList.of(Pair.of(0, new C_37050929(15, 2)), Pair.of(1, new C_19240402(32, f * 1.25F, 2)));
     }
 }
 

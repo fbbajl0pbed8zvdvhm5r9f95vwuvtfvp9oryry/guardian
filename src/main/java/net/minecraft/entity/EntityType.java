@@ -108,6 +108,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_02116967;
@@ -768,6 +769,10 @@ public class EntityType<T extends Entity> {
             && this != PAINTING
             && this != ENDER_CRYSTAL
             && this != EVOCATION_FANGS;
+    }
+
+    public boolean m_55676420(Tag<EntityType<?>> tag) {
+        return tag.contains(this);
     }
 
     public static class Builder<T extends Entity> {

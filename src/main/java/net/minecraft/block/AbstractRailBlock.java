@@ -47,50 +47,53 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState2.getBlock() != blockState.getBlock()) {
             if (!world.isClient) {
                 blockState = this.updateShape(world, blockPos, blockState, true);
                 if (this.alwaysStraight) {
-                    blockState.neighborChanged(world, blockPos, this, blockPos);
+                    blockState.neighborChanged(world, blockPos, this, blockPos, bl);
                 }
             }
         }
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         if (!world.isClient) {
             RailShape railShape = blockState.get(this.getShapeProperty());
-            boolean bl = false;
+            boolean bl2 = false;
             BlockPos blockPos3 = blockPos.down();
             if (!m_18288584(world, blockPos3)) {
-                bl = true;
+                bl2 = true;
             }
 
             BlockPos blockPos4 = blockPos.east();
             if (railShape == RailShape.ASCENDING_EAST && !m_18288584(world, blockPos4)) {
-                bl = true;
+                bl2 = true;
             } else {
                 BlockPos blockPos5 = blockPos.west();
                 if (railShape == RailShape.ASCENDING_WEST && !m_18288584(world, blockPos5)) {
-                    bl = true;
+                    bl2 = true;
                 } else {
                     BlockPos blockPos6 = blockPos.north();
                     if (railShape == RailShape.ASCENDING_NORTH && !m_18288584(world, blockPos6)) {
-                        bl = true;
+                        bl2 = true;
                     } else {
                         BlockPos blockPos7 = blockPos.south();
                         if (railShape == RailShape.ASCENDING_SOUTH && !m_18288584(world, blockPos7)) {
-                            bl = true;
+                            bl2 = true;
                         }
                     }
                 }
             }
 
-            if (bl && !world.isAir(blockPos)) {
-                dropItems(blockState, world, blockPos);
-                world.removeBlock(blockPos);
+            if (bl2 && !world.isAir(blockPos)) {
+                if (!bl) {
+                    dropItems(blockState, world, blockPos);
+                }
+
+                world.removeBlock(blockPos, bl);
             } else {
                 this.updateState(blockState, world, blockPos, block);
             }

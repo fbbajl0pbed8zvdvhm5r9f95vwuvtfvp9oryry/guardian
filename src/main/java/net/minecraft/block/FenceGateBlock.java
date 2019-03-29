@@ -138,13 +138,13 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         if (!world.isClient) {
-            boolean bl = world.hasNeighborSignal(blockPos);
-            if (blockState.get(POWERED) != bl) {
-                world.setBlockState(blockPos, blockState.set(POWERED, bl).set(OPEN, bl), 2);
-                if (blockState.get(OPEN) != bl) {
-                    world.doEvent(null, bl ? 1008 : 1014, blockPos, 0);
+            boolean bl2 = world.hasNeighborSignal(blockPos);
+            if (blockState.get(POWERED) != bl2) {
+                world.setBlockState(blockPos, blockState.set(POWERED, bl2).set(OPEN, bl2), 2);
+                if (blockState.get(OPEN) != bl2) {
+                    world.doEvent(null, bl2 ? 1008 : 1014, blockPos, 0);
                 }
             }
         }

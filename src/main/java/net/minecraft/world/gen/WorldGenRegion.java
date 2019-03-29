@@ -266,7 +266,7 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
-    public boolean removeBlock(BlockPos blockPos) {
+    public boolean removeBlock(BlockPos blockPos, boolean bl) {
         return this.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
     }
 

@@ -32,7 +32,9 @@ public class SugarCaneBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (blockState.canSurvive(world, blockPos) && world.isAir(blockPos.up())) {
+        if (!blockState.canSurvive(world, blockPos)) {
+            world.breakBlock(blockPos, true);
+        } else if (world.isAir(blockPos.up())) {
             int i = 1;
 
             while (world.getBlockState(blockPos.down(i)).getBlock() == this) {
@@ -55,9 +57,11 @@ public class SugarCaneBlock extends Block {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
-        return !blockState.canSurvive(worldAccess, blockPos)
-            ? Blocks.AIR.defaultState()
-            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+        if (!blockState.canSurvive(worldAccess, blockPos)) {
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
+        }
+
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override

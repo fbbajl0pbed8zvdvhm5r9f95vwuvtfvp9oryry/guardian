@@ -217,15 +217,15 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        boolean bl = world.hasNeighborSignal(blockPos)
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
+        boolean bl2 = world.hasNeighborSignal(blockPos)
             || world.hasNeighborSignal(blockPos.offset(blockState.get(HALF) == Half.LOWER ? Direction.UP : Direction.DOWN));
-        if (block != this && bl != blockState.get(POWERED)) {
-            if (bl != blockState.get(OPEN)) {
-                this.playSound(world, blockPos, bl);
+        if (block != this && bl2 != blockState.get(POWERED)) {
+            if (bl2 != blockState.get(OPEN)) {
+                this.playSound(world, blockPos, bl2);
             }
 
-            world.setBlockState(blockPos, blockState.set(POWERED, bl).set(OPEN, bl), 2);
+            world.setBlockState(blockPos, blockState.set(POWERED, bl2).set(OPEN, bl2), 2);
         }
     }
 

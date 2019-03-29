@@ -4570,6 +4570,9 @@ public class RecipesProvider implements DataProvider {
         C_93758058.m_05071778(Ingredient.of(Blocks.STONE_BRICKS), Blocks.STONE_BRICK_WALL)
             .m_47554903("has_stone_bricks", this.m_04657628(Blocks.STONE_BRICKS))
             .m_93021517(consumer, "stone_brick_wall_from_stone_bricks_stonecutting");
+        C_93758058.m_05071778(Ingredient.of(Blocks.STONE_BRICKS), Blocks.CHISELED_STONE_BRICKS)
+            .m_47554903("has_stone_bricks", this.m_04657628(Blocks.STONE_BRICKS))
+            .m_93021517(consumer, "chiseled_stone_bricks_from_stone_bricks_stonecutting");
         C_93758058.m_21186597(Ingredient.of(Blocks.BRICKS), Blocks.BRICK_SLAB, 2)
             .m_47554903("has_bricks", this.m_04657628(Blocks.BRICKS))
             .m_93021517(consumer, "brick_slab_from_bricks_stonecutting");

@@ -640,7 +640,9 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         int i = selectTradeC2SPacket.getIndex();
         InventoryMenu inventoryMenu = this.player.menu;
         if (inventoryMenu instanceof TraderMenu) {
-            ((TraderMenu)inventoryMenu).setRecipeIndex(i);
+            TraderMenu traderMenu = (TraderMenu)inventoryMenu;
+            traderMenu.setRecipeIndex(i);
+            traderMenu.m_61979963(i);
         }
     }
 

@@ -63,7 +63,7 @@ public class CakeBlock extends Block {
         if (i < 6) {
             worldAccess.setBlockState(blockPos, blockState.set(BITES, i + 1), 3);
         } else {
-            worldAccess.removeBlock(blockPos);
+            worldAccess.removeBlock(blockPos, false);
         }
 
         return true;

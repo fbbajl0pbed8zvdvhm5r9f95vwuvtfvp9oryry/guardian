@@ -60,7 +60,7 @@ public enum DragonRespawnStage {
                             new BlockPos(c_52940601.m_86529852() - 10, c_52940601.m_44688874() - 10, c_52940601.m_55769364() - 10),
                             new BlockPos(c_52940601.m_86529852() + 10, c_52940601.m_44688874() + 10, c_52940601.m_55769364() + 10)
                         )) {
-                            serverWorld.removeBlock(blockPos2);
+                            serverWorld.removeBlock(blockPos2, false);
                         }
 
                         serverWorld.explode(

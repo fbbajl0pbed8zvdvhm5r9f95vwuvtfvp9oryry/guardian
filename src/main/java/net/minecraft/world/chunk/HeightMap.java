@@ -153,10 +153,6 @@ public class HeightMap {
             return this.id;
         }
 
-        public boolean m_00067108() {
-            return this.usage != HeightMap.Usage.WORLDGEN;
-        }
-
         public boolean m_06313047() {
             return this.usage == HeightMap.Usage.CLIENT;
         }

@@ -665,7 +665,7 @@ public abstract class MobEntity extends LivingEntity {
 
     public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
         BlockPos blockPos = new BlockPos(this).down();
-        return worldAccess.getBlockState(blockPos).canSpawn(worldAccess, blockPos, this.getType());
+        return c_31453009 == C_31453009.SPAWNER || worldAccess.getBlockState(blockPos).canSpawn(worldAccess, blockPos, this.getType());
     }
 
     public boolean isUnobstructed(WorldView worldView) {

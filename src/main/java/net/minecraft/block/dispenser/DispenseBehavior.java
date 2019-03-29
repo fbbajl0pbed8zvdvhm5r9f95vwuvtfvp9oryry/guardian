@@ -310,7 +310,7 @@ public interface DispenseBehavior {
                     world.setBlockState(blockPos, blockState.set(Properties.LIT, true));
                 } else if (blockState.getBlock() instanceof TntBlock) {
                     TntBlock.ignite(world, blockPos);
-                    world.removeBlock(blockPos);
+                    world.removeBlock(blockPos, false);
                 } else {
                     this.f_18468345 = false;
                 }

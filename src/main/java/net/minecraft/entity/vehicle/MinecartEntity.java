@@ -341,6 +341,7 @@ public abstract class MinecartEntity extends Entity {
                 this.y++;
         }
 
+        vec3d2 = this.m_94091929();
         int[][] is = ADJACENT_RAIL_POSITIONS_BY_SHAPE[railShape.getIndex()];
         double e = is[1][0] - is[0][0];
         double f = is[1][2] - is[0][2];
@@ -352,7 +353,7 @@ public abstract class MinecartEntity extends Entity {
         }
 
         double i = Math.min(2.0, Math.sqrt(m_23572928(vec3d2)));
-        vec3d2 = new Vec3d(e / g * i, vec3d2.y, f / g * i);
+        vec3d2 = new Vec3d(i * e / g, vec3d2.y, i * f / g);
         this.m_28162558(vec3d2);
         Entity entity = this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
         if (entity instanceof PlayerEntity) {

@@ -20,8 +20,6 @@ public class C_21182478 extends C_87953623<LivingEntity> {
         if (c_08779115 == null) {
             c_51222497.m_21673066(C_39532271.HIDE);
         }
-
-        c_51222497.m_23697047(C_72847347.HEARD_BELL_TIME);
     }
 }
 

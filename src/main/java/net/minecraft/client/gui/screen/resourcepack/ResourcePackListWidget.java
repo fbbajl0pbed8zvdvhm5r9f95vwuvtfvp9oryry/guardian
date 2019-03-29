@@ -59,22 +59,26 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
 
     public void m_37843945(ResourcePackListWidget.C_71600243 c_71600243) {
         this.add(c_71600243);
+        c_71600243.f_67826051 = this;
     }
 
     @Environment(EnvType.CLIENT)
-    public class C_71600243 extends EntryListWidget.Entry<ResourcePackListWidget.C_71600243> {
+    public static class C_71600243 extends EntryListWidget.Entry<ResourcePackListWidget.C_71600243> {
+        private ResourcePackListWidget f_67826051;
         protected final Minecraft f_65840762;
         protected final ResourcePacksScreen f_54040190;
         private final UnopenedResourcePack f_65545438;
 
-        public C_71600243(ResourcePacksScreen resourcePacksScreen, UnopenedResourcePack unopenedResourcePack) {
+        public C_71600243(ResourcePackListWidget resourcePackListWidget, ResourcePacksScreen resourcePacksScreen, UnopenedResourcePack unopenedResourcePack) {
             this.f_54040190 = resourcePacksScreen;
             this.f_65840762 = Minecraft.getInstance();
             this.f_65545438 = unopenedResourcePack;
+            this.f_67826051 = resourcePackListWidget;
         }
 
         public void m_48182244(AppliedResourcePackListWidget appliedResourcePackListWidget) {
             this.m_79194509().getPosition().insert(appliedResourcePackListWidget.getChildren(), this, ResourcePackListWidget.C_71600243::m_79194509, true);
+            this.f_67826051 = appliedResourcePackListWidget;
         }
 
         protected void m_54715731() {
@@ -180,21 +184,21 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
         }
 
         protected boolean m_18767859() {
-            List<ResourcePackListWidget.C_71600243> list = ResourcePackListWidget.this.getChildren();
+            List<ResourcePackListWidget.C_71600243> list = this.f_67826051.getChildren();
             int i = list.indexOf(this);
             return i > 0 && !list.get(i - 1).f_65545438.isFixed();
         }
 
         protected boolean m_74101277() {
-            List<ResourcePackListWidget.C_71600243> list = ResourcePackListWidget.this.getChildren();
+            List<ResourcePackListWidget.C_71600243> list = this.f_67826051.getChildren();
             int i = list.indexOf(this);
             return i >= 0 && i < list.size() - 1 && !list.get(i + 1).f_65545438.isFixed();
         }
 
         @Override
         public boolean mouseClicked(double d, double e, int i) {
-            double f = d - ResourcePackListWidget.this.m_26712707();
-            double g = e - ResourcePackListWidget.this.m_07834828(ResourcePackListWidget.this.getChildren().indexOf(this));
+            double f = d - this.f_67826051.m_26712707();
+            double g = e - this.f_67826051.m_07834828(this.f_67826051.getChildren().indexOf(this));
             if (this.m_21147429() && f <= 32.0) {
                 if (this.m_53580709()) {
                     this.m_88486770().setChanged();
@@ -220,7 +224,7 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
                 }
 
                 if (f > 16.0 && g < 16.0 && this.m_18767859()) {
-                    List<ResourcePackListWidget.C_71600243> list = ResourcePackListWidget.this.getChildren();
+                    List<ResourcePackListWidget.C_71600243> list = this.f_67826051.getChildren();
                     int j = list.indexOf(this);
                     list.remove(this);
                     list.add(j - 1, this);
@@ -229,7 +233,7 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
                 }
 
                 if (f > 16.0 && g > 16.0 && this.m_74101277()) {
-                    List<ResourcePackListWidget.C_71600243> list2 = ResourcePackListWidget.this.getChildren();
+                    List<ResourcePackListWidget.C_71600243> list2 = this.f_67826051.getChildren();
                     int k = list2.indexOf(this);
                     list2.remove(this);
                     list2.add(k + 1, this);

@@ -93,11 +93,11 @@ public class ResourcePacksScreen extends Screen {
             list.removeAll(packRepository.getSelected());
 
             for (UnopenedResourcePack unopenedResourcePack : list) {
-                this.f_43461157.m_37843945(this.f_43461157.new C_71600243(this, unopenedResourcePack));
+                this.f_43461157.m_37843945(new ResourcePackListWidget.C_71600243(this.f_43461157, this, unopenedResourcePack));
             }
 
             for (UnopenedResourcePack unopenedResourcePack2 : Lists.reverse(Lists.newArrayList(packRepository.getSelected()))) {
-                this.appliedPacksWidget.m_37843945(this.f_43461157.new C_71600243(this, unopenedResourcePack2));
+                this.appliedPacksWidget.m_37843945(new ResourcePackListWidget.C_71600243(this.appliedPacksWidget, this, unopenedResourcePack2));
             }
         }
     }

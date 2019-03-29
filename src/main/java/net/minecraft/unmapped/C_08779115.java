@@ -245,7 +245,7 @@ public class C_08779115 {
                     this.m_24043138();
                     if (i > 0) {
                         if (i <= 2) {
-                            this.f_77558025.setName(f_67463092.copy().append(" - ").append(new TranslatableText("event.minecraft.raid.mobs_remaining", i)));
+                            this.f_77558025.setName(f_67463092.copy().append(" - ").append(new TranslatableText("event.minecraft.raid.raiders_remaining", i)));
                         } else {
                             this.f_77558025.setName(f_67463092);
                         }

@@ -233,8 +233,8 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().doEvent(this, world, blockPos, i, j);
     }
 
-    public void neighborChanged(World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        this.getBlock().neighborChanged(this, world, blockPos, block, blockPos2);
+    public void neighborChanged(World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
+        this.getBlock().neighborChanged(this, world, blockPos, block, blockPos2, bl);
     }
 
     public void updateNeighborShapes(WorldAccess worldAccess, BlockPos blockPos, int i) {
@@ -245,8 +245,8 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         this.getBlock().updateIndirectNeighborShapes(this, worldAccess, blockPos, i);
     }
 
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        this.getBlock().onAdded(this, world, blockPos, blockState);
+    public void onAdded(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+        this.getBlock().onAdded(this, world, blockPos, blockState, bl);
     }
 
     public void onRemoved(World world, BlockPos blockPos, BlockState blockState, boolean bl) {

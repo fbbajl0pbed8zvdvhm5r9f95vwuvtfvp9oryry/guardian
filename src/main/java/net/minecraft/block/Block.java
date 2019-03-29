@@ -456,7 +456,7 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         C_58640458.m_62029002(world, blockPos);
     }
 
@@ -471,7 +471,7 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
     }
 
     @Deprecated
