@@ -336,7 +336,7 @@ public class WorldChunk implements ChunkAccess {
         int j = MathHelper.floor(entity.z / 16.0);
         if (i != this.pos.x || j != this.pos.z) {
             LOGGER.warn("Wrong location! ({}, {}) should be ({}, {}), {}", i, j, this.pos.x, this.pos.z, entity);
-            entity.remove();
+            entity.removed = true;
         }
 
         int k = MathHelper.floor(entity.y / 16.0);

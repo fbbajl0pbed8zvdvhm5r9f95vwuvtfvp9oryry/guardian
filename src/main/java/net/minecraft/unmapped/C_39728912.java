@@ -29,8 +29,8 @@ public class C_39728912 extends C_87953623<VillagerEntity> {
     }
 
     protected boolean m_78955052(ServerWorld serverWorld, VillagerEntity villagerEntity) {
-        Optional<List<C_64984079>> optional = villagerEntity.m_14073201().m_55745361(this.f_48860905);
-        Optional<C_64984079> optional2 = villagerEntity.m_14073201().m_55745361(this.f_71801923);
+        Optional<List<C_64984079>> optional = villagerEntity.m_14073201().m_82945195(this.f_48860905);
+        Optional<C_64984079> optional2 = villagerEntity.m_14073201().m_82945195(this.f_71801923);
         if (optional.isPresent() && optional2.isPresent()) {
             List<C_64984079> list = optional.get();
             if (!list.isEmpty()) {

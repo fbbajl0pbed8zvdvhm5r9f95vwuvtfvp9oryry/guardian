@@ -30,7 +30,7 @@ public class C_49584911 extends C_87953623<LivingEntity> {
 
     @Override
     protected boolean m_97526978(ServerWorld serverWorld, LivingEntity livingEntity) {
-        return this.f_65694421 && livingEntity.isBaby() ? false : serverWorld.getTime() - this.f_24523540 >= 10L;
+        return this.f_65694421 && livingEntity.isBaby() ? false : serverWorld.getTime() - this.f_24523540 >= 40L;
     }
 
     @Override
@@ -44,7 +44,7 @@ public class C_49584911 extends C_87953623<LivingEntity> {
                 mutable.move(Direction.DOWN);
             }
 
-            while (serverWorld.getBlockState(mutable).isAir()) {
+            while (serverWorld.getBlockState(mutable).isAir() && mutable.getY() >= 0) {
                 mutable.move(Direction.DOWN);
             }
 

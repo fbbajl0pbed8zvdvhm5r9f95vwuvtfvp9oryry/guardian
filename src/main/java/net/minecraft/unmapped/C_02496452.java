@@ -12,6 +12,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
@@ -51,7 +52,7 @@ public class C_02496452 extends Feature<ProbabilityFeatureConfiguration> {
                             int n = l - blockPos.getX();
                             int o = m - blockPos.getZ();
                             if (n * n + o * o <= k * k) {
-                                mutable2.set(l, blockPos.getY() - 1, m);
+                                mutable2.set(l, worldAccess.getHeight(HeightMap.Type.WORLD_SURFACE, l, m) - 1, m);
                                 if (worldAccess.getBlockState(mutable2).getBlock().is(BlockTags.DIRT_LIKE)) {
                                     worldAccess.setBlockState(mutable2, Blocks.PODZOL.defaultState(), 2);
                                 }

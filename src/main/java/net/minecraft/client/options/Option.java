@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.ChatVisibility;
 import net.minecraft.util.Utils;
@@ -129,17 +128,13 @@ public abstract class Option {
         }
     );
     public static final DoubleOption MIPMAP_LEVELS = new DoubleOption(
-        "options.mipmapLevels", 0.0, 4.0, 1.0F, gameOptions -> (double)gameOptions.mipmapLevels, (gameOptions, double_) -> {
-            int i = gameOptions.mipmapLevels;
-            gameOptions.mipmapLevels = (int)double_.doubleValue();
-            if (i != double_) {
-                Minecraft minecraft = Minecraft.getInstance();
-                minecraft.getBlocksAtlas().setMaxMipLevel(gameOptions.mipmapLevels);
-                minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
-                minecraft.getBlocksAtlas().setFilter(false, gameOptions.mipmapLevels > 0);
-                minecraft.reloadResourcesAsync();
-            }
-        }, (gameOptions, doubleOption) -> {
+        "options.mipmapLevels",
+        0.0,
+        4.0,
+        1.0F,
+        gameOptions -> (double)gameOptions.mipmapLevels,
+        (gameOptions, double_) -> gameOptions.mipmapLevels = (int)double_.doubleValue(),
+        (gameOptions, doubleOption) -> {
             double d = doubleOption.m_45739383(gameOptions);
             String string = doubleOption.getDisplayPrefix();
             return d == 0.0 ? string + I18n.translate("options.off") : string + (int)d;
@@ -275,7 +270,9 @@ public abstract class Option {
     );
     public static final BooleanOption ENABLE_VSYNC = new BooleanOption("options.vsync", gameOptions -> gameOptions.vsync, (gameOptions, boolean_) -> {
         gameOptions.vsync = boolean_;
-        Minecraft.getInstance().window.setVsync(gameOptions.vsync);
+        if (Minecraft.getInstance().window != null) {
+            Minecraft.getInstance().window.setVsync(gameOptions.vsync);
+        }
     });
     public static final BooleanOption ENTITY_SHADOWS = new BooleanOption(
         "options.entityShadows", gameOptions -> gameOptions.renderClouds, (gameOptions, boolean_) -> gameOptions.renderClouds = boolean_
@@ -284,7 +281,9 @@ public abstract class Option {
         "options.forceUnicodeFont", gameOptions -> gameOptions.forceUnicodeFont, (gameOptions, boolean_) -> {
             gameOptions.forceUnicodeFont = boolean_;
             Minecraft minecraft = Minecraft.getInstance();
-            Minecraft.getInstance().getFontManager().setForceUnicode(gameOptions.forceUnicodeFont, Utils.m_82786589(), minecraft);
+            if (minecraft.getFontManager() != null) {
+                minecraft.getFontManager().setForceUnicode(gameOptions.forceUnicodeFont, Utils.m_82786589(), minecraft);
+            }
         }
     );
     public static final BooleanOption INVERT_MOUSE = new BooleanOption(
@@ -312,7 +311,7 @@ public abstract class Option {
         "options.fullscreen", gameOptions -> gameOptions.fullscreen, (gameOptions, boolean_) -> {
             gameOptions.fullscreen = boolean_;
             Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.window.isFullscreen() != gameOptions.fullscreen) {
+            if (minecraft.window != null && minecraft.window.isFullscreen() != gameOptions.fullscreen) {
                 minecraft.window.toggleFullscreen();
                 gameOptions.fullscreen = minecraft.window.isFullscreen();
             }

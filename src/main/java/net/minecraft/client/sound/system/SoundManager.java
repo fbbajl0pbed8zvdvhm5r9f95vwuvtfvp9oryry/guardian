@@ -218,6 +218,10 @@ public class SoundManager extends C_90464606<SoundManager.C_03531641> {
         this.engine.stop(identifier, soundCategory);
     }
 
+    public String m_89970307() {
+        return this.engine.m_13662864();
+    }
+
     @Environment(EnvType.CLIENT)
     public static class C_03531641 {
         private final Map<Identifier, SoundPool> f_76816211 = Maps.newHashMap();

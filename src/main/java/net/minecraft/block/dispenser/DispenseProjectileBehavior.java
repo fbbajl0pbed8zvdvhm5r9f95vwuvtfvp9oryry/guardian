@@ -24,7 +24,7 @@ public abstract class DispenseProjectileBehavior extends DispenseItemBehavior {
 
     @Override
     protected void playSound(IBlockSource iBlockSource) {
-        iBlockSource.getWorld().doEvent(1002, iBlockSource.getPos(), 0);
+        iBlockSource.getWorld().m_19194712(1002, iBlockSource.getPos(), 0);
     }
 
     protected abstract Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack);

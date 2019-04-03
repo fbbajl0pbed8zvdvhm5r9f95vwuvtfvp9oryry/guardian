@@ -80,7 +80,7 @@ public class C_83676245 extends C_61943377 {
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (m_02860178(itemStack)) {
-            m_16715835(world, playerEntity, itemStack, 3.15F, 1.0F);
+            m_16715835(world, playerEntity, interactionHand, itemStack, 3.15F, 1.0F);
             m_88175886(itemStack, false);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         }
@@ -210,7 +210,16 @@ public class C_83676245 extends C_61943377 {
     }
 
     private static void m_86590664(
-        World world, LivingEntity livingEntity, ItemStack itemStack, ItemStack itemStack2, float f, boolean bl, float g, float h, float i
+        World world,
+        LivingEntity livingEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        ItemStack itemStack2,
+        float f,
+        boolean bl,
+        float g,
+        float h,
+        float i
     ) {
         if (!world.isClient) {
             boolean bl2 = itemStack2.getItem() == Items.FIREWORKS;
@@ -236,7 +245,7 @@ public class C_83676245 extends C_61943377 {
                 dispensable.dispense(vector3f.x(), vector3f.y(), vector3f.z(), g, h);
             }
 
-            itemStack.takeDamageAndBreak(bl2 ? 3 : 1, livingEntity);
+            itemStack.takeDamageAndBreak(bl2 ? 3 : 1, livingEntity, livingEntityx -> livingEntityx.m_93838015(interactionHand));
             world.addEntity((Entity)dispensable);
             world.playSound(null, livingEntity.x, livingEntity.y, livingEntity.z, SoundEvents.ITEM_CROSSBOW_SHOOT, SoundCategory.PLAYERS, 1.0F, f);
         }
@@ -259,7 +268,7 @@ public class C_83676245 extends C_61943377 {
         return abstractArrowEntity;
     }
 
-    public static void m_16715835(World world, LivingEntity livingEntity, ItemStack itemStack, float f, float g) {
+    public static void m_16715835(World world, LivingEntity livingEntity, InteractionHand interactionHand, ItemStack itemStack, float f, float g) {
         List<ItemStack> list = m_42804193(itemStack);
         float[] fs = m_49069871(livingEntity.getRandom());
 
@@ -268,11 +277,11 @@ public class C_83676245 extends C_61943377 {
             boolean bl = livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).abilities.creativeMode;
             if (!itemStack2.isEmpty()) {
                 if (i == 0) {
-                    m_86590664(world, livingEntity, itemStack, itemStack2, fs[i], bl, f, g, 0.0F);
+                    m_86590664(world, livingEntity, interactionHand, itemStack, itemStack2, fs[i], bl, f, g, 0.0F);
                 } else if (i == 1) {
-                    m_86590664(world, livingEntity, itemStack, itemStack2, fs[i], bl, f, g, -10.0F);
+                    m_86590664(world, livingEntity, interactionHand, itemStack, itemStack2, fs[i], bl, f, g, -10.0F);
                 } else if (i == 2) {
-                    m_86590664(world, livingEntity, itemStack, itemStack2, fs[i], bl, f, g, 10.0F);
+                    m_86590664(world, livingEntity, interactionHand, itemStack, itemStack2, fs[i], bl, f, g, 10.0F);
                 }
             }
         }

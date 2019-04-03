@@ -40,7 +40,7 @@ public class PumpkinBlock extends GrowableBlock {
                     0.05 * direction2.getOffsetX() + world.random.nextDouble() * 0.02, 0.05, 0.05 * direction2.getOffsetZ() + world.random.nextDouble() * 0.02
                 );
                 world.addEntity(itemEntity);
-                itemStack.takeDamageAndBreak(1, playerEntity);
+                itemStack.takeDamageAndBreak(1, playerEntity, playerEntityx -> playerEntityx.m_93838015(interactionHand));
             }
 
             return true;

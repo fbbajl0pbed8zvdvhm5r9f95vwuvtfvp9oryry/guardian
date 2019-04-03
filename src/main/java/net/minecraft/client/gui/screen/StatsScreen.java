@@ -4,8 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Comparator;
 import java.util.List;
@@ -144,7 +142,7 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     private void renderStatIcon(int i, int j, Item item) {
-        this.renderSlot(i + 1, j + 1);
+        this.renderSlot(i + 1, j + 1, 0, 0);
         GlStateManager.enableRescaleNormal();
         Lighting.turnOnGui();
         this.itemRenderer.renderGuiItemModel(item.defaultItem(), i + 2, j + 2);
@@ -152,25 +150,10 @@ public class StatsScreen extends Screen implements StatsListener {
         GlStateManager.disableRescaleNormal();
     }
 
-    private void renderSlot(int i, int j) {
-        this.renderSlot(i, j, 0, 0);
-    }
-
     private void renderSlot(int i, int j, int k, int l) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(STATS_ICONS_LOCATION);
-        float f = 0.0078125F;
-        float g = 0.0078125F;
-        int m = 18;
-        int n = 18;
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-        bufferBuilder.vertex(i + 0, j + 18, this.drawOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-        bufferBuilder.vertex(i + 18, j + 18, this.drawOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-        bufferBuilder.vertex(i + 18, j + 0, this.drawOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-        bufferBuilder.vertex(i + 0, j + 0, this.drawOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-        tessellator.end();
+        drawTexture(i, j, this.drawOffset, 0.0F, 0.0F, 18, 18, 128, 128);
     }
 
     @Environment(EnvType.CLIENT)

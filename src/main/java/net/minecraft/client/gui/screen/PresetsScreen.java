@@ -4,9 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -160,7 +157,7 @@ public class PresetsScreen extends Screen {
             I18n.translate("createWorld.customize.preset.overworld"),
             Blocks.GRASS,
             Biomes.PLAINS,
-            Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon", "lake", "lava_lake"),
+            Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon", "lake", "lava_lake", "pillager_outpost"),
             new FlatWorldLayer(1, Blocks.GRASS_BLOCK),
             new FlatWorldLayer(3, Blocks.DIRT),
             new FlatWorldLayer(59, Blocks.STONE),
@@ -293,24 +290,9 @@ public class PresetsScreen extends Screen {
             }
 
             private void m_07536510(int i, int j) {
-                this.m_98728678(i, j, 0, 0);
-            }
-
-            private void m_98728678(int i, int j, int k, int l) {
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 C_42029325.this.minecraft.getTextureManager().bind(GuiElement.STATS_ICONS_LOCATION);
-                float f = 0.0078125F;
-                float g = 0.0078125F;
-                int m = 18;
-                int n = 18;
-                Tessellator tessellator = Tessellator.getInstance();
-                BufferBuilder bufferBuilder = tessellator.getBuffer();
-                bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-                bufferBuilder.vertex(i + 0, j + 18, C_42029325.this.drawOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-                bufferBuilder.vertex(i + 18, j + 18, C_42029325.this.drawOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-                bufferBuilder.vertex(i + 18, j + 0, C_42029325.this.drawOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-                bufferBuilder.vertex(i + 0, j + 0, C_42029325.this.drawOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-                tessellator.end();
+                GuiElement.drawTexture(i, j, PresetsScreen.this.drawOffset, 0.0F, 0.0F, 18, 18, 128, 128);
             }
         }
     }

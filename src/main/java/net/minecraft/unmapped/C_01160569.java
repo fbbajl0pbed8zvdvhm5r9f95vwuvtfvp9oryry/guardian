@@ -249,7 +249,7 @@ public class C_01160569 extends EntryListWidget<C_01160569.C_41899503> {
 
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             this.f_41940220.getTextureManager().bind(GuiElement.ICONS_LOCATION);
-            GuiElement.drawTexture(k + l - 15, j, r * 10, 176 + s * 8, 10, 8, 256.0F, 256.0F);
+            GuiElement.drawTexture(k + l - 15, j, r * 10, 176 + s * 8, 10, 8, 256, 256);
             if (this.f_16177790.getIcon() != null && !this.f_16177790.getIcon().equals(this.f_87964326)) {
                 this.f_87964326 = this.f_16177790.getIcon();
                 this.m_29918367();
@@ -278,25 +278,25 @@ public class C_01160569 extends EntryListWidget<C_01160569.C_41899503> {
                 int db = o - j;
                 if (this.m_90007512()) {
                     if (cb < 32 && cb > 16) {
-                        GuiElement.drawTexture(k, j, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(k, j, 0.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        GuiElement.drawTexture(k, j, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(k, j, 0.0F, 0.0F, 32, 32, 256, 256);
                     }
                 }
 
                 if (i > 0) {
                     if (cb < 16 && db < 16) {
-                        GuiElement.drawTexture(k, j, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(k, j, 96.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        GuiElement.drawTexture(k, j, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(k, j, 96.0F, 0.0F, 32, 32, 256, 256);
                     }
                 }
 
                 if (i < this.f_67545985.getServerList().size() - 1) {
                     if (cb < 16 && db > 16) {
-                        GuiElement.drawTexture(k, j, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(k, j, 64.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        GuiElement.drawTexture(k, j, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(k, j, 64.0F, 0.0F, 32, 32, 256, 256);
                     }
                 }
             }
@@ -305,7 +305,7 @@ public class C_01160569 extends EntryListWidget<C_01160569.C_41899503> {
         protected void m_58678899(int i, int j, Identifier identifier) {
             this.f_41940220.getTextureManager().bind(identifier);
             GlStateManager.enableBlend();
-            GuiElement.drawTexture(i, j, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+            GuiElement.drawTexture(i, j, 0.0F, 0.0F, 32, 32, 32, 32);
             GlStateManager.disableBlend();
         }
 

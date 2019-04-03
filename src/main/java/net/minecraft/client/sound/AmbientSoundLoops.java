@@ -21,15 +21,12 @@ public class AmbientSoundLoops {
             this.period = 0;
             this.pitch = 1.0F;
             this.f_81250317 = true;
+            this.f_22606805 = true;
         }
 
         @Override
         public void m_65302345() {
-            if (!this.player.removed && this.player.isSubmergedInWater()) {
-                this.x = (float)this.player.x;
-                this.y = (float)this.player.y;
-                this.z = (float)this.player.z;
-            } else {
+            if (this.player.removed || !this.player.isSubmergedInWater()) {
                 this.done = true;
             }
         }
@@ -47,14 +44,12 @@ public class AmbientSoundLoops {
             this.period = 0;
             this.pitch = 1.0F;
             this.f_81250317 = true;
+            this.f_22606805 = true;
         }
 
         @Override
         public void m_65302345() {
             if (!this.player.removed && this.transitionTimer >= 0) {
-                this.x = (float)this.player.x;
-                this.y = (float)this.player.y;
-                this.z = (float)this.player.z;
                 if (this.player.isSubmergedInWater()) {
                     this.transitionTimer++;
                 } else {

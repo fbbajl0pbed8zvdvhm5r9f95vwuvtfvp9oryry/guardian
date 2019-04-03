@@ -105,7 +105,7 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
                 if (itemStack.isDamageable()) {
                     itemStack.setDamage(itemStack.getDamage() + this.random.nextInt(2));
                     if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
-                        this.onBrokenItem(itemStack);
+                        this.m_74654843(EquipmentSlot.HEAD);
                         this.setEquipment(EquipmentSlot.HEAD, ItemStack.EMPTY);
                     }
                 }

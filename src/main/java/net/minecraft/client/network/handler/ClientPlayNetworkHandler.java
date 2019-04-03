@@ -1366,7 +1366,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (worldEventS2CPacket.isGlobal()) {
             this.minecraft.world.doGlobalEvent(worldEventS2CPacket.getEvent(), worldEventS2CPacket.getPos(), worldEventS2CPacket.getData());
         } else {
-            this.minecraft.world.doEvent(worldEventS2CPacket.getEvent(), worldEventS2CPacket.getPos(), worldEventS2CPacket.getData());
+            this.minecraft.world.m_19194712(worldEventS2CPacket.getEvent(), worldEventS2CPacket.getPos(), worldEventS2CPacket.getData());
         }
     }
 

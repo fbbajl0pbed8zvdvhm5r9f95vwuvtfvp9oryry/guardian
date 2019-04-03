@@ -49,6 +49,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -72,7 +73,7 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
         this.goalSelector.addGoal(8, new WanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 15.0F, 1.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 15.0F));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, IllagerEntity.class).m_30474081());
+        this.targetSelector.addGoal(1, new RevengeGoal(this, C_53420757.class).m_30474081());
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, C_35862624.class, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
@@ -216,9 +217,10 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
 
     @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
-        ItemStack itemStack = this.getItemInHand(ProjectileUtils.m_40931483(this, Items.CROSSBOW));
+        InteractionHand interactionHand = ProjectileUtils.m_40931483(this, Items.CROSSBOW);
+        ItemStack itemStack = this.getItemInHand(interactionHand);
         if (this.m_43128918(Items.CROSSBOW)) {
-            C_83676245.m_16715835(this.world, this, itemStack, 1.6F, 14 - this.world.getDifficulty().getId() * 4);
+            C_83676245.m_16715835(this.world, this, interactionHand, itemStack, 1.6F, 14 - this.world.getDifficulty().getId() * 4);
         }
 
         this.farFromPlayerTicks = 0;

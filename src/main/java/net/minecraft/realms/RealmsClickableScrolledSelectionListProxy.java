@@ -66,7 +66,7 @@ public class RealmsClickableScrolledSelectionListProxy extends ListWidget {
 
     @Override
     public boolean mouseClicked(double d, double e, int i) {
-        return this.f_93974343.m_10802945(d, e, i) ? true : m_13255744(this, d, e, i);
+        return this.f_93974343.m_10802945(d, e, i) ? true : super.mouseClicked(d, e, i);
     }
 
     @Override

@@ -558,7 +558,7 @@ public class RabbitEntity extends AnimalEntity {
                         world.breakBlock(blockPos, true);
                     } else {
                         world.setBlockState(blockPos, blockState.set(CarrotsBlock.AGE, integer - 1), 2);
-                        world.doEvent(2001, blockPos, Block.serialize(blockState));
+                        world.m_19194712(2001, blockPos, Block.serialize(blockState));
                     }
 
                     this.rabbit.ticksBeforeHungry = 40;

@@ -2,13 +2,11 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
-import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.unmapped.C_33411697;
@@ -102,23 +100,10 @@ public class AnimalBreedGoal extends Goal {
             passiveEntity.setBreedingAge(-24000);
             passiveEntity.setPositionAndAngles(this.animal.x, this.animal.y, this.animal.z, 0.0F, 0.0F);
             this.world.addEntity(passiveEntity);
-            Random random = this.animal.getRandom();
-            this.m_78578309(random);
+            this.world.doEntityEvent(this.animal, (byte)18);
             if (this.world.getGameRules().getBoolean("doMobLoot")) {
-                this.world.addEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, random.nextInt(7) + 1));
+                this.world.addEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, this.animal.getRandom().nextInt(7) + 1));
             }
-        }
-    }
-
-    protected void m_78578309(Random random) {
-        for (int i = 0; i < 7; i++) {
-            double d = random.nextGaussian() * 0.02;
-            double e = random.nextGaussian() * 0.02;
-            double f = random.nextGaussian() * 0.02;
-            double g = random.nextDouble() * this.animal.m_64705399() * 2.0 - this.animal.m_64705399();
-            double h = 0.5 + random.nextDouble() * this.animal.m_94915055();
-            double j = random.nextDouble() * this.animal.m_64705399() * 2.0 - this.animal.m_64705399();
-            this.world.addParticle(ParticleTypes.HEART, this.animal.x + g, this.animal.y + h, this.animal.z + j, d, e, f);
         }
     }
 }

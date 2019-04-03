@@ -24,8 +24,8 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
     private final BlockPos.Mutable f_12982914 = new BlockPos.Mutable();
     private final BlockPos.Mutable f_10105491 = new BlockPos.Mutable();
     private final BlockPos.Mutable f_79519424 = new BlockPos.Mutable();
-    private long[] f_70934607 = new long[2];
-    private BlockView[] f_10799812 = new BlockView[2];
+    private final long[] f_70934607 = new long[2];
+    private final BlockView[] f_10799812 = new BlockView[2];
 
     public C_71862855(C_23010493 c_23010493, LightType lightType, S c_60041178) {
         super(16, 256, 8192);

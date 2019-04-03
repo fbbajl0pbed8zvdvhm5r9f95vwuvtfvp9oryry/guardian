@@ -34,6 +34,10 @@ public class C_94545702 extends C_20669541<C_82261543> {
         this.m_21978066(SectionPos.of(blockPos).toLong()).m_64205676(blockPos);
     }
 
+    public long m_37355422(Predicate<C_99937716> predicate, BlockPos blockPos, int i, C_94545702.C_69834923 c_69834923) {
+        return this.m_19712875(predicate, blockPos, i, c_69834923).count();
+    }
+
     private Stream<C_86523096> m_19712875(Predicate<C_99937716> predicate, BlockPos blockPos, int i, C_94545702.C_69834923 c_69834923) {
         int j = i * i;
         return ChunkPos.m_97908082(new ChunkPos(blockPos), Math.floorDiv(i, 16))

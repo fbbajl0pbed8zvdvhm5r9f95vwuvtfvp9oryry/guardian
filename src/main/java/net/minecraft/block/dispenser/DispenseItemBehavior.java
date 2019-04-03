@@ -46,11 +46,11 @@ public class DispenseItemBehavior implements DispenseBehavior {
     }
 
     protected void playSound(IBlockSource iBlockSource) {
-        iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
+        iBlockSource.getWorld().m_19194712(1000, iBlockSource.getPos(), 0);
     }
 
     protected void doWorldEvent(IBlockSource iBlockSource, Direction direction) {
-        iBlockSource.getWorld().doEvent(2000, iBlockSource.getPos(), direction.getId());
+        iBlockSource.getWorld().m_19194712(2000, iBlockSource.getPos(), direction.getId());
     }
 }
 

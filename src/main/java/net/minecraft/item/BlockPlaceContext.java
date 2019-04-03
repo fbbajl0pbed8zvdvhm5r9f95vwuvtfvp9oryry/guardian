@@ -6,6 +6,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class BlockPlaceContext extends ItemUseContext {
@@ -13,11 +14,13 @@ public class BlockPlaceContext extends ItemUseContext {
     protected boolean replace = true;
 
     public BlockPlaceContext(ItemUseContext itemUseContext) {
-        this(itemUseContext.getWorld(), itemUseContext.getPlayer(), itemUseContext.getItem(), itemUseContext.f_45692984);
+        this(itemUseContext.getWorld(), itemUseContext.getPlayer(), itemUseContext.m_48447171(), itemUseContext.getItem(), itemUseContext.f_45692984);
     }
 
-    protected BlockPlaceContext(World world, @Nullable PlayerEntity playerEntity, ItemStack itemStack, BlockHitResult blockHitResult) {
-        super(world, playerEntity, itemStack, blockHitResult);
+    protected BlockPlaceContext(
+        World world, @Nullable PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack, BlockHitResult blockHitResult
+    ) {
+        super(world, playerEntity, interactionHand, itemStack, blockHitResult);
         this.offsetPos = blockHitResult.getPos().offset(blockHitResult.getFace());
         this.replace = world.getBlockState(blockHitResult.getPos()).canBeReplaced(this);
     }
@@ -26,6 +29,7 @@ public class BlockPlaceContext extends ItemUseContext {
         return new BlockPlaceContext(
             blockPlaceContext.getWorld(),
             blockPlaceContext.getPlayer(),
+            blockPlaceContext.m_48447171(),
             blockPlaceContext.getItem(),
             new BlockHitResult(
                 new Vec3d(

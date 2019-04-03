@@ -1160,9 +1160,7 @@ public class C_21311657 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                                 .m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(1.0F, 4.0F)))
                         )
                         .m_37024736(
-                            ItemLootEntry.m_01509896(Blocks.OAK_SAPLING)
-                                .m_38569130(5)
-                                .m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(1.0F, 2.0F)))
+                            ItemLootEntry.m_01509896(Items.STICK).m_38569130(5).m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(1.0F, 2.0F)))
                         )
                 )
         );

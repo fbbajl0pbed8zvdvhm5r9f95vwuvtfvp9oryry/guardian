@@ -66,7 +66,7 @@ public class C_05234102 extends InventoryMenu {
                         world.addEntity(new ExperienceOrbEntity(world, blockPos.getX(), blockPos.getY() + 0.5, blockPos.getZ() + 0.5, j));
                     }
 
-                    world.doEvent(1042, blockPos, 0);
+                    world.m_19194712(1042, blockPos, 0);
                 });
                 C_05234102.this.f_54462477.setItem(0, ItemStack.EMPTY);
                 C_05234102.this.f_54462477.setItem(1, ItemStack.EMPTY);
@@ -147,7 +147,7 @@ public class C_05234102 extends InventoryMenu {
                 int k = item.getMaxDamage() - itemStack2.getDamage();
                 int l = j + k + item.getMaxDamage() * 5 / 100;
                 m = Math.max(item.getMaxDamage() - l, 0);
-                itemStack3 = itemStack;
+                itemStack3 = this.m_32387368(itemStack, itemStack2);
                 if (!itemStack3.isDamageable()) {
                     if (!ItemStack.matches(itemStack, itemStack2)) {
                         this.f_06905944.setItem(0, ItemStack.EMPTY);
@@ -171,11 +171,30 @@ public class C_05234102 extends InventoryMenu {
         this.updateListeners();
     }
 
+    private ItemStack m_32387368(ItemStack itemStack, ItemStack itemStack2) {
+        ItemStack itemStack3 = itemStack.copy();
+        Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack2);
+
+        for (Entry<Enchantment, Integer> entry : map.entrySet()) {
+            Enchantment enchantment = entry.getKey();
+            if (!enchantment.isCurse() || EnchantmentHelper.getLevel(enchantment, itemStack3) == 0) {
+                itemStack3.addEnchantment(enchantment, entry.getValue());
+            }
+        }
+
+        return itemStack3;
+    }
+
     private ItemStack m_83330083(ItemStack itemStack, int i, int j) {
         ItemStack itemStack2 = itemStack.copy();
         itemStack2.removeNbt("Enchantments");
         itemStack2.removeNbt("StoredEnchantments");
-        itemStack2.setDamage(i);
+        if (i > 0) {
+            itemStack2.setDamage(i);
+        } else {
+            itemStack2.removeNbt("Damage");
+        }
+
         itemStack2.setSize(j);
         Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack)
             .entrySet()

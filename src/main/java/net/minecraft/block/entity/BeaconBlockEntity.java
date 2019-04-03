@@ -1,5 +1,6 @@
 package net.minecraft.block.entity;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import java.util.Arrays;
 import java.util.List;
@@ -11,8 +12,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.StainedGlassBlock;
-import net.minecraft.block.StainedGlassPaneBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -23,7 +22,6 @@ import net.minecraft.inventory.InventoryLock;
 import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.NamedMenuProvider;
-import net.minecraft.item.DyeColor;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -33,10 +31,12 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_45135695;
+import net.minecraft.unmapped.C_45290866;
 import net.minecraft.unmapped.C_69568211;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.world.chunk.HeightMap;
 
 public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider, Tickable {
     public static final StatusEffect[][] EFFECTS = new StatusEffect[][]{
@@ -46,18 +46,15 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
         {StatusEffects.REGENERATION}
     };
     private static final Set<StatusEffect> VALID_EFFECTS = Arrays.stream(EFFECTS).flatMap(Arrays::stream).collect(Collectors.toSet());
-    private final List<BeaconBlockEntity.BeamSection> beamSections = Lists.newArrayList();
-    @Environment(EnvType.CLIENT)
-    private long lastBeamRenderTime;
-    @Environment(EnvType.CLIENT)
-    private float beamAngle;
-    private boolean active;
-    private boolean wasActive;
-    private int levels = -1;
+    private List<BeaconBlockEntity.BeamSection> f_19683066 = Lists.newArrayList();
+    private List<BeaconBlockEntity.BeamSection> f_57792370 = Lists.newArrayList();
+    private int levels = 0;
+    private int f_54808551 = -1;
     @Nullable
     private StatusEffect primaryEffect;
     @Nullable
     private StatusEffect secondaryEffect;
+    @Nullable
     private Text customName;
     private InventoryLock f_83608561 = InventoryLock.NONE;
     private final C_45135695 f_76254022 = new C_45135695() {
@@ -82,14 +79,14 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
                     BeaconBlockEntity.this.levels = j;
                     break;
                 case 1:
+                    if (!BeaconBlockEntity.this.world.isClient && !BeaconBlockEntity.this.f_19683066.isEmpty()) {
+                        BeaconBlockEntity.this.playSound(SoundEvents.BLOCK_BEACON_POWER_SELECT);
+                    }
+
                     BeaconBlockEntity.this.primaryEffect = BeaconBlockEntity.getBeaconEffect(j);
                     break;
                 case 2:
                     BeaconBlockEntity.this.secondaryEffect = BeaconBlockEntity.getBeaconEffect(j);
-            }
-
-            if (!BeaconBlockEntity.this.world.isClient && i == 1 && BeaconBlockEntity.this.active) {
-                BeaconBlockEntity.this.playSound(SoundEvents.BLOCK_BEACON_POWER_SELECT);
             }
         }
 
@@ -105,32 +102,110 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
 
     @Override
     public void tick() {
-        if (this.world.getTime() % 80L == 0L) {
-            this.update();
-            if (this.active) {
-                this.playSound(SoundEvents.BLOCK_BEACON_AMBIENT);
+        int i = this.pos.getX();
+        int j = this.pos.getY();
+        int k = this.pos.getZ();
+        BlockPos blockPos;
+        if (this.f_54808551 < j) {
+            blockPos = this.pos;
+            this.f_57792370 = Lists.newArrayList();
+            this.f_54808551 = blockPos.getY() - 1;
+        } else {
+            blockPos = new BlockPos(i, this.f_54808551 + 1, k);
+        }
+
+        BeaconBlockEntity.BeamSection beamSection = this.f_57792370.isEmpty() ? null : this.f_57792370.get(this.f_57792370.size() - 1);
+        int l = this.world.getHeight(HeightMap.Type.WORLD_SURFACE, i, k);
+
+        for (int m = 0; m < 10 && blockPos.getY() <= l; m++) {
+            BlockState blockState = this.world.getBlockState(blockPos);
+            Block block = blockState.getBlock();
+            if (block instanceof C_45290866) {
+                float[] fs = ((C_45290866)block).m_94751362().getTextureDiffuseColors();
+                if (blockPos.getY() <= j + 1) {
+                    beamSection = new BeaconBlockEntity.BeamSection(fs);
+                    this.f_57792370.add(beamSection);
+                } else if (Arrays.equals(fs, beamSection.color)) {
+                    beamSection.incrementHeight();
+                } else {
+                    beamSection = new BeaconBlockEntity.BeamSection(
+                        new float[]{(beamSection.color[0] + fs[0]) / 2.0F, (beamSection.color[1] + fs[1]) / 2.0F, (beamSection.color[2] + fs[2]) / 2.0F}
+                    );
+                    this.f_57792370.add(beamSection);
+                }
+            } else {
+                if (blockState.getOpacity(this.world, blockPos) >= 15 && block != Blocks.BEDROCK) {
+                    this.f_57792370.clear();
+                    this.f_54808551 = l;
+                    break;
+                }
+
+                beamSection.incrementHeight();
+            }
+
+            blockPos = blockPos.up();
+            this.f_54808551++;
+        }
+
+        if (this.f_54808551 >= l) {
+            this.f_54808551 = -1;
+            int n = this.levels;
+            boolean bl = this.levels > 0 && !this.f_19683066.isEmpty();
+            this.f_19683066 = this.f_57792370;
+            if (!this.f_19683066.isEmpty() && this.world.getTime() % 80L == 0L) {
+                this.m_47722779(i, j, k);
+            }
+
+            if (!this.world.isClient) {
+                if (n < this.levels) {
+                    for (ServerPlayerEntity serverPlayerEntity : this.world
+                        .m_64906942(ServerPlayerEntity.class, new Box(i, j, k, i, j - 4, k).grown(10.0, 5.0, 10.0))) {
+                        CriterionTriggers.CONSTRUCT_BEACON.run(serverPlayerEntity, this);
+                    }
+                }
+
+                boolean bl2 = this.levels > 0 && !this.f_19683066.isEmpty();
+                if (bl != bl2) {
+                    this.playSound(bl2 ? SoundEvents.BLOCK_BEACON_ACTIVATE : SoundEvents.BLOCK_BEACON_DEACTIVATE);
+                }
             }
         }
 
-        if (!this.world.isClient && this.active != this.wasActive) {
-            this.wasActive = this.active;
-            this.playSound(this.active ? SoundEvents.BLOCK_BEACON_ACTIVATE : SoundEvents.BLOCK_BEACON_DEACTIVATE);
-        }
-    }
-
-    public void update() {
-        if (this.world != null) {
-            this.updateLevels();
+        if (this.world.getTime() % 80L == 0L && this.levels > 0 && !this.f_19683066.isEmpty()) {
             this.spreadEffects();
+            this.playSound(SoundEvents.BLOCK_BEACON_AMBIENT);
         }
     }
 
-    public void playSound(SoundEvent soundEvent) {
-        this.world.playSound(null, this.pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
+    private void m_47722779(int i, int j, int k) {
+        this.levels = 0;
+
+        for (int l = 1; l <= 4; this.levels = l++) {
+            int m = j - l;
+            if (m < 0) {
+                break;
+            }
+
+            boolean bl = true;
+
+            for (int n = i - l; n <= i + l && bl; n++) {
+                for (int o = k - l; o <= k + l; o++) {
+                    Block block = this.world.getBlockState(new BlockPos(n, m, o)).getBlock();
+                    if (block != Blocks.EMERALD_BLOCK && block != Blocks.GOLD_BLOCK && block != Blocks.DIAMOND_BLOCK && block != Blocks.IRON_BLOCK) {
+                        bl = false;
+                        break;
+                    }
+                }
+            }
+
+            if (!bl) {
+                break;
+            }
+        }
     }
 
     private void spreadEffects() {
-        if (this.active && this.levels > 0 && !this.world.isClient && this.primaryEffect != null) {
+        if (!this.world.isClient && this.primaryEffect != null) {
             double d = this.levels * 10 + 10;
             int i = 0;
             if (this.levels >= 4 && this.primaryEffect == this.secondaryEffect) {
@@ -138,10 +213,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
             }
 
             int j = (9 + this.levels * 2) * 20;
-            int k = this.pos.getX();
-            int l = this.pos.getY();
-            int m = this.pos.getZ();
-            Box box = new Box(k, l, m, k + 1, l + 1, m + 1).expand(d).expanded(0.0, this.world.getHeight(), 0.0);
+            Box box = new Box(this.pos).expand(d).expanded(0.0, this.world.getHeight(), 0.0);
             List<PlayerEntity> list = this.world.m_64906942(PlayerEntity.class, box);
 
             for (PlayerEntity playerEntity : list) {
@@ -156,118 +228,13 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
         }
     }
 
-    private void updateLevels() {
-        int i = this.pos.getX();
-        int j = this.pos.getY();
-        int k = this.pos.getZ();
-        int l = this.levels;
-        this.levels = 0;
-        this.beamSections.clear();
-        this.active = true;
-        BeaconBlockEntity.BeamSection beamSection = new BeaconBlockEntity.BeamSection(DyeColor.WHITE.getTextureDiffuseColors());
-        this.beamSections.add(beamSection);
-        boolean bl = true;
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-
-        for (int m = j + 1; m < 256; m++) {
-            BlockState blockState = this.world.getBlockState(mutable.set(i, m, k));
-            Block block = blockState.getBlock();
-            float[] fs;
-            if (block instanceof StainedGlassBlock) {
-                fs = ((StainedGlassBlock)block).getColor().getTextureDiffuseColors();
-            } else {
-                if (!(block instanceof StainedGlassPaneBlock)) {
-                    if (blockState.getOpacity(this.world, mutable) >= 15 && block != Blocks.BEDROCK) {
-                        this.active = false;
-                        this.beamSections.clear();
-                        break;
-                    }
-
-                    beamSection.incrementHeight();
-                    continue;
-                }
-
-                fs = ((StainedGlassPaneBlock)block).getColor().getTextureDiffuseColors();
-            }
-
-            if (!bl) {
-                fs = new float[]{
-                    (beamSection.getColor()[0] + fs[0]) / 2.0F, (beamSection.getColor()[1] + fs[1]) / 2.0F, (beamSection.getColor()[2] + fs[2]) / 2.0F
-                };
-            }
-
-            if (Arrays.equals(fs, beamSection.getColor())) {
-                beamSection.incrementHeight();
-            } else {
-                beamSection = new BeaconBlockEntity.BeamSection(fs);
-                this.beamSections.add(beamSection);
-            }
-
-            bl = false;
-        }
-
-        if (this.active) {
-            for (int n = 1; n <= 4; this.levels = n++) {
-                int o = j - n;
-                if (o < 0) {
-                    break;
-                }
-
-                boolean bl2 = true;
-
-                for (int p = i - n; p <= i + n && bl2; p++) {
-                    for (int q = k - n; q <= k + n; q++) {
-                        Block block2 = this.world.getBlockState(new BlockPos(p, o, q)).getBlock();
-                        if (block2 != Blocks.EMERALD_BLOCK && block2 != Blocks.GOLD_BLOCK && block2 != Blocks.DIAMOND_BLOCK && block2 != Blocks.IRON_BLOCK) {
-                            bl2 = false;
-                            break;
-                        }
-                    }
-                }
-
-                if (!bl2) {
-                    break;
-                }
-            }
-
-            if (this.levels == 0) {
-                this.active = false;
-            }
-        }
-
-        if (!this.world.isClient && l < this.levels) {
-            for (ServerPlayerEntity serverPlayerEntity : this.world.m_64906942(ServerPlayerEntity.class, new Box(i, j, k, i, j - 4, k).grown(10.0, 5.0, 10.0))) {
-                CriterionTriggers.CONSTRUCT_BEACON.run(serverPlayerEntity, this);
-            }
-        }
+    public void playSound(SoundEvent soundEvent) {
+        this.world.playSound(null, this.pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
     public List<BeaconBlockEntity.BeamSection> getBeamSections() {
-        return this.beamSections;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getBeamAngle() {
-        if (!this.active) {
-            return 0.0F;
-        }
-
-        int i = (int)(this.world.getTime() - this.lastBeamRenderTime);
-        this.lastBeamRenderTime = this.world.getTime();
-        if (i > 1) {
-            this.beamAngle -= i / 40.0F;
-            if (this.beamAngle < 0.0F) {
-                this.beamAngle = 0.0F;
-            }
-        }
-
-        this.beamAngle += 0.025F;
-        if (this.beamAngle > 1.0F) {
-            this.beamAngle = 1.0F;
-        }
-
-        return this.beamAngle;
+        return this.levels == 0 ? ImmutableList.of() : this.f_19683066;
     }
 
     public int getLevel() {
@@ -302,7 +269,6 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
         super.readNbt(nbtCompound);
         this.primaryEffect = getBeaconEffect(nbtCompound.getInt("Primary"));
         this.secondaryEffect = getBeaconEffect(nbtCompound.getInt("Secondary"));
-        this.levels = nbtCompound.getInt("Levels");
         if (nbtCompound.contains("CustomName", 8)) {
             this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
         }
@@ -315,7 +281,6 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
         super.writeNbt(nbtCompound);
         nbtCompound.putInt("Primary", StatusEffect.getId(this.primaryEffect));
         nbtCompound.putInt("Secondary", StatusEffect.getId(this.secondaryEffect));
-        nbtCompound.putInt("Levels", this.levels);
         if (this.customName != null) {
             nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
         }
@@ -326,16 +291,6 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
 
     public void setCustomName(@Nullable Text text) {
         this.customName = text;
-    }
-
-    @Override
-    public boolean doEvent(int i, int j) {
-        if (i == 1) {
-            this.update();
-            return true;
-        } else {
-            return super.doEvent(i, j);
-        }
     }
 
     @Nullable
@@ -364,6 +319,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
             this.height++;
         }
 
+        @Environment(EnvType.CLIENT)
         public float[] getColor() {
             return this.color;
         }

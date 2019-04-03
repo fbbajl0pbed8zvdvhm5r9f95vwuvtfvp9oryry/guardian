@@ -1,5 +1,5 @@
 {
-    size: [9, 4, 9],
+    size: [9, 6, 9],
     data: [
         {pos: [2, 0, 2], state: "minecraft:cobblestone"},
         {pos: [3, 0, 2], state: "minecraft:cobblestone"},

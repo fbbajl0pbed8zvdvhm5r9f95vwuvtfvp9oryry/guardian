@@ -33,7 +33,7 @@ public class C_51222497<E extends LivingEntity> implements C_32694969 {
     private Set<C_39532271> f_43808490 = Sets.newHashSet();
     private final Set<C_39532271> f_54643644 = Sets.newHashSet();
     private C_39532271 f_01274309 = C_39532271.IDLE;
-    private long f_10766988 = 0L;
+    private long f_10766988;
 
     public <T> C_51222497(Collection<C_72847347<?>> collection, Collection<C_42064137<? extends C_49935367<? super E>>> collection2, Dynamic<T> dynamic) {
         collection.forEach(c_72847347 -> {
@@ -79,17 +79,8 @@ public class C_51222497<E extends LivingEntity> implements C_32694969 {
         }
     }
 
-    public <U> Optional<U> m_55745361(C_72847347<U> c_72847347) {
-        Optional<?> optional = this.f_65255915.get(c_72847347);
-        if (optional == null) {
-            throw new IllegalStateException("No memory of type " + c_72847347.m_95751621() + " found");
-        } else {
-            return (Optional<U>)optional;
-        }
-    }
-
     public <U> Optional<U> m_82945195(C_72847347<U> c_72847347) {
-        return (Optional<U>)this.f_65255915.getOrDefault(c_72847347, Optional.empty());
+        return (Optional<U>)this.f_65255915.get(c_72847347);
     }
 
     public boolean m_87756437(C_72847347<?> c_72847347, C_10635490 c_10635490) {
@@ -201,11 +192,7 @@ public class C_51222497<E extends LivingEntity> implements C_32694969 {
     }
 
     private void m_30707539(ServerWorld serverWorld, E livingEntity) {
-        this.f_53158296
-            .values()
-            .stream()
-            .filter(c_49935367 -> c_49935367.m_72548938(serverWorld, livingEntity))
-            .forEach(c_49935367 -> c_49935367.m_18266863(serverWorld, livingEntity));
+        this.f_53158296.values().forEach(c_49935367 -> c_49935367.m_72548938(serverWorld, livingEntity));
     }
 
     private void m_85262477(ServerWorld serverWorld, E livingEntity) {

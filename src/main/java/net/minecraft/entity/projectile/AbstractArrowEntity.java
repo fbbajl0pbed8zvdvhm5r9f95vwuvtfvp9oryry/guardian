@@ -17,7 +17,6 @@ import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.MoverType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -54,9 +53,6 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     private static final DataAttribute<Byte> PROJECTILE_FLAGS = SyncedData.registerSerializer(AbstractArrowEntity.class, DataSerializers.BYTE);
     protected static final DataAttribute<Optional<UUID>> OWNER_UUID = SyncedData.registerSerializer(AbstractArrowEntity.class, DataSerializers.UUID);
     private static final DataAttribute<Byte> f_03607080 = SyncedData.registerSerializer(AbstractArrowEntity.class, DataSerializers.BYTE);
-    private int blockX = -1;
-    private int blockY = -1;
-    private int blockZ = -1;
     @Nullable
     private BlockState block;
     protected boolean inGround;
@@ -148,7 +144,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.lastPitch = this.pitch;
         }
 
-        BlockPos blockPos = new BlockPos(this.blockX, this.blockY, this.blockZ);
+        BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
         BlockState blockState = this.world.getBlockState(blockPos);
         if (!blockState.isAir() && !bl) {
             VoxelShape voxelShape = blockState.getCollisionShape(this.world, blockPos);
@@ -314,11 +310,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.onEntityHit((EntityHitResult)hitResult);
         } else if (type == HitResult.Type.BLOCK) {
             BlockHitResult blockHitResult = (BlockHitResult)hitResult;
-            BlockPos blockPos = blockHitResult.getPos();
-            this.blockX = blockPos.getX();
-            this.blockY = blockPos.getY();
-            this.blockZ = blockPos.getZ();
-            BlockState blockState = this.world.getBlockState(blockPos);
+            BlockState blockState = this.world.getBlockState(blockHitResult.getPos());
             this.block = blockState;
             Vec3d vec3d = blockHitResult.getFacePos().subtract(this.x, this.y, this.z);
             this.m_28162558(vec3d);
@@ -402,7 +394,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                     }
                 }
 
-                if (entity2 instanceof LivingEntity) {
+                if (!this.world.isClient && entity2 instanceof LivingEntity) {
                     EnchantmentHelper.applyProtectionWildcard(livingEntity, entity2);
                     EnchantmentHelper.applyDamageWildcard((LivingEntity)entity2, livingEntity);
                 }
@@ -453,16 +445,6 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         return this.f_90271068;
     }
 
-    @Override
-    public void move(MoverType moverType, Vec3d vec3d) {
-        super.move(moverType, vec3d);
-        if (this.inGround) {
-            this.blockX = MathHelper.floor(this.x);
-            this.blockY = MathHelper.floor(this.y);
-            this.blockZ = MathHelper.floor(this.z);
-        }
-    }
-
     protected void onHit(LivingEntity livingEntity) {
     }
 
@@ -484,9 +466,6 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putInt("xTile", this.blockX);
-        nbtCompound.putInt("yTile", this.blockY);
-        nbtCompound.putInt("zTile", this.blockZ);
         nbtCompound.putShort("life", (short)this.inBlockTicks);
         if (this.block != null) {
             nbtCompound.put("inBlockState", NbtUtils.writeBlockState(this.block));
@@ -508,9 +487,6 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
-        this.blockX = nbtCompound.getInt("xTile");
-        this.blockY = nbtCompound.getInt("yTile");
-        this.blockZ = nbtCompound.getInt("zTile");
         this.inBlockTicks = nbtCompound.getShort("life");
         if (nbtCompound.contains("inBlockState", 10)) {
             this.block = NbtUtils.readBlockState(nbtCompound.getCompound("inBlockState"));

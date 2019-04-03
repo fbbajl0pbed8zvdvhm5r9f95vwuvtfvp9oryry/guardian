@@ -19,8 +19,7 @@ public class C_32947589 extends C_49935367<MobEntity> {
         return ImmutableSet.of(C_72847347.NEAREST_BED);
     }
 
-    public void m_59310337(ServerWorld serverWorld, MobEntity mobEntity) {
-        this.f_81753025 = serverWorld.getTime();
+    protected void m_59310337(ServerWorld serverWorld, MobEntity mobEntity) {
         mobEntity.m_14073201().m_08908582(C_72847347.NEAREST_BED, this.m_16213105(serverWorld, mobEntity));
     }
 

@@ -155,11 +155,11 @@ public class PlayerTabOverlay extends GuiElement {
                     this.minecraft.getTextureManager().bind(playerInfo2.getSkinTexture());
                     int db = 8 + (bl2 ? 8 : 0);
                     int eb = 8 * (bl2 ? -1 : 1);
-                    GuiElement.drawTexture(bb, cb, 8.0F, db, 8, eb, 8, 8, 64.0F, 64.0F);
+                    GuiElement.drawTexture(bb, cb, 8, 8, 8.0F, db, 8, eb, 64, 64);
                     if (playerEntity != null && playerEntity.isModelPartVisible(PlayerModelPart.HAT)) {
                         int fb = 8 + (bl2 ? 8 : 0);
                         int gb = 8 * (bl2 ? -1 : 1);
-                        GuiElement.drawTexture(bb, cb, 40.0F, fb, 8, gb, 8, 8, 64.0F, 64.0F);
+                        GuiElement.drawTexture(bb, cb, 8, 8, 40.0F, fb, 8, gb, 64, 64);
                     }
 
                     bb += 9;
@@ -215,9 +215,9 @@ public class PlayerTabOverlay extends GuiElement {
             m = 4;
         }
 
-        this.drawOffset += 100.0F;
+        this.drawOffset += 100;
         this.drawTexture(j + i - 11, k, 0, 176 + m * 8, 10, 8);
-        this.drawOffset -= 100.0F;
+        this.drawOffset -= 100;
     }
 
     private void renderDisplayScore(ScoreboardObjective scoreboardObjective, int i, String string, int j, int k, PlayerInfo playerInfo) {
@@ -248,41 +248,41 @@ public class PlayerTabOverlay extends GuiElement {
             boolean bl = playerInfo.getLastHealthAnimationTime() > this.gui.getTicks()
                 && (playerInfo.getLastHealthAnimationTime() - this.gui.getTicks()) / 3L % 2L == 1L;
             if (n > 0) {
-                float f = Math.min((float)(k - j - 4) / o, 9.0F);
-                if (f > 3.0F) {
-                    for (int p = n; p < o; p++) {
-                        this.drawTexture(j + p * f, i, bl ? 25 : 16, 0, 9, 9);
+                int p = MathHelper.floor(Math.min((float)(k - j - 4) / o, 9.0F));
+                if (p > 3) {
+                    for (int q = n; q < o; q++) {
+                        this.drawTexture(j + q * p, i, bl ? 25 : 16, 0, 9, 9);
                     }
 
-                    for (int q = 0; q < n; q++) {
-                        this.drawTexture(j + q * f, i, bl ? 25 : 16, 0, 9, 9);
+                    for (int r = 0; r < n; r++) {
+                        this.drawTexture(j + r * p, i, bl ? 25 : 16, 0, 9, 9);
                         if (bl) {
-                            if (q * 2 + 1 < playerInfo.getHealth()) {
-                                this.drawTexture(j + q * f, i, 70, 0, 9, 9);
+                            if (r * 2 + 1 < playerInfo.getHealth()) {
+                                this.drawTexture(j + r * p, i, 70, 0, 9, 9);
                             }
 
-                            if (q * 2 + 1 == playerInfo.getHealth()) {
-                                this.drawTexture(j + q * f, i, 79, 0, 9, 9);
+                            if (r * 2 + 1 == playerInfo.getHealth()) {
+                                this.drawTexture(j + r * p, i, 79, 0, 9, 9);
                             }
                         }
 
-                        if (q * 2 + 1 < l) {
-                            this.drawTexture(j + q * f, i, q >= 10 ? 160 : 52, 0, 9, 9);
+                        if (r * 2 + 1 < l) {
+                            this.drawTexture(j + r * p, i, r >= 10 ? 160 : 52, 0, 9, 9);
                         }
 
-                        if (q * 2 + 1 == l) {
-                            this.drawTexture(j + q * f, i, q >= 10 ? 169 : 61, 0, 9, 9);
+                        if (r * 2 + 1 == l) {
+                            this.drawTexture(j + r * p, i, r >= 10 ? 169 : 61, 0, 9, 9);
                         }
                     }
                 } else {
-                    float g = MathHelper.clamp(l / 20.0F, 0.0F, 1.0F);
-                    int r = (int)((1.0F - g) * 255.0F) << 16 | (int)(g * 255.0F) << 8;
+                    float f = MathHelper.clamp(l / 20.0F, 0.0F, 1.0F);
+                    int s = (int)((1.0F - f) * 255.0F) << 16 | (int)(f * 255.0F) << 8;
                     String string2 = "" + l / 2.0F;
                     if (k - this.minecraft.textRenderer.getWidth(string2 + "hp") >= j) {
                         string2 = string2 + "hp";
                     }
 
-                    this.minecraft.textRenderer.drawWithShadow(string2, (k + j) / 2 - this.minecraft.textRenderer.getWidth(string2) / 2, i, r);
+                    this.minecraft.textRenderer.drawWithShadow(string2, (k + j) / 2 - this.minecraft.textRenderer.getWidth(string2) / 2, i, s);
                 }
             }
         } else {

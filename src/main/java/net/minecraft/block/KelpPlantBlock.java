@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -11,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
@@ -33,11 +35,20 @@ public class KelpPlantBlock extends Block implements LiquidBlockContainer {
     }
 
     @Override
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        if (!blockState.canSurvive(world, blockPos)) {
+            world.breakBlock(blockPos, true);
+        }
+
+        super.tick(blockState, world, blockPos, random);
+    }
+
+    @Override
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
-        if (!blockState.canSurvive(worldAccess, blockPos)) {
-            return Blocks.AIR.defaultState();
+        if (direction == Direction.DOWN && !blockState.canSurvive(worldAccess, blockPos)) {
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
 
         if (direction == Direction.UP) {

@@ -3,7 +3,7 @@ package net.minecraft.unmapped;
 import net.minecraft.util.BlockableEventLoop;
 
 public abstract class C_08114195<R extends Runnable> extends BlockableEventLoop<R> {
-    private int f_20157672 = 0;
+    private int f_20157672;
 
     public C_08114195(String string) {
         super(string);

@@ -9,9 +9,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.DustParticleOptions;
-import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
@@ -75,22 +72,7 @@ public class RedstoneTorchBlock extends TorchBlock {
             if (bl) {
                 world.setBlockState(blockPos, blockState.set(LIT, false), 3);
                 if (shouldBurnOut(world, blockPos, true)) {
-                    world.playSound(
-                        null,
-                        blockPos,
-                        SoundEvents.BLOCK_REDSTONE_TORCH_BURNOUT,
-                        SoundCategory.BLOCKS,
-                        0.5F,
-                        2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
-                    );
-
-                    for (int i = 0; i < 5; i++) {
-                        double d = blockPos.getX() + random.nextDouble() * 0.6 + 0.2;
-                        double e = blockPos.getY() + random.nextDouble() * 0.6 + 0.2;
-                        double f = blockPos.getZ() + random.nextDouble() * 0.6 + 0.2;
-                        world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
-                    }
-
+                    world.m_19194712(1502, blockPos, 0);
                     world.getBlockTicks().scheduleTick(blockPos, world.getBlockState(blockPos).getBlock(), 160);
                 }
             }

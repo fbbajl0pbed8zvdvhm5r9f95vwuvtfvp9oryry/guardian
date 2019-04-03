@@ -42,7 +42,7 @@ public class LanguageOptionsScreen extends Screen {
                     Option.FORCE_UNICODE_FONT.m_79837481(this.options);
                     this.options.save();
                     c_01559903.setMessage(Option.FORCE_UNICODE_FONT.m_71416015(this.options));
-                    this.m_42796362();
+                    this.minecraft.onFramebufferResize();
                 }
             )
         );
@@ -61,10 +61,6 @@ public class LanguageOptionsScreen extends Screen {
             this.minecraft.openScreen(this.parent);
         }));
         super.init();
-    }
-
-    private void m_42796362() {
-        this.minecraft.onFramebufferResize();
     }
 
     @Override
@@ -91,6 +87,16 @@ public class LanguageOptionsScreen extends Screen {
             if (this.getSelected() != null) {
                 this.m_47225689(this.getSelected());
             }
+        }
+
+        @Override
+        protected int m_16236042() {
+            return super.m_16236042() + 20;
+        }
+
+        @Override
+        public int getRowWidth() {
+            return super.getRowWidth() + 50;
         }
 
         public void setSelected(@Nullable LanguageOptionsScreen.C_07646499.C_65618544 c_65618544) {

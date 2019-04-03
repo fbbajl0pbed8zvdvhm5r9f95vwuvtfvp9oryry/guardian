@@ -29,6 +29,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.GolemEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
@@ -594,8 +595,8 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     class ShulkerBodyControl extends BodyControl {
-        public ShulkerBodyControl(LivingEntity livingEntity) {
-            super(livingEntity);
+        public ShulkerBodyControl(MobEntity mobEntity) {
+            super(mobEntity);
         }
 
         @Override

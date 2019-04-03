@@ -27,7 +27,8 @@ public class MelonPatchFeature extends Feature<FlowerConfiguration> {
                 random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
             );
             BlockState blockState = Blocks.MELON_BLOCK.defaultState();
-            if (worldAccess.getBlockState(blockPos2.down()).getBlock() == Blocks.GRASS_BLOCK) {
+            if (worldAccess.getBlockState(blockPos2).getMaterial().isReplaceable()
+                && worldAccess.getBlockState(blockPos2.down()).getBlock() == Blocks.GRASS_BLOCK) {
                 worldAccess.setBlockState(blockPos2, blockState, 2);
             }
         }

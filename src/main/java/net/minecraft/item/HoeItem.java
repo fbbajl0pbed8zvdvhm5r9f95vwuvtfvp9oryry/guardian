@@ -51,7 +51,7 @@ public class HoeItem extends ToolItem {
                 if (!world.isClient) {
                     world.setBlockState(blockPos, blockState, 11);
                     if (playerEntity != null) {
-                        itemUseContext.getItem().takeDamageAndBreak(1, playerEntity);
+                        itemUseContext.getItem().takeDamageAndBreak(1, playerEntity, playerEntityx -> playerEntityx.m_93838015(itemUseContext.m_48447171()));
                     }
                 }
 
@@ -64,7 +64,7 @@ public class HoeItem extends ToolItem {
 
     @Override
     public boolean attack(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        itemStack.takeDamageAndBreak(1, livingEntity2);
+        itemStack.takeDamageAndBreak(1, livingEntity2, livingEntityx -> livingEntityx.m_74654843(EquipmentSlot.MAIN_HAND));
         return true;
     }
 

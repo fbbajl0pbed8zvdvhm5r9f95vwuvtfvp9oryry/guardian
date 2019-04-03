@@ -83,7 +83,7 @@ public abstract class PlayerInventoryScreen<T extends InventoryMenu> extends Inv
 
         for (StatusEffectInstance statusEffectInstance : iterable) {
             StatusEffect statusEffect = statusEffectInstance.getEffect();
-            this.drawSprite(i + 6, k + 7, c_09408996.m_16495231(statusEffect), 18, 18);
+            drawSprite(i + 6, k + 7, this.drawOffset, 18, 18, c_09408996.m_16495231(statusEffect));
             k += j;
         }
     }

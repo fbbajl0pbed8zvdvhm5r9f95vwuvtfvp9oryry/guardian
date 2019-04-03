@@ -4,11 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
-import net.minecraft.entity.ai.pathing.GroundPathNavigation;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_12648564;
 import net.minecraft.unmapped.C_53420757;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public abstract class IllagerEntity extends C_53420757 {
@@ -19,20 +16,6 @@ public abstract class IllagerEntity extends C_53420757 {
     @Override
     protected void initGoals() {
         super.initGoals();
-        this.goalSelector.addGoal(2, new IllagerEntity.C_23828683(this));
-    }
-
-    @Override
-    protected void mobAiTick() {
-        if (!this.isNoAi()) {
-            if (((ServerWorld)this.world).m_87713093(new BlockPos(this))) {
-                ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
-            } else {
-                ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(false);
-            }
-        }
-
-        super.mobAiTick();
     }
 
     @Override
@@ -56,7 +39,7 @@ public abstract class IllagerEntity extends C_53420757 {
         CELEBRATING;
     }
 
-    class C_23828683 extends C_12648564 {
+    public class C_23828683 extends C_12648564 {
         public C_23828683(C_53420757 c_53420757) {
             super(c_53420757, false);
         }

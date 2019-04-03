@@ -59,7 +59,7 @@ public class C_22685453 extends C_53420757 {
         this.goalSelector.addGoal(5, new WaterAvoidingWanderAroundGoal(this, 0.4));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
-        this.targetSelector.addGoal(2, new RevengeGoal(this, IllagerEntity.class).m_30474081());
+        this.targetSelector.addGoal(2, new RevengeGoal(this, C_53420757.class).m_30474081());
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(4, new ActiveTargetGoal<>(this, C_35862624.class, true));
         this.targetSelector.addGoal(4, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));

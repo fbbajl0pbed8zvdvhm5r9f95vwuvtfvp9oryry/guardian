@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.WindowOptions;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.options.Option;
 
 @Environment(EnvType.CLIENT)
 public final class C_77704617 implements AutoCloseable {
@@ -19,7 +20,9 @@ public final class C_77704617 implements AutoCloseable {
     }
 
     public Monitor m_18247211(long l) {
-        return new Monitor(this.f_50714805, l);
+        Monitor monitor = new Monitor(this.f_50714805, l);
+        Option.f_16117511.setMaxValue(monitor.getModeCount());
+        return monitor;
     }
 
     public Window m_61158324(WindowOptions windowOptions, String string, String string2) {

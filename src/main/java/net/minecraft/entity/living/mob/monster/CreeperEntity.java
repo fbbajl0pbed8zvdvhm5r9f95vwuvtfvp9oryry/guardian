@@ -216,7 +216,7 @@ public class CreeperEntity extends MonsterEntity {
             playerEntity.swingArm(interactionHand);
             if (!this.world.isClient) {
                 this.setIgnited();
-                itemStack.takeDamageAndBreak(1, playerEntity);
+                itemStack.takeDamageAndBreak(1, playerEntity, playerEntityx -> playerEntityx.m_93838015(interactionHand));
                 return true;
             }
         }

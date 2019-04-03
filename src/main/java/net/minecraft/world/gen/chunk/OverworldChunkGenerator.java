@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.unmapped.C_37161828;
 import net.minecraft.unmapped.C_56080523;
+import net.minecraft.unmapped.C_68119914;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -33,6 +34,7 @@ public class OverworldChunkGenerator extends C_56080523<OverworldGeneratorSettin
     private final boolean f_63476178;
     private final PhantomSpawner phantomSpawner = new PhantomSpawner();
     private final C_37161828 f_57884690 = new C_37161828();
+    private final C_68119914 f_78169617 = new C_68119914();
 
     public OverworldChunkGenerator(WorldAccess worldAccess, BiomeSource biomeSource, OverworldGeneratorSettings overworldGeneratorSettings) {
         super(worldAccess, biomeSource, 4, 8, 256, overworldGeneratorSettings, true);
@@ -159,6 +161,7 @@ public class OverworldChunkGenerator extends C_56080523<OverworldGeneratorSettin
     public void m_24100391(World world, boolean bl, boolean bl2) {
         this.phantomSpawner.tick(world, bl, bl2);
         this.f_57884690.m_41747469(world, bl, bl2);
+        this.f_78169617.m_11633928(world, bl, bl2);
     }
 
     @Override

@@ -1384,29 +1384,37 @@ public abstract class Entity implements Nameable, CommandSource {
                 this.uuidString = this.uuid.toString();
             }
 
-            this.setPosition(this.x, this.y, this.z);
-            this.setRotation(this.yaw, this.pitch);
-            if (nbtCompound.contains("CustomName", 8)) {
-                this.setCustomName(Text.Serializer.fromJson(nbtCompound.getString("CustomName")));
+            if (!Double.isFinite(this.x) || !Double.isFinite(this.y) || !Double.isFinite(this.z)) {
+                throw new IllegalStateException("Entity has invalid position");
             }
 
-            this.setCustomNameVisible(nbtCompound.getBoolean("CustomNameVisible"));
-            this.setSilent(nbtCompound.getBoolean("Silent"));
-            this.setNoGravity(nbtCompound.getBoolean("NoGravity"));
-            this.setGlowing(nbtCompound.getBoolean("Glowing"));
-            if (nbtCompound.contains("Tags", 9)) {
-                this.commandTags.clear();
-                NbtList nbtList4 = nbtCompound.getList("Tags", 8);
-                int i = Math.min(nbtList4.size(), 1024);
-
-                for (int j = 0; j < i; j++) {
-                    this.commandTags.add(nbtList4.getString(j));
-                }
-            }
-
-            this.readCustomNbt(nbtCompound);
-            if (this.shouldSetPositionOnLoad()) {
+            if (Double.isFinite(this.yaw) && Double.isFinite(this.pitch)) {
                 this.setPosition(this.x, this.y, this.z);
+                this.setRotation(this.yaw, this.pitch);
+                if (nbtCompound.contains("CustomName", 8)) {
+                    this.setCustomName(Text.Serializer.fromJson(nbtCompound.getString("CustomName")));
+                }
+
+                this.setCustomNameVisible(nbtCompound.getBoolean("CustomNameVisible"));
+                this.setSilent(nbtCompound.getBoolean("Silent"));
+                this.setNoGravity(nbtCompound.getBoolean("NoGravity"));
+                this.setGlowing(nbtCompound.getBoolean("Glowing"));
+                if (nbtCompound.contains("Tags", 9)) {
+                    this.commandTags.clear();
+                    NbtList nbtList4 = nbtCompound.getList("Tags", 8);
+                    int i = Math.min(nbtList4.size(), 1024);
+
+                    for (int j = 0; j < i; j++) {
+                        this.commandTags.add(nbtList4.getString(j));
+                    }
+                }
+
+                this.readCustomNbt(nbtCompound);
+                if (this.shouldSetPositionOnLoad()) {
+                    this.setPosition(this.x, this.y, this.z);
+                }
+            } else {
+                throw new IllegalStateException("Entity has invalid rotation");
             }
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Loading entity NBT");
@@ -1576,6 +1584,13 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.boardingCooldown <= 0;
     }
 
+    protected boolean m_87715359(C_76709098 c_76709098) {
+        C_40419101 c_40419101 = this.m_60586373(c_76709098);
+        Box box = this.getShape();
+        box = new Box(box.minX, box.minY, box.minZ, box.minX + c_40419101.f_94317505, box.minY + c_40419101.f_84971353, box.minZ + c_40419101.f_94317505);
+        return this.world.hasNoCollisions(this, box);
+    }
+
     public void yeetPassengers() {
         for (int i = this.passengers.size() - 1; i >= 0; i--) {
             this.passengers.get(i).stopRiding();
@@ -1615,6 +1630,10 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getPassengers().size() < 1;
     }
 
+    public float getPickRadius() {
+        return 0.0F;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPosition(d, e, f);
@@ -1626,16 +1645,17 @@ public abstract class Entity implements Nameable, CommandSource {
         this.setHeadYaw(f);
     }
 
-    public float getPickRadius() {
-        return 0.0F;
-    }
-
     public Vec3d getLookVector() {
         return this.getRotationVector(this.pitch, this.yaw);
     }
 
     public Vec2f getRotation() {
         return new Vec2f(this.pitch, this.yaw);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d getRotation3d() {
+        return Vec3d.fromRotation(this.getRotation());
     }
 
     public void onPortalCollision(BlockPos blockPos) {
@@ -1661,11 +1681,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
             this.inPortal = true;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d getRotation3d() {
-        return Vec3d.fromRotation(this.getRotation());
     }
 
     protected void m_07400438() {
@@ -1699,6 +1714,10 @@ public abstract class Entity implements Nameable, CommandSource {
         return 300;
     }
 
+    public Iterable<ItemStack> getItemsInHands() {
+        return EMPTY_LIST;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpVelocity(double d, double e, double f) {
         this.m_32166403(d, e, f);
@@ -1710,10 +1729,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
-    }
-
-    public Iterable<ItemStack> getItemsInHands() {
-        return EMPTY_LIST;
     }
 
     public Iterable<ItemStack> getArmor() {
@@ -1748,6 +1763,10 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getFlag(1);
     }
 
+    public boolean m_63723874() {
+        return this.m_87790814() == C_76709098.SNEAKING;
+    }
+
     public void setSneaking(boolean bl) {
         this.setFlag(1, bl);
     }
@@ -1762,6 +1781,10 @@ public abstract class Entity implements Nameable, CommandSource {
 
     public boolean isSwimming() {
         return this.getFlag(4);
+    }
+
+    public boolean m_00306336() {
+        return this.m_87790814() == C_76709098.SWIMMING;
     }
 
     public void setSwimming(boolean bl) {
@@ -1783,11 +1806,6 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getFlag(5);
     }
 
-    @Nullable
-    public AbstractTeam getTeam() {
-        return this.world.getScoreboard().getTeamOfMember(this.getScoreboardName());
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
         if (playerEntity.isSpectator()) {
@@ -1798,6 +1816,11 @@ public abstract class Entity implements Nameable, CommandSource {
         return abstractTeam != null && playerEntity != null && playerEntity.getTeam() == abstractTeam && abstractTeam.showFriendlyInvisibles()
             ? false
             : this.isInvisible();
+    }
+
+    @Nullable
+    public AbstractTeam getTeam() {
+        return this.world.getScoreboard().getTeamOfMember(this.getScoreboardName());
     }
 
     public boolean isAlliedTo(Entity entity) {
@@ -1893,17 +1916,15 @@ public abstract class Entity implements Nameable, CommandSource {
             }
         }
 
-        if (g != Double.MAX_VALUE) {
-            float j = this.random.nextFloat() * 0.2F + 0.1F;
-            float k = direction.getAxisDirection().getOffset();
-            Vec3d vec3d2 = this.m_94091929().scale(0.75);
-            if (direction.getAxis() == Direction.Axis.X) {
-                this.m_32166403(k * j, vec3d2.y, vec3d2.z);
-            } else if (direction.getAxis() == Direction.Axis.Y) {
-                this.m_32166403(vec3d2.x, k * j, vec3d2.z);
-            } else if (direction.getAxis() == Direction.Axis.Z) {
-                this.m_32166403(vec3d2.x, vec3d2.y, k * j);
-            }
+        float j = this.random.nextFloat() * 0.2F + 0.1F;
+        float k = direction.getAxisDirection().getOffset();
+        Vec3d vec3d2 = this.m_94091929().scale(0.75);
+        if (direction.getAxis() == Direction.Axis.X) {
+            this.m_32166403(k * j, vec3d2.y, vec3d2.z);
+        } else if (direction.getAxis() == Direction.Axis.Y) {
+            this.m_32166403(vec3d2.x, k * j, vec3d2.z);
+        } else if (direction.getAxis() == Direction.Axis.Z) {
+            this.m_32166403(vec3d2.x, vec3d2.y, k * j);
         }
     }
 
@@ -2101,14 +2122,14 @@ public abstract class Entity implements Nameable, CommandSource {
         crashReportCategory.add("Entity's Vehicle", () -> this.getMount().toString());
     }
 
-    public void setUuid(UUID uUID) {
-        this.uuid = uUID;
-        this.uuidString = this.uuid.toString();
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
+    }
+
+    public void setUuid(UUID uUID) {
+        this.uuid = uUID;
+        this.uuidString = this.uuid.toString();
     }
 
     public UUID getUuid() {
@@ -2127,6 +2148,12 @@ public abstract class Entity implements Nameable, CommandSource {
         return true;
     }
 
+    @Override
+    public Text getDisplayName() {
+        return Team.getMemberDisplayName(this.getTeam(), this.getName())
+            .withStyle(style -> style.setHoverEvent(this.getHoverEvent()).setInsertion(this.getUuidString()));
+    }
+
     @Environment(EnvType.CLIENT)
     public static double getViewDistanceScaling() {
         return viewDistanceScaling;
@@ -2135,12 +2162,6 @@ public abstract class Entity implements Nameable, CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setViewDistanceScaling(double d) {
         viewDistanceScaling = d;
-    }
-
-    @Override
-    public Text getDisplayName() {
-        return Team.getMemberDisplayName(this.getTeam(), this.getName())
-            .withStyle(style -> style.setHoverEvent(this.getHoverEvent()).setInsertion(this.getUuidString()));
     }
 
     public void setCustomName(@Nullable Text text) {
@@ -2174,15 +2195,15 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean shouldShowNameTag() {
+        return this.isCustomNameVisible();
+    }
+
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         if (f_34878948.equals(dataAttribute)) {
             this.m_84943753();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean shouldShowNameTag() {
-        return this.isCustomNameVisible();
     }
 
     public void m_84943753() {
@@ -2234,26 +2255,26 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.shape;
     }
 
+    public void setShape(Box box) {
+        this.shape = box;
+    }
+
     @Environment(EnvType.CLIENT)
     public Box getCullingShape() {
         return this.getShape();
-    }
-
-    public void setShape(Box box) {
-        this.shape = box;
     }
 
     protected float m_42089492(C_76709098 c_76709098, C_40419101 c_40419101) {
         return c_40419101.f_84971353 * 0.85F;
     }
 
+    public final float getEyeHeight() {
+        return this.f_79674871;
+    }
+
     @Environment(EnvType.CLIENT)
     public float m_19455073(C_76709098 c_76709098) {
         return this.m_42089492(c_76709098, this.m_60586373(c_76709098));
-    }
-
-    public final float getEyeHeight() {
-        return this.f_79674871;
     }
 
     public boolean replaceItem(int i, ItemStack itemStack) {

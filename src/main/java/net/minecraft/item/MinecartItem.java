@@ -65,7 +65,7 @@ public class MinecartItem extends Item {
 
         @Override
         protected void playSound(IBlockSource iBlockSource) {
-            iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
+            iBlockSource.getWorld().m_19194712(1000, iBlockSource.getPos(), 0);
         }
     };
     private final MinecartEntity.Type type;

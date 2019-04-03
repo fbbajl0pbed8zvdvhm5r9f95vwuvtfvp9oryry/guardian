@@ -33,6 +33,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.unmapped.C_35862624;
+import net.minecraft.unmapped.C_53420757;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -68,7 +69,7 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
         this.goalSelector.addGoal(8, new WanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, IllagerEntity.class).m_30474081());
+        this.targetSelector.addGoal(1, new RevengeGoal(this, C_53420757.class).m_30474081());
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true).setMaxTimeWithoutVisibility(300));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, C_35862624.class, false).setMaxTimeWithoutVisibility(300));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, false).setMaxTimeWithoutVisibility(300));

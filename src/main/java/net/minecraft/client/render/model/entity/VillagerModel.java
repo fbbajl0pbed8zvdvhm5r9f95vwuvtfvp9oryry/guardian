@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
+import net.minecraft.unmapped.C_35862624;
 import net.minecraft.unmapped.C_72915612;
 import net.minecraft.unmapped.C_90332747;
 import net.minecraft.util.math.MathHelper;
@@ -76,8 +77,20 @@ public class VillagerModel<T extends Entity> extends Model<T> implements C_72915
 
     @Override
     public void setup(T entity, float f, float g, float h, float i, float j, float k) {
+        boolean bl = false;
+        if (entity instanceof C_35862624) {
+            bl = ((C_35862624)entity).m_05527760() > 0;
+        }
+
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.head.rotationX = j * (float) (Math.PI / 180.0);
+        if (bl) {
+            this.head.rotationZ = 0.3F * MathHelper.sin(0.45F * h);
+            this.head.rotationX = 0.4F;
+        } else {
+            this.head.rotationZ = 0.0F;
+        }
+
         this.arms.y = 3.0F;
         this.arms.z = -1.0F;
         this.arms.rotationX = -0.75F;

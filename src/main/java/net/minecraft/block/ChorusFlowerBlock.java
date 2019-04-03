@@ -97,12 +97,12 @@ public class ChorusFlowerBlock extends Block {
 
     private void placeFlower(World world, BlockPos blockPos, int i) {
         world.setBlockState(blockPos, this.defaultState().set(AGE, i), 2);
-        world.doEvent(1033, blockPos, 0);
+        world.m_19194712(1033, blockPos, 0);
     }
 
     private void placeDeadFlower(World world, BlockPos blockPos) {
         world.setBlockState(blockPos, this.defaultState().set(AGE, 5), 2);
-        world.doEvent(1034, blockPos, 0);
+        world.m_19194712(1034, blockPos, 0);
     }
 
     private static boolean hasNoNeighbors(WorldView worldView, BlockPos blockPos, @Nullable Direction direction) {

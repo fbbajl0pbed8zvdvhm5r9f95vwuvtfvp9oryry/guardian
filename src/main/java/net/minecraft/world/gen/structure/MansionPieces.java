@@ -11,8 +11,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.living.mob.monster.illager.EvokerEntity;
-import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
+import net.minecraft.entity.living.mob.monster.illager.IllagerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_16447690;
@@ -446,18 +445,23 @@ public class MansionPieces {
                 }
 
                 this.placeChestWithLoot(worldAccess, structureBox, random, blockPos, BuiltInLootTables.WOODLAND_MANSION, blockState);
-            } else if ("Mage".equals(string)) {
-                EvokerEntity evokerEntity = EntityType.EVOCATION_ILLAGER.create(worldAccess.getWorld());
-                evokerEntity.setPersistent();
-                evokerEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
-                worldAccess.addEntity(evokerEntity);
-                worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
-            } else if ("Warrior".equals(string)) {
-                VindicatorEntity vindicatorEntity = EntityType.VINDICATION_ILLAGER.create(worldAccess.getWorld());
-                vindicatorEntity.setPersistent();
-                vindicatorEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
-                vindicatorEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(vindicatorEntity)), C_31453009.STRUCTURE, null, null);
-                worldAccess.addEntity(vindicatorEntity);
+            } else {
+                IllagerEntity illagerEntity;
+                switch (string) {
+                    case "Mage":
+                        illagerEntity = EntityType.EVOCATION_ILLAGER.create(worldAccess.getWorld());
+                        break;
+                    case "Warrior":
+                        illagerEntity = EntityType.VINDICATION_ILLAGER.create(worldAccess.getWorld());
+                        break;
+                    default:
+                        return;
+                }
+
+                illagerEntity.setPersistent();
+                illagerEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
+                illagerEntity.initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(illagerEntity)), C_31453009.STRUCTURE, null, null);
+                worldAccess.addEntity(illagerEntity);
                 worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
             }
         }

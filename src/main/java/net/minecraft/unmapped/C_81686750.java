@@ -24,7 +24,7 @@ public class C_81686750 extends C_87953623<LivingEntity> {
 
     @Override
     protected boolean m_97526978(ServerWorld serverWorld, LivingEntity livingEntity) {
-        C_64984079 c_64984079 = livingEntity.m_14073201().m_55745361(this.f_18426209).get();
+        C_64984079 c_64984079 = livingEntity.m_14073201().m_82945195(this.f_18426209).get();
         return Objects.equals(serverWorld.getDimension().getType(), c_64984079.m_23827134())
             && c_64984079.m_98408279().m_69706092(livingEntity.m_91583273(), 3.0);
     }
@@ -32,7 +32,7 @@ public class C_81686750 extends C_87953623<LivingEntity> {
     @Override
     protected void m_71030287(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         C_51222497<?> c_51222497 = livingEntity.m_14073201();
-        C_64984079 c_64984079 = c_51222497.m_55745361(this.f_18426209).get();
+        C_64984079 c_64984079 = c_51222497.m_82945195(this.f_18426209).get();
         ServerWorld serverWorld2 = serverWorld.getServer().getWorld(c_64984079.m_23827134());
         if (!serverWorld2.m_57890485().m_11438261(c_64984079.m_98408279(), this.f_23144430)) {
             c_51222497.m_23697047(this.f_18426209);

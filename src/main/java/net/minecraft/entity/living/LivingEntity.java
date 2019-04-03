@@ -104,7 +104,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootContextParameters;
 import net.minecraft.world.gen.loot.LootTable;
@@ -873,7 +872,8 @@ public abstract class LivingEntity extends Entity {
         this.farFromPlayerTicks = 0;
         float g = f;
         if ((damageSource == DamageSource.ANVIL || damageSource == DamageSource.FALLING_BLOCK) && !this.getEquipment(EquipmentSlot.HEAD).isEmpty()) {
-            this.getEquipment(EquipmentSlot.HEAD).takeDamageAndBreak((int)(f * 4.0F + this.random.nextFloat() * f * 2.0F), this);
+            this.getEquipment(EquipmentSlot.HEAD)
+                .takeDamageAndBreak((int)(f * 4.0F + this.random.nextFloat() * f * 2.0F), this, livingEntityx -> livingEntityx.m_74654843(EquipmentSlot.HEAD));
             f *= 0.75F;
         }
 
@@ -1089,11 +1089,6 @@ public abstract class LivingEntity extends Entity {
         return false;
     }
 
-    public void onBrokenItem(ItemStack itemStack) {
-        super.playSound(SoundEvents.ENTITY_ITEM_BREAK, 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
-        this.m_01059177(itemStack, 5);
-    }
-
     public void die(DamageSource damageSource) {
         if (!this.dead) {
             Entity entity = damageSource.getAttacker();
@@ -1130,6 +1125,27 @@ public abstract class LivingEntity extends Entity {
 
             this.world.doEntityEvent(this, (byte)3);
             this.m_59065105(C_76709098.DYING);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private void onBrokenItem(ItemStack itemStack) {
+        if (!itemStack.isEmpty()) {
+            if (!this.isSilent()) {
+                this.world
+                    .playSound(
+                        this.x,
+                        this.y,
+                        this.z,
+                        SoundEvents.ENTITY_ITEM_BREAK,
+                        this.getSoundCategory(),
+                        0.8F,
+                        0.8F + this.world.random.nextFloat() * 0.4F,
+                        false
+                    );
+            }
+
+            this.m_01059177(itemStack, 5);
         }
     }
 
@@ -1266,17 +1282,17 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    public int getArmorProtection() {
+        EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.ARMOR);
+        return MathHelper.floor(entityAttributeInstance.get());
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void animateDamage() {
         this.damagedTime = 10;
         this.damagedTimer = this.damagedTime;
         this.damagedSwingDir = 0.0F;
-    }
-
-    public int getArmorProtection() {
-        EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.ARMOR);
-        return MathHelper.floor(entityAttributeInstance.get());
     }
 
     protected void damageArmor(float f) {
@@ -1396,60 +1412,137 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    @Override
-    protected void voidTick() {
-        this.takeDamage(DamageSource.OUT_OF_WORLD, 4.0F);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
-        boolean bl = b == 33;
-        boolean bl2 = b == 36;
-        boolean bl3 = b == 37;
-        boolean bl4 = b == 44;
-        if (b == 2 || bl || bl2 || bl3 || bl4) {
-            this.walkAnimationSpeed = 1.5F;
-            this.invulnerableTimer = 20;
-            this.damagedTime = 10;
-            this.damagedTimer = this.damagedTime;
-            this.damagedSwingDir = 0.0F;
-            if (bl) {
-                this.playSound(SoundEvents.ENCHANT_THORNS_HIT, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-            }
+        switch (b) {
+            case 2:
+            case 33:
+            case 36:
+            case 37:
+            case 44:
+                boolean bl = b == 33;
+                boolean bl2 = b == 36;
+                boolean bl3 = b == 37;
+                boolean bl4 = b == 44;
+                this.walkAnimationSpeed = 1.5F;
+                this.invulnerableTimer = 20;
+                this.damagedTime = 10;
+                this.damagedTimer = this.damagedTime;
+                this.damagedSwingDir = 0.0F;
+                if (bl) {
+                    this.playSound(SoundEvents.ENCHANT_THORNS_HIT, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                }
 
-            DamageSource damageSource;
-            if (bl3) {
-                damageSource = DamageSource.ON_FIRE;
-            } else if (bl2) {
-                damageSource = DamageSource.DROWN;
-            } else if (bl4) {
-                damageSource = DamageSource.SWEET_BERRY_BUSH;
-            } else {
-                damageSource = DamageSource.GENERIC;
-            }
+                DamageSource damageSource;
+                if (bl3) {
+                    damageSource = DamageSource.ON_FIRE;
+                } else if (bl2) {
+                    damageSource = DamageSource.DROWN;
+                } else if (bl4) {
+                    damageSource = DamageSource.SWEET_BERRY_BUSH;
+                } else {
+                    damageSource = DamageSource.GENERIC;
+                }
 
-            SoundEvent soundEvent = this.getHurtSound(damageSource);
-            if (soundEvent != null) {
-                this.playSound(soundEvent, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-            }
+                SoundEvent soundEvent = this.getHurtSound(damageSource);
+                if (soundEvent != null) {
+                    this.playSound(soundEvent, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                }
 
-            this.takeDamage(DamageSource.GENERIC, 0.0F);
-        } else if (b == 3) {
-            SoundEvent soundEvent2 = this.getDeathSound();
-            if (soundEvent2 != null) {
-                this.playSound(soundEvent2, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-            }
+                this.takeDamage(DamageSource.GENERIC, 0.0F);
+                break;
+            case 3:
+                SoundEvent soundEvent2 = this.getDeathSound();
+                if (soundEvent2 != null) {
+                    this.playSound(soundEvent2, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                }
 
-            this.setHealth(0.0F);
-            this.die(DamageSource.GENERIC);
-        } else if (b == 30) {
-            this.playSound(SoundEvents.ITEM_SHIELD_BREAK, 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
-        } else if (b == 29) {
-            this.playSound(SoundEvents.ITEM_SHIELD_BLOCK, 1.0F, 0.8F + this.world.random.nextFloat() * 0.4F);
-        } else {
-            super.doEvent(b);
+                this.setHealth(0.0F);
+                this.die(DamageSource.GENERIC);
+                break;
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+            case 21:
+            case 22:
+            case 23:
+            case 24:
+            case 25:
+            case 26:
+            case 27:
+            case 28:
+            case 31:
+            case 32:
+            case 34:
+            case 35:
+            case 38:
+            case 39:
+            case 40:
+            case 41:
+            case 42:
+            case 43:
+            case 45:
+            default:
+                super.doEvent(b);
+                break;
+            case 29:
+                this.playSound(SoundEvents.ITEM_SHIELD_BLOCK, 1.0F, 0.8F + this.world.random.nextFloat() * 0.4F);
+                break;
+            case 30:
+                this.playSound(SoundEvents.ITEM_SHIELD_BREAK, 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
+                break;
+            case 46:
+                int i = 128;
+
+                for (int j = 0; j < 128; j++) {
+                    double d = j / 127.0;
+                    float f = (this.random.nextFloat() - 0.5F) * 0.2F;
+                    float g = (this.random.nextFloat() - 0.5F) * 0.2F;
+                    float h = (this.random.nextFloat() - 0.5F) * 0.2F;
+                    double e = MathHelper.m_23874002(d, this.lastX, this.x) + (this.random.nextDouble() - 0.5) * this.m_64705399() * 2.0;
+                    double k = MathHelper.m_23874002(d, this.lastY, this.y) + this.random.nextDouble() * this.m_94915055();
+                    double l = MathHelper.m_23874002(d, this.lastZ, this.z) + (this.random.nextDouble() - 0.5) * this.m_64705399() * 2.0;
+                    this.world.addParticle(ParticleTypes.PORTAL, e, k, l, f, g, h);
+                }
+                break;
+            case 47:
+                this.onBrokenItem(this.getEquipment(EquipmentSlot.MAIN_HAND));
+                break;
+            case 48:
+                this.onBrokenItem(this.getEquipment(EquipmentSlot.OFF_HAND));
+                break;
+            case 49:
+                this.onBrokenItem(this.getEquipment(EquipmentSlot.HEAD));
+                break;
+            case 50:
+                this.onBrokenItem(this.getEquipment(EquipmentSlot.CHEST));
+                break;
+            case 51:
+                this.onBrokenItem(this.getEquipment(EquipmentSlot.LEGS));
+                break;
+            case 52:
+                this.onBrokenItem(this.getEquipment(EquipmentSlot.FEET));
         }
+    }
+
+    @Override
+    protected void voidTick() {
+        this.takeDamage(DamageSource.OUT_OF_WORLD, 4.0F);
     }
 
     protected void updateArmSwing() {
@@ -1649,14 +1742,14 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    protected float getJumpStrength() {
-        return 0.42F;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
+    }
+
+    protected float getJumpStrength() {
+        return 0.42F;
     }
 
     protected void jump() {
@@ -1677,13 +1770,13 @@ public abstract class LivingEntity extends Entity {
         this.velocityDirty = true;
     }
 
-    protected void m_74407200(Tag<Fluid> tag) {
-        this.m_28162558(this.m_94091929().add(0.0, 0.04F, 0.0));
-    }
-
     @Environment(EnvType.CLIENT)
     protected void knockDownwards() {
         this.m_28162558(this.m_94091929().add(0.0, -0.04F, 0.0));
+    }
+
+    protected void m_74407200(Tag<Fluid> tag) {
+        this.m_28162558(this.m_94091929().add(0.0, 0.04F, 0.0));
     }
 
     protected float getBaseMovementSpeedMultiplier() {
@@ -2150,7 +2243,7 @@ public abstract class LivingEntity extends Entity {
             if (itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
                 bl = true;
                 if (!this.world.isClient && (this.flyingTicks + 1) % 20 == 0) {
-                    itemStack.takeDamageAndBreak(1, this);
+                    itemStack.takeDamageAndBreak(1, this, livingEntity -> livingEntity.m_74654843(EquipmentSlot.CHEST));
                 }
             } else {
                 bl = false;
@@ -2249,6 +2342,10 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
+    public void setJumping(boolean bl) {
+        this.jumping = bl;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
@@ -2265,10 +2362,6 @@ public abstract class LivingEntity extends Entity {
     public void updateTrackedHeadRotation(float f, int i) {
         this.f_37357557 = f;
         this.f_50629512 = i;
-    }
-
-    public void setJumping(boolean bl) {
-        this.jumping = bl;
     }
 
     public void sendPickup(Entity entity, int i) {
@@ -2291,6 +2384,10 @@ public abstract class LivingEntity extends Entity {
         return f == 1.0F ? this.headYaw : MathHelper.m_59757993(f, this.lastHeadYaw, this.headYaw);
     }
 
+    public boolean isLocallyControlled() {
+        return !this.world.isClient;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getAttackAnimationProgress(float f) {
         float g = this.attackAnimationProgress - this.lastAttackAnimationProgress;
@@ -2299,10 +2396,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.lastAttackAnimationProgress + g * f;
-    }
-
-    public boolean isLocallyControlled() {
-        return !this.world.isClient;
     }
 
     @Override
@@ -2386,7 +2479,7 @@ public abstract class LivingEntity extends Entity {
 
     private void m_92607480() {
         this.lastSwimAmount = this.swimAmount;
-        if (this.isSwimming()) {
+        if (this.m_00306336()) {
             this.swimAmount = Math.min(1.0F, this.swimAmount + 0.09F);
         } else {
             this.swimAmount = Math.max(0.0F, this.swimAmount - 0.09F);
@@ -2526,6 +2619,11 @@ public abstract class LivingEntity extends Entity {
         return this.getFlag(7);
     }
 
+    @Override
+    public boolean m_00306336() {
+        return super.m_00306336() || !this.isFallFlying() && this.m_87790814() == C_76709098.FALL_FLYING;
+    }
+
     public boolean tryTeleport(double d, double e, double f, boolean bl) {
         double g = this.x;
         double h = this.y;
@@ -2535,14 +2633,13 @@ public abstract class LivingEntity extends Entity {
         this.z = f;
         boolean bl2 = false;
         BlockPos blockPos = new BlockPos(this);
-        WorldAccess worldAccess = this.world;
-        Random random = this.getRandom();
-        if (worldAccess.isChunkLoaded(blockPos)) {
+        World world = this.world;
+        if (world.isChunkLoaded(blockPos)) {
             boolean bl3 = false;
 
             while (!bl3 && blockPos.getY() > 0) {
                 BlockPos blockPos2 = blockPos.down();
-                BlockState blockState = worldAccess.getBlockState(blockPos2);
+                BlockState blockState = world.getBlockState(blockPos2);
                 if (blockState.getMaterial().blocksMovement()) {
                     bl3 = true;
                 } else {
@@ -2553,7 +2650,7 @@ public abstract class LivingEntity extends Entity {
 
             if (bl3) {
                 this.teleport(this.x, this.y, this.z);
-                if (worldAccess.m_96742420(this) && !worldAccess.containsFluid(this.getShape())) {
+                if (world.m_96742420(this) && !world.containsFluid(this.getShape())) {
                     bl2 = true;
                 }
             }
@@ -2565,18 +2662,7 @@ public abstract class LivingEntity extends Entity {
         }
 
         if (bl) {
-            int j = 128;
-
-            for (int k = 0; k < 128; k++) {
-                double l = k / 127.0;
-                float m = (random.nextFloat() - 0.5F) * 0.2F;
-                float n = (random.nextFloat() - 0.5F) * 0.2F;
-                float o = (random.nextFloat() - 0.5F) * 0.2F;
-                double p = MathHelper.m_23874002(l, g, this.x) + (random.nextDouble() - 0.5) * this.m_64705399() * 2.0;
-                double q = MathHelper.m_23874002(l, h, this.y) + random.nextDouble() * this.m_94915055();
-                double r = MathHelper.m_23874002(l, i, this.z) + (random.nextDouble() - 0.5) * this.m_64705399() * 2.0;
-                worldAccess.addParticle(ParticleTypes.PORTAL, p, q, r, m, n, o);
-            }
+            world.doEntityEvent(this, (byte)46);
         }
 
         if (this instanceof PathFinderMobEntity) {
@@ -2728,6 +2814,33 @@ public abstract class LivingEntity extends Entity {
                 }
             }
         }
+    }
+
+    private static byte m_66229982(EquipmentSlot equipmentSlot) {
+        switch (equipmentSlot) {
+            case MAIN_HAND:
+                return 47;
+            case OFF_HAND:
+                return 48;
+            case HEAD:
+                return 49;
+            case CHEST:
+                return 50;
+            case FEET:
+                return 52;
+            case LEGS:
+                return 51;
+            default:
+                return 47;
+        }
+    }
+
+    public void m_74654843(EquipmentSlot equipmentSlot) {
+        this.world.doEntityEvent(this, m_66229982(equipmentSlot));
+    }
+
+    public void m_93838015(InteractionHand interactionHand) {
+        this.m_74654843(interactionHand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAIN_HAND : EquipmentSlot.OFF_HAND);
     }
 }
 

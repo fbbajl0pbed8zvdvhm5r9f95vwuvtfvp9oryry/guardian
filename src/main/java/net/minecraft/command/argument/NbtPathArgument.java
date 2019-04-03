@@ -204,10 +204,6 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         }
     }
 
-    interface C_73480600 {
-        boolean m_22192813(NbtList nbtList, int i, NbtElement nbtElement);
-    }
-
     static class C_81669996 implements NbtPathArgument.C_15993481 {
         public static final NbtPathArgument.C_81669996 f_61110747 = new NbtPathArgument.C_81669996();
 
@@ -326,15 +322,24 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
             return new NbtList();
         }
 
-        private int m_10082851(NbtElement nbtElement, NbtPathArgument.C_73480600 c_73480600) {
+        @Override
+        public int m_66693193(NbtElement nbtElement, Supplier<NbtElement> supplier) {
             int i = 0;
             if (nbtElement instanceof NbtList) {
                 NbtList nbtList = (NbtList)nbtElement;
-
-                for (int j = nbtList.size() - 1; j >= 0; j--) {
-                    NbtElement nbtElement2 = nbtList.get(j);
-                    if (this.f_12237527.test(nbtElement2) && c_73480600.m_22192813(nbtList, j, nbtElement2)) {
-                        i++;
+                int j = nbtList.size();
+                if (j == 0) {
+                    nbtList.add(supplier.get());
+                    i++;
+                } else {
+                    for (int k = 0; k < j; k++) {
+                        NbtElement nbtElement2 = nbtList.get(k);
+                        if (this.f_12237527.test(nbtElement2)) {
+                            NbtElement nbtElement3 = supplier.get();
+                            if (!nbtElement3.equals(nbtElement2) && nbtList.setUnchecked(k, nbtElement3)) {
+                                i++;
+                            }
+                        }
                     }
                 }
             }
@@ -343,19 +348,20 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         }
 
         @Override
-        public int m_66693193(NbtElement nbtElement, Supplier<NbtElement> supplier) {
-            return this.m_10082851(nbtElement, (nbtList, i, nbtElementx) -> {
-                NbtElement nbtElement2 = supplier.get();
-                return !nbtElement2.equals(nbtElementx) && nbtList.setUnchecked(i, nbtElement2);
-            });
-        }
-
-        @Override
         public int m_76113753(NbtElement nbtElement) {
-            return this.m_10082851(nbtElement, (nbtList, i, nbtElementx) -> {
-                nbtList.remove(i);
-                return true;
-            });
+            int i = 0;
+            if (nbtElement instanceof NbtList) {
+                NbtList nbtList = (NbtList)nbtElement;
+
+                for (int j = nbtList.size() - 1; j >= 0; j--) {
+                    if (this.f_12237527.test(nbtList.get(j))) {
+                        nbtList.remove(j);
+                        i++;
+                    }
+                }
+            }
+
+            return i;
         }
     }
 

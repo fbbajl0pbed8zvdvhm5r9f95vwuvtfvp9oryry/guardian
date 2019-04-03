@@ -10,8 +10,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.dimension.DimensionType;
 
 public class C_96745917 extends C_49935367<VillagerEntity> {
-    public void m_89904012(ServerWorld serverWorld, VillagerEntity villagerEntity) {
-        this.f_81753025 = serverWorld.getTime();
+    public C_96745917() {
+        super(40);
+    }
+
+    protected void m_89904012(ServerWorld serverWorld, VillagerEntity villagerEntity) {
         DimensionType dimensionType = serverWorld.getDimension().getType();
         BlockPos blockPos = new BlockPos(villagerEntity);
         List<C_64984079> list = Lists.newArrayList();

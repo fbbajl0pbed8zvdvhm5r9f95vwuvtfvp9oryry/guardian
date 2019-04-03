@@ -73,7 +73,7 @@ public class BellBlock extends BlockWithBlockEntity {
             this.m_16011734(world, blockPos);
             return true;
         } else {
-            return false;
+            return true;
         }
     }
 
@@ -158,6 +158,12 @@ public class BellBlock extends BlockWithBlockEntity {
             BlockState blockState2 = this.defaultState()
                 .set(FACING, direction.getOpposite())
                 .set(ATTACHMENT, bl ? BellAttachment.DOUBLE_WALL : BellAttachment.SINGLE_WALL);
+            if (blockState2.canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos())) {
+                return blockState2;
+            }
+
+            boolean bl2 = m_32626984(world.getBlockState(blockPos.down()), world, blockPos.down(), Direction.UP);
+            blockState2 = blockState2.set(ATTACHMENT, bl2 ? BellAttachment.FLOOR : BellAttachment.CEILING);
             if (blockState2.canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos())) {
                 return blockState2;
             }

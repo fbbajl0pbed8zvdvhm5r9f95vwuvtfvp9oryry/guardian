@@ -15,14 +15,8 @@ public class LookControl extends net.minecraft.entity.ai.control.LookControl {
     public void tick() {
         if (this.active) {
             this.active = false;
-            double d = this.lookX - this.mob.x;
-            double e = this.lookY - (this.mob.y + this.mob.getEyeHeight());
-            double f = this.lookZ - this.mob.z;
-            double g = MathHelper.sqrt(d * d + f * f);
-            float h = (float)(MathHelper.fastAtan2(f, d) * 180.0F / (float)Math.PI) - 90.0F + 20.0F;
-            float i = (float)(-(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI)) + 10.0F;
-            this.mob.pitch = this.clampAndWrapAngle(this.mob.pitch, i, this.pitch);
-            this.mob.headYaw = this.clampAndWrapAngle(this.mob.headYaw, h, this.yaw);
+            this.mob.headYaw = this.clampAndWrapAngle(this.mob.headYaw, this.m_76376820() + 20.0F, this.yaw);
+            this.mob.pitch = this.clampAndWrapAngle(this.mob.pitch, this.m_75798711() + 10.0F, this.pitch);
         } else {
             if (this.mob.getNavigation().isDone()) {
                 this.mob.pitch = this.clampAndWrapAngle(this.mob.pitch, 0.0F, 5.0F);
@@ -31,10 +25,10 @@ public class LookControl extends net.minecraft.entity.ai.control.LookControl {
             this.mob.headYaw = this.clampAndWrapAngle(this.mob.headYaw, this.mob.bodyYaw, this.yaw);
         }
 
-        float j = MathHelper.wrapDegrees(this.mob.headYaw - this.mob.bodyYaw);
-        if (j < -this.f_01451584) {
+        float f = MathHelper.wrapDegrees(this.mob.headYaw - this.mob.bodyYaw);
+        if (f < -this.f_01451584) {
             this.mob.bodyYaw -= 4.0F;
-        } else if (j > this.f_01451584) {
+        } else if (f > this.f_01451584) {
             this.mob.bodyYaw += 4.0F;
         }
     }

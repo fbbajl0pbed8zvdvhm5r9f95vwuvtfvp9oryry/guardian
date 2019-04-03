@@ -108,7 +108,9 @@ public class C_84442852 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                             ItemLootEntry.m_01509896(Items.TIPPED_ARROW)
                                 .m_09421508(SetCountFunction.m_58223469(RandomNumberBounds.between(0.0F, 1.0F)))
                                 .m_09421508(
-                                    SetNbtFunction.m_86923356(Utils.make(new NbtCompound(), nbtCompound -> nbtCompound.putString("Potion", "minecraft:speed")))
+                                    SetNbtFunction.m_86923356(
+                                        Utils.make(new NbtCompound(), nbtCompound -> nbtCompound.putString("Potion", "minecraft:swiftness"))
+                                    )
                                 )
                         )
                         .m_37024736(

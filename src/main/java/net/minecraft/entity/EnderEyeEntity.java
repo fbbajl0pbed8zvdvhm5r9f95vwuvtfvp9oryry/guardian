@@ -171,7 +171,7 @@ public class EnderEyeEntity extends Entity implements C_18206840 {
                 if (this.dropsItem) {
                     this.world.addEntity(new ItemEntity(this.world, this.x, this.y, this.z, this.getStatusEffect()));
                 } else {
-                    this.world.doEvent(2003, new BlockPos(this), 0);
+                    this.world.m_19194712(2003, new BlockPos(this), 0);
                 }
             }
         }

@@ -61,12 +61,12 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
         this.proxy.drawTexture(i, j, k, l, m, n);
     }
 
-    public static void m_33853223(int i, int j, float f, float g, int k, int l, int m, int n, float h, float o) {
-        GuiElement.drawTexture(i, j, f, g, k, l, m, n, h, o);
+    public static void m_33853223(int i, int j, float f, float g, int k, int l, int m, int n, int o, int p) {
+        GuiElement.drawTexture(i, j, m, n, f, g, k, l, o, p);
     }
 
-    public static void m_83808953(int i, int j, float f, float g, int k, int l, float h, float m) {
-        GuiElement.drawTexture(i, j, f, g, k, l, h, m);
+    public static void m_83808953(int i, int j, float f, float g, int k, int l, int m, int n) {
+        GuiElement.drawTexture(i, j, f, g, k, l, m, n);
     }
 
     public void m_00772877(int i, int j, int k, int l, int m, int n) {

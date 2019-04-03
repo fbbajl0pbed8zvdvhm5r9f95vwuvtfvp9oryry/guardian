@@ -236,10 +236,6 @@ public abstract class C_41155727 {
         return this.f_60331447.f_06519143.size();
     }
 
-    public boolean m_69004667(SectionPos sectionPos) {
-        return this.f_74556929.m_46092813(sectionPos.toLong()) <= 16;
-    }
-
     class C_08490338 extends C_84320732 {
         public C_08490338() {
             super(C_60332046.f_58123094 + 2, 16, 256);

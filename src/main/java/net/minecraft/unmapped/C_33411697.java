@@ -8,12 +8,12 @@ import net.minecraft.entity.living.mob.MobEntity;
 public class C_33411697 {
     public static final C_33411697 f_36661685 = new C_33411697();
     private double f_25158006 = -1.0;
-    private boolean f_07569662 = false;
-    private boolean f_07212352 = false;
-    private boolean f_86075319 = false;
-    private boolean f_71446818 = false;
+    private boolean f_07569662;
+    private boolean f_07212352;
+    private boolean f_86075319;
+    private boolean f_71446818;
     private boolean f_30146227 = true;
-    private Predicate<LivingEntity> f_85870842 = null;
+    private Predicate<LivingEntity> f_85870842;
 
     public C_33411697 m_19840068(double d) {
         this.f_25158006 = d;

@@ -162,16 +162,16 @@ public class MathHelper {
     }
 
     public static float wrapDegrees(float f) {
-        f %= 360.0F;
-        if (f >= 180.0F) {
-            f -= 360.0F;
+        float g = f % 360.0F;
+        if (g >= 180.0F) {
+            g -= 360.0F;
         }
 
-        if (f < -180.0F) {
-            f += 360.0F;
+        if (g < -180.0F) {
+            g += 360.0F;
         }
 
-        return f;
+        return g;
     }
 
     @Environment(EnvType.CLIENT)
@@ -184,41 +184,45 @@ public class MathHelper {
         return (d % e + e) % e;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static int wrapDegrees(int i) {
+        int j = i % 360;
+        if (j >= 180) {
+            j -= 360;
+        }
+
+        if (j < -180) {
+            j += 360;
+        }
+
+        return j;
+    }
+
     public static double wrapDegrees(double d) {
-        d %= 360.0;
-        if (d >= 180.0) {
-            d -= 360.0;
+        double e = d % 360.0;
+        if (e >= 180.0) {
+            e -= 360.0;
         }
 
-        if (d < -180.0) {
-            d += 360.0;
+        if (e < -180.0) {
+            e += 360.0;
         }
 
-        return d;
+        return e;
     }
 
     public static float subtractAngles(float f, float g) {
-        float h = wrapDegrees(f - g);
-        return h < 180.0F ? h : h - 360.0F;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static int wrapDegrees(int i) {
-        i %= 360;
-        if (i >= 180) {
-            i -= 360;
-        }
-
-        if (i < -180) {
-            i += 360;
-        }
-
-        return i;
+        return wrapDegrees(g - f);
     }
 
     public static float angleBetween(float f, float g) {
-        float h = wrapDegrees(f - g);
-        return h < 180.0F ? abs(h) : abs(h - 360.0F);
+        return abs(subtractAngles(f, g));
+    }
+
+    public static float m_82141949(float f, float g, float h) {
+        float i = subtractAngles(f, g);
+        float j = clamp(i, -h, h);
+        return g - j;
     }
 
     public static float stepTowards(float f, float g, float h) {
@@ -227,18 +231,8 @@ public class MathHelper {
     }
 
     public static float stepUnwrappedAngleTowards(float f, float g, float h) {
-        float i = subtractAngles(g, f);
+        float i = subtractAngles(f, g);
         return stepTowards(f, f + i, h);
-    }
-
-    public static int smallestEncompassingPowerOfTwo(int i) {
-        int j = i - 1;
-        j |= j >> 1;
-        j |= j >> 2;
-        j |= j >> 4;
-        j |= j >> 8;
-        j |= j >> 16;
-        return j + 1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -263,6 +257,16 @@ public class MathHelper {
     @Environment(EnvType.CLIENT)
     public static double m_48186030(String string, double d, double e) {
         return Math.max(e, m_43724551(string, d));
+    }
+
+    public static int smallestEncompassingPowerOfTwo(int i) {
+        int j = i - 1;
+        j |= j >> 1;
+        j |= j >> 2;
+        j |= j >> 4;
+        j |= j >> 8;
+        j |= j >> 16;
+        return j + 1;
     }
 
     private static boolean isPowerOfTwo(int i) {
@@ -295,6 +299,10 @@ public class MathHelper {
         return k == 0 ? i : i + j - k;
     }
 
+    public static double fractionalPart(double d) {
+        return d - lfloor(d);
+    }
+
     @Environment(EnvType.CLIENT)
     public static int packRGB(float f, float g, float h) {
         return packRGB(floor(f * 255.0F), floor(g * 255.0F), floor(h * 255.0F));
@@ -319,10 +327,6 @@ public class MathHelper {
         int r = (int)((float)m * n / 255.0F);
         int s = (int)((float)o * p / 255.0F);
         return i & 0xFF000000 | q << 16 | r << 8 | s;
-    }
-
-    public static double fractionalPart(double d) {
-        return d - lfloor(d);
     }
 
     public static long hashCode(Vec3i vec3i) {
@@ -406,6 +410,14 @@ public class MathHelper {
         return d * (1.5 - e * d * d);
     }
 
+    public static int idealHash(int i) {
+        i ^= i >>> 16;
+        i *= -2048144789;
+        i ^= i >>> 13;
+        i *= -1028477387;
+        return i ^ i >>> 16;
+    }
+
     @Environment(EnvType.CLIENT)
     public static int toRgb(float f, float g, float h) {
         int i = (int)(f * 6.0F) % 6;
@@ -455,14 +467,6 @@ public class MathHelper {
         int jb = clamp((int)(o * 255.0F), 0, 255);
         int kb = clamp((int)(p * 255.0F), 0, 255);
         return ib << 16 | jb << 8 | kb;
-    }
-
-    public static int idealHash(int i) {
-        i ^= i >>> 16;
-        i *= -2048144789;
-        i ^= i >>> 13;
-        i *= -1028477387;
-        return i ^ i >>> 16;
     }
 
     public static int binarySearch(int i, int j, IntPredicate intPredicate) {

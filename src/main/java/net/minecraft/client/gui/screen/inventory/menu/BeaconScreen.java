@@ -295,7 +295,7 @@ public class BeaconScreen extends InventoryMenuScreen<BeaconMenu> {
         @Override
         protected void m_46570779() {
             Minecraft.getInstance().getTextureManager().bind(TextureAtlas.f_90616538);
-            this.drawSprite(this.x + 2, this.y + 2, this.f_45111504, 18, 18);
+            drawSprite(this.x + 2, this.y + 2, this.drawOffset, 18, 18, this.f_45111504);
         }
     }
 }

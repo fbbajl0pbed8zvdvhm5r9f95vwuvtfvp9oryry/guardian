@@ -1,5 +1,6 @@
 package net.minecraft.entity;
 
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -177,11 +178,14 @@ public class ExperienceOrbEntity extends Entity {
             if (this.pickupDelay == 0 && playerEntity.xpCooldown == 0) {
                 playerEntity.xpCooldown = 2;
                 playerEntity.sendPickup(this, 1);
-                ItemStack itemStack = EnchantmentHelper.getEquipmentWithEnchantment(Enchantments.MENDING, playerEntity);
-                if (!itemStack.isEmpty() && itemStack.isDamaged()) {
-                    int i = Math.min(this.xpToDamage(this.xp), itemStack.getDamage());
-                    this.xp = this.xp - this.damageToXp(i);
-                    itemStack.setDamage(itemStack.getDamage() - i);
+                Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getEquipmentWithEnchantment(Enchantments.MENDING, playerEntity);
+                if (entry != null) {
+                    ItemStack itemStack = entry.getValue();
+                    if (!itemStack.isEmpty() && itemStack.isDamaged()) {
+                        int i = Math.min(this.xpToDamage(this.xp), itemStack.getDamage());
+                        this.xp = this.xp - this.damageToXp(i);
+                        itemStack.setDamage(itemStack.getDamage() - i);
+                    }
                 }
 
                 if (this.xp > 0) {

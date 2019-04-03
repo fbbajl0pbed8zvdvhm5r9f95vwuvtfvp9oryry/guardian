@@ -164,7 +164,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
                 n = this.height - p - 6;
             }
 
-            this.drawOffset = 300.0F;
+            this.drawOffset = 300;
             this.itemRenderer.zOffset = 300.0F;
             int q = -267386864;
             this.fillGradient(m - 3, n - 4, m + o + 3, n - 3, -267386864, -267386864);
@@ -189,7 +189,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
                 n += 10;
             }
 
-            this.drawOffset = 0.0F;
+            this.drawOffset = 0;
             this.itemRenderer.zOffset = 0.0F;
             GlStateManager.enableLighting();
             GlStateManager.enableDepth();
@@ -322,6 +322,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         this.height = j;
         this.buttons.clear();
         this.children.clear();
+        this.setFocused(null);
         this.init();
     }
 

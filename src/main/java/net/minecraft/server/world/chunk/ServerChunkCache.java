@@ -209,10 +209,6 @@ public class ServerChunkCache extends ChunkSource {
 
     @Override
     public boolean m_58065033(Entity entity) {
-        if (!this.f_68956462.m_69004667(SectionPos.of(entity))) {
-            return false;
-        }
-
         ChunkHolder chunkHolder = this.m_59150326(ChunkPos.toLong(MathHelper.floor(entity.x) >> 4, MathHelper.floor(entity.z) >> 4));
         if (chunkHolder == null) {
             return false;

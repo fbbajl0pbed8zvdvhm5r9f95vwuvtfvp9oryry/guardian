@@ -157,6 +157,7 @@ public class BookEditScreen extends Screen {
 
     private void updateButtons() {
         this.previousPageButton.visible = !this.signing && this.currentPage > 0;
+        this.nextPageButton.visible = !this.signing;
         this.doneButton.visible = !this.signing;
         this.signButton.visible = !this.signing;
         this.cancelButton.visible = this.signing;
@@ -469,6 +470,7 @@ public class BookEditScreen extends Screen {
 
     @Override
     public void render(int i, int j, float f) {
+        this.m_57880574(null);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(C_41700772.f_23010677);
         int k = (this.width - 192) / 2;

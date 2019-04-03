@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.item.ArmorItem;
@@ -542,7 +543,10 @@ public class PlayerInventory implements Inventory, Nameable {
             for (int i = 0; i < this.armor.size(); i++) {
                 ItemStack itemStack = this.armor.get(i);
                 if (itemStack.getItem() instanceof ArmorItem) {
-                    itemStack.takeDamageAndBreak((int)f, this.player);
+                    int j = i;
+                    itemStack.takeDamageAndBreak(
+                        (int)f, this.player, playerEntity -> playerEntity.m_74654843(EquipmentSlot.m_80424543(EquipmentSlot.Type.ARMOR, j))
+                    );
                 }
             }
         }

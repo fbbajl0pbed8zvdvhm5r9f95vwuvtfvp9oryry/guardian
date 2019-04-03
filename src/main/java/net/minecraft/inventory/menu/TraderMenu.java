@@ -67,6 +67,36 @@ public class TraderMenu extends InventoryMenu {
     }
 
     @Override
+    public boolean canRemoveForPickupAll(ItemStack itemStack, InventorySlot inventorySlot) {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_93261412() {
+        return this.trader.m_34899738();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_63125192() {
+        return this.inventory.m_80422717();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void m_46505131(int i) {
+        this.trader.m_02960218(i);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_04129758() {
+        return this.f_40227868;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void m_41715457(int i) {
+        this.f_40227868 = i;
+    }
+
+    @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = ItemStack.EMPTY;
         InventorySlot inventorySlot = this.slots.get(i);
@@ -105,31 +135,6 @@ public class TraderMenu extends InventoryMenu {
         }
 
         return itemStack;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int m_93261412() {
-        return this.trader.m_34899738();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int m_63125192() {
-        return this.inventory.m_80422717();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void m_46505131(int i) {
-        this.trader.m_02960218(i);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int m_04129758() {
-        return this.f_40227868;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void m_41715457(int i) {
-        this.f_40227868 = i;
     }
 
     @Override
@@ -208,13 +213,13 @@ public class TraderMenu extends InventoryMenu {
         return itemStack.getItem() == itemStack2.getItem() && ItemStack.matchesNbt(itemStack, itemStack2);
     }
 
+    public TradeOffers m_90245263() {
+        return this.trader.getOffers();
+    }
+
     @Environment(EnvType.CLIENT)
     public void m_75479114(TradeOffers tradeOffers) {
         this.trader.setOffers(tradeOffers);
-    }
-
-    public TradeOffers m_90245263() {
-        return this.trader.getOffers();
     }
 
     @Environment(EnvType.CLIENT)

@@ -1093,7 +1093,9 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         this.player.updateLastActionTime();
         switch (playerMovementActionC2SPacket.getAction()) {
             case START_SNEAKING:
-                this.player.setSneaking(true);
+                if (!this.player.abilities.flying || this.player.isSpectator()) {
+                    this.player.setSneaking(true);
+                }
                 break;
             case STOP_SNEAKING:
                 this.player.setSneaking(false);

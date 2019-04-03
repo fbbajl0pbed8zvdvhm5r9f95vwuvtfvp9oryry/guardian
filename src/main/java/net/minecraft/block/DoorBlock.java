@@ -101,7 +101,7 @@ public class DoorBlock extends Block {
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() == this && blockState2.get(HALF) != half) {
             world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 35);
-            world.doEvent(playerEntity, 2001, blockPos2, Block.serialize(blockState2));
+            world.m_92696259(playerEntity, 2001, blockPos2, Block.serialize(blockState2));
             ItemStack itemStack = playerEntity.getItemInMainHand();
             if (!world.isClient && !playerEntity.isCreative()) {
                 Block.dropItems(blockState, world, blockPos, null, playerEntity, itemStack);
@@ -204,7 +204,7 @@ public class DoorBlock extends Block {
 
         blockState = blockState.m_70434050(OPEN);
         world.setBlockState(blockPos, blockState, 10);
-        world.doEvent(playerEntity, blockState.get(OPEN) ? this.getOpeningSound() : this.getClosingSound(), blockPos, 0);
+        world.m_92696259(playerEntity, blockState.get(OPEN) ? this.getOpeningSound() : this.getClosingSound(), blockPos, 0);
         return true;
     }
 
@@ -237,7 +237,7 @@ public class DoorBlock extends Block {
     }
 
     private void playSound(World world, BlockPos blockPos, boolean bl) {
-        world.doEvent(null, bl ? this.getOpeningSound() : this.getClosingSound(), blockPos, 0);
+        world.m_92696259(null, bl ? this.getOpeningSound() : this.getClosingSound(), blockPos, 0);
     }
 
     @Override

@@ -346,8 +346,8 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     }
 
     class PhantomBodyControl extends BodyControl {
-        public PhantomBodyControl(LivingEntity livingEntity) {
-            super(livingEntity);
+        public PhantomBodyControl(MobEntity mobEntity) {
+            super(mobEntity);
         }
 
         @Override
@@ -527,7 +527,7 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
             if (PhantomEntity.this.getShape().expand(0.2F).intersects(livingEntity.getShape())) {
                 PhantomEntity.this.tryDamage(livingEntity);
                 PhantomEntity.this.movementType = PhantomEntity.PhantomMovementType.CIRCLE;
-                PhantomEntity.this.world.doEvent(1039, new BlockPos(PhantomEntity.this), 0);
+                PhantomEntity.this.world.m_19194712(1039, new BlockPos(PhantomEntity.this), 0);
             } else if (PhantomEntity.this.collidingHorizontally || PhantomEntity.this.damagedTimer > 0) {
                 PhantomEntity.this.movementType = PhantomEntity.PhantomMovementType.CIRCLE;
             }

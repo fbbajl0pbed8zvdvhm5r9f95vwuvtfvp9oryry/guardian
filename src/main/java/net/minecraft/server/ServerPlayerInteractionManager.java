@@ -295,7 +295,7 @@ public class ServerPlayerInteractionManager {
             }
 
             if (!itemStack.isEmpty() && !playerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
-                ItemUseContext itemUseContext = new ItemUseContext(playerEntity, playerEntity.getItemInHand(interactionHand), blockHitResult);
+                ItemUseContext itemUseContext = new ItemUseContext(playerEntity, interactionHand, blockHitResult);
                 if (this.isCreative()) {
                     int i = itemStack.getSize();
                     InteractionResult interactionResult = itemStack.useOn(itemUseContext);

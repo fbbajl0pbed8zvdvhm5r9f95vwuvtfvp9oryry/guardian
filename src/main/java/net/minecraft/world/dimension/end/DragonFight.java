@@ -373,7 +373,7 @@ public class DragonFight {
     }
 
     private void placeGateway(BlockPos blockPos) {
-        this.world.doEvent(3000, blockPos, 0);
+        this.world.m_19194712(3000, blockPos, 0);
         Feature.END_GATEWAY
             .place(
                 this.world,

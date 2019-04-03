@@ -100,7 +100,7 @@ public class C_00947821 extends InventoryMenuScreen<C_50530478> {
         this.drawTexture(k + 119, l + 13 + m, 232 + (this.f_78425605 ? 0 : 12), 0, 12, 15);
         if (this.f_13540658 != null && !this.f_15732936) {
             this.minecraft.getTextureManager().bind(this.f_13540658);
-            drawTexture(k + 141, l + 8, 1.0F, 1.0F, 20, 40, 20, 40, 64.0F, 64.0F);
+            drawTexture(k + 141, l + 8, 20, 40, 1.0F, 1.0F, 20, 40, 64, 64);
         } else if (this.f_15732936) {
             this.drawTexture(k + inventorySlot4.x - 2, l + inventorySlot4.y - 2, this.backgroundWidth, 17, 17, 16);
         }
@@ -125,7 +125,7 @@ public class C_00947821 extends InventoryMenuScreen<C_50530478> {
                 this.drawTexture(s, t, 0, u, 14, 14);
                 if (this.f_43978583[q] != null) {
                     this.minecraft.getTextureManager().bind(this.f_43978583[q]);
-                    drawTexture(s + 4, t + 2, 1.0F, 1.0F, 20, 40, 5, 10, 64.0F, 64.0F);
+                    drawTexture(s + 4, t + 2, 5, 10, 1.0F, 1.0F, 20, 40, 64, 64);
                 }
             }
         } else if (this.f_99580502) {
@@ -136,7 +136,7 @@ public class C_00947821 extends InventoryMenuScreen<C_50530478> {
             int x = this.menu.m_16310859();
             if (this.f_43978583[x] != null) {
                 this.minecraft.getTextureManager().bind(this.f_43978583[x]);
-                drawTexture(v + 4, w + 2, 1.0F, 1.0F, 20, 40, 5, 10, 64.0F, 64.0F);
+                drawTexture(v + 4, w + 2, 5, 10, 1.0F, 1.0F, 20, 40, 64, 64);
             }
         }
     }

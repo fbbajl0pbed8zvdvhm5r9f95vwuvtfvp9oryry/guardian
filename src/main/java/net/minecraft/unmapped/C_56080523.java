@@ -211,7 +211,7 @@ public abstract class C_56080523<T extends BaseChunkGeneratorSettings> extends A
                         e,
                         this.m_85794930().getDefaultBlock(),
                         this.m_85794930().getDefaultFluid(),
-                        63,
+                        this.m_11324881(),
                         this.world.getSeed()
                     );
             }

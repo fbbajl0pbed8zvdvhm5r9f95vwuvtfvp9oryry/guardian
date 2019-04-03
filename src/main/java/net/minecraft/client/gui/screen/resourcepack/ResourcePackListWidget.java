@@ -111,7 +111,7 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
 
             this.m_54715731();
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            GuiElement.drawTexture(k, j, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+            GuiElement.drawTexture(k, j, 0.0F, 0.0F, 32, 32, 32, 32);
             String string = this.m_94632007();
             String string2 = this.m_47489416();
             if (this.m_21147429() && (this.f_65840762.options.touchscreen || bl)) {
@@ -127,32 +127,32 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
 
                 if (this.m_53580709()) {
                     if (p < 32) {
-                        GuiElement.drawTexture(k, j, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(k, j, 0.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        GuiElement.drawTexture(k, j, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(k, j, 0.0F, 0.0F, 32, 32, 256, 256);
                     }
                 } else {
                     if (this.m_52256623()) {
                         if (p < 16) {
-                            GuiElement.drawTexture(k, j, 32.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                            GuiElement.drawTexture(k, j, 32.0F, 32.0F, 32, 32, 256, 256);
                         } else {
-                            GuiElement.drawTexture(k, j, 32.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                            GuiElement.drawTexture(k, j, 32.0F, 0.0F, 32, 32, 256, 256);
                         }
                     }
 
                     if (this.m_18767859()) {
                         if (p < 32 && p > 16 && q < 16) {
-                            GuiElement.drawTexture(k, j, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                            GuiElement.drawTexture(k, j, 96.0F, 32.0F, 32, 32, 256, 256);
                         } else {
-                            GuiElement.drawTexture(k, j, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                            GuiElement.drawTexture(k, j, 96.0F, 0.0F, 32, 32, 256, 256);
                         }
                     }
 
                     if (this.m_74101277()) {
                         if (p < 32 && p > 16 && q > 16) {
-                            GuiElement.drawTexture(k, j, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                            GuiElement.drawTexture(k, j, 64.0F, 32.0F, 32, 32, 256, 256);
                         } else {
-                            GuiElement.drawTexture(k, j, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                            GuiElement.drawTexture(k, j, 64.0F, 0.0F, 32, 32, 256, 256);
                         }
                     }
                 }

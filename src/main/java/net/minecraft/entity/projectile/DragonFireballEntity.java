@@ -52,7 +52,7 @@ public class DragonFireballEntity extends ProjectileEntity {
                     }
                 }
 
-                this.world.doEvent(2006, new BlockPos(this.x, this.y, this.z), 0);
+                this.world.m_19194712(2006, new BlockPos(this.x, this.y, this.z), 0);
                 this.world.addEntity(areaEffectCloudEntity);
                 this.remove();
             }

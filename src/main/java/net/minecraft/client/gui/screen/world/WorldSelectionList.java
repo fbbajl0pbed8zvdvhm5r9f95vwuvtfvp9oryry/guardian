@@ -118,7 +118,24 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_138
     public void setSelected(@Nullable WorldSelectionList.C_13896933 c_13896933) {
         super.setSelected(c_13896933);
         if (c_13896933 != null) {
-            NarratorChatListener.INSTANCE.m_23498058(new TranslatableText("narrator.select", c_13896933.f_65569109.getName()).getString());
+            WorldSaveInfo worldSaveInfo = c_13896933.f_65569109;
+            NarratorChatListener.INSTANCE
+                .m_23498058(
+                    new TranslatableText(
+                            "narrator.select",
+                            new TranslatableText(
+                                "narrator.select.world",
+                                worldSaveInfo.getName(),
+                                new Date(worldSaveInfo.getLastPlayed()),
+                                worldSaveInfo.isHardcore()
+                                    ? I18n.translate("gameMode.hardcore")
+                                    : I18n.translate("gameMode." + worldSaveInfo.getGameMode().getKey()),
+                                worldSaveInfo.areCheatsEnabled() ? I18n.translate("selectWorld.cheats") : "",
+                                worldSaveInfo.getVersionName()
+                            )
+                        )
+                        .getString()
+                );
         }
     }
 
@@ -165,11 +182,11 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_138
         public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             String string = this.f_65569109.getName();
             String string2 = this.f_65569109.getSaveName() + " (" + WorldSelectionList.f_94756235.format(new Date(this.f_65569109.getLastPlayed())) + ")";
-            String string3 = "";
             if (StringUtils.isEmpty(string)) {
                 string = I18n.translate("selectWorld.world") + " " + (i + 1);
             }
 
+            String string3 = "";
             if (this.f_65569109.isSameVersion()) {
                 string3 = I18n.translate("selectWorld.conversion") + " " + string3;
             } else {
@@ -200,7 +217,7 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_138
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             this.f_11839034.getTextureManager().bind(this.f_99263309 != null ? this.f_90212004 : WorldSelectionList.f_83577918);
             GlStateManager.enableBlend();
-            GuiElement.drawTexture(k, j, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+            GuiElement.drawTexture(k, j, 0.0F, 0.0F, 32, 32, 32, 32);
             GlStateManager.disableBlend();
             if (this.f_11839034.options.touchscreen || bl) {
                 this.f_11839034.getTextureManager().bind(WorldSelectionList.f_00580881);
@@ -209,15 +226,15 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_138
                 int p = n - k;
                 int q = p < 32 ? 32 : 0;
                 if (this.f_65569109.markInWorldList()) {
-                    GuiElement.drawTexture(k, j, 32.0F, q, 32, 32, 256.0F, 256.0F);
+                    GuiElement.drawTexture(k, j, 32.0F, q, 32, 32, 256, 256);
                     if (this.f_65569109.isOldCustomizedWorld()) {
-                        GuiElement.drawTexture(k, j, 96.0F, q, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(k, j, 96.0F, q, 32, 32, 256, 256);
                         if (p < 32) {
                             Text text = new TranslatableText("selectWorld.tooltip.unsupported", this.f_65569109.getVersionName()).setFormatting(Formatting.RED);
                             this.f_80852037.setTooltip(this.f_11839034.textRenderer.insertLineBreaks(text.getFormattedString(), 175));
                         }
                     } else if (this.f_65569109.isTooNew()) {
-                        GuiElement.drawTexture(k, j, 96.0F, q, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(k, j, 96.0F, q, 32, 32, 256, 256);
                         if (p < 32) {
                             this.f_80852037
                                 .setTooltip(
@@ -229,7 +246,7 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_138
                                 );
                         }
                     } else if (!SharedConstants.m_66841122().isStable()) {
-                        GuiElement.drawTexture(k, j, 64.0F, q, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(k, j, 64.0F, q, 32, 32, 256, 256);
                         if (p < 32) {
                             this.f_80852037
                                 .setTooltip(
@@ -242,7 +259,7 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_138
                         }
                     }
                 } else {
-                    GuiElement.drawTexture(k, j, 0.0F, q, 32, 32, 256.0F, 256.0F);
+                    GuiElement.drawTexture(k, j, 0.0F, q, 32, 32, 256, 256);
                 }
             }
         }

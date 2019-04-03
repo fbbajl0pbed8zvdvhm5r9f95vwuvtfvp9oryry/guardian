@@ -150,7 +150,7 @@ public abstract class MobSpawner {
                         }
 
                         this.m_06302001(entity);
-                        world.doEvent(2004, blockPos, 0);
+                        world.m_19194712(2004, blockPos, 0);
                         if (entity instanceof MobEntity) {
                             ((MobEntity)entity).animateSpawn();
                         }

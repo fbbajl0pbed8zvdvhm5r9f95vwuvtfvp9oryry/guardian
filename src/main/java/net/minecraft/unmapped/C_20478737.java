@@ -40,7 +40,7 @@ public class C_20478737 extends C_87953623<VillagerEntity> {
         hashMap.put(C_12106340.WEAPONSMITH, BuiltInLootTables.HERO_OF_THE_VILLAGE_WEAPONSMITH_GIFT_GAMEPLAY);
     });
     private int f_99296239 = 600;
-    private boolean f_65748740 = false;
+    private boolean f_65748740;
     private long f_55934219;
 
     public C_20478737(int i) {
@@ -129,7 +129,7 @@ public class C_20478737 extends C_87953623<VillagerEntity> {
     }
 
     private Optional<PlayerEntity> m_40278601(VillagerEntity villagerEntity) {
-        return villagerEntity.m_14073201().m_55745361(C_72847347.NEAREST_VISIBLE_PLAYER).filter(this::m_04411364);
+        return villagerEntity.m_14073201().m_82945195(C_72847347.NEAREST_VISIBLE_PLAYER).filter(this::m_04411364);
     }
 
     private boolean m_04411364(PlayerEntity playerEntity) {

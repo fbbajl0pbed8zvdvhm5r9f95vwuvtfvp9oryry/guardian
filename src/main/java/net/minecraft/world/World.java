@@ -248,7 +248,7 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         }
 
         FluidState fluidState = this.getFluidState(blockPos);
-        this.doEvent(2001, blockPos, Block.serialize(blockState));
+        this.m_19194712(2001, blockPos, Block.serialize(blockState));
         if (bl) {
             BlockEntity blockEntity = blockState.getBlock().hasBlockEntity() ? this.getBlockEntity(blockPos) : null;
             Block.dropItems(blockState, this, blockPos, blockEntity);
@@ -679,6 +679,7 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
     }
 
     @Nullable
+    @Environment(EnvType.CLIENT)
     public BlockState containsBlock(Box box, Block block) {
         int i = MathHelper.floor(box.minX);
         int j = MathHelper.ceil(box.maxX);
@@ -751,17 +752,12 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
     public boolean extinguishFire(@Nullable PlayerEntity playerEntity, BlockPos blockPos, Direction direction) {
         blockPos = blockPos.offset(direction);
         if (this.getBlockState(blockPos).getBlock() == Blocks.FIRE) {
-            this.doEvent(playerEntity, 1009, blockPos, 0);
+            this.m_92696259(playerEntity, 1009, blockPos, 0);
             this.removeBlock(blockPos, false);
             return true;
         } else {
             return false;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getChunkSourceDebugInfo() {
-        return this.chunkSource.getDebugInfo();
     }
 
     @Nullable
@@ -789,6 +785,11 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         }
 
         return blockEntity;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getChunkSourceDebugInfo() {
+        return this.chunkSource.getDebugInfo();
     }
 
     @Nullable
@@ -1039,12 +1040,12 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         return i;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
-    }
-
     public void setTime(long l) {
         this.data.setTime(l);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
     }
 
     @Override
@@ -1114,24 +1115,24 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         return MathHelper.m_59757993(f, this.prevThunder, this.thunder) * this.getRain(f);
     }
 
-    public float getRain(float f) {
-        return MathHelper.m_59757993(f, this.prevRain, this.rain);
-    }
-
     @Environment(EnvType.CLIENT)
     public void setThunder(float f) {
         this.prevThunder = f;
         this.thunder = f;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRain(float f) {
-        this.prevRain = f;
-        this.rain = f;
+    public float getRain(float f) {
+        return MathHelper.m_59757993(f, this.prevRain, this.rain);
     }
 
     public boolean isThundering() {
         return this.dimension.hasSkyLight() && !this.dimension.hasCeiling() ? this.getThunder(1.0F) > 0.9 : false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRain(float f) {
+        this.prevRain = f;
+        this.rain = f;
     }
 
     public boolean isRaining() {
@@ -1165,21 +1166,20 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
     public void doGlobalEvent(int i, BlockPos blockPos, int j) {
     }
 
-    public void doEvent(int i, BlockPos blockPos, int j) {
-        this.doEvent(null, i, blockPos, j);
-    }
-
-    public abstract void doEvent(@Nullable PlayerEntity playerEntity, int i, BlockPos blockPos, int j);
-
     public int getDimensionHeight() {
         return this.dimension.hasCeiling() ? 128 : 256;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
     }
 
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
         crashReportCategory.add("Level name", this.data == null ? "????" : this.data.getName());
         crashReportCategory.add("All players", () -> this.m_82008136().size() + " total; " + this.m_82008136());
-        crashReportCategory.add("Chunk stats", () -> this.chunkSource.getDebugInfo());
+        crashReportCategory.add("Chunk stats", this.chunkSource::getDebugInfo);
 
         try {
             this.data.populateCrashReport(crashReportCategory);
@@ -1190,18 +1190,13 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         return crashReportCategory;
     }
 
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public abstract void updateBlockMiningProgress(int i, BlockPos blockPos, int j);
-
-    public abstract Scoreboard getScoreboard();
 
     @Environment(EnvType.CLIENT)
     public void addFireworksParticle(double d, double e, double f, double g, double h, double i, @Nullable NbtCompound nbtCompound) {
     }
+
+    public abstract Scoreboard getScoreboard();
 
     public void updateNeighborComparators(BlockPos blockPos, Block block) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
@@ -1238,13 +1233,13 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         return this.ambientDarkness;
     }
 
-    public void setLightningCooldown(int i) {
-        this.lightningCooldown = i;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getLightningCooldown() {
         return this.lightningCooldown;
+    }
+
+    public void setLightningCooldown(int i) {
+        this.lightningCooldown = i;
     }
 
     @Override

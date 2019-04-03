@@ -16,28 +16,26 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
     private static final Identifier BEACON_BEAM_LOCATION = new Identifier("textures/entity/beacon_beam.png");
 
     public void render(BeaconBlockEntity beaconBlockEntity, double d, double e, double f, float g, int i) {
-        this.render(d, e, f, g, beaconBlockEntity.getBeamAngle(), beaconBlockEntity.getBeamSections(), beaconBlockEntity.getWorld().getTime());
+        this.render(d, e, f, g, beaconBlockEntity.getBeamSections(), beaconBlockEntity.getWorld().getTime());
     }
 
-    private void render(double d, double e, double f, double g, double h, List<BeaconBlockEntity.BeamSection> list, long l) {
+    private void render(double d, double e, double f, double g, List<BeaconBlockEntity.BeamSection> list, long l) {
         GlStateManager.alphaFunc(516, 0.1F);
         this.bindTexture(BEACON_BEAM_LOCATION);
-        if (h > 0.0) {
-            GlStateManager.disableFog();
-            int i = 0;
+        GlStateManager.disableFog();
+        int i = 0;
 
-            for (int j = 0; j < list.size(); j++) {
-                BeaconBlockEntity.BeamSection beamSection = list.get(j);
-                renderSection(d, e, f, g, h, l, i, beamSection.getHeight(), beamSection.getColor());
-                i += beamSection.getHeight();
-            }
-
-            GlStateManager.enableFog();
+        for (int j = 0; j < list.size(); j++) {
+            BeaconBlockEntity.BeamSection beamSection = list.get(j);
+            renderSection(d, e, f, g, l, i, j == list.size() - 1 ? 1024 : beamSection.getHeight(), beamSection.getColor());
+            i += beamSection.getHeight();
         }
+
+        GlStateManager.enableFog();
     }
 
-    private static void renderSection(double d, double e, double f, double g, double h, long l, int i, int j, float[] fs) {
-        renderSection(d, e, f, g, h, l, i, j, fs, 0.2, 0.25);
+    private static void renderSection(double d, double e, double f, double g, long l, int i, int j, float[] fs) {
+        renderSection(d, e, f, g, 1.0, l, i, j, fs, 0.2, 0.25);
     }
 
     public static void renderSection(double d, double e, double f, double g, double h, long l, int i, int j, float[] fs, double k, double m) {

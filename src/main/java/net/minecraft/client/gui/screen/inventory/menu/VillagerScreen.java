@@ -22,7 +22,7 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/villager2.png");
     private int f_52401412;
     private final VillagerScreen.PaginationButton[] f_80556233 = new VillagerScreen.PaginationButton[7];
-    private int f_14280275 = 0;
+    private int f_14280275;
     private boolean f_44996906;
 
     public VillagerScreen(TraderMenu traderMenu, PlayerInventory playerInventory, Text text) {
@@ -85,7 +85,7 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
-        this.m_81638430(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight, 512.0F);
+        drawTexture(k, l, this.drawOffset, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 512);
         TradeOffers tradeOffers = this.menu.m_90245263();
         if (!tradeOffers.isEmpty()) {
             int m = this.f_52401412;
@@ -98,7 +98,7 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
                 this.minecraft.getTextureManager().bind(MENU_LOCATION);
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.disableLighting();
-                this.m_81638430(this.x + 83 + 99, this.y + 35, 311, 0, 28, 21, 512.0F);
+                drawTexture(this.x + 83 + 99, this.y + 35, this.drawOffset, 311.0F, 0.0F, 28, 21, 256, 512);
             }
         }
     }
@@ -108,17 +108,17 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
         int k = this.menu.m_04129758();
         int l = this.menu.m_93261412();
         if (k < 5) {
-            this.m_81638430(i + 136, j + 16, 0, 186, 102, 5, 512.0F);
+            drawTexture(i + 136, j + 16, this.drawOffset, 0.0F, 186.0F, 102, 5, 256, 512);
             int m = C_56505508.m_00832838(k);
             if (l >= m && C_56505508.m_47168661(k)) {
                 int n = 100;
                 float f = 100 / (C_56505508.m_24207026(k) - m);
                 int o = MathHelper.floor(f * (l - m));
-                this.m_81638430(i + 136, j + 16, 0, 191, o + 1, 5, 512.0F);
+                drawTexture(i + 136, j + 16, this.drawOffset, 0.0F, 191.0F, o + 1, 5, 256, 512);
                 int p = this.menu.m_63125192();
                 if (p > 0) {
                     int q = Math.min(MathHelper.floor(p * f), 100 - o);
-                    this.m_81638430(i + 136 + o + 1, j + 16 + 1, 2, 182, q, 3, 512.0F);
+                    drawTexture(i + 136 + o + 1, j + 16 + 1, this.drawOffset, 2.0F, 182.0F, q, 3, 256, 512);
                 }
             }
         }
@@ -135,9 +135,9 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
                 n = 113;
             }
 
-            this.m_81638430(i + 94, j + 18 + n, 0, 199, 6, 27, 512.0F);
+            drawTexture(i + 94, j + 18 + n, this.drawOffset, 0.0F, 199.0F, 6, 27, 256, 512);
         } else {
-            this.m_81638430(i + 94, j + 18, 6, 199, 6, 27, 512.0F);
+            drawTexture(i + 94, j + 18, this.drawOffset, 6.0F, 199.0F, 6, 27, 256, 512);
         }
 
         Lighting.turnOnGui();
@@ -220,9 +220,9 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
         GlStateManager.enableBlend();
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         if (tradeOffer.isDisabled()) {
-            this.m_81638430(i + 5 + 35 + 20, j + 3, 25, 171, 10, 9, 512.0F);
+            drawTexture(i + 5 + 35 + 20, j + 3, this.drawOffset, 25.0F, 171.0F, 10, 9, 256, 512);
         } else {
-            this.m_81638430(i + 5 + 35 + 20, j + 3, 15, 171, 10, 9, 512.0F);
+            drawTexture(i + 5 + 35 + 20, j + 3, this.drawOffset, 15.0F, 171.0F, 10, 9, 256, 512);
         }
 
         Lighting.turnOnGui();
@@ -236,11 +236,11 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
             this.itemRenderer.renderGuiItemDecorations(this.textRenderer, itemStack2, i, j, itemStack2.getSize() == 1 ? "1" : null);
             this.itemRenderer.renderGuiItemDecorations(this.textRenderer, itemStack, i + 14, j, itemStack.getSize() == 1 ? "1" : null);
             this.minecraft.getTextureManager().bind(MENU_LOCATION);
-            this.drawOffset += 300.0F;
+            this.drawOffset += 300;
             Lighting.turnOff();
-            this.m_81638430(i + 7, j + 12, 0, 176, 9, 2, 512.0F);
+            drawTexture(i + 7, j + 12, this.drawOffset, 0.0F, 176.0F, 9, 2, 256, 512);
             Lighting.turnOnGui();
-            this.drawOffset -= 300.0F;
+            this.drawOffset -= 300;
         }
     }
 

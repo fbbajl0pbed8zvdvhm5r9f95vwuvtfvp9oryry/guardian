@@ -27,7 +27,7 @@ public class C_10018021 extends C_87953623<LivingEntity> {
     @Override
     protected void m_71030287(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         C_51222497<?> c_51222497 = livingEntity.m_14073201();
-        BlockPos blockPos = c_51222497.m_55745361(C_72847347.MEETING_POINT).get().m_98408279();
+        BlockPos blockPos = c_51222497.m_82945195(C_72847347.MEETING_POINT).get().m_98408279();
         if (blockPos.m_53847091(new BlockPos(livingEntity), 2.0)) {
             BlockState blockState = serverWorld.getBlockState(blockPos);
             if (blockState.getBlock() == Blocks.BELL) {

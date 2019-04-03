@@ -28,11 +28,11 @@ public class C_38181437 extends C_87953623<VillagerEntity> {
 
     public boolean m_39655826(ServerWorld serverWorld, VillagerEntity villagerEntity) {
         C_51222497<?> c_51222497 = villagerEntity.m_14073201();
-        if (!c_51222497.m_55745361(C_72847347.INTERACTION_TARGET).isPresent()) {
+        if (!c_51222497.m_82945195(C_72847347.INTERACTION_TARGET).isPresent()) {
             return false;
         }
 
-        LivingEntity livingEntity = c_51222497.m_55745361(C_72847347.INTERACTION_TARGET).get();
+        LivingEntity livingEntity = c_51222497.m_82945195(C_72847347.INTERACTION_TARGET).get();
         return livingEntity.getType() == EntityType.PLAYER
             && villagerEntity.isAlive()
             && livingEntity.isAlive()
@@ -43,7 +43,7 @@ public class C_38181437 extends C_87953623<VillagerEntity> {
     public boolean m_64150505(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         return this.m_39655826(serverWorld, villagerEntity)
             && this.f_75625170 > 0
-            && villagerEntity.m_14073201().m_55745361(C_72847347.INTERACTION_TARGET).isPresent();
+            && villagerEntity.m_14073201().m_82945195(C_72847347.INTERACTION_TARGET).isPresent();
     }
 
     public void m_86266090(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
@@ -115,7 +115,7 @@ public class C_38181437 extends C_87953623<VillagerEntity> {
 
     private LivingEntity m_84606740(VillagerEntity villagerEntity) {
         C_51222497<?> c_51222497 = villagerEntity.m_14073201();
-        LivingEntity livingEntity = c_51222497.m_55745361(C_72847347.INTERACTION_TARGET).get();
+        LivingEntity livingEntity = c_51222497.m_82945195(C_72847347.INTERACTION_TARGET).get();
         c_51222497.m_67864849(C_72847347.LOOK_TARGET, new C_12775526(livingEntity));
         return livingEntity;
     }

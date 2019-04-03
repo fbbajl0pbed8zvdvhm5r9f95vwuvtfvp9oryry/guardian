@@ -100,7 +100,7 @@ public class C_86314924 extends C_87953623<MobEntity> {
     }
 
     private Optional<BlockPos> m_42005761(MobEntity mobEntity) {
-        return mobEntity.m_14073201().m_55745361(C_72847347.NEAREST_BED);
+        return mobEntity.m_14073201().m_82945195(C_72847347.NEAREST_BED);
     }
 
     private boolean m_24675042(ServerWorld serverWorld, MobEntity mobEntity) {

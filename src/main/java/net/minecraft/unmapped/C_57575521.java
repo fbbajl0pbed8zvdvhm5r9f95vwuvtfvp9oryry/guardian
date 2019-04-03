@@ -47,7 +47,7 @@ public class C_57575521<E extends LivingEntity, T extends LivingEntity> extends 
     protected boolean m_97526978(ServerWorld serverWorld, E livingEntity) {
         return this.f_17456073.test(livingEntity)
             && livingEntity.m_14073201()
-                .m_55745361(C_72847347.VISIBLE_MOBS)
+                .m_82945195(C_72847347.VISIBLE_MOBS)
                 .get()
                 .stream()
                 .anyMatch(livingEntityx -> this.f_56367583.equals(livingEntityx.getType()) && this.f_82863143.test((T)livingEntityx));
@@ -56,7 +56,7 @@ public class C_57575521<E extends LivingEntity, T extends LivingEntity> extends 
     @Override
     protected void m_71030287(ServerWorld serverWorld, E livingEntity, long l) {
         C_51222497<?> c_51222497 = livingEntity.m_14073201();
-        c_51222497.m_55745361(C_72847347.VISIBLE_MOBS)
+        c_51222497.m_82945195(C_72847347.VISIBLE_MOBS)
             .ifPresent(
                 list -> list.stream()
                     .filter(livingEntityxx -> this.f_56367583.equals(livingEntityxx.getType()))

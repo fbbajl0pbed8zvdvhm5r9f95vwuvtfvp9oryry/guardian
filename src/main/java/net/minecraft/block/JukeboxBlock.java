@@ -55,7 +55,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
                 JukeboxBlockEntity jukeboxBlockEntity = (JukeboxBlockEntity)blockEntity;
                 ItemStack itemStack = jukeboxBlockEntity.getRecord();
                 if (!itemStack.isEmpty()) {
-                    world.doEvent(1010, blockPos, 0);
+                    world.m_19194712(1010, blockPos, 0);
                     jukeboxBlockEntity.clear();
                     float f = 0.7F;
                     double d = world.random.nextFloat() * 0.7F + 0.15F;

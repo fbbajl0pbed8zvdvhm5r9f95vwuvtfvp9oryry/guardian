@@ -141,7 +141,7 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
     @Override
     public boolean mouseClicked(double d, double e, int i) {
         if (this.active && this.visible) {
-            if (i == 0) {
+            if (this.m_83633270(i)) {
                 boolean bl = this.isMouseOver(d, e);
                 if (bl) {
                     this.playClickSound(Minecraft.getInstance().getSoundManager());
@@ -158,7 +158,7 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
 
     @Override
     public boolean mouseReleased(double d, double e, int i) {
-        if (i == 0) {
+        if (this.m_83633270(i)) {
             this.release(d, e);
             return true;
         } else {
@@ -166,9 +166,13 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
         }
     }
 
+    protected boolean m_83633270(int i) {
+        return i == 0;
+    }
+
     @Override
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        if (i == 0) {
+        if (this.m_83633270(i)) {
             this.drag(d, e, f, g);
             return true;
         } else {

@@ -6,13 +6,20 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class ShulkerBoxPlaceContext extends BlockPlaceContext {
     private final Direction facing;
 
     public ShulkerBoxPlaceContext(World world, BlockPos blockPos, Direction direction, ItemStack itemStack, Direction direction2) {
-        super(world, null, itemStack, new BlockHitResult(new Vec3d(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5), direction2, blockPos, false));
+        super(
+            world,
+            null,
+            InteractionHand.MAIN_HAND,
+            itemStack,
+            new BlockHitResult(new Vec3d(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5), direction2, blockPos, false)
+        );
         this.facing = direction;
     }
 

@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -32,14 +33,14 @@ public class C_28091158 extends C_87953623<VillagerEntity> {
 
     protected void m_99708176(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         C_51222497<VillagerEntity> c_51222497 = villagerEntity.m_14073201();
-        VillagerEntity.C_38894168 c_38894168 = c_51222497.m_55745361(C_72847347.GOLEM_SPAWN_CONDITIONS).orElseGet(VillagerEntity.C_38894168::new);
+        VillagerEntity.C_38894168 c_38894168 = c_51222497.m_82945195(C_72847347.GOLEM_SPAWN_CONDITIONS).orElseGet(VillagerEntity.C_38894168::new);
         c_38894168.m_42529433(l);
         c_51222497.m_67864849(C_72847347.GOLEM_SPAWN_CONDITIONS, c_38894168);
         if (!this.f_06670101) {
             villagerEntity.m_24026368();
             this.f_06670101 = true;
             villagerEntity.m_02230648();
-            c_51222497.m_55745361(C_72847347.JOB_SITE)
+            c_51222497.m_82945195(C_72847347.JOB_SITE)
                 .ifPresent(c_64984079 -> c_51222497.m_67864849(C_72847347.LOOK_TARGET, new C_86404415(c_64984079.m_98408279())));
         }
 
@@ -47,7 +48,12 @@ public class C_28091158 extends C_87953623<VillagerEntity> {
     }
 
     protected boolean m_46427385(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
-        C_64984079 c_64984079 = villagerEntity.m_14073201().m_55745361(C_72847347.JOB_SITE).get();
+        Optional<C_64984079> optional = villagerEntity.m_14073201().m_82945195(C_72847347.JOB_SITE);
+        if (!optional.isPresent()) {
+            return false;
+        }
+
+        C_64984079 c_64984079 = optional.get();
         return this.f_21808669 < 100
             && Objects.equals(c_64984079.m_23827134(), serverWorld.getDimension().getType())
             && c_64984079.m_98408279().m_69706092(villagerEntity.m_91583273(), 1.73);

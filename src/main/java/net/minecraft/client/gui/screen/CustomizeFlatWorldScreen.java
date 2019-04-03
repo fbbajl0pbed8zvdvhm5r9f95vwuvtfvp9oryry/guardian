@@ -2,9 +2,6 @@ package net.minecraft.client.gui.screen;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tessellator;
 import com.mojang.datafixers.Dynamic;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -240,24 +237,9 @@ public class CustomizeFlatWorldScreen extends Screen {
             }
 
             private void m_13536536(int i, int j) {
-                this.m_40108074(i, j, 0, 0);
-            }
-
-            private void m_40108074(int i, int j, int k, int l) {
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 C_78599601.this.minecraft.getTextureManager().bind(GuiElement.STATS_ICONS_LOCATION);
-                float f = 0.0078125F;
-                float g = 0.0078125F;
-                int m = 18;
-                int n = 18;
-                Tessellator tessellator = Tessellator.getInstance();
-                BufferBuilder bufferBuilder = tessellator.getBuffer();
-                bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-                bufferBuilder.vertex(i + 0, j + 18, C_78599601.this.drawOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-                bufferBuilder.vertex(i + 18, j + 18, C_78599601.this.drawOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-                bufferBuilder.vertex(i + 18, j + 0, C_78599601.this.drawOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-                bufferBuilder.vertex(i + 0, j + 0, C_78599601.this.drawOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-                tessellator.end();
+                GuiElement.drawTexture(i, j, CustomizeFlatWorldScreen.this.drawOffset, 0.0F, 0.0F, 18, 18, 128, 128);
             }
         }
     }

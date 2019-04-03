@@ -178,7 +178,7 @@ public class GameOptions {
         this.hotbarKeyBindings
     );
     protected Minecraft minecraft;
-    private File file;
+    private final File file;
     public Difficulty difficulty = Difficulty.NORMAL;
     public boolean hideGui;
     public int perspective;
@@ -339,7 +339,9 @@ public class GameOptions {
 
                     if ("maxFps".equals(string2)) {
                         this.fpsLimit = Integer.parseInt(string3);
-                        this.minecraft.window.setMaxFps(this.fpsLimit);
+                        if (this.minecraft.window != null) {
+                            this.minecraft.window.setMaxFps(this.fpsLimit);
+                        }
                     }
 
                     if ("difficulty".equals(string2)) {

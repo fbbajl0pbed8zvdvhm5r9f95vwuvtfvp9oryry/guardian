@@ -178,7 +178,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() == this && blockState2.get(PART) != bedPart) {
             world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 35);
-            world.doEvent(playerEntity, 2001, blockPos2, Block.serialize(blockState2));
+            world.m_92696259(playerEntity, 2001, blockPos2, Block.serialize(blockState2));
             if (!world.isClient && !playerEntity.isCreative()) {
                 ItemStack itemStack = playerEntity.getItemInMainHand();
                 dropItems(blockState, world, blockPos, null, playerEntity, itemStack);

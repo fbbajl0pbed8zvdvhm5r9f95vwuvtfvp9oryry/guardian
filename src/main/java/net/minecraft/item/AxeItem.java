@@ -96,7 +96,7 @@ public class AxeItem extends MinerItem {
             if (!world.isClient) {
                 world.setBlockState(blockPos, block.defaultState().set(AxisBlock.AXIS, blockState.get(AxisBlock.AXIS)), 11);
                 if (playerEntity != null) {
-                    itemUseContext.getItem().takeDamageAndBreak(1, playerEntity);
+                    itemUseContext.getItem().takeDamageAndBreak(1, playerEntity, playerEntityx -> playerEntityx.m_93838015(itemUseContext.m_48447171()));
                 }
             }
 

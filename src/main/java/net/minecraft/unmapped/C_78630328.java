@@ -149,6 +149,11 @@ public class C_78630328 extends InventoryMenu {
     }
 
     @Override
+    public boolean canRemoveForPickupAll(ItemStack itemStack, InventorySlot inventorySlot) {
+        return false;
+    }
+
+    @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = ItemStack.EMPTY;
         InventorySlot inventorySlot = this.slots.get(i);

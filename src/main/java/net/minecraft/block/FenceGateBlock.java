@@ -133,7 +133,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
             world.setBlockState(blockPos, blockState, 10);
         }
 
-        world.doEvent(playerEntity, blockState.get(OPEN) ? 1008 : 1014, blockPos, 0);
+        world.m_92696259(playerEntity, blockState.get(OPEN) ? 1008 : 1014, blockPos, 0);
         return true;
     }
 
@@ -144,7 +144,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
             if (blockState.get(POWERED) != bl2) {
                 world.setBlockState(blockPos, blockState.set(POWERED, bl2).set(OPEN, bl2), 2);
                 if (blockState.get(OPEN) != bl2) {
-                    world.doEvent(null, bl2 ? 1008 : 1014, blockPos, 0);
+                    world.m_92696259(null, bl2 ? 1008 : 1014, blockPos, 0);
                 }
             }
         }

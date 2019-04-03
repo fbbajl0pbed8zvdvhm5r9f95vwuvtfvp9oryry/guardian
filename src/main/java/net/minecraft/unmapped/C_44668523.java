@@ -47,7 +47,7 @@ public class C_44668523 extends DispenseItemBehavior {
 
     @Override
     protected void playSound(IBlockSource iBlockSource) {
-        iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
+        iBlockSource.getWorld().m_19194712(1000, iBlockSource.getPos(), 0);
     }
 }
 

@@ -83,7 +83,7 @@ public class HumanoidModel<T extends LivingEntity> extends Model<T> implements C
             this.leftLeg.render(k);
             this.hat.render(k);
         } else {
-            if (livingEntity.isSneaking()) {
+            if (livingEntity.m_63723874()) {
                 GlStateManager.translate(0.0F, 0.2F, 0.0F);
             }
 
@@ -107,7 +107,7 @@ public class HumanoidModel<T extends LivingEntity> extends Model<T> implements C
 
     public void setup(T livingEntity, float f, float g, float h, float i, float j, float k) {
         boolean bl = livingEntity.getFlyingTicks() > 4;
-        boolean bl2 = livingEntity.isSwimming();
+        boolean bl2 = livingEntity.m_00306336();
         this.head.rotationY = i * (float) (Math.PI / 180.0);
         if (bl) {
             this.head.rotationX = (float) (-Math.PI / 4);
@@ -329,13 +329,12 @@ public class HumanoidModel<T extends LivingEntity> extends Model<T> implements C
     }
 
     protected float lerpAngle(float f, float g, float h) {
-        float i = g - f;
-
-        while (i < (float) -Math.PI) {
+        float i = (g - f) % (float) (Math.PI * 2);
+        if (i < (float) -Math.PI) {
             i += (float) (Math.PI * 2);
         }
 
-        while (i >= (float) Math.PI) {
+        if (i >= (float) Math.PI) {
             i -= (float) (Math.PI * 2);
         }
 

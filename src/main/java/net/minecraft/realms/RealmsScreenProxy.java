@@ -63,12 +63,12 @@ public class RealmsScreenProxy extends Screen {
         super.drawTexture(i, j, k, l, m, n);
     }
 
-    public static void m_07225680(int i, int j, float f, float g, int k, int l, int m, int n, float h, float o) {
-        GuiElement.drawTexture(i, j, f, g, k, l, m, n, h, o);
+    public static void m_07225680(int i, int j, float f, float g, int k, int l, int m, int n, int o, int p) {
+        GuiElement.drawTexture(i, j, m, n, f, g, k, l, o, p);
     }
 
-    public static void m_78336236(int i, int j, float f, float g, int k, int l, float h, float m) {
-        GuiElement.drawTexture(i, j, f, g, k, l, h, m);
+    public static void m_78336236(int i, int j, float f, float g, int k, int l, int m, int n) {
+        GuiElement.drawTexture(i, j, f, g, k, l, m, n);
     }
 
     @Override
@@ -207,7 +207,7 @@ public class RealmsScreenProxy extends Screen {
 
     @Override
     public boolean mouseClicked(double d, double e, int i) {
-        return this.f_55154828.m_10802945(d, e, i) ? true : m_61340052(this, d, e, i);
+        return this.f_55154828.m_10802945(d, e, i) ? true : super.mouseClicked(d, e, i);
     }
 
     @Override

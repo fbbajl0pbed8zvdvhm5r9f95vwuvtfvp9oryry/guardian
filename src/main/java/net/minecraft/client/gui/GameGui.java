@@ -392,7 +392,7 @@ public class GameGui extends GuiElement {
                         GlStateManager.DestFactor.ZERO
                     );
                     int i = 15;
-                    this.drawTexture((float)(this.f_12095098 / 2.0F - 7.5F), (float)(this.f_74935603 / 2.0F - 7.5F), 0, 0, 15, 15);
+                    this.drawTexture((this.f_12095098 - 15) / 2, (this.f_74935603 - 15) / 2, 0, 0, 15, 15);
                     if (this.minecraft.options.attackIndicator == AttackIndicatorMode.CROSSHAIR) {
                         float f = this.minecraft.player.setAttackSpeed(0.0F);
                         boolean bl = false;
@@ -478,7 +478,7 @@ public class GameGui extends GuiElement {
                     float g = f;
                     list.add(() -> {
                         GlStateManager.color(1.0F, 1.0F, 1.0F, g);
-                        this.drawSprite(n + 3, o + 3, textureAtlasSprite, 18, 18);
+                        drawSprite(n + 3, o + 3, this.drawOffset, 18, 18, textureAtlasSprite);
                     });
                 }
             }
@@ -496,10 +496,10 @@ public class GameGui extends GuiElement {
             ItemStack itemStack = playerEntity.getItemInOffHand();
             Arm arm = playerEntity.getMainArm().opposite();
             int i = this.f_12095098 / 2;
-            float g = this.drawOffset;
-            int j = 182;
-            int k = 91;
-            this.drawOffset = -90.0F;
+            int j = this.drawOffset;
+            int k = 182;
+            int l = 91;
+            this.drawOffset = -90;
             this.drawTexture(i - 91, this.f_74935603 - 22, 0, 0, 182, 22);
             this.drawTexture(i - 91 - 1 + playerEntity.inventory.selectedSlot * 20, this.f_74935603 - 22 - 1, 0, 22, 24, 22);
             if (!itemStack.isEmpty()) {
@@ -510,7 +510,7 @@ public class GameGui extends GuiElement {
                 }
             }
 
-            this.drawOffset = g;
+            this.drawOffset = j;
             GlStateManager.enableRescaleNormal();
             GlStateManager.enableBlend();
             GlStateManager.blendFunc(
@@ -521,35 +521,35 @@ public class GameGui extends GuiElement {
             );
             Lighting.turnOnGui();
 
-            for (int l = 0; l < 9; l++) {
-                int m = i - 90 + l * 20 + 2;
-                int n = this.f_74935603 - 16 - 3;
-                this.renderItemSlot(m, n, f, playerEntity, playerEntity.inventory.items.get(l));
+            for (int m = 0; m < 9; m++) {
+                int n = i - 90 + m * 20 + 2;
+                int o = this.f_74935603 - 16 - 3;
+                this.renderItemSlot(n, o, f, playerEntity, playerEntity.inventory.items.get(m));
             }
 
             if (!itemStack.isEmpty()) {
-                int o = this.f_74935603 - 16 - 3;
+                int p = this.f_74935603 - 16 - 3;
                 if (arm == Arm.LEFT) {
-                    this.renderItemSlot(i - 91 - 26, o, f, playerEntity, itemStack);
+                    this.renderItemSlot(i - 91 - 26, p, f, playerEntity, itemStack);
                 } else {
-                    this.renderItemSlot(i + 91 + 10, o, f, playerEntity, itemStack);
+                    this.renderItemSlot(i + 91 + 10, p, f, playerEntity, itemStack);
                 }
             }
 
             if (this.minecraft.options.attackIndicator == AttackIndicatorMode.HOTBAR) {
-                float h = this.minecraft.player.setAttackSpeed(0.0F);
-                if (h < 1.0F) {
-                    int p = this.f_74935603 - 20;
-                    int q = i + 91 + 6;
+                float g = this.minecraft.player.setAttackSpeed(0.0F);
+                if (g < 1.0F) {
+                    int q = this.f_74935603 - 20;
+                    int r = i + 91 + 6;
                     if (arm == Arm.RIGHT) {
-                        q = i - 91 - 22;
+                        r = i - 91 - 22;
                     }
 
                     this.minecraft.getTextureManager().bind(GuiElement.ICONS_LOCATION);
-                    int r = (int)(h * 19.0F);
+                    int s = (int)(g * 19.0F);
                     GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-                    this.drawTexture(q, p, 0, 94, 18, 18);
-                    this.drawTexture(q, p + 18 - r, 18, 112 - r, 18, r);
+                    this.drawTexture(r, q, 0, 94, 18, 18);
+                    this.drawTexture(r, q + 18 - s, 18, 112 - s, 18, s);
                 }
             }
 

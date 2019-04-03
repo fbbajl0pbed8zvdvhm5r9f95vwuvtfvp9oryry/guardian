@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
@@ -43,19 +44,25 @@ public class C_26729904 extends Screen {
     }
 
     @Override
+    public void removed() {
+        NarratorChatListener.INSTANCE.m_23498058(I18n.translate("narrator.loading.done"));
+    }
+
+    @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
+        String string = MathHelper.clamp(this.f_86391506.m_92737831(), 0, 100) + "%";
         long l = Utils.getTimeMillis();
         if (l - this.f_10023197 > 2000L) {
             this.f_10023197 = l;
-            NarratorChatListener.INSTANCE.m_23498058(new TranslatableText("narrator.loading").getString());
+            NarratorChatListener.INSTANCE.m_23498058(new TranslatableText("narrator.loading", string).getString());
         }
 
         int k = this.width / 2;
         int m = this.height / 2;
         int n = 30;
         m_15436410(this.f_86391506, k, m + 30, 2, 0);
-        this.drawCenteredString(this.textRenderer, MathHelper.clamp(this.f_86391506.m_92737831(), 0, 100) + "%", k, m - 9 / 2 - 30, 16777215);
+        this.drawCenteredString(this.textRenderer, string, k, m - 9 / 2 - 30, 16777215);
     }
 
     public static void m_15436410(C_94984965 c_94984965, int i, int j, int k, int l) {

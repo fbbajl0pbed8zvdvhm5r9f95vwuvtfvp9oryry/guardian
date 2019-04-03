@@ -69,7 +69,7 @@ public class BowItem extends C_61943377 {
                             abstractArrowEntity.setOnFireFor(100);
                         }
 
-                        itemStack.takeDamageAndBreak(1, playerEntity);
+                        itemStack.takeDamageAndBreak(1, playerEntity, playerEntity2 -> playerEntity2.m_93838015(playerEntity.getHandInUse()));
                         if (bl2
                             || playerEntity.abilities.creativeMode
                                 && (itemStack2.getItem() == Items.SPECTRAL_ARROW || itemStack2.getItem() == Items.TIPPED_ARROW)) {

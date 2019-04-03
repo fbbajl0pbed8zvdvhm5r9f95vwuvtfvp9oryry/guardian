@@ -67,6 +67,12 @@ public interface WorldAccess extends EntityView, WorldView, C_97772630 {
 
     void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i);
 
+    void m_92696259(@Nullable PlayerEntity playerEntity, int i, BlockPos blockPos, int j);
+
+    default void m_19194712(int i, BlockPos blockPos, int j) {
+        this.m_92696259(null, i, blockPos, j);
+    }
+
     @Override
     default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, VoxelShape voxelShape, Set<Entity> set) {
         return EntityView.super.getEntityCollisions(entity, voxelShape, set);

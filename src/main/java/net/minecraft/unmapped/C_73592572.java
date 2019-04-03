@@ -33,7 +33,7 @@ public class C_73592572 extends C_87953623<MobEntity> {
 
     protected boolean m_80931655(ServerWorld serverWorld, MobEntity mobEntity) {
         C_51222497<?> c_51222497 = mobEntity.m_14073201();
-        C_13556111 c_13556111 = c_51222497.m_55745361(C_72847347.WALK_TARGET).get();
+        C_13556111 c_13556111 = c_51222497.m_82945195(C_72847347.WALK_TARGET).get();
         if (!this.m_51798988(mobEntity, c_13556111) && this.m_11983167(mobEntity, c_13556111)) {
             this.f_39054925 = c_13556111.m_22040720().m_52161289();
             return true;
@@ -45,7 +45,7 @@ public class C_73592572 extends C_87953623<MobEntity> {
 
     protected boolean m_96642746(ServerWorld serverWorld, MobEntity mobEntity, long l) {
         if (this.f_98359384 != null && this.f_39054925 != null) {
-            Optional<C_13556111> optional = mobEntity.m_14073201().m_55745361(C_72847347.WALK_TARGET);
+            Optional<C_13556111> optional = mobEntity.m_14073201().m_82945195(C_72847347.WALK_TARGET);
             PathNavigation pathNavigation = mobEntity.getNavigation();
             return !pathNavigation.isDone() && optional.isPresent() && !this.m_51798988(mobEntity, optional.get());
         } else {
@@ -76,7 +76,7 @@ public class C_73592572 extends C_87953623<MobEntity> {
             }
 
             if (path != null && this.f_39054925 != null) {
-                C_13556111 c_13556111 = mobEntity.m_14073201().m_55745361(C_72847347.WALK_TARGET).get();
+                C_13556111 c_13556111 = mobEntity.m_14073201().m_82945195(C_72847347.WALK_TARGET).get();
                 if (c_13556111.m_22040720().m_52161289().squaredDistanceTo(this.f_39054925) > 4.0 && this.m_11983167(mobEntity, c_13556111)) {
                     this.f_39054925 = c_13556111.m_22040720().m_52161289();
                     this.m_94271254(serverWorld, mobEntity, l);

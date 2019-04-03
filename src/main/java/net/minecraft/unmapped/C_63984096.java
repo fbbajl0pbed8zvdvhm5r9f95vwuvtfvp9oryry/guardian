@@ -15,7 +15,7 @@ import net.minecraft.world.gen.structure.template.StructureTemplate;
 
 public abstract class C_63984096 {
     @Nullable
-    private volatile C_79288707.C_47227365 f_54614991 = null;
+    private volatile C_79288707.C_47227365 f_54614991;
 
     protected C_63984096(C_79288707.C_47227365 c_47227365) {
         this.f_54614991 = c_47227365;

@@ -75,12 +75,12 @@ public class AnvilBlock extends FallingBlock {
 
     @Override
     public void land(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
-        world.doEvent(1031, blockPos, 0);
+        world.m_19194712(1031, blockPos, 0);
     }
 
     @Override
     public void pop(World world, BlockPos blockPos) {
-        world.doEvent(1029, blockPos, 0);
+        world.m_19194712(1029, blockPos, 0);
     }
 
     @Nullable

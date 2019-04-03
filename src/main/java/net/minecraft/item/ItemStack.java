@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Random;
 import java.util.Map.Entry;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -248,11 +249,11 @@ public final class ItemStack {
         return m >= this.getMaxDamage();
     }
 
-    public void takeDamageAndBreak(int i, LivingEntity livingEntity) {
-        if (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).abilities.creativeMode) {
+    public <T extends LivingEntity> void takeDamageAndBreak(int i, T livingEntity, Consumer<T> consumer) {
+        if (!livingEntity.world.isClient && (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).abilities.creativeMode)) {
             if (this.isDamageable()) {
                 if (this.takeDamage(i, livingEntity.getRandom(), livingEntity instanceof ServerPlayerEntity ? (ServerPlayerEntity)livingEntity : null)) {
-                    livingEntity.onBrokenItem(this);
+                    consumer.accept(livingEntity);
                     Item item = this.getItem();
                     this.decrease(1);
                     if (livingEntity instanceof PlayerEntity) {

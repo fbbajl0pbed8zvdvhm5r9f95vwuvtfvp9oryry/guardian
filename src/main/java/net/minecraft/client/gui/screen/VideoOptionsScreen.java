@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.OptionListWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.Option;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
@@ -31,6 +32,7 @@ public class VideoOptionsScreen extends Screen {
         Option.ENTITY_SHADOWS,
         Option.BIOME_BLEND_RADIUS
     };
+    private int f_35071086;
 
     public VideoOptionsScreen(Screen screen, GameOptions gameOptions) {
         super(new TranslatableText("options.videoTitle"));
@@ -40,6 +42,7 @@ public class VideoOptionsScreen extends Screen {
 
     @Override
     protected void init() {
+        this.f_35071086 = this.options.mipmapLevels;
         this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
         this.children.add(this.listWidget);
         this.addButton(new C_01559903(this.width / 2 - 100, this.height - 27, 200, 20, I18n.translate("gui.done"), c_01559903 -> {
@@ -51,6 +54,13 @@ public class VideoOptionsScreen extends Screen {
 
     @Override
     public void removed() {
+        if (this.options.mipmapLevels != this.f_35071086) {
+            this.minecraft.getBlocksAtlas().setMaxMipLevel(this.options.mipmapLevels);
+            this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
+            this.minecraft.getBlocksAtlas().setFilter(false, this.options.mipmapLevels > 0);
+            this.minecraft.reloadResourcesAsync();
+        }
+
         this.minecraft.options.save();
     }
 

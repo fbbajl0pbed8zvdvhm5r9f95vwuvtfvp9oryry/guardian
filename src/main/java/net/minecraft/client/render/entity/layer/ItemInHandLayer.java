@@ -39,7 +39,7 @@ public class ItemInHandLayer<T extends LivingEntity, M extends Model<T> & C_2450
         if (!itemStack.isEmpty()) {
             GlStateManager.pushMatrix();
             this.translateArm(arm);
-            if (livingEntity.isSneaking()) {
+            if (livingEntity.m_63723874()) {
                 GlStateManager.translate(0.0F, 0.2F, 0.0F);
             }
 

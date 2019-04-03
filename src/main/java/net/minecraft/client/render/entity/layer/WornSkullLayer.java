@@ -34,7 +34,7 @@ public class WornSkullLayer<T extends LivingEntity, M extends Model<T> & C_72915
         if (!itemStack.isEmpty()) {
             Item item = itemStack.getItem();
             GlStateManager.pushMatrix();
-            if (livingEntity.isSneaking()) {
+            if (livingEntity.m_63723874()) {
                 GlStateManager.translate(0.0F, 0.2F, 0.0F);
             }
 

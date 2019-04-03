@@ -56,7 +56,7 @@ public class TeleportToPlayerCategory implements SpectatorMenuCategory, Spectato
     @Override
     public void render(float f, int i) {
         Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_WIDGETS_LOCATION);
-        GuiElement.drawTexture(0, 0, 0.0F, 0.0F, 16, 16, 256.0F, 256.0F);
+        GuiElement.drawTexture(0, 0, 0.0F, 0.0F, 16, 16, 256, 256);
     }
 
     @Override

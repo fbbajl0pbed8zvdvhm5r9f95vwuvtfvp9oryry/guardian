@@ -123,10 +123,7 @@ public class CreditsScreen extends Screen {
     }
 
     private void renderBackground(int i, int j, float f) {
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         int k = this.width;
         float g = -this.ticksOpen * 0.5F * this.speed;
         float h = this.height - this.ticksOpen * 0.5F * this.speed;
@@ -144,6 +141,9 @@ public class CreditsScreen extends Screen {
 
         m *= m;
         m = m * 96.0F / 255.0F;
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         bufferBuilder.vertex(0.0, this.height, this.drawOffset).texture(0.0, g * 0.015625F).color(m, m, m, 1.0F).nextVertex();
         bufferBuilder.vertex(k, this.height, this.drawOffset).texture(k * 0.015625F, g * 0.015625F).color(m, m, m, 1.0F).nextVertex();
         bufferBuilder.vertex(k, 0.0, this.drawOffset).texture(k * 0.015625F, h * 0.015625F).color(m, m, m, 1.0F).nextVertex();
@@ -154,8 +154,6 @@ public class CreditsScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground(i, j, f);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
         int k = 274;
         int l = this.width / 2 - 137;
         int m = this.height + 50;
@@ -169,7 +167,7 @@ public class CreditsScreen extends Screen {
         this.drawTexture(l, m, 0, 0, 155, 44);
         this.drawTexture(l + 155, m, 0, 45, 155, 44);
         this.minecraft.getTextureManager().bind(TITLE_EDITION_LOCATION);
-        drawTexture(l + 88, m + 37, 0.0F, 0.0F, 98, 14, 128.0F, 16.0F);
+        drawTexture(l + 88, m + 37, 0.0F, 0.0F, 98, 14, 128, 16);
         GlStateManager.disableAlphaFunc();
         int n = m + 100;
 
@@ -200,6 +198,8 @@ public class CreditsScreen extends Screen {
         GlStateManager.blendFactor(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR);
         int p = this.width;
         int q = this.height;
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         bufferBuilder.vertex(0.0, q, this.drawOffset).texture(0.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
         bufferBuilder.vertex(p, q, this.drawOffset).texture(1.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();

@@ -45,6 +45,11 @@ public class C_37826773 extends C_87953623<VillagerEntity> {
     }
 
     @Override
+    protected boolean m_34518382(long l) {
+        return false;
+    }
+
+    @Override
     protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
         return ImmutableSet.of(Pair.of(C_72847347.WALK_TARGET, C_10635490.REGISTERED), Pair.of(C_72847347.LOOK_TARGET, C_10635490.REGISTERED));
     }

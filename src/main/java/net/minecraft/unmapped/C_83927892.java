@@ -69,7 +69,11 @@ public abstract class C_83927892 extends MonsterEntity {
     public EntityData initialize(
         WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
     ) {
-        if (c_31453009 != C_31453009.PATROL && c_31453009 != C_31453009.EVENT && this.random.nextFloat() < 0.06F && this.m_86542243()) {
+        if (c_31453009 != C_31453009.PATROL
+            && c_31453009 != C_31453009.EVENT
+            && c_31453009 != C_31453009.STRUCTURE
+            && this.random.nextFloat() < 0.06F
+            && this.m_86542243()) {
             this.f_54051829 = true;
         }
 

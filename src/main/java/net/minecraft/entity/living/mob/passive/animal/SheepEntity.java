@@ -190,7 +190,9 @@ public class SheepEntity extends AnimalEntity {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (itemStack.getItem() == Items.SHEARS && !this.isSheared() && !this.isBaby()) {
             this.m_74443117();
-            itemStack.takeDamageAndBreak(1, playerEntity);
+            if (this.world.isClient) {
+                itemStack.takeDamageAndBreak(1, playerEntity, playerEntityx -> playerEntityx.m_93838015(interactionHand));
+            }
         }
 
         return super.interactMob(playerEntity, interactionHand);

@@ -12,8 +12,7 @@ public class C_48287955 extends C_49935367<LivingEntity> {
     private static final C_33411697 f_25726077 = new C_33411697().m_19840068(16.0).m_80974451().m_02999360().m_64308598();
 
     @Override
-    public void m_18266863(ServerWorld serverWorld, LivingEntity livingEntity) {
-        this.f_81753025 = serverWorld.getTime();
+    protected void m_18266863(ServerWorld serverWorld, LivingEntity livingEntity) {
         List<LivingEntity> list = serverWorld.m_07436051(
             LivingEntity.class, livingEntity.getShape().grown(16.0, 16.0, 16.0), livingEntity2 -> livingEntity2 != livingEntity && livingEntity2.isAlive()
         );

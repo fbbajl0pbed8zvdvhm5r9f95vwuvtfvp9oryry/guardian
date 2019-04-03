@@ -357,6 +357,10 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
+    public void m_92696259(@Nullable PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
+    }
+
+    @Override
     public BlockPos getSpawnPoint() {
         return this.world.getSpawnPoint();
     }

@@ -16,7 +16,7 @@ public class C_66981545 extends C_49935367<LivingEntity> {
     }
 
     @Override
-    public void m_18266863(ServerWorld serverWorld, LivingEntity livingEntity) {
+    protected void m_18266863(ServerWorld serverWorld, LivingEntity livingEntity) {
         livingEntity.m_14073201().m_67864849(C_72847347.VISIBLE_VILLAGER_BABIES, this.m_90627677(livingEntity));
     }
 

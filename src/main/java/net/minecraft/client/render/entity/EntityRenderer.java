@@ -305,7 +305,7 @@ public abstract class EntityRenderer<T extends Entity> {
     protected void renderNameTag(T entity, String string, double d, double e, double f, int i) {
         double g = entity.squaredDistanceTo(this.dispatcher.camera.m_10610650());
         if (!(g > i * i)) {
-            boolean bl = entity.isSneaking();
+            boolean bl = entity.m_63723874();
             float h = this.dispatcher.cameraYaw;
             float j = this.dispatcher.cameraPitch;
             float k = entity.m_94915055() + 0.5F - (bl ? 0.25F : 0.0F);

@@ -104,7 +104,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
     private final C_09561300 f_26686061 = new C_09561300();
     private long f_00488915;
     private int f_89028152;
-    private long f_58765511 = 0L;
+    private long f_58765511;
     private static final ImmutableList<C_72847347<?>> f_46581640 = ImmutableList.of(
         C_72847347.HOME,
         C_72847347.JOB_SITE,
@@ -260,6 +260,14 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (this.m_05527760() > 0) {
+            this.m_15022466(this.m_05527760() - 1);
+        }
+    }
+
+    @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         boolean bl = itemStack.getItem() == Items.NAME_TAG;
@@ -268,12 +276,13 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
             return true;
         }
 
-        if (itemStack.getItem() != Items.VILLAGER_SPAWN_EGG && this.isAlive() && !this.m_19893999() && !this.isBaby()) {
+        if (itemStack.getItem() != Items.VILLAGER_SPAWN_EGG && this.isAlive() && !this.m_19893999() && !this.isBaby() && !this.isSleeping()) {
             if (interactionHand == InteractionHand.MAIN_HAND) {
                 playerEntity.incrementStat(Stats.TALKED_TO_VILLAGER);
             }
 
             if (this.getOffers().isEmpty()) {
+                this.m_66934348();
                 return super.interactMob(playerEntity, interactionHand);
             }
 
@@ -285,6 +294,11 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         } else {
             return super.interactMob(playerEntity, interactionHand);
         }
+    }
+
+    private void m_66934348() {
+        this.m_15022466(40);
+        this.playSound(SoundEvents.ENTITY_VILLAGER_NO, this.getSoundVolume(), this.getSoundPitch());
     }
 
     private void m_06603437(PlayerEntity playerEntity) {
@@ -463,7 +477,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
     public void m_68296443(C_72847347<C_64984079> c_72847347) {
         if (this.world instanceof ServerWorld) {
             MinecraftServer minecraftServer = ((ServerWorld)this.world).getServer();
-            this.f_97351903.m_55745361(c_72847347).ifPresent(c_64984079 -> {
+            this.f_97351903.m_82945195(c_72847347).ifPresent(c_64984079 -> {
                 ServerWorld serverWorld = minecraftServer.getWorld(c_64984079.m_23827134());
                 C_94545702 c_94545702 = serverWorld.m_57890485();
                 Optional<C_99937716> optional = c_94545702.m_45447779(c_64984079.m_98408279());
@@ -680,7 +694,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
     private void m_70964292() {
         C_56505508 c_56505508 = this.m_18826860();
         if (c_56505508.m_90064816() != C_12106340.NONE && c_56505508.m_90064816() != C_12106340.NITWIT) {
-            Optional<VillagerEntity.C_38894168> optional = this.m_14073201().m_55745361(C_72847347.GOLEM_SPAWN_CONDITIONS);
+            Optional<VillagerEntity.C_38894168> optional = this.m_14073201().m_82945195(C_72847347.GOLEM_SPAWN_CONDITIONS);
             if (optional.isPresent()) {
                 if (optional.get().m_58766636(this.world.getTime())) {
                     LivingEntity livingEntity = this.getAttacker();
@@ -790,7 +804,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
     @Override
     public void startSleeping(BlockPos blockPos) {
         super.startSleeping(blockPos);
-        VillagerEntity.C_38894168 c_38894168 = this.m_14073201().m_55745361(C_72847347.GOLEM_SPAWN_CONDITIONS).orElseGet(VillagerEntity.C_38894168::new);
+        VillagerEntity.C_38894168 c_38894168 = this.m_14073201().m_82945195(C_72847347.GOLEM_SPAWN_CONDITIONS).orElseGet(VillagerEntity.C_38894168::new);
         c_38894168.m_71968500(this.world.getTime());
         this.f_97351903.m_67864849(C_72847347.GOLEM_SPAWN_CONDITIONS, c_38894168);
     }

@@ -19,7 +19,7 @@ public class C_98302246 extends C_87953623<PathFinderMobEntity> {
     }
 
     protected boolean m_70790908(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity) {
-        Entity entity = pathFinderMobEntity.m_14073201().m_55745361(this.f_25129558).get();
+        Entity entity = pathFinderMobEntity.m_14073201().m_82945195(this.f_25129558).get();
         return pathFinderMobEntity.squaredDistanceTo(entity) < 16.0;
     }
 
@@ -29,7 +29,7 @@ public class C_98302246 extends C_87953623<PathFinderMobEntity> {
     }
 
     protected void m_41777529(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity, long l) {
-        Entity entity = pathFinderMobEntity.m_14073201().m_55745361(this.f_25129558).get();
+        Entity entity = pathFinderMobEntity.m_14073201().m_82945195(this.f_25129558).get();
         m_30607212(pathFinderMobEntity, entity, this.f_56570988);
     }
 

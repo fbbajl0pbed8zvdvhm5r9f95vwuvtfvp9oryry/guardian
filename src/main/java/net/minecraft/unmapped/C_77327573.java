@@ -37,7 +37,7 @@ public class C_77327573 extends C_87953623<VillagerEntity> {
             return false;
         } else {
             Set<BlockPos> set = villagerEntity.m_14073201()
-                .m_55745361(C_72847347.SECONDARY_JOB_SITE)
+                .m_82945195(C_72847347.SECONDARY_JOB_SITE)
                 .get()
                 .stream()
                 .map(C_64984079::m_98408279)

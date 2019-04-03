@@ -136,5 +136,10 @@ public class RecipeButton extends ButtonWidget {
     public int getWidth() {
         return 25;
     }
+
+    @Override
+    protected boolean m_83633270(int i) {
+        return i == 0 || i == 1;
+    }
 }
 

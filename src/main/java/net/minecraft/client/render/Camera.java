@@ -20,7 +20,7 @@ public class Camera {
     private boolean f_96428152;
     private BlockView world;
     private Entity camera;
-    private Vec3d offset;
+    private Vec3d offset = Vec3d.ZERO;
     private final BlockPos.Mutable f_79740109 = new BlockPos.Mutable();
     private Vec3d f_40476738;
     private Vec3d f_68781773;

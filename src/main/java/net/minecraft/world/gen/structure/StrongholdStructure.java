@@ -173,6 +173,7 @@ public class StrongholdStructure extends StructureFeature<FlowerConfiguration> {
 
             StrongholdPieces.Start start;
             do {
+                this.pieces.clear();
                 this.bounds = StructureBox.infinite();
                 this.f_77382534.setLargeFeatureSeed(l + k++, i, j);
                 StrongholdPieces.resetWeights();

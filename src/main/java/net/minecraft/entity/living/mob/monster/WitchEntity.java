@@ -2,10 +2,8 @@ package net.minecraft.entity.living.mob.monster;
 
 import java.util.List;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -29,7 +27,6 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
@@ -38,15 +35,12 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_15209839;
 import net.minecraft.unmapped.C_26322000;
-import net.minecraft.unmapped.C_31453009;
 import net.minecraft.unmapped.C_40419101;
 import net.minecraft.unmapped.C_53420757;
 import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 
 public class WitchEntity extends C_53420757 implements RangedAttackMob {
     private static final UUID DRINKING_SPEED_PENALTY_UUID = UUID.fromString("5CD17E52-A79A-43D3-A529-90FDE04B181E");
@@ -268,18 +262,6 @@ public class WitchEntity extends C_53420757 implements RangedAttackMob {
     @Override
     public boolean m_86542243() {
         return false;
-    }
-
-    @Nullable
-    @Override
-    public EntityData initialize(
-        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_31453009 c_31453009, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
-    ) {
-        if (c_31453009 == C_31453009.NATURAL) {
-            this.m_46732560(false);
-        }
-
-        return super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
     }
 }
 

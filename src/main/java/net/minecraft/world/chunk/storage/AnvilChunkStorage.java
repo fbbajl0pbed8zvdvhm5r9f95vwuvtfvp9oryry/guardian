@@ -104,6 +104,7 @@ public class AnvilChunkStorage {
         WorldChunkSection[] worldChunkSections = new WorldChunkSection[16];
         boolean bl2 = world.getDimension().hasSkyLight();
         ChunkSource chunkSource = world.getChunkSource();
+        C_04050123 c_04050123 = chunkSource.m_42492483();
 
         for (int l = 0; l < nbtList.size(); l++) {
             NbtCompound nbtCompound3 = nbtList.getCompound(l);
@@ -121,13 +122,11 @@ public class AnvilChunkStorage {
 
             if (bl) {
                 if (nbtCompound3.contains("BlockLight", 7)) {
-                    chunkSource.m_42492483()
-                        .m_99490266(LightType.BLOCK, SectionPos.of(chunkPos, m), new ChunkNibbleStorage(nbtCompound3.getByteArray("BlockLight")));
+                    c_04050123.m_99490266(LightType.BLOCK, SectionPos.of(chunkPos, m), new ChunkNibbleStorage(nbtCompound3.getByteArray("BlockLight")));
                 }
 
                 if (bl2 && nbtCompound3.contains("SkyLight", 7)) {
-                    chunkSource.m_42492483()
-                        .m_99490266(LightType.SKY, SectionPos.of(chunkPos, m), new ChunkNibbleStorage(nbtCompound3.getByteArray("SkyLight")));
+                    c_04050123.m_99490266(LightType.SKY, SectionPos.of(chunkPos, m), new ChunkNibbleStorage(nbtCompound3.getByteArray("SkyLight")));
                 }
             }
         }
@@ -153,6 +152,10 @@ public class AnvilChunkStorage {
             chunkAccess.setBiomes(biomes);
             chunkAccess.setInhabitedTime(n);
             protoChunk.setStatus(ChunkStatus.byKey(nbtCompound2.getString("Status")));
+            if (chunkAccess.getStatus().isAtLeast(ChunkStatus.DECORATED)) {
+                protoChunk.m_29946706(c_04050123);
+            }
+
             if (!bl && chunkAccess.getStatus().isAtLeast(ChunkStatus.LIGHTED)) {
                 for (BlockPos blockPos : BlockPos.iterateRegion(
                     chunkPos.getMinBlockPosX(), 0, chunkPos.getMinBlockPosZ(), chunkPos.getMaxBlockPosX(), 255, chunkPos.getMaxBlockPosZ()

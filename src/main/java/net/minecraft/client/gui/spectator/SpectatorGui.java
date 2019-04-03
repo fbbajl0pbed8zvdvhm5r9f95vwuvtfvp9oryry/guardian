@@ -43,17 +43,17 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
                 this.menu.close();
             } else {
                 int i = this.minecraft.window.getGuiScaledWidth() / 2;
-                float h = this.drawOffset;
-                this.drawOffset = -90.0F;
-                float j = this.minecraft.window.getGuiScaledHeight() - 22.0F * g;
+                int j = this.drawOffset;
+                this.drawOffset = -90;
+                int k = MathHelper.floor(this.minecraft.window.getGuiScaledHeight() - 22.0F * g);
                 SpectatorMenuPage spectatorMenuPage = this.menu.getSelectedPage();
-                this.renderMenu(g, i, j, spectatorMenuPage);
-                this.drawOffset = h;
+                this.renderMenu(g, i, k, spectatorMenuPage);
+                this.drawOffset = j;
             }
         }
     }
 
-    protected void renderMenu(float f, int i, float g, SpectatorMenuPage spectatorMenuPage) {
+    protected void renderMenu(float f, int i, int j, SpectatorMenuPage spectatorMenuPage) {
         GlStateManager.enableRescaleNormal();
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(
@@ -64,15 +64,15 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         );
         GlStateManager.color(1.0F, 1.0F, 1.0F, f);
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-        this.drawTexture(i - 91, g, 0, 0, 182, 22);
+        this.drawTexture(i - 91, j, 0, 0, 182, 22);
         if (spectatorMenuPage.getSelectedSlot() >= 0) {
-            this.drawTexture(i - 91 - 1 + spectatorMenuPage.getSelectedSlot() * 20, g - 1.0F, 0, 22, 24, 22);
+            this.drawTexture(i - 91 - 1 + spectatorMenuPage.getSelectedSlot() * 20, j - 1, 0, 22, 24, 22);
         }
 
         Lighting.turnOnGui();
 
-        for (int j = 0; j < 9; j++) {
-            this.renderSlot(j, this.minecraft.window.getGuiScaledWidth() / 2 - 90 + j * 20 + 2, g + 3.0F, f, spectatorMenuPage.getItem(j));
+        for (int k = 0; k < 9; k++) {
+            this.renderSlot(k, this.minecraft.window.getGuiScaledWidth() / 2 - 90 + k * 20 + 2, j + 3, f, spectatorMenuPage.getItem(k));
         }
 
         Lighting.turnOff();

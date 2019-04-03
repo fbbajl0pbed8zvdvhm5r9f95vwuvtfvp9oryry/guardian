@@ -1,5 +1,7 @@
 package net.minecraft.unmapped;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.TransparentBlock;
 import net.minecraft.block.state.BlockState;
@@ -10,6 +12,12 @@ import net.minecraft.world.BlockView;
 public abstract class C_74339678 extends TransparentBlock {
     protected C_74339678(Block.Properties properties) {
         super(properties);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public float getAmbientOcclusionLightLevel(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return 1.0F;
     }
 
     @Override

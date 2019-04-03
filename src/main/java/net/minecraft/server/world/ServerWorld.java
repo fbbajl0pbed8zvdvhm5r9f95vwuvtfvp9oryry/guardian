@@ -1026,7 +1026,7 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public void doEvent(@Nullable PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
+    public void m_92696259(@Nullable PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
         this.server
             .getPlayerManager()
             .sendPacket(
