@@ -6,20 +6,25 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class ItemUseContext {
     protected final PlayerEntity player;
+    protected final InteractionHand f_3485136;
     protected final BlockHitResult f_7153934;
     protected final World world;
     protected final ItemStack item;
 
-    public ItemUseContext(PlayerEntity playerEntity, ItemStack itemStack, BlockHitResult blockHitResult) {
-        this(playerEntity.world, playerEntity, itemStack, blockHitResult);
+    public ItemUseContext(PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+        this(playerEntity.world, playerEntity, interactionHand, playerEntity.getItemInHand(interactionHand), blockHitResult);
     }
 
-    protected ItemUseContext(World world, @Nullable PlayerEntity playerEntity, ItemStack itemStack, BlockHitResult blockHitResult) {
+    protected ItemUseContext(
+        World world, @Nullable PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack, BlockHitResult blockHitResult
+    ) {
         this.player = playerEntity;
+        this.f_3485136 = interactionHand;
         this.f_7153934 = blockHitResult;
         this.item = itemStack;
         this.world = world;
@@ -48,6 +53,10 @@ public class ItemUseContext {
     @Nullable
     public PlayerEntity getPlayer() {
         return this.player;
+    }
+
+    public InteractionHand m_9195368() {
+        return this.f_3485136;
     }
 
     public World getWorld() {

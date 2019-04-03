@@ -89,7 +89,7 @@ public class TntBlock extends Block {
         ignite(world, blockPos, playerEntity);
         world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
         if (item == Items.FLINT_AND_STEEL) {
-            itemStack.takeDamageAndBreak(1, playerEntity);
+            itemStack.takeDamageAndBreak(1, playerEntity, playerEntityx -> playerEntityx.m_0031623(interactionHand));
         } else {
             itemStack.decrease(1);
         }

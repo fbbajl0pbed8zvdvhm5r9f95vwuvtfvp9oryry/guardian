@@ -8,7 +8,6 @@ import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -45,25 +44,14 @@ public class EnderEyeItem extends Item {
         world.setBlockState(blockPos, blockState2, 2);
         world.updateNeighborComparators(blockPos, Blocks.END_PORTAL_FRAME);
         itemUseContext.getItem().decrease(1);
-
-        for (int i = 0; i < 16; i++) {
-            double d = blockPos.getX() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
-            double e = blockPos.getY() + 0.8125F;
-            double f = blockPos.getZ() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
-            double g = 0.0;
-            double h = 0.0;
-            double j = 0.0;
-            world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
-        }
-
-        world.playSound(null, blockPos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        world.m_5097261(1503, blockPos, 0);
         BlockPattern.Match match = EndPortalFrameBlock.getPortalPattern().find(world, blockPos);
         if (match != null) {
             BlockPos blockPos2 = match.getTopLeftFront().add(-3, 0, -3);
 
-            for (int k = 0; k < 3; k++) {
-                for (int l = 0; l < 3; l++) {
-                    world.setBlockState(blockPos2.add(k, 0, l), Blocks.END_PORTAL.defaultState(), 2);
+            for (int i = 0; i < 3; i++) {
+                for (int j = 0; j < 3; j++) {
+                    world.setBlockState(blockPos2.add(i, 0, j), Blocks.END_PORTAL.defaultState(), 2);
                 }
             }
 
@@ -103,7 +91,7 @@ public class EnderEyeItem extends Item {
                     0.5F,
                     0.4F / (random.nextFloat() * 0.4F + 0.8F)
                 );
-                world.doEvent(null, 1003, new BlockPos(playerEntity), 0);
+                world.m_7298518(null, 1003, new BlockPos(playerEntity), 0);
                 if (!playerEntity.abilities.creativeMode) {
                     itemStack.decrease(1);
                 }

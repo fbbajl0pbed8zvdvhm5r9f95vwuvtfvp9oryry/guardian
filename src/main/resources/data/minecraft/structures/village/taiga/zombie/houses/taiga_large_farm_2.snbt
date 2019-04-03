@@ -1,5 +1,5 @@
 {
-    size: [8, 4, 9],
+    size: [8, 7, 9],
     data: [
         {pos: [1, 0, 0], state: "minecraft:grass_block{snowy:false}"},
         {pos: [2, 0, 0], state: "minecraft:grass_block{snowy:false}"},

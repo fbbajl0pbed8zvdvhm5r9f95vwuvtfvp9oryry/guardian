@@ -40,7 +40,7 @@ public class MusicDiscItem extends Item {
             ItemStack itemStack = itemUseContext.getItem();
             if (!world.isClient) {
                 ((JukeboxBlock)Blocks.JUKEBOX).setRecord(world, blockPos, blockState, itemStack);
-                world.doEvent(null, 1010, blockPos, Item.getId(this));
+                world.m_7298518(null, 1010, blockPos, Item.getId(this));
                 itemStack.decrease(1);
                 PlayerEntity playerEntity = itemUseContext.getPlayer();
                 if (playerEntity != null) {

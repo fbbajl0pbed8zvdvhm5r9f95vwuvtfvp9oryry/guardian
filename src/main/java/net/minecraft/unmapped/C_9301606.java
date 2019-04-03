@@ -19,7 +19,7 @@ public class C_9301606 extends C_2956943<VillagerEntity> {
     }
 
     protected void m_2832564(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
-        C_9000156 c_9000156 = villagerEntity.m_2916169().m_5688486(C_9625670.f_0201124).get();
+        C_9000156 c_9000156 = villagerEntity.m_2916169().m_4635818(C_9625670.f_0201124).get();
         MinecraftServer minecraftServer = serverWorld.getServer();
         minecraftServer.getWorld(c_9000156.m_2762688())
             .m_4612032()

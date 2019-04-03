@@ -63,12 +63,12 @@ public class RealmsScreenProxy extends Screen {
         super.blit(i, j, k, l, m, n);
     }
 
-    public static void blit(int i, int j, float f, float g, int k, int l, int m, int n, float h, float o) {
-        GuiElement.blit(i, j, f, g, k, l, m, n, h, o);
+    public static void blit(int i, int j, float f, float g, int k, int l, int m, int n, int o, int p) {
+        GuiElement.blit(i, j, m, n, f, g, k, l, o, p);
     }
 
-    public static void blit(int i, int j, float f, float g, int k, int l, float h, float m) {
-        GuiElement.blit(i, j, f, g, k, l, h, m);
+    public static void blit(int i, int j, float f, float g, int k, int l, int m, int n) {
+        GuiElement.blit(i, j, f, g, k, l, m, n);
     }
 
     @Override
@@ -207,7 +207,7 @@ public class RealmsScreenProxy extends Screen {
 
     @Override
     public boolean mouseClicked(double d, double e, int i) {
-        return this.screen.mouseClicked(d, e, i) ? true : access$001(this, d, e, i);
+        return this.screen.mouseClicked(d, e, i) ? true : super.mouseClicked(d, e, i);
     }
 
     @Override

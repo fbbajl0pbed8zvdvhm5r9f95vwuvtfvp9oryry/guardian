@@ -49,7 +49,7 @@ public class CapeLayer extends EntityRenderLayer<ClientPlayerEntity, PlayerModel
 
                 float t = MathHelper.m_0266501(h, clientPlayerEntity.lastBob, clientPlayerEntity.bob);
                 q += MathHelper.sin(MathHelper.m_0266501(h, clientPlayerEntity.lastWalkDistance, clientPlayerEntity.walkDistance) * 6.0F) * 32.0F * t;
-                if (clientPlayerEntity.isSneaking()) {
+                if (clientPlayerEntity.m_0355163()) {
                     q += 25.0F;
                 }
 

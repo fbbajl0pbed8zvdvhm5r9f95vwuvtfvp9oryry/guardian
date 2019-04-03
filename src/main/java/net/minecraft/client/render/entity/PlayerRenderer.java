@@ -52,7 +52,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity, Pla
     public void render(ClientPlayerEntity clientPlayerEntity, double d, double e, double f, float g, float h) {
         if (!clientPlayerEntity.isLocal() || this.dispatcher.camera.m_6583901() == clientPlayerEntity) {
             double i = e;
-            if (clientPlayerEntity.isSneaking()) {
+            if (clientPlayerEntity.m_0355163()) {
                 i -= 0.125;
             }
 
@@ -79,7 +79,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity, Pla
             playerModel.rightPants.visible = clientPlayerEntity.isModelPartVisible(PlayerModelPart.RIGHT_PANTS_LEG);
             playerModel.leftSleeve.visible = clientPlayerEntity.isModelPartVisible(PlayerModelPart.LEFT_SLEEVE);
             playerModel.rightSleeve.visible = clientPlayerEntity.isModelPartVisible(PlayerModelPart.RIGHT_SLEEVE);
-            playerModel.sneaking = clientPlayerEntity.isSneaking();
+            playerModel.sneaking = clientPlayerEntity.m_0355163();
             HumanoidModel.ArmPose armPose = this.getArmPose(clientPlayerEntity, itemStack, itemStack2, InteractionHand.MAIN_HAND);
             HumanoidModel.ArmPose armPose2 = this.getArmPose(clientPlayerEntity, itemStack, itemStack2, InteractionHand.OFF_HAND);
             if (clientPlayerEntity.getMainArm() == Arm.RIGHT) {
@@ -207,7 +207,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity, Pla
         } else if (i > 0.0F) {
             super.applyRotation(clientPlayerEntity, f, g, h);
             GlStateManager.rotatef(MathHelper.m_0266501(i, clientPlayerEntity.pitch, -90.0F - clientPlayerEntity.pitch), 1.0F, 0.0F, 0.0F);
-            if (clientPlayerEntity.isSwimming()) {
+            if (clientPlayerEntity.m_7512002()) {
                 GlStateManager.translatef(0.0F, -1.0F, 0.3F);
             }
         } else {

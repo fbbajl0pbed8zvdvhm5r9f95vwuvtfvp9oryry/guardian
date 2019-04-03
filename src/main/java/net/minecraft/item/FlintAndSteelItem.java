@@ -32,10 +32,7 @@ public class FlintAndSteelItem extends Item {
             ItemStack itemStack = itemUseContext.getItem();
             if (playerEntity instanceof ServerPlayerEntity) {
                 CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos2, itemStack);
-            }
-
-            if (playerEntity != null) {
-                itemStack.takeDamageAndBreak(1, playerEntity);
+                itemStack.takeDamageAndBreak(1, playerEntity, playerEntityx -> playerEntityx.m_0031623(itemUseContext.m_9195368()));
             }
 
             return InteractionResult.SUCCESS;
@@ -45,7 +42,7 @@ public class FlintAndSteelItem extends Item {
                 worldAccess.playSound(playerEntity, blockPos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.4F + 0.8F);
                 worldAccess.setBlockState(blockPos, blockState2.set(net.minecraft.state.property.Properties.LIT, true), 11);
                 if (playerEntity != null) {
-                    itemUseContext.getItem().takeDamageAndBreak(1, playerEntity);
+                    itemUseContext.getItem().takeDamageAndBreak(1, playerEntity, playerEntityx -> playerEntityx.m_0031623(itemUseContext.m_9195368()));
                 }
 
                 return InteractionResult.SUCCESS;

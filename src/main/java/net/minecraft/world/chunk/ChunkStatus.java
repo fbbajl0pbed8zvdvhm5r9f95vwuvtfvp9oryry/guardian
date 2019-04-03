@@ -101,18 +101,28 @@ public class ChunkStatus {
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (serverWorld, abstractChunkGenerator, list, chunkAccess) -> abstractChunkGenerator.m_1530121(chunkAccess, GenerationStep.Carving.LIQUID)
     );
-    public static final ChunkStatus DECORATED = m_4232696(
+    public static final ChunkStatus DECORATED = m_0735529(
         "features",
         LIQUID_CARVED,
         8,
         f_6328015,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (serverWorld, abstractChunkGenerator, list, chunkAccess) -> {
-            HeightMap.m_7564007(
-                chunkAccess,
-                EnumSet.of(HeightMap.Type.MOTION_BLOCKING, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, HeightMap.Type.OCEAN_FLOOR, HeightMap.Type.WORLD_SURFACE)
-            );
-            abstractChunkGenerator.m_4129669(new WorldGenRegion(serverWorld, list));
+        (chunkStatus, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
+            chunkAccess.m_0379505(chunkMap);
+            if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+                HeightMap.m_7564007(
+                    chunkAccess,
+                    EnumSet.of(
+                        HeightMap.Type.MOTION_BLOCKING, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, HeightMap.Type.OCEAN_FLOOR, HeightMap.Type.WORLD_SURFACE
+                    )
+                );
+                abstractChunkGenerator.m_4129669(new WorldGenRegion(serverWorld, list));
+                if (chunkAccess instanceof ProtoChunk) {
+                    ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
+                }
+            }
+
+            return CompletableFuture.completedFuture(chunkAccess);
         }
     );
     public static final ChunkStatus LIGHTED = m_0735529(
@@ -122,7 +132,6 @@ public class ChunkStatus {
         f_6328015,
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (chunkStatus, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
-            chunkAccess.m_0379505(chunkMap);
             boolean bl = chunkAccess.getStatus().isAtLeast(chunkStatus) && chunkAccess.updatesHeightMaps();
             if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
                 ((ProtoChunk)chunkAccess).setStatus(chunkStatus);

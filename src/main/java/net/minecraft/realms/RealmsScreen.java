@@ -61,12 +61,12 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
         this.proxy.blit(i, j, k, l, m, n);
     }
 
-    public static void blit(int i, int j, float f, float g, int k, int l, int m, int n, float h, float o) {
-        GuiElement.blit(i, j, f, g, k, l, m, n, h, o);
+    public static void blit(int i, int j, float f, float g, int k, int l, int m, int n, int o, int p) {
+        GuiElement.blit(i, j, m, n, f, g, k, l, o, p);
     }
 
-    public static void blit(int i, int j, float f, float g, int k, int l, float h, float m) {
-        GuiElement.blit(i, j, f, g, k, l, h, m);
+    public static void blit(int i, int j, float f, float g, int k, int l, int m, int n) {
+        GuiElement.blit(i, j, f, g, k, l, m, n);
     }
 
     public void fillGradient(int i, int j, int k, int l, int m, int n) {

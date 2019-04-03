@@ -383,5 +383,9 @@ public class SoundEngine {
             }
         }
     }
+
+    public String m_4619215() {
+        return this.f_1373231.m_7217848();
+    }
 }
 

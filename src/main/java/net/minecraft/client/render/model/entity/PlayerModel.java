@@ -79,7 +79,7 @@ public class PlayerModel<T extends LivingEntity> extends HumanoidModel<T> {
             this.rightSleeve.render(k);
             this.jacket.render(k);
         } else {
-            if (livingEntity.isSneaking()) {
+            if (livingEntity.m_0355163()) {
                 GlStateManager.translatef(0.0F, 0.2F, 0.0F);
             }
 
@@ -112,7 +112,7 @@ public class PlayerModel<T extends LivingEntity> extends HumanoidModel<T> {
         this.leftSleeve.m_9173594(this.leftArm);
         this.rightSleeve.m_9173594(this.rightArm);
         this.jacket.m_9173594(this.body);
-        if (livingEntity.isSneaking()) {
+        if (livingEntity.m_0355163()) {
             this.cape.y = 2.0F;
         } else {
             this.cape.y = 0.0F;

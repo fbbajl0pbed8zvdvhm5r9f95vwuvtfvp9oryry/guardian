@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.unmapped.C_2633669;
 import net.minecraft.unmapped.C_3152949;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -29,6 +30,7 @@ import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGeneratorSettings> {
     private final Biome biome;
     private final PhantomSpawner phantomSpawner = new PhantomSpawner();
+    private final C_2633669 f_4317899 = new C_2633669();
 
     public FlatChunkGenerator(WorldAccess worldAccess, BiomeSource biomeSource, FlatChunkGeneratorSettings flatChunkGeneratorSettings) {
         super(worldAccess, biomeSource, flatChunkGeneratorSettings);
@@ -144,6 +146,7 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     @Override
     public void m_2645757(World world, boolean bl, boolean bl2) {
         this.phantomSpawner.tick(world, bl, bl2);
+        this.f_4317899.m_1689049(world, bl, bl2);
     }
 
     @Override

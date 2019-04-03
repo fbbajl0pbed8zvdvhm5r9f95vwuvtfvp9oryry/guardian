@@ -249,7 +249,7 @@ public class C_2723876 extends EntryListWidget<C_2723876.C_6890414> {
 
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.f_0134611.getTextureManager().bind(GuiElement.GUI_ICONS_LOCATION);
-            GuiElement.blit(k + l - 15, j, r * 10, 176 + s * 8, 10, 8, 256.0F, 256.0F);
+            GuiElement.blit(k + l - 15, j, r * 10, 176 + s * 8, 10, 8, 256, 256);
             if (this.f_8118176.getIcon() != null && !this.f_8118176.getIcon().equals(this.f_8395959)) {
                 this.f_8395959 = this.f_8118176.getIcon();
                 this.m_0543195();
@@ -278,25 +278,25 @@ public class C_2723876 extends EntryListWidget<C_2723876.C_6890414> {
                 int db = o - j;
                 if (this.m_3061506()) {
                     if (cb < 32 && cb > 16) {
-                        GuiElement.blit(k, j, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(k, j, 0.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        GuiElement.blit(k, j, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(k, j, 0.0F, 0.0F, 32, 32, 256, 256);
                     }
                 }
 
                 if (i > 0) {
                     if (cb < 16 && db < 16) {
-                        GuiElement.blit(k, j, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(k, j, 96.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        GuiElement.blit(k, j, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(k, j, 96.0F, 0.0F, 32, 32, 256, 256);
                     }
                 }
 
                 if (i < this.f_2552083.getServerList().size() - 1) {
                     if (cb < 16 && db > 16) {
-                        GuiElement.blit(k, j, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(k, j, 64.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        GuiElement.blit(k, j, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(k, j, 64.0F, 0.0F, 32, 32, 256, 256);
                     }
                 }
             }
@@ -305,7 +305,7 @@ public class C_2723876 extends EntryListWidget<C_2723876.C_6890414> {
         protected void m_1281588(int i, int j, Identifier identifier) {
             this.f_0134611.getTextureManager().bind(identifier);
             GlStateManager.enableBlend();
-            GuiElement.blit(i, j, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+            GuiElement.blit(i, j, 0.0F, 0.0F, 32, 32, 32, 32);
             GlStateManager.disableBlend();
         }
 

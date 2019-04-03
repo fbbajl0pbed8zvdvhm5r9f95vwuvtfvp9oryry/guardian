@@ -153,7 +153,7 @@ public class LecternBlock extends BlockWithBlockEntity {
     public static void m_3919819(World world, BlockPos blockPos, BlockState blockState) {
         m_9022993(world, blockPos, blockState, true);
         world.getBlockTicks().scheduleTick(blockPos, blockState.getBlock(), 2);
-        world.doEvent(1043, blockPos, 0);
+        world.m_5097261(1043, blockPos, 0);
     }
 
     private static void m_9022993(World world, BlockPos blockPos, BlockState blockState, boolean bl) {

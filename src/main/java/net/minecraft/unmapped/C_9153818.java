@@ -27,7 +27,7 @@ public class C_9153818 extends C_2956943<VillagerEntity> {
 
     protected void m_2832564(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         C_9009409<?> c_9009409 = villagerEntity.m_2916169();
-        c_9009409.m_5688486(this.f_9777660).ifPresent(c_9000156 -> {
+        c_9009409.m_4635818(this.f_9777660).ifPresent(c_9000156 -> {
             if (this.m_3669810(serverWorld, villagerEntity, c_9000156)) {
                 villagerEntity.m_6232024(this.f_9777660);
                 c_9009409.m_7753808(this.f_9777660);

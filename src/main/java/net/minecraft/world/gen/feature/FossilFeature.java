@@ -75,7 +75,7 @@ public class FossilFeature extends Feature<FlowerConfiguration> {
         int l = 256;
 
         for (int m = 0; m < blockPos2.getX(); m++) {
-            for (int n = 0; n < blockPos2.getX(); n++) {
+            for (int n = 0; n < blockPos2.getZ(); n++) {
                 l = Math.min(l, worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, blockPos.getX() + m + j, blockPos.getZ() + n + k));
             }
         }

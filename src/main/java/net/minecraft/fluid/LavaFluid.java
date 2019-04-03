@@ -187,22 +187,8 @@ public abstract class LavaFluid extends FlowingFluid {
         return i;
     }
 
-    protected void fizz(WorldAccess worldAccess, BlockPos blockPos) {
-        double d = blockPos.getX();
-        double e = blockPos.getY();
-        double f = blockPos.getZ();
-        worldAccess.playSound(
-            null,
-            blockPos,
-            SoundEvents.BLOCK_LAVA_EXTINGUISH,
-            SoundCategory.BLOCKS,
-            0.5F,
-            2.6F + (worldAccess.getRandom().nextFloat() - worldAccess.getRandom().nextFloat()) * 0.8F
-        );
-
-        for (int i = 0; i < 8; i++) {
-            worldAccess.addParticle(ParticleTypes.LARGE_SMOKE, d + Math.random(), e + 1.2, f + Math.random(), 0.0, 0.0, 0.0);
-        }
+    private void fizz(WorldAccess worldAccess, BlockPos blockPos) {
+        worldAccess.m_5097261(1501, blockPos, 0);
     }
 
     @Override

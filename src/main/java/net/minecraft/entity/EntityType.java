@@ -749,7 +749,7 @@ public class EntityType<T extends Entity> {
         private final MobCategory type;
         private boolean serializable = true;
         private boolean summonable = true;
-        private boolean f_1996173 = false;
+        private boolean f_1996173;
         private C_9864909 f_4184271 = C_9864909.m_5297796(0.6F, 1.8F);
 
         private Builder(EntityType.C_3135507<T> c_3135507, MobCategory mobCategory) {

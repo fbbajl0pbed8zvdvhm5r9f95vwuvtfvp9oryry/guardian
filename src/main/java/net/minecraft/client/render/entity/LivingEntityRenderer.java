@@ -414,7 +414,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Mod
     public void renderNameTag(T livingEntity, double d, double e, double f) {
         if (this.shouldRenderNameTag(livingEntity)) {
             double g = livingEntity.squaredDistanceTo(this.dispatcher.camera.m_0477329());
-            float h = livingEntity.isSneaking() ? 32.0F : 64.0F;
+            float h = livingEntity.m_0355163() ? 32.0F : 64.0F;
             if (!(g >= h * h)) {
                 String string = livingEntity.getDisplayName().getFormattedString();
                 GlStateManager.alphaFunc(516, 0.1F);

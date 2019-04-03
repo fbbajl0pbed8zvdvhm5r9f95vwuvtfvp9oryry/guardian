@@ -122,11 +122,11 @@ public class BatEntity extends AmbientMobEntity {
 
                 if (this.world.m_2756170(f_8739538, this) != null) {
                     this.setRoosting(false);
-                    this.world.doEvent(null, 1025, blockPos, 0);
+                    this.world.m_7298518(null, 1025, blockPos, 0);
                 }
             } else {
                 this.setRoosting(false);
-                this.world.doEvent(null, 1025, blockPos, 0);
+                this.world.m_7298518(null, 1025, blockPos, 0);
             }
         } else {
             if (this.hangPos != null && (!this.world.isAir(this.hangPos) || this.hangPos.getY() < 1)) {

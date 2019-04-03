@@ -44,7 +44,7 @@ public class NbtToSnbt implements DataProvider {
         try {
             NbtCompound nbtCompound = NbtIo.readCompressed(Files.newInputStream(path));
             Text text = nbtCompound.getDisplayText("    ", 0);
-            String string2 = text.getString();
+            String string2 = text.getString() + "\n";
             Path path3 = path2.resolve(string + ".snbt");
             Files.createDirectories(path3.getParent());
 

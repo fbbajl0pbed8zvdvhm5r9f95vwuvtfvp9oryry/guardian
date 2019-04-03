@@ -17,7 +17,7 @@ public class C_0904511 extends C_2956943<LivingEntity> {
 
     @Override
     protected boolean m_0488171(ServerWorld serverWorld, LivingEntity livingEntity) {
-        C_9000156 c_9000156 = livingEntity.m_2916169().m_5688486(C_9625670.f_7187062).get();
+        C_9000156 c_9000156 = livingEntity.m_2916169().m_4635818(C_9625670.f_7187062).get();
         if (!Objects.equals(serverWorld.getDimension().getType(), c_9000156.m_2762688())) {
             return false;
         }
@@ -35,7 +35,7 @@ public class C_0904511 extends C_2956943<LivingEntity> {
 
     @Override
     protected boolean m_8716717(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
-        Optional<C_9000156> optional = livingEntity.m_2916169().m_5688486(C_9625670.f_7187062);
+        Optional<C_9000156> optional = livingEntity.m_2916169().m_4635818(C_9625670.f_7187062);
         if (!optional.isPresent()) {
             return false;
         }
@@ -49,7 +49,7 @@ public class C_0904511 extends C_2956943<LivingEntity> {
     @Override
     protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         if (l > this.f_9793475) {
-            livingEntity.startSleeping(livingEntity.m_2916169().m_5688486(C_9625670.f_7187062).get().m_3536034());
+            livingEntity.startSleeping(livingEntity.m_2916169().m_4635818(C_9625670.f_7187062).get().m_3536034());
         }
     }
 

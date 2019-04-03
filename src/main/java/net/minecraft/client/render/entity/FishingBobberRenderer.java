@@ -90,7 +90,7 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
                 y = MathHelper.m_4848186(h, playerEntity.lastX, playerEntity.x) - q * r - p * 0.8;
                 z = playerEntity.lastY + playerEntity.getEyeHeight() + (playerEntity.y - playerEntity.lastY) * h - 0.45;
                 ab = MathHelper.m_4848186(h, playerEntity.lastZ, playerEntity.z) - p * r + q * 0.8;
-                bb = playerEntity.isSneaking() ? -0.1875 : 0.0;
+                bb = playerEntity.m_0355163() ? -0.1875 : 0.0;
             }
 
             double cb = MathHelper.m_4848186(h, fishingBobberEntity.lastX, fishingBobberEntity.x);

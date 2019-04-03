@@ -1,5 +1,5 @@
 {
-    size: [7, 3, 9],
+    size: [7, 6, 9],
     data: [
         {pos: [3, 0, 0], state: "minecraft:snow_block"},
         {pos: [2, 0, 1], state: "minecraft:snow_block"},

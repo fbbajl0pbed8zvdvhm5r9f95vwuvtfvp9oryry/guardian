@@ -1,5 +1,5 @@
 {
-    size: [7, 2, 9],
+    size: [7, 6, 9],
     data: [
         {pos: [0, 0, 0], state: "minecraft:oak_log{axis:y}"},
         {pos: [1, 0, 0], state: "minecraft:oak_log{axis:y}"},

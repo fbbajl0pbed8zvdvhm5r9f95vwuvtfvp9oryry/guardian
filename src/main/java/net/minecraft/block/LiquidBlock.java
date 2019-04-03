@@ -11,14 +11,11 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
-import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.FlowingFluid;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.tag.FluidTags;
@@ -152,22 +149,8 @@ public class LiquidBlock extends Block implements Bucketable {
         return true;
     }
 
-    protected void fizz(WorldAccess worldAccess, BlockPos blockPos) {
-        double d = blockPos.getX();
-        double e = blockPos.getY();
-        double f = blockPos.getZ();
-        worldAccess.playSound(
-            null,
-            blockPos,
-            SoundEvents.BLOCK_LAVA_EXTINGUISH,
-            SoundCategory.BLOCKS,
-            0.5F,
-            2.6F + (worldAccess.getRandom().nextFloat() - worldAccess.getRandom().nextFloat()) * 0.8F
-        );
-
-        for (int i = 0; i < 8; i++) {
-            worldAccess.addParticle(ParticleTypes.LARGE_SMOKE, d + Math.random(), e + 1.2, f + Math.random(), 0.0, 0.0, 0.0);
-        }
+    private void fizz(WorldAccess worldAccess, BlockPos blockPos) {
+        worldAccess.m_5097261(1501, blockPos, 0);
     }
 
     @Override

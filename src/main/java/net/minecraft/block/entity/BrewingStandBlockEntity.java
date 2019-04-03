@@ -189,7 +189,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Sid
         }
 
         this.inventory.set(3, itemStack);
-        this.world.doEvent(1035, blockPos, 0);
+        this.world.m_5097261(1035, blockPos, 0);
     }
 
     @Override

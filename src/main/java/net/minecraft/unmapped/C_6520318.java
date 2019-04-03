@@ -12,8 +12,7 @@ import net.minecraft.world.dimension.DimensionType;
 
 public class C_6520318 extends C_0209968<LivingEntity> {
     @Override
-    public void m_6918443(ServerWorld serverWorld, LivingEntity livingEntity) {
-        this.f_3951183 = serverWorld.getTime();
+    protected void m_6918443(ServerWorld serverWorld, LivingEntity livingEntity) {
         DimensionType dimensionType = serverWorld.getDimension().getType();
         BlockPos blockPos = new BlockPos(livingEntity);
         List<C_9000156> list = Lists.newArrayList();

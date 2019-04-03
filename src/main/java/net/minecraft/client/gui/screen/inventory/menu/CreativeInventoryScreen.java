@@ -744,7 +744,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
 
         GlStateManager.disableLighting();
         this.blit(l, m, j, k, 28, 32);
-        this.blitOffset = 100.0F;
+        this.blitOffset = 100;
         this.itemRenderer.zOffset = 100.0F;
         l += 6;
         m += 8 + (bl2 ? 1 : -1);
@@ -755,7 +755,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
         this.itemRenderer.renderGuiItemDecoration(this.font, itemStack, l, m);
         GlStateManager.disableLighting();
         this.itemRenderer.zOffset = 0.0F;
-        this.blitOffset = 0.0F;
+        this.blitOffset = 0;
     }
 
     public int getSelectedTab() {

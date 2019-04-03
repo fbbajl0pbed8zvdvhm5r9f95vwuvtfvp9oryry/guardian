@@ -6,7 +6,7 @@ import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.registry.Registry;
 
-abstract class C_9760061 {
+public abstract class C_9760061 {
     public abstract boolean m_6214299(BlockState blockState, Random random);
 
     public <T> Dynamic<T> m_2521869(DynamicOps<T> dynamicOps) {

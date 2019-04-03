@@ -40,7 +40,7 @@ public class C_7163110 extends C_2956943<VillagerEntity> {
         hashMap.put(C_2686800.f_5008122, BuiltInLootTables.f_0060099);
     });
     private int f_1069503 = 600;
-    private boolean f_0452287 = false;
+    private boolean f_0452287;
     private long f_3974773;
 
     public C_7163110(int i) {
@@ -129,7 +129,7 @@ public class C_7163110 extends C_2956943<VillagerEntity> {
     }
 
     private Optional<PlayerEntity> m_1746701(VillagerEntity villagerEntity) {
-        return villagerEntity.m_2916169().m_5688486(C_9625670.f_1632940).filter(this::m_9660607);
+        return villagerEntity.m_2916169().m_4635818(C_9625670.f_1632940).filter(this::m_9660607);
     }
 
     private boolean m_9660607(PlayerEntity playerEntity) {

@@ -4,7 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.stream.Collectors;
 
-class C_9237459 {
+public class C_9237459 {
     private final C_9566064 f_0480719;
     private final List<C_9237459.C_0145418> f_8598597 = Lists.newArrayList();
 

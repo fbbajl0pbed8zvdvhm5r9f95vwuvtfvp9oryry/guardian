@@ -1,5 +1,5 @@
 {
-    size: [6, 4, 9],
+    size: [6, 7, 9],
     data: [
         {pos: [0, 0, 0], state: "minecraft:dirt"},
         {pos: [1, 0, 0], state: "minecraft:dirt"},

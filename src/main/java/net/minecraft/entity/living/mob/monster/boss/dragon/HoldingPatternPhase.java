@@ -63,7 +63,9 @@ public class HoldingPatternPhase extends AbstractEnderDragonPhaseInstance {
                 d = blockPos.m_9098019(playerEntity.m_1784731(), true) / 512.0;
             }
 
-            if (playerEntity != null && (this.dragon.getRandom().nextInt(MathHelper.abs((int)d) + 2) == 0 || this.dragon.getRandom().nextInt(i + 2) == 0)) {
+            if (playerEntity != null
+                && !playerEntity.abilities.invulnerable
+                && (this.dragon.getRandom().nextInt(MathHelper.abs((int)d) + 2) == 0 || this.dragon.getRandom().nextInt(i + 2) == 0)) {
                 this.strafePlayer(playerEntity);
                 return;
             }

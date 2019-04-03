@@ -43,7 +43,7 @@ public class ProtoChunk implements ChunkAccess {
     private boolean dirty;
     private Biome[] biomes;
     @Nullable
-    private C_5079592 f_8462103;
+    private volatile C_5079592 f_8462103;
     private final Map<HeightMap.Type, HeightMap> heightMaps = Maps.newEnumMap(HeightMap.Type.class);
     private volatile ChunkStatus status = ChunkStatus.EMPTY;
     private final Map<BlockPos, BlockEntity> blockEntities = Maps.newHashMap();
@@ -119,7 +119,7 @@ public class ProtoChunk implements ChunkAccess {
 
     @Override
     public int getBlockLight(BlockPos blockPos) {
-        return this.f_8462103 == null ? 0 : this.getBlockState(blockPos).getLight();
+        return !this.status.isAtLeast(ChunkStatus.LIGHTED) ? 0 : this.getBlockState(blockPos).getLight();
     }
 
     @Override
@@ -162,6 +162,18 @@ public class ProtoChunk implements ChunkAccess {
 
             WorldChunkSection worldChunkSection = this.m_8282101(j >> 4);
             BlockState blockState2 = worldChunkSection.m_4472638(i & 15, j & 15, k & 15, blockState);
+            if (this.status.isAtLeast(ChunkStatus.DECORATED)
+                && blockState != blockState2
+                && (
+                    blockState.getOpacity(this, blockPos) != blockState2.getOpacity(this, blockPos)
+                        || blockState.getLight() != blockState2.getLight()
+                        || blockState.m_5284400()
+                        || blockState2.m_5284400()
+                )) {
+                C_5079592 c_5079592 = this.m_2343296();
+                c_5079592.m_2065530(blockPos);
+            }
+
             EnumSet<HeightMap.Type> enumSet = this.getStatus().updateHeightMaps();
             EnumSet<HeightMap.Type> enumSet2 = null;
 

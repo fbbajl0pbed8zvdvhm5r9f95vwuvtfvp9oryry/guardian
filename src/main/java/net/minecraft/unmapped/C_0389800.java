@@ -24,8 +24,8 @@ public class C_0389800 extends C_2956943<LivingEntity> {
     @Override
     protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         C_9009409<?> c_9009409 = livingEntity.m_2916169();
-        Path path = c_9009409.m_5688486(C_9625670.f_7398453).get();
-        List<C_9000156> list = c_9009409.m_5688486(C_9625670.f_5100423).get();
+        Path path = c_9009409.m_4635818(C_9625670.f_7398453).get();
+        List<C_9000156> list = c_9009409.m_4635818(C_9625670.f_5100423).get();
         List<BlockPos> list2 = Arrays.stream(path.m_5498478()).map(pathNode -> new BlockPos(pathNode.x, pathNode.y, pathNode.z)).collect(Collectors.toList());
         Set<BlockPos> set = this.m_0684647(serverWorld, list, list2);
         int i = path.getCurrentIndex() - 1;

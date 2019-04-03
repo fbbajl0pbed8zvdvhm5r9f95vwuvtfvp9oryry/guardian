@@ -23,7 +23,7 @@ public class C_7954522 extends C_2956943<LivingEntity> {
     @Override
     protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         C_9009409<?> c_9009409 = livingEntity.m_2916169();
-        C_6780151 c_6780151 = c_9009409.m_5688486(C_9625670.f_9913996).get();
+        C_6780151 c_6780151 = c_9009409.m_4635818(C_9625670.f_9913996).get();
         c_9009409.m_4814735(C_9625670.f_4659237, new C_8555533(c_6780151, this.f_8984331, this.f_1250904));
     }
 }

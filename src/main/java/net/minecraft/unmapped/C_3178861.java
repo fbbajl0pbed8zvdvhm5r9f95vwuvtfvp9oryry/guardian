@@ -29,6 +29,7 @@ public abstract class C_3178861 extends PassiveEntity implements Npc, Trader {
     @Nullable
     protected TradeOffers f_3190629;
     private final SimpleInventory f_0029651 = new SimpleInventory(8);
+    private int f_9777734;
 
     public C_3178861(EntityType<? extends C_3178861> entityType, World world) {
         super(entityType, world);
@@ -174,6 +175,14 @@ public abstract class C_3178861 extends PassiveEntity implements Npc, Trader {
     @Override
     public boolean isTameable(PlayerEntity playerEntity) {
         return false;
+    }
+
+    public int m_0078440() {
+        return this.f_9777734;
+    }
+
+    public void m_0759979(int i) {
+        this.f_9777734 = i;
     }
 
     public SimpleInventory m_7778622() {

@@ -11,6 +11,7 @@ import net.minecraft.crafting.recipe.StonecutterRecipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -49,7 +50,9 @@ public class C_2284157 extends InventoryMenu {
         Items.SMOOTH_QUARTZ,
         Items.END_STONE,
         Items.END_STONE_BRICKS,
-        Items.SMOOTH_STONE
+        Items.SMOOTH_STONE,
+        Items.CUT_SANDSTONE,
+        Items.CUT_RED_SANDSTONE
     );
     private final C_3672670 f_0242055;
     private final C_3324779 f_0818016 = C_3324779.m_3730360();
@@ -60,7 +63,7 @@ public class C_2284157 extends InventoryMenu {
     final InventorySlot f_3364804;
     final InventorySlot f_5674931;
     private Runnable f_3111694 = () -> {};
-    public final Inventory f_1869665 = new SimpleInventory(2) {
+    public final Inventory f_1869665 = new SimpleInventory(1) {
         @Override
         public void markDirty() {
             super.markDirty();
@@ -68,6 +71,7 @@ public class C_2284157 extends InventoryMenu {
             C_2284157.this.f_3111694.run();
         }
     };
+    private final ResultInventory f_4520104 = new ResultInventory();
 
     public C_2284157(int i, PlayerInventory playerInventory) {
         this(i, playerInventory, C_3672670.f_4435038);
@@ -78,7 +82,7 @@ public class C_2284157 extends InventoryMenu {
         this.f_0242055 = c_3672670;
         this.f_4202305 = playerInventory.player.world;
         this.f_3364804 = this.addSlot(new InventorySlot(this.f_1869665, 0, 20, 33));
-        this.f_5674931 = this.addSlot(new InventorySlot(this.f_1869665, 1, 143, 33) {
+        this.f_5674931 = this.addSlot(new InventorySlot(this.f_4520104, 1, 143, 33) {
             @Override
             public boolean isItemAllowed(ItemStack itemStack) {
                 return false;
@@ -191,6 +195,11 @@ public class C_2284157 extends InventoryMenu {
     }
 
     @Override
+    public boolean canRemoveForPickupAll(ItemStack itemStack, InventorySlot inventorySlot) {
+        return false;
+    }
+
+    @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = ItemStack.EMPTY;
         InventorySlot inventorySlot = this.slots.get(i);
@@ -240,7 +249,7 @@ public class C_2284157 extends InventoryMenu {
     @Override
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
-        this.f_1869665.removeItemQuietly(1);
+        this.f_4520104.removeItemQuietly(1);
         this.f_0242055.m_1622027((world, blockPos) -> this.dropAll(playerEntity, playerEntity.world, this.f_1869665));
     }
 }

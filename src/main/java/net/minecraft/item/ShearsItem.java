@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
@@ -16,7 +17,7 @@ public class ShearsItem extends Item {
     @Override
     public boolean mineBlock(ItemStack itemStack, World world, BlockState blockState, BlockPos blockPos, LivingEntity livingEntity) {
         if (!world.isClient) {
-            itemStack.takeDamageAndBreak(1, livingEntity);
+            itemStack.takeDamageAndBreak(1, livingEntity, livingEntityx -> livingEntityx.m_9268869(EquipmentSlot.MAIN_HAND));
         }
 
         Block block = blockState.getBlock();

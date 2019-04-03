@@ -13,14 +13,17 @@ public abstract class C_0209968<E extends LivingEntity> {
     }
 
     public C_0209968() {
-        this(10);
+        this(20);
     }
 
-    public boolean m_4171322(ServerWorld serverWorld, E livingEntity) {
-        return serverWorld.getTime() - this.f_3951183 >= this.f_0317200;
+    public final void m_4171322(ServerWorld serverWorld, E livingEntity) {
+        if (serverWorld.getTime() - this.f_3951183 >= this.f_0317200) {
+            this.f_3951183 = serverWorld.getTime();
+            this.m_6918443(serverWorld, livingEntity);
+        }
     }
 
-    public abstract void m_6918443(ServerWorld serverWorld, E livingEntity);
+    protected abstract void m_6918443(ServerWorld serverWorld, E livingEntity);
 
     public abstract Set<C_9625670<?>> m_1475431();
 }

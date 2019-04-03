@@ -21,7 +21,7 @@ public class C_7559461 extends C_2956943<PathFinderMobEntity> {
     }
 
     protected boolean m_0488171(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity) {
-        Optional<C_9000156> optional = pathFinderMobEntity.m_2916169().m_5688486(this.f_9345742);
+        Optional<C_9000156> optional = pathFinderMobEntity.m_2916169().m_4635818(this.f_9345742);
         return optional.isPresent()
             && Objects.equals(serverWorld.getDimension().getType(), optional.get().m_2762688())
             && optional.get().m_3536034().m_6350174(pathFinderMobEntity.m_1784731(), this.f_8478421);
@@ -35,7 +35,7 @@ public class C_7559461 extends C_2956943<PathFinderMobEntity> {
     protected void m_2832564(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity, long l) {
         if (l > this.f_9045068) {
             C_9009409<?> c_9009409 = pathFinderMobEntity.m_2916169();
-            Optional<C_9000156> optional = c_9009409.m_5688486(this.f_9345742);
+            Optional<C_9000156> optional = c_9009409.m_4635818(this.f_9345742);
             optional.ifPresent(c_9000156 -> c_9009409.m_4814735(C_9625670.f_4659237, new C_8555533(c_9000156.m_3536034(), 0.4F, this.f_5381653)));
             this.f_9045068 = l + 80L;
         }

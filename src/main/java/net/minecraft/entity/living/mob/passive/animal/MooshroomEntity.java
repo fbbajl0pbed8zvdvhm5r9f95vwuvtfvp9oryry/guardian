@@ -106,7 +106,7 @@ public class MooshroomEntity extends CowEntity {
                         .addEntity(new ItemEntity(this.world, this.x, this.y + this.m_1368493(), this.z, new ItemStack(this.m_0712049().f_7798198.getBlock())));
                 }
 
-                itemStack.takeDamageAndBreak(1, playerEntity);
+                itemStack.takeDamageAndBreak(1, playerEntity, playerEntityx -> playerEntityx.m_0031623(interactionHand));
                 this.playSound(SoundEvents.ENTITY_MOOSHROOM_SHEAR, 1.0F, 1.0F);
             }
 

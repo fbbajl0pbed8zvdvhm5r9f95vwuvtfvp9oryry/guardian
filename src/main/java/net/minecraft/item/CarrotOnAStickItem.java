@@ -23,7 +23,7 @@ public class CarrotOnAStickItem extends Item {
         if (playerEntity.isRiding() && playerEntity.getMount() instanceof PigEntity) {
             PigEntity pigEntity = (PigEntity)playerEntity.getMount();
             if (itemStack.getMaxDamage() - itemStack.getDamage() >= 7 && pigEntity.boost()) {
-                itemStack.takeDamageAndBreak(7, playerEntity);
+                itemStack.takeDamageAndBreak(7, playerEntity, playerEntityx -> playerEntityx.m_0031623(interactionHand));
                 if (itemStack.isEmpty()) {
                     ItemStack itemStack2 = new ItemStack(Items.FISHING_ROD);
                     itemStack2.setNbt(itemStack.getNbt());

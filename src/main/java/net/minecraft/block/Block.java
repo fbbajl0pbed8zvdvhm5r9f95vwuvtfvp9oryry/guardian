@@ -146,18 +146,6 @@ public class Block implements ItemLike {
         return VoxelShapes.block(d / 16.0, e / 16.0, f / 16.0, g / 16.0, h / 16.0, i / 16.0);
     }
 
-    protected static boolean m_9200892(BlockView blockView, BlockPos blockPos) {
-        return !VoxelShapes.overlap(
-            blockView.getBlockState(blockPos).getCollisionShape(blockView, blockPos).getFaceShape(Direction.UP), f_7777763, BooleanOp.ONLY_SECOND
-        );
-    }
-
-    public static boolean m_2328501(WorldView worldView, BlockPos blockPos, Direction direction) {
-        return !VoxelShapes.overlap(
-            worldView.getBlockState(blockPos).getCollisionShape(worldView, blockPos).getFaceShape(direction), f_2436843, BooleanOp.ONLY_SECOND
-        );
-    }
-
     @Deprecated
     public boolean canSpawn(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityType<?> entityType) {
         return m_2291999(blockState, blockView, blockPos, Direction.UP);
@@ -396,6 +384,18 @@ public class Block implements ItemLike {
     @Deprecated
     public VoxelShape getInteractionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return VoxelShapes.empty();
+    }
+
+    public static boolean m_9200892(BlockView blockView, BlockPos blockPos) {
+        BlockState blockState = blockView.getBlockState(blockPos);
+        return !blockState.is(BlockTags.LEAVES)
+            && !VoxelShapes.overlap(blockState.getCollisionShape(blockView, blockPos).getFaceShape(Direction.UP), f_7777763, BooleanOp.ONLY_SECOND);
+    }
+
+    public static boolean m_2328501(WorldView worldView, BlockPos blockPos, Direction direction) {
+        BlockState blockState = worldView.getBlockState(blockPos);
+        return !blockState.is(BlockTags.LEAVES)
+            && !VoxelShapes.overlap(blockState.getCollisionShape(worldView, blockPos).getFaceShape(direction), f_2436843, BooleanOp.ONLY_SECOND);
     }
 
     public static boolean m_2291999(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
@@ -726,7 +726,7 @@ public class Block implements ItemLike {
     }
 
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
-        world.doEvent(playerEntity, 2001, blockPos, serialize(blockState));
+        world.m_7298518(playerEntity, 2001, blockPos, serialize(blockState));
     }
 
     public void randomPrecipitationTick(World world, BlockPos blockPos) {

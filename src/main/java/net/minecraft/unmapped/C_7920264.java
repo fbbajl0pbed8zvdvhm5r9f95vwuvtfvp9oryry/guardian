@@ -36,7 +36,7 @@ public class C_7920264 extends C_2956943<VillagerEntity> {
         } else if (villagerEntity.m_4252004().m_9965113() != C_2686800.f_8752463) {
             return false;
         } else {
-            Set<BlockPos> set = villagerEntity.m_2916169().m_5688486(C_9625670.f_1679933).get().stream().map(C_9000156::m_3536034).collect(Collectors.toSet());
+            Set<BlockPos> set = villagerEntity.m_2916169().m_4635818(C_9625670.f_1679933).get().stream().map(C_9000156::m_3536034).collect(Collectors.toSet());
             BlockPos blockPos = new BlockPos(villagerEntity);
             List<BlockPos> list = ImmutableList.of(blockPos.down(), blockPos.south(), blockPos.north(), blockPos.east(), blockPos.west())
                 .stream()

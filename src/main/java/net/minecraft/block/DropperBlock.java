@@ -37,7 +37,7 @@ public class DropperBlock extends DispenserBlock {
         DispenserBlockEntity dispenserBlockEntity = blockSource.getBlockEntity();
         int i = dispenserBlockEntity.pickNonEmptySlot();
         if (i < 0) {
-            world.doEvent(1001, blockPos, 0);
+            world.m_5097261(1001, blockPos, 0);
         } else {
             ItemStack itemStack = dispenserBlockEntity.getItem(i);
             if (!itemStack.isEmpty()) {

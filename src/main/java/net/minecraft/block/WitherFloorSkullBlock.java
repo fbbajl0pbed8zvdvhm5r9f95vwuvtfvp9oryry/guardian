@@ -14,7 +14,6 @@ import net.minecraft.block.state.predicate.MaterialPredicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
-import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -24,7 +23,9 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class WitherFloorSkullBlock extends FloorSkullBlock {
+    @Nullable
     private static BlockPattern pattern;
+    @Nullable
     private static BlockPattern basePattern;
 
     protected WitherFloorSkullBlock(Block.Properties properties) {
@@ -50,17 +51,18 @@ public class WitherFloorSkullBlock extends FloorSkullBlock {
                 if (match != null) {
                     for (int i = 0; i < blockPattern.getHeight(); i++) {
                         for (int j = 0; j < blockPattern.getWidth(); j++) {
-                            world.setBlockState(match.getBlock(i, j, 0).getPos(), Blocks.AIR.defaultState(), 2);
+                            BlockPointer blockPointer = match.getBlock(i, j, 0);
+                            world.setBlockState(blockPointer.getPos(), Blocks.AIR.defaultState(), 2);
+                            world.m_5097261(2001, blockPointer.getPos(), Block.serialize(blockPointer.getState()));
                         }
                     }
 
-                    BlockPos blockPos2 = match.getBlock(1, 0, 0).getPos();
                     WitherEntity witherEntity = EntityType.WITCHER.create(world);
-                    BlockPos blockPos3 = match.getBlock(1, 2, 0).getPos();
+                    BlockPos blockPos2 = match.getBlock(1, 2, 0).getPos();
                     witherEntity.setPositionAndAngles(
-                        blockPos3.getX() + 0.5,
-                        blockPos3.getY() + 0.55,
-                        blockPos3.getZ() + 0.5,
+                        blockPos2.getX() + 0.5,
+                        blockPos2.getY() + 0.55,
+                        blockPos2.getZ() + 0.5,
                         match.getForward().getAxis() == Direction.Axis.X ? 0.0F : 90.0F,
                         0.0F
                     );
@@ -73,21 +75,9 @@ public class WitherFloorSkullBlock extends FloorSkullBlock {
 
                     world.addEntity(witherEntity);
 
-                    for (int k = 0; k < 120; k++) {
-                        world.addParticle(
-                            ParticleTypes.ITEM_SNOWBALL,
-                            blockPos2.getX() + world.random.nextDouble(),
-                            blockPos2.getY() - 2 + world.random.nextDouble() * 3.9,
-                            blockPos2.getZ() + world.random.nextDouble(),
-                            0.0,
-                            0.0,
-                            0.0
-                        );
-                    }
-
-                    for (int l = 0; l < blockPattern.getHeight(); l++) {
-                        for (int m = 0; m < blockPattern.getWidth(); m++) {
-                            world.onBlockChanged(match.getBlock(l, m, 0).getPos(), Blocks.AIR);
+                    for (int k = 0; k < blockPattern.getHeight(); k++) {
+                        for (int l = 0; l < blockPattern.getWidth(); l++) {
+                            world.onBlockChanged(match.getBlock(k, l, 0).getPos(), Blocks.AIR);
                         }
                     }
                 }
@@ -101,7 +91,7 @@ public class WitherFloorSkullBlock extends FloorSkullBlock {
             : false;
     }
 
-    protected static BlockPattern getPattern() {
+    private static BlockPattern getPattern() {
         if (pattern == null) {
             pattern = BlockPatternBuilder.start()
                 .aisle("^^^", "###", "~#~")
@@ -117,7 +107,7 @@ public class WitherFloorSkullBlock extends FloorSkullBlock {
         return pattern;
     }
 
-    protected static BlockPattern getBasePattern() {
+    private static BlockPattern getBasePattern() {
         if (basePattern == null) {
             basePattern = BlockPatternBuilder.start()
                 .aisle("   ", "###", "~#~")

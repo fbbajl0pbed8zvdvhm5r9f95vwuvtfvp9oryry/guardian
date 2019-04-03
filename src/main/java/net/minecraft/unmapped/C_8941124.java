@@ -27,10 +27,10 @@ public class C_8941124 extends C_2956943<LivingEntity> {
     @Override
     protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         C_9009409<?> c_9009409 = livingEntity.m_2916169();
-        Optional<Long> optional = c_9009409.m_5688486(C_9625670.f_6517305);
+        Optional<Long> optional = c_9009409.m_4635818(C_9625670.f_6517305);
         boolean bl = optional.get() + 300L <= l;
         if (this.f_4619818 <= this.f_8047852 && !bl) {
-            BlockPos blockPos = c_9009409.m_5688486(C_9625670.f_8702981).get().m_3536034();
+            BlockPos blockPos = c_9009409.m_4635818(C_9625670.f_8702981).get().m_3536034();
             if (blockPos.m_1062224(new BlockPos(livingEntity), this.f_6225272 + 1)) {
                 this.f_4619818++;
             }

@@ -19,8 +19,7 @@ public class C_2538464 extends C_0209968<MobEntity> {
         return ImmutableSet.of(C_9625670.f_5681584);
     }
 
-    public void m_6918443(ServerWorld serverWorld, MobEntity mobEntity) {
-        this.f_3951183 = serverWorld.getTime();
+    protected void m_6918443(ServerWorld serverWorld, MobEntity mobEntity) {
         mobEntity.m_2916169().m_5713492(C_9625670.f_5681584, this.m_2374292(serverWorld, mobEntity));
     }
 

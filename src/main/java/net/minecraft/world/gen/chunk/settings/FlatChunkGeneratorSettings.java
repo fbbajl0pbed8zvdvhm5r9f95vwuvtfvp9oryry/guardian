@@ -23,6 +23,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_3146632;
 import net.minecraft.unmapped.C_3152949;
+import net.minecraft.unmapped.C_8814697;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
@@ -90,6 +91,9 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     private static final C_3152949<?> OCEAN_RUIN = Biome.configureFeature(
         Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.1F), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
     );
+    private static final C_3152949<?> f_5782989 = Biome.configureFeature(
+        Feature.f_1389645, new C_8814697(0.004), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE
+    );
     public static final Map<C_3152949<?>, GenerationStep.Decoration> STRUCTURES_GENERATION_STEP = Utils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put(MINESHAFT, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
         hashMap.put(VILLAGE, GenerationStep.Decoration.SURFACE_STRUCTURES);
@@ -106,6 +110,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         hashMap.put(MANSION, GenerationStep.Decoration.SURFACE_STRUCTURES);
         hashMap.put(FORTRESS, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
         hashMap.put(OCEAN_MONUMENT, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        hashMap.put(f_5782989, GenerationStep.Decoration.SURFACE_STRUCTURES);
     });
     public static final Map<String, C_3152949<?>[]> STRUCTURES = Utils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put("mineshaft", new C_3152949[]{MINESHAFT});
@@ -118,6 +123,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         hashMap.put("endcity", new C_3152949[]{END_CITY});
         hashMap.put("mansion", new C_3152949[]{MANSION});
         hashMap.put("fortress", new C_3152949[]{FORTRESS});
+        hashMap.put("pillager_outpost", new C_3152949[]{f_5782989});
     });
     public static final Map<C_3152949<?>, Configuration> STRUCTURE_CONFIGURATIONS = Utils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put(MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
@@ -133,6 +139,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         hashMap.put(END_CITY, Configuration.NONE);
         hashMap.put(MANSION, Configuration.NONE);
         hashMap.put(FORTRESS, Configuration.NONE);
+        hashMap.put(f_5782989, new C_8814697(0.004));
     });
     private final List<FlatWorldLayer> layers = Lists.newArrayList();
     private final Map<String, Map<String, String>> features = Maps.newHashMap();

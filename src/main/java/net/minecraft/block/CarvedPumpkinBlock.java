@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
@@ -12,7 +13,6 @@ import net.minecraft.block.state.predicate.MaterialPredicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
-import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.state.StateDefinition;
@@ -24,9 +24,13 @@ import net.minecraft.world.WorldView;
 
 public class CarvedPumpkinBlock extends HorizontalFacingBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
+    @Nullable
     private BlockPattern snowGolemBodyPattern;
+    @Nullable
     private BlockPattern snowGolemPattern;
+    @Nullable
     private BlockPattern ironGolemBodyPattern;
+    @Nullable
     private BlockPattern ironGolemPattern;
     private static final Predicate<BlockState> IS_GOLEM_BLOCK = blockState -> blockState != null
         && (blockState.getBlock() == Blocks.CARVED_PUMPKIN || blockState.getBlock() == Blocks.LIT_PUMPKIN);
@@ -53,6 +57,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
             for (int i = 0; i < this.getSnowGolemPattern().getWidth(); i++) {
                 BlockPointer blockPointer = match.getBlock(0, i, 0);
                 world.setBlockState(blockPointer.getPos(), Blocks.AIR.defaultState(), 2);
+                world.m_5097261(2001, blockPointer.getPos(), Block.serialize(blockPointer.getState()));
             }
 
             SnowGolemEntity snowGolemEntity = EntityType.SNOWMAN.create(world);
@@ -64,20 +69,18 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
                 CriterionTriggers.SUMMONED_ENTITY.run(serverPlayerEntity, snowGolemEntity);
             }
 
-            int j = Block.serialize(Blocks.SNOW.defaultState());
-            world.doEvent(2001, blockPos2, j);
-            world.doEvent(2001, blockPos2.up(), j);
-
-            for (int k = 0; k < this.getSnowGolemPattern().getWidth(); k++) {
-                BlockPointer blockPointer2 = match.getBlock(0, k, 0);
+            for (int j = 0; j < this.getSnowGolemPattern().getWidth(); j++) {
+                BlockPointer blockPointer2 = match.getBlock(0, j, 0);
                 world.onBlockChanged(blockPointer2.getPos(), Blocks.AIR);
             }
         } else {
             match = this.getIronGolemPattern().find(world, blockPos);
             if (match != null) {
-                for (int l = 0; l < this.getIronGolemPattern().getHeight(); l++) {
-                    for (int m = 0; m < this.getIronGolemPattern().getWidth(); m++) {
-                        world.setBlockState(match.getBlock(l, m, 0).getPos(), Blocks.AIR.defaultState(), 2);
+                for (int k = 0; k < this.getIronGolemPattern().getHeight(); k++) {
+                    for (int l = 0; l < this.getIronGolemPattern().getWidth(); l++) {
+                        BlockPointer blockPointer3 = match.getBlock(k, l, 0);
+                        world.setBlockState(blockPointer3.getPos(), Blocks.AIR.defaultState(), 2);
+                        world.m_5097261(2001, blockPointer3.getPos(), Block.serialize(blockPointer3.getState()));
                     }
                 }
 
@@ -91,22 +94,10 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
                     CriterionTriggers.SUMMONED_ENTITY.run(serverPlayerEntity2, ironGolemEntity);
                 }
 
-                for (int n = 0; n < 120; n++) {
-                    world.addParticle(
-                        ParticleTypes.ITEM_SNOWBALL,
-                        blockPos3.getX() + world.random.nextDouble(),
-                        blockPos3.getY() + world.random.nextDouble() * 3.9,
-                        blockPos3.getZ() + world.random.nextDouble(),
-                        0.0,
-                        0.0,
-                        0.0
-                    );
-                }
-
-                for (int o = 0; o < this.getIronGolemPattern().getHeight(); o++) {
-                    for (int p = 0; p < this.getIronGolemPattern().getWidth(); p++) {
-                        BlockPointer blockPointer3 = match.getBlock(o, p, 0);
-                        world.onBlockChanged(blockPointer3.getPos(), Blocks.AIR);
+                for (int m = 0; m < this.getIronGolemPattern().getHeight(); m++) {
+                    for (int n = 0; n < this.getIronGolemPattern().getWidth(); n++) {
+                        BlockPointer blockPointer4 = match.getBlock(m, n, 0);
+                        world.onBlockChanged(blockPointer4.getPos(), Blocks.AIR);
                     }
                 }
             }
@@ -123,7 +114,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
         builder.add(FACING);
     }
 
-    protected BlockPattern getSnowGolemBodyPattern() {
+    private BlockPattern getSnowGolemBodyPattern() {
         if (this.snowGolemBodyPattern == null) {
             this.snowGolemBodyPattern = BlockPatternBuilder.start()
                 .aisle(" ", "#", "#")
@@ -134,7 +125,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
         return this.snowGolemBodyPattern;
     }
 
-    protected BlockPattern getSnowGolemPattern() {
+    private BlockPattern getSnowGolemPattern() {
         if (this.snowGolemPattern == null) {
             this.snowGolemPattern = BlockPatternBuilder.start()
                 .aisle("^", "#", "#")
@@ -146,7 +137,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
         return this.snowGolemPattern;
     }
 
-    protected BlockPattern getIronGolemBodyPattern() {
+    private BlockPattern getIronGolemBodyPattern() {
         if (this.ironGolemBodyPattern == null) {
             this.ironGolemBodyPattern = BlockPatternBuilder.start()
                 .aisle("~ ~", "###", "~#~")
@@ -158,7 +149,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
         return this.ironGolemBodyPattern;
     }
 
-    protected BlockPattern getIronGolemPattern() {
+    private BlockPattern getIronGolemPattern() {
         if (this.ironGolemPattern == null) {
             this.ironGolemPattern = BlockPatternBuilder.start()
                 .aisle("~^~", "###", "~#~")

@@ -132,7 +132,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (itemStack.getItem() == Items.SHEARS && this.isSheared() && !this.world.isClient) {
             this.setSheared(false);
-            itemStack.takeDamageAndBreak(1, playerEntity);
+            itemStack.takeDamageAndBreak(1, playerEntity, playerEntityx -> playerEntityx.m_0031623(interactionHand));
         }
 
         return super.interactMob(playerEntity, interactionHand);

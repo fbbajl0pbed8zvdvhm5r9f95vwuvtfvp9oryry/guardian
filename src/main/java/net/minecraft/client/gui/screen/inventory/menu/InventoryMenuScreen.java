@@ -162,11 +162,11 @@ public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Scree
 
     private void drawItem(ItemStack itemStack, int i, int j, String string) {
         GlStateManager.translatef(0.0F, 0.0F, 32.0F);
-        this.blitOffset = 200.0F;
+        this.blitOffset = 200;
         this.itemRenderer.zOffset = 200.0F;
         this.itemRenderer.renderGuiItem(itemStack, i, j);
         this.itemRenderer.renderGuiItemDecorations(this.font, itemStack, i, j - (this.touchDraggedItem.isEmpty() ? 0 : 8), string);
-        this.blitOffset = 0.0F;
+        this.blitOffset = 0;
         this.itemRenderer.zOffset = 0.0F;
     }
 
@@ -208,7 +208,7 @@ public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Scree
             }
         }
 
-        this.blitOffset = 100.0F;
+        this.blitOffset = 100;
         this.itemRenderer.zOffset = 100.0F;
         if (itemStack.isEmpty() && inventorySlot.isActive()) {
             String string2 = inventorySlot.getTexture();
@@ -216,7 +216,7 @@ public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Scree
                 TextureAtlasSprite textureAtlasSprite = this.minecraft.getBlocksAtlas().getSprite(string2);
                 GlStateManager.disableLighting();
                 this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
-                this.blit(i, j, textureAtlasSprite, 16, 16);
+                blit(i, j, this.blitOffset, 16, 16, textureAtlasSprite);
                 GlStateManager.enableLighting();
                 bl2 = true;
             }
@@ -233,7 +233,7 @@ public abstract class InventoryMenuScreen<T extends InventoryMenu> extends Scree
         }
 
         this.itemRenderer.zOffset = 0.0F;
-        this.blitOffset = 0.0F;
+        this.blitOffset = 0;
     }
 
     private void updateDraggedStackRemainder() {

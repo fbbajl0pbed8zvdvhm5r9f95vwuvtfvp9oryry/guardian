@@ -52,14 +52,14 @@ public class SwordItem extends ToolItem {
 
     @Override
     public boolean attack(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        itemStack.takeDamageAndBreak(1, livingEntity2);
+        itemStack.takeDamageAndBreak(1, livingEntity2, livingEntityx -> livingEntityx.m_9268869(EquipmentSlot.MAIN_HAND));
         return true;
     }
 
     @Override
     public boolean mineBlock(ItemStack itemStack, World world, BlockState blockState, BlockPos blockPos, LivingEntity livingEntity) {
         if (blockState.getMiningSpeed(world, blockPos) != 0.0F) {
-            itemStack.takeDamageAndBreak(2, livingEntity);
+            itemStack.takeDamageAndBreak(2, livingEntity, livingEntityx -> livingEntityx.m_9268869(EquipmentSlot.MAIN_HAND));
         }
 
         return true;

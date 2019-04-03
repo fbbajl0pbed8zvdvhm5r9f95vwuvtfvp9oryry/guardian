@@ -8,7 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
@@ -142,7 +144,7 @@ public class EnchantmentHelper {
     }
 
     public static int getLevel(Enchantment enchantment, LivingEntity livingEntity) {
-        Iterable<ItemStack> iterable = enchantment.getEquipment(livingEntity);
+        Iterable<ItemStack> iterable = enchantment.getEquipment(livingEntity).values();
         if (iterable == null) {
             return 0;
         }
@@ -219,21 +221,23 @@ public class EnchantmentHelper {
         return getLevel(Enchantments.CHANNELING, itemStack) > 0;
     }
 
-    public static ItemStack getEquipmentWithEnchantment(Enchantment enchantment, LivingEntity livingEntity) {
-        List<ItemStack> list = enchantment.getEquipment(livingEntity);
-        if (list.isEmpty()) {
-            return ItemStack.EMPTY;
+    @Nullable
+    public static Entry<EquipmentSlot, ItemStack> getEquipmentWithEnchantment(Enchantment enchantment, LivingEntity livingEntity) {
+        Map<EquipmentSlot, ItemStack> map = enchantment.getEquipment(livingEntity);
+        if (map.isEmpty()) {
+            return null;
         }
 
-        List<ItemStack> list2 = Lists.newArrayList();
+        List<Entry<EquipmentSlot, ItemStack>> list = Lists.newArrayList();
 
-        for (ItemStack itemStack : list) {
+        for (Entry<EquipmentSlot, ItemStack> entry : map.entrySet()) {
+            ItemStack itemStack = entry.getValue();
             if (!itemStack.isEmpty() && getLevel(enchantment, itemStack) > 0) {
-                list2.add(itemStack);
+                list.add(entry);
             }
         }
 
-        return list2.isEmpty() ? ItemStack.EMPTY : list2.get(livingEntity.getRandom().nextInt(list2.size()));
+        return list.isEmpty() ? null : list.get(livingEntity.getRandom().nextInt(list.size()));
     }
 
     public static int getRequiredXpLevel(Random random, int i, int j, ItemStack itemStack) {

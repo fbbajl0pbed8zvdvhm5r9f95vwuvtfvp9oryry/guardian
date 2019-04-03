@@ -1,5 +1,5 @@
 {
-    size: [11, 4, 13],
+    size: [11, 7, 13],
     data: [
         {pos: [0, 0, 0], state: "minecraft:sand"},
         {pos: [1, 0, 0], state: "minecraft:sand"},

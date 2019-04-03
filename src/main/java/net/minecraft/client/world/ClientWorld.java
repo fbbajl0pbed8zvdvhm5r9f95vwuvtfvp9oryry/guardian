@@ -569,7 +569,7 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void doEvent(@Nullable PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
+    public void m_7298518(@Nullable PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
         try {
             this.worldRenderer.m_5106585(playerEntity, i, blockPos, j);
         } catch (Throwable throwable) {

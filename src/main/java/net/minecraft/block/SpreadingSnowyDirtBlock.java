@@ -17,6 +17,10 @@ public abstract class SpreadingSnowyDirtBlock extends PodzolBlock {
     private static boolean canBeGrass(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
         BlockState blockState2 = worldView.getBlockState(blockPos2);
+        if (blockState2.getBlock() == Blocks.SNOW_LAYER && blockState2.get(SnowLayerBlock.LAYERS) == 1) {
+            return true;
+        }
+
         int i = C_9800569.m_2397827(worldView, blockState, blockPos, blockState2, blockPos2, Direction.UP, blockState2.getOpacity(worldView, blockPos2));
         return i < worldView.getMaxLight();
     }
@@ -38,7 +42,7 @@ public abstract class SpreadingSnowyDirtBlock extends PodzolBlock {
                     for (int i = 0; i < 4; i++) {
                         BlockPos blockPos2 = blockPos.add(random.nextInt(3) - 1, random.nextInt(5) - 3, random.nextInt(3) - 1);
                         if (world.getBlockState(blockPos2).getBlock() == Blocks.DIRT && canSpread(blockState2, world, blockPos2)) {
-                            world.setBlockState(blockPos2, blockState2);
+                            world.setBlockState(blockPos2, blockState2.set(SNOWY, world.getBlockState(blockPos2.up()).getBlock() == Blocks.SNOW_LAYER));
                         }
                     }
                 }

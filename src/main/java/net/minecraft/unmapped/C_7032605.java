@@ -100,7 +100,7 @@ public class C_7032605 extends InventoryMenuScreen<C_3067825> {
         this.blit(k + 119, l + 13 + m, 232 + (this.f_3365736 ? 0 : 12), 0, 12, 15);
         if (this.f_7945866 != null && !this.f_7649484) {
             this.minecraft.getTextureManager().bind(this.f_7945866);
-            blit(k + 141, l + 8, 1.0F, 1.0F, 20, 40, 20, 40, 64.0F, 64.0F);
+            blit(k + 141, l + 8, 20, 40, 1.0F, 1.0F, 20, 40, 64, 64);
         } else if (this.f_7649484) {
             this.blit(k + inventorySlot4.x - 2, l + inventorySlot4.y - 2, this.backgroundWidth, 17, 17, 16);
         }
@@ -125,7 +125,7 @@ public class C_7032605 extends InventoryMenuScreen<C_3067825> {
                 this.blit(s, t, 0, u, 14, 14);
                 if (this.f_2356925[q] != null) {
                     this.minecraft.getTextureManager().bind(this.f_2356925[q]);
-                    blit(s + 4, t + 2, 1.0F, 1.0F, 20, 40, 5, 10, 64.0F, 64.0F);
+                    blit(s + 4, t + 2, 5, 10, 1.0F, 1.0F, 20, 40, 64, 64);
                 }
             }
         } else if (this.f_8472114) {
@@ -136,7 +136,7 @@ public class C_7032605 extends InventoryMenuScreen<C_3067825> {
             int x = this.menu.m_5289932();
             if (this.f_2356925[x] != null) {
                 this.minecraft.getTextureManager().bind(this.f_2356925[x]);
-                blit(v + 4, w + 2, 1.0F, 1.0F, 20, 40, 5, 10, 64.0F, 64.0F);
+                blit(v + 4, w + 2, 5, 10, 1.0F, 1.0F, 20, 40, 64, 64);
             }
         }
     }

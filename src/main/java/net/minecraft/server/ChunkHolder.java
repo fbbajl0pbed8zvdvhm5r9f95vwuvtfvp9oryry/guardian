@@ -146,6 +146,7 @@ public class ChunkHolder {
     public void m_8575060(LightType lightType, int i) {
         WorldChunk worldChunk = this.m_7951067();
         if (worldChunk != null) {
+            worldChunk.setDirty(true);
             if (lightType == LightType.SKY) {
                 this.f_2906100 |= 1 << i - -1;
             } else {

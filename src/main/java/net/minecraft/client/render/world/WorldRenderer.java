@@ -2207,6 +2207,55 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
             case 1500:
                 ComposterBlock.onCompost(this.world, blockPos, j > 0);
                 break;
+            case 1501:
+                this.world
+                    .playSound(
+                        blockPos,
+                        SoundEvents.f_5880519,
+                        SoundCategory.BLOCKS,
+                        0.5F,
+                        2.6F + (this.world.getRandom().nextFloat() - this.world.getRandom().nextFloat()) * 0.8F,
+                        false
+                    );
+
+                for (int qb = 0; qb < 8; qb++) {
+                    this.world
+                        .addParticle(
+                            ParticleTypes.LARGE_SMOKE, blockPos.getX() + Math.random(), blockPos.getY() + 1.2, blockPos.getZ() + Math.random(), 0.0, 0.0, 0.0
+                        );
+                }
+                break;
+            case 1502:
+                this.world
+                    .playSound(
+                        blockPos,
+                        SoundEvents.f_8824735,
+                        SoundCategory.BLOCKS,
+                        0.5F,
+                        2.6F + (this.world.random.nextFloat() - this.world.random.nextFloat()) * 0.8F,
+                        false
+                    );
+
+                for (int rb = 0; rb < 5; rb++) {
+                    double sb = blockPos.getX() + random.nextDouble() * 0.6 + 0.2;
+                    double tb = blockPos.getY() + random.nextDouble() * 0.6 + 0.2;
+                    double ub = blockPos.getZ() + random.nextDouble() * 0.6 + 0.2;
+                    this.world.addParticle(ParticleTypes.SMOKE, sb, tb, ub, 0.0, 0.0, 0.0);
+                }
+                break;
+            case 1503:
+                this.world.playSound(blockPos, SoundEvents.f_6736726, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+
+                for (int vb = 0; vb < 16; vb++) {
+                    double wb = blockPos.getX() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
+                    double xb = blockPos.getY() + 0.8125F;
+                    double yb = blockPos.getZ() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
+                    double zb = 0.0;
+                    double ac = 0.0;
+                    double bc = 0.0;
+                    this.world.addParticle(ParticleTypes.SMOKE, wb, xb, yb, 0.0, 0.0, 0.0);
+                }
+                break;
             case 2000:
                 Direction direction = Direction.byId(j);
                 int k = direction.getOffsetX();
@@ -2323,17 +2372,17 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
                 BoneMealItem.addGrowthParticles(this.world, blockPos, j);
                 break;
             case 2006:
-                for (int qb = 0; qb < 200; qb++) {
-                    float rb = random.nextFloat() * 4.0F;
-                    float sb = random.nextFloat() * (float) (Math.PI * 2);
-                    double tb = MathHelper.cos(sb) * rb;
-                    double ub = 0.01 + random.nextDouble() * 0.5;
-                    double vb = MathHelper.sin(sb) * rb;
+                for (int cc = 0; cc < 200; cc++) {
+                    float dc = random.nextFloat() * 4.0F;
+                    float ec = random.nextFloat() * (float) (Math.PI * 2);
+                    double fc = MathHelper.cos(ec) * dc;
+                    double gc = 0.01 + random.nextDouble() * 0.5;
+                    double hc = MathHelper.sin(ec) * dc;
                     Particle particle2 = this.tryAddParticle(
-                        ParticleTypes.DRAGON_BREATH, false, blockPos.getX() + tb * 0.1, blockPos.getY() + 0.3, blockPos.getZ() + vb * 0.1, tb, ub, vb
+                        ParticleTypes.DRAGON_BREATH, false, blockPos.getX() + fc * 0.1, blockPos.getY() + 0.3, blockPos.getZ() + hc * 0.1, fc, gc, hc
                     );
                     if (particle2 != null) {
-                        particle2.multiplyVelocity(rb);
+                        particle2.multiplyVelocity(dc);
                     }
                 }
 
@@ -2341,6 +2390,9 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
                     .playSound(
                         blockPos, SoundEvents.ENTITY_ENDERDRAGON_FIREBALL_EXPLODE, SoundCategory.MOBS, 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false
                     );
+                break;
+            case 2008:
+                this.world.addParticle(ParticleTypes.EXPLOSION, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 break;
             case 3000:
                 this.world

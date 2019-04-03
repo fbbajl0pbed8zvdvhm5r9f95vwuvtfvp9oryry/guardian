@@ -206,7 +206,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
         }
 
         villagerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 200, 0));
-        serverWorld.doEvent(null, 1027, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
+        serverWorld.m_7298518(null, 1027, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
     }
 
     protected int getConversionRate() {

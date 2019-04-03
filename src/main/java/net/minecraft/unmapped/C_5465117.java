@@ -17,7 +17,7 @@ public class C_5465117 extends C_2956943<MobEntity> {
     }
 
     protected boolean m_8716717(ServerWorld serverWorld, MobEntity mobEntity, long l) {
-        return mobEntity.m_2916169().m_5688486(C_9625670.f_9913996).filter(c_6780151 -> c_6780151.m_6323424(mobEntity)).isPresent();
+        return mobEntity.m_2916169().m_4635818(C_9625670.f_9913996).filter(c_6780151 -> c_6780151.m_6323424(mobEntity)).isPresent();
     }
 
     protected void m_9888843(ServerWorld serverWorld, MobEntity mobEntity, long l) {
@@ -25,7 +25,7 @@ public class C_5465117 extends C_2956943<MobEntity> {
     }
 
     protected void m_0616353(ServerWorld serverWorld, MobEntity mobEntity, long l) {
-        mobEntity.m_2916169().m_5688486(C_9625670.f_9913996).ifPresent(c_6780151 -> mobEntity.getLookControl().m_4618628(c_6780151.m_6506125()));
+        mobEntity.m_2916169().m_4635818(C_9625670.f_9913996).ifPresent(c_6780151 -> mobEntity.getLookControl().m_4618628(c_6780151.m_6506125()));
     }
 }
 

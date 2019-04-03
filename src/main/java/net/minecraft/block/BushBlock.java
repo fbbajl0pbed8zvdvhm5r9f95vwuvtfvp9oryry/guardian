@@ -86,7 +86,7 @@ public class BushBlock extends PlantBlock {
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() == this && blockState2.get(HALF) != half) {
             world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 35);
-            world.doEvent(playerEntity, 2001, blockPos2, Block.serialize(blockState2));
+            world.m_7298518(playerEntity, 2001, blockPos2, Block.serialize(blockState2));
             if (!world.isClient && !playerEntity.isCreative()) {
                 dropItems(blockState, world, blockPos, null, playerEntity, playerEntity.getItemInMainHand());
                 dropItems(blockState2, world, blockPos2, null, playerEntity, playerEntity.getItemInMainHand());

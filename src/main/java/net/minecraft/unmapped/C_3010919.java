@@ -59,7 +59,7 @@ public class C_3010919 extends C_2956943<LivingEntity> {
                     livingEntity.getRandom()
                 );
             if (!optional.isPresent()) {
-                Optional<C_9000156> optional2 = c_9009409.m_5688486(C_9625670.f_7187062);
+                Optional<C_9000156> optional2 = c_9009409.m_4635818(C_9625670.f_7187062);
                 if (optional2.isPresent()) {
                     optional = Optional.of(optional2.get().m_3536034());
                 }

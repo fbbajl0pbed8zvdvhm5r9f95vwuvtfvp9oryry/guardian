@@ -34,7 +34,7 @@ public class SpongeBlock extends Block {
     protected void getWet(World world, BlockPos blockPos) {
         if (this.removeWater(world, blockPos)) {
             world.setBlockState(blockPos, Blocks.WET_SPONGE.defaultState(), 2);
-            world.doEvent(2001, blockPos, Block.serialize(Blocks.WATER.defaultState()));
+            world.m_5097261(2001, blockPos, Block.serialize(Blocks.WATER.defaultState()));
         }
     }
 

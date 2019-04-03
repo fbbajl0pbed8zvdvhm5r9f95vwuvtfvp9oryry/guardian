@@ -12,8 +12,7 @@ import net.minecraft.server.world.ServerWorld;
 
 public class C_3820068 extends C_0209968<LivingEntity> {
     @Override
-    public void m_6918443(ServerWorld serverWorld, LivingEntity livingEntity) {
-        this.f_3951183 = serverWorld.getTime();
+    protected void m_6918443(ServerWorld serverWorld, LivingEntity livingEntity) {
         List<PlayerEntity> list = serverWorld.m_2450655()
             .stream()
             .filter(EntityFilter.NOT_SPECTATOR)

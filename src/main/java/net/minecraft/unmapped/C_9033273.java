@@ -100,7 +100,7 @@ public class C_9033273 extends C_2956943<MobEntity> {
     }
 
     private Optional<BlockPos> m_5427733(MobEntity mobEntity) {
-        return mobEntity.m_2916169().m_5688486(C_9625670.f_5681584);
+        return mobEntity.m_2916169().m_4635818(C_9625670.f_5681584);
     }
 
     private boolean m_9687752(ServerWorld serverWorld, MobEntity mobEntity) {

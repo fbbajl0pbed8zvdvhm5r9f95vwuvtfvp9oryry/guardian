@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -70,7 +71,8 @@ public class C_1227692 {
     private final Random f_2849563 = new Random();
     private final int f_2854091;
     private C_1227692.C_1530811 f_3249678;
-    private int f_5826152 = 0;
+    private int f_5826152;
+    private Optional<BlockPos> f_6685106 = Optional.empty();
 
     public C_1227692(int i, ServerWorld serverWorld, BlockPos blockPos) {
         this.f_6458465 = i;
@@ -224,19 +226,28 @@ public class C_1227692 {
 
                 int i = this.m_3540717();
                 if (i == 0 && this.m_4570508()) {
-                    if (this.f_3661625 <= 0) {
-                        if (this.f_3661625 == 0 && this.f_2369822 > 0) {
-                            this.f_3661625 = 300;
-                            this.f_5371194.setName(f_9794628);
-                            return;
+                    if (this.f_3661625 > 0) {
+                        if (!this.f_6685106.isPresent() && this.f_3661625 % 5 == 0) {
+                            int j = 0;
+                            if (this.f_3661625 < 100) {
+                                j = 1;
+                            } else if (this.f_3661625 < 40) {
+                                j = 2;
+                            }
+
+                            this.f_6685106 = this.m_7503649(j);
                         }
-                    } else {
+
                         if (this.f_3661625 == 300 || this.f_3661625 % 20 == 0) {
                             this.m_9090857();
                         }
 
                         this.f_3661625--;
                         this.f_5371194.setProgress(MathHelper.clamp((300 - this.f_3661625) / 300.0F, 0.0F, 1.0F));
+                    } else if (this.f_3661625 == 0 && this.f_2369822 > 0) {
+                        this.f_3661625 = 300;
+                        this.f_5371194.setName(f_9794628);
+                        return;
                     }
                 }
 
@@ -253,10 +264,10 @@ public class C_1227692 {
                 }
 
                 boolean bl2 = false;
-                int j = 0;
+                int k = 0;
 
                 while (this.m_2900072()) {
-                    BlockPos blockPos = this.m_0911180(j);
+                    BlockPos blockPos = this.f_6685106.isPresent() ? this.f_6685106.get() : this.m_0911180(k, 20);
                     if (blockPos != null) {
                         this.f_6487868 = true;
                         this.m_2541677(blockPos);
@@ -265,10 +276,10 @@ public class C_1227692 {
                             bl2 = true;
                         }
                     } else {
-                        j++;
+                        k++;
                     }
 
-                    if (j > 3) {
+                    if (k > 3) {
                         this.m_4718313();
                         break;
                     }
@@ -313,6 +324,17 @@ public class C_1227692 {
                 }
             }
         }
+    }
+
+    private Optional<BlockPos> m_7503649(int i) {
+        for (int j = 0; j < 3; j++) {
+            BlockPos blockPos = this.m_0911180(i, 1);
+            if (blockPos != null) {
+                return Optional.of(blockPos);
+            }
+        }
+
+        return Optional.empty();
     }
 
     private boolean m_4570508() {
@@ -426,6 +448,7 @@ public class C_1227692 {
             }
         }
 
+        this.f_6685106 = Optional.empty();
         this.f_2369822++;
         this.m_4332539();
         this.m_4721438();
@@ -516,21 +539,21 @@ public class C_1227692 {
     }
 
     @Nullable
-    private BlockPos m_0911180(int i) {
-        int j = i == 0 ? 2 : 2 - i;
+    private BlockPos m_0911180(int i, int j) {
+        int k = i == 0 ? 2 : 2 - i;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int k = 0; k < 20; k++) {
+        for (int l = 0; l < j; l++) {
             float f = this.f_9827613.random.nextFloat() * (float) (Math.PI * 2);
-            int l = this.f_9301119.getX() + (int)(MathHelper.cos(f) * 32.0F * j) + this.f_9827613.random.nextInt(5);
-            int m = this.f_9301119.getZ() + (int)(MathHelper.sin(f) * 32.0F * j) + this.f_9827613.random.nextInt(5);
-            int n = this.f_9827613.getHeight(HeightMap.Type.WORLD_SURFACE, l, m);
-            mutable.set(l, n, m);
+            int m = this.f_9301119.getX() + (int)(MathHelper.cos(f) * 32.0F * k) + this.f_9827613.random.nextInt(5);
+            int n = this.f_9301119.getZ() + (int)(MathHelper.sin(f) * 32.0F * k) + this.f_9827613.random.nextInt(5);
+            int o = this.f_9827613.getHeight(HeightMap.Type.WORLD_SURFACE, m, n);
+            mutable.set(m, o, n);
             if ((!this.f_9827613.m_9130187(mutable) || i >= 2)
                 && this.f_9827613
                     .isAreaLoaded(mutable.getX() - 10, mutable.getY() - 10, mutable.getZ() - 10, mutable.getX() + 10, mutable.getY() + 10, mutable.getZ() + 10)
                 && (
-                    NaturalSpawner.isValidSpawnPos(SpawnPlacement.SpawnEnvironment.ON_GROUND, this.f_9827613, mutable, EntityType.f_8352723)
+                    NaturalSpawner.isValidSpawnPos(SpawnPlacement.SpawnEnvironment.ON_GROUND, this.f_9827613, mutable, EntityType.f_1709052)
                         || this.f_9827613.getBlockState(mutable.down()).getBlock() == Blocks.SNOW_LAYER && this.f_9827613.getBlockState(mutable).isAir()
                 )) {
                 return mutable;

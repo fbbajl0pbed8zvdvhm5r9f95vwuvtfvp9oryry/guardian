@@ -61,7 +61,7 @@ public class TitleScreen extends Screen {
     private int copyrightTextWidth;
     private int copyrightTextX;
     private final C_7960165 PANORAMA_LOCATIONS = new C_7960165(f_3637898);
-    private boolean f_5187789;
+    private final boolean f_5187789;
     private long f_2125159;
 
     public TitleScreen() {
@@ -292,7 +292,7 @@ public class TitleScreen extends Screen {
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, this.f_5187789 ? MathHelper.ceil(MathHelper.clamp(g, 0.0F, 1.0F)) : 1.0F);
-        blit(0, 0, 0.0F, 0.0F, 16, 128, this.width, this.height, 16.0F, 128.0F);
+        blit(0, 0, this.width, this.height, 0.0F, 0.0F, 16, 128, 16, 128);
         float h = this.f_5187789 ? MathHelper.clamp(g - 1.0F, 0.0F, 1.0F) : 1.0F;
         int n = MathHelper.ceil(h * 255.0F) << 24;
         if ((n & -67108864) != 0) {
@@ -310,7 +310,7 @@ public class TitleScreen extends Screen {
             }
 
             this.minecraft.getTextureManager().bind(EDITION_LOCATION);
-            blit(l + 88, 67, 0.0F, 0.0F, 98, 14, 128.0F, 16.0F);
+            blit(l + 88, 67, 0.0F, 0.0F, 98, 14, 128, 16);
             if (this.splashText != null) {
                 GlStateManager.pushMatrix();
                 GlStateManager.translatef(this.width / 2 + 90, 70.0F, 0.0F);

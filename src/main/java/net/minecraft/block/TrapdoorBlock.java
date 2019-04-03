@@ -97,10 +97,10 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements C_1435238 {
     protected void doWorldEvent(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos, boolean bl) {
         if (bl) {
             int i = this.material == Material.IRON ? 1037 : 1007;
-            world.doEvent(playerEntity, i, blockPos, 0);
+            world.m_7298518(playerEntity, i, blockPos, 0);
         } else {
             int j = this.material == Material.IRON ? 1036 : 1013;
-            world.doEvent(playerEntity, j, blockPos, 0);
+            world.m_7298518(playerEntity, j, blockPos, 0);
         }
     }
 

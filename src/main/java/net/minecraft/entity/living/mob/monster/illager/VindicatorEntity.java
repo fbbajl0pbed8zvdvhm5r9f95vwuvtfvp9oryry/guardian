@@ -33,6 +33,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -40,6 +41,7 @@ import net.minecraft.unmapped.C_1227692;
 import net.minecraft.unmapped.C_3095931;
 import net.minecraft.unmapped.C_3178861;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -58,6 +60,7 @@ public class VindicatorEntity extends IllagerEntity {
         super.initGoals();
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new VindicatorEntity.C_3911882(this));
+        this.goalSelector.addGoal(2, new IllagerEntity.C_9724432(this));
         this.goalSelector.addGoal(3, new C_3095931.C_3893138(this, 10.0F));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
         this.targetSelector.addGoal(1, new RevengeGoal(this, C_3095931.class).m_0133861());
@@ -68,6 +71,19 @@ public class VindicatorEntity extends IllagerEntity {
         this.goalSelector.addGoal(8, new WanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
+    }
+
+    @Override
+    protected void mobAiTick() {
+        if (!this.isNoAi()) {
+            if (((ServerWorld)this.world).m_7571392(new BlockPos(this))) {
+                ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
+            } else {
+                ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(false);
+            }
+        }
+
+        super.mobAiTick();
     }
 
     @Override
@@ -165,15 +181,10 @@ public class VindicatorEntity extends IllagerEntity {
 
     @Override
     public void m_9948230(int i, boolean bl) {
+        ItemStack itemStack = new ItemStack(Items.IRON_AXE);
         C_1227692 c_1227692 = this.m_8653670();
         int j = 1;
-        ItemStack itemStack;
-        if (i <= c_1227692.m_5663454(Difficulty.EASY)) {
-            itemStack = new ItemStack(Items.WOODEN_AXE);
-        } else if (i <= c_1227692.m_5663454(Difficulty.NORMAL)) {
-            itemStack = new ItemStack(Items.STONE_AXE);
-        } else {
-            itemStack = new ItemStack(Items.IRON_AXE);
+        if (i > c_1227692.m_5663454(Difficulty.NORMAL)) {
             j = 2;
         }
 
@@ -194,11 +205,15 @@ public class VindicatorEntity extends IllagerEntity {
         }
 
         @Override
+        public boolean shouldContinue() {
+            VindicatorEntity vindicatorEntity = (VindicatorEntity)this.mob;
+            return vindicatorEntity.m_7319228() && super.shouldContinue();
+        }
+
+        @Override
         public boolean canStart() {
             VindicatorEntity vindicatorEntity = (VindicatorEntity)this.mob;
-            Difficulty difficulty = this.mob.world.getDifficulty();
-            boolean bl = difficulty == Difficulty.NORMAL || difficulty == Difficulty.HARD;
-            return bl && vindicatorEntity.m_7319228() && super.canStart();
+            return vindicatorEntity.m_7319228() && vindicatorEntity.random.nextInt(10) == 0 && super.canStart();
         }
 
         @Override

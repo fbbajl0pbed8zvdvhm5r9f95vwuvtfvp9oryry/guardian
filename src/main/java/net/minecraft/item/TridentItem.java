@@ -65,7 +65,7 @@ public class TridentItem extends Item {
                 int k = EnchantmentHelper.getRiptideLevel(itemStack);
                 if (k <= 0 || playerEntity.isTouchingWaterOrRain()) {
                     if (!world.isClient) {
-                        itemStack.takeDamageAndBreak(1, playerEntity);
+                        itemStack.takeDamageAndBreak(1, playerEntity, playerEntityx -> playerEntityx.m_0031623(livingEntity.getHandInUse()));
                         if (k == 0) {
                             TridentEntity tridentEntity = new TridentEntity(world, playerEntity, itemStack);
                             tridentEntity.m_1897788(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 2.5F + k * 0.5F, 1.0F);
@@ -133,14 +133,14 @@ public class TridentItem extends Item {
 
     @Override
     public boolean attack(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        itemStack.takeDamageAndBreak(1, livingEntity2);
+        itemStack.takeDamageAndBreak(1, livingEntity2, livingEntityx -> livingEntityx.m_9268869(EquipmentSlot.MAIN_HAND));
         return true;
     }
 
     @Override
     public boolean mineBlock(ItemStack itemStack, World world, BlockState blockState, BlockPos blockPos, LivingEntity livingEntity) {
         if (blockState.getMiningSpeed(world, blockPos) != 0.0) {
-            itemStack.takeDamageAndBreak(2, livingEntity);
+            itemStack.takeDamageAndBreak(2, livingEntity, livingEntityx -> livingEntityx.m_9268869(EquipmentSlot.MAIN_HAND));
         }
 
         return true;

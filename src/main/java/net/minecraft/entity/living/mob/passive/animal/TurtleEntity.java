@@ -292,7 +292,7 @@ public class TurtleEntity extends AnimalEntity {
         if (this.isAlive() && this.isDiggingSand() && this.sandDiggingCounter >= 1 && this.sandDiggingCounter % 5 == 0) {
             BlockPos blockPos = new BlockPos(this);
             if (this.world.getBlockState(blockPos.down()).getBlock() == Blocks.SAND) {
-                this.world.doEvent(2001, blockPos, Block.serialize(Blocks.SAND.defaultState()));
+                this.world.m_5097261(2001, blockPos, Block.serialize(Blocks.SAND.defaultState()));
             }
         }
     }

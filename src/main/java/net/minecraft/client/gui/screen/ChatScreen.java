@@ -359,6 +359,8 @@ public class ChatScreen extends Screen {
 
     @Override
     public void render(int i, int j, float f) {
+        this.m_7812179(this.chatField);
+        this.chatField.setFocused(true);
         fill(2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.m_0462786(Integer.MIN_VALUE));
         this.chatField.render(i, j, f);
         if (this.suggestions != null) {

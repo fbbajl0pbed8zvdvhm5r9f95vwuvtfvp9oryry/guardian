@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
@@ -32,7 +33,9 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public abstract class C_3095931 extends C_4118253 {
     protected static final DataAttribute<Boolean> f_8869717 = SyncedData.registerSerializer(C_3095931.class, DataSerializers.BOOLEAN);
@@ -266,6 +269,15 @@ public abstract class C_3095931 extends C_4118253 {
         return super.takeDamage(damageSource, f);
     }
 
+    @Nullable
+    @Override
+    public EntityData initialize(
+        WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
+    ) {
+        this.m_7608998(this.getType() != EntityType.WITCH || c_6558498 != C_6558498.f_4203633);
+        return super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
+    }
+
     public abstract SoundEvent m_5837920();
 
     public class C_3893138 extends Goal {
@@ -393,7 +405,7 @@ public abstract class C_3095931 extends C_4118253 {
         @Override
         public boolean canStart() {
             this.m_5018433();
-            return this.m_5180592() && this.m_2552447();
+            return this.m_5180592() && this.m_2552447() && this.f_2322964.getAttackTarget() == null;
         }
 
         private boolean m_5180592() {
@@ -417,7 +429,9 @@ public abstract class C_3095931 extends C_4118253 {
         public boolean shouldContinue() {
             return this.f_2322964.getNavigation().isDone()
                 ? false
-                : !this.f_0036167.m_6350174(this.f_2322964.m_1784731(), this.f_2322964.m_2698934() + this.f_5491313) && !this.f_9985689;
+                : this.f_2322964.getAttackTarget() == null
+                    && !this.f_0036167.m_6350174(this.f_2322964.m_1784731(), this.f_2322964.m_2698934() + this.f_5491313)
+                    && !this.f_9985689;
         }
 
         @Override

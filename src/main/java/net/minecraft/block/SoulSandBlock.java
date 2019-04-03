@@ -39,6 +39,11 @@ public class SoulSandBlock extends Block {
     }
 
     @Override
+    public boolean isSolid(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return true;
+    }
+
+    @Override
     public int getTickRate(WorldView worldView) {
         return 20;
     }

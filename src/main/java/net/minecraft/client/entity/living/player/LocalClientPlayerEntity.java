@@ -65,6 +65,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_1412058;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.unmapped.C_2749474;
 import net.minecraft.util.math.BlockPos;
@@ -128,6 +129,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.minecraft = minecraft;
         this.dimension = DimensionType.OVERWORLD;
         this.ambientSoundHandlers.add(new AmbientUnderwaterSoundHandler(this, minecraft.getSoundManager()));
+        this.ambientSoundHandlers.add(new C_1412058(this));
     }
 
     @Override
@@ -198,23 +200,19 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     private void sendMovementToServer() {
         boolean bl = this.isSprinting();
         if (bl != this.sentSprinting) {
-            if (bl) {
-                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.START_SPRINTING));
-            } else {
-                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.STOP_SPRINTING));
-            }
-
+            PlayerMovementActionC2SPacket.Action action = bl
+                ? PlayerMovementActionC2SPacket.Action.START_SPRINTING
+                : PlayerMovementActionC2SPacket.Action.STOP_SPRINTING;
+            this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, action));
             this.sentSprinting = bl;
         }
 
-        boolean bl2 = this.isSneaking();
+        boolean bl2 = this.m_9888331();
         if (bl2 != this.sentSneaking) {
-            if (bl2) {
-                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.START_SNEAKING));
-            } else {
-                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.STOP_SNEAKING));
-            }
-
+            PlayerMovementActionC2SPacket.Action action2 = bl2
+                ? PlayerMovementActionC2SPacket.Action.START_SNEAKING
+                : PlayerMovementActionC2SPacket.Action.STOP_SNEAKING;
+            this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, action2));
             this.sentSneaking = bl2;
         }
 
@@ -587,8 +585,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.minecraft.particleManager.addEmitter(entity, ParticleTypes.ENCHANTED_HIT);
     }
 
-    @Override
-    public boolean isSneaking() {
+    public boolean m_9888331() {
         return this.input != null && this.input.sneaking;
     }
 

@@ -115,7 +115,7 @@ public class PotionEntity extends ThrownEntity implements C_5517963 {
             }
 
             int i = potion.hasInstantEffects() ? 2007 : 2002;
-            this.world.doEvent(i, new BlockPos(this), PotionUtils.getColor(itemStack));
+            this.world.m_5097261(i, new BlockPos(this), PotionUtils.getColor(itemStack));
             this.remove();
         }
     }
@@ -202,7 +202,7 @@ public class PotionEntity extends ThrownEntity implements C_5517963 {
         if (block == Blocks.FIRE) {
             this.world.extinguishFire(null, blockPos.offset(direction), direction.getOpposite());
         } else if (block == Blocks.CAMPFIRE && blockState.get(CampfireBlock.LIT)) {
-            this.world.doEvent(null, 1009, blockPos, 0);
+            this.world.m_7298518(null, 1009, blockPos, 0);
             this.world.setBlockState(blockPos, blockState.set(CampfireBlock.LIT, false));
         }
     }

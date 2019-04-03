@@ -29,13 +29,13 @@ public class C_2721768 extends C_2956943<VillagerEntity> {
     }
 
     protected void m_2832564(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
-        VillagerEntity villagerEntity2 = (VillagerEntity)villagerEntity.m_2916169().m_5688486(C_9625670.f_6235287).get();
+        VillagerEntity villagerEntity2 = (VillagerEntity)villagerEntity.m_2916169().m_4635818(C_9625670.f_6235287).get();
         C_3607982.m_9446254(villagerEntity, villagerEntity2);
         this.f_7196261 = m_7363431(villagerEntity, villagerEntity2);
     }
 
     protected void m_0616353(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
-        VillagerEntity villagerEntity2 = (VillagerEntity)villagerEntity.m_2916169().m_5688486(C_9625670.f_6235287).get();
+        VillagerEntity villagerEntity2 = (VillagerEntity)villagerEntity.m_2916169().m_4635818(C_9625670.f_6235287).get();
         if (!(villagerEntity.squaredDistanceTo(villagerEntity2) > 5.0)) {
             C_3607982.m_9446254(villagerEntity, villagerEntity2);
             villagerEntity.m_4258222(villagerEntity2, l);

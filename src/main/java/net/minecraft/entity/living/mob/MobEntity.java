@@ -629,6 +629,10 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public int getMaxHeadRotation() {
+        return 75;
+    }
+
+    public int m_7377430() {
         return 10;
     }
 
@@ -1053,12 +1057,6 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void m_5473890(int i) {
-        this.f_5986856 = i;
-        this.detachLeash(false, false);
-    }
-
     @Override
     public boolean startRiding(Entity entity, boolean bl) {
         boolean bl2 = super.startRiding(entity, bl);
@@ -1067,6 +1065,12 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         return bl2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void m_5473890(int i) {
+        this.f_5986856 = i;
+        this.detachLeash(false, false);
     }
 
     private void readLeashNbt() {

@@ -212,7 +212,7 @@ public interface DispenseBehavior {
 
             @Override
             protected void playSound(IBlockSource iBlockSource) {
-                iBlockSource.getWorld().doEvent(1004, iBlockSource.getPos(), 0);
+                iBlockSource.getWorld().m_5097261(1004, iBlockSource.getPos(), 0);
             }
         });
         DispenserBlock.registerDispenseBehavior(Items.FIRE_CHARGE, new DispenseItemBehavior() {
@@ -235,7 +235,7 @@ public interface DispenseBehavior {
 
             @Override
             protected void playSound(IBlockSource iBlockSource) {
-                iBlockSource.getWorld().doEvent(1018, iBlockSource.getPos(), 0);
+                iBlockSource.getWorld().m_5097261(1018, iBlockSource.getPos(), 0);
             }
         });
         DispenserBlock.registerDispenseBehavior(Items.OAK_BOAT, new C_1885843(BoatEntity.Type.OAK));
@@ -331,7 +331,7 @@ public interface DispenseBehavior {
                 if (!BoneMealItem.growPlant(itemStack, world, blockPos) && !BoneMealItem.growUnderwaterPlant(itemStack, world, blockPos, null)) {
                     this.f_5195164 = false;
                 } else if (!world.isClient) {
-                    world.doEvent(2005, blockPos, 0);
+                    world.m_5097261(2005, blockPos, 0);
                 }
 
                 return itemStack;

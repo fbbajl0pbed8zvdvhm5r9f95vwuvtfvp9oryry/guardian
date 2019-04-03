@@ -236,10 +236,6 @@ public abstract class C_1166271 {
         return this.f_5745511.f_9862790.size();
     }
 
-    public boolean m_6735701(SectionPos sectionPos) {
-        return this.f_3474491.m_3448744(sectionPos.toLong()) <= 16;
-    }
-
     class C_0165189 extends C_2806874 {
         protected final Long2ByteMap f_9862790 = new Long2ByteOpenHashMap();
         protected final int f_2141366;

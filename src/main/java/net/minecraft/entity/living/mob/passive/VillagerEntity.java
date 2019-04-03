@@ -104,7 +104,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     private final C_6595028 f_9811297 = new C_6595028();
     private long f_0249612;
     private int f_5691135;
-    private long f_2179112 = 0L;
+    private long f_2179112;
     private static final ImmutableList<C_9625670<?>> f_4269743 = ImmutableList.of(
         C_9625670.f_7187062,
         C_9625670.f_0201124,
@@ -256,6 +256,14 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (this.m_0078440() > 0) {
+            this.m_0759979(this.m_0078440() - 1);
+        }
+    }
+
+    @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         boolean bl = itemStack.getItem() == Items.NAME_TAG;
@@ -264,12 +272,13 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
             return true;
         }
 
-        if (itemStack.getItem() != Items.VILLAGER_SPAWN_EGG && this.isAlive() && !this.m_5865958() && !this.isBaby()) {
+        if (itemStack.getItem() != Items.VILLAGER_SPAWN_EGG && this.isAlive() && !this.m_5865958() && !this.isBaby() && !this.isSleeping()) {
             if (interactionHand == InteractionHand.MAIN_HAND) {
                 playerEntity.incrementStat(Stats.TALKED_TO_VILLAGER);
             }
 
             if (this.getOffers().isEmpty()) {
+                this.m_5835317();
                 return super.interactMob(playerEntity, interactionHand);
             }
 
@@ -281,6 +290,11 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         } else {
             return super.interactMob(playerEntity, interactionHand);
         }
+    }
+
+    private void m_5835317() {
+        this.m_0759979(40);
+        this.playSound(SoundEvents.ENTITY_VILLAGER_NO, this.getSoundVolume(), this.getSoundPitch());
     }
 
     private void m_9071118(PlayerEntity playerEntity) {
@@ -459,7 +473,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     public void m_6232024(C_9625670<C_9000156> c_9625670) {
         if (this.world instanceof ServerWorld) {
             MinecraftServer minecraftServer = ((ServerWorld)this.world).getServer();
-            this.f_0165905.m_5688486(c_9625670).ifPresent(c_9000156 -> {
+            this.f_0165905.m_4635818(c_9625670).ifPresent(c_9000156 -> {
                 ServerWorld serverWorld = minecraftServer.getWorld(c_9000156.m_2762688());
                 C_6863048 c_6863048 = serverWorld.m_4612032();
                 Optional<C_4402181> optional = c_6863048.m_3584198(c_9000156.m_3536034());
@@ -676,7 +690,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     private void m_8575550() {
         C_8673367 c_8673367 = this.m_4252004();
         if (c_8673367.m_9965113() != C_2686800.f_1799754 && c_8673367.m_9965113() != C_2686800.f_8773640) {
-            Optional<VillagerEntity.C_6449768> optional = this.m_2916169().m_5688486(C_9625670.f_9317649);
+            Optional<VillagerEntity.C_6449768> optional = this.m_2916169().m_4635818(C_9625670.f_9317649);
             if (optional.isPresent()) {
                 if (optional.get().m_8356096(this.world.getTime())) {
                     LivingEntity livingEntity = this.getAttacker();
@@ -786,7 +800,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     @Override
     public void startSleeping(BlockPos blockPos) {
         super.startSleeping(blockPos);
-        VillagerEntity.C_6449768 c_6449768 = this.m_2916169().m_5688486(C_9625670.f_9317649).orElseGet(VillagerEntity.C_6449768::new);
+        VillagerEntity.C_6449768 c_6449768 = this.m_2916169().m_4635818(C_9625670.f_9317649).orElseGet(VillagerEntity.C_6449768::new);
         c_6449768.m_2030895(this.world.getTime());
         this.f_0165905.m_4814735(C_9625670.f_9317649, c_6449768);
     }

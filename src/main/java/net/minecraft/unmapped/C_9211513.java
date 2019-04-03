@@ -51,10 +51,20 @@ public class C_9211513 extends TempleFeature<C_8814697> {
             }
 
             Biome biome = abstractChunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9));
-            return abstractChunkGenerator.m_6816261(biome, Feature.f_1389645);
-        } else {
-            return false;
+            if (abstractChunkGenerator.m_6816261(biome, Feature.f_1389645)) {
+                for (int m = i - 10; m <= i + 10; m++) {
+                    for (int n = j - 10; n <= j + 10; n++) {
+                        if (Feature.VILLAGE.isFeatureChunk(abstractChunkGenerator, random, m, n)) {
+                            return false;
+                        }
+                    }
+                }
+
+                return true;
+            }
         }
+
+        return false;
     }
 
     @Override

@@ -74,12 +74,12 @@ public class C_1006859 extends C_2956943<VillagerEntity> {
     }
 
     private VillagerEntity m_6562058(VillagerEntity villagerEntity) {
-        return villagerEntity.m_2916169().m_5688486(C_9625670.f_8181158).get();
+        return villagerEntity.m_2916169().m_4635818(C_9625670.f_8181158).get();
     }
 
     private boolean m_8922873(VillagerEntity villagerEntity) {
         C_9009409<VillagerEntity> c_9009409 = villagerEntity.m_2916169();
-        if (!c_9009409.m_5688486(C_9625670.f_8181158).isPresent()) {
+        if (!c_9009409.m_4635818(C_9625670.f_8181158).isPresent()) {
             return false;
         }
 

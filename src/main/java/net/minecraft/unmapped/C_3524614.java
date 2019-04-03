@@ -21,7 +21,7 @@ public class C_3524614 extends C_2956943<PathFinderMobEntity> {
     }
 
     protected boolean m_0488171(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity) {
-        Optional<C_9000156> optional = pathFinderMobEntity.m_2916169().m_5688486(this.f_5982356);
+        Optional<C_9000156> optional = pathFinderMobEntity.m_2916169().m_4635818(this.f_5982356);
         return optional.isPresent()
             && Objects.equals(serverWorld.getDimension().getType(), optional.get().m_2762688())
             && optional.get().m_3536034().m_6350174(pathFinderMobEntity.m_1784731(), this.f_5045128);

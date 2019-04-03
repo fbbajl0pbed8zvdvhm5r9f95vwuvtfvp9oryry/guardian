@@ -127,16 +127,6 @@ public class ClientPlayerInteractionManager {
         }
 
         this.target = new BlockPos(this.target.getX(), -1, this.target.getZ());
-        if (!this.gameMode.isCreative()) {
-            ItemStack itemStack2 = this.minecraft.player.getItemInMainHand();
-            if (!itemStack2.isEmpty()) {
-                itemStack2.mineBlock(world, blockState, blockPos, this.minecraft.player);
-                if (itemStack2.isEmpty()) {
-                    this.minecraft.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                }
-            }
-        }
-
         return bl;
     }
 
@@ -317,7 +307,7 @@ public class ClientPlayerInteractionManager {
 
         this.networkHandler.sendPacket(new PlayerUseBlockC2SPacket(interactionHand, blockHitResult));
         if (!itemStack.isEmpty() && !localClientPlayerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
-            ItemUseContext itemUseContext = new ItemUseContext(localClientPlayerEntity, localClientPlayerEntity.getItemInHand(interactionHand), blockHitResult);
+            ItemUseContext itemUseContext = new ItemUseContext(localClientPlayerEntity, interactionHand, blockHitResult);
             InteractionResult interactionResult;
             if (this.gameMode.isCreative()) {
                 int i = itemStack.getSize();

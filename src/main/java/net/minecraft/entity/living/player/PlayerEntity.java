@@ -19,8 +19,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.BubbleColumnBlock;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.JigsawBlockEntity;
@@ -141,7 +139,6 @@ public abstract class PlayerEntity extends LivingEntity {
     public double capeY;
     public double capeZ;
     private int sleepingTime;
-    private boolean f_7923837;
     protected boolean isSubmergedInWater;
     private BlockPos spawnPoint;
     private boolean respawnForced;
@@ -218,7 +215,6 @@ public abstract class PlayerEntity extends LivingEntity {
             }
         }
 
-        this.m_7885375();
         this.updateWaterSubmersion();
         super.tick();
         if (!this.world.isClient && this.menu != null && !this.menu.isValid(this)) {
@@ -285,24 +281,6 @@ public abstract class PlayerEntity extends LivingEntity {
         return new ItemCooldownManager();
     }
 
-    private void m_7885375() {
-        BlockState blockState = this.world.containsBlock(this.getShape().grown(0.0, -0.4F, 0.0).contract(0.001), Blocks.BUBBLE_COLUMN);
-        if (blockState != null) {
-            if (!this.f_7923837 && !this.firstTick && blockState.getBlock() == Blocks.BUBBLE_COLUMN && !this.isSpectator()) {
-                boolean bl = blockState.get(BubbleColumnBlock.DRAG);
-                if (bl) {
-                    this.world.playSound(this.x, this.y, this.z, SoundEvents.BLOCK_BUBBLE_COLUMN_WHIRLPOOL_INSIDE, this.getSoundCategory(), 1.0F, 1.0F, false);
-                } else {
-                    this.world.playSound(this.x, this.y, this.z, SoundEvents.BLOCK_BUBBLE_COLUMN_UPWARDS_INSIDE, this.getSoundCategory(), 1.0F, 1.0F, false);
-                }
-            }
-
-            this.f_7923837 = true;
-        } else {
-            this.f_7923837 = false;
-        }
-    }
-
     private void updateCapeAngles() {
         this.lastCapeX = this.capeX;
         this.lastCapeY = this.capeY;
@@ -362,15 +340,16 @@ public abstract class PlayerEntity extends LivingEntity {
             c_7147563 = C_7147563.f_1911355;
         }
 
-        C_7147563 c_71475637 = this.m_8104683();
-        if (c_71475637 != c_7147563) {
-            C_9864909 c_9864909 = this.m_7463743(c_7147563);
-            Box box = this.getShape();
-            box = new Box(box.minX, box.minY, box.minZ, box.minX + c_9864909.f_1239645, box.minY + c_9864909.f_2243091, box.minZ + c_9864909.f_1239645);
-            if (this.world.hasNoCollisions(this, box)) {
-                this.m_4281816(c_7147563);
-            }
+        C_7147563 c_71475637;
+        if (this.isSpectator() || this.m_9352417(c_7147563)) {
+            c_71475637 = c_7147563;
+        } else if (this.m_9352417(C_7147563.f_9456940)) {
+            c_71475637 = C_7147563.f_9456940;
+        } else {
+            c_71475637 = C_7147563.f_8867101;
         }
+
+        this.m_4281816(c_71475637);
     }
 
     @Override
@@ -875,9 +854,9 @@ public abstract class PlayerEntity extends LivingEntity {
     protected void damageShield(float f) {
         if (f >= 3.0F && this.itemInUse.getItem() == Items.SHIELD) {
             int i = 1 + MathHelper.floor(f);
-            this.itemInUse.takeDamageAndBreak(i, this);
+            InteractionHand interactionHand = this.getHandInUse();
+            this.itemInUse.takeDamageAndBreak(i, this, playerEntity -> playerEntity.m_0031623(interactionHand));
             if (this.itemInUse.isEmpty()) {
-                InteractionHand interactionHand = this.getHandInUse();
                 if (interactionHand == InteractionHand.MAIN_HAND) {
                     this.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.EMPTY);
                 } else {
@@ -1135,7 +1114,7 @@ public abstract class PlayerEntity extends LivingEntity {
                             entity2 = ((EnderDragonPart)entity).dragon;
                         }
 
-                        if (!itemStack2.isEmpty() && entity2 instanceof LivingEntity) {
+                        if (!this.world.isClient && !itemStack2.isEmpty() && entity2 instanceof LivingEntity) {
                             itemStack2.attack((LivingEntity)entity2, this);
                             if (itemStack2.isEmpty()) {
                                 this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);

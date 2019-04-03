@@ -46,6 +46,16 @@ public enum EquipmentSlot {
         throw new IllegalArgumentException("Invalid slot '" + string + "'");
     }
 
+    public static EquipmentSlot m_8818577(EquipmentSlot.Type type, int i) {
+        for (EquipmentSlot equipmentSlot : values()) {
+            if (equipmentSlot.getType() == type && equipmentSlot.getId() == i) {
+                return equipmentSlot;
+            }
+        }
+
+        throw new IllegalArgumentException("Invalid slot '" + type + "': " + i);
+    }
+
     public enum Type {
         HAND,
         ARMOR;

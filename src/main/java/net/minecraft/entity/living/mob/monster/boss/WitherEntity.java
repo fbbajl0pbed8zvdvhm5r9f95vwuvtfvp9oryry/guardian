@@ -334,7 +334,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
                     }
 
                     if (bl) {
-                        this.world.doEvent(null, 1022, new BlockPos(this), 0);
+                        this.world.m_7298518(null, 1022, new BlockPos(this), 0);
                     }
                 }
             }
@@ -414,7 +414,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     private void shootSkullAt(int i, double d, double e, double f, boolean bl) {
-        this.world.doEvent(null, 1024, new BlockPos(this), 0);
+        this.world.m_7298518(null, 1024, new BlockPos(this), 0);
         double g = this.getHeadX(i);
         double h = this.getHeadY(i);
         double j = this.getHeadZ(i);

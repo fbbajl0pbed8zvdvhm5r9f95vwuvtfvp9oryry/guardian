@@ -31,7 +31,7 @@ public enum DragonRespawnStage {
         public void tick(ServerWorld serverWorld, DragonFight dragonFight, List<EnderCrystalEntity> list, int i, BlockPos blockPos) {
             if (i < 100) {
                 if (i == 0 || i == 50 || i == 51 || i == 52 || i >= 95) {
-                    serverWorld.doEvent(3001, new BlockPos(0, 128, 0), 0);
+                    serverWorld.m_5097261(3001, new BlockPos(0, 128, 0), 0);
                 }
             } else {
                 dragonFight.setRespawnStage(SUMMONING_PILLARS);
@@ -97,13 +97,13 @@ public enum DragonRespawnStage {
                     enderCrystalEntity.remove();
                 }
             } else if (i >= 80) {
-                serverWorld.doEvent(3001, new BlockPos(0, 128, 0), 0);
+                serverWorld.m_5097261(3001, new BlockPos(0, 128, 0), 0);
             } else if (i == 0) {
                 for (EnderCrystalEntity enderCrystalEntity2 : list) {
                     enderCrystalEntity2.setBeamTarget(new BlockPos(0, 128, 0));
                 }
             } else if (i < 5) {
-                serverWorld.doEvent(3001, new BlockPos(0, 128, 0), 0);
+                serverWorld.m_5097261(3001, new BlockPos(0, 128, 0), 0);
             }
         }
     },

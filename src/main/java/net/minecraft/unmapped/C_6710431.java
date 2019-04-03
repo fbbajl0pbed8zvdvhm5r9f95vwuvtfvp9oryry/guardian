@@ -7,7 +7,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -501,7 +500,7 @@ public class C_6710431 extends AnimalEntity {
             if (this.m_2799996() && this.world.random.nextFloat() < 0.2F) {
                 BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
                 BlockState blockState = this.world.getBlockState(blockPos);
-                this.world.doEvent(2001, blockPos, Block.serialize(blockState));
+                this.world.m_5097261(2001, blockPos, Block.serialize(blockState));
             }
         }
 
@@ -769,19 +768,7 @@ public class C_6710431 extends AnimalEntity {
         @Override
         public void tick() {
             if (!C_6710431.this.isSleeping()) {
-                if (this.active) {
-                    this.active = false;
-                    double d = this.lookX - this.mob.x;
-                    double e = this.lookY - (this.mob.y + this.mob.getEyeHeight());
-                    double f = this.lookZ - this.mob.z;
-                    double g = MathHelper.sqrt(d * d + f * f);
-                    float h = (float)(MathHelper.fastAtan2(f, d) * 180.0F / (float)Math.PI) - 90.0F;
-                    float i = (float)(-(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI));
-                    this.mob.pitch = this.clampAndWrapAngle(this.mob.pitch, i, this.pitch);
-                    this.mob.headYaw = this.clampAndWrapAngle(this.mob.headYaw, h, this.yaw);
-                } else {
-                    this.mob.headYaw = this.clampAndWrapAngle(this.mob.headYaw, this.mob.bodyYaw, 10.0F);
-                }
+                super.tick();
             }
         }
     }
@@ -1339,10 +1326,10 @@ public class C_6710431 extends AnimalEntity {
                 c_6710431.setBreedingAge(-24000);
                 c_6710431.setPositionAndAngles(this.animal.x, this.animal.y, this.animal.z, 0.0F, 0.0F);
                 this.world.addEntity(c_6710431);
-                Random random = this.animal.getRandom();
-                this.m_4238842(random);
+                this.world.doEntityEvent(this.animal, (byte)18);
                 if (this.world.getGameRules().getBoolean("doMobLoot")) {
-                    this.world.addEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, random.nextInt(7) + 1));
+                    this.world
+                        .addEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, this.animal.getRandom().nextInt(7) + 1));
                 }
             }
         }

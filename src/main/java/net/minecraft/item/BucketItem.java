@@ -43,49 +43,49 @@ public class BucketItem extends Item {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
-        if (hitResult.getType() == HitResult.Type.BLOCK) {
-            BlockHitResult blockHitResult = (BlockHitResult)hitResult;
-            BlockPos blockPos = blockHitResult.getPos();
-            if (!world.canModify(playerEntity, blockPos) || !playerEntity.canUseItemOn(blockPos, blockHitResult.getFace(), itemStack)) {
-                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-            }
-
-            if (this.liquid == Fluids.EMPTY) {
-                BlockState blockState = world.getBlockState(blockPos);
-                if (blockState.getBlock() instanceof Bucketable) {
-                    Fluid fluid = ((Bucketable)blockState.getBlock()).takeLiquid(world, blockPos, blockState);
-                    if (fluid != Fluids.EMPTY) {
-                        playerEntity.incrementStat(Stats.USED.get(this));
-                        playerEntity.playSound(fluid.is(FluidTags.LAVA) ? SoundEvents.ITEM_BUCKET_FILL_LAVA : SoundEvents.ITEM_BUCKET_FILL, 1.0F, 1.0F);
-                        ItemStack itemStack2 = this.fill(itemStack, playerEntity, fluid.asItem());
-                        if (!world.isClient) {
-                            CriterionTriggers.FILLED_BUCKET.run((ServerPlayerEntity)playerEntity, new ItemStack(fluid.asItem()));
-                        }
-
-                        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack2);
-                    }
-                }
-
-                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-            } else {
-                BlockState blockState2 = world.getBlockState(blockPos);
-                BlockPos blockPos2 = blockState2.getBlock() instanceof LiquidBlockContainer
-                    ? blockPos
-                    : blockHitResult.getPos().offset(blockHitResult.getFace());
-                if (this.place(playerEntity, world, blockPos2, blockHitResult)) {
-                    this.afterPlacement(world, itemStack, blockPos2);
-                    if (playerEntity instanceof ServerPlayerEntity) {
-                        CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos2, itemStack);
-                    }
-
-                    playerEntity.incrementStat(Stats.USED.get(this));
-                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.getItemAfterPlacement(itemStack, playerEntity));
-                } else {
-                    return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-                }
-            }
-        } else {
+        if (hitResult.getType() != HitResult.Type.BLOCK) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
+        }
+
+        BlockHitResult blockHitResult = (BlockHitResult)hitResult;
+        BlockPos blockPos = blockHitResult.getPos();
+        if (!world.canModify(playerEntity, blockPos) || !playerEntity.canUseItemOn(blockPos, blockHitResult.getFace(), itemStack)) {
+            return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+        }
+
+        if (this.liquid == Fluids.EMPTY) {
+            BlockState blockState = world.getBlockState(blockPos);
+            if (blockState.getBlock() instanceof Bucketable) {
+                Fluid fluid = ((Bucketable)blockState.getBlock()).takeLiquid(world, blockPos, blockState);
+                if (fluid != Fluids.EMPTY) {
+                    playerEntity.incrementStat(Stats.USED.get(this));
+                    playerEntity.playSound(fluid.is(FluidTags.LAVA) ? SoundEvents.ITEM_BUCKET_FILL_LAVA : SoundEvents.ITEM_BUCKET_FILL, 1.0F, 1.0F);
+                    ItemStack itemStack2 = this.fill(itemStack, playerEntity, fluid.asItem());
+                    if (!world.isClient) {
+                        CriterionTriggers.FILLED_BUCKET.run((ServerPlayerEntity)playerEntity, new ItemStack(fluid.asItem()));
+                    }
+
+                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack2);
+                }
+            }
+
+            return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+        } else {
+            BlockState blockState2 = world.getBlockState(blockPos);
+            BlockPos blockPos2 = blockState2.getBlock() instanceof LiquidBlockContainer && this.liquid == Fluids.WATER
+                ? blockPos
+                : blockHitResult.getPos().offset(blockHitResult.getFace());
+            if (this.place(playerEntity, world, blockPos2, blockHitResult)) {
+                this.afterPlacement(world, itemStack, blockPos2);
+                if (playerEntity instanceof ServerPlayerEntity) {
+                    CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos2, itemStack);
+                }
+
+                playerEntity.incrementStat(Stats.USED.get(this));
+                return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.getItemAfterPlacement(itemStack, playerEntity));
+            } else {
+                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+            }
         }
     }
 
@@ -143,7 +143,7 @@ public class BucketItem extends Item {
                 for (int l = 0; l < 8; l++) {
                     world.addParticle(ParticleTypes.LARGE_SMOKE, i + Math.random(), j + Math.random(), k + Math.random(), 0.0, 0.0, 0.0);
                 }
-            } else if (blockState.getBlock() instanceof LiquidBlockContainer) {
+            } else if (blockState.getBlock() instanceof LiquidBlockContainer && this.liquid == Fluids.WATER) {
                 if (((LiquidBlockContainer)blockState.getBlock()).placeLiquid(world, blockPos, blockState, ((FlowingFluid)this.liquid).asSource(false))) {
                     this.playEmptySound(playerEntity, world, blockPos);
                 }

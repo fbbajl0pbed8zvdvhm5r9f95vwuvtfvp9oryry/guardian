@@ -145,6 +145,11 @@ public abstract class CommandBlockMinecartScreen extends Screen {
             return true;
         }
 
+        if (this.getFocused() == this.input && i == 258) {
+            this.m_2908966();
+            return true;
+        }
+
         if (super.keyPressed(i, j, k)) {
             return true;
         }

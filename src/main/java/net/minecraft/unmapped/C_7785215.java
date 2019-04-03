@@ -86,17 +86,17 @@ public class C_7785215 extends C_2956943<PathFinderMobEntity> {
     }
 
     private List<LivingEntity> m_2005182(PathFinderMobEntity pathFinderMobEntity) {
-        return pathFinderMobEntity.m_2916169().m_5688486(C_9625670.f_2495080).get();
+        return pathFinderMobEntity.m_2916169().m_4635818(C_9625670.f_2495080).get();
     }
 
     private LivingEntity m_3288958(LivingEntity livingEntity) {
-        return livingEntity.m_2916169().m_5688486(C_9625670.f_6235287).get();
+        return livingEntity.m_2916169().m_4635818(C_9625670.f_6235287).get();
     }
 
     @Nullable
     private LivingEntity m_0329802(LivingEntity livingEntity) {
         return livingEntity.m_2916169()
-            .m_5688486(C_9625670.f_2495080)
+            .m_4635818(C_9625670.f_2495080)
             .get()
             .stream()
             .filter(livingEntity2 -> this.m_9362355(livingEntity, livingEntity2))
@@ -105,11 +105,11 @@ public class C_7785215 extends C_2956943<PathFinderMobEntity> {
     }
 
     private boolean m_4683002(LivingEntity livingEntity) {
-        return livingEntity.m_2916169().m_5688486(C_9625670.f_6235287).isPresent();
+        return livingEntity.m_2916169().m_4635818(C_9625670.f_6235287).isPresent();
     }
 
     private boolean m_9362355(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return livingEntity2.m_2916169().m_5688486(C_9625670.f_6235287).filter(livingEntity2x -> livingEntity2x == livingEntity).isPresent();
+        return livingEntity2.m_2916169().m_4635818(C_9625670.f_6235287).filter(livingEntity2x -> livingEntity2x == livingEntity).isPresent();
     }
 
     private boolean m_3504434(PathFinderMobEntity pathFinderMobEntity) {

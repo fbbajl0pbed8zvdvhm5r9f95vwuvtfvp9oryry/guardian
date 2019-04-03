@@ -136,7 +136,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen<EnchantingTableMe
         for (int r = 0; r < 3; r++) {
             int s = k + 60;
             int t = s + 20;
-            this.blitOffset = 0.0F;
+            this.blitOffset = 0;
             this.minecraft.getTextureManager().bind(MENU_LOCATION);
             int u = this.menu.enchantingCosts[r];
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);

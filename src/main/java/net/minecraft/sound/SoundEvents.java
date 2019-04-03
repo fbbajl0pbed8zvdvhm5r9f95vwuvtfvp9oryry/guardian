@@ -75,9 +75,9 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_BREWING_STAND_BREW = m_5166394("block.brewing_stand.brew");
     public static final SoundEvent BLOCK_BUBBLE_COLUMN_BUBBLE_POP = m_5166394("block.bubble_column.bubble_pop");
     public static final SoundEvent BLOCK_BUBBLE_COLUMN_UPWARDS_AMBIENT = m_5166394("block.bubble_column.upwards_ambient");
-    public static final SoundEvent BLOCK_BUBBLE_COLUMN_UPWARDS_INSIDE = m_5166394("block.bubble_column.upwards_inside");
+    public static final SoundEvent f_4090901 = m_5166394("block.bubble_column.upwards_inside");
     public static final SoundEvent BLOCK_BUBBLE_COLUMN_WHIRLPOOL_AMBIENT = m_5166394("block.bubble_column.whirlpool_ambient");
-    public static final SoundEvent BLOCK_BUBBLE_COLUMN_WHIRLPOOL_INSIDE = m_5166394("block.bubble_column.whirlpool_inside");
+    public static final SoundEvent f_4091034 = m_5166394("block.bubble_column.whirlpool_inside");
     public static final SoundEvent ITEM_BUCKET_EMPTY = m_5166394("item.bucket.empty");
     public static final SoundEvent ITEM_BUCKET_EMPTY_FISH = m_5166394("item.bucket.empty_fish");
     public static final SoundEvent ITEM_BUCKET_EMPTY_LAVA = m_5166394("item.bucket.empty_lava");
@@ -203,7 +203,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_ENDERMITE_STEP = m_5166394("entity.endermite.step");
     public static final SoundEvent ENTITY_ENDERPEARL_THROW = m_5166394("entity.ender_pearl.throw");
     public static final SoundEvent BLOCK_END_GATEWAY_SPAWN = m_5166394("block.end_gateway.spawn");
-    public static final SoundEvent BLOCK_END_PORTAL_FRAME_FILL = m_5166394("block.end_portal_frame.fill");
+    public static final SoundEvent f_6736726 = m_5166394("block.end_portal_frame.fill");
     public static final SoundEvent BLOCK_END_PORTAL_SPAWN = m_5166394("block.end_portal.spawn");
     public static final SoundEvent ENTITY_EVOCATION_ILLAGER_AMBIENT = m_5166394("entity.evoker.ambient");
     public static final SoundEvent ENTITY_EVOCATION_ILLAGER_CAST_SPELL = m_5166394("entity.evoker.cast_spell");
@@ -359,7 +359,7 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_LANTERN_PLACE = m_5166394("block.lantern.place");
     public static final SoundEvent BLOCK_LANTERN_STEP = m_5166394("block.lantern.step");
     public static final SoundEvent BLOCK_LAVA_AMBIENT = m_5166394("block.lava.ambient");
-    public static final SoundEvent BLOCK_LAVA_EXTINGUISH = m_5166394("block.lava.extinguish");
+    public static final SoundEvent f_5880519 = m_5166394("block.lava.extinguish");
     public static final SoundEvent BLOCK_LAVA_POP = m_5166394("block.lava.pop");
     public static final SoundEvent ENTITY_LEASHKNOT_BREAK = m_5166394("entity.leash_knot.break");
     public static final SoundEvent ENTITY_LEASHKNOT_PLACE = m_5166394("entity.leash_knot.place");
@@ -550,7 +550,7 @@ public class SoundEvents {
     public static final SoundEvent RECORD_STRAD = m_5166394("music_disc.strad");
     public static final SoundEvent RECORD_WAIT = m_5166394("music_disc.wait");
     public static final SoundEvent RECORD_WARD = m_5166394("music_disc.ward");
-    public static final SoundEvent BLOCK_REDSTONE_TORCH_BURNOUT = m_5166394("block.redstone_torch.burnout");
+    public static final SoundEvent f_8824735 = m_5166394("block.redstone_torch.burnout");
     public static final SoundEvent ENTITY_SALMON_AMBIENT = m_5166394("entity.salmon.ambient");
     public static final SoundEvent ENTITY_SALMON_DEATH = m_5166394("entity.salmon.death");
     public static final SoundEvent ENTITY_SALMON_FLOP = m_5166394("entity.salmon.flop");

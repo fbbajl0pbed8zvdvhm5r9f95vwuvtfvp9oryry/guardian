@@ -47,13 +47,13 @@ public class C_8192513 implements C_9126287 {
 
     public void m_5300077() {
         this.f_8289691 = true;
+        this.f_5317867.clear();
     }
 
     @Override
     public void m_1844557() {
         this.f_8289691 = false;
         this.f_2431516.m_1844557();
-        this.f_5317867.clear();
     }
 
     public int m_7797441() {

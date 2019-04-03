@@ -79,7 +79,6 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
         EntityType.SPIDER,
         EntityType.ZOMBIE_PIGMAN,
         EntityType.ENDERMAN,
-        EntityType.POLAR_BEAR,
         EntityType.BLAZE,
         EntityType.CREEPER,
         EntityType.EVOCATION_ILLAGER,

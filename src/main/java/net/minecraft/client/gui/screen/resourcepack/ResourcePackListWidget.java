@@ -111,7 +111,7 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
 
             this.m_7449834();
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GuiElement.blit(k, j, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+            GuiElement.blit(k, j, 0.0F, 0.0F, 32, 32, 32, 32);
             String string = this.m_1931042();
             String string2 = this.m_5775309();
             if (this.m_0276493() && (this.f_3026498.options.touchscreen || bl)) {
@@ -127,32 +127,32 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
 
                 if (this.m_2161682()) {
                     if (p < 32) {
-                        GuiElement.blit(k, j, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(k, j, 0.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        GuiElement.blit(k, j, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.blit(k, j, 0.0F, 0.0F, 32, 32, 256, 256);
                     }
                 } else {
                     if (this.m_3633685()) {
                         if (p < 16) {
-                            GuiElement.blit(k, j, 32.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                            GuiElement.blit(k, j, 32.0F, 32.0F, 32, 32, 256, 256);
                         } else {
-                            GuiElement.blit(k, j, 32.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                            GuiElement.blit(k, j, 32.0F, 0.0F, 32, 32, 256, 256);
                         }
                     }
 
                     if (this.m_3259736()) {
                         if (p < 32 && p > 16 && q < 16) {
-                            GuiElement.blit(k, j, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                            GuiElement.blit(k, j, 96.0F, 32.0F, 32, 32, 256, 256);
                         } else {
-                            GuiElement.blit(k, j, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                            GuiElement.blit(k, j, 96.0F, 0.0F, 32, 32, 256, 256);
                         }
                     }
 
                     if (this.m_0439693()) {
                         if (p < 32 && p > 16 && q > 16) {
-                            GuiElement.blit(k, j, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                            GuiElement.blit(k, j, 64.0F, 32.0F, 32, 32, 256, 256);
                         } else {
-                            GuiElement.blit(k, j, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                            GuiElement.blit(k, j, 64.0F, 0.0F, 32, 32, 256, 256);
                         }
                     }
                 }

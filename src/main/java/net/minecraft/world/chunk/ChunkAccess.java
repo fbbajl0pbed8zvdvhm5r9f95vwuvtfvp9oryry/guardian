@@ -62,13 +62,13 @@ public interface ChunkAccess extends C_0983367 {
 
     default int m_8277564(BlockPos blockPos, int i, boolean bl) {
         C_5079592 c_5079592 = this.m_2343296();
-        if (c_5079592 == null) {
+        if (c_5079592 != null && this.getStatus().isAtLeast(ChunkStatus.LIGHTED)) {
+            int j = bl ? c_5079592.m_5433833(LightType.SKY).m_7382250(blockPos) - i : 0;
+            int k = c_5079592.m_5433833(LightType.BLOCK).m_7382250(blockPos);
+            return Math.max(k, j);
+        } else {
             return 0;
         }
-
-        int j = bl ? c_5079592.m_5433833(LightType.SKY).m_7382250(blockPos) - i : 0;
-        int k = c_5079592.m_5433833(LightType.BLOCK).m_7382250(blockPos);
-        return Math.max(k, j);
     }
 
     Collection<Entry<HeightMap.Type, HeightMap>> getHeightMapTypes();

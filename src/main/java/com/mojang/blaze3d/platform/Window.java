@@ -10,6 +10,7 @@ import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.options.Option;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.PointerBuffer;
@@ -204,7 +205,9 @@ public final class Window implements AutoCloseable {
     }
 
     private void findBestMonitor() {
+        Monitor monitor = this.monitor;
         this.monitor = this.screenManager.findBestMonitor(this);
+        Option.f_5179422.setMaxValue(this.monitor.getModeCount());
     }
 
     private void onMove(long l, int i, int j) {

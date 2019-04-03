@@ -7,18 +7,24 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
-import net.minecraft.util.HttpUtil;
+import net.minecraft.unmapped.C_5322126;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
-public class BeaconBlock extends BlockWithBlockEntity {
+public class BeaconBlock extends BlockWithBlockEntity implements C_5322126 {
     public BeaconBlock(Block.Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public DyeColor m_6402304() {
+        return DyeColor.WHITE;
     }
 
     @Override
@@ -66,28 +72,6 @@ public class BeaconBlock extends BlockWithBlockEntity {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
-    }
-
-    public static void updateBeam(World world, BlockPos blockPos) {
-        HttpUtil.DOWNLOAD_THREAD_FACTORY.submit(() -> {
-            for (int i = blockPos.getY() - 1; i >= 0; i--) {
-                BlockPos blockPos2 = new BlockPos(blockPos.getX(), i, blockPos.getZ());
-                if (!world.hasSkyAccess(blockPos2)) {
-                    break;
-                }
-
-                BlockState blockState = world.getBlockState(blockPos2);
-                if (blockState.getBlock() == Blocks.BEACON) {
-                    world.getServer().execute(() -> {
-                        BlockEntity blockEntity = world.getBlockEntity(blockPos2);
-                        if (blockEntity instanceof BeaconBlockEntity) {
-                            ((BeaconBlockEntity)blockEntity).update();
-                            world.addBlockEvent(blockPos2, Blocks.BEACON, 1, 0);
-                        }
-                    });
-                }
-            }
-        });
     }
 }
 

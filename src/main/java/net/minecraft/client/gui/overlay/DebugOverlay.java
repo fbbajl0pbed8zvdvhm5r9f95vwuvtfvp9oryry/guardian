@@ -296,6 +296,7 @@ public class DebugOverlay extends GuiElement {
             list.add(String.format("Looking at liquid: %d %d %d", blockPos3.getX(), blockPos3.getY(), blockPos3.getZ()));
         }
 
+        list.add(this.minecraft.getSoundManager().m_4550218());
         return list;
     }
 

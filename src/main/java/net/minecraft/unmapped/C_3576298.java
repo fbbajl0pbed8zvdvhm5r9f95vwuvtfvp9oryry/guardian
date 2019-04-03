@@ -44,7 +44,7 @@ public class C_3576298 extends C_2956943<LivingEntity> {
     public void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         super.m_2832564(serverWorld, livingEntity, l);
         C_9009409<?> c_9009409 = livingEntity.m_2916169();
-        c_9009409.m_5688486(C_9625670.f_7030087)
+        c_9009409.m_4635818(C_9625670.f_7030087)
             .ifPresent(
                 list -> list.stream()
                     .filter(livingEntity2 -> livingEntity2.squaredDistanceTo(livingEntity) <= this.f_6106008)
@@ -62,7 +62,7 @@ public class C_3576298 extends C_2956943<LivingEntity> {
     }
 
     private List<LivingEntity> m_2133421(LivingEntity livingEntity) {
-        return livingEntity.m_2916169().m_5688486(C_9625670.f_7030087).get();
+        return livingEntity.m_2916169().m_4635818(C_9625670.f_7030087).get();
     }
 }
 

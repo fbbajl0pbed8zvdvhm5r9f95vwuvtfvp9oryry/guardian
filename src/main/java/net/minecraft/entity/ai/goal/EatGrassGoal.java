@@ -68,7 +68,7 @@ public class EatGrassGoal extends Goal {
                 BlockPos blockPos2 = blockPos.down();
                 if (this.world.getBlockState(blockPos2).getBlock() == Blocks.GRASS_BLOCK) {
                     if (this.world.getGameRules().getBoolean("mobGriefing")) {
-                        this.world.doEvent(2001, blockPos2, Block.serialize(Blocks.GRASS_BLOCK.defaultState()));
+                        this.world.m_5097261(2001, blockPos2, Block.serialize(Blocks.GRASS_BLOCK.defaultState()));
                         this.world.setBlockState(blockPos2, Blocks.DIRT.defaultState(), 2);
                     }
 

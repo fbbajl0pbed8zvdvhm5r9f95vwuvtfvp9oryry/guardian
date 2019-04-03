@@ -121,7 +121,7 @@ public class HeightMap {
 
     public enum Type {
         WORLD_SURFACE_WORLDGEN("WORLD_SURFACE_WG", HeightMap.Usage.WORLDGEN, HeightMap.f_4698801),
-        WORLD_SURFACE("WORLD_SURFACE", HeightMap.Usage.LIVE_WORLD, HeightMap.f_4698801),
+        WORLD_SURFACE("WORLD_SURFACE", HeightMap.Usage.f_5972482, HeightMap.f_4698801),
         OCEAN_FLOOR_WORLDGEN("OCEAN_FLOOR_WG", HeightMap.Usage.WORLDGEN, HeightMap.f_7628602),
         OCEAN_FLOOR("OCEAN_FLOOR", HeightMap.Usage.LIVE_WORLD, HeightMap.f_7628602),
         MOTION_BLOCKING(

@@ -13,12 +13,12 @@ public class C_0986195 extends C_2956943<LivingEntity> {
     @Override
     protected boolean m_0488171(ServerWorld serverWorld, LivingEntity livingEntity) {
         C_9009409<?> c_9009409 = livingEntity.m_2916169();
-        Optional<C_9000156> optional = c_9009409.m_5688486(C_9625670.f_0223361);
+        Optional<C_9000156> optional = c_9009409.m_4635818(C_9625670.f_0223361);
         return serverWorld.getRandom().nextInt(100) == 0
             && optional.isPresent()
             && Objects.equals(serverWorld.getDimension().getType(), optional.get().m_2762688())
             && optional.get().m_3536034().m_6350174(livingEntity.m_1784731(), 4.0)
-            && c_9009409.m_5688486(C_9625670.f_7030087).get().stream().anyMatch(livingEntityx -> EntityType.VILLAGER.equals(livingEntityx.getType()));
+            && c_9009409.m_4635818(C_9625670.f_7030087).get().stream().anyMatch(livingEntityx -> EntityType.VILLAGER.equals(livingEntityx.getType()));
     }
 
     @Override
@@ -35,7 +35,7 @@ public class C_0986195 extends C_2956943<LivingEntity> {
     @Override
     protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         C_9009409<?> c_9009409 = livingEntity.m_2916169();
-        c_9009409.m_5688486(C_9625670.f_7030087)
+        c_9009409.m_4635818(C_9625670.f_7030087)
             .ifPresent(
                 list -> list.stream()
                     .filter(livingEntityxx -> EntityType.VILLAGER.equals(livingEntityxx.getType()))

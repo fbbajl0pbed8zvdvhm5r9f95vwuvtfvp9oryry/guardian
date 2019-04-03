@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.glfw.GLFWVidMode;
@@ -97,7 +98,11 @@ public final class VideoMode {
         return String.format("%sx%s@%s (%sbit)", this.width, this.height, this.refreshRate, this.redBits + this.greenBits + this.blueBits);
     }
 
-    public static Optional<VideoMode> read(String string) {
+    public static Optional<VideoMode> read(@Nullable String string) {
+        if (string == null) {
+            return Optional.empty();
+        }
+
         try {
             Matcher matcher = PATTERN.matcher(string);
             if (matcher.matches()) {

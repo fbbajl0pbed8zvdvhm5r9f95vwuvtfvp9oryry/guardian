@@ -24,14 +24,14 @@ public class C_3439899 extends C_2956943<LivingEntity> {
 
     @Override
     protected boolean m_0488171(ServerWorld serverWorld, LivingEntity livingEntity) {
-        C_9000156 c_9000156 = livingEntity.m_2916169().m_5688486(this.f_7266071).get();
+        C_9000156 c_9000156 = livingEntity.m_2916169().m_4635818(this.f_7266071).get();
         return Objects.equals(serverWorld.getDimension().getType(), c_9000156.m_2762688()) && c_9000156.m_3536034().m_6350174(livingEntity.m_1784731(), 3.0);
     }
 
     @Override
     protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         C_9009409<?> c_9009409 = livingEntity.m_2916169();
-        C_9000156 c_9000156 = c_9009409.m_5688486(this.f_7266071).get();
+        C_9000156 c_9000156 = c_9009409.m_4635818(this.f_7266071).get();
         ServerWorld serverWorld2 = serverWorld.getServer().getWorld(c_9000156.m_2762688());
         if (!serverWorld2.m_4612032().m_7176299(c_9000156.m_3536034(), this.f_3009966)) {
             c_9009409.m_7753808(this.f_7266071);

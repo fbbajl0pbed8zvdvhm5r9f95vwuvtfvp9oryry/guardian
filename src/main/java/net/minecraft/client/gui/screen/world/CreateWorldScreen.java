@@ -299,6 +299,20 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Override
+    public boolean keyPressed(int i, int j, int k) {
+        if (super.keyPressed(i, j, k)) {
+            return true;
+        }
+
+        if (i != 257 && i != 335) {
+            return false;
+        }
+
+        this.m_2915360();
+        return true;
+    }
+
+    @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 20, -1);

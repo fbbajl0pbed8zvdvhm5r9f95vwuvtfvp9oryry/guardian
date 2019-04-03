@@ -15,11 +15,11 @@ public class C_3607982 {
     }
 
     public static boolean m_9238732(C_9009409<?> c_9009409, LivingEntity livingEntity) {
-        return c_9009409.m_5688486(C_9625670.f_7030087).filter(list -> list.contains(livingEntity)).isPresent();
+        return c_9009409.m_4635818(C_9625670.f_7030087).filter(list -> list.contains(livingEntity)).isPresent();
     }
 
     public static boolean m_6428554(C_9009409<?> c_9009409, C_9625670<? extends LivingEntity> c_9625670, EntityType<?> entityType) {
-        return c_9009409.m_5688486(c_9625670)
+        return c_9009409.m_4635818(c_9625670)
             .filter(livingEntity -> livingEntity.getType() == entityType)
             .filter(LivingEntity::isAlive)
             .filter(livingEntity -> m_9238732(c_9009409, livingEntity))

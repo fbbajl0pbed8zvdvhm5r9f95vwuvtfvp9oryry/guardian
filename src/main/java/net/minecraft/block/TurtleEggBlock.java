@@ -66,7 +66,7 @@ public class TurtleEggBlock extends Block {
             world.breakBlock(blockPos, false);
         } else {
             world.setBlockState(blockPos, blockState.set(EGGS, i - 1), 2);
-            world.doEvent(2001, blockPos, Block.serialize(blockState));
+            world.m_5097261(2001, blockPos, Block.serialize(blockState));
         }
     }
 
@@ -82,7 +82,7 @@ public class TurtleEggBlock extends Block {
                 world.removeBlock(blockPos, false);
                 if (!world.isClient) {
                     for (int j = 0; j < blockState.get(EGGS); j++) {
-                        world.doEvent(2001, blockPos, Block.serialize(blockState));
+                        world.m_5097261(2001, blockPos, Block.serialize(blockState));
                         TurtleEntity turtleEntity = EntityType.TURTLE.create(world);
                         turtleEntity.setBreedingAge(-24000);
                         turtleEntity.setHomePos(blockPos);
@@ -101,7 +101,7 @@ public class TurtleEggBlock extends Block {
     @Override
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (this.canSurvive(world, blockPos) && !world.isClient) {
-            world.doEvent(2005, blockPos, 0);
+            world.m_5097261(2005, blockPos, 0);
         }
     }
 

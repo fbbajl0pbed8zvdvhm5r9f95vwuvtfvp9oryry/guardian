@@ -220,7 +220,7 @@ public class ZombieEntity extends MonsterEntity {
                     if (itemStack.isDamageable()) {
                         itemStack.setDamage(itemStack.getDamage() + this.random.nextInt(2));
                         if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
-                            this.onBrokenItem(itemStack);
+                            this.m_9268869(EquipmentSlot.HEAD);
                             this.setEquipment(EquipmentSlot.HEAD, ItemStack.EMPTY);
                         }
                     }
@@ -244,7 +244,7 @@ public class ZombieEntity extends MonsterEntity {
 
     protected void convertInWater() {
         this.convertTo(EntityType.DROWNED);
-        this.world.doEvent(null, 1040, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
+        this.world.m_7298518(null, 1040, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
     }
 
     protected void convertTo(EntityType<? extends ZombieEntity> entityType) {
@@ -434,7 +434,7 @@ public class ZombieEntity extends MonsterEntity {
             }
 
             this.world.addEntity(zombieVillagerEntity);
-            this.world.doEvent(null, 1026, new BlockPos(this), 0);
+            this.world.m_7298518(null, 1026, new BlockPos(this), 0);
         }
     }
 
