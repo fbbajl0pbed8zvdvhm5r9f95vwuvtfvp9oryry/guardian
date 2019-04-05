@@ -14,7 +14,17 @@ public abstract class ObjectListWidget<E extends ObjectListWidget.Entry<E>> exte
     }
 
     @Override
-    protected boolean isSelected(int i) {
+    public boolean changeFocus(boolean bl) {
+        boolean bl2 = super.changeFocus(bl);
+        if (bl2) {
+            this.ensureVisible(this.getFocused());
+        }
+
+        return bl2;
+    }
+
+    @Override
+    protected boolean isSelectedItem(int i) {
         return false;
     }
 
@@ -43,11 +53,6 @@ public abstract class ObjectListWidget<E extends ObjectListWidget.Entry<E>> exte
         @Override
         public GuiEventListener getFocused() {
             return this.focussed;
-        }
-
-        @Override
-        public boolean isPartOfFocusCycle() {
-            return true;
         }
     }
 }

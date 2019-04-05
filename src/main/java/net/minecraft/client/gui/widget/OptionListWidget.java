@@ -13,15 +13,15 @@ import net.minecraft.client.options.Option;
 public class OptionListWidget extends ObjectListWidget<OptionListWidget.Entry> {
     public OptionListWidget(Minecraft minecraft, int i, int j, int k, int l, int m, Option... options) {
         super(minecraft, i, j, k, l, m);
-        this.f_1988699 = false;
-        this.add(new OptionListWidget.Entry(minecraft.options, i, Option.f_5179422));
+        this.centerListVertically = false;
+        this.addEntry(new OptionListWidget.Entry(minecraft.options, i, Option.f_5179422));
 
         for (int n = 0; n < options.length; n += 2) {
             Option option = options[n];
             if (n < options.length - 1) {
-                this.add(new OptionListWidget.Entry(minecraft.options, i, option, options[n + 1]));
+                this.addEntry(new OptionListWidget.Entry(minecraft.options, i, option, options[n + 1]));
             } else {
-                this.add(new OptionListWidget.Entry(minecraft.options, i, option));
+                this.addEntry(new OptionListWidget.Entry(minecraft.options, i, option));
             }
         }
     }
@@ -32,8 +32,8 @@ public class OptionListWidget extends ObjectListWidget<OptionListWidget.Entry> {
     }
 
     @Override
-    protected int m_2063474() {
-        return super.m_2063474() + 32;
+    protected int getScrollbarPosition() {
+        return super.getScrollbarPosition() + 32;
     }
 
     @Environment(EnvType.CLIENT)

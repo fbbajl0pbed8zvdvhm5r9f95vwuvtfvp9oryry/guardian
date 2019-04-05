@@ -303,7 +303,6 @@ public class PolarBearEntity extends AnimalEntity {
                 }
             }
 
-            PolarBearEntity.this.setAttackTarget(null);
             return false;
         }
 

@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -27,7 +26,6 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         super(anvilMenu, playerInventory, text);
     }
 
-    @Nullable
     @Override
     protected void init() {
         super.init();
@@ -42,8 +40,9 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         this.renameTextField.setResponder(this::m_5013862);
         this.children.add(this.renameTextField);
         this.menu.addListener(this);
-        this.renameTextField.setFocused(true);
+        this.renameTextField.changeFocus(true);
         this.m_6584723(this.renameTextField);
+        this.renameTextField.setFocusUnlocked(false);
     }
 
     @Override
@@ -62,11 +61,7 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        if (this.renameTextField.keyPressed(i, j, k)) {
-            return true;
-        } else {
-            return this.renameTextField.isFocused() && this.renameTextField.isVisible() && i != 256 ? true : super.keyPressed(i, j, k);
-        }
+        return !this.renameTextField.keyPressed(i, j, k) && !this.renameTextField.m_4968487() ? super.keyPressed(i, j, k) : true;
     }
 
     @Override

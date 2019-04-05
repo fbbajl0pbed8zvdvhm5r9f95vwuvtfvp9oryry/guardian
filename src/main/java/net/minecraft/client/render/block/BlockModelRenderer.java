@@ -703,17 +703,21 @@ public class BlockModelRenderer {
             BlockModelRenderer.AdjacencyData adjacencyData = BlockModelRenderer.AdjacencyData.byDirection(direction);
             BlockPos.Mutable mutable = new BlockPos.Mutable();
             mutable.set(blockPos2).move(adjacencyData.corners[0]);
-            int i = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
-            float f = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
+            BlockState blockState2 = blockBiomeView.getBlockState(mutable);
+            int i = BlockModelRenderer.getLightColor(blockState2, blockBiomeView, mutable);
+            float f = blockState2.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
             mutable.set(blockPos2).move(adjacencyData.corners[1]);
-            int j = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
-            float g = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
+            BlockState blockState3 = blockBiomeView.getBlockState(mutable);
+            int j = BlockModelRenderer.getLightColor(blockState3, blockBiomeView, mutable);
+            float g = blockState3.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
             mutable.set(blockPos2).move(adjacencyData.corners[2]);
-            int k = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
-            float h = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
+            BlockState blockState4 = blockBiomeView.getBlockState(mutable);
+            int k = BlockModelRenderer.getLightColor(blockState4, blockBiomeView, mutable);
+            float h = blockState4.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
             mutable.set(blockPos2).move(adjacencyData.corners[3]);
-            int l = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
-            float m = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
+            BlockState blockState5 = blockBiomeView.getBlockState(mutable);
+            int l = BlockModelRenderer.getLightColor(blockState5, blockBiomeView, mutable);
+            float m = blockState5.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
             mutable.set(blockPos2).move(adjacencyData.corners[0]).move(direction);
             boolean bl = blockBiomeView.getBlockState(mutable).getOpacity(blockBiomeView, mutable) == 0;
             mutable.set(blockPos2).move(adjacencyData.corners[1]).move(direction);
@@ -729,8 +733,9 @@ public class BlockModelRenderer {
                 q = i;
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[0]).move(adjacencyData.corners[2]);
-                p = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
-                q = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
+                BlockState blockState6 = blockBiomeView.getBlockState(mutable);
+                p = blockState6.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
+                q = BlockModelRenderer.getLightColor(blockState6, blockBiomeView, mutable);
             }
 
             float t;
@@ -740,36 +745,40 @@ public class BlockModelRenderer {
                 u = i;
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[0]).move(adjacencyData.corners[3]);
-                t = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
-                u = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
+                BlockState blockState7 = blockBiomeView.getBlockState(mutable);
+                t = blockState7.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
+                u = BlockModelRenderer.getLightColor(blockState7, blockBiomeView, mutable);
             }
 
             float x;
             int y;
             if (!bl3 && !bl2) {
-                x = g;
-                y = j;
+                x = f;
+                y = i;
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[1]).move(adjacencyData.corners[2]);
-                x = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
-                y = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
+                BlockState blockState8 = blockBiomeView.getBlockState(mutable);
+                x = blockState8.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
+                y = BlockModelRenderer.getLightColor(blockState8, blockBiomeView, mutable);
             }
 
             float bb;
             int cb;
             if (!bl4 && !bl2) {
-                bb = g;
-                cb = j;
+                bb = f;
+                cb = i;
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[1]).move(adjacencyData.corners[3]);
-                bb = blockBiomeView.getBlockState(mutable).getAmbientOcclusionLightLevel(blockBiomeView, mutable);
-                cb = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
+                BlockState blockState9 = blockBiomeView.getBlockState(mutable);
+                bb = blockState9.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
+                cb = BlockModelRenderer.getLightColor(blockState9, blockBiomeView, mutable);
             }
 
             int db = BlockModelRenderer.getLightColor(blockState, blockBiomeView, blockPos);
             mutable.set(blockPos).move(direction);
-            if (bitSet.get(0) || !blockBiomeView.getBlockState(mutable).isSolidRender(blockBiomeView, mutable)) {
-                db = BlockModelRenderer.getLightColor(blockState, blockBiomeView, mutable);
+            BlockState blockState10 = blockBiomeView.getBlockState(mutable);
+            if (bitSet.get(0) || !blockState10.isSolidRender(blockBiomeView, mutable)) {
+                db = BlockModelRenderer.getLightColor(blockState10, blockBiomeView, mutable);
             }
 
             float eb = bitSet.get(0)

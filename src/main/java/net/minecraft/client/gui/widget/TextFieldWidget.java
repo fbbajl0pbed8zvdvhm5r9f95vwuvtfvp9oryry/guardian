@@ -249,85 +249,89 @@ public class TextFieldWidget extends GuiElement implements Widget, GuiEventListe
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        if (this.isVisible() && this.isFocused()) {
-            this.f_0008695 = Screen.hasShiftDown();
-            if (Screen.isSelectAll(i)) {
-                this.setCursorToEnd();
-                this.setSelectionEnd(0);
-                return true;
-            }
-
-            if (Screen.isCopy(i)) {
-                Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
-                return true;
-            }
-
-            if (Screen.isPaste(i)) {
-                if (this.editable) {
-                    this.write(Minecraft.getInstance().keyboardHandler.getClipboard());
-                }
-
-                return true;
-            } else if (Screen.isCut(i)) {
-                Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
-                if (this.editable) {
-                    this.write("");
-                }
-
-                return true;
-            } else {
-                switch (i) {
-                    case 259:
-                        if (this.editable) {
-                            this.m_3825263(-1);
-                        }
-
-                        return true;
-                    case 260:
-                    case 264:
-                    case 265:
-                    case 266:
-                    case 267:
-                    default:
-                        return false;
-                    case 261:
-                        if (this.editable) {
-                            this.m_3825263(1);
-                        }
-
-                        return true;
-                    case 262:
-                        if (Screen.hasControlDown()) {
-                            this.setCursor(this.getWordSkipPosition(1));
-                        } else {
-                            this.moveCursor(1);
-                        }
-
-                        return true;
-                    case 263:
-                        if (Screen.hasControlDown()) {
-                            this.setCursor(this.getWordSkipPosition(-1));
-                        } else {
-                            this.moveCursor(-1);
-                        }
-
-                        return true;
-                    case 268:
-                        this.setCursorToStart();
-                        return true;
-                    case 269:
-                        this.setCursorToEnd();
-                        return true;
-                }
-            }
-        } else {
+        if (!this.m_4968487()) {
             return false;
         }
+
+        this.f_0008695 = Screen.hasShiftDown();
+        if (Screen.isSelectAll(i)) {
+            this.setCursorToEnd();
+            this.setSelectionEnd(0);
+            return true;
+        }
+
+        if (Screen.isCopy(i)) {
+            Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
+            return true;
+        }
+
+        if (Screen.isPaste(i)) {
+            if (this.editable) {
+                this.write(Minecraft.getInstance().keyboardHandler.getClipboard());
+            }
+
+            return true;
+        } else if (Screen.isCut(i)) {
+            Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
+            if (this.editable) {
+                this.write("");
+            }
+
+            return true;
+        } else {
+            switch (i) {
+                case 259:
+                    if (this.editable) {
+                        this.m_3825263(-1);
+                    }
+
+                    return true;
+                case 260:
+                case 264:
+                case 265:
+                case 266:
+                case 267:
+                default:
+                    return false;
+                case 261:
+                    if (this.editable) {
+                        this.m_3825263(1);
+                    }
+
+                    return true;
+                case 262:
+                    if (Screen.hasControlDown()) {
+                        this.setCursor(this.getWordSkipPosition(1));
+                    } else {
+                        this.moveCursor(1);
+                    }
+
+                    return true;
+                case 263:
+                    if (Screen.hasControlDown()) {
+                        this.setCursor(this.getWordSkipPosition(-1));
+                    } else {
+                        this.moveCursor(-1);
+                    }
+
+                    return true;
+                case 268:
+                    this.setCursorToStart();
+                    return true;
+                case 269:
+                    this.setCursorToEnd();
+                    return true;
+            }
+        }
+    }
+
+    public boolean m_4968487() {
+        return this.isVisible() && this.isFocused() && this.m_5049156();
     }
 
     @Override
     public boolean charTyped(char c, int i) {
-        if (!this.isVisible() || !this.isFocused()) {
+        if (!this.m_4968487()) {
             return false;
         }
 
@@ -495,13 +499,13 @@ public class TextFieldWidget extends GuiElement implements Widget, GuiEventListe
     }
 
     @Override
-    public void onFocusChanged(boolean bl, boolean bl2) {
-        this.setFocused(bl2);
-    }
-
-    @Override
-    public boolean isPartOfFocusCycle() {
-        return this.visible && this.editable;
+    public boolean changeFocus(boolean bl) {
+        if (this.visible && this.editable) {
+            this.setFocused(!this.focused);
+            return this.focused;
+        } else {
+            return false;
+        }
     }
 
     @Override
@@ -519,6 +523,10 @@ public class TextFieldWidget extends GuiElement implements Widget, GuiEventListe
 
     public boolean isFocused() {
         return this.focused;
+    }
+
+    public boolean m_5049156() {
+        return this.editable;
     }
 
     public void setEditable(boolean bl) {

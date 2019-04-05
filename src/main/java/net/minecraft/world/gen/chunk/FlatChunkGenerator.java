@@ -6,8 +6,10 @@ import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_2633669;
 import net.minecraft.unmapped.C_3152949;
+import net.minecraft.unmapped.C_4041168;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -17,12 +19,14 @@ import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
+import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
 import net.minecraft.world.gen.spawner.PhantomSpawner;
 import net.minecraft.world.gen.structure.StructureFeature;
 import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
@@ -85,6 +89,19 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
             }
         }
 
+        BlockState[] blockStates = this.config.getBlocks();
+
+        for (int i = 0; i < blockStates.length; i++) {
+            BlockState blockState = blockStates[i];
+            if (blockState != null && !HeightMap.Type.MOTION_BLOCKING.m_0461588().test(blockState)) {
+                this.config.m_7195432(i);
+                flatBiome.addFeature(
+                    GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
+                    Biome.configureFeature(Feature.f_7937065, new C_4041168(i, blockState), FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
+                );
+            }
+        }
+
         return flatBiome;
     }
 
@@ -112,8 +129,8 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     public void m_6318238(WorldAccess worldAccess, ChunkAccess chunkAccess) {
         BlockState[] blockStates = this.config.getBlocks();
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        HeightMap heightMap = ((ProtoChunk)chunkAccess).getHeightMap(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
-        HeightMap heightMap2 = ((ProtoChunk)chunkAccess).getHeightMap(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+        HeightMap heightMap = chunkAccess.getHeightMap(HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
+        HeightMap heightMap2 = chunkAccess.getHeightMap(HeightMap.Type.WORLD_SURFACE_WORLDGEN);
 
         for (int i = 0; i < blockStates.length; i++) {
             BlockState blockState = blockStates[i];
@@ -144,9 +161,9 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     }
 
     @Override
-    public void m_2645757(World world, boolean bl, boolean bl2) {
-        this.phantomSpawner.tick(world, bl, bl2);
-        this.f_4317899.m_1689049(world, bl, bl2);
+    public void m_2645757(ServerWorld serverWorld, boolean bl, boolean bl2) {
+        this.phantomSpawner.tick(serverWorld, bl, bl2);
+        this.f_4317899.m_1689049(serverWorld, bl, bl2);
     }
 
     @Override

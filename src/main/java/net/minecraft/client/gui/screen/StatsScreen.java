@@ -14,7 +14,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.menu.StatsListener;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.entity.EntityType;
@@ -32,6 +31,7 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
+import net.minecraft.unmapped.C_6274072;
 import net.minecraft.util.Utils;
 import net.minecraft.util.registry.Registry;
 
@@ -43,7 +43,7 @@ public class StatsScreen extends Screen implements StatsListener {
     private StatsScreen.C_0931888 mobStats;
     private final PlayerStats stats;
     @Nullable
-    private EntryListWidget<?> selectedStatsList;
+    private C_6274072<?> selectedStatsList;
     private boolean downloadingStats = true;
 
     public StatsScreen(Screen screen, PlayerStats playerStats) {
@@ -121,17 +121,17 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     @Nullable
-    public EntryListWidget<?> m_8386293() {
+    public C_6274072<?> m_8386293() {
         return this.selectedStatsList;
     }
 
-    public void m_4156142(@Nullable EntryListWidget<?> entryListWidget) {
+    public void m_4156142(@Nullable C_6274072<?> c_6274072) {
         this.children.remove(this.generalStats);
         this.children.remove(this.itemStats);
         this.children.remove(this.mobStats);
-        if (entryListWidget != null) {
-            this.children.add(0, entryListWidget);
-            this.selectedStatsList = entryListWidget;
+        if (c_6274072 != null) {
+            this.children.add(0, c_6274072);
+            this.selectedStatsList = c_6274072;
         }
     }
 
@@ -155,24 +155,24 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_0931888 extends EntryListWidget<StatsScreen.C_0931888.C_3559985> {
+    class C_0931888 extends C_6274072<StatsScreen.C_0931888.C_3559985> {
         public C_0931888(Minecraft minecraft) {
             super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 9 * 4);
 
             for (EntityType<?> entityType : Registry.ENTITY_TYPE) {
                 if (StatsScreen.this.stats.get(Stats.KILLED.get(entityType)) > 0 || StatsScreen.this.stats.get(Stats.KILLED_BY.get(entityType)) > 0) {
-                    this.add(new StatsScreen.C_0931888.C_3559985(entityType));
+                    this.addEntry(new StatsScreen.C_0931888.C_3559985(entityType));
                 }
             }
         }
 
         @Override
-        protected void m_4049376() {
+        protected void renderBackground() {
             StatsScreen.this.renderBackground();
         }
 
         @Environment(EnvType.CLIENT)
-        class C_3559985 extends EntryListWidget.Entry<StatsScreen.C_0931888.C_3559985> {
+        class C_3559985 extends C_6274072.C_7057267<StatsScreen.C_0931888.C_3559985> {
             private final EntityType<?> f_7786387;
 
             public C_3559985(EntityType<?> entityType) {
@@ -202,7 +202,7 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_2569618 extends EntryListWidget<StatsScreen.C_2569618.C_6103992> {
+    class C_2569618 extends C_6274072<StatsScreen.C_2569618.C_6103992> {
         protected final List<StatType<Block>> f_5251971;
         protected final List<StatType<Item>> f_8680331;
         private final int[] f_7125532 = new int[]{3, 4, 1, 2, 5, 6};
@@ -218,7 +218,7 @@ public class StatsScreen extends Screen implements StatsListener {
             this.f_5251971 = Lists.newArrayList();
             this.f_5251971.add(Stats.MINED);
             this.f_8680331 = Lists.newArrayList(Stats.BROKEN, Stats.CRAFTED, Stats.USED, Stats.PICKED_UP, Stats.DROPPED);
-            this.setHeader(true, 20);
+            this.setRenderHeader(true, 20);
             Set<Item> set = Sets.newIdentityHashSet();
 
             for (Item item : Registry.ITEM) {
@@ -253,12 +253,12 @@ public class StatsScreen extends Screen implements StatsListener {
             this.f_4396055 = Lists.newArrayList(set);
 
             for (int i = 0; i < this.f_4396055.size(); i++) {
-                this.add(new StatsScreen.C_2569618.C_6103992());
+                this.addEntry(new StatsScreen.C_2569618.C_6103992());
             }
         }
 
         @Override
-        protected void m_0758571(int i, int j, Tessellator tessellator) {
+        protected void renderHeader(int i, int j, Tessellator tessellator) {
             if (!this.minecraft.mouseHandler.isLeftPressed()) {
                 this.f_1132116 = -1;
             }
@@ -285,17 +285,17 @@ public class StatsScreen extends Screen implements StatsListener {
         }
 
         @Override
-        protected int m_2063474() {
+        protected int getScrollbarPosition() {
             return this.width / 2 + 140;
         }
 
         @Override
-        protected void m_4049376() {
+        protected void renderBackground() {
             StatsScreen.this.renderBackground();
         }
 
         @Override
-        protected void m_2776767(int i, int j) {
+        protected void clickedHeader(int i, int j) {
             this.f_1132116 = -1;
 
             for (int k = 0; k < this.f_7125532.length; k++) {
@@ -327,9 +327,9 @@ public class StatsScreen extends Screen implements StatsListener {
         }
 
         @Override
-        protected void m_4959404(int i, int j) {
+        protected void renderDecorations(int i, int j) {
             if (j >= this.minY && j <= this.maxY) {
-                StatsScreen.C_2569618.C_6103992 c_6103992 = this.getEntryAt(i, j);
+                StatsScreen.C_2569618.C_6103992 c_6103992 = this.getEntryAtPosition(i, j);
                 int k = (this.width - this.getRowWidth()) / 2;
                 if (c_6103992 != null) {
                     if (i < k + 40 || i > k + 40 + 20) {
@@ -412,7 +412,7 @@ public class StatsScreen extends Screen implements StatsListener {
         }
 
         @Environment(EnvType.CLIENT)
-        class C_6103992 extends EntryListWidget.Entry<StatsScreen.C_2569618.C_6103992> {
+        class C_6103992 extends C_6274072.C_7057267<StatsScreen.C_2569618.C_6103992> {
             private C_6103992() {
             }
 
@@ -450,22 +450,22 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_9162207 extends EntryListWidget<StatsScreen.C_9162207.C_4420166> {
+    class C_9162207 extends C_6274072<StatsScreen.C_9162207.C_4420166> {
         public C_9162207(Minecraft minecraft) {
             super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 10);
 
             for (Stat<Identifier> stat : Stats.CUSTOM) {
-                this.add(new StatsScreen.C_9162207.C_4420166(stat));
+                this.addEntry(new StatsScreen.C_9162207.C_4420166(stat));
             }
         }
 
         @Override
-        protected void m_4049376() {
+        protected void renderBackground() {
             StatsScreen.this.renderBackground();
         }
 
         @Environment(EnvType.CLIENT)
-        class C_4420166 extends EntryListWidget.Entry<StatsScreen.C_9162207.C_4420166> {
+        class C_4420166 extends C_6274072.C_7057267<StatsScreen.C_9162207.C_4420166> {
             private final Stat<Identifier> f_3143929;
 
             private C_4420166(Stat<Identifier> stat) {

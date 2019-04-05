@@ -4,18 +4,17 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.render.TextRenderer;
 import net.minecraft.item.ItemStack;
-import net.minecraft.resource.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -111,21 +110,6 @@ public class RealmsScreenProxy extends Screen {
         super.renderTooltip(list, i, j);
     }
 
-    public static void bindFace(String string) {
-        Identifier identifier = ClientPlayerEntity.getSkinTextureLocation(string);
-        if (identifier == null) {
-            identifier = ClientPlayerEntity.getSkinTextureLocation("default");
-        }
-
-        ClientPlayerEntity.loadSkinTexture(identifier, string);
-        Minecraft.getInstance().getTextureManager().bind(identifier);
-    }
-
-    public static void bind(String string) {
-        Identifier identifier = new Identifier(string);
-        Minecraft.getInstance().getTextureManager().bind(identifier);
-    }
-
     @Override
     public void tick() {
         this.screen.tick();
@@ -164,6 +148,15 @@ public class RealmsScreenProxy extends Screen {
         if (this.hasWidget(realmsGuiEventListener) || !this.children.add(realmsGuiEventListener.getProxy())) {
             LOGGER.error("Tried to add the same widget multiple times: " + realmsGuiEventListener);
         }
+    }
+
+    public void narrateLabels() {
+        List<String> list = this.children
+            .stream()
+            .filter(guiEventListener -> guiEventListener instanceof RealmsLabelProxy)
+            .map(guiEventListener -> ((RealmsLabelProxy)guiEventListener).getLabel().getText())
+            .collect(Collectors.toList());
+        Realms.narrateNow(list);
     }
 
     public void removeWidget(RealmsGuiEventListener realmsGuiEventListener) {
@@ -241,20 +234,12 @@ public class RealmsScreenProxy extends Screen {
         super.removed();
     }
 
-    public static String getLocalizedString(String string) {
-        return I18n.translate(string);
-    }
-
-    public static String getLocalizedString(String string, Object... objects) {
-        return I18n.translate(string, objects);
-    }
-
-    public RealmsAnvilLevelStorageSource getLevelStorageSource() {
-        return new RealmsAnvilLevelStorageSource(Minecraft.getInstance().getWorldStorageSource());
-    }
-
     public int draw(String string, int i, int j, int k, boolean bl) {
         return bl ? this.font.drawWithShadow(string, i, j, k) : this.font.draw(string, i, j, k);
+    }
+
+    public TextRenderer getFont() {
+        return this.font;
     }
 }
 

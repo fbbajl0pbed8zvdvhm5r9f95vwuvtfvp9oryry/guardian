@@ -19,6 +19,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extends AbstractContainerEventHandler implements Widget {
+    protected static final int DRAG_OUTSIDE = -2;
     protected final Minecraft minecraft;
     protected final int itemHeight;
     private final List<E> children = new EntryListWidget.EntryList();
@@ -28,13 +29,13 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     protected int maxY;
     protected int maxX;
     protected int minX;
-    protected boolean f_1988699 = true;
-    protected int f_0891150 = -2;
-    private double f_2391400;
-    protected boolean renderSelectionHighlight = true;
+    protected boolean centerListVertically = true;
+    protected int yDrag = -2;
+    private double scrollAmount;
+    protected boolean renderSelection = true;
     protected boolean renderHeader;
     protected int headerHeight;
-    private boolean f_1270941;
+    private boolean scrolling;
     private E selected;
 
     public EntryListWidget(Minecraft minecraft, int i, int j, int k, int l, int m) {
@@ -48,7 +49,11 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.maxX = i;
     }
 
-    protected void setHeader(boolean bl, int i) {
+    public void setRenderSelection(boolean bl) {
+        this.renderSelection = bl;
+    }
+
+    protected void setRenderHeader(boolean bl, int i) {
         this.renderHeader = bl;
         this.headerHeight = i;
         if (!bl) {
@@ -79,46 +84,39 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         return this.children;
     }
 
-    protected final void clear() {
+    protected final void clearEntries() {
         this.children.clear();
     }
 
-    private E getEntry(int i) {
+    protected E getEntry(int i) {
         return this.children().get(i);
     }
 
-    protected final int add(E entry) {
+    protected int addEntry(E entry) {
         this.children.add(entry);
         return this.children.size() - 1;
     }
 
-    protected final int size() {
+    protected int getItemCount() {
         return this.children().size();
     }
 
-    @Override
-    public void onFocusChanged(boolean bl, boolean bl2) {
-        if (bl2 && this.getSelected() == null && this.size() > 0) {
-            this.m_5530595(1);
-        }
-    }
-
-    protected boolean isSelected(int i) {
+    protected boolean isSelectedItem(int i) {
         return Objects.equals(this.getSelected(), this.children().get(i));
     }
 
     @Nullable
-    protected final E getEntryAt(double d, double e) {
+    protected final E getEntryAtPosition(double d, double e) {
         int i = this.getRowWidth() / 2;
         int j = this.minX + this.width / 2;
         int k = j - i;
         int l = j + i;
-        int m = MathHelper.floor(e - this.minY) - this.headerHeight + (int)this.m_0600217() - 4;
+        int m = MathHelper.floor(e - this.minY) - this.headerHeight + (int)this.getScrollAmount() - 4;
         int n = m / this.itemHeight;
-        return d < this.m_2063474() && d >= k && d <= l && n >= 0 && m >= 0 && n < this.size() ? this.children().get(n) : null;
+        return d < this.getScrollbarPosition() && d >= k && d <= l && n >= 0 && m >= 0 && n < this.getItemCount() ? this.children().get(n) : null;
     }
 
-    public void setBounds(int i, int j, int k, int l) {
+    public void updateSize(int i, int j, int k, int l) {
         this.width = i;
         this.height = j;
         this.minY = k;
@@ -127,31 +125,31 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.maxX = i;
     }
 
-    public void setX(int i) {
+    public void setLeftPos(int i) {
         this.minX = i;
         this.maxX = i + this.width;
     }
 
-    protected int getHeight() {
-        return this.size() * this.itemHeight + this.headerHeight;
+    protected int getMaxPosition() {
+        return this.getItemCount() * this.itemHeight + this.headerHeight;
     }
 
-    protected void m_2776767(int i, int j) {
+    protected void clickedHeader(int i, int j) {
     }
 
-    protected void m_0758571(int i, int j, Tessellator tessellator) {
+    protected void renderHeader(int i, int j, Tessellator tessellator) {
     }
 
-    protected void m_4049376() {
+    protected void renderBackground() {
     }
 
-    protected void m_4959404(int i, int j) {
+    protected void renderDecorations(int i, int j) {
     }
 
     @Override
     public void render(int i, int j, float f) {
-        this.m_4049376();
-        int k = this.m_2063474();
+        this.renderBackground();
+        int k = this.getScrollbarPosition();
         int l = k + 6;
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
@@ -162,32 +160,32 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         float g = 32.0F;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         bufferBuilder.vertex(this.minX, this.maxY, 0.0)
-            .texture(this.minX / 32.0F, (this.maxY + (int)this.m_0600217()) / 32.0F)
+            .texture(this.minX / 32.0F, (this.maxY + (int)this.getScrollAmount()) / 32.0F)
             .color(32, 32, 32, 255)
             .nextVertex();
         bufferBuilder.vertex(this.maxX, this.maxY, 0.0)
-            .texture(this.maxX / 32.0F, (this.maxY + (int)this.m_0600217()) / 32.0F)
+            .texture(this.maxX / 32.0F, (this.maxY + (int)this.getScrollAmount()) / 32.0F)
             .color(32, 32, 32, 255)
             .nextVertex();
         bufferBuilder.vertex(this.maxX, this.minY, 0.0)
-            .texture(this.maxX / 32.0F, (this.minY + (int)this.m_0600217()) / 32.0F)
+            .texture(this.maxX / 32.0F, (this.minY + (int)this.getScrollAmount()) / 32.0F)
             .color(32, 32, 32, 255)
             .nextVertex();
         bufferBuilder.vertex(this.minX, this.minY, 0.0)
-            .texture(this.minX / 32.0F, (this.minY + (int)this.m_0600217()) / 32.0F)
+            .texture(this.minX / 32.0F, (this.minY + (int)this.getScrollAmount()) / 32.0F)
             .color(32, 32, 32, 255)
             .nextVertex();
         tessellator.end();
-        int m = this.m_6865243();
-        int n = this.minY + 4 - (int)this.m_0600217();
+        int m = this.getRowLeft();
+        int n = this.minY + 4 - (int)this.getScrollAmount();
         if (this.renderHeader) {
-            this.m_0758571(m, n, tessellator);
+            this.renderHeader(m, n, tessellator);
         }
 
-        this.m_6320440(m, n, i, j, f);
+        this.renderList(m, n, i, j, f);
         GlStateManager.disableDepthTest();
-        this.m_3167453(0, this.minY, 255, 255);
-        this.m_3167453(this.maxY, this.height, 255, 255);
+        this.renderHoleBackground(0, this.minY, 255, 255);
+        this.renderHoleBackground(this.maxY, this.height, 255, 255);
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,
@@ -211,11 +209,11 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         bufferBuilder.vertex(this.maxX, this.maxY - 4, 0.0).texture(1.0, 0.0).color(0, 0, 0, 0).nextVertex();
         bufferBuilder.vertex(this.minX, this.maxY - 4, 0.0).texture(0.0, 0.0).color(0, 0, 0, 0).nextVertex();
         tessellator.end();
-        int p = this.m_8119073();
+        int p = this.getMaxScroll();
         if (p > 0) {
-            int q = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getHeight());
+            int q = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getMaxPosition());
             q = MathHelper.clamp(q, 32, this.maxY - this.minY - 8);
-            int r = (int)this.m_0600217() * (this.maxY - this.minY - q) / p + this.minY;
+            int r = (int)this.getScrollAmount() * (this.maxY - this.minY - q) / p + this.minY;
             if (r < this.minY) {
                 r = this.minY;
             }
@@ -240,78 +238,78 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
             tessellator.end();
         }
 
-        this.m_4959404(i, j);
+        this.renderDecorations(i, j);
         GlStateManager.enableTexture();
         GlStateManager.shadeModel(7424);
         GlStateManager.enableAlphaTest();
         GlStateManager.disableBlend();
     }
 
-    protected void m_4719949(E entry) {
-        this.m_1395266(this.children().indexOf(entry) * this.itemHeight + this.itemHeight / 2 - (this.maxY - this.minY) / 2);
+    protected void centerScrollOn(E entry) {
+        this.setScrollAmount(this.children().indexOf(entry) * this.itemHeight + this.itemHeight / 2 - (this.maxY - this.minY) / 2);
     }
 
-    protected void m_6323419(E entry) {
-        int i = this.m_8041804(this.children().indexOf(entry));
+    protected void ensureVisible(E entry) {
+        int i = this.getRowTop(this.children().indexOf(entry));
         int j = i - this.minY - 4 - this.itemHeight;
         if (j < 0) {
-            this.m_7152785(j);
+            this.scroll(j);
         }
 
         int k = this.maxY - i - this.itemHeight - this.itemHeight;
         if (k < 0) {
-            this.m_7152785(-k);
+            this.scroll(-k);
         }
     }
 
-    private void m_7152785(int i) {
-        this.m_1395266(this.m_0600217() + i);
-        this.f_0891150 = -2;
+    private void scroll(int i) {
+        this.setScrollAmount(this.getScrollAmount() + i);
+        this.yDrag = -2;
     }
 
-    public double m_0600217() {
-        return this.f_2391400;
+    public double getScrollAmount() {
+        return this.scrollAmount;
     }
 
-    public void m_1395266(double d) {
-        this.f_2391400 = MathHelper.clamp(d, 0.0, this.m_8119073());
+    public void setScrollAmount(double d) {
+        this.scrollAmount = MathHelper.clamp(d, 0.0, this.getMaxScroll());
     }
 
-    private int m_8119073() {
-        return Math.max(0, this.getHeight() - (this.maxY - this.minY - 4));
+    private int getMaxScroll() {
+        return Math.max(0, this.getMaxPosition() - (this.maxY - this.minY - 4));
     }
 
-    protected void m_9764135(double d, double e, int i) {
-        this.f_1270941 = i == 0 && d >= this.m_2063474() && d < this.m_2063474() + 6;
+    public int getScrollBottom() {
+        return (int)this.getScrollAmount() - this.height - this.headerHeight;
     }
 
-    protected int m_2063474() {
+    protected void updateScrollingState(double d, double e, int i) {
+        this.scrolling = i == 0 && d >= this.getScrollbarPosition() && d < this.getScrollbarPosition() + 6;
+    }
+
+    protected int getScrollbarPosition() {
         return this.width / 2 + 124;
     }
 
     @Override
     public boolean mouseClicked(double d, double e, int i) {
-        this.m_9764135(d, e, i);
+        this.updateScrollingState(d, e, i);
         if (!this.isMouseOver(d, e)) {
             return false;
         }
 
-        E entry = this.getEntryAt(d, e);
+        E entry = this.getEntryAtPosition(d, e);
         if (entry != null) {
             if (entry.mouseClicked(d, e, i)) {
-                if (this.children().contains(entry)) {
-                    this.m_7812179(entry);
-                }
-
                 this.setDragging(true);
                 return true;
             }
         } else if (i == 0) {
-            this.m_2776767((int)(d - (this.minX + this.width / 2 - this.getRowWidth() / 2)), (int)(e - this.minY) + (int)this.m_0600217() - 4);
+            this.clickedHeader((int)(d - (this.minX + this.width / 2 - this.getRowWidth() / 2)), (int)(e - this.minY) + (int)this.getScrollAmount() - 4);
             return true;
         }
 
-        return this.f_1270941;
+        return this.scrolling;
     }
 
     @Override
@@ -329,17 +327,17 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
             return true;
         }
 
-        if (i == 0 && this.f_1270941) {
+        if (i == 0 && this.scrolling) {
             if (e < this.minY) {
-                this.m_1395266(0.0);
+                this.setScrollAmount(0.0);
             } else if (e > this.maxY) {
-                this.m_1395266(this.m_8119073());
+                this.setScrollAmount(this.getMaxScroll());
             } else {
-                double h = Math.max(1, this.m_8119073());
+                double h = Math.max(1, this.getMaxScroll());
                 int j = this.maxY - this.minY;
-                int k = MathHelper.clamp((int)((float)(j * j) / this.getHeight()), 32, j - 8);
+                int k = MathHelper.clamp((int)((float)(j * j) / this.getMaxPosition()), 32, j - 8);
                 double l = Math.max(1.0, h / (j - k));
-                this.m_1395266(this.m_0600217() + g * l);
+                this.setScrollAmount(this.getScrollAmount() + g * l);
             }
 
             return true;
@@ -350,7 +348,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
     @Override
     public boolean mouseScrolled(double d, double e, double f) {
-        this.m_1395266(this.m_0600217() - f * this.itemHeight / 2.0);
+        this.setScrollAmount(this.getScrollAmount() - f * this.itemHeight / 2.0);
         return true;
     }
 
@@ -359,23 +357,23 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         if (super.keyPressed(i, j, k)) {
             return true;
         } else if (i == 264) {
-            this.m_5530595(1);
+            this.moveSelection(1);
             return true;
         } else if (i == 265) {
-            this.m_5530595(-1);
+            this.moveSelection(-1);
             return true;
         } else {
             return false;
         }
     }
 
-    protected void m_5530595(int i) {
+    protected void moveSelection(int i) {
         if (!this.children().isEmpty()) {
             int j = this.children().indexOf(this.getSelected());
-            int k = MathHelper.clamp(j + i, 0, this.size() - 1);
+            int k = MathHelper.clamp(j + i, 0, this.getItemCount() - 1);
             E entry = this.children().get(k);
             this.setSelected(entry);
-            this.m_6323419(entry);
+            this.ensureVisible(entry);
         }
     }
 
@@ -384,8 +382,8 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         return e >= this.minY && e <= this.maxY && d >= this.minX && d <= this.maxX;
     }
 
-    protected void m_6320440(int i, int j, int k, int l, float f) {
-        int m = this.size();
+    protected void renderList(int i, int j, int k, int l, float f) {
+        int m = this.getItemCount();
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
 
@@ -393,16 +391,12 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
             int o = j + n * this.itemHeight + this.headerHeight;
             int p = this.itemHeight - 4;
             E entry = this.getEntry(n);
-            if (o > this.maxY || o + p < this.minY) {
-                entry.renderOutOfBounds(f);
-            }
-
             int q = this.getRowWidth();
-            if (this.renderSelectionHighlight && this.isSelected(n)) {
+            if (this.renderSelection && this.isSelectedItem(n)) {
                 int r = this.minX + this.width / 2 - q / 2;
                 int s = this.minX + this.width / 2 + q / 2;
                 GlStateManager.disableTexture();
-                float g = this.m_8025042() ? 1.0F : 0.5F;
+                float g = this.isFocused() ? 1.0F : 0.5F;
                 GlStateManager.color4f(g, g, g, 1.0F);
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
                 bufferBuilder.vertex(r, o + p + 2, 0.0).nextVertex();
@@ -420,25 +414,25 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
                 GlStateManager.enableTexture();
             }
 
-            int t = this.m_8041804(n);
-            int u = this.m_6865243();
-            entry.render(n, t, u, q, p, k, l, this.isMouseOver(k, l) && Objects.equals(this.getEntryAt(k, l), entry), f);
+            int t = this.getRowTop(n);
+            int u = this.getRowLeft();
+            entry.render(n, t, u, q, p, k, l, this.isMouseOver(k, l) && Objects.equals(this.getEntryAtPosition(k, l), entry), f);
         }
     }
 
-    protected int m_6865243() {
+    protected int getRowLeft() {
         return this.minX + this.width / 2 - this.getRowWidth() / 2 + 2;
     }
 
-    protected int m_8041804(int i) {
-        return this.minY + 4 - (int)this.m_0600217() + i * this.itemHeight + this.headerHeight;
+    protected int getRowTop(int i) {
+        return this.minY + 4 - (int)this.getScrollAmount() + i * this.itemHeight + this.headerHeight;
     }
 
-    protected boolean m_8025042() {
+    protected boolean isFocused() {
         return false;
     }
 
-    protected void m_3167453(int i, int j, int k, int l) {
+    protected void renderHoleBackground(int i, int j, int k, int l) {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
@@ -452,37 +446,20 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         tessellator.end();
     }
 
-    @Override
-    public boolean m_5620210(boolean bl) {
-        if (super.m_5620210(bl)) {
-            E entry = this.getFocused();
-            if (this.children().contains(entry)) {
-                this.m_6323419(entry);
-            }
-
-            return true;
-        } else {
-            return false;
-        }
+    protected E remove(int i) {
+        return this.children.remove(i);
     }
 
     @Environment(EnvType.CLIENT)
     public abstract static class Entry<E extends EntryListWidget.Entry<E>> implements GuiEventListener {
-        protected EntryListWidget<E> list;
-
-        protected void renderOutOfBounds(float f) {
-        }
+        @Deprecated
+        EntryListWidget<E> list;
 
         public abstract void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f);
 
         @Override
         public boolean isMouseOver(double d, double e) {
-            return Objects.equals(this.list.getEntryAt(d, e), this);
-        }
-
-        @Override
-        public boolean isPartOfFocusCycle() {
-            return false;
+            return Objects.equals(this.list.getEntryAtPosition(d, e), this);
         }
     }
 

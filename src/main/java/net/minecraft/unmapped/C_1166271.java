@@ -200,6 +200,7 @@ public abstract class C_1166271 {
     public void m_9883721(SectionPos sectionPos, ServerPlayerEntity serverPlayerEntity) {
         long l = sectionPos.toChunkPos().toLong();
         serverPlayerEntity.m_3712357(sectionPos);
+        serverPlayerEntity.networkHandler.sendPacket(new C_5891488(sectionPos.x(), sectionPos.z()));
         this.f_9338628.computeIfAbsent(sectionPos.toLong(), lx -> new ObjectOpenHashSet<>()).add(serverPlayerEntity);
         this.f_1214733.computeIfAbsent(l, lx -> new ObjectOpenHashSet<>()).add(serverPlayerEntity);
         this.f_5745511.m_6041496(l, 0, true);

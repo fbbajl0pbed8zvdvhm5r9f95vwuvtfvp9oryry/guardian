@@ -17,6 +17,10 @@ public class C_0904511 extends C_2956943<LivingEntity> {
 
     @Override
     protected boolean m_0488171(ServerWorld serverWorld, LivingEntity livingEntity) {
+        if (livingEntity.isRiding()) {
+            return false;
+        }
+
         C_9000156 c_9000156 = livingEntity.m_2916169().m_4635818(C_9625670.f_7187062).get();
         if (!Objects.equals(serverWorld.getDimension().getType(), c_9000156.m_2762688())) {
             return false;

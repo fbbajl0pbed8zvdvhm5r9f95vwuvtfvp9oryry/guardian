@@ -71,14 +71,14 @@ public class ResourcePacksScreen extends Screen {
         AvailableResourcePackListWidget availableResourcePackListWidget = this.f_2152867;
         AppliedResourcePackListWidget appliedResourcePackListWidget = this.appliedPacksWidget;
         this.f_2152867 = new AvailableResourcePackListWidget(this.minecraft, 200, this.height);
-        this.f_2152867.setX(this.width / 2 - 4 - 200);
+        this.f_2152867.setLeftPos(this.width / 2 - 4 - 200);
         if (availableResourcePackListWidget != null) {
             this.f_2152867.children().addAll(availableResourcePackListWidget.children());
         }
 
         this.children.add(this.f_2152867);
         this.appliedPacksWidget = new AppliedResourcePackListWidget(this.minecraft, 200, this.height);
-        this.appliedPacksWidget.setX(this.width / 2 + 4);
+        this.appliedPacksWidget.setLeftPos(this.width / 2 + 4);
         if (appliedResourcePackListWidget != null) {
             this.appliedPacksWidget.children().addAll(appliedResourcePackListWidget.children());
         }

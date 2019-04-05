@@ -10,7 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -142,18 +141,18 @@ public class C_2330444 extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_1060512 extends EntryListWidget<C_2330444.C_1060512.C_3043124> {
+    class C_1060512 extends C_6274072<C_2330444.C_1060512.C_3043124> {
         private C_1060512() {
             super(C_2330444.this.minecraft, C_2330444.this.width, C_2330444.this.height, 80, C_2330444.this.height - 37, 16);
             Registry.BIOME
                 .keySet()
                 .stream()
                 .sorted(Comparator.comparing(identifier -> Registry.BIOME.getOrDefault(identifier).getName().getString()))
-                .forEach(identifier -> this.add(new C_2330444.C_1060512.C_3043124(identifier)));
+                .forEach(identifier -> this.addEntry(new C_2330444.C_1060512.C_3043124(identifier)));
         }
 
         @Override
-        protected boolean m_8025042() {
+        protected boolean isFocused() {
             return C_2330444.this.getFocused() == this;
         }
 
@@ -166,13 +165,13 @@ public class C_2330444 extends Screen {
         }
 
         @Override
-        protected void m_5530595(int i) {
-            super.m_5530595(i);
+        protected void moveSelection(int i) {
+            super.moveSelection(i);
             C_2330444.this.m_3441902();
         }
 
         @Environment(EnvType.CLIENT)
-        class C_3043124 extends EntryListWidget.Entry<C_2330444.C_1060512.C_3043124> {
+        class C_3043124 extends C_6274072.C_7057267<C_2330444.C_1060512.C_3043124> {
             private final Identifier f_2642462;
 
             public C_3043124(Identifier identifier) {

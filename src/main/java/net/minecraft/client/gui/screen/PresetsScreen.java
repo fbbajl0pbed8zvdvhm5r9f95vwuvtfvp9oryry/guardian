@@ -14,7 +14,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.chat.NarratorChatListener;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
@@ -23,6 +22,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
+import net.minecraft.unmapped.C_6274072;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.FlatWorldLayer;
@@ -212,12 +212,12 @@ public class PresetsScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_2307656 extends EntryListWidget<PresetsScreen.C_2307656.C_0187322> {
+    class C_2307656 extends C_6274072<PresetsScreen.C_2307656.C_0187322> {
         public C_2307656() {
             super(PresetsScreen.this.minecraft, PresetsScreen.this.width, PresetsScreen.this.height, 80, PresetsScreen.this.height - 37, 24);
 
             for (int i = 0; i < PresetsScreen.PRESETS.size(); i++) {
-                this.add(new PresetsScreen.C_2307656.C_0187322());
+                this.addEntry(new PresetsScreen.C_2307656.C_0187322());
             }
         }
 
@@ -230,13 +230,13 @@ public class PresetsScreen extends Screen {
         }
 
         @Override
-        protected void m_5530595(int i) {
-            super.m_5530595(i);
+        protected void moveSelection(int i) {
+            super.moveSelection(i);
             PresetsScreen.this.m_2708032(true);
         }
 
         @Override
-        protected boolean m_8025042() {
+        protected boolean isFocused() {
             return PresetsScreen.this.getFocused() == this;
         }
 
@@ -254,7 +254,7 @@ public class PresetsScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        public class C_0187322 extends EntryListWidget.Entry<PresetsScreen.C_2307656.C_0187322> {
+        public class C_0187322 extends C_6274072.C_7057267<PresetsScreen.C_2307656.C_0187322> {
             @Override
             public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
                 PresetsScreen.FlatWorldPreset flatWorldPreset = PresetsScreen.PRESETS.get(i);

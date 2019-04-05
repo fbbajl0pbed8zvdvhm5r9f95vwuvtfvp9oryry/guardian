@@ -484,5 +484,9 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     public BlockState[] getBlocks() {
         return this.blocks;
     }
+
+    public void m_7195432(int i) {
+        this.blocks[i] = null;
+    }
 }
 

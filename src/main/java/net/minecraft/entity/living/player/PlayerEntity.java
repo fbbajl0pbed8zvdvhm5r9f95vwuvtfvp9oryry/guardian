@@ -341,7 +341,7 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         C_7147563 c_71475637;
-        if (this.isSpectator() || this.m_9352417(c_7147563)) {
+        if (this.isSpectator() || this.isRiding() || this.m_9352417(c_7147563) || !this.m_9352417(C_7147563.f_8867101)) {
             c_71475637 = c_7147563;
         } else if (this.m_9352417(C_7147563.f_9456940)) {
             c_71475637 = C_7147563.f_9456940;
@@ -1975,11 +1975,13 @@ public abstract class PlayerEntity extends LivingEntity {
             return ItemStack.EMPTY;
         }
 
-        Predicate<ItemStack> predicate = ((C_6060177)itemStack.getItem()).m_9169282();
+        Predicate<ItemStack> predicate = ((C_6060177)itemStack.getItem()).m_8054346();
         ItemStack itemStack2 = C_6060177.m_8583833(this, predicate);
         if (!itemStack2.isEmpty()) {
             return itemStack2;
         }
+
+        predicate = ((C_6060177)itemStack.getItem()).m_9169282();
 
         for (int i = 0; i < this.inventory.getSize(); i++) {
             ItemStack itemStack3 = this.inventory.getItem(i);

@@ -2,12 +2,9 @@ package net.minecraft.client.render.world;
 
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.GLX;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.MemoryTracker;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexBuffer;
-import java.nio.FloatBuffer;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
@@ -44,7 +41,6 @@ public class RenderChunk {
     private final ReentrantLock compileLock = new ReentrantLock();
     private ChunkCompileTask pendingTask;
     private final Set<BlockEntity> globalBlockEntities = Sets.newHashSet();
-    private final FloatBuffer matrix = MemoryTracker.createFloatBuffer(16);
     private final VertexBuffer[] buffers = new VertexBuffer[BlockLayer.values().length];
     public Box bounds;
     private int lastFrame = -1;
@@ -111,8 +107,6 @@ public class RenderChunk {
             for (Direction direction : Direction.values()) {
                 this.relativeOrigins[direction.ordinal()].set(this.origin).move(direction, 16);
             }
-
-            this.glTransform();
         }
     }
 
@@ -306,21 +300,6 @@ public class RenderChunk {
         bufferBuilder.end();
     }
 
-    private void glTransform() {
-        GlStateManager.pushMatrix();
-        GlStateManager.loadIdentity();
-        float f = 1.000001F;
-        GlStateManager.translatef(-8.0F, -8.0F, -8.0F);
-        GlStateManager.scalef(1.000001F, 1.000001F, 1.000001F);
-        GlStateManager.translatef(8.0F, 8.0F, 8.0F);
-        GlStateManager.getMatrix(2982, this.matrix);
-        GlStateManager.popMatrix();
-    }
-
-    public void glMultMatrix() {
-        GlStateManager.multMatrix(this.matrix);
-    }
-
     public CompiledChunk getCompiledChunk() {
         return this.compiled;
     }
@@ -338,6 +317,7 @@ public class RenderChunk {
     public void reset() {
         this.cancelCompile();
         this.compiled = CompiledChunk.UNCOMPILED;
+        this.dirty = true;
     }
 
     public void delete() {

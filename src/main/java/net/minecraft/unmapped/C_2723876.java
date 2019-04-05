@@ -17,7 +17,6 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.network.LanServerEntry;
 import net.minecraft.client.options.ServerList;
 import net.minecraft.client.options.ServerListEntry;
@@ -34,7 +33,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class C_2723876 extends EntryListWidget<C_2723876.C_6890414> {
+public class C_2723876 extends C_6274072<C_2723876.C_6890414> {
     private static final Logger f_2632500 = LogManager.getLogger();
     private static final ThreadPoolExecutor f_5418024 = new ScheduledThreadPoolExecutor(
         5,
@@ -57,10 +56,10 @@ public class C_2723876 extends EntryListWidget<C_2723876.C_6890414> {
     }
 
     private void m_3477920() {
-        this.clear();
-        this.f_6182767.forEach(this::add);
-        this.add(this.f_6057218);
-        this.f_4636855.forEach(this::add);
+        this.clearEntries();
+        this.f_6182767.forEach(this::addEntry);
+        this.addEntry(this.f_6057218);
+        this.f_4636855.forEach(this::addEntry);
     }
 
     public void setSelected(C_2723876.C_6890414 c_6890414) {
@@ -72,19 +71,19 @@ public class C_2723876 extends EntryListWidget<C_2723876.C_6890414> {
     }
 
     @Override
-    protected void m_5530595(int i) {
+    protected void moveSelection(int i) {
         int j = this.children().indexOf(this.getSelected());
-        int k = MathHelper.clamp(j + i, 0, this.size() - 1);
+        int k = MathHelper.clamp(j + i, 0, this.getItemCount() - 1);
         C_2723876.C_6890414 c_6890414 = this.children().get(k);
         super.setSelected(c_6890414);
         if (c_6890414 instanceof C_2723876.C_1787236) {
-            if (i <= 0 || k != this.size() - 1) {
+            if (i <= 0 || k != this.getItemCount() - 1) {
                 if (i >= 0 || k != 0) {
-                    this.m_5530595(i);
+                    this.moveSelection(i);
                 }
             }
         } else {
-            this.m_6323419(c_6890414);
+            this.ensureVisible(c_6890414);
             this.f_7700102.m_8725601();
         }
     }
@@ -110,8 +109,8 @@ public class C_2723876 extends EntryListWidget<C_2723876.C_6890414> {
     }
 
     @Override
-    protected int m_2063474() {
-        return super.m_2063474() + 30;
+    protected int getScrollbarPosition() {
+        return super.getScrollbarPosition() + 30;
     }
 
     @Override
@@ -120,7 +119,7 @@ public class C_2723876 extends EntryListWidget<C_2723876.C_6890414> {
     }
 
     @Override
-    protected boolean m_8025042() {
+    protected boolean isFocused() {
         return this.f_7700102.getFocused() == this;
     }
 
@@ -344,8 +343,8 @@ public class C_2723876 extends EntryListWidget<C_2723876.C_6890414> {
 
         @Override
         public boolean mouseClicked(double d, double e, int i) {
-            double f = d - C_2723876.this.m_6865243();
-            double g = e - C_2723876.this.m_8041804(C_2723876.this.children().indexOf(this));
+            double f = d - C_2723876.this.getRowLeft();
+            double g = e - C_2723876.this.getRowTop(C_2723876.this.children().indexOf(this));
             if (f <= 32.0) {
                 if (f < 32.0 && f > 16.0 && this.m_3061506()) {
                     this.f_2552083.m_3316350(this);
@@ -433,7 +432,7 @@ public class C_2723876 extends EntryListWidget<C_2723876.C_6890414> {
     }
 
     @Environment(EnvType.CLIENT)
-    public abstract static class C_6890414 extends EntryListWidget.Entry<C_2723876.C_6890414> {
+    public abstract static class C_6890414 extends C_6274072.C_7057267<C_2723876.C_6890414> {
     }
 }
 

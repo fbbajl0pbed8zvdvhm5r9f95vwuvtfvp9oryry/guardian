@@ -2,6 +2,7 @@ package net.minecraft.world.gen.chunk;
 
 import java.util.List;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_2633669;
 import net.minecraft.unmapped.C_8133245;
 import net.minecraft.unmapped.C_8737174;
@@ -9,7 +10,6 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.NaturalSpawner;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
@@ -158,10 +158,10 @@ public class OverworldChunkGenerator extends C_8737174<OverworldGeneratorSetting
     }
 
     @Override
-    public void m_2645757(World world, boolean bl, boolean bl2) {
-        this.phantomSpawner.tick(world, bl, bl2);
-        this.f_4202050.m_5402306(world, bl, bl2);
-        this.f_8942195.m_1689049(world, bl, bl2);
+    public void m_2645757(ServerWorld serverWorld, boolean bl, boolean bl2) {
+        this.phantomSpawner.tick(serverWorld, bl, bl2);
+        this.f_4202050.m_5402306(serverWorld, bl, bl2);
+        this.f_8942195.m_1689049(serverWorld, bl, bl2);
     }
 
     @Override

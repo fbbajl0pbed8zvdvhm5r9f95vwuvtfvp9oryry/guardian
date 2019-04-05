@@ -13,7 +13,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -22,6 +21,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
+import net.minecraft.unmapped.C_6274072;
 import net.minecraft.world.gen.FlatWorldLayer;
 import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 
@@ -116,7 +116,7 @@ public class CustomizeFlatWorldScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_5154083 extends EntryListWidget<CustomizeFlatWorldScreen.C_5154083.C_7581914> {
+    class C_5154083 extends C_6274072<CustomizeFlatWorldScreen.C_5154083.C_7581914> {
         public C_5154083() {
             super(
                 CustomizeFlatWorldScreen.this.minecraft,
@@ -128,7 +128,7 @@ public class CustomizeFlatWorldScreen extends Screen {
             );
 
             for (int i = 0; i < CustomizeFlatWorldScreen.this.generator.getLayers().size(); i++) {
-                this.add(new CustomizeFlatWorldScreen.C_5154083.C_7581914());
+                this.addEntry(new CustomizeFlatWorldScreen.C_5154083.C_7581914());
             }
         }
 
@@ -146,27 +146,27 @@ public class CustomizeFlatWorldScreen extends Screen {
         }
 
         @Override
-        protected void m_5530595(int i) {
-            super.m_5530595(i);
+        protected void moveSelection(int i) {
+            super.moveSelection(i);
             CustomizeFlatWorldScreen.this.setActive();
         }
 
         @Override
-        protected boolean m_8025042() {
+        protected boolean isFocused() {
             return CustomizeFlatWorldScreen.this.getFocused() == this;
         }
 
         @Override
-        protected int m_2063474() {
+        protected int getScrollbarPosition() {
             return this.width - 70;
         }
 
         public void m_2346016() {
             int i = this.children().indexOf(this.getSelected());
-            this.clear();
+            this.clearEntries();
 
             for (int j = 0; j < CustomizeFlatWorldScreen.this.generator.getLayers().size(); j++) {
-                this.add(new CustomizeFlatWorldScreen.C_5154083.C_7581914());
+                this.addEntry(new CustomizeFlatWorldScreen.C_5154083.C_7581914());
             }
 
             List<CustomizeFlatWorldScreen.C_5154083.C_7581914> list = this.children();
@@ -176,7 +176,7 @@ public class CustomizeFlatWorldScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        class C_7581914 extends EntryListWidget.Entry<CustomizeFlatWorldScreen.C_5154083.C_7581914> {
+        class C_7581914 extends C_6274072.C_7057267<CustomizeFlatWorldScreen.C_5154083.C_7581914> {
             private C_7581914() {
             }
 

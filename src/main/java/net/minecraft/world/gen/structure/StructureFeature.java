@@ -138,12 +138,12 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
 
     private List<StructureStart> getStructureReferences(WorldAccess worldAccess, int i, int j) {
         List<StructureStart> list = Lists.newArrayList();
-        ChunkAccess chunkAccess = worldAccess.m_3079658(i, j, ChunkStatus.EMPTY);
+        ChunkAccess chunkAccess = worldAccess.m_3079658(i, j, ChunkStatus.f_1486285);
         LongIterator longIterator = chunkAccess.getStructureReferences(this.getName()).iterator();
 
         while (longIterator.hasNext()) {
             long l = longIterator.nextLong();
-            C_0983367 c_0983367 = worldAccess.m_3079658(ChunkPos.getX(l), ChunkPos.getZ(l), ChunkStatus.EMPTY);
+            C_0983367 c_0983367 = worldAccess.m_3079658(ChunkPos.getX(l), ChunkPos.getZ(l), ChunkStatus.f_0220240);
             StructureStart structureStart = c_0983367.getStructureStart(this.getName());
             if (structureStart != null) {
                 list.add(structureStart);

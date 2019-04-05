@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_2992739;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -112,7 +113,7 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
 
     public abstract int m_8170306();
 
-    public void m_2645757(World world, boolean bl, boolean bl2) {
+    public void m_2645757(ServerWorld serverWorld, boolean bl, boolean bl2) {
     }
 
     public boolean m_6816261(Biome biome, StructureFeature<? extends Configuration> structureFeature) {

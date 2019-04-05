@@ -88,8 +88,8 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
 
         if (i == 258) {
             boolean bl = !hasShiftDown();
-            if (!this.m_5620210(bl)) {
-                this.m_5620210(bl);
+            if (!this.changeFocus(bl)) {
+                this.changeFocus(bl);
             }
 
             return true;

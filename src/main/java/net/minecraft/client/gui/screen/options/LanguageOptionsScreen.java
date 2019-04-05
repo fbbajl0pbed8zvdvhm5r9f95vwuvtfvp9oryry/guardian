@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
@@ -15,6 +14,7 @@ import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0040056;
 import net.minecraft.unmapped.C_0818095;
+import net.minecraft.unmapped.C_6274072;
 
 @Environment(EnvType.CLIENT)
 public class LanguageOptionsScreen extends Screen {
@@ -72,26 +72,26 @@ public class LanguageOptionsScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_4364694 extends EntryListWidget<LanguageOptionsScreen.C_4364694.C_9317755> {
+    class C_4364694 extends C_6274072<LanguageOptionsScreen.C_4364694.C_9317755> {
         public C_4364694(Minecraft minecraft) {
             super(minecraft, LanguageOptionsScreen.this.width, LanguageOptionsScreen.this.height, 32, LanguageOptionsScreen.this.height - 65 + 4, 18);
 
             for (Language language : LanguageOptionsScreen.this.languageManager.getLanguages()) {
                 LanguageOptionsScreen.C_4364694.C_9317755 c_9317755 = new LanguageOptionsScreen.C_4364694.C_9317755(language);
-                this.add(c_9317755);
+                this.addEntry(c_9317755);
                 if (LanguageOptionsScreen.this.languageManager.getLanguage().getCode().equals(language.getCode())) {
                     this.setSelected(c_9317755);
                 }
             }
 
             if (this.getSelected() != null) {
-                this.m_4719949(this.getSelected());
+                this.centerScrollOn(this.getSelected());
             }
         }
 
         @Override
-        protected int m_2063474() {
-            return super.m_2063474() + 20;
+        protected int getScrollbarPosition() {
+            return super.getScrollbarPosition() + 20;
         }
 
         @Override
@@ -107,17 +107,17 @@ public class LanguageOptionsScreen extends Screen {
         }
 
         @Override
-        protected void m_4049376() {
+        protected void renderBackground() {
             LanguageOptionsScreen.this.renderBackground();
         }
 
         @Override
-        protected boolean m_8025042() {
+        protected boolean isFocused() {
             return LanguageOptionsScreen.this.getFocused() == this;
         }
 
         @Environment(EnvType.CLIENT)
-        public class C_9317755 extends EntryListWidget.Entry<LanguageOptionsScreen.C_4364694.C_9317755> {
+        public class C_9317755 extends C_6274072.C_7057267<LanguageOptionsScreen.C_4364694.C_9317755> {
             private final Language f_1822943;
 
             public C_9317755(Language language) {

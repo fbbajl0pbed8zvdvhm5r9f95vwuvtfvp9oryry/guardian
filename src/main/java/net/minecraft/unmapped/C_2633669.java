@@ -16,39 +16,36 @@ import net.minecraft.world.gen.feature.Feature;
 public class C_2633669 {
     private int f_6439103;
 
-    public int m_1689049(World world, boolean bl, boolean bl2) {
-        if (bl2 && world.getGameRules().getBoolean("doMobSpawning")) {
+    public int m_1689049(ServerWorld serverWorld, boolean bl, boolean bl2) {
+        if (bl2 && serverWorld.getGameRules().getBoolean("doMobSpawning")) {
             this.f_6439103--;
             if (this.f_6439103 > 0) {
                 return 0;
             }
 
             this.f_6439103 = 1200;
-            if (world instanceof ServerWorld) {
-                ServerWorld serverWorld = (ServerWorld)world;
-                PlayerEntity playerEntity = serverWorld.m_2083645();
-                if (playerEntity == null) {
-                    return 0;
+            PlayerEntity playerEntity = serverWorld.m_2083645();
+            if (playerEntity == null) {
+                return 0;
+            }
+
+            Random random = serverWorld.random;
+            int i = (8 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
+            int j = (8 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
+            BlockPos blockPos = new BlockPos(playerEntity).add(i, 0, j);
+            if (!serverWorld.isAreaLoaded(
+                blockPos.getX() - 10, blockPos.getY() - 10, blockPos.getZ() - 10, blockPos.getX() + 10, blockPos.getY() + 10, blockPos.getZ() + 10
+            )) {
+                return 0;
+            }
+
+            if (NaturalSpawner.isValidSpawnPos(SpawnPlacement.SpawnEnvironment.ON_GROUND, serverWorld, blockPos, EntityType.f_1035284)) {
+                if (serverWorld.m_5492750(blockPos, 2)) {
+                    return this.m_9572821(serverWorld, blockPos);
                 }
 
-                Random random = world.random;
-                int i = (8 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
-                int j = (8 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
-                BlockPos blockPos = new BlockPos(playerEntity).add(i, 0, j);
-                if (!world.isAreaLoaded(
-                    blockPos.getX() - 10, blockPos.getY() - 10, blockPos.getZ() - 10, blockPos.getX() + 10, blockPos.getY() + 10, blockPos.getZ() + 10
-                )) {
-                    return 0;
-                }
-
-                if (NaturalSpawner.isValidSpawnPos(SpawnPlacement.SpawnEnvironment.ON_GROUND, world, blockPos, EntityType.f_1035284)) {
-                    if (serverWorld.m_5492750(blockPos, 2)) {
-                        return this.m_9572821(serverWorld, blockPos);
-                    }
-
-                    if (Feature.WITCH_HUT.isValid(world, blockPos)) {
-                        return this.m_1030578(world, blockPos);
-                    }
+                if (Feature.WITCH_HUT.isValid(serverWorld, blockPos)) {
+                    return this.m_1030578(serverWorld, blockPos);
                 }
             }
 

@@ -69,7 +69,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
             new C_0818095(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done"), c_0818095 -> this.updateCommandOutput())
         );
         this.cancelButton = this.addButton(
-            new C_0818095(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel"), c_0818095 -> this.m_2295116())
+            new C_0818095(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel"), c_0818095 -> this.onClose())
         );
         this.toggleOutputButton = this.addButton(new C_0818095(this.width / 2 + 150 - 20, this.getPrevY(), 20, 20, "O", c_0818095 -> {
             CommandExecutor commandExecutor = this.getCommandExecutor();
@@ -125,14 +125,10 @@ public abstract class CommandBlockMinecartScreen extends Screen {
 
     protected abstract void syncSettingsToServer(CommandExecutor commandExecutor);
 
-    protected void m_2295116() {
-        this.getCommandExecutor().setTrackOutput(this.trackOutput);
-        this.minecraft.openScreen(null);
-    }
-
     @Override
     public void onClose() {
-        this.m_2295116();
+        this.getCommandExecutor().setTrackOutput(this.trackOutput);
+        this.minecraft.openScreen(null);
     }
 
     private void m_9212341(String string) {

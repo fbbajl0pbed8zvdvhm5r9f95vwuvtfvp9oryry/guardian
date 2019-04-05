@@ -189,13 +189,13 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
     }
 
     @Override
-    public void onFocusChanged(boolean bl, boolean bl2) {
-        this.focused = bl2;
-    }
-
-    @Override
-    public boolean isPartOfFocusCycle() {
-        return this.active && this.visible;
+    public boolean changeFocus(boolean bl) {
+        if (this.active && this.visible) {
+            this.focused = !this.focused;
+            return this.focused;
+        } else {
+            return false;
+        }
     }
 
     @Override

@@ -334,13 +334,13 @@ public class Blocks {
         "moving_piston", new MovingBlock(Block.Properties.of(Material.PISTON).strength(-1.0F).dynamicShape().m_3557228())
     );
     public static final Block DANDELION = register(
-        "dandelion", new FlowerBlock(StatusEffects.SATURATION, 5, Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
+        "dandelion", new FlowerBlock(StatusEffects.SATURATION, 7, Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
     );
     public static final Block POPPY = register(
         "poppy", new FlowerBlock(StatusEffects.SPEED, 6, Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
     );
     public static final Block BLUE_ORCHID = register(
-        "blue_orchid", new FlowerBlock(StatusEffects.SATURATION, 5, Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
+        "blue_orchid", new FlowerBlock(StatusEffects.SATURATION, 7, Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
     );
     public static final Block ALLIUM = register(
         "allium", new FlowerBlock(StatusEffects.FIRE_RESISTANCE, 4, Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))

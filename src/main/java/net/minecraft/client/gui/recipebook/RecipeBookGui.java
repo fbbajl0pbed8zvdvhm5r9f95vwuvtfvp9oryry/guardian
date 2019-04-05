@@ -113,7 +113,7 @@ public class RecipeBookGui extends GuiElement implements Widget, GuiEventListene
     }
 
     @Override
-    public boolean isPartOfFocusCycle() {
+    public boolean changeFocus(boolean bl) {
         return false;
     }
 

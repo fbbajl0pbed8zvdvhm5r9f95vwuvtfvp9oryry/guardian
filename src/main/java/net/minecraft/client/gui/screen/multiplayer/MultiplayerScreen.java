@@ -53,7 +53,7 @@ public class MultiplayerScreen extends Screen {
         super.init();
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         if (this.initialized) {
-            this.serverList.setBounds(this.width, this.height, 32, this.height - 64);
+            this.serverList.updateSize(this.width, this.height, 32, this.height - 64);
         } else {
             this.initialized = true;
             this.servers = new ServerList(this.minecraft);

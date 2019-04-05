@@ -113,10 +113,6 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().isAir(this);
     }
 
-    public boolean usesNeighborLight(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().usesNeighborLight(this, blockView, blockPos);
-    }
-
     public MapColor getMapColor(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getMapColor(this, blockView, blockPos);
     }
@@ -129,17 +125,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().mirror(this, blockMirror);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasCustomMiningProgress() {
-        return this.getBlock().hasCustomMiningProgress(this);
-    }
-
     public RenderType getRenderType() {
         return this.getBlock().getRenderType(this);
     }
 
-    public boolean isSolid(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().isSolid(this, blockView, blockPos);
+    @Environment(EnvType.CLIENT)
+    public boolean hasCustomMiningProgress() {
+        return this.getBlock().hasCustomMiningProgress(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -150,6 +142,10 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getAmbientOcclusionLightLevel(this, blockView, blockPos);
+    }
+
+    public boolean isSolid(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().isSolid(this, blockView, blockPos);
     }
 
     public boolean isSignalSource() {
@@ -192,13 +188,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.f_0343748 != null ? this.f_0343748.f_4280625 : this.getBlock().hasAmbientOcclusion(this);
     }
 
+    public VoxelShape m_7006476(BlockView blockView, BlockPos blockPos) {
+        return this.getShape(blockView, blockPos, C_2273071.m_3265165());
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldNotRender(BlockState blockState, Direction direction) {
         return this.getBlock().shouldNotRender(this, blockState, direction);
-    }
-
-    public VoxelShape m_7006476(BlockView blockView, BlockPos blockPos) {
-        return this.getShape(blockView, blockPos, C_2273071.m_3265165());
     }
 
     public VoxelShape getShape(BlockView blockView, BlockPos blockPos, C_2273071 c_2273071) {
@@ -322,13 +318,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().ticksRandomly(this);
     }
 
-    public BlockSounds m_2759403() {
-        return this.getBlock().getSounds(this);
-    }
-
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockPos blockPos) {
         return this.getBlock().getSeed(this, blockPos);
+    }
+
+    public BlockSounds m_2759403() {
+        return this.getBlock().getSounds(this);
     }
 
     public void m_0298882(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {

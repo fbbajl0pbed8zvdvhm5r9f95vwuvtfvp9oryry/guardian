@@ -92,8 +92,14 @@ public class PolarBearModel<T extends PolarBearEntity> extends QuadrupedModel<T>
         this.frontLeftLeg.y = this.frontRightLeg.y;
         this.frontLeftLeg.z = this.frontRightLeg.z;
         this.frontLeftLeg.rotationX -= m * (float) Math.PI * 0.45F;
-        this.head.y = 10.0F * n - 12.0F * m;
-        this.head.z = -16.0F * n - 3.0F * m;
+        if (this.isBaby) {
+            this.head.y = 10.0F * n - 9.0F * m;
+            this.head.z = -16.0F * n - 7.0F * m;
+        } else {
+            this.head.y = 10.0F * n - 14.0F * m;
+            this.head.z = -16.0F * n - 3.0F * m;
+        }
+
         this.head.rotationX += m * (float) Math.PI * 0.15F;
     }
 }

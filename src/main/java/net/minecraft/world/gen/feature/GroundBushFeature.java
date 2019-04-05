@@ -21,7 +21,7 @@ public class GroundBushFeature extends AbstractTreeFeature<FlowerConfiguration> 
 
     @Override
     public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos) {
-        blockPos = c_3994775.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos);
+        blockPos = c_3994775.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos).down();
         if (m_1939281(c_3994775, blockPos)) {
             blockPos = blockPos.up();
             this.setBlockState(set, c_3994775, blockPos, this.log);

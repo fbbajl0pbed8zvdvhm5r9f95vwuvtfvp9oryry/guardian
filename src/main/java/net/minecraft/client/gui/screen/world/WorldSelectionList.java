@@ -24,7 +24,6 @@ import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.screen.ProgressScreen;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -33,6 +32,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_6274072;
 import net.minecraft.unmapped.C_8714735;
 import net.minecraft.unmapped.C_9764232;
 import net.minecraft.util.Utils;
@@ -47,7 +47,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_8357738> {
+public class WorldSelectionList extends C_6274072<WorldSelectionList.C_8357738> {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final DateFormat f_3736964 = new SimpleDateFormat();
     private static final Identifier f_8122574 = new Identifier("textures/misc/unknown_server.png");
@@ -77,7 +77,7 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_835
     }
 
     public void load(Supplier<String> supplier, boolean bl) {
-        this.clear();
+        this.clearEntries();
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
         if (this.f_8436787 == null || bl) {
             try {
@@ -95,14 +95,14 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_835
 
         for (WorldSaveInfo worldSaveInfo : this.f_8436787) {
             if (worldSaveInfo.getName().toLowerCase(Locale.ROOT).contains(string) || worldSaveInfo.getSaveName().toLowerCase(Locale.ROOT).contains(string)) {
-                this.add(new WorldSelectionList.C_8357738(this, worldSaveInfo, this.minecraft.getWorldStorageSource()));
+                this.addEntry(new WorldSelectionList.C_8357738(this, worldSaveInfo, this.minecraft.getWorldStorageSource()));
             }
         }
     }
 
     @Override
-    protected int m_2063474() {
-        return super.m_2063474() + 20;
+    protected int getScrollbarPosition() {
+        return super.getScrollbarPosition() + 20;
     }
 
     @Override
@@ -111,7 +111,7 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_835
     }
 
     @Override
-    protected boolean m_8025042() {
+    protected boolean isFocused() {
         return this.screen.getFocused() == this;
     }
 
@@ -140,8 +140,8 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_835
     }
 
     @Override
-    protected void m_5530595(int i) {
-        super.m_5530595(i);
+    protected void moveSelection(int i) {
+        super.moveSelection(i);
         this.screen.m_4849118(true);
     }
 
@@ -154,7 +154,7 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_835
     }
 
     @Environment(EnvType.CLIENT)
-    public final class C_8357738 extends EntryListWidget.Entry<WorldSelectionList.C_8357738> implements AutoCloseable {
+    public final class C_8357738 extends C_6274072.C_7057267<WorldSelectionList.C_8357738> implements AutoCloseable {
         private final Minecraft f_3268950;
         private final SelectWorldScreen f_8059585;
         private final WorldSaveInfo f_4787648;
@@ -165,7 +165,6 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_835
         private long f_2681107;
 
         public C_8357738(WorldSelectionList worldSelectionList2, WorldSaveInfo worldSaveInfo, WorldStorageSource worldStorageSource) {
-            this.list = worldSelectionList2;
             this.f_8059585 = worldSelectionList2.getScreen();
             this.f_4787648 = worldSaveInfo;
             this.f_3268950 = Minecraft.getInstance();
@@ -268,7 +267,7 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_835
         public boolean mouseClicked(double d, double e, int i) {
             WorldSelectionList.this.setSelected(this);
             this.f_8059585.m_4849118(WorldSelectionList.this.m_7418614().isPresent());
-            if (d - WorldSelectionList.this.m_6865243() <= 32.0) {
+            if (d - WorldSelectionList.this.getRowLeft() <= 32.0) {
                 this.m_2046824();
                 return true;
             } else if (Utils.getTimeMillis() - this.f_2681107 < 250L) {
@@ -444,10 +443,6 @@ public class WorldSelectionList extends EntryListWidget<WorldSelectionList.C_835
             if (this.f_6181821 != null) {
                 this.f_6181821.close();
             }
-        }
-
-        @Override
-        public void renderOutOfBounds(float f) {
         }
     }
 }

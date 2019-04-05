@@ -2,6 +2,7 @@ package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -43,6 +44,10 @@ public abstract class RealmsButton extends AbstractRealmsButton<RealmsButtonProx
         return this.proxy.m_6917855();
     }
 
+    public int m_3143610() {
+        return this.proxy.x;
+    }
+
     public void renderBg(int i, int j) {
     }
 
@@ -53,6 +58,14 @@ public abstract class RealmsButton extends AbstractRealmsButton<RealmsButtonProx
     public abstract void onPress();
 
     public void onRelease(double d, double e) {
+    }
+
+    public void renderButton(int i, int j, float f) {
+        this.getProxy().superRenderButton(i, j, f);
+    }
+
+    public void drawCenteredString(String string, int i, int j, int k) {
+        this.getProxy().drawCenteredString(Minecraft.getInstance().textRenderer, string, i, j, k);
     }
 }
 

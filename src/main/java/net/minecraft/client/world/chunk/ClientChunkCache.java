@@ -11,7 +11,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.unmapped.C_5079592;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.SectionPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
@@ -29,12 +28,9 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ClientChunkCache extends ChunkSource {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Minecraft f_6731418 = Minecraft.getInstance();
     private final WorldChunk empty;
     private final C_5079592 f_6983895;
     private volatile ClientChunkCache.C_0026473 f_7152168;
-    private volatile int f_0919140;
-    private volatile int f_5146091;
     private final ClientWorld f_0087004;
 
     public ClientChunkCache(ClientWorld clientWorld, int i) {
@@ -49,7 +45,11 @@ public class ClientChunkCache extends ChunkSource {
         return this.f_6983895;
     }
 
-    private static boolean m_8633470(WorldChunk worldChunk, int i, int j) {
+    private static boolean m_8633470(@Nullable WorldChunk worldChunk, int i, int j) {
+        if (worldChunk == null) {
+            return false;
+        }
+
         ChunkPos chunkPos = worldChunk.getPos();
         return chunkPos.x == i && chunkPos.z == j;
     }
@@ -58,7 +58,7 @@ public class ClientChunkCache extends ChunkSource {
         if (this.f_7152168.m_6930223(i, j)) {
             int k = this.f_7152168.m_2779511(i, j);
             WorldChunk worldChunk = this.f_7152168.m_2529594(k);
-            if (worldChunk != null && m_8633470(worldChunk, i, j)) {
+            if (m_8633470(worldChunk, i, j)) {
                 this.f_7152168.m_6745593(k, worldChunk, null);
             }
         }
@@ -67,14 +67,9 @@ public class ClientChunkCache extends ChunkSource {
     @Nullable
     public WorldChunk getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
         if (this.f_7152168.m_6930223(i, j)) {
-            int k = this.f_7152168.m_2779511(i, j);
-            WorldChunk worldChunk = this.f_7152168.m_2529594(k);
-            if (worldChunk != null) {
-                if (m_8633470(worldChunk, i, j)) {
-                    return worldChunk;
-                }
-
-                this.f_7152168.m_6745593(k, worldChunk, null);
+            WorldChunk worldChunk = this.f_7152168.m_2529594(this.f_7152168.m_2779511(i, j));
+            if (m_8633470(worldChunk, i, j)) {
+                return worldChunk;
             }
         }
 
@@ -88,7 +83,6 @@ public class ClientChunkCache extends ChunkSource {
 
     @Nullable
     public WorldChunk m_0605006(World world, int i, int j, PacketByteBuf packetByteBuf, NbtCompound nbtCompound, int k, boolean bl) {
-        this.m_5622906();
         if (!this.f_7152168.m_6930223(i, j)) {
             LOGGER.warn("Ignoring chunk since it's not in the view range: {}, {}", i, j);
             return null;
@@ -96,9 +90,7 @@ public class ClientChunkCache extends ChunkSource {
 
         int l = this.f_7152168.m_2779511(i, j);
         WorldChunk worldChunk = this.f_7152168.f_6742984.get(l);
-        if (worldChunk != null && m_8633470(worldChunk, i, j)) {
-            worldChunk.update(packetByteBuf, nbtCompound, k, bl);
-        } else {
+        if (!m_8633470(worldChunk, i, j)) {
             if (!bl) {
                 LOGGER.warn("Ignoring chunk since we don't have complete data: {}, {}", i, j);
                 return null;
@@ -107,6 +99,8 @@ public class ClientChunkCache extends ChunkSource {
             worldChunk = new WorldChunk(world, new ChunkPos(i, j), new Biome[256]);
             worldChunk.update(packetByteBuf, nbtCompound, k, bl);
             this.f_7152168.m_5932625(l, worldChunk);
+        } else {
+            worldChunk.update(packetByteBuf, nbtCompound, k, bl);
         }
 
         WorldChunkSection[] worldChunkSections = worldChunk.getSections();
@@ -122,29 +116,25 @@ public class ClientChunkCache extends ChunkSource {
 
     @Override
     public void tick(BooleanSupplier booleanSupplier) {
-        this.m_5622906();
     }
 
-    private void m_5622906() {
-        this.f_0919140 = MathHelper.floor(this.f_6731418.player.x) >> 4;
-        this.f_5146091 = MathHelper.floor(this.f_6731418.player.z) >> 4;
+    public void m_4251577(int i, int j) {
+        this.f_7152168.f_5929351 = i;
+        this.f_7152168.f_3381258 = j;
     }
 
     public void m_1073397(int i) {
-        this.m_5622906();
         int j = this.f_7152168.f_0438530;
         int k = m_7589759(i);
         if (j != k) {
             ClientChunkCache.C_0026473 c_0026473 = new ClientChunkCache.C_0026473(k);
 
-            for (int l = this.f_5146091 - j; l <= this.f_5146091 + j; l++) {
-                for (int m = this.f_0919140 - j; m <= this.f_0919140 + j; m++) {
-                    WorldChunk worldChunk = this.f_7152168.f_6742984.get(this.f_7152168.m_2779511(m, l));
-                    if (worldChunk != null) {
-                        ChunkPos chunkPos = worldChunk.getPos();
-                        if (c_0026473.m_6930223(chunkPos.x, chunkPos.z)) {
-                            c_0026473.m_5932625(c_0026473.m_2779511(chunkPos.x, chunkPos.z), worldChunk);
-                        }
+            for (int l = 0; l < this.f_7152168.f_6742984.length(); l++) {
+                WorldChunk worldChunk = this.f_7152168.f_6742984.get(l);
+                if (worldChunk != null) {
+                    ChunkPos chunkPos = worldChunk.getPos();
+                    if (c_0026473.m_6930223(chunkPos.x, chunkPos.z)) {
+                        c_0026473.m_5932625(c_0026473.m_2779511(chunkPos.x, chunkPos.z), worldChunk);
                     }
                 }
             }
@@ -181,6 +171,8 @@ public class ClientChunkCache extends ChunkSource {
         private final AtomicReferenceArray<WorldChunk> f_6742984;
         private final int f_0438530;
         private final int f_3262896;
+        private volatile int f_5929351;
+        private volatile int f_3381258;
         private int f_3267329;
 
         private C_0026473(int i) {
@@ -215,7 +207,7 @@ public class ClientChunkCache extends ChunkSource {
         }
 
         private boolean m_6930223(int i, int j) {
-            return Math.abs(i - ClientChunkCache.this.f_0919140) <= this.f_0438530 && Math.abs(j - ClientChunkCache.this.f_5146091) <= this.f_0438530;
+            return Math.abs(i - this.f_5929351) <= this.f_0438530 && Math.abs(j - this.f_3381258) <= this.f_0438530;
         }
 
         @Nullable

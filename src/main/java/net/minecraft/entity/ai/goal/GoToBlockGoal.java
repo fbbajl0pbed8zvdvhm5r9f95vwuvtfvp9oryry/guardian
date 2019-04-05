@@ -15,7 +15,7 @@ public abstract class GoToBlockGoal extends Goal {
     private boolean reachedTarget;
     private final int f_0269634;
     private final int range;
-    public int lowestY;
+    protected int lowestY;
 
     public GoToBlockGoal(PathFinderMobEntity pathFinderMobEntity, double d, int i) {
         this(pathFinderMobEntity, d, i, 1);

@@ -41,7 +41,6 @@ public class TitleScreen extends Screen {
     private final boolean f_0755202;
     @Nullable
     private String splashText;
-    private C_0818095 f_1210240;
     private C_0818095 buttonResetDemo;
     private final Object threadedLock = new Object();
     public static final String MORE_INFO = "Please click " + Formatting.UNDERLINE + "here" + Formatting.RESET + " for more information.";
@@ -142,7 +141,7 @@ public class TitleScreen extends Screen {
                 I18n.translate("narrator.button.language")
             )
         );
-        this.f_1210240 = this.addButton(
+        this.addButton(
             new C_0818095(
                 this.width / 2 - 100,
                 j + 72 + 12,

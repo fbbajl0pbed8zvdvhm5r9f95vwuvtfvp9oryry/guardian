@@ -597,7 +597,7 @@ public abstract class LivingEntity extends Entity {
             BlockPos blockPos = new BlockPos(nbtCompound.getInt("SleepingX"), nbtCompound.getInt("SleepingY"), nbtCompound.getInt("SleepingZ"));
             this.m_8559065(blockPos);
             this.m_0410830(blockPos);
-            this.m_4281816(C_7147563.f_3386155);
+            this.syncedData.set(f_4390582, C_7147563.f_3386155);
         }
 
         if (nbtCompound.contains("Brain", 10)) {

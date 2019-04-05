@@ -31,5 +31,8 @@ public abstract class AbstractRealmsButton<P extends ButtonWidget & RealmsAbstra
     public void blit(int i, int j, int k, int l, int m, int n) {
         this.getProxy().blit(i, j, k, l, m, n);
     }
+
+    public void tick() {
+    }
 }
 

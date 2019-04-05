@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -17,20 +18,20 @@ public class C_8133245 {
     );
     private int f_2960284;
 
-    public int m_5402306(World world, boolean bl, boolean bl2) {
+    public int m_5402306(ServerWorld serverWorld, boolean bl, boolean bl2) {
         if (!bl) {
             return 0;
         }
 
-        Random random = world.random;
+        Random random = serverWorld.random;
         this.f_2960284--;
         if (this.f_2960284 > 0) {
             return 0;
         }
 
         this.f_2960284 = this.f_2960284 + 6000 + random.nextInt(1200);
-        long l = world.getTimeOfDay() / 24000L;
-        if (l < 5L || !world.isSunny()) {
+        long l = serverWorld.getTimeOfDay() / 24000L;
+        if (l < 5L || !serverWorld.isSunny()) {
             return 0;
         }
 
@@ -38,26 +39,30 @@ public class C_8133245 {
             return 0;
         }
 
-        int i = world.m_2450655().size();
+        int i = serverWorld.m_2450655().size();
         if (i < 1) {
             return 0;
         }
 
-        PlayerEntity playerEntity = world.m_2450655().get(random.nextInt(i));
+        PlayerEntity playerEntity = serverWorld.m_2450655().get(random.nextInt(i));
         if (playerEntity.isSpectator()) {
+            return 0;
+        }
+
+        if (serverWorld.m_9130187(playerEntity.getSourceBlockPos())) {
             return 0;
         }
 
         int j = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
         int k = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
         BlockPos blockPos = new BlockPos(playerEntity).add(j, 0, k);
-        if (!world.isAreaLoaded(
+        if (!serverWorld.isAreaLoaded(
             blockPos.getX() - 10, blockPos.getY() - 10, blockPos.getZ() - 10, blockPos.getX() + 10, blockPos.getY() + 10, blockPos.getZ() + 10
         )) {
             return 0;
         }
 
-        Biome biome = world.getBiome(blockPos);
+        Biome biome = serverWorld.getBiome(blockPos);
         Biome.BiomeCategory biomeCategory = biome.getBiomeCategory();
         if (biomeCategory != Biome.BiomeCategory.PLAINS
             && biomeCategory != Biome.BiomeCategory.TAIGA
@@ -67,12 +72,12 @@ public class C_8133245 {
         }
 
         int m = 1;
-        this.m_8261201(world, blockPos, random, true);
-        int n = (int)Math.ceil(world.getLocalDifficulty(blockPos).get());
+        this.m_8261201(serverWorld, blockPos, random, true);
+        int n = (int)Math.ceil(serverWorld.getLocalDifficulty(blockPos).get());
 
         for (int o = 0; o < n; o++) {
             m++;
-            this.m_8261201(world, blockPos, random, false);
+            this.m_8261201(serverWorld, blockPos, random, false);
         }
 
         return m;

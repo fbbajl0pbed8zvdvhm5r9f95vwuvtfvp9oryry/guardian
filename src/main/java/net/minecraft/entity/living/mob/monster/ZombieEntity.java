@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -85,7 +84,7 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     protected void initGoals() {
-        this.goalSelector.addGoal(4, new ZombieEntity.DestroyEggGoal(Blocks.TURTLE_EGG, this, 1.0, 3));
+        this.goalSelector.addGoal(4, new ZombieEntity.DestroyEggGoal(this, 1.0, 3));
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.initMoveGoals();
@@ -552,8 +551,8 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     class DestroyEggGoal extends StepAndDestroyBlockGoal {
-        DestroyEggGoal(Block block, PathFinderMobEntity pathFinderMobEntity, double d, int i) {
-            super(block, pathFinderMobEntity, d, i);
+        DestroyEggGoal(PathFinderMobEntity pathFinderMobEntity, double d, int i) {
+            super(Blocks.TURTLE_EGG, pathFinderMobEntity, d, i);
         }
 
         @Override

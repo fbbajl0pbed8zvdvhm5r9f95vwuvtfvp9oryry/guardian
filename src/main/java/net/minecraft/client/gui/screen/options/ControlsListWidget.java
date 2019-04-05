@@ -31,7 +31,7 @@ public class ControlsListWidget extends ObjectListWidget<ControlsListWidget.C_62
             String string2 = keyBinding.getCategory();
             if (!string2.equals(string)) {
                 string = string2;
-                this.add(new ControlsListWidget.CategoryEntry(string2));
+                this.addEntry(new ControlsListWidget.CategoryEntry(string2));
             }
 
             int i = minecraft.textRenderer.getWidth(I18n.translate(keyBinding.getName()));
@@ -39,13 +39,13 @@ public class ControlsListWidget extends ObjectListWidget<ControlsListWidget.C_62
                 this.maxKeyNameLength = i;
             }
 
-            this.add(new ControlsListWidget.KeyBindingEntry(keyBinding));
+            this.addEntry(new ControlsListWidget.KeyBindingEntry(keyBinding));
         }
     }
 
     @Override
-    protected int m_2063474() {
-        return super.m_2063474() + 15;
+    protected int getScrollbarPosition() {
+        return super.getScrollbarPosition() + 15;
     }
 
     @Override
@@ -75,7 +75,7 @@ public class ControlsListWidget extends ObjectListWidget<ControlsListWidget.C_62
         }
 
         @Override
-        public boolean isPartOfFocusCycle() {
+        public boolean changeFocus(boolean bl) {
             return false;
         }
 

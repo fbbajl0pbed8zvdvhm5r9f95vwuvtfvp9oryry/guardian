@@ -36,18 +36,8 @@ public interface GuiEventListener {
         return false;
     }
 
-    default boolean m_5620210(boolean bl) {
+    default boolean changeFocus(boolean bl) {
         return false;
-    }
-
-    default void onFocusChanged(boolean bl, boolean bl2) {
-        if (bl2) {
-            this.m_5620210(bl);
-        }
-    }
-
-    default boolean isPartOfFocusCycle() {
-        return true;
     }
 
     default boolean isMouseOver(double d, double e) {

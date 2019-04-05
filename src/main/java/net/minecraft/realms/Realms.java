@@ -6,20 +6,29 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.net.Proxy;
+import java.time.Duration;
+import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.resource.Identifier;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.MessageType;
 import net.minecraft.util.Utils;
 import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
 public class Realms {
+    private static final RepeatedNarrator REPEATED_NARRATOR = new RepeatedNarrator(Duration.ofSeconds(5L));
+
     public static boolean isTouchScreen() {
         return Minecraft.getInstance().options.touchscreen;
     }
@@ -128,6 +137,41 @@ public class Realms {
                 exception.printStackTrace();
             }
         }
+    }
+
+    public static Identifier resourceLocation(String string) {
+        return new Identifier(string);
+    }
+
+    public static String getLocalizedString(String string, Object... objects) {
+        return I18n.translate(string, objects);
+    }
+
+    public static void bind(String string) {
+        Identifier identifier = new Identifier(string);
+        Minecraft.getInstance().getTextureManager().bind(identifier);
+    }
+
+    public static void narrateNow(String string) {
+        NarratorChatListener narratorChatListener = NarratorChatListener.INSTANCE;
+        narratorChatListener.clear();
+        narratorChatListener.handle(MessageType.SYSTEM, new LiteralText(fixNarrationNewlines(string)));
+    }
+
+    private static String fixNarrationNewlines(String string) {
+        return string.replace("\\n", System.lineSeparator());
+    }
+
+    public static void narrateNow(String... strings) {
+        narrateNow(Arrays.asList(strings));
+    }
+
+    public static void narrateNow(Iterable<String> iterable) {
+        narrateNow(String.join(System.lineSeparator(), iterable));
+    }
+
+    public static void narrateRepeatedly(String string) {
+        REPEATED_NARRATOR.narrate(fixNarrationNewlines(string));
     }
 }
 

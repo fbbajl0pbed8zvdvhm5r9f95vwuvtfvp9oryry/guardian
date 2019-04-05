@@ -390,7 +390,7 @@ public class EndermanEntity extends MonsterEntity {
                     super.start();
                 }
             } else {
-                if (this.target != null) {
+                if (this.target != null && !this.enderman.isRiding()) {
                     if (this.enderman.isLookedAtBy((PlayerEntity)this.target)) {
                         if (this.target.squaredDistanceTo(this.enderman) < 16.0) {
                             this.enderman.teleport();

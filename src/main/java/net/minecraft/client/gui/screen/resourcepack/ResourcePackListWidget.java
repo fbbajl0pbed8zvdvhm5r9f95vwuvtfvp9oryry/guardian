@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.resource.pack.UnopenedResourcePack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.pack.PackCompatibility;
@@ -17,9 +16,10 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_6274072;
 
 @Environment(EnvType.CLIENT)
-public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePackListWidget.C_7180889> {
+public abstract class ResourcePackListWidget extends C_6274072<ResourcePackListWidget.C_7180889> {
     private static final Identifier f_6686520 = new Identifier("textures/gui/resource_packs.png");
     private static final Text f_9036684 = new TranslatableText("resourcePack.incompatible");
     private static final Text f_6683007 = new TranslatableText("resourcePack.incompatible.confirm.title");
@@ -29,13 +29,13 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
     public ResourcePackListWidget(Minecraft minecraft, int i, int j, Text text) {
         super(minecraft, i, j, 32, j - 55 + 4, 36);
         this.minecraft = minecraft;
-        this.f_1988699 = false;
-        this.setHeader(true, (int)(9.0F * 1.5F));
+        this.centerListVertically = false;
+        this.setRenderHeader(true, (int)(9.0F * 1.5F));
         this.f_9794494 = text;
     }
 
     @Override
-    protected void m_0758571(int i, int j, Tessellator tessellator) {
+    protected void renderHeader(int i, int j, Tessellator tessellator) {
         Text text = new LiteralText("").append(this.f_9794494).setFormatting(Formatting.UNDERLINE, Formatting.BOLD);
         this.minecraft
             .textRenderer
@@ -53,17 +53,17 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
     }
 
     @Override
-    protected int m_2063474() {
+    protected int getScrollbarPosition() {
         return this.maxX - 6;
     }
 
     public void m_6223216(ResourcePackListWidget.C_7180889 c_7180889) {
-        this.add(c_7180889);
+        this.addEntry(c_7180889);
         c_7180889.f_5057005 = this;
     }
 
     @Environment(EnvType.CLIENT)
-    public static class C_7180889 extends EntryListWidget.Entry<ResourcePackListWidget.C_7180889> {
+    public static class C_7180889 extends C_6274072.C_7057267<ResourcePackListWidget.C_7180889> {
         private ResourcePackListWidget f_5057005;
         protected final Minecraft f_3026498;
         protected final ResourcePacksScreen f_5146434;
@@ -197,8 +197,8 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
 
         @Override
         public boolean mouseClicked(double d, double e, int i) {
-            double f = d - this.f_5057005.m_6865243();
-            double g = e - this.f_5057005.m_8041804(this.f_5057005.children().indexOf(this));
+            double f = d - this.f_5057005.getRowLeft();
+            double g = e - this.f_5057005.getRowTop(this.f_5057005.children().indexOf(this));
             if (this.m_0276493() && f <= 32.0) {
                 if (this.m_2161682()) {
                     this.m_8541841().setChanged();
