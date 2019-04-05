@@ -1,20 +1,16 @@
 package net.minecraft.realms;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.util.UUIDTypeAdapter;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.item.ItemStack;
-import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public abstract class RealmsScreen extends RealmsGuiEventListener {
+public abstract class RealmsScreen extends RealmsGuiEventListener implements RealmsConfirmResultListener {
     public static final int f_68645007 = 8;
     public static final int f_76594087 = 8;
     public static final int f_52791778 = 8;
@@ -103,22 +99,18 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
         this.proxy.renderTooltip(list, i, j);
     }
 
-    public static void m_54167847(String string, String string2) {
-        Identifier identifier = ClientPlayerEntity.getSkinTextureLocation(string2);
-        if (identifier == null) {
-            identifier = DefaultSkinUtils.getDefaultSkin(UUIDTypeAdapter.fromString(string));
+    public static void m_25897787(String string) {
+        Realms.m_91524756(string);
+    }
+
+    public void m_39245299() {
+        this.m_77226448();
+    }
+
+    protected void m_77226448() {
+        for (AbstractRealmsButton<?> abstractRealmsButton : this.m_87325516()) {
+            abstractRealmsButton.m_87132460();
         }
-
-        ClientPlayerEntity.loadSkinTexture(identifier, string2);
-        Minecraft.getInstance().getTextureManager().bind(identifier);
-    }
-
-    public static void m_07061499(String string) {
-        Identifier identifier = new Identifier(string);
-        Minecraft.getInstance().getTextureManager().bind(identifier);
-    }
-
-    public void tick() {
     }
 
     public int getWidth() {
@@ -181,15 +173,16 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
         return new RealmsEditBox(i, j, k, l, m);
     }
 
-    public void confirmResult(boolean bl, int i) {
+    @Override
+    public void m_81123431(boolean bl, int i) {
     }
 
-    public static String translate(String string) {
-        return I18n.translate(string);
+    public static String m_05352511(String string) {
+        return Realms.m_59894250(string);
     }
 
-    public static String m_98759190(String string, Object... objects) {
-        return I18n.translate(string, objects);
+    public static String m_87326710(String string, Object... objects) {
+        return Realms.m_59894250(string, objects);
     }
 
     public List<String> m_35979977(String string, int i) {
@@ -213,6 +206,14 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
 
     protected boolean m_56341511(int i) {
         return InputConstants.getKey(Minecraft.getInstance().window.getWindow(), i);
+    }
+
+    protected void m_45729157() {
+        this.getWrapped().m_99526460();
+    }
+
+    public boolean m_03346955(RealmsGuiEventListener realmsGuiEventListener) {
+        return this.getWrapped().m_47978329() == realmsGuiEventListener.m_32960168();
     }
 }
 

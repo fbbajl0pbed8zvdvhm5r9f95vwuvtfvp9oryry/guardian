@@ -15,7 +15,7 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
 
     public DisconnectedRealmsScreen(RealmsScreen realmsScreen, String string, Text text) {
         this.parent = realmsScreen;
-        this.title = translate(string);
+        this.title = m_05352511(string);
         this.rawMessage = text;
     }
 
@@ -26,7 +26,7 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
         this.message = this.wrapLines(this.rawMessage.getFormattedString(), this.getWidth() - 50);
         this.messageHeight = this.message.size() * this.getFontHeight();
         this.addButton(
-            new RealmsButton(0, this.getWidth() / 2 - 100, this.getHeight() / 2 + this.messageHeight / 2 + this.getFontHeight(), translate("gui.back")) {
+            new RealmsButton(0, this.getWidth() / 2 - 100, this.getHeight() / 2 + this.messageHeight / 2 + this.getFontHeight(), m_05352511("gui.back")) {
                 @Override
                 public void mouseClicked() {
                     Realms.setScreen(DisconnectedRealmsScreen.this.parent);

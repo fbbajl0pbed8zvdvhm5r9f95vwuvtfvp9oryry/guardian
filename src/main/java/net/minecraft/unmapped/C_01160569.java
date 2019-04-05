@@ -17,7 +17,6 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.network.LanServerEntry;
 import net.minecraft.client.options.ServerList;
 import net.minecraft.client.options.ServerListEntry;
@@ -34,7 +33,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class C_01160569 extends EntryListWidget<C_01160569.C_41899503> {
+public class C_01160569 extends C_08318585<C_01160569.C_41899503> {
     private static final Logger f_53282539 = LogManager.getLogger();
     private static final ThreadPoolExecutor f_68753843 = new ScheduledThreadPoolExecutor(
         5,
@@ -129,7 +128,7 @@ public class C_01160569 extends EntryListWidget<C_01160569.C_41899503> {
         private final Minecraft f_09928091 = Minecraft.getInstance();
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             int p = j + m / 2 - 9 / 2;
             this.f_09928091
                 .textRenderer
@@ -176,7 +175,7 @@ public class C_01160569 extends EntryListWidget<C_01160569.C_41899503> {
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             if (!this.f_16177790.loaded) {
                 this.f_16177790.loaded = true;
                 this.f_16177790.ping = -2L;
@@ -406,7 +405,7 @@ public class C_01160569 extends EntryListWidget<C_01160569.C_41899503> {
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             this.f_01437983.textRenderer.draw(I18n.translate("lanServer.title"), k + 32 + 3, j + 1, 16777215);
             this.f_01437983.textRenderer.draw(this.f_81970790.getMotd(), k + 32 + 3, j + 12, 8421504);
             if (this.f_01437983.options.hideServerAddress) {
@@ -433,7 +432,7 @@ public class C_01160569 extends EntryListWidget<C_01160569.C_41899503> {
     }
 
     @Environment(EnvType.CLIENT)
-    public abstract static class C_41899503 extends EntryListWidget.Entry<C_01160569.C_41899503> {
+    public abstract static class C_41899503 extends C_08318585.C_95756557<C_01160569.C_41899503> {
     }
 }
 

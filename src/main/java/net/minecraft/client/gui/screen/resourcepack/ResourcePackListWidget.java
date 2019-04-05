@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.resource.pack.UnopenedResourcePack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.pack.PackCompatibility;
@@ -17,9 +16,10 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_08318585;
 
 @Environment(EnvType.CLIENT)
-public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePackListWidget.C_71600243> {
+public abstract class ResourcePackListWidget extends C_08318585<ResourcePackListWidget.C_71600243> {
     private static final Identifier f_26092138 = new Identifier("textures/gui/resource_packs.png");
     private static final Text f_35138007 = new TranslatableText("resourcePack.incompatible");
     private static final Text f_81657527 = new TranslatableText("resourcePack.incompatible.confirm.title");
@@ -63,7 +63,7 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
     }
 
     @Environment(EnvType.CLIENT)
-    public static class C_71600243 extends EntryListWidget.Entry<ResourcePackListWidget.C_71600243> {
+    public static class C_71600243 extends C_08318585.C_95756557<ResourcePackListWidget.C_71600243> {
         private ResourcePackListWidget f_67826051;
         protected final Minecraft f_65840762;
         protected final ResourcePacksScreen f_54040190;
@@ -102,7 +102,7 @@ public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePac
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             PackCompatibility packCompatibility = this.m_73066712();
             if (!packCompatibility.isCompatible()) {
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);

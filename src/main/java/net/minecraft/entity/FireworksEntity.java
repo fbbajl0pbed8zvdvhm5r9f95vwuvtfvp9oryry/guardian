@@ -218,8 +218,17 @@ public class FireworksEntity extends Entity implements C_18206840, Dispensable {
             }
 
             this.world.getBlockState(blockPos).onEntityCollision(this.world, blockPos, this);
-            this.m_30191994();
+            if (this.m_40758502()) {
+                this.m_30191994();
+            }
         }
+    }
+
+    private boolean m_40758502() {
+        ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
+        NbtCompound nbtCompound = itemStack.isEmpty() ? null : itemStack.getNbt("Fireworks");
+        NbtList nbtList = nbtCompound != null ? nbtCompound.getList("Explosions", 10) : null;
+        return nbtList != null && !nbtList.isEmpty();
     }
 
     private void explode() {
@@ -270,6 +279,26 @@ public class FireworksEntity extends Entity implements C_18206840, Dispensable {
         return this.syncedData.get(f_07002958);
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte b) {
+        if (b == 17 && this.world.isClient) {
+            if (!this.m_40758502()) {
+                for (int i = 0; i < this.random.nextInt(3) + 2; i++) {
+                    this.world
+                        .addParticle(ParticleTypes.POOF, this.x, this.y, this.z, this.random.nextGaussian() * 0.05, 0.005, this.random.nextGaussian() * 0.05);
+                }
+            } else {
+                ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
+                NbtCompound nbtCompound = itemStack.isEmpty() ? null : itemStack.getNbt("Fireworks");
+                Vec3d vec3d = this.m_94091929();
+                this.world.addFireworksParticle(this.x, this.y, this.z, vec3d.x, vec3d.y, vec3d.z, nbtCompound);
+            }
+        }
+
+        super.doEvent(b);
+    }
+
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         nbtCompound.putInt("Life", this.age);
@@ -280,19 +309,6 @@ public class FireworksEntity extends Entity implements C_18206840, Dispensable {
         }
 
         nbtCompound.putBoolean("ShotAtAngle", this.syncedData.get(f_07002958));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void doEvent(byte b) {
-        if (b == 17 && this.world.isClient) {
-            ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
-            NbtCompound nbtCompound = itemStack.isEmpty() ? null : itemStack.getNbt("Fireworks");
-            Vec3d vec3d = this.m_94091929();
-            this.world.addFireworksParticle(this.x, this.y, this.z, vec3d.x, vec3d.y, vec3d.z, nbtCompound);
-        }
-
-        super.doEvent(b);
     }
 
     @Override
@@ -309,16 +325,16 @@ public class FireworksEntity extends Entity implements C_18206840, Dispensable {
         }
     }
 
-    @Override
-    public boolean canBePunched() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getStatusEffect() {
         ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
         return itemStack.isEmpty() ? new ItemStack(Items.FIREWORKS) : itemStack;
+    }
+
+    @Override
+    public boolean canBePunched() {
+        return false;
     }
 
     @Override

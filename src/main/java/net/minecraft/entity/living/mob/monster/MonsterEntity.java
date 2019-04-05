@@ -121,7 +121,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     @Override
     public ItemStack m_73736534(ItemStack itemStack) {
         if (itemStack.getItem() instanceof C_61943377) {
-            Predicate<ItemStack> predicate = ((C_61943377)itemStack.getItem()).m_08494918();
+            Predicate<ItemStack> predicate = ((C_61943377)itemStack.getItem()).m_31455315();
             ItemStack itemStack2 = C_61943377.m_57582019(this, predicate);
             return itemStack2.isEmpty() ? new ItemStack(Items.ARROW) : itemStack2;
         } else {

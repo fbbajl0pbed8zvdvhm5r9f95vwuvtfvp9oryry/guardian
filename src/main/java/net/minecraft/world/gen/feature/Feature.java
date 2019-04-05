@@ -23,8 +23,10 @@ import net.minecraft.unmapped.C_49209036;
 import net.minecraft.unmapped.C_58481516;
 import net.minecraft.unmapped.C_72373046;
 import net.minecraft.unmapped.C_74685066;
+import net.minecraft.unmapped.C_76000158;
 import net.minecraft.unmapped.C_92943935;
 import net.minecraft.unmapped.C_96969832;
+import net.minecraft.unmapped.C_98130961;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
@@ -203,6 +205,7 @@ public abstract class Feature<FC extends Configuration> {
     public static final Feature<FlowerConfiguration> SWEET_BERRY_BUSH = m_38513235(
         "sweet_berry_bush", new PumpkinPatchFeature(FlowerConfiguration::m_09962017, Blocks.SWEET_BERRY_BUSH.defaultState().set(BerryBushBlock.AGE, 3))
     );
+    public static final Feature<C_76000158> FILL_LAYER = m_38513235("fill_layer", new C_98130961(C_76000158::m_84920235));
     public static final BonusChestFeature f_51636534 = m_38513235("bonus_chest", new BonusChestFeature(FlowerConfiguration::m_09962017));
     public static final BiMap<String, StructureFeature<?>> DEFAULT_SPAWN_ENTRIES = Utils.make(HashBiMap.create(), hashBiMap -> {
         hashBiMap.put("Pillager_Outpost".toLowerCase(Locale.ROOT), f_43553886);

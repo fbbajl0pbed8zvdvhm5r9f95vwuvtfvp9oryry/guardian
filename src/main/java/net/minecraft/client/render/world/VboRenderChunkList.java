@@ -16,7 +16,6 @@ public class VboRenderChunkList extends RenderChunkList {
                 VertexBuffer vertexBuffer = renderChunk.getBuffer(blockLayer.ordinal());
                 GlStateManager.pushMatrix();
                 this.glTranslatefOrigin(renderChunk);
-                renderChunk.glMultMatrix();
                 vertexBuffer.bind();
                 this.m_81075563();
                 vertexBuffer.draw(7);

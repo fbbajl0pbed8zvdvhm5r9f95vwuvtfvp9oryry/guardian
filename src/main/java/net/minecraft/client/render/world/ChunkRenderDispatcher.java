@@ -198,7 +198,7 @@ public class ChunkRenderDispatcher {
             if (GLX.m_14995630()) {
                 this.uploadBuffer(bufferBuilder, renderChunk.getBuffer(blockLayer.ordinal()));
             } else {
-                this.uploadGlList(bufferBuilder, ((GlListRenderChunk)renderChunk).getGlList(blockLayer, compiledChunk), renderChunk);
+                this.uploadGlList(bufferBuilder, ((GlListRenderChunk)renderChunk).getGlList(blockLayer, compiledChunk));
             }
 
             bufferBuilder.offset(0.0, 0.0, 0.0);
@@ -214,12 +214,9 @@ public class ChunkRenderDispatcher {
         }
     }
 
-    private void uploadGlList(BufferBuilder bufferBuilder, int i, RenderChunk renderChunk) {
+    private void uploadGlList(BufferBuilder bufferBuilder, int i) {
         GlStateManager.newList(i, 4864);
-        GlStateManager.pushMatrix();
-        renderChunk.glMultMatrix();
         this.bufferUploader.end(bufferBuilder);
-        GlStateManager.popMatrix();
         GlStateManager.endList();
     }
 

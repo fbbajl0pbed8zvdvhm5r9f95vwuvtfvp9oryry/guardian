@@ -113,7 +113,7 @@ public class RecipeBookGui extends GuiElement implements Widget, GuiEventListene
     }
 
     @Override
-    public boolean m_09071144() {
+    public boolean m_92379633(boolean bl) {
         return false;
     }
 

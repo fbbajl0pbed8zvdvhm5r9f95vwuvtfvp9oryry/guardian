@@ -72,15 +72,20 @@ public class C_83676245 extends C_61943377 {
     }
 
     @Override
-    public Predicate<ItemStack> m_08494918() {
+    public Predicate<ItemStack> m_31455315() {
         return f_76695998;
+    }
+
+    @Override
+    public Predicate<ItemStack> m_08494918() {
+        return f_08708715;
     }
 
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (m_02860178(itemStack)) {
-            m_16715835(world, playerEntity, interactionHand, itemStack, 3.15F, 1.0F);
+            m_16715835(world, playerEntity, interactionHand, itemStack, m_45389952(itemStack), 1.0F);
             m_88175886(itemStack, false);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         }
@@ -376,21 +381,26 @@ public class C_83676245 extends C_61943377 {
     @Environment(EnvType.CLIENT)
     @Override
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
-        if (m_02860178(itemStack)) {
-            ItemStack itemStack2 = m_42804193(itemStack).get(0);
+        List<ItemStack> list2 = m_42804193(itemStack);
+        if (m_02860178(itemStack) && !list2.isEmpty()) {
+            ItemStack itemStack2 = list2.get(0);
             list.add(new TranslatableText("item.minecraft.crossbow.projectile").append(" ").append(itemStack2.getDisplayName()));
             if (tooltipFlag.isAdvanced() && itemStack2.getItem() == Items.FIREWORKS) {
-                List<Text> list2 = Lists.newArrayList();
-                Items.FIREWORKS.addHoverText(itemStack2, world, list2, tooltipFlag);
-                if (!list2.isEmpty()) {
-                    for (int i = 0; i < list2.size(); i++) {
-                        list2.set(i, new LiteralText("  ").append(list2.get(i)).setFormatting(Formatting.GRAY));
+                List<Text> list3 = Lists.newArrayList();
+                Items.FIREWORKS.addHoverText(itemStack2, world, list3, tooltipFlag);
+                if (!list3.isEmpty()) {
+                    for (int i = 0; i < list3.size(); i++) {
+                        list3.set(i, new LiteralText("  ").append(list3.get(i)).setFormatting(Formatting.GRAY));
                     }
 
-                    list.addAll(list2);
+                    list.addAll(list3);
                 }
             }
         }
+    }
+
+    private static float m_45389952(ItemStack itemStack) {
+        return itemStack.getItem() == Items.CROSSBOW && m_61998779(itemStack, Items.FIREWORKS) ? 1.6F : 3.15F;
     }
 }
 

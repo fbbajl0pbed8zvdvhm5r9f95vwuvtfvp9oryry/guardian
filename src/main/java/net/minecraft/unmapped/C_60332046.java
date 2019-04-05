@@ -147,19 +147,15 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         int i;
         int j;
         if (bl) {
-            ChunkPos chunkPos2 = serverPlayerEntity.m_36445792().toChunkPos();
-            i = chunkPos2.x;
-            j = chunkPos2.z;
+            SectionPos sectionPos = serverPlayerEntity.m_36445792();
+            i = sectionPos.x();
+            j = sectionPos.z();
         } else {
             i = MathHelper.floor(serverPlayerEntity.x / 16.0);
             j = MathHelper.floor(serverPlayerEntity.z / 16.0);
         }
 
         return m_65259769(chunkPos, i, j);
-    }
-
-    private static int m_75216169(ChunkPos chunkPos, Entity entity) {
-        return m_65259769(chunkPos, MathHelper.floor(entity.x / 16.0), MathHelper.floor(entity.z / 16.0));
     }
 
     private static int m_65259769(ChunkPos chunkPos, int i, int j) {
@@ -536,7 +532,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                 ChunkPos chunkPos = chunkHolder.getPos();
                 Packet<?>[] packets = new Packet[2];
                 this.m_99964897(chunkPos, false).forEach(serverPlayerEntity -> {
-                    int jx = m_75216169(chunkPos, serverPlayerEntity);
+                    int jx = m_28658599(chunkPos, serverPlayerEntity, true);
                     boolean bl = jx <= l;
                     boolean bl2 = jx <= this.f_14209815;
                     this.m_55480450(serverPlayerEntity, chunkPos, packets, bl, bl2);
@@ -666,17 +662,37 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
 
             int k = sectionPos.x();
             int n = sectionPos.z();
-            int o = Math.min(i, k) - this.f_14209815;
-            int p = Math.min(j, n) - this.f_14209815;
-            int q = Math.max(i, k) + this.f_14209815;
-            int r = Math.max(j, n) + this.f_14209815;
+            if (Math.abs(k - i) <= this.f_14209815 * 2 && Math.abs(n - j) <= this.f_14209815 * 2) {
+                int o = Math.min(i, k) - this.f_14209815;
+                int p = Math.min(j, n) - this.f_14209815;
+                int q = Math.max(i, k) + this.f_14209815;
+                int r = Math.max(j, n) + this.f_14209815;
 
-            for (int s = o; s <= q; s++) {
-                for (int t = p; t <= r; t++) {
-                    ChunkPos chunkPos = new ChunkPos(s, t);
-                    boolean bl4 = !bl && m_65259769(chunkPos, k, n) <= this.f_14209815;
-                    boolean bl5 = !bl2 && m_65259769(chunkPos, i, j) <= this.f_14209815;
-                    this.m_55480450(serverPlayerEntity, chunkPos, new Packet[2], bl4, bl5);
+                for (int s = o; s <= q; s++) {
+                    for (int t = p; t <= r; t++) {
+                        ChunkPos chunkPos = new ChunkPos(s, t);
+                        boolean bl4 = !bl && m_65259769(chunkPos, k, n) <= this.f_14209815;
+                        boolean bl5 = !bl2 && m_65259769(chunkPos, i, j) <= this.f_14209815;
+                        this.m_55480450(serverPlayerEntity, chunkPos, new Packet[2], bl4, bl5);
+                    }
+                }
+            } else {
+                for (int u = k - this.f_14209815; u <= k + this.f_14209815; u++) {
+                    for (int v = n - this.f_14209815; v <= n + this.f_14209815; v++) {
+                        ChunkPos chunkPos2 = new ChunkPos(u, v);
+                        boolean bl6 = !bl;
+                        boolean bl7 = false;
+                        this.m_55480450(serverPlayerEntity, chunkPos2, new Packet[2], bl6, false);
+                    }
+                }
+
+                for (int w = i - this.f_14209815; w <= i + this.f_14209815; w++) {
+                    for (int x = j - this.f_14209815; x <= j + this.f_14209815; x++) {
+                        ChunkPos chunkPos3 = new ChunkPos(w, x);
+                        boolean bl8 = false;
+                        boolean bl9 = !bl2;
+                        this.m_55480450(serverPlayerEntity, chunkPos3, new Packet[2], false, bl9);
+                    }
                 }
             }
         }

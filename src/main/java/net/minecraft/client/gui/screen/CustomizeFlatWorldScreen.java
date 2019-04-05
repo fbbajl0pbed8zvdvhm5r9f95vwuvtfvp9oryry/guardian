@@ -13,7 +13,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -22,6 +21,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
+import net.minecraft.unmapped.C_08318585;
 import net.minecraft.world.gen.FlatWorldLayer;
 import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 
@@ -116,7 +116,7 @@ public class CustomizeFlatWorldScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_78599601 extends EntryListWidget<CustomizeFlatWorldScreen.C_78599601.C_04772784> {
+    class C_78599601 extends C_08318585<CustomizeFlatWorldScreen.C_78599601.C_04772784> {
         public C_78599601() {
             super(
                 CustomizeFlatWorldScreen.this.minecraft,
@@ -176,12 +176,12 @@ public class CustomizeFlatWorldScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        class C_04772784 extends EntryListWidget.Entry<CustomizeFlatWorldScreen.C_78599601.C_04772784> {
+        class C_04772784 extends C_08318585.C_95756557<CustomizeFlatWorldScreen.C_78599601.C_04772784> {
             private C_04772784() {
             }
 
             @Override
-            public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
                 FlatWorldLayer flatWorldLayer = CustomizeFlatWorldScreen.this.generator
                     .getLayers()
                     .get(CustomizeFlatWorldScreen.this.generator.getLayers().size() - i - 1);

@@ -85,6 +85,7 @@ import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.unmapped.C_03940885;
 import net.minecraft.unmapped.C_08834914;
+import net.minecraft.unmapped.C_20420733;
 import net.minecraft.unmapped.C_24077952;
 import net.minecraft.unmapped.C_58202347;
 import net.minecraft.unmapped.C_64420968;
@@ -266,5 +267,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void m_74021905(C_24077952 c_24077952);
 
     void m_01069069(C_03940885 c_03940885);
+
+    void m_15764923(C_20420733 c_20420733);
 }
 

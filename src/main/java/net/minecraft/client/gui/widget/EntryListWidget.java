@@ -19,6 +19,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extends AbstractContainerEventHandler implements Widget {
+    protected static final int f_43273049 = -2;
     protected final Minecraft minecraft;
     protected final int itemHeight;
     private final List<E> children = new EntryListWidget.EntryList();
@@ -46,6 +47,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.itemHeight = m;
         this.minX = 0;
         this.maxX = i;
+    }
+
+    public void setRenderSelectionHighlight(boolean bl) {
+        this.renderSelectionHighlight = bl;
     }
 
     protected void setHeader(boolean bl, int i) {
@@ -83,24 +88,17 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.children.clear();
     }
 
-    private E getEntry(int i) {
+    protected E getEntry(int i) {
         return this.getChildren().get(i);
     }
 
-    protected final int add(E entry) {
+    protected int add(E entry) {
         this.children.add(entry);
         return this.children.size() - 1;
     }
 
-    protected final int size() {
+    protected int size() {
         return this.getChildren().size();
-    }
-
-    @Override
-    public void changeFocus(boolean bl, boolean bl2) {
-        if (bl2 && this.getSelected() == null && this.size() > 0) {
-            this.m_64376010(1);
-        }
     }
 
     protected boolean isSelected(int i) {
@@ -281,6 +279,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         return Math.max(0, this.getHeight() - (this.maxY - this.minY - 4));
     }
 
+    public int m_15086372() {
+        return (int)this.m_90350902() - this.height - this.headerHeight;
+    }
+
     protected void m_62970063(double d, double e, int i) {
         this.f_49694382 = i == 0 && d >= this.m_16236042() && d < this.m_16236042() + 6;
     }
@@ -299,10 +301,6 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         E entry = this.getEntryAt(d, e);
         if (entry != null) {
             if (entry.mouseClicked(d, e, i)) {
-                if (this.getChildren().contains(entry)) {
-                    this.m_57880574(entry);
-                }
-
                 this.setDragging(true);
                 return true;
             }
@@ -393,10 +391,6 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
             int o = j + n * this.itemHeight + this.headerHeight;
             int p = this.itemHeight - 4;
             E entry = this.getEntry(n);
-            if (o > this.maxY || o + p < this.minY) {
-                entry.renderOutOfBounds(f);
-            }
-
             int q = this.getRowWidth();
             if (this.renderSelectionHighlight && this.isSelected(n)) {
                 int r = this.minX + this.width / 2 - q / 2;
@@ -422,7 +416,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
             int t = this.m_07834828(n);
             int u = this.m_26712707();
-            entry.render(n, t, u, q, p, k, l, this.m_74503738(k, l) && Objects.equals(this.getEntryAt(k, l), entry), f);
+            entry.m_79286027(n, t, u, q, p, k, l, this.m_74503738(k, l) && Objects.equals(this.getEntryAt(k, l), entry), f);
         }
     }
 
@@ -452,37 +446,20 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         tessellator.end();
     }
 
-    @Override
-    public boolean m_92379633(boolean bl) {
-        if (super.m_92379633(bl)) {
-            E entry = this.m_18761187();
-            if (this.getChildren().contains(entry)) {
-                this.m_20508200(entry);
-            }
-
-            return true;
-        } else {
-            return false;
-        }
+    protected E m_95536423(int i) {
+        return this.children.remove(i);
     }
 
     @Environment(EnvType.CLIENT)
     public abstract static class Entry<E extends EntryListWidget.Entry<E>> implements GuiEventListener {
-        protected EntryListWidget<E> list;
+        @Deprecated
+        EntryListWidget<E> f_03802276;
 
-        protected void renderOutOfBounds(float f) {
-        }
-
-        public abstract void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f);
+        public abstract void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f);
 
         @Override
         public boolean m_74503738(double d, double e) {
-            return Objects.equals(this.list.getEntryAt(d, e), this);
-        }
-
-        @Override
-        public boolean m_09071144() {
-            return false;
+            return Objects.equals(this.f_03802276.getEntryAt(d, e), this);
         }
     }
 
@@ -504,13 +481,13 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
         public E set(int i, E entry) {
             E entry2 = this.entries.set(i, entry);
-            entry.list = EntryListWidget.this;
+            entry.f_03802276 = EntryListWidget.this;
             return entry2;
         }
 
         public void add(int i, E entry) {
             this.entries.add(i, entry);
-            entry.list = EntryListWidget.this;
+            entry.f_03802276 = EntryListWidget.this;
         }
 
         public E remove(int i) {

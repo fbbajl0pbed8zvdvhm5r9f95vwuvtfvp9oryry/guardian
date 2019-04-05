@@ -20,6 +20,7 @@ public class MeleeAttackGoal extends Goal {
     private double targetY;
     private double targetZ;
     protected final int lastUpdate = 20;
+    private long f_46897574;
 
     public MeleeAttackGoal(PathFinderMobEntity pathFinderMobEntity, double d, boolean bl) {
         this.entity = pathFinderMobEntity;
@@ -30,6 +31,12 @@ public class MeleeAttackGoal extends Goal {
 
     @Override
     public boolean canStart() {
+        long l = this.entity.world.getTime();
+        if (l - this.f_46897574 < 20L) {
+            return false;
+        }
+
+        this.f_46897574 = l;
         LivingEntity livingEntity = this.entity.getAttackTarget();
         if (livingEntity == null) {
             return false;
@@ -57,7 +64,7 @@ public class MeleeAttackGoal extends Goal {
         } else {
             return !this.entity.m_73145172(new BlockPos(livingEntity))
                 ? false
-                : !(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator() && !((PlayerEntity)livingEntity).isCreative();
+                : !(livingEntity instanceof PlayerEntity) || !livingEntity.isSpectator() && !((PlayerEntity)livingEntity).isCreative();
         }
     }
 

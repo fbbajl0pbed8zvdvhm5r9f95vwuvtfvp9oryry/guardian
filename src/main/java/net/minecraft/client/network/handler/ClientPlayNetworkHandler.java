@@ -265,6 +265,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_03940885;
 import net.minecraft.unmapped.C_04050123;
 import net.minecraft.unmapped.C_08834914;
+import net.minecraft.unmapped.C_20420733;
 import net.minecraft.unmapped.C_24077952;
 import net.minecraft.unmapped.C_41700772;
 import net.minecraft.unmapped.C_41742216;
@@ -2207,6 +2208,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(c_03940885, this, this.minecraft);
         this.f_12392039 = c_03940885.m_87144614();
         this.world.getChunkSource().m_49107435(c_03940885.m_87144614());
+    }
+
+    @Override
+    public void m_15764923(C_20420733 c_20420733) {
+        PacketUtils.ensureOnSameThread(c_20420733, this, this.minecraft);
+        this.world.getChunkSource().m_04374037(c_20420733.m_95993948(), c_20420733.m_78957646());
     }
 
     private void m_76577900(int i, int j, C_04050123 c_04050123, LightType lightType, int k, int l, Iterator<byte[]> iterator) {

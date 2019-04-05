@@ -14,6 +14,16 @@ public abstract class ObjectListWidget<E extends ObjectListWidget.Entry<E>> exte
     }
 
     @Override
+    public boolean m_92379633(boolean bl) {
+        boolean bl2 = super.m_92379633(bl);
+        if (bl2) {
+            this.m_20508200(this.m_18761187());
+        }
+
+        return bl2;
+    }
+
+    @Override
     protected boolean isSelected(int i) {
         return false;
     }
@@ -43,11 +53,6 @@ public abstract class ObjectListWidget<E extends ObjectListWidget.Entry<E>> exte
         @Override
         public GuiEventListener m_47978329() {
             return this.focussed;
-        }
-
-        @Override
-        public boolean m_09071144() {
-            return true;
         }
     }
 }

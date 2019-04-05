@@ -1,0 +1,121 @@
+package net.minecraft.realms;
+
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.unmapped.C_08318585;
+
+@Environment(EnvType.CLIENT)
+public class RealmsObjectSelectionListProxy<E extends C_08318585.C_95756557<E>> extends C_08318585<E> {
+    private final RealmsObjectSelectionList f_95018057;
+
+    public RealmsObjectSelectionListProxy(RealmsObjectSelectionList realmsObjectSelectionList, int i, int j, int k, int l, int m) {
+        super(Minecraft.getInstance(), i, j, k, l, m);
+        this.f_95018057 = realmsObjectSelectionList;
+    }
+
+    @Override
+    public int size() {
+        return super.size();
+    }
+
+    @Override
+    public void m_64376010(int i) {
+        this.f_95018057.m_11415717(i);
+    }
+
+    @Override
+    public boolean m_11149223() {
+        return this.f_95018057.m_41267172();
+    }
+
+    protected void m_69072640(int i) {
+        if (super.size() != 0) {
+            super.setSelected(super.getEntry(i));
+        }
+    }
+
+    public void setSelected(@Nullable E c_95756557) {
+        super.setSelected(c_95756557);
+        this.f_95018057.m_14799550(super.getChildren().indexOf(c_95756557), 0, 0.0, 0.0);
+    }
+
+    protected void m_25017088(int i) {
+        super.m_64376010(i);
+    }
+
+    @Override
+    public void m_73025081() {
+        this.f_95018057.m_82604020();
+    }
+
+    public int m_52289502() {
+        return this.width;
+    }
+
+    @Override
+    public int getHeight() {
+        return this.f_95018057.m_73253971();
+    }
+
+    @Override
+    public int m_16236042() {
+        return this.f_95018057.m_58016945();
+    }
+
+    @Override
+    public boolean mouseScrolled(double d, double e, double f) {
+        return this.f_95018057.m_71516961(d, e, f) ? true : super.mouseScrolled(d, e, f);
+    }
+
+    @Override
+    public int getRowWidth() {
+        return this.f_95018057.m_34484173();
+    }
+
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        return this.f_95018057.m_10802945(d, e, i) ? true : m_49155749(this, d, e, i);
+    }
+
+    @Override
+    public boolean mouseReleased(double d, double e, int i) {
+        return this.f_95018057.m_73025846(d, e, i);
+    }
+
+    @Override
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        return this.f_95018057.m_00867218(d, e, i, f, g) ? true : super.mouseDragged(d, e, i, f, g);
+    }
+
+    protected final int add(E c_95756557) {
+        return super.add(c_95756557);
+    }
+
+    public E m_95536423(int i) {
+        return super.m_95536423(i);
+    }
+
+    @Override
+    public void m_43055016(double d) {
+        super.m_43055016(d);
+    }
+
+    public int m_81315331() {
+        return this.minY;
+    }
+
+    public int m_51111404() {
+        return this.maxY;
+    }
+
+    public int m_32103516() {
+        return this.headerHeight;
+    }
+
+    public int m_07382867() {
+        return this.itemHeight;
+    }
+}
+

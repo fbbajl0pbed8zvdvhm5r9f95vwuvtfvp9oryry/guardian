@@ -883,6 +883,11 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
     }
 
     @Override
+    public ChunkStatus m_10502762() {
+        return ChunkStatus.FULL_CHUNK;
+    }
+
+    @Override
     public List<Entity> getEntities(@Nullable Entity entity, Box box, @Nullable Predicate<? super Entity> predicate) {
         List<Entity> list = Lists.newArrayList();
         int i = MathHelper.floor((box.minX - 2.0) / 16.0);
@@ -1040,12 +1045,12 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         return i;
     }
 
-    public void setTime(long l) {
-        this.data.setTime(l);
-    }
-
     @Environment(EnvType.CLIENT)
     public void disconnect() {
+    }
+
+    public void setTime(long l) {
+        this.data.setTime(l);
     }
 
     @Override
@@ -1115,24 +1120,24 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         return MathHelper.m_59757993(f, this.prevThunder, this.thunder) * this.getRain(f);
     }
 
+    public float getRain(float f) {
+        return MathHelper.m_59757993(f, this.prevRain, this.rain);
+    }
+
     @Environment(EnvType.CLIENT)
     public void setThunder(float f) {
         this.prevThunder = f;
         this.thunder = f;
     }
 
-    public float getRain(float f) {
-        return MathHelper.m_59757993(f, this.prevRain, this.rain);
-    }
-
-    public boolean isThundering() {
-        return this.dimension.hasSkyLight() && !this.dimension.hasCeiling() ? this.getThunder(1.0F) > 0.9 : false;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setRain(float f) {
         this.prevRain = f;
         this.rain = f;
+    }
+
+    public boolean isThundering() {
+        return this.dimension.hasSkyLight() && !this.dimension.hasCeiling() ? this.getThunder(1.0F) > 0.9 : false;
     }
 
     public boolean isRaining() {
@@ -1170,11 +1175,6 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         return this.dimension.hasCeiling() ? 128 : 256;
     }
 
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
         crashReportCategory.add("Level name", this.data == null ? "????" : this.data.getName());
@@ -1190,13 +1190,18 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         return crashReportCategory;
     }
 
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
+    }
+
     public abstract void updateBlockMiningProgress(int i, BlockPos blockPos, int j);
+
+    public abstract Scoreboard getScoreboard();
 
     @Environment(EnvType.CLIENT)
     public void addFireworksParticle(double d, double e, double f, double g, double h, double i, @Nullable NbtCompound nbtCompound) {
     }
-
-    public abstract Scoreboard getScoreboard();
 
     public void updateNeighborComparators(BlockPos blockPos, Block block) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
@@ -1233,13 +1238,13 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         return this.ambientDarkness;
     }
 
+    public void setLightningCooldown(int i) {
+        this.lightningCooldown = i;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getLightningCooldown() {
         return this.lightningCooldown;
-    }
-
-    public void setLightningCooldown(int i) {
-        this.lightningCooldown = i;
     }
 
     @Override

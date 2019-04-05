@@ -16,7 +16,11 @@ public class FlowerBlock extends PlantBlock {
     public FlowerBlock(StatusEffect statusEffect, int i, Block.Properties properties) {
         super(properties);
         this.effect = statusEffect;
-        this.effectDuration = i * 20;
+        if (statusEffect.isInstant()) {
+            this.effectDuration = i;
+        } else {
+            this.effectDuration = i * 20;
+        }
     }
 
     @Override

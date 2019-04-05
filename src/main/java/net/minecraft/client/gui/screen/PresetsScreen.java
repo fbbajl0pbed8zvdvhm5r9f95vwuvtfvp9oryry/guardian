@@ -14,7 +14,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.chat.NarratorChatListener;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
@@ -23,6 +22,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
+import net.minecraft.unmapped.C_08318585;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.FlatWorldLayer;
@@ -212,7 +212,7 @@ public class PresetsScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_42029325 extends EntryListWidget<PresetsScreen.C_42029325.C_50908866> {
+    class C_42029325 extends C_08318585<PresetsScreen.C_42029325.C_50908866> {
         public C_42029325() {
             super(PresetsScreen.this.minecraft, PresetsScreen.this.width, PresetsScreen.this.height, 80, PresetsScreen.this.height - 37, 24);
 
@@ -256,9 +256,9 @@ public class PresetsScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        public class C_50908866 extends EntryListWidget.Entry<PresetsScreen.C_42029325.C_50908866> {
+        public class C_50908866 extends C_08318585.C_95756557<PresetsScreen.C_42029325.C_50908866> {
             @Override
-            public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
                 PresetsScreen.FlatWorldPreset flatWorldPreset = PresetsScreen.PRESETS.get(i);
                 this.m_11900145(k, j, flatWorldPreset.presetItem);
                 PresetsScreen.this.textRenderer.draw(flatWorldPreset.presetName, k + 18 + 5, j + 6, 16777215);

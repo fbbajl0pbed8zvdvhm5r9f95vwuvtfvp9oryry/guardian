@@ -68,14 +68,14 @@ public class ControlsListWidget extends ObjectListWidget<ControlsListWidget.C_73
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             ControlsListWidget.this.minecraft
                 .textRenderer
                 .draw(this.name, ControlsListWidget.this.minecraft.screen.width / 2 - this.nameWidth / 2, j + m - 9 - 1, 16777215);
         }
 
         @Override
-        public boolean m_09071144() {
+        public boolean m_92379633(boolean bl) {
             return false;
         }
 
@@ -115,7 +115,7 @@ public class ControlsListWidget extends ObjectListWidget<ControlsListWidget.C_73
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             boolean bl2 = ControlsListWidget.this.parent.selectedKeyBinding == this.keyBinding;
             ControlsListWidget.this.minecraft.textRenderer.draw(this.name, k + 90 - ControlsListWidget.this.maxKeyNameLength, j + m / 2 - 9 / 2, 16777215);
             this.resetButton.x = k + 190;

@@ -40,16 +40,6 @@ public interface GuiEventListener {
         return false;
     }
 
-    default void changeFocus(boolean bl, boolean bl2) {
-        if (bl2) {
-            this.m_92379633(bl);
-        }
-    }
-
-    default boolean m_09071144() {
-        return true;
-    }
-
     default boolean m_74503738(double d, double e) {
         return false;
     }

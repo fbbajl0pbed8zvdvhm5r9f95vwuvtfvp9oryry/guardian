@@ -1,10 +1,14 @@
 package net.minecraft.entity.ai.control;
 
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ai.pathing.NodeEvaluator;
 import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
 public class MovementControl {
@@ -96,7 +100,11 @@ public class MovementControl {
             float q = (float)(MathHelper.fastAtan2(e, d) * 180.0F / (float)Math.PI) - 90.0F;
             this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, q, 90.0F);
             this.mob.setSpeed((float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get()));
-            if (o > this.mob.stepHeight && d * d + e * e < Math.max(1.0F, this.mob.m_64705399())) {
+            BlockPos blockPos = new BlockPos(this.mob.x, this.mob.y, this.mob.z);
+            BlockState blockState = this.mob.world.getBlockState(blockPos);
+            VoxelShape voxelShape = blockState.getCollisionShape(this.mob.world, blockPos);
+            if (o > this.mob.stepHeight && d * d + e * e < Math.max(1.0F, this.mob.m_64705399())
+                || !voxelShape.isEmpty() && this.mob.y < voxelShape.max(Direction.Axis.Y) + blockPos.getY()) {
                 this.mob.getJumpControl().setActive();
                 this.operation = MovementControl.Operation.JUMPING;
             }

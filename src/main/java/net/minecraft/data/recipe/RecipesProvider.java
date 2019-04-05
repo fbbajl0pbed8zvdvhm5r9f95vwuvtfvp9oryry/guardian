@@ -3474,12 +3474,12 @@ public class RecipesProvider implements DataProvider {
             .m_16651950("has_cobblestone", this.m_04657628(Blocks.COBBLESTONE))
             .m_41812560(consumer);
         C_16925493.m_28651643(Blocks.STONE_BRICK_SLAB, 6)
-            .m_56144271('#', Ingredient.of(ItemTags.STONE_BRICKS))
+            .m_43077635('#', Blocks.STONE_BRICKS)
             .m_40798787("###")
             .m_16651950("has_stone_bricks", this.m_53363402(ItemTags.STONE_BRICKS))
             .m_41812560(consumer);
         C_16925493.m_28651643(Blocks.STONE_BRICK_STAIRS, 4)
-            .m_56144271('#', Ingredient.of(ItemTags.STONE_BRICKS))
+            .m_43077635('#', Blocks.STONE_BRICKS)
             .m_40798787("#  ")
             .m_40798787("## ")
             .m_40798787("###")

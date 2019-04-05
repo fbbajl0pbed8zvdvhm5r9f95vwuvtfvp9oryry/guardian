@@ -14,7 +14,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.menu.StatsListener;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.entity.EntityType;
@@ -32,6 +31,7 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
+import net.minecraft.unmapped.C_08318585;
 import net.minecraft.util.Utils;
 import net.minecraft.util.registry.Registry;
 
@@ -43,7 +43,7 @@ public class StatsScreen extends Screen implements StatsListener {
     private StatsScreen.C_74844979 mobStats;
     private final PlayerStats stats;
     @Nullable
-    private EntryListWidget<?> selectedStatsList;
+    private C_08318585<?> selectedStatsList;
     private boolean downloadingStats = true;
 
     public StatsScreen(Screen screen, PlayerStats playerStats) {
@@ -123,17 +123,17 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     @Nullable
-    public EntryListWidget<?> m_89640196() {
+    public C_08318585<?> m_89640196() {
         return this.selectedStatsList;
     }
 
-    public void m_02274523(@Nullable EntryListWidget<?> entryListWidget) {
+    public void m_02274523(@Nullable C_08318585<?> c_08318585) {
         this.children.remove(this.generalStats);
         this.children.remove(this.itemStats);
         this.children.remove(this.mobStats);
-        if (entryListWidget != null) {
-            this.children.add(0, entryListWidget);
-            this.selectedStatsList = entryListWidget;
+        if (c_08318585 != null) {
+            this.children.add(0, c_08318585);
+            this.selectedStatsList = c_08318585;
         }
     }
 
@@ -157,7 +157,7 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_33123376 extends EntryListWidget<StatsScreen.C_33123376.C_25754263> {
+    class C_33123376 extends C_08318585<StatsScreen.C_33123376.C_25754263> {
         protected final List<StatType<Block>> f_11773931;
         protected final List<StatType<Item>> f_57523728;
         private final int[] f_22594035 = new int[]{3, 4, 1, 2, 5, 6};
@@ -340,12 +340,12 @@ public class StatsScreen extends Screen implements StatsListener {
         }
 
         @Environment(EnvType.CLIENT)
-        class C_25754263 extends EntryListWidget.Entry<StatsScreen.C_33123376.C_25754263> {
+        class C_25754263 extends C_08318585.C_95756557<StatsScreen.C_33123376.C_25754263> {
             private C_25754263() {
             }
 
             @Override
-            public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
                 Item item = StatsScreen.this.itemStats.f_72391093.get(i);
                 StatsScreen.this.renderStatIcon(k + 40, j, item);
 
@@ -407,7 +407,7 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_71627285 extends EntryListWidget<StatsScreen.C_71627285.C_95664064> {
+    class C_71627285 extends C_08318585<StatsScreen.C_71627285.C_95664064> {
         public C_71627285(Minecraft minecraft) {
             super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 10);
 
@@ -422,7 +422,7 @@ public class StatsScreen extends Screen implements StatsListener {
         }
 
         @Environment(EnvType.CLIENT)
-        class C_95664064 extends EntryListWidget.Entry<StatsScreen.C_71627285.C_95664064> {
+        class C_95664064 extends C_08318585.C_95756557<StatsScreen.C_71627285.C_95664064> {
             private final Stat<Identifier> f_40149554;
 
             private C_95664064(Stat<Identifier> stat) {
@@ -430,7 +430,7 @@ public class StatsScreen extends Screen implements StatsListener {
             }
 
             @Override
-            public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
                 Text text = new TranslatableText("stat." + this.f_40149554.getValue().toString().replace(':', '.')).setFormatting(Formatting.GRAY);
                 C_71627285.this.drawString(StatsScreen.this.textRenderer, text.getString(), k + 2, j + 1, i % 2 == 0 ? 16777215 : 9474192);
                 String string = this.f_40149554.format(StatsScreen.this.stats.get(this.f_40149554));
@@ -442,7 +442,7 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_74844979 extends EntryListWidget<StatsScreen.C_74844979.C_73048044> {
+    class C_74844979 extends C_08318585<StatsScreen.C_74844979.C_73048044> {
         public C_74844979(Minecraft minecraft) {
             super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 9 * 4);
 
@@ -459,7 +459,7 @@ public class StatsScreen extends Screen implements StatsListener {
         }
 
         @Environment(EnvType.CLIENT)
-        class C_73048044 extends EntryListWidget.Entry<StatsScreen.C_74844979.C_73048044> {
+        class C_73048044 extends C_08318585.C_95756557<StatsScreen.C_74844979.C_73048044> {
             private final EntityType<?> f_42418617;
 
             public C_73048044(EntityType<?> entityType) {
@@ -467,7 +467,7 @@ public class StatsScreen extends Screen implements StatsListener {
             }
 
             @Override
-            public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
                 String string = I18n.translate(Utils.makeTranslationKey("entity", EntityType.getKey(this.f_42418617)));
                 int p = StatsScreen.this.stats.get(Stats.KILLED.get(this.f_42418617));
                 int q = StatsScreen.this.stats.get(Stats.KILLED_BY.get(this.f_42418617));

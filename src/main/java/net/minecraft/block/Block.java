@@ -435,11 +435,6 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public final boolean usesNeighborLight(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return !blockState.isSolidRender(blockView, blockPos) && blockState.getOpacity(blockView, blockPos) == blockView.getMaxLight();
-    }
-
-    @Deprecated
     public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         this.tick(blockState, world, blockPos, random);
     }
@@ -448,11 +443,11 @@ public class Block implements ItemLike {
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+    public void onBroken(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
     }
 
-    public void onBroken(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+    @Environment(EnvType.CLIENT)
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
     }
 
     @Deprecated
@@ -661,17 +656,17 @@ public class Block implements ItemLike {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
+    @Environment(EnvType.CLIENT)
+    public Text getName() {
+        return new TranslatableText(this.getTranslationKey());
+    }
+
     public String getTranslationKey() {
         if (this.key == null) {
             this.key = Utils.makeTranslationKey("block", Registry.BLOCK.getKey(this));
         }
 
         return this.key;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Text getName() {
-        return new TranslatableText(this.getTranslationKey());
     }
 
     @Deprecated
@@ -684,27 +679,27 @@ public class Block implements ItemLike {
         return this.material.getPistonMoveBehavior();
     }
 
+    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
+        entity.takeFallDamage(f, 1.0F);
+    }
+
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos)) ? 0.2F : 1.0F;
     }
 
-    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
-        entity.takeFallDamage(f, 1.0F);
-    }
-
     public void beforeCollision(BlockView blockView, Entity entity) {
         entity.m_28162558(entity.m_94091929().m_17023014(1.0, 0.0, 1.0));
+    }
+
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(this));
     }
 
     @Environment(EnvType.CLIENT)
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this);
-    }
-
-    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        defaultedList.add(new ItemStack(this));
     }
 
     @Deprecated
@@ -716,13 +711,13 @@ public class Block implements ItemLike {
         return this.slipperiness;
     }
 
-    public void m_58009607(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
-    }
-
     @Deprecated
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         return MathHelper.hashCode(blockPos);
+    }
+
+    public void m_58009607(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
     }
 
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
@@ -802,12 +797,12 @@ public class Block implements ItemLike {
         return "Block{" + Registry.BLOCK.getKey(this) + "}";
     }
 
-    public static boolean isStone(Block block) {
-        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
-    }
-
     @Environment(EnvType.CLIENT)
     public void addHoverText(ItemStack itemStack, @Nullable BlockView blockView, List<Text> list, TooltipFlag tooltipFlag) {
+    }
+
+    public static boolean isStone(Block block) {
+        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
     }
 
     public static boolean isDirt(Block block) {

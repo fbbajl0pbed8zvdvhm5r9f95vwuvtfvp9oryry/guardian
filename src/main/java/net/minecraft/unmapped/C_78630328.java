@@ -32,7 +32,7 @@ public class C_78630328 extends InventoryMenu {
         this(i, playerInventory, C_69568211.f_60482895);
     }
 
-    public C_78630328(int i, final PlayerInventory playerInventory, final C_69568211 c_69568211) {
+    public C_78630328(int i, PlayerInventory playerInventory, final C_69568211 c_69568211) {
         super(C_43668050.f_24609747, i);
         this.f_13203531 = c_69568211;
         this.addSlot(new InventorySlot(this.f_16226671, 0, 15, 15) {
@@ -70,7 +70,6 @@ public class C_78630328 extends InventoryMenu {
                     }).orElse(itemStack);
                     this.inventory.removeItem(0, 1);
                     this.inventory.removeItem(1, 1);
-                    playerInventory.setCursorItem(itemStack2);
                     itemStack2.getItem().onResult(itemStack2, playerEntity.world, playerEntity);
                     c_69568211.m_37657725(
                         (world, blockPos) -> world.playSound(null, blockPos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundCategory.BLOCKS, 1.0F, 1.0F)

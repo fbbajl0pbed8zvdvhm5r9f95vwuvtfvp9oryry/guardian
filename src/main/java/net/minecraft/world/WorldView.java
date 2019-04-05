@@ -92,6 +92,10 @@ public interface WorldView extends BlockBiomeView {
         return this.m_62555072(i, j, chunkStatus, true);
     }
 
+    default ChunkStatus m_10502762() {
+        return ChunkStatus.EMPTY;
+    }
+
     default boolean canBuildIn(BlockState blockState, BlockPos blockPos, C_76113457 c_76113457) {
         VoxelShape voxelShape = blockState.m_97764628(this, blockPos, c_76113457);
         return voxelShape.isEmpty() || this.isUnobstructed(null, voxelShape.move(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
@@ -149,7 +153,7 @@ public interface WorldView extends BlockBiomeView {
         VoxelSet voxelSet = new BitSetVoxelSet(j - i, l - k, n - m);
         Predicate<VoxelShape> predicate = voxelShape2 -> !voxelShape2.isEmpty() && VoxelShapes.overlap(voxelShape, voxelShape2, BooleanOp.AND);
         AtomicReference<ChunkPos> atomicReference = new AtomicReference<>(new ChunkPos(i >> 4, m >> 4));
-        AtomicReference<ChunkAccess> atomicReference2 = new AtomicReference<>(this.m_62555072(i >> 4, m >> 4, ChunkStatus.EMPTY, false));
+        AtomicReference<ChunkAccess> atomicReference2 = new AtomicReference<>(this.m_62555072(i >> 4, m >> 4, this.m_10502762(), false));
         Stream<VoxelShape> stream4 = BlockPos.m_48143730(i, k, m, j - 1, l - 1, n - 1).map(blockPos -> {
             int o = blockPos.getX();
             int p = blockPos.getY();
@@ -168,7 +172,7 @@ public interface WorldView extends BlockBiomeView {
             if (chunkPos.x == r && chunkPos.z == s) {
                 chunkAccess2 = atomicReference2.get();
             } else {
-                chunkAccess2 = this.m_62555072(r, s, ChunkStatus.EMPTY, false);
+                chunkAccess2 = this.m_62555072(r, s, this.m_10502762(), false);
                 atomicReference.set(new ChunkPos(r, s));
                 atomicReference2.set(chunkAccess2);
             }
@@ -226,36 +230,9 @@ public interface WorldView extends BlockBiomeView {
     }
 
     default int getBrightness(BlockPos blockPos, int i) {
-        if (blockPos.getX() < -30000000 || blockPos.getZ() < -30000000 || blockPos.getX() >= 30000000 || blockPos.getZ() >= 30000000) {
-            return 15;
-        }
-
-        if (this.getBlockState(blockPos).usesNeighborLight(this, blockPos)) {
-            int j = this.getLight(blockPos.up(), i);
-            int k = this.getLight(blockPos.east(), i);
-            int l = this.getLight(blockPos.west(), i);
-            int m = this.getLight(blockPos.south(), i);
-            int n = this.getLight(blockPos.north(), i);
-            if (k > j) {
-                j = k;
-            }
-
-            if (l > j) {
-                j = l;
-            }
-
-            if (m > j) {
-                j = m;
-            }
-
-            if (n > j) {
-                j = n;
-            }
-
-            return j;
-        } else {
-            return this.getLight(blockPos, i);
-        }
+        return blockPos.getX() >= -30000000 && blockPos.getZ() >= -30000000 && blockPos.getX() < 30000000 && blockPos.getZ() < 30000000
+            ? this.getLight(blockPos, i)
+            : 15;
     }
 
     @Deprecated

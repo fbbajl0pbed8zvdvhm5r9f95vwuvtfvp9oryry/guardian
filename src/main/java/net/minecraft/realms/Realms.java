@@ -6,20 +6,29 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.net.Proxy;
+import java.time.Duration;
+import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.resource.Identifier;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.MessageType;
 import net.minecraft.util.Utils;
 import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
 public class Realms {
+    private static final RepeatedNarrator f_22866669 = new RepeatedNarrator(Duration.ofSeconds(5L));
+
     public static boolean m_72352775() {
         return Minecraft.getInstance().options.touchscreen;
     }
@@ -128,6 +137,41 @@ public class Realms {
                 exception.printStackTrace();
             }
         }
+    }
+
+    public static Identifier m_96090710(String string) {
+        return new Identifier(string);
+    }
+
+    public static String m_59894250(String string, Object... objects) {
+        return I18n.translate(string, objects);
+    }
+
+    public static void m_91524756(String string) {
+        Identifier identifier = new Identifier(string);
+        Minecraft.getInstance().getTextureManager().bind(identifier);
+    }
+
+    public static void m_58352341(String string) {
+        NarratorChatListener narratorChatListener = NarratorChatListener.INSTANCE;
+        narratorChatListener.clear();
+        narratorChatListener.handle(MessageType.SYSTEM, new LiteralText(m_82380061(string)));
+    }
+
+    private static String m_82380061(String string) {
+        return string.replace("\\n", System.lineSeparator());
+    }
+
+    public static void m_48214290(String... strings) {
+        m_75268384(Arrays.asList(strings));
+    }
+
+    public static void m_75268384(Iterable<String> iterable) {
+        m_58352341(String.join(System.lineSeparator(), iterable));
+    }
+
+    public static void m_63669312(String string) {
+        f_22866669.m_64361479(m_82380061(string));
     }
 }
 

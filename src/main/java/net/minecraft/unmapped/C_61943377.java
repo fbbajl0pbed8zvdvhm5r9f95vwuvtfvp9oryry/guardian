@@ -16,6 +16,10 @@ public abstract class C_61943377 extends Item {
         super(properties);
     }
 
+    public Predicate<ItemStack> m_31455315() {
+        return this.m_08494918();
+    }
+
     public abstract Predicate<ItemStack> m_08494918();
 
     public static ItemStack m_57582019(LivingEntity livingEntity, Predicate<ItemStack> predicate) {

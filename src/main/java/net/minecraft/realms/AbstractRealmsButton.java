@@ -31,5 +31,8 @@ public abstract class AbstractRealmsButton<P extends ButtonWidget & RealmsAbstra
     public void m_84009697(int i, int j, int k, int l, int m, int n) {
         this.m_56503723().drawTexture(i, j, k, l, m, n);
     }
+
+    public void m_87132460() {
+    }
 }
 

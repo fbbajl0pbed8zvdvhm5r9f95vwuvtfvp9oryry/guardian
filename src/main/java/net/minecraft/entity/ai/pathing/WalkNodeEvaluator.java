@@ -185,7 +185,14 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             if (pathNode != null && (pathNode.type == PathBlockingType.OPEN || pathNode.type == PathBlockingType.WALKABLE) && this.mob.m_64705399() < 1.0F) {
                 double h = i - direction.getOffsetX() + 0.5;
                 double m = k - direction.getOffsetZ() + 0.5;
-                Box box = new Box(h - g, j + 0.001, m - g, h + g, this.mob.m_94915055() + m_32138905(this.world, blockPos.up()) - 0.002, m + g);
+                Box box = new Box(
+                    h - g,
+                    m_32138905(this.world, new BlockPos(h, j + 1, m)) + 0.001,
+                    m - g,
+                    h + g,
+                    this.mob.m_94915055() + m_32138905(this.world, blockPos.up()) - 0.002,
+                    m + g
+                );
                 if (!this.mob.world.hasNoCollisions(this.mob, box)) {
                     pathNode = null;
                 }

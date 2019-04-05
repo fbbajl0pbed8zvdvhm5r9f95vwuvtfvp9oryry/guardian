@@ -164,7 +164,7 @@ public abstract class Entity implements Nameable, CommandSource {
     private static final DataAttribute<Boolean> CUSTOM_NAME_VISIBLE = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> SILENT = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> NO_GRAVITY = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
-    private static final DataAttribute<C_76709098> f_34878948 = SyncedData.registerSerializer(Entity.class, DataSerializers.f_52804809);
+    protected static final DataAttribute<C_76709098> f_34878948 = SyncedData.registerSerializer(Entity.class, DataSerializers.f_52804809);
     public boolean inChunk;
     public int chunkX;
     public int chunkY;

@@ -265,7 +265,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler implement
 
             if (j != -1 && this.entryClicked(j, i, d, e)) {
                 if (this.getChildren().size() > j) {
-                    this.m_57880574(this.getChildren().get(j));
+                    this.setFocused(this.getChildren().get(j));
                 }
 
                 this.setDragging(true);

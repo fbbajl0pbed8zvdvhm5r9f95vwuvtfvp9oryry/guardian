@@ -10,7 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -149,7 +148,7 @@ public class C_68193274 extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_52739975 extends EntryListWidget<C_68193274.C_52739975.C_77261654> {
+    class C_52739975 extends C_08318585<C_68193274.C_52739975.C_77261654> {
         private C_52739975() {
             super(C_68193274.this.minecraft, C_68193274.this.width, C_68193274.this.height, 80, C_68193274.this.height - 37, 16);
             Registry.BIOME
@@ -179,7 +178,7 @@ public class C_68193274 extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        class C_77261654 extends EntryListWidget.Entry<C_68193274.C_52739975.C_77261654> {
+        class C_77261654 extends C_08318585.C_95756557<C_68193274.C_52739975.C_77261654> {
             private final Identifier f_78912079;
 
             public C_77261654(Identifier identifier) {
@@ -187,7 +186,7 @@ public class C_68193274 extends Screen {
             }
 
             @Override
-            public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
                 C_52739975.this.drawString(
                     C_68193274.this.textRenderer, Registry.BIOME.getOrDefault(this.f_78912079).getName().getString(), k + 5, j + 2, 16777215
                 );

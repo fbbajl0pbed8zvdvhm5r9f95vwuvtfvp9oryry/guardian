@@ -53,7 +53,7 @@ public class OptionListWidget extends ObjectListWidget<OptionListWidget.Entry> {
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             this.buttons.forEach(buttonWidget -> {
                 buttonWidget.y = j;
                 buttonWidget.render(n, o, f);

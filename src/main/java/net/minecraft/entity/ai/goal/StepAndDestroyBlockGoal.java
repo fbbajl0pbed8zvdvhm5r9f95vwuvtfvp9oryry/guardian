@@ -32,19 +32,22 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
     public boolean canStart() {
         if (!this.f_14720197.world.getGameRules().getBoolean("mobGriefing")) {
             return false;
+        } else if (this.cooldown > 0) {
+            this.cooldown--;
+            return false;
+        } else if (this.m_07639882()) {
+            this.cooldown = 20;
+            return true;
         } else {
-            return this.f_14720197.getRandom().nextInt(20) != 0 ? false : super.canStart();
+            this.cooldown = this.m_60719607(this.entity);
+            return false;
         }
     }
 
-    @Override
-    protected int m_60719607(PathFinderMobEntity pathFinderMobEntity) {
-        return 0;
-    }
-
-    @Override
-    public boolean shouldContinue() {
-        return super.shouldContinue();
+    private boolean m_07639882() {
+        return this.target != null && this.entity.world.isChunkLoaded(this.target) && this.isValidTarget(this.entity.world, this.target)
+            ? true
+            : this.findNearestBlock();
     }
 
     @Override
@@ -112,7 +115,7 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
                             .addParticle(ParticleTypes.POOF, blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5, 1, e, f, g, 0.15F);
                     }
 
-                    this.onDestroyBlock(world, this.target);
+                    this.onDestroyBlock(world, blockPos2);
                 }
             }
 

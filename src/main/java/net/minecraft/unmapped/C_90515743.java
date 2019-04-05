@@ -28,7 +28,7 @@ public interface C_90515743 extends GuiEventListener {
     default boolean mouseClicked(double d, double e, int i) {
         for (GuiEventListener guiEventListener : this.getChildren()) {
             if (guiEventListener.mouseClicked(d, e, i)) {
-                this.m_57880574(guiEventListener);
+                this.setFocused(guiEventListener);
                 if (i == 0) {
                     this.setDragging(true);
                 }
@@ -80,39 +80,20 @@ public interface C_90515743 extends GuiEventListener {
 
     void setFocused(@Nullable GuiEventListener guiEventListener);
 
-    default void m_57880574(@Nullable GuiEventListener guiEventListener) {
-        GuiEventListener guiEventListener2 = this.m_47978329();
-        if (guiEventListener2 != guiEventListener) {
-            if (guiEventListener2 != null) {
-                guiEventListener2.changeFocus(true, false);
-            }
-
-            if (guiEventListener != null) {
-                guiEventListener.changeFocus(true, true);
-            }
-
-            this.setFocused(guiEventListener);
-        }
-    }
-
     default void m_53778949(@Nullable GuiEventListener guiEventListener) {
-        this.m_57880574(guiEventListener);
+        this.setFocused(guiEventListener);
     }
 
     default void m_14484882(@Nullable GuiEventListener guiEventListener) {
-        this.m_57880574(guiEventListener);
+        this.setFocused(guiEventListener);
     }
 
     @Override
     default boolean m_92379633(boolean bl) {
         GuiEventListener guiEventListener = this.m_47978329();
         boolean bl2 = guiEventListener != null;
-        if (bl2) {
-            if (guiEventListener.m_92379633(bl)) {
-                return true;
-            }
-
-            guiEventListener.changeFocus(bl, false);
+        if (bl2 && guiEventListener.m_92379633(bl)) {
+            return true;
         }
 
         List<? extends GuiEventListener> list = this.getChildren();
@@ -132,8 +113,7 @@ public interface C_90515743 extends GuiEventListener {
 
         while (booleanSupplier.getAsBoolean()) {
             GuiEventListener guiEventListener2 = supplier.get();
-            if (guiEventListener2.m_09071144()) {
-                guiEventListener2.changeFocus(bl, true);
+            if (guiEventListener2.m_92379633(bl)) {
                 this.setFocused(guiEventListener2);
                 return true;
             }

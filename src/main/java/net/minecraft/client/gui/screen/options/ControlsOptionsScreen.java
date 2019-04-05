@@ -64,21 +64,8 @@ public class ControlsOptionsScreen extends Screen {
             this.selectedKeyBinding = null;
             KeyBinding.resetMapping();
             return true;
-        } else if (i == 0 && this.controlsList.mouseClicked(d, e, i)) {
-            this.setDragging(true);
-            return true;
         } else {
             return super.mouseClicked(d, e, i);
-        }
-    }
-
-    @Override
-    public boolean mouseReleased(double d, double e, int i) {
-        if (i == 0 && this.controlsList.mouseReleased(d, e, i)) {
-            this.setDragging(false);
-            return true;
-        } else {
-            return super.mouseReleased(d, e, i);
         }
     }
 

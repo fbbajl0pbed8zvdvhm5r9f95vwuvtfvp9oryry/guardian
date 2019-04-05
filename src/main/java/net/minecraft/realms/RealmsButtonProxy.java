@@ -63,6 +63,15 @@ public class RealmsButtonProxy extends C_01559903 implements RealmsAbstractButto
         this.f_34736096.renderBackground(i, j);
     }
 
+    @Override
+    public void renderButton(int i, int j, float f) {
+        this.f_34736096.m_53785999(i, j, f);
+    }
+
+    public void m_00338464(int i, int j, float f) {
+        super.renderButton(i, j, f);
+    }
+
     public RealmsButton m_63636182() {
         return this.f_34736096;
     }
@@ -78,6 +87,11 @@ public class RealmsButtonProxy extends C_01559903 implements RealmsAbstractButto
 
     public int m_71845070() {
         return this.height;
+    }
+
+    @Override
+    public boolean isHovered() {
+        return super.isHovered();
     }
 }
 

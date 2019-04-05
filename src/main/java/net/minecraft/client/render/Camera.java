@@ -46,16 +46,12 @@ public class Camera {
         );
         if (bl) {
             if (bl2) {
-                this.m_79721018(180.0F, 0.0F);
-                this.m_79721018(0.0F, -this.f_64316215 * 2.0F);
+                this.f_89851314 += 180.0F;
+                this.f_64316215 = this.f_64316215 + -this.f_64316215 * 2.0F;
+                this.m_81096336();
             }
 
             this.m_63887941(-this.m_90713275(4.0), 0.0, 0.0);
-            this.m_37512837(
-                MathHelper.m_23874002(f, entity.lastX, entity.x),
-                MathHelper.m_23874002(f, entity.lastY, entity.y) + MathHelper.m_59757993(f, this.f_19552535, this.f_02643237),
-                MathHelper.m_23874002(f, entity.lastZ, entity.z)
-            );
         } else if (entity instanceof LivingEntity && ((LivingEntity)entity).isSleeping()) {
             Direction direction = ((LivingEntity)entity).m_27021470();
             this.m_26363754(direction != null ? direction.getRotation() - 180.0F : 0.0F, 0.0F);
@@ -99,27 +95,11 @@ public class Camera {
         return d;
     }
 
-    protected void m_37512837(double d, double e, double f) {
-        double g = d - this.offset.x;
-        double h = e - this.offset.y;
-        double i = f - this.offset.z;
-        double j = MathHelper.sqrt(g * g + i * i);
-        this.f_64316215 = MathHelper.wrapDegrees((float)(-(MathHelper.fastAtan2(h, j) * 180.0F / (float)Math.PI)));
-        this.f_89851314 = MathHelper.wrapDegrees((float)(MathHelper.fastAtan2(i, g) * 180.0F / (float)Math.PI) - 90.0F);
-        this.m_81096336();
-    }
-
     protected void m_63887941(double d, double e, double f) {
         double g = this.f_40476738.x * d + this.f_68781773.x * e + this.f_32723277.x * f;
         double h = this.f_40476738.y * d + this.f_68781773.y * e + this.f_32723277.y * f;
         double i = this.f_40476738.z * d + this.f_68781773.z * e + this.f_32723277.z * f;
         this.m_89698183(new Vec3d(this.offset.x + g, this.offset.y + h, this.offset.z + i));
-    }
-
-    protected void m_79721018(float f, float g) {
-        this.f_64316215 += g;
-        this.f_89851314 += f;
-        this.m_81096336();
     }
 
     protected void m_81096336() {

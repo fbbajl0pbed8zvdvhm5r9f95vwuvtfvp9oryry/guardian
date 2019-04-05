@@ -122,6 +122,12 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     @Override
+    public void discard() {
+        this.removeItem(this.getDisplayItem());
+        super.discard();
+    }
+
+    @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
         if (this.isInvulnerable(damageSource)) {
             return false;
@@ -169,7 +175,11 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public void dropItemOrItemFrame(@Nullable Entity entity, boolean bl) {
-        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+        if (!this.world.getGameRules().getBoolean("doEntityDrops")) {
+            if (entity == null) {
+                this.removeItem(this.getDisplayItem());
+            }
+        } else {
             ItemStack itemStack = this.getDisplayItem();
             this.setDisplayItem(ItemStack.EMPTY);
             if (entity instanceof PlayerEntity) {
@@ -184,10 +194,12 @@ public class ItemFrameEntity extends DecorationEntity {
                 this.dropItem(Items.ITEM_FRAME);
             }
 
-            if (!itemStack.isEmpty() && this.random.nextFloat() < this.setDropChance) {
+            if (!itemStack.isEmpty()) {
                 itemStack = itemStack.copy();
                 this.removeItem(itemStack);
-                this.dropItem(itemStack);
+                if (this.random.nextFloat() < this.setDropChance) {
+                    this.dropItem(itemStack);
+                }
             }
         }
     }
@@ -196,6 +208,7 @@ public class ItemFrameEntity extends DecorationEntity {
         if (itemStack.getItem() == Items.FILLED_MAP) {
             SavedMapData savedMapData = FilledMapItem.getSavedMapData(itemStack, this.world);
             savedMapData.removeFrame(this.pos, this.getNetworkId());
+            savedMapData.setDirty(true);
         }
 
         itemStack.setItemFrame(null);
@@ -281,6 +294,11 @@ public class ItemFrameEntity extends DecorationEntity {
             ItemStack itemStack = ItemStack.fromNbt(nbtCompound2);
             if (itemStack.isEmpty()) {
                 f_96223273.warn("Unable to load item from: {}", nbtCompound2);
+            }
+
+            ItemStack itemStack2 = this.getDisplayItem();
+            if (!itemStack2.isEmpty() && !ItemStack.matches(itemStack, itemStack2)) {
+                this.removeItem(itemStack2);
             }
 
             this.setDisplayItem(itemStack, false);

@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
@@ -14,6 +13,7 @@ import net.minecraft.client.resource.language.Language;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_01559903;
+import net.minecraft.unmapped.C_08318585;
 import net.minecraft.unmapped.C_10331675;
 
 @Environment(EnvType.CLIENT)
@@ -72,7 +72,7 @@ public class LanguageOptionsScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class C_07646499 extends EntryListWidget<LanguageOptionsScreen.C_07646499.C_65618544> {
+    class C_07646499 extends C_08318585<LanguageOptionsScreen.C_07646499.C_65618544> {
         public C_07646499(Minecraft minecraft) {
             super(minecraft, LanguageOptionsScreen.this.width, LanguageOptionsScreen.this.height, 32, LanguageOptionsScreen.this.height - 65 + 4, 18);
 
@@ -117,7 +117,7 @@ public class LanguageOptionsScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        public class C_65618544 extends EntryListWidget.Entry<LanguageOptionsScreen.C_07646499.C_65618544> {
+        public class C_65618544 extends C_08318585.C_95756557<LanguageOptionsScreen.C_07646499.C_65618544> {
             private final Language f_48348392;
 
             public C_65618544(Language language) {
@@ -125,7 +125,7 @@ public class LanguageOptionsScreen extends Screen {
             }
 
             @Override
-            public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            public void m_79286027(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
                 LanguageOptionsScreen.this.textRenderer.setBidirectional(true);
                 C_07646499.this.drawCenteredString(
                     LanguageOptionsScreen.this.textRenderer, this.f_48348392.toString(), C_07646499.this.width / 2, j + 1, 16777215
