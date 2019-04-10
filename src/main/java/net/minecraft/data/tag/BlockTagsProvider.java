@@ -397,35 +397,6 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.JIGSAW,
                 Blocks.MOVING_BLOCK
             );
-        this.getBuilder(BlockTags.ARMORER_POI).add(Blocks.BLAST_FURNACE);
-        this.getBuilder(BlockTags.BUTCHER_POI).add(Blocks.SMOKER);
-        this.getBuilder(BlockTags.CARTOGRAPHER_POI).add(Blocks.CARTOGRAPHY_TABLE);
-        this.getBuilder(BlockTags.CLERIC_POI).add(Blocks.BREWING_STAND);
-        this.getBuilder(BlockTags.FARMER_POI).add(Blocks.COMPOSTER);
-        this.getBuilder(BlockTags.FISHERMAN_POI).add(Blocks.BARREL);
-        this.getBuilder(BlockTags.FLETCHER_POI).add(Blocks.FLETCHING_TABLE);
-        this.getBuilder(BlockTags.LEATHERWORKER_POI).add(Blocks.CAULDRON);
-        this.getBuilder(BlockTags.LIBRARIAN_POI).add(Blocks.LECTERN);
-        this.getBuilder(BlockTags.MASON_POI).add(Blocks.STONECUTTER);
-        this.getBuilder(BlockTags.SHEPHERD_POI).add(Blocks.LOOM);
-        this.getBuilder(BlockTags.TOOLSMITH_POI).add(Blocks.SMITHING_TABLE);
-        this.getBuilder(BlockTags.WEAPONSMITH_POI).add(Blocks.GRINDSTONE);
-        this.getBuilder(BlockTags.JOB_SITE_POI)
-            .add(BlockTags.ARMORER_POI)
-            .add(BlockTags.BUTCHER_POI)
-            .add(BlockTags.CARTOGRAPHER_POI)
-            .add(BlockTags.CLERIC_POI)
-            .add(BlockTags.FARMER_POI)
-            .add(BlockTags.FISHERMAN_POI)
-            .add(BlockTags.FLETCHER_POI)
-            .add(BlockTags.LEATHERWORKER_POI)
-            .add(BlockTags.LIBRARIAN_POI)
-            .add(BlockTags.MASON_POI)
-            .add(BlockTags.SHEPHERD_POI)
-            .add(BlockTags.TOOLSMITH_POI)
-            .add(BlockTags.WEAPONSMITH_POI);
-        this.getBuilder(BlockTags.MEETING_SITE_POI).add(Blocks.BELL);
-        this.getBuilder(BlockTags.POINTS_OF_INTEREST).add(BlockTags.JOB_SITE_POI).add(BlockTags.BEDS).add(BlockTags.MEETING_SITE_POI);
     }
 
     @Override

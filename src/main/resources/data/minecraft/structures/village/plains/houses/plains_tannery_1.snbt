@@ -113,7 +113,7 @@
         {pos: [5, 4, 8], state: "minecraft:cobblestone"},
         {pos: [4, 5, 8], state: "minecraft:oak_planks"},
         {pos: [4, 5, 9], state: "minecraft:oak_planks"},
-        {pos: [0, 0, 7], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
+        {pos: [0, 0, 7], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
         {pos: [5, 1, 7], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {Lock: "", LootTable: "minecraft:chests/village/village_tannery", LootTableSeed: 0L, id: "minecraft:chest"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [1, 0, 0], state: "minecraft:air"},

@@ -1,16 +1,19 @@
 package net.minecraft.realms;
 
-import com.mojang.bridge.game.GameVersion;
+import com.mojang.datafixers.util.Either;
 import java.lang.reflect.Constructor;
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.realms.pluginapi.LoadedRealmsPlugin;
+import net.minecraft.realms.pluginapi.RealmsPlugin;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_52910124;
-import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -21,50 +24,47 @@ public class RealmsBridge extends RealmsScreen {
 
     public void createMainMenuScreen(Screen screen) {
         this.parent = screen;
-
-        try {
-            Class<?> class_ = Class.forName("com.mojang.realmsclient.RealmsMainScreen");
-            Constructor<?> constructor = class_.getDeclaredConstructor(RealmsScreen.class);
-            constructor.setAccessible(true);
-            Object object = constructor.newInstance(this);
-            Minecraft.getInstance().openScreen(((RealmsScreen)object).getWrapped());
-        } catch (ClassNotFoundException classNotFoundException) {
-            LOGGER.error("Realms module missing");
-            this.m_89633172();
-        } catch (Exception exception) {
-            LOGGER.error("Failed to load Realms module", exception);
+        Optional<LoadedRealmsPlugin> optional = this.m_78877564();
+        if (optional.isPresent()) {
+            Realms.setScreen(optional.get().m_44668016(this));
+        } else {
             this.m_89633172();
         }
     }
 
+    @Nullable
     public RealmsScreenProxy createNotificationScreen(Screen screen) {
+        this.parent = screen;
+        return this.m_78877564().map(loadedRealmsPlugin -> loadedRealmsPlugin.m_05645732(this).getWrapped()).orElse(null);
+    }
+
+    private Optional<LoadedRealmsPlugin> m_78877564() {
         try {
-            this.parent = screen;
-            Class<?> class_ = Class.forName("com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen");
-            Constructor<?> constructor = class_.getDeclaredConstructor(RealmsScreen.class);
+            Class<?> class_ = Class.forName("com.mojang.realmsclient.plugin.RealmsPluginImpl");
+            Constructor<?> constructor = class_.getDeclaredConstructor();
             constructor.setAccessible(true);
-            Object object = constructor.newInstance(this);
-            return ((RealmsScreen)object).getWrapped();
+            Object object = constructor.newInstance();
+            RealmsPlugin realmsPlugin = (RealmsPlugin)object;
+            Either<LoadedRealmsPlugin, String> either = realmsPlugin.m_13689458(Realms.m_15061106());
+            Optional<String> optional = either.right();
+            if (optional.isPresent()) {
+                LOGGER.error("Failed to load Realms module: {}", optional.get());
+                return Optional.empty();
+            }
+
+            return either.left();
         } catch (ClassNotFoundException classNotFoundException) {
             LOGGER.error("Realms module missing");
         } catch (Exception exception) {
             LOGGER.error("Failed to load Realms module", exception);
         }
 
-        return null;
+        return Optional.empty();
     }
 
     @Override
     public void init() {
         Minecraft.getInstance().openScreen(this.parent);
-    }
-
-    public static void m_12936557(String string) {
-        Utils.getOS().openUri(string);
-    }
-
-    public static void m_03311615(String string) {
-        Minecraft.getInstance().keyboardHandler.setClipboard(string);
     }
 
     private void m_89633172() {
@@ -76,14 +76,6 @@ public class RealmsBridge extends RealmsScreen {
                     new TranslatableText(SharedConstants.m_66841122().isStable() ? "realms.missing.module.error.text" : "realms.missing.snapshot.error.text")
                 )
             );
-    }
-
-    public static String m_58806805() {
-        return SharedConstants.m_66841122().getName();
-    }
-
-    public static GameVersion m_32064902() {
-        return SharedConstants.m_66841122();
     }
 }
 

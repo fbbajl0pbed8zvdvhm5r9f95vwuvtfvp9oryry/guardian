@@ -33,7 +33,6 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
-import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.SimpleInventory;
@@ -204,6 +203,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         c_51222497.m_10747250(C_39532271.HIDE, C_48784713.m_75798501(c_12106340, f));
         c_51222497.m_47439859(ImmutableSet.of(C_39532271.CORE));
         c_51222497.m_49923402(C_39532271.IDLE);
+        c_51222497.m_21673066(C_39532271.IDLE);
         c_51222497.m_06915433(this.world.getTimeOfDay(), this.world.getTime());
     }
 
@@ -241,6 +241,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
 
         if (this.f_48590416 != null && this.world instanceof ServerWorld) {
             ((ServerWorld)this.world).m_13262732(C_29700699.TRADE, this.f_48590416, this);
+            this.world.doEntityEvent(this, (byte)14);
             this.f_48590416 = null;
         }
 
@@ -276,29 +277,36 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
             return true;
         }
 
-        if (itemStack.getItem() != Items.VILLAGER_SPAWN_EGG && this.isAlive() && !this.m_19893999() && !this.isBaby() && !this.isSleeping()) {
-            if (interactionHand == InteractionHand.MAIN_HAND) {
-                playerEntity.incrementStat(Stats.TALKED_TO_VILLAGER);
-            }
-
-            if (this.getOffers().isEmpty()) {
-                this.m_66934348();
-                return super.interactMob(playerEntity, interactionHand);
-            }
-
-            if (!this.world.isClient && !this.f_05653971.isEmpty()) {
-                this.m_06603437(playerEntity);
-            }
-
-            return true;
-        } else {
+        if (itemStack.getItem() == Items.VILLAGER_SPAWN_EGG || !this.isAlive() || this.m_19893999() || this.isSleeping()) {
             return super.interactMob(playerEntity, interactionHand);
         }
+
+        if (this.isBaby()) {
+            this.m_66934348();
+            return super.interactMob(playerEntity, interactionHand);
+        }
+
+        if (interactionHand == InteractionHand.MAIN_HAND) {
+            playerEntity.incrementStat(Stats.TALKED_TO_VILLAGER);
+        }
+
+        if (this.getOffers().isEmpty()) {
+            this.m_66934348();
+            return super.interactMob(playerEntity, interactionHand);
+        }
+
+        if (!this.world.isClient && !this.f_05653971.isEmpty()) {
+            this.m_06603437(playerEntity);
+        }
+
+        return true;
     }
 
     private void m_66934348() {
         this.m_15022466(40);
-        this.playSound(SoundEvents.ENTITY_VILLAGER_NO, this.getSoundVolume(), this.getSoundPitch());
+        if (!this.world.isClient()) {
+            this.playSound(SoundEvents.ENTITY_VILLAGER_NO, this.getSoundVolume(), this.getSoundPitch());
+        }
     }
 
     private void m_06603437(PlayerEntity playerEntity) {
@@ -461,6 +469,9 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
     public void setAttacker(@Nullable LivingEntity livingEntity) {
         if (livingEntity != null && this.world instanceof ServerWorld) {
             ((ServerWorld)this.world).m_13262732(C_29700699.VILLAGER_HURT, livingEntity, this);
+            if (this.isAlive() && livingEntity instanceof PlayerEntity) {
+                this.world.doEntityEvent(this, (byte)13);
+            }
         }
 
         super.setAttacker(livingEntity);
@@ -697,18 +708,16 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
             Optional<VillagerEntity.C_38894168> optional = this.m_14073201().m_82945195(C_72847347.GOLEM_SPAWN_CONDITIONS);
             if (optional.isPresent()) {
                 if (optional.get().m_58766636(this.world.getTime())) {
-                    LivingEntity livingEntity = this.getAttacker();
-                    boolean bl = livingEntity instanceof ZombieEntity && this.ticks - this.getLastAttackedTime() <= 1200;
-                    boolean bl2 = this.f_26686061.m_89344811(C_63389796.GOLEM, d -> d > 30.0) >= 5L;
-                    if (bl || bl2) {
+                    boolean bl = this.f_26686061.m_89344811(C_63389796.GOLEM, d -> d > 30.0) >= 5L;
+                    if (bl) {
                         Box box = this.getShape().expanded(80.0, 80.0, 80.0);
                         List<VillagerEntity> list = this.world
                             .m_07436051(VillagerEntity.class, box, this::m_22310134)
                             .stream()
                             .limit(5L)
                             .collect(Collectors.toList());
-                        boolean bl3 = list.size() >= 5;
-                        if (bl || bl3) {
+                        boolean bl2 = list.size() >= 5;
+                        if (bl2) {
                             IronGolemEntity ironGolemEntity = this.m_85143109();
                             if (ironGolemEntity != null) {
                                 UUID uUID = ironGolemEntity.getUuid();

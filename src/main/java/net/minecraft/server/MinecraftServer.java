@@ -87,7 +87,6 @@ import net.minecraft.unmapped.C_74804493;
 import net.minecraft.unmapped.C_75765617;
 import net.minecraft.unmapped.C_78821150;
 import net.minecraft.unmapped.C_88680675;
-import net.minecraft.unmapped.C_99937716;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
@@ -199,6 +198,7 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
     private final FrameTimeLogger f_18532875 = new FrameTimeLogger();
     private boolean enforceWhitelist;
     private boolean forceUpgrade;
+    private boolean f_60815937;
     private float averageTickTime;
     private final Executor f_24082877;
     @Nullable
@@ -233,7 +233,6 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         this.resourceManager.addListener(this.lootTables);
         this.resourceManager.addListener(this.functions);
         this.resourceManager.addListener(this.advancements);
-        this.resourceManager.addListener(C_99937716::m_90462058);
         this.f_24082877 = Utils.m_82786589();
         this.worldSaveName = string;
     }
@@ -285,7 +284,7 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
             LOGGER.info("Forcing world upgrade!");
             WorldData worldData = this.getWorldStorageSource().needsConversion(this.getWorldSaveName());
             if (worldData != null) {
-                C_63795010 c_63795010 = new C_63795010(this.getWorldSaveName(), this.getWorldStorageSource(), worldData);
+                C_63795010 c_63795010 = new C_63795010(this.getWorldSaveName(), this.getWorldStorageSource(), worldData, this.f_60815937);
                 Text text = null;
 
                 while (!c_63795010.m_39023156()) {
@@ -748,10 +747,12 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         }
 
         if (this.ticks % 900 == 0) {
+            LOGGER.debug("Autosave started");
             this.profiler.push("save");
             this.playerManager.saveAll();
             this.saveWorlds(true, false, false);
             this.profiler.pop();
+            LOGGER.debug("Autosave finished");
         }
 
         this.profiler.push("snooper");
@@ -837,17 +838,18 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         OptionSpec<Void> optionSpec3 = optionParser.accepts("demo");
         OptionSpec<Void> optionSpec4 = optionParser.accepts("bonusChest");
         OptionSpec<Void> optionSpec5 = optionParser.accepts("forceUpgrade");
-        OptionSpec<Void> optionSpec6 = optionParser.accepts("help").forHelp();
-        OptionSpec<String> optionSpec7 = optionParser.accepts("singleplayer").withRequiredArg();
-        OptionSpec<String> optionSpec8 = optionParser.accepts("universe").withRequiredArg().defaultsTo(".");
-        OptionSpec<String> optionSpec9 = optionParser.accepts("world").withRequiredArg();
-        OptionSpec<Integer> optionSpec10 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(-1);
-        OptionSpec<String> optionSpec11 = optionParser.accepts("serverId").withRequiredArg();
-        OptionSpec<String> optionSpec12 = optionParser.nonOptions();
+        OptionSpec<Void> optionSpec6 = optionParser.accepts("eraseCache");
+        OptionSpec<Void> optionSpec7 = optionParser.accepts("help").forHelp();
+        OptionSpec<String> optionSpec8 = optionParser.accepts("singleplayer").withRequiredArg();
+        OptionSpec<String> optionSpec9 = optionParser.accepts("universe").withRequiredArg().defaultsTo(".");
+        OptionSpec<String> optionSpec10 = optionParser.accepts("world").withRequiredArg();
+        OptionSpec<Integer> optionSpec11 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(-1);
+        OptionSpec<String> optionSpec12 = optionParser.accepts("serverId").withRequiredArg();
+        OptionSpec<String> optionSpec13 = optionParser.nonOptions();
 
         try {
             OptionSet optionSet = optionParser.parse(strings);
-            if (optionSet.has(optionSpec6)) {
+            if (optionSet.has(optionSpec7)) {
                 optionParser.printHelpOn(System.err);
                 return;
             }
@@ -869,12 +871,12 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
 
             Bootstrap.init();
             Bootstrap.m_55361936();
-            String string = optionSet.valueOf(optionSpec8);
+            String string = optionSet.valueOf(optionSpec9);
             YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(Proxy.NO_PROXY, UUID.randomUUID().toString());
             MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
             GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
             GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(string, USER_CACHE_FILE.getName()));
-            String string2 = Optional.ofNullable(optionSet.valueOf(optionSpec9)).orElse(c_74804493.m_90750633().f_22832516);
+            String string2 = Optional.ofNullable(optionSet.valueOf(optionSpec10)).orElse(c_74804493.m_90750633().f_22832516);
             final DedicatedServer dedicatedServer = new DedicatedServer(
                 new File(string),
                 c_74804493,
@@ -886,13 +888,14 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
                 C_19746946::new,
                 string2
             );
-            dedicatedServer.setUsername(optionSet.valueOf(optionSpec7));
-            dedicatedServer.setServerPort(optionSet.valueOf(optionSpec10));
+            dedicatedServer.setUsername(optionSet.valueOf(optionSpec8));
+            dedicatedServer.setServerPort(optionSet.valueOf(optionSpec11));
             dedicatedServer.setDemo(optionSet.has(optionSpec3));
             dedicatedServer.enableBonusChest(optionSet.has(optionSpec4));
             dedicatedServer.setForceUpgrade(optionSet.has(optionSpec5));
-            dedicatedServer.m_56797786(optionSet.valueOf(optionSpec11));
-            boolean bl = !optionSet.has(optionSpec) && !optionSet.valuesOf(optionSpec12).contains("nogui");
+            dedicatedServer.m_38739879(optionSet.has(optionSpec6));
+            dedicatedServer.m_56797786(optionSet.valueOf(optionSpec12));
+            boolean bl = !optionSet.has(optionSpec) && !optionSet.valuesOf(optionSpec13).contains("nogui");
             if (bl && !GraphicsEnvironment.isHeadless()) {
                 dedicatedServer.createGui();
             }
@@ -919,17 +922,21 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         this.forceUpgrade = bl;
     }
 
-    public void start() {
-        this.thread.start();
+    protected void m_38739879(boolean bl) {
+        this.f_60815937 = bl;
     }
 
-    public File getFile(String string) {
-        return new File(this.getRunDir(), string);
+    public void start() {
+        this.thread.start();
     }
 
     @Environment(EnvType.CLIENT)
     public boolean m_40208563() {
         return !this.thread.isAlive();
+    }
+
+    public File getFile(String string) {
+        return new File(this.getRunDir(), string);
     }
 
     public void info(String string) {
@@ -1048,6 +1055,10 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         return this.worldSaveName;
     }
 
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setWorldName(String string) {
         this.worldName = string;
@@ -1056,10 +1067,6 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
-    }
-
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty, boolean bl) {
@@ -1258,13 +1265,13 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         return this.connection;
     }
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract boolean publish(GameMode gameMode, boolean bl, int i);
@@ -1277,13 +1284,13 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         this.profiling = true;
     }
 
+    public int getSpawnProtectionRadius() {
+        return 16;
+    }
+
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
-    }
-
-    public int getSpawnProtectionRadius() {
-        return 16;
     }
 
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
@@ -1483,6 +1490,11 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         this.enforceWhitelist = bl;
     }
 
+    @Environment(EnvType.CLIENT)
+    public float getAverageTickTime() {
+        return this.averageTickTime;
+    }
+
     public int getPermissions(GameProfile gameProfile) {
         if (this.getPlayerManager().isOp(gameProfile)) {
             OpEntry opEntry = this.getPlayerManager().getOps().get(gameProfile);
@@ -1500,18 +1512,13 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getAverageTickTime() {
-        return this.averageTickTime;
+    public C_78821150 m_87981447() {
+        return this.profiler;
     }
 
     @Environment(EnvType.CLIENT)
     public FrameTimeLogger m_14131051() {
         return this.f_18532875;
-    }
-
-    public C_78821150 m_87981447() {
-        return this.profiler;
     }
 
     public Executor m_83603477() {

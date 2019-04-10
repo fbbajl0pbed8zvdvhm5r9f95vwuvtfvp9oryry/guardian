@@ -163,7 +163,7 @@
         {pos: [6, 4, 9], state: "minecraft:acacia_planks"},
         {pos: [4, 1, 2], state: "minecraft:smoker{lit:false,facing:south}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], Lock: "", RecipesUsedSize: 0s, id: "minecraft:smoker"}},
         {pos: [8, 0, 5], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:dirt", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/butcher_animals"}},
-        {pos: [0, 0, 6], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 0, 6], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [0, 0, 0], state: "minecraft:grass"},
         {pos: [1, 0, 0], state: "minecraft:air"},
         {pos: [2, 0, 0], state: "minecraft:grass"},

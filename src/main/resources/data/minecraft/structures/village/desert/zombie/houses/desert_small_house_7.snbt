@@ -93,7 +93,7 @@
         {pos: [5, 3, 6], state: "minecraft:smooth_sandstone"},
         {pos: [6, 3, 6], state: "minecraft:smooth_sandstone"},
         {pos: [7, 3, 6], state: "minecraft:smooth_sandstone"},
-        {pos: [0, 1, 1], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 1, 1], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [5, 0, 3], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:smooth_sandstone", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/villagers"}},
         {pos: [6, 1, 4], state: "minecraft:lime_bed{part:foot,facing:south,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [6, 1, 5], state: "minecraft:lime_bed{part:head,facing:south,occupied:false}", nbt: {id: "minecraft:bed"}},

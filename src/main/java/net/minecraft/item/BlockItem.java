@@ -130,8 +130,12 @@ public class BlockItem extends Item {
     protected boolean canPlace(BlockPlaceContext blockPlaceContext, BlockState blockState) {
         PlayerEntity playerEntity = blockPlaceContext.getPlayer();
         C_76113457 c_76113457 = playerEntity == null ? C_76113457.m_79502571() : C_76113457.m_90894710(playerEntity);
-        return blockState.canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos())
+        return (!this.m_94463402() || blockState.canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos()))
             && blockPlaceContext.getWorld().canBuildIn(blockState, blockPlaceContext.getPos(), c_76113457);
+    }
+
+    protected boolean m_94463402() {
+        return true;
     }
 
     protected boolean placeBlock(BlockPlaceContext blockPlaceContext, BlockState blockState) {

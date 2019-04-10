@@ -148,6 +148,7 @@ public class C_41700772 extends Screen {
 
     @Override
     public void render(int i, int j, float f) {
+        this.renderBackground();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(f_23010677);
         int k = (this.width - 192) / 2;

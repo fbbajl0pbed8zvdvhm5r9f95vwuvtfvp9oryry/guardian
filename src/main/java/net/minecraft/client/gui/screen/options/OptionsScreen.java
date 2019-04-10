@@ -66,13 +66,12 @@ public class OptionsScreen extends Screen {
                         c_01559903 -> this.minecraft
                             .openScreen(
                                 new ConfirmScreen(
-                                    this,
+                                    this::m_64729279,
                                     new TranslatableText("difficulty.lock.title"),
                                     new TranslatableText(
                                         "difficulty.lock.question",
                                         new TranslatableText("options.difficulty." + this.minecraft.world.getData().getDifficulty().getKey())
-                                    ),
-                                    109
+                                    )
                                 )
                             )
                     )
@@ -192,10 +191,9 @@ public class OptionsScreen extends Screen {
         return new TranslatableText("options.difficulty").append(": ").append(difficulty.getDisplayName()).getFormattedString();
     }
 
-    @Override
-    public void confirmResult(boolean bl, int i) {
+    private void m_64729279(boolean bl) {
         this.minecraft.openScreen(this);
-        if (i == 109 && bl && this.minecraft.world != null) {
+        if (bl && this.minecraft.world != null) {
             this.minecraft.getNetworkHandler().sendPacket(new C_06708326(true));
             this.lockButton.setLocked(true);
             this.lockButton.active = false;

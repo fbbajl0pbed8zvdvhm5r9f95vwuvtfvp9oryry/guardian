@@ -269,7 +269,9 @@ public class C_84744258 {
                     new Identifier("village/taiga/villagers"),
                     new Identifier("empty"),
                     ImmutableList.of(
-                        new Pair<>(new C_12705784("village/taiga/villagers/nitwit"), 1), new Pair<>(new C_12705784("village/taiga/villagers/unemployed"), 10)
+                        new Pair<>(new C_12705784("village/taiga/villagers/nitwit"), 1),
+                        new Pair<>(new C_12705784("village/taiga/villagers/baby"), 1),
+                        new Pair<>(new C_12705784("village/taiga/villagers/unemployed"), 10)
                     ),
                     C_79288707.C_47227365.RIGID
                 )

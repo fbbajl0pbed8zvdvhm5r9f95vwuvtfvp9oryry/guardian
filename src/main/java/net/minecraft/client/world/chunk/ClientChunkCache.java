@@ -128,6 +128,8 @@ public class ClientChunkCache extends ChunkSource {
         int k = m_53016842(i);
         if (j != k) {
             ClientChunkCache.C_91483361 c_91483361 = new ClientChunkCache.C_91483361(k);
+            c_91483361.f_12863945 = this.f_04399089.f_12863945;
+            c_91483361.f_50867901 = this.f_04399089.f_50867901;
 
             for (int l = 0; l < this.f_04399089.f_92851324.length(); l++) {
                 WorldChunk worldChunk = this.f_04399089.f_92851324.get(l);

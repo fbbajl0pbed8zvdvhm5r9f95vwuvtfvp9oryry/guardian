@@ -1,10 +1,10 @@
 {
     size: [5, 2, 5],
     data: [
-        {pos: [2, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/taiga/zombie/streets"}},
-        {pos: [0, 1, 2], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/taiga/zombie/streets"}},
-        {pos: [4, 1, 2], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/taiga/zombie/streets"}},
-        {pos: [2, 1, 4], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/taiga/zombie/streets"}},
+        {pos: [2, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/taiga/zombie/streets"}},
+        {pos: [0, 1, 2], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/taiga/zombie/streets"}},
+        {pos: [4, 1, 2], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/taiga/zombie/streets"}},
+        {pos: [2, 1, 4], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/taiga/zombie/streets"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [1, 0, 0], state: "minecraft:grass_path"},
         {pos: [2, 0, 0], state: "minecraft:grass_path"},

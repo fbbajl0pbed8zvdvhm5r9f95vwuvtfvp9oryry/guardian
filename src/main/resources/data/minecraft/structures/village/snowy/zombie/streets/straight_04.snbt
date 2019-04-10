@@ -1,11 +1,11 @@
 {
     size: [11, 2, 9],
     data: [
-        {pos: [1, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/streets"}},
+        {pos: [1, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/streets"}},
         {pos: [0, 0, 3], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/decor"}},
-        {pos: [2, 1, 4], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/houses"}},
+        {pos: [2, 1, 4], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/houses"}},
         {pos: [1, 0, 6], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_path", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/cats"}},
-        {pos: [1, 1, 8], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/streets"}},
+        {pos: [1, 1, 8], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/streets"}},
         {pos: [0, 0, 0], state: "minecraft:grass_path"},
         {pos: [1, 0, 0], state: "minecraft:grass_path"},
         {pos: [2, 0, 0], state: "minecraft:grass_path"},

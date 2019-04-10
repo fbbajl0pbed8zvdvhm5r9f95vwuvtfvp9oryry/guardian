@@ -301,6 +301,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         E entry = this.getEntryAt(d, e);
         if (entry != null) {
             if (entry.mouseClicked(d, e, i)) {
+                this.setFocused(entry);
                 this.setDragging(true);
                 return true;
             }

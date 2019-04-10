@@ -147,7 +147,7 @@
         {pos: [7, 1, 4], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {Items: [], LootTable: "minecraft:chests/village/village_savanna_house", LootTableSeed: 0L, id: "minecraft:chest"}},
         {pos: [0, 4, 4], state: "minecraft:brown_wall_banner{facing:west}", nbt: {Patterns: [], id: "minecraft:banner"}},
         {pos: [0, 4, 5], state: "minecraft:brown_wall_banner{facing:west}", nbt: {Patterns: [], id: "minecraft:banner"}},
-        {pos: [5, 1, 6], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [5, 1, 6], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [1, 4, 6], state: "minecraft:brown_wall_banner{facing:south}", nbt: {Patterns: [], id: "minecraft:banner"}},
         {pos: [2, 4, 6], state: "minecraft:brown_wall_banner{facing:south}", nbt: {Patterns: [], id: "minecraft:banner"}},
         {pos: [3, 4, 6], state: "minecraft:brown_wall_banner{facing:south}", nbt: {Patterns: [], id: "minecraft:banner"}},

@@ -1,10 +1,10 @@
 package net.minecraft.client.gui.screen.world;
 
+import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.TranslatableText;
@@ -25,13 +25,13 @@ public class OptimizeWorldScreen extends Screen {
             object2IntOpenCustomHashMap.defaultReturnValue(-2236963);
         }
     );
-    private final ConfirmationListener f_50009866;
+    private final BooleanConsumer f_50009866;
     private final C_63795010 f_74425895;
 
-    public OptimizeWorldScreen(ConfirmationListener confirmationListener, String string, WorldStorageSource worldStorageSource) {
+    public OptimizeWorldScreen(BooleanConsumer booleanConsumer, String string, WorldStorageSource worldStorageSource, boolean bl) {
         super(new TranslatableText("optimizeWorld.title", worldStorageSource.needsConversion(string).getName()));
-        this.f_50009866 = confirmationListener;
-        this.f_74425895 = new C_63795010(string, worldStorageSource, worldStorageSource.needsConversion(string));
+        this.f_50009866 = booleanConsumer;
+        this.f_74425895 = new C_63795010(string, worldStorageSource, worldStorageSource.needsConversion(string), bl);
     }
 
     @Override
@@ -39,14 +39,14 @@ public class OptimizeWorldScreen extends Screen {
         super.init();
         this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 150, 200, 20, I18n.translate("gui.cancel"), c_01559903 -> {
             this.f_74425895.m_67141268();
-            this.f_50009866.confirmResult(false, 0);
+            this.f_50009866.accept(false);
         }));
     }
 
     @Override
     public void tick() {
         if (this.f_74425895.m_39023156()) {
-            this.f_50009866.confirmResult(true, 0);
+            this.f_50009866.accept(true);
         }
     }
 

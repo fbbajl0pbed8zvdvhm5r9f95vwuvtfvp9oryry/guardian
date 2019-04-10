@@ -749,14 +749,13 @@ public abstract class PlayerManager {
 
     public void updateViewDistance(int i, int j) {
         this.viewDistance = i;
+        this.sendPacket(new C_03940885(i));
 
         for (ServerWorld serverWorld : this.server.getWorlds()) {
             if (serverWorld != null) {
                 serverWorld.getChunkSource().m_12981703(i, j);
             }
         }
-
-        this.sendPacket(new C_03940885(i));
     }
 
     public List<ServerPlayerEntity> getAll() {

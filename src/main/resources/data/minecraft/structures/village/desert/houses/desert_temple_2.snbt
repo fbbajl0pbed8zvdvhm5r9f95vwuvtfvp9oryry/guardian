@@ -246,7 +246,7 @@
         {pos: [5, 3, 11], state: "minecraft:smooth_sandstone"},
         {pos: [1, 4, 11], state: "minecraft:smooth_sandstone"},
         {pos: [4, 1, 1], state: "minecraft:brewing_stand{has_bottle_0:false,has_bottle_1:false,has_bottle_2:false}", nbt: {BrewTime: 0s, Fuel: 0b, Items: [], Lock: "", id: "minecraft:brewing_stand"}},
-        {pos: [0, 1, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 1, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [0, 1, 0], state: "minecraft:smooth_sandstone_stairs{half:bottom,waterlogged:false,shape:straight,facing:east}"},
         {pos: [6, 1, 0], state: "minecraft:air"},
         {pos: [7, 1, 0], state: "minecraft:air"},

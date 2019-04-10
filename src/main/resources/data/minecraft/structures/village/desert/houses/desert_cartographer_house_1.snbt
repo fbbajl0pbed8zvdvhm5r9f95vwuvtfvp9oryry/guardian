@@ -148,7 +148,7 @@
         {pos: [3, 6, 6], state: "minecraft:cut_sandstone"},
         {pos: [6, 6, 6], state: "minecraft:cut_sandstone"},
         {pos: [5, 0, 0], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:smooth_sandstone", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/cats"}},
-        {pos: [0, 0, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 0, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [0, 0, 0], state: "minecraft:potted_cactus"},
         {pos: [6, 0, 0], state: "minecraft:smooth_sandstone_stairs{half:bottom,waterlogged:false,shape:straight,facing:west}"},
         {pos: [0, 1, 0], state: "minecraft:air"},

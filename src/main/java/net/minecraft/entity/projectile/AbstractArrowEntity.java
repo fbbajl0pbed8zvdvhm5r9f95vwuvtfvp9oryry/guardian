@@ -167,12 +167,12 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
 
         if (this.inGround && !bl) {
-            if (this.block != blockState && this.world.m_66858147(this.getShape().expand(0.05))) {
+            if (this.block != blockState && this.world.m_66858147(this.getShape().expand(0.06))) {
                 this.inGround = false;
                 this.m_28162558(vec3d.m_17023014(this.random.nextFloat() * 0.2F, this.random.nextFloat() * 0.2F, this.random.nextFloat() * 0.2F));
                 this.inBlockTicks = 0;
                 this.inAirTicks = 0;
-            } else {
+            } else if (!this.world.isClient) {
                 this.age();
             }
 

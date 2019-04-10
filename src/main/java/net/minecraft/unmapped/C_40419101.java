@@ -26,5 +26,10 @@ public class C_40419101 {
     public static C_40419101 m_41022179(float f, float g) {
         return new C_40419101(f, g, true);
     }
+
+    @Override
+    public String toString() {
+        return "EntityDimensions w=" + this.f_94317505 + ", h=" + this.f_84971353 + ", fixed=" + this.f_35579017;
+    }
 }
 

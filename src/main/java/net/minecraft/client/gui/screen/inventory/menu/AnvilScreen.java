@@ -33,6 +33,8 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
         this.renameTextField = new TextFieldWidget(this.textRenderer, i + 62, j + 24, 103, 12);
+        this.renameTextField.setFocusUnlocked(false);
+        this.renameTextField.m_92379633(true);
         this.renameTextField.setEditableColor(-1);
         this.renameTextField.setUneditableColor(-1);
         this.renameTextField.setHasBorder(false);
@@ -40,9 +42,7 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         this.renameTextField.setResponder(this::m_00929504);
         this.children.add(this.renameTextField);
         this.menu.addListener(this);
-        this.renameTextField.m_92379633(true);
         this.m_53778949(this.renameTextField);
-        this.renameTextField.setFocusUnlocked(false);
     }
 
     @Override
@@ -61,6 +61,10 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
+        if (i == 256) {
+            this.minecraft.player.closeMenu();
+        }
+
         return !this.renameTextField.keyPressed(i, j, k) && !this.renameTextField.m_37613718() ? super.keyPressed(i, j, k) : true;
     }
 

@@ -39,6 +39,9 @@ public class TradeOffer {
         if (nbtCompound.contains("priceMultiplier", 5)) {
             this.f_06471473 = nbtCompound.getFloat("priceMultiplier");
         }
+
+        this.f_38974499 = nbtCompound.getInt("specialPrice");
+        this.f_04868124 = nbtCompound.getInt("demand");
     }
 
     public TradeOffer(ItemStack itemStack, ItemStack itemStack2, int i, int j, float f) {
@@ -67,7 +70,7 @@ public class TradeOffer {
         int i = this.primaryPayment.getSize();
         ItemStack itemStack = this.primaryPayment.copy();
         int j = Math.max(0, MathHelper.floor(i * this.f_04868124 * this.f_06471473));
-        itemStack.setSize(MathHelper.clamp(i + j + this.f_38974499, 1, 64));
+        itemStack.setSize(MathHelper.clamp(i + j + this.f_38974499, 1, this.primaryPayment.getItem().getMaxStackSize()));
         return itemStack;
     }
 
@@ -149,6 +152,8 @@ public class TradeOffer {
         nbtCompound.putBoolean("rewardExp", this.rewardXp);
         nbtCompound.putInt("xp", this.f_95584886);
         nbtCompound.putFloat("priceMultiplier", this.f_06471473);
+        nbtCompound.putInt("specialPrice", this.f_38974499);
+        nbtCompound.putInt("demand", this.f_04868124);
         return nbtCompound;
     }
 

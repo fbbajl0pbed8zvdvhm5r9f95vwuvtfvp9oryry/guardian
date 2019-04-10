@@ -19,6 +19,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class ScaffoldingBlock extends Block implements C_95330409 {
     private static final VoxelShape f_05599460;
@@ -67,7 +68,7 @@ public class ScaffoldingBlock extends Block implements C_95330409 {
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockPos blockPos = blockPlaceContext.getPos();
         World world = blockPlaceContext.getWorld();
-        int i = this.m_05650157(world, blockPos);
+        int i = m_05650157(world, blockPos);
         return this.defaultState()
             .set(WATERLOGGED, world.getFluidState(blockPos).getFluid() == Fluids.WATER)
             .set(DISTANCE, i)
@@ -98,7 +99,7 @@ public class ScaffoldingBlock extends Block implements C_95330409 {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        int i = this.m_05650157(world, blockPos);
+        int i = m_05650157(world, blockPos);
         BlockState blockState2 = blockState.set(DISTANCE, i).set(BOTTOM, this.m_14250012(world, blockPos, i));
         if (blockState2.get(DISTANCE) == 7) {
             if (blockState.get(DISTANCE) == 7) {
@@ -111,6 +112,11 @@ public class ScaffoldingBlock extends Block implements C_95330409 {
         } else if (blockState != blockState2) {
             world.setBlockState(blockPos, blockState2, 3);
         }
+    }
+
+    @Override
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return m_05650157(worldView, blockPos) < 7;
     }
 
     @Override
@@ -133,11 +139,11 @@ public class ScaffoldingBlock extends Block implements C_95330409 {
         return i > 0 && blockView.getBlockState(blockPos.down()).getBlock() != this;
     }
 
-    private int m_05650157(BlockView blockView, BlockPos blockPos) {
+    public static int m_05650157(BlockView blockView, BlockPos blockPos) {
         BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos).move(Direction.DOWN);
         BlockState blockState = blockView.getBlockState(mutable);
         int i = 7;
-        if (blockState.getBlock() == this) {
+        if (blockState.getBlock() == Blocks.SCAFFOLDING) {
             i = blockState.get(DISTANCE);
         } else if (Block.m_32626984(blockState, blockView, mutable, Direction.UP)) {
             return 0;
@@ -145,7 +151,7 @@ public class ScaffoldingBlock extends Block implements C_95330409 {
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockState blockState2 = blockView.getBlockState(mutable.set(blockPos).move(direction));
-            if (blockState2.getBlock() == this) {
+            if (blockState2.getBlock() == Blocks.SCAFFOLDING) {
                 i = Math.min(i, blockState2.get(DISTANCE) + 1);
                 if (i == 1) {
                     break;

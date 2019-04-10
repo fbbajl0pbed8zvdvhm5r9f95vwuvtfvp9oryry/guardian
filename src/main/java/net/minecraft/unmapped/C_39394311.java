@@ -332,7 +332,7 @@ public class C_39394311 extends AnimalEntity {
 
     @Override
     protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
-        return this.isBaby() ? c_40419101.f_84971353 : 0.4F;
+        return this.isBaby() ? c_40419101.f_84971353 * 0.95F : 0.4F;
     }
 
     public C_39394311.C_42028780 m_47712991() {

@@ -179,7 +179,7 @@
         {pos: [5, 3, 6], state: "minecraft:spruce_planks"},
         {pos: [6, 3, 6], state: "minecraft:spruce_planks"},
         {pos: [7, 3, 6], state: "minecraft:spruce_planks"},
-        {pos: [0, 0, 4], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 0, 4], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [0, 0, 0], state: "minecraft:snow{layers:1}"},
         {pos: [1, 0, 0], state: "minecraft:snow{layers:1}"},
         {pos: [2, 0, 0], state: "minecraft:snow{layers:1}"},

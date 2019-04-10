@@ -35,6 +35,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.unmapped.C_35862624;
 import net.minecraft.util.math.BlockPos;
@@ -96,6 +97,11 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         return biome != Biomes.RIVER && biome != Biomes.FROZEN_RIVER
             ? this.random.nextInt(40) == 0 && this.isValidSpawnDepth() && super.canSpawn(worldAccess, c_31453009)
             : this.random.nextInt(15) == 0 && super.canSpawn(worldAccess, c_31453009);
+    }
+
+    @Override
+    protected boolean m_43670345(WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos) {
+        return worldAccess.getFluidState(blockPos).is(FluidTags.WATER);
     }
 
     private boolean isValidSpawnDepth() {

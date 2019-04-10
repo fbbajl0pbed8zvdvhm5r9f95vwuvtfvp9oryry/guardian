@@ -470,6 +470,7 @@ public class BookEditScreen extends Screen {
 
     @Override
     public void render(int i, int j, float f) {
+        this.renderBackground();
         this.setFocused(null);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(C_41700772.f_23010677);

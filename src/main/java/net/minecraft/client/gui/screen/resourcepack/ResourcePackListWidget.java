@@ -207,12 +207,12 @@ public abstract class ResourcePackListWidget extends C_08318585<ResourcePackList
                         this.m_88486770().m_50682501(this);
                     } else {
                         Text text = packCompatibility.getConfirmation();
-                        this.f_65840762.openScreen(new ConfirmScreen((bl, ix) -> {
+                        this.f_65840762.openScreen(new ConfirmScreen(bl -> {
                             this.f_65840762.openScreen(this.m_88486770());
                             if (bl) {
                                 this.m_88486770().m_50682501(this);
                             }
-                        }, ResourcePackListWidget.f_81657527, text, 0));
+                        }, ResourcePackListWidget.f_81657527, text));
                     }
 
                     return true;

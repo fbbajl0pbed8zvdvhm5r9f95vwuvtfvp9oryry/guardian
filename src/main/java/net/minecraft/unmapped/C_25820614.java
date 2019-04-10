@@ -1,6 +1,5 @@
 package net.minecraft.unmapped;
 
-import com.mojang.datafixers.DataFixTypes;
 import com.mojang.datafixers.DataFixer;
 import java.io.File;
 import java.io.IOException;
@@ -29,7 +28,7 @@ public class C_25820614 extends RegionIo {
         int i = m_22498096(nbtCompound);
         int j = 1493;
         if (i < 1493) {
-            nbtCompound = NbtUtils.fix(this.f_61735610, DataFixTypes.CHUNK, nbtCompound, i, 1493);
+            nbtCompound = NbtUtils.fix(this.f_61735610, C_49339849.CHUNK, nbtCompound, i, 1493);
             if (nbtCompound.getCompound("Level").getBoolean("hasLegacyStructureData")) {
                 if (this.f_44309392 == null) {
                     this.f_44309392 = LegacyStructureDataHandler.forDimension(dimensionType, supplier.get());
@@ -39,7 +38,7 @@ public class C_25820614 extends RegionIo {
             }
         }
 
-        nbtCompound = NbtUtils.fix(this.f_61735610, DataFixTypes.CHUNK, nbtCompound, Math.max(1493, i));
+        nbtCompound = NbtUtils.fix(this.f_61735610, C_49339849.CHUNK, nbtCompound, Math.max(1493, i));
         if (i < SharedConstants.m_66841122().getWorldVersion()) {
             nbtCompound.putInt("DataVersion", SharedConstants.m_66841122().getWorldVersion());
         }

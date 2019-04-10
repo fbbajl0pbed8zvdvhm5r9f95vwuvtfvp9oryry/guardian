@@ -133,7 +133,7 @@
         {pos: [4, 1, 4], state: "minecraft:cut_sandstone"},
         {pos: [8, 1, 4], state: "minecraft:cut_sandstone"},
         {pos: [3, 0, 2], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:sand", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/sheep"}},
-        {pos: [5, 1, 4], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [5, 1, 4], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [1, 1, 0], state: "minecraft:sandstone_wall{east:true,waterlogged:false,south:false,north:false,west:true,up:false}"},
         {pos: [2, 1, 0], state: "minecraft:sandstone_wall{east:true,waterlogged:false,south:false,north:false,west:true,up:false}"},
         {pos: [3, 1, 0], state: "minecraft:sandstone_wall{east:true,waterlogged:false,south:false,north:false,west:true,up:false}"},

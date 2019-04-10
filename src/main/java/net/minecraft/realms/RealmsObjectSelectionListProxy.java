@@ -21,11 +21,6 @@ public class RealmsObjectSelectionListProxy<E extends C_08318585.C_95756557<E>> 
     }
 
     @Override
-    public void m_64376010(int i) {
-        this.f_95018057.m_11415717(i);
-    }
-
-    @Override
     public boolean m_11149223() {
         return this.f_95018057.m_41267172();
     }
@@ -38,11 +33,7 @@ public class RealmsObjectSelectionListProxy<E extends C_08318585.C_95756557<E>> 
 
     public void setSelected(@Nullable E c_95756557) {
         super.setSelected(c_95756557);
-        this.f_95018057.m_14799550(super.getChildren().indexOf(c_95756557), 0, 0.0, 0.0);
-    }
-
-    protected void m_25017088(int i) {
-        super.m_64376010(i);
+        this.f_95018057.m_14799550(super.getChildren().indexOf(c_95756557));
     }
 
     @Override
@@ -116,6 +107,11 @@ public class RealmsObjectSelectionListProxy<E extends C_08318585.C_95756557<E>> 
 
     public int m_07382867() {
         return this.itemHeight;
+    }
+
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        return super.keyPressed(i, j, k) ? true : this.f_95018057.m_56852870(i, j, k);
     }
 }
 

@@ -236,7 +236,7 @@
         {pos: [8, 0, 6], state: "minecraft:sand"},
         {pos: [9, 0, 6], state: "minecraft:sand"},
         {pos: [10, 0, 6], state: "minecraft:sand"},
-        {pos: [4, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [4, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [4, 0, 2], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:smooth_sandstone", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/villagers"}},
         {pos: [7, 2, 2], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:smooth_sandstone", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/villagers"}},
         {pos: [2, 1, 3], state: "minecraft:green_bed{part:foot,facing:south,occupied:false}", nbt: {id: "minecraft:bed"}},

@@ -13,8 +13,8 @@
         {pos: [1, 0, 2], state: "minecraft:smooth_sandstone"},
         {pos: [2, 0, 2], state: "minecraft:smooth_sandstone"},
         {pos: [3, 0, 2], state: "minecraft:smooth_sandstone"},
-        {pos: [0, 1, 1], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/streets"}},
-        {pos: [3, 1, 1], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/streets"}}
+        {pos: [0, 1, 1], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/streets"}},
+        {pos: [3, 1, 1], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/streets"}}
     ],
     entities: [],
     palette: [

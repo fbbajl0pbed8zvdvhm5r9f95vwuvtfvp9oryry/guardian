@@ -234,12 +234,11 @@ public class TitleScreen extends Screen {
                         this.minecraft
                             .openScreen(
                                 new ConfirmScreen(
-                                    this,
+                                    this::m_53683795,
                                     new TranslatableText("selectWorld.deleteQuestion"),
                                     new TranslatableText("selectWorld.deleteWarning", worldDatax.getName()),
                                     I18n.translate("selectWorld.deleteButton"),
-                                    I18n.translate("gui.cancel"),
-                                    12
+                                    I18n.translate("gui.cancel")
                                 )
                             );
                     }
@@ -256,23 +255,6 @@ public class TitleScreen extends Screen {
     private void switchToRealms() {
         RealmsBridge realmsBridge = new RealmsBridge();
         realmsBridge.createMainMenuScreen(this);
-    }
-
-    @Override
-    public void confirmResult(boolean bl, int i) {
-        if (bl && i == 12) {
-            WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
-            worldStorageSource.delete("Demo_World");
-            this.minecraft.openScreen(this);
-        } else if (i == 12) {
-            this.minecraft.openScreen(this);
-        } else if (i == 13) {
-            if (bl) {
-                Utils.getOS().openUri(this.warningInfoLink);
-            }
-
-            this.minecraft.openScreen(this);
-        }
     }
 
     @Override
@@ -364,7 +346,13 @@ public class TitleScreen extends Screen {
                 && d <= this.x2
                 && e >= this.y1
                 && e <= this.y2) {
-                ConfirmChatLinkScreen confirmChatLinkScreen = new ConfirmChatLinkScreen(this, this.warningInfoLink, 13, true);
+                ConfirmChatLinkScreen confirmChatLinkScreen = new ConfirmChatLinkScreen(bl -> {
+                    if (bl) {
+                        Utils.getOS().openUri(this.warningInfoLink);
+                    }
+
+                    this.minecraft.openScreen(this);
+                }, this.warningInfoLink, true);
                 this.minecraft.openScreen(confirmChatLinkScreen);
                 return true;
             }
@@ -386,6 +374,15 @@ public class TitleScreen extends Screen {
         if (this.realmsNotifScreen != null) {
             this.realmsNotifScreen.removed();
         }
+    }
+
+    private void m_53683795(boolean bl) {
+        if (bl) {
+            WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
+            worldStorageSource.delete("Demo_World");
+        }
+
+        this.minecraft.openScreen(this);
     }
 }
 

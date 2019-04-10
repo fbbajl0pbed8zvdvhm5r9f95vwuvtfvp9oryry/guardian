@@ -309,7 +309,7 @@
         {pos: [2, 5, 2], state: "minecraft:white_bed{part:head,facing:north,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [3, 0, 3], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:cobblestone", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/zombie/villagers"}},
         {pos: [2, 5, 3], state: "minecraft:white_bed{part:foot,facing:north,occupied:false}", nbt: {id: "minecraft:bed"}},
-        {pos: [0, 1, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 1, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [2, 1, 7], state: "minecraft:white_bed{part:foot,facing:south,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [2, 5, 7], state: "minecraft:white_bed{part:foot,facing:south,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [3, 0, 8], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:cobblestone", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/zombie/villagers"}},

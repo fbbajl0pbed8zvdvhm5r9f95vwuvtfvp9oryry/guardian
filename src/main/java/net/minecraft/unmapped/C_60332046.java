@@ -131,7 +131,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         );
         this.f_35264413 = new C_60332046.C_58751600(executor, blockableEventLoop);
         this.f_33846313 = supplier;
-        this.f_63310451 = new C_94545702(new File(this.f_67384067, "poi"));
+        this.f_63310451 = new C_94545702(new File(this.f_67384067, "poi"), dataFixer);
         this.m_77213616(i, j);
     }
 
@@ -306,14 +306,20 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     }
 
     protected void m_31625480(boolean bl) {
-        this.f_65841868.values().stream().map(chunkHolder -> chunkHolder.m_41494639(ChunkStatus.FULL_CHUNK)).forEach(completableFuture -> {
-            if (bl) {
-                this.f_21090113.managedBlock(completableFuture::isDone);
-                completableFuture.join().ifLeft(this::m_12093324);
-            } else {
-                completableFuture.getNow(ChunkHolder.f_84074002).ifLeft(this::m_12093324);
-            }
-        });
+        this.f_65841868
+            .values()
+            .stream()
+            .filter(ChunkHolder::m_41668451)
+            .peek(ChunkHolder::m_36298412)
+            .map(chunkHolder -> chunkHolder.m_41494639(ChunkStatus.FULL_CHUNK))
+            .forEach(completableFuture -> {
+                if (bl) {
+                    this.f_21090113.managedBlock(completableFuture::isDone);
+                    completableFuture.join().ifLeft(this::m_12093324);
+                } else {
+                    completableFuture.getNow(ChunkHolder.f_84074002).ifLeft(this::m_12093324);
+                }
+            });
         if (bl) {
             f_13317690.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", this.f_67384067.getName());
         }
@@ -344,10 +350,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                                 this.f_90630102.m_93850012(worldChunk);
                             }
 
-                            for (int ix = 0; ix < 16; ix++) {
-                                this.f_63590765.m_45169760(SectionPos.of(chunkAccess.getPos(), ix), true);
-                            }
-
+                            this.f_63590765.m_99564577(chunkAccess.getPos());
                             this.f_63590765.m_20819690();
                             this.f_62339408.m_26959197(chunkAccess.getPos(), null);
                         }

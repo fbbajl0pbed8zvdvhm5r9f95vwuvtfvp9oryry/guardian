@@ -133,7 +133,7 @@
         {pos: [6, 4, 5], state: "minecraft:oak_log{axis:y}"},
         {pos: [7, 4, 5], state: "minecraft:oak_log{axis:y}"},
         {pos: [8, 4, 5], state: "minecraft:oak_log{axis:y}"},
-        {pos: [0, 1, 3], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
+        {pos: [0, 1, 3], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
         {pos: [3, 1, 4], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {Lock: "", LootTable: "minecraft:chests/village/village_cartographer", LootTableSeed: 0L, id: "minecraft:chest"}},
         {pos: [0, 1, 0], state: "minecraft:air"},
         {pos: [1, 1, 0], state: "minecraft:oak_trapdoor{half:bottom,waterlogged:false,powered:false,facing:north,open:true}"},

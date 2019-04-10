@@ -224,11 +224,6 @@ public class RealmsScreenProxy extends Screen {
     }
 
     @Override
-    public void confirmResult(boolean bl, int i) {
-        this.f_55154828.m_81123431(bl, i);
-    }
-
-    @Override
     public void removed() {
         this.f_55154828.removed();
         super.removed();

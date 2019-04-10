@@ -195,7 +195,7 @@
         {pos: [6, 5, 10], state: "minecraft:spruce_log{axis:z}"},
         {pos: [7, 5, 10], state: "minecraft:spruce_log{axis:z}"},
         {pos: [5, 1, 4], state: "minecraft:chest{waterlogged:false,facing:east,type:single}", nbt: {Items: [], Lock: "", LootTable: "minecraft:chests/village/village_fletcher", LootTableSeed: 0L, id: "minecraft:chest"}},
-        {pos: [0, 0, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 0, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [1, 0, 0], state: "minecraft:air"},
         {pos: [2, 0, 0], state: "minecraft:air"},

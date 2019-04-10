@@ -134,7 +134,7 @@
         {pos: [4, 4, 7], state: "minecraft:acacia_planks"},
         {pos: [5, 4, 7], state: "minecraft:acacia_planks"},
         {pos: [3, 1, 2], state: "minecraft:brewing_stand{has_bottle_0:false,has_bottle_1:false,has_bottle_2:false}", nbt: {BrewTime: 0s, Fuel: 0b, Items: [], Lock: "", id: "minecraft:brewing_stand"}},
-        {pos: [0, 1, 4], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 1, 4], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [1, 4, 0], state: "minecraft:acacia_stairs{half:bottom,waterlogged:false,shape:straight,facing:south}"},
         {pos: [2, 4, 0], state: "minecraft:acacia_stairs{half:bottom,waterlogged:false,shape:straight,facing:south}"},
         {pos: [3, 4, 0], state: "minecraft:acacia_stairs{half:bottom,waterlogged:false,shape:straight,facing:south}"},

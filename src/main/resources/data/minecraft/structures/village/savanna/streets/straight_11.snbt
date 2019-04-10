@@ -1,12 +1,12 @@
 {
     size: [17, 2, 17],
     data: [
-        {pos: [1, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
-        {pos: [2, 1, 7], state: "minecraft:wheat{age:0}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/houses"}},
-        {pos: [2, 1, 9], state: "minecraft:wheat{age:0}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/houses"}},
-        {pos: [2, 1, 10], state: "minecraft:wheat{age:1}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/houses"}},
-        {pos: [2, 1, 12], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/houses"}},
-        {pos: [1, 1, 16], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
+        {pos: [1, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
+        {pos: [2, 1, 7], state: "minecraft:wheat{age:0}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/houses"}},
+        {pos: [2, 1, 9], state: "minecraft:wheat{age:0}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/houses"}},
+        {pos: [2, 1, 10], state: "minecraft:wheat{age:1}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/houses"}},
+        {pos: [2, 1, 12], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/houses"}},
+        {pos: [1, 1, 16], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
         {pos: [0, 0, 0], state: "minecraft:grass_path"},
         {pos: [1, 0, 0], state: "minecraft:grass_path"},
         {pos: [2, 0, 0], state: "minecraft:grass_path"},

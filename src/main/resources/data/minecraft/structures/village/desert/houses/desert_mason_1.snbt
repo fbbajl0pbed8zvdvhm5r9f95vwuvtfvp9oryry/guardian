@@ -112,7 +112,7 @@
         {pos: [6, 3, 7], state: "minecraft:cut_sandstone"},
         {pos: [2, 4, 7], state: "minecraft:cut_sandstone"},
         {pos: [6, 4, 7], state: "minecraft:cut_sandstone"},
-        {pos: [0, 1, 4], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 1, 4], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [0, 1, 0], state: "minecraft:air"},
         {pos: [1, 1, 0], state: "minecraft:air"},
         {pos: [0, 2, 0], state: "minecraft:air"},

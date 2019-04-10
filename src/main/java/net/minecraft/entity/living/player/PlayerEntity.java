@@ -325,31 +325,33 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     protected void updatePlayerPose() {
-        C_76709098 c_76709098;
-        if (this.isFallFlying()) {
-            c_76709098 = C_76709098.FALL_FLYING;
-        } else if (this.isSleeping()) {
-            c_76709098 = C_76709098.SLEEPING;
-        } else if (this.isSwimming()) {
-            c_76709098 = C_76709098.SWIMMING;
-        } else if (this.isDoingSpinAttack()) {
-            c_76709098 = C_76709098.SPIN_ATTACK;
-        } else if (this.isSneaking()) {
-            c_76709098 = C_76709098.SNEAKING;
-        } else {
-            c_76709098 = C_76709098.STANDING;
-        }
+        if (this.m_87715359(C_76709098.SWIMMING)) {
+            C_76709098 c_76709098;
+            if (this.isFallFlying()) {
+                c_76709098 = C_76709098.FALL_FLYING;
+            } else if (this.isSleeping()) {
+                c_76709098 = C_76709098.SLEEPING;
+            } else if (this.isSwimming()) {
+                c_76709098 = C_76709098.SWIMMING;
+            } else if (this.isDoingSpinAttack()) {
+                c_76709098 = C_76709098.SPIN_ATTACK;
+            } else if (this.isSneaking()) {
+                c_76709098 = C_76709098.SNEAKING;
+            } else {
+                c_76709098 = C_76709098.STANDING;
+            }
 
-        C_76709098 c_767090987;
-        if (this.isSpectator() || this.isRiding() || this.m_87715359(c_76709098) || !this.m_87715359(C_76709098.SWIMMING)) {
-            c_767090987 = c_76709098;
-        } else if (this.m_87715359(C_76709098.SNEAKING)) {
-            c_767090987 = C_76709098.SNEAKING;
-        } else {
-            c_767090987 = C_76709098.SWIMMING;
-        }
+            C_76709098 c_767090987;
+            if (this.isSpectator() || this.isRiding() || this.m_87715359(c_76709098)) {
+                c_767090987 = c_76709098;
+            } else if (this.m_87715359(C_76709098.SNEAKING)) {
+                c_767090987 = C_76709098.SNEAKING;
+            } else {
+                c_767090987 = C_76709098.SWIMMING;
+            }
 
-        this.m_59065105(c_767090987);
+            this.m_59065105(c_767090987);
+        }
     }
 
     @Override
@@ -1803,8 +1805,8 @@ public abstract class PlayerEntity extends LivingEntity {
     public float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
         switch (c_76709098) {
             case SWIMMING:
-                return 0.4F;
             case FALL_FLYING:
+            case SPIN_ATTACK:
                 return 0.4F;
             case SNEAKING:
                 return 1.27F;

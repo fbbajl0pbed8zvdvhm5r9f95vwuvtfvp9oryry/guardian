@@ -55,6 +55,7 @@ import net.minecraft.unmapped.C_29689164;
 import net.minecraft.unmapped.C_29690637;
 import net.minecraft.unmapped.C_31866512;
 import net.minecraft.unmapped.C_33433138;
+import net.minecraft.unmapped.C_33791503;
 import net.minecraft.unmapped.C_35606293;
 import net.minecraft.unmapped.C_36170522;
 import net.minecraft.unmapped.C_36455595;
@@ -505,6 +506,8 @@ public class DataFixes {
         dataFixerBuilder.addFixer(new C_08277653(schema90, "Added Fox", TypeReferences.ENTITY));
         Schema schema91 = dataFixerBuilder.addSchema(1936, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new C_08195868(schema91, false));
+        Schema schema92 = dataFixerBuilder.addSchema(1946, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_33791503(schema92, false));
     }
 }
 

@@ -140,7 +140,7 @@
         {pos: [3, 1, 2], state: "minecraft:orange_bed{part:foot,facing:east,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [4, 1, 2], state: "minecraft:orange_bed{part:head,facing:east,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [3, 0, 3], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:acacia_planks", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/villagers"}},
-        {pos: [0, 1, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 1, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [5, 1, 6], state: "minecraft:orange_bed{part:head,facing:north,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [7, 1, 6], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {Items: [], Lock: "", LootTable: "minecraft:chests/village/village_savanna_house", LootTableSeed: 0L, id: "minecraft:chest"}},
         {pos: [5, 1, 7], state: "minecraft:orange_bed{part:foot,facing:north,occupied:false}", nbt: {id: "minecraft:bed"}},

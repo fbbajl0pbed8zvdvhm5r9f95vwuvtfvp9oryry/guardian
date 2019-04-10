@@ -1,7 +1,6 @@
 package net.minecraft.world.gen.structure.template;
 
 import com.google.common.collect.Maps;
-import com.mojang.datafixers.DataFixTypes;
 import com.mojang.datafixers.DataFixer;
 import java.io.File;
 import java.io.FileInputStream;
@@ -24,6 +23,7 @@ import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.unmapped.C_05162488;
+import net.minecraft.unmapped.C_49339849;
 import net.minecraft.unmapped.C_75610005;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -104,7 +104,7 @@ public class StructureManager implements C_75610005 {
         }
 
         StructureTemplate structureTemplate = new StructureTemplate();
-        structureTemplate.readNbt(NbtUtils.fix(this.dfu, DataFixTypes.STRUCTURE, nbtCompound, nbtCompound.getInt("DataVersion")));
+        structureTemplate.readNbt(NbtUtils.fix(this.dfu, C_49339849.STRUCTURE, nbtCompound, nbtCompound.getInt("DataVersion")));
         return structureTemplate;
     }
 

@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen.menu;
 
+import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.net.IDN;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
@@ -16,7 +17,7 @@ import net.minecraft.unmapped.C_01559903;
 @Environment(EnvType.CLIENT)
 public class AddServerScreen extends Screen {
     private C_01559903 f_67403220;
-    private final Screen parent;
+    private final BooleanConsumer f_65594441;
     private final ServerListEntry server;
     private TextFieldWidget addressField;
     private TextFieldWidget serverNameField;
@@ -39,9 +40,9 @@ public class AddServerScreen extends Screen {
         }
     };
 
-    public AddServerScreen(Screen screen, ServerListEntry serverListEntry) {
+    public AddServerScreen(BooleanConsumer booleanConsumer, ServerListEntry serverListEntry) {
         super(new TranslatableText("addServer.title"));
-        this.parent = screen;
+        this.f_65594441 = booleanConsumer;
         this.server = serverListEntry;
     }
 
@@ -87,9 +88,7 @@ public class AddServerScreen extends Screen {
             new C_01559903(this.width / 2 - 100, this.height / 4 + 96 + 18, 200, 20, I18n.translate("addServer.add"), c_01559903 -> this.m_75145233())
         );
         this.addButton(
-            new C_01559903(
-                this.width / 2 - 100, this.height / 4 + 120 + 18, 200, 20, I18n.translate("gui.cancel"), c_01559903 -> this.parent.confirmResult(false, 0)
-            )
+            new C_01559903(this.width / 2 - 100, this.height / 4 + 120 + 18, 200, 20, I18n.translate("gui.cancel"), c_01559903 -> this.f_65594441.accept(false))
         );
         this.close();
     }
@@ -115,7 +114,7 @@ public class AddServerScreen extends Screen {
     private void m_75145233() {
         this.server.name = this.serverNameField.getText();
         this.server.ip = this.addressField.getText();
-        this.parent.confirmResult(true, 0);
+        this.f_65594441.accept(true);
     }
 
     @Override

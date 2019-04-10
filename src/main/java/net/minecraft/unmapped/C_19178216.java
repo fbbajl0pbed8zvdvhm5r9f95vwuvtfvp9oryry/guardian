@@ -2,7 +2,6 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -26,7 +25,7 @@ public class C_19178216 extends C_87953623<LivingEntity> {
         C_51222497<?> c_51222497 = livingEntity.m_14073201();
         Path path = c_51222497.m_82945195(C_72847347.PATH).get();
         List<C_64984079> list = c_51222497.m_82945195(C_72847347.INTERACTABLE_DOORS).get();
-        List<BlockPos> list2 = Arrays.stream(path.m_95183025()).map(pathNode -> new BlockPos(pathNode.x, pathNode.y, pathNode.z)).collect(Collectors.toList());
+        List<BlockPos> list2 = path.m_95183025().stream().map(pathNode -> new BlockPos(pathNode.x, pathNode.y, pathNode.z)).collect(Collectors.toList());
         Set<BlockPos> set = this.m_23833663(serverWorld, list, list2);
         int i = path.getCurrentIndex() - 1;
         this.m_69103881(serverWorld, list2, set, i);

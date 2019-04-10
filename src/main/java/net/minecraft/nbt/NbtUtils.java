@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.DSL.TypeReference;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.Map.Entry;
@@ -19,6 +18,7 @@ import net.minecraft.state.State;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.Property;
 import net.minecraft.text.StringUtils;
+import net.minecraft.unmapped.C_49339849;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import org.apache.logging.log4j.LogManager;
@@ -245,12 +245,12 @@ public final class NbtUtils {
         return property.getName((T)comparable);
     }
 
-    public static NbtCompound fix(DataFixer dataFixer, TypeReference typeReference, NbtCompound nbtCompound, int i) {
-        return fix(dataFixer, typeReference, nbtCompound, i, SharedConstants.m_66841122().getWorldVersion());
+    public static NbtCompound fix(DataFixer dataFixer, C_49339849 c_49339849, NbtCompound nbtCompound, int i) {
+        return fix(dataFixer, c_49339849, nbtCompound, i, SharedConstants.m_66841122().getWorldVersion());
     }
 
-    public static NbtCompound fix(DataFixer dataFixer, TypeReference typeReference, NbtCompound nbtCompound, int i, int j) {
-        return (NbtCompound)dataFixer.update(typeReference, new Dynamic<>(NbtOps.INSTANCE, nbtCompound), i, j).getValue();
+    public static NbtCompound fix(DataFixer dataFixer, C_49339849 c_49339849, NbtCompound nbtCompound, int i, int j) {
+        return (NbtCompound)dataFixer.update(c_49339849.m_80683953(), new Dynamic<>(NbtOps.INSTANCE, nbtCompound), i, j).getValue();
     }
 }
 

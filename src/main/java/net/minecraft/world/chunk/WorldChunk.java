@@ -320,11 +320,6 @@ public class WorldChunk implements ChunkAccess {
         return this.world.getChunkSource().m_42492483();
     }
 
-    @Override
-    public int getBlockLight(BlockPos blockPos) {
-        return this.getBlockState(blockPos).getLight();
-    }
-
     public int getLight(BlockPos blockPos, int i) {
         return this.m_78488376(blockPos, i, this.world.getDimension().hasSkyLight());
     }
@@ -535,11 +530,6 @@ public class WorldChunk implements ChunkAccess {
         return this.pos;
     }
 
-    @Override
-    public Biome[] getBiomes() {
-        return this.biomes;
-    }
-
     @Environment(EnvType.CLIENT)
     public void update(PacketByteBuf packetByteBuf, NbtCompound nbtCompound, int i, boolean bl) {
         Predicate<BlockPos> predicate = bl ? blockPos -> true : blockPos -> (i & 1 << (blockPos.getY() >> 4)) != 0;
@@ -577,6 +567,11 @@ public class WorldChunk implements ChunkAccess {
         for (BlockEntity blockEntity : this.blockEntities.values()) {
             blockEntity.clearBlockCache();
         }
+    }
+
+    @Override
+    public Biome[] getBiomes() {
+        return this.biomes;
     }
 
     public void setLoaded(boolean bl) {

@@ -13,10 +13,12 @@ public class C_17140511 extends C_49935367<LivingEntity> {
     private static final ImmutableMap<EntityType<?>, Float> f_74546898 = ImmutableMap.<EntityType<?>, Float>builder()
         .put(EntityType.ZOMBIE, 8.0F)
         .put(EntityType.EVOCATION_ILLAGER, 12.0F)
-        .put(EntityType.VINDICATION_ILLAGER, 8.0F)
+        .put(EntityType.VINDICATION_ILLAGER, 10.0F)
         .put(EntityType.VEX, 8.0F)
         .put(EntityType.PILLAGER, 15.0F)
         .put(EntityType.ILLUSION_ILLAGER, 12.0F)
+        .put(EntityType.RAVAGER, 12.0F)
+        .put(EntityType.HUSK, 8.0F)
         .build();
 
     @Override
@@ -48,7 +50,8 @@ public class C_17140511 extends C_49935367<LivingEntity> {
     }
 
     private boolean m_50819448(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return livingEntity2.squaredDistanceTo(livingEntity) <= f_74546898.get(livingEntity2.getType()).floatValue();
+        float f = f_74546898.get(livingEntity2.getType());
+        return livingEntity2.squaredDistanceTo(livingEntity) <= f * f;
     }
 
     private boolean m_62990701(LivingEntity livingEntity) {

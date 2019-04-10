@@ -59,7 +59,7 @@ public class ChickenEntity extends AnimalEntity {
 
     @Override
     protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
-        return c_40419101.f_84971353;
+        return c_40419101.f_84971353 * 0.95F;
     }
 
     @Override

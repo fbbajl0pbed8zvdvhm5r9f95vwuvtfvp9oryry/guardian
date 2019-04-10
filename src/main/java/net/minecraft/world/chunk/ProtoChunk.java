@@ -118,11 +118,6 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     @Override
-    public int getBlockLight(BlockPos blockPos) {
-        return !this.status.isAtLeast(ChunkStatus.LIGHTED) ? 0 : this.getBlockState(blockPos).getLight();
-    }
-
-    @Override
     public Stream<BlockPos> getLights() {
         return this.lights.stream();
     }

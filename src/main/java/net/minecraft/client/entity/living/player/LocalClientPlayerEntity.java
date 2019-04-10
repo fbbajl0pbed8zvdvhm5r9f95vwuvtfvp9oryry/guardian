@@ -619,7 +619,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         boolean bl2 = this.input.sneaking;
         float f = 0.8F;
         boolean bl3 = this.input.movementForward >= 0.8F;
-        this.input.tick();
+        this.input.tick(this.m_63723874());
         this.minecraft.getTutorial().onPlayerInput(this.input);
         if (this.isUsingItem() && !this.isRiding()) {
             this.input.movementSideways *= 0.2F;

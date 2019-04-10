@@ -393,6 +393,7 @@ public class C_05446286 extends NamespacedSchema {
         );
         schema.registerType(false, TypeReferences.BIOME, () -> DSL.constType(DSL.namespacedString()));
         schema.registerType(false, TypeReferences.ENTITY_NAME, () -> DSL.constType(DSL.namespacedString()));
+        schema.registerType(false, TypeReferences.f_41458580, DSL::remainder);
     }
 }
 

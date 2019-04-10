@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.language.I18n;
@@ -14,8 +15,8 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
     private final String link;
     private final boolean drawWarning;
 
-    public ConfirmChatLinkScreen(ConfirmationListener confirmationListener, String string, int i, boolean bl) {
-        super(confirmationListener, new TranslatableText(bl ? "chat.link.confirmTrusted" : "chat.link.confirm"), new LiteralText(string), i);
+    public ConfirmChatLinkScreen(BooleanConsumer booleanConsumer, String string, boolean bl) {
+        super(booleanConsumer, new TranslatableText(bl ? "chat.link.confirmTrusted" : "chat.link.confirm"), new LiteralText(string));
         this.confirmText = I18n.translate(bl ? "chat.link.open" : "gui.yes");
         this.abortText = I18n.translate(bl ? "gui.cancel" : "gui.no");
         this.copy = I18n.translate("chat.copy");
@@ -29,16 +30,12 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
         super.init();
         this.buttons.clear();
         this.children.clear();
-        this.addButton(
-            new C_01559903(this.width / 2 - 50 - 105, this.height / 6 + 96, 100, 20, this.confirmText, c_01559903 -> this.listener.confirmResult(true, this.id))
-        );
+        this.addButton(new C_01559903(this.width / 2 - 50 - 105, this.height / 6 + 96, 100, 20, this.confirmText, c_01559903 -> this.listener.accept(true)));
         this.addButton(new C_01559903(this.width / 2 - 50, this.height / 6 + 96, 100, 20, this.copy, c_01559903 -> {
             this.copyToClipboard();
-            this.listener.confirmResult(false, this.id);
+            this.listener.accept(false);
         }));
-        this.addButton(
-            new C_01559903(this.width / 2 - 50 + 105, this.height / 6 + 96, 100, 20, this.abortText, c_01559903 -> this.listener.confirmResult(false, this.id))
-        );
+        this.addButton(new C_01559903(this.width / 2 - 50 + 105, this.height / 6 + 96, 100, 20, this.abortText, c_01559903 -> this.listener.accept(false)));
     }
 
     public void copyToClipboard() {

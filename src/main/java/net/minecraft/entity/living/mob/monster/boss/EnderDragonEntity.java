@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster.boss;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -730,20 +731,16 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     }
 
     private Path getPathOfAllPredecessors(PathNode pathNode, PathNode pathNode2) {
-        int i = 1;
+        List<PathNode> list = Lists.newArrayList();
+        PathNode pathNode3 = pathNode2;
+        list.add(0, pathNode3);
 
-        for (PathNode pathNode3 = pathNode2; pathNode3.prev != null; pathNode3 = pathNode3.prev) {
-            i++;
+        while (pathNode3.prev != null) {
+            pathNode3 = pathNode3.prev;
+            list.add(0, pathNode3);
         }
 
-        PathNode[] pathNodes = new PathNode[i];
-        PathNode var7 = pathNode2;
-
-        for (pathNodes[--i] = var7; var7.prev != null; pathNodes[--i] = var7) {
-            var7 = var7.prev;
-        }
-
-        return new Path(pathNodes);
+        return new Path(list);
     }
 
     @Override

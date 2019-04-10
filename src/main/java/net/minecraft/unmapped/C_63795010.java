@@ -36,6 +36,7 @@ public class C_63795010 {
     private static final Logger f_91175281 = LogManager.getLogger();
     private static final ThreadFactory f_90642022 = new ThreadFactoryBuilder().setDaemon(true).build();
     private final String f_15835245;
+    private final boolean f_85902812;
     private final AlphaWorldStorage f_36233940;
     private final Thread f_15886208;
     private final File f_94557087;
@@ -50,8 +51,9 @@ public class C_63795010 {
     private static final Pattern f_68765014 = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
     private final SavedDataStorage f_70966317;
 
-    public C_63795010(String string, WorldStorageSource worldStorageSource, WorldData worldData) {
+    public C_63795010(String string, WorldStorageSource worldStorageSource, WorldData worldData, boolean bl) {
         this.f_15835245 = worldData.getName();
+        this.f_85902812 = bl;
         this.f_36233940 = worldStorageSource.get(string, null);
         this.f_36233940.m_22438379(worldData);
         this.f_70966317 = new SavedDataStorage(new File(DimensionType.OVERWORLD.getDir(this.f_36233940.m_52081685()), "data"), this.f_36233940.m_09353902());
@@ -116,7 +118,16 @@ public class C_63795010 {
                             if (nbtCompound != null) {
                                 int i = C_25820614.m_22498096(nbtCompound);
                                 NbtCompound nbtCompound2 = c_25820614.m_34071739(dimensionType3, () -> this.f_70966317, nbtCompound);
-                                if (i < SharedConstants.m_66841122().getWorldVersion()) {
+                                boolean bl3 = i < SharedConstants.m_66841122().getWorldVersion();
+                                if (this.f_85902812) {
+                                    NbtCompound nbtCompound3 = nbtCompound2.getCompound("Level");
+                                    bl3 = bl3 || nbtCompound3.contains("Heightmaps");
+                                    nbtCompound3.remove("Heightmaps");
+                                    bl3 = bl3 || nbtCompound3.contains("isLightOn");
+                                    nbtCompound3.remove("isLightOn");
+                                }
+
+                                if (bl3) {
                                     c_25820614.m_69077461(chunkPos, nbtCompound2);
                                     bl2 = true;
                                 }

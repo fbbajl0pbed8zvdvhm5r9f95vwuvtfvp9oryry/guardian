@@ -33,7 +33,7 @@ public class C_51222497<E extends LivingEntity> implements C_32694969 {
     private Set<C_39532271> f_43808490 = Sets.newHashSet();
     private final Set<C_39532271> f_54643644 = Sets.newHashSet();
     private C_39532271 f_01274309 = C_39532271.IDLE;
-    private long f_10766988;
+    private long f_10766988 = -9999L;
 
     public <T> C_51222497(Collection<C_72847347<?>> collection, Collection<C_42064137<? extends C_49935367<? super E>>> collection2, Dynamic<T> dynamic) {
         collection.forEach(c_72847347 -> {

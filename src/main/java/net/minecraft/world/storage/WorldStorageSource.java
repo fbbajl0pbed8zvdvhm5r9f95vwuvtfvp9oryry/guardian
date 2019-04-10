@@ -1,7 +1,6 @@
 package net.minecraft.world.storage;
 
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.DataFixTypes;
 import com.mojang.datafixers.DataFixer;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -31,6 +30,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_05162488;
+import net.minecraft.unmapped.C_49339849;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.exception.WorldStorageException;
@@ -157,7 +157,7 @@ public class WorldStorageSource {
             NbtCompound nbtCompound3 = nbtCompound2.contains("Player", 10) ? nbtCompound2.getCompound("Player") : null;
             nbtCompound2.remove("Player");
             int i = nbtCompound2.contains("DataVersion", 99) ? nbtCompound2.getInt("DataVersion") : -1;
-            return new WorldData(NbtUtils.fix(dataFixer, DataFixTypes.LEVEL, nbtCompound2, i), dataFixer, i, nbtCompound3);
+            return new WorldData(NbtUtils.fix(dataFixer, C_49339849.LEVEL, nbtCompound2, i), dataFixer, i, nbtCompound3);
         } catch (Exception exception) {
             f_75413794.error("Exception reading {}", file, exception);
             return null;

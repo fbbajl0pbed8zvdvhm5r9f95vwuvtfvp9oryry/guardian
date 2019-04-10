@@ -86,5 +86,9 @@ public class NarratorChatListener implements ChatListener {
     public void clear() {
         this.narrator.clear();
     }
+
+    public void m_03366544() {
+        this.narrator.destroy();
+    }
 }
 

@@ -76,7 +76,7 @@ public class C_96951893 {
             C_19852238 c_19852238 = EntityType.WANDERING_TRADER.m_27747205(this.f_87752097, null, null, null, blockPos3, C_31453009.EVENT, false, false);
             if (c_19852238 != null) {
                 for (int j = 0; j < 2; j++) {
-                    this.m_57352507(c_19852238, 8);
+                    this.m_57352507(c_19852238, 4);
                 }
 
                 this.f_87752097.getData().m_32641749(c_19852238.getUuid());

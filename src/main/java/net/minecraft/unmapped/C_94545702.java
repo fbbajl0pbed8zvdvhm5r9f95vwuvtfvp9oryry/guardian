@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DataFixer;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import java.io.File;
@@ -8,12 +9,14 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.SectionPos;
@@ -22,8 +25,8 @@ import net.minecraft.world.chunk.WorldChunkSection;
 public class C_94545702 extends C_20669541<C_82261543> {
     private final C_94545702.C_80338788 f_82095801 = new C_94545702.C_80338788();
 
-    public C_94545702(File file) {
-        super(file, C_82261543::new, C_82261543::new);
+    public C_94545702(File file, DataFixer dataFixer) {
+        super(file, C_82261543::new, C_82261543::new, dataFixer, C_49339849.POI_CHUNK);
     }
 
     public void m_94148024(BlockPos blockPos, C_99937716 c_99937716) {
@@ -140,22 +143,34 @@ public class C_94545702 extends C_20669541<C_82261543> {
 
     public void m_41647160(ChunkPos chunkPos, WorldChunkSection worldChunkSection) {
         SectionPos sectionPos = SectionPos.of(chunkPos, worldChunkSection.getOffsetY() >> 4);
-        Optional<C_82261543> optional = this.m_86088926(sectionPos.toLong());
-        if (!optional.isPresent()) {
-            if (!C_99937716.m_90150375().noneMatch(worldChunkSection::m_04787025)) {
-                sectionPos.m_29713186()
-                    .forEach(
-                        blockPos -> {
-                            BlockState blockState = worldChunkSection.getBlockState(
-                                SectionPos.blockToLocalCoord(blockPos.getX()),
-                                SectionPos.blockToLocalCoord(blockPos.getY()),
-                                SectionPos.blockToLocalCoord(blockPos.getZ())
-                            );
-                            C_99937716.m_64774336(blockState).ifPresent(c_99937716 -> this.m_94148024(blockPos, c_99937716));
-                        }
-                    );
+        Utils.m_03198809(this.m_86088926(sectionPos.toLong()), c_82261543 -> c_82261543.m_74973944(biConsumer -> {
+            if (m_02989636(worldChunkSection)) {
+                this.m_78331827(worldChunkSection, sectionPos, biConsumer);
             }
-        }
+        }), () -> {
+            if (m_02989636(worldChunkSection)) {
+                C_82261543 c_82261543 = this.m_21978066(sectionPos.toLong());
+                this.m_78331827(worldChunkSection, sectionPos, c_82261543::m_03079272);
+            }
+        });
+    }
+
+    private static boolean m_02989636(WorldChunkSection worldChunkSection) {
+        return C_99937716.m_90150375().anyMatch(worldChunkSection::m_04787025);
+    }
+
+    private void m_78331827(WorldChunkSection worldChunkSection, SectionPos sectionPos, BiConsumer<BlockPos, C_99937716> biConsumer) {
+        sectionPos.m_29713186()
+            .forEach(
+                blockPos -> {
+                    BlockState blockState = worldChunkSection.getBlockState(
+                        SectionPos.blockToLocalCoord(blockPos.getX()),
+                        SectionPos.blockToLocalCoord(blockPos.getY()),
+                        SectionPos.blockToLocalCoord(blockPos.getZ())
+                    );
+                    C_99937716.m_64774336(blockState).ifPresent(c_99937716 -> biConsumer.accept(blockPos, c_99937716));
+                }
+            );
     }
 
     public enum C_69834923 {

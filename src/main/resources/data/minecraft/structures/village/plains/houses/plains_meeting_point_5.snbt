@@ -91,7 +91,7 @@
         {pos: [9, 0, 10], state: "minecraft:grass_block{snowy:false}"},
         {pos: [3, 4, 10], state: "minecraft:yellow_wool"},
         {pos: [7, 0, 2], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:dirt", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/decor"}},
-        {pos: [0, 1, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
+        {pos: [0, 1, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
         {pos: [7, 3, 5], state: "minecraft:bell{attachment:ceiling,facing:east}", nbt: {id: "minecraft:bell"}},
         {pos: [2, 0, 6], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_path", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/cats"}},
         {pos: [8, 0, 8], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:dirt", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/decor"}},

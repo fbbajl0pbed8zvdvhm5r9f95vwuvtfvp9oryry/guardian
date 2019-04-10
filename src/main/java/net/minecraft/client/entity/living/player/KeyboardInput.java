@@ -13,7 +13,7 @@ public class KeyboardInput extends Input {
     }
 
     @Override
-    public void tick() {
+    public void tick(boolean bl) {
         this.forward = this.options.forwardKey.isPressed();
         this.backward = this.options.backKey.isPressed();
         this.left = this.options.leftKey.isPressed();
@@ -22,7 +22,7 @@ public class KeyboardInput extends Input {
         this.movementSideways = this.left == this.right ? 0.0F : (this.left ? 1 : -1);
         this.jumping = this.options.jumpKey.isPressed();
         this.sneaking = this.options.sneakKey.isPressed();
-        if (this.sneaking) {
+        if (this.sneaking || bl) {
             this.movementSideways = (float)(this.movementSideways * 0.3);
             this.movementForward = (float)(this.movementForward * 0.3);
         }

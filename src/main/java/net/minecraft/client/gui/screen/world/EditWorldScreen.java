@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.screen.world;
 
+import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.toast.SystemToast;
 import net.minecraft.client.gui.toast.ToastGui;
@@ -26,13 +26,13 @@ import org.apache.commons.io.FileUtils;
 @Environment(EnvType.CLIENT)
 public class EditWorldScreen extends Screen {
     private C_01559903 f_70498418;
-    private final ConfirmationListener parent;
+    private final BooleanConsumer parent;
     private TextFieldWidget searchField;
     private final String worldName;
 
-    public EditWorldScreen(ConfirmationListener confirmationListener, String string) {
+    public EditWorldScreen(BooleanConsumer booleanConsumer, String string) {
         super(new TranslatableText("selectWorld.edit.title"));
-        this.parent = confirmationListener;
+        this.parent = booleanConsumer;
         this.worldName = string;
     }
 
@@ -58,7 +58,7 @@ public class EditWorldScreen extends Screen {
         this.addButton(new C_01559903(this.width / 2 - 100, this.height / 4 + 72 + 5, 200, 20, I18n.translate("selectWorld.edit.backup"), c_01559903x -> {
             WorldStorageSource worldStorageSourcex = this.minecraft.getWorldStorageSource();
             m_32128473(worldStorageSourcex, this.worldName);
-            this.parent.confirmResult(false, 0);
+            this.parent.accept(false);
         }));
         this.addButton(
             new C_01559903(this.width / 2 - 100, this.height / 4 + 96 + 5, 200, 20, I18n.translate("selectWorld.edit.backupFolder"), c_01559903x -> {
@@ -81,22 +81,20 @@ public class EditWorldScreen extends Screen {
                 200,
                 20,
                 I18n.translate("selectWorld.edit.optimize"),
-                c_01559903x -> this.minecraft.openScreen(new C_16027341(this, bl -> {
+                c_01559903x -> this.minecraft.openScreen(new C_16027341(this, (bl, bl2) -> {
                     if (bl) {
                         m_32128473(this.minecraft.getWorldStorageSource(), this.worldName);
                     }
 
-                    this.minecraft.openScreen(new OptimizeWorldScreen(this.parent, this.worldName, this.minecraft.getWorldStorageSource()));
-                }, new TranslatableText("optimizeWorld.confirm.title"), new TranslatableText("optimizeWorld.confirm.description")))
+                    this.minecraft.openScreen(new OptimizeWorldScreen(this.parent, this.worldName, this.minecraft.getWorldStorageSource(), bl2));
+                }, new TranslatableText("optimizeWorld.confirm.title"), new TranslatableText("optimizeWorld.confirm.description"), true))
             )
         );
         this.f_70498418 = this.addButton(
             new C_01559903(this.width / 2 - 100, this.height / 4 + 144 + 5, 98, 20, I18n.translate("selectWorld.edit.save"), c_01559903x -> this.m_48983206())
         );
         this.addButton(
-            new C_01559903(
-                this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, I18n.translate("gui.cancel"), c_01559903x -> this.parent.confirmResult(false, 0)
-            )
+            new C_01559903(this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, I18n.translate("gui.cancel"), c_01559903x -> this.parent.accept(false))
         );
         c_01559903.active = this.minecraft.getWorldStorageSource().getFile(this.worldName, "icon.png").isFile();
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
@@ -124,7 +122,7 @@ public class EditWorldScreen extends Screen {
     private void m_48983206() {
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
         worldStorageSource.rename(this.worldName, this.searchField.getText().trim());
-        this.parent.confirmResult(true, 0);
+        this.parent.accept(true);
     }
 
     public static void m_32128473(WorldStorageSource worldStorageSource, String string) {

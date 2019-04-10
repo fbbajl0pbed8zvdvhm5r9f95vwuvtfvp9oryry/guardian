@@ -211,7 +211,7 @@
         {pos: [4, 8, 7], state: "minecraft:spruce_log{axis:x}"},
         {pos: [5, 8, 7], state: "minecraft:spruce_log{axis:x}"},
         {pos: [6, 8, 7], state: "minecraft:spruce_log{axis:x}"},
-        {pos: [4, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [4, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [2, 0, 4], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:cobblestone", id: "minecraft:jigsaw", target_pool: "minecraft:village/taiga/villagers"}},
         {pos: [2, 5, 4], state: "minecraft:purple_bed{part:head,facing:west,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [3, 5, 4], state: "minecraft:purple_bed{part:foot,facing:west,occupied:false}", nbt: {id: "minecraft:bed"}},
