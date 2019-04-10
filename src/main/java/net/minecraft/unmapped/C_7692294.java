@@ -43,7 +43,9 @@ public class C_7692294 extends StructureProcessor {
             throw new RuntimeException(commandSyntaxException);
         }
 
-        return new StructureTemplate.StructureBlock(structureBlock2.pos, blockStateParser.getState(), null);
+        return blockStateParser.getState().getBlock() == Blocks.STRUCTURE_VOID
+            ? null
+            : new StructureTemplate.StructureBlock(structureBlock2.pos, blockStateParser.getState(), null);
     }
 
     @Override

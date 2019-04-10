@@ -93,7 +93,7 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
         int j = this.pos.getY();
         int k = this.pos.getZ();
         this.ticks++;
-        this.viewerCount = m_8347357(this.world, this, this.ticks, i, j, k, this.viewerCount);
+        this.viewerCount = m_9114466(this.world, this, this.ticks, i, j, k, this.viewerCount);
         this.lastAnimationProgress = this.animationProgress;
         float f = 0.1F;
         if (this.viewerCount > 0 && this.animationProgress == 0.0F) {
@@ -123,25 +123,28 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
         }
     }
 
-    public static int m_8347357(World world, InventoryBlockEntity inventoryBlockEntity, int i, int j, int k, int l, int m) {
+    public static int m_9114466(World world, InventoryBlockEntity inventoryBlockEntity, int i, int j, int k, int l, int m) {
         if (!world.isClient && m != 0 && (i + j + k + l) % 200 == 0) {
-            m = 0;
-            float f = 5.0F;
+            m = m_8347357(world, inventoryBlockEntity, j, k, l);
+        }
 
-            for (PlayerEntity playerEntity : world.m_8025410(
-                PlayerEntity.class, new Box(j - 5.0F, k - 5.0F, l - 5.0F, j + 1 + 5.0F, k + 1 + 5.0F, l + 1 + 5.0F)
-            )) {
-                if (playerEntity.menu instanceof ChestMenu) {
-                    Inventory inventory = ((ChestMenu)playerEntity.menu).getChest();
-                    if (inventory == inventoryBlockEntity
-                        || inventory instanceof DoubleInventory && ((DoubleInventory)inventory).contains(inventoryBlockEntity)) {
-                        m++;
-                    }
+        return m;
+    }
+
+    public static int m_8347357(World world, InventoryBlockEntity inventoryBlockEntity, int i, int j, int k) {
+        int l = 0;
+        float f = 5.0F;
+
+        for (PlayerEntity playerEntity : world.m_8025410(PlayerEntity.class, new Box(i - 5.0F, j - 5.0F, k - 5.0F, i + 1 + 5.0F, j + 1 + 5.0F, k + 1 + 5.0F))) {
+            if (playerEntity.menu instanceof ChestMenu) {
+                Inventory inventory = ((ChestMenu)playerEntity.menu).getChest();
+                if (inventory == inventoryBlockEntity || inventory instanceof DoubleInventory && ((DoubleInventory)inventory).contains(inventoryBlockEntity)) {
+                    l++;
                 }
             }
         }
 
-        return m;
+        return l;
     }
 
     private void playSound(SoundEvent soundEvent) {

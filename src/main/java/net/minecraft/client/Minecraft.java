@@ -754,6 +754,7 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
     public void shutdown() {
         try {
             LOGGER.info("Stopping!");
+            NarratorChatListener.INSTANCE.m_6408555();
 
             try {
                 if (this.world != null) {

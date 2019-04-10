@@ -72,8 +72,6 @@ public class ClientWorld extends World {
     private final WorldRenderer worldRenderer;
     private final Minecraft minecraft = Minecraft.getInstance();
     private final List<ClientPlayerEntity> players = Lists.newArrayList();
-    private int f_2110932;
-    private int f_5854613;
     private int ambientSoundDelay = this.random.nextInt(12000);
     private Scoreboard scoreboard = new Scoreboard();
     private final Map<String, SavedMapData> maps = Maps.newHashMap();
@@ -227,41 +225,25 @@ public class ClientWorld extends World {
     }
 
     private void m_9823496() {
-        int i = this.minecraft.options.viewDistance;
-        int j = MathHelper.floor(this.minecraft.player.x / 16.0);
-        int k = MathHelper.floor(this.minecraft.player.z / 16.0);
-        if (this.ambientSoundDelay > 0) {
-            this.ambientSoundDelay--;
-        } else {
-            for (int l = 0; l < 10; l++) {
-                int m = j + this.f_2110932;
-                int n = k + this.f_5854613;
-                int o = m * 16;
-                int p = n * 16;
-                this.f_5854613++;
-                if (this.f_5854613 >= i) {
-                    this.f_5854613 = -i;
-                    this.f_2110932++;
-                    if (this.f_2110932 >= i) {
-                        this.f_2110932 = -i;
-                    }
-                }
-
-                WorldChunk worldChunk = this.m_0668165(m, n);
-                this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                int q = this.randomTickLCG >> 2;
-                int r = q & 15;
-                int s = q >> 8 & 15;
-                int t = q >> 16 & 0xFF;
-                double d = this.minecraft.player.squaredDistanceTo(r + 0.5, t + 0.5, s + 0.5);
-                if (this.minecraft.player != null && d > 4.0 && d < 256.0) {
-                    BlockPos blockPos = new BlockPos(r + o, t, s + p);
-                    BlockState blockState = worldChunk.getBlockState(blockPos);
-                    r += o;
-                    s += p;
-                    if (blockState.isAir() && this.getLight(blockPos, 0) <= this.random.nextInt(8) && this.getLight(LightType.SKY, blockPos) <= 0) {
+        if (this.minecraft.player != null) {
+            if (this.ambientSoundDelay > 0) {
+                this.ambientSoundDelay--;
+            } else {
+                BlockPos blockPos = new BlockPos(this.minecraft.player);
+                BlockPos blockPos2 = blockPos.add(4 * (this.random.nextInt(3) - 1), 4 * (this.random.nextInt(3) - 1), 4 * (this.random.nextInt(3) - 1));
+                double d = blockPos.squaredDistanceTo(blockPos2);
+                if (d >= 4.0 && d <= 256.0) {
+                    BlockState blockState = this.getBlockState(blockPos2);
+                    if (blockState.isAir() && this.getLight(blockPos2, 0) <= this.random.nextInt(8) && this.getLight(LightType.SKY, blockPos2) <= 0) {
                         this.playSound(
-                            r + 0.5, t + 0.5, s + 0.5, SoundEvents.AMBIENT_CAVE, SoundCategory.AMBIENT, 0.7F, 0.8F + this.random.nextFloat() * 0.2F, false
+                            blockPos2.getX() + 0.5,
+                            blockPos2.getY() + 0.5,
+                            blockPos2.getZ() + 0.5,
+                            SoundEvents.AMBIENT_CAVE,
+                            SoundCategory.AMBIENT,
+                            0.7F,
+                            0.8F + this.random.nextFloat() * 0.2F,
+                            false
                         );
                         this.ambientSoundDelay = this.random.nextInt(12000) + 6000;
                     }

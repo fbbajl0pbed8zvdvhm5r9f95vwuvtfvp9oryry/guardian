@@ -81,6 +81,7 @@ public abstract class C_3178861 extends PassiveEntity implements Npc, Trader {
 
     @Override
     public void trade(TradeOffer tradeOffer) {
+        tradeOffer.use();
         this.ambientSoundDelay = -this.getAmbientSoundInterval();
         this.playSound(this.m_7267719(), this.getSoundVolume(), this.getSoundPitch());
         this.m_5390423(tradeOffer);

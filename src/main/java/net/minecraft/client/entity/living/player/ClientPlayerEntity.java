@@ -19,6 +19,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.StringUtils;
+import net.minecraft.unmapped.C_7147563;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
@@ -135,6 +137,13 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
         }
 
         return f;
+    }
+
+    @Override
+    protected boolean m_9352417(C_7147563 c_7147563) {
+        Box box = this.m_5131798(c_7147563);
+        Box box2 = box.contract(0.1, 0.0, 0.1);
+        return this.world.hasNoCollisions(this, box2);
     }
 }
 

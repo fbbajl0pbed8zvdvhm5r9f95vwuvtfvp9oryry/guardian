@@ -151,7 +151,7 @@ public class StatsScreen extends Screen implements StatsListener {
     private void renderSlot(int i, int j, int k, int l) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(STATS_ICON_LOCATION);
-        blit(i, j, this.blitOffset, 0.0F, 0.0F, 18, 18, 128, 128);
+        blit(i, j, this.blitOffset, k, l, 18, 18, 128, 128);
     }
 
     @Environment(EnvType.CLIENT)

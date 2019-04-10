@@ -1,7 +1,6 @@
 package net.minecraft.world.storage;
 
 import com.google.common.collect.Maps;
-import com.mojang.datafixers.DataFixTypes;
 import com.mojang.datafixers.DataFixer;
 import java.io.DataInputStream;
 import java.io.File;
@@ -15,6 +14,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.unmapped.C_2536913;
 import net.minecraft.world.saveddata.SavedData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -83,7 +83,7 @@ public class SavedDataStorage {
             }
 
             int j = nbtCompound.contains("DataVersion", 99) ? nbtCompound.getInt("DataVersion") : 1343;
-            return NbtUtils.fix(this.f_2452016, DataFixTypes.SAVED_DATA, nbtCompound, j, i);
+            return NbtUtils.fix(this.f_2452016, C_2536913.f_9462061, nbtCompound, j, i);
         }
     }
 

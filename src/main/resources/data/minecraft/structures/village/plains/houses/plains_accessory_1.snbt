@@ -4,7 +4,7 @@
         {pos: [1, 0, 1], state: "minecraft:grass_block{snowy:false}"},
         {pos: [1, 0, 2], state: "minecraft:grass_block{snowy:false}"},
         {pos: [1, 0, 3], state: "minecraft:grass_block{snowy:false}"},
-        {pos: [0, 0, 0], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
+        {pos: [0, 0, 0], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
         {pos: [1, 0, 0], state: "minecraft:oak_trapdoor{half:bottom,waterlogged:false,powered:false,facing:north,open:true}"},
         {pos: [2, 0, 0], state: "minecraft:air"},
         {pos: [0, 1, 0], state: "minecraft:air"},

@@ -293,6 +293,7 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.map.SavedMapData;
+import net.minecraft.world.village.trade.TradeOffers;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -1733,7 +1734,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 } else if (serverListEntry != null && serverListEntry.getResourcePackStatus() != ServerListEntry.ResourcePackStatus.PROMPT) {
                     this.m_8398440(ResourcePackC2SPacket.Response.DECLINED);
                 } else {
-                    this.minecraft.execute(() -> this.minecraft.openScreen(new ConfirmScreen((bl, i) -> {
+                    this.minecraft.execute(() -> this.minecraft.openScreen(new ConfirmScreen(bl -> {
                         this.minecraft = Minecraft.getInstance();
                         ServerListEntry serverListEntryx = this.minecraft.getCurrentServerEntry();
                         if (bl) {
@@ -1753,7 +1754,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
                         ServerList.update(serverListEntryx);
                         this.minecraft.openScreen(null);
-                    }, new TranslatableText("multiplayer.texturePrompt.line1"), new TranslatableText("multiplayer.texturePrompt.line2"), 0)));
+                    }, new TranslatableText("multiplayer.texturePrompt.line1"), new TranslatableText("multiplayer.texturePrompt.line2"))));
                 }
             }
         }
@@ -2194,7 +2195,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(c_3905218, this, this.minecraft);
         InventoryMenu inventoryMenu = this.minecraft.player.menu;
         if (c_3905218.m_1736058() == inventoryMenu.networkId && inventoryMenu instanceof TraderMenu) {
-            ((TraderMenu)inventoryMenu).m_7909099(c_3905218.m_8875925());
+            ((TraderMenu)inventoryMenu).m_7909099(new TradeOffers(c_3905218.m_8875925().toNbt()));
             ((TraderMenu)inventoryMenu).m_0147364(c_3905218.m_4532018());
             ((TraderMenu)inventoryMenu).m_9441418(c_3905218.m_7392492());
             ((TraderMenu)inventoryMenu).m_8351045(c_3905218.m_0353444());

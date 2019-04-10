@@ -1,6 +1,5 @@
 package net.minecraft.world.storage;
 
-import com.mojang.datafixers.DataFixTypes;
 import com.mojang.datafixers.DataFixer;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -14,6 +13,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.unmapped.C_2536913;
 import net.minecraft.util.Utils;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.gen.structure.template.StructureManager;
@@ -163,7 +163,7 @@ public class AlphaWorldStorage implements PlayerDataStorage {
 
         if (nbtCompound != null) {
             int i = nbtCompound.contains("DataVersion", 3) ? nbtCompound.getInt("DataVersion") : -1;
-            playerEntity.readNbt(NbtUtils.fix(this.datafixer, DataFixTypes.PLAYER, nbtCompound, i));
+            playerEntity.readNbt(NbtUtils.fix(this.datafixer, C_2536913.f_3822165, nbtCompound, i));
         }
 
         return nbtCompound;

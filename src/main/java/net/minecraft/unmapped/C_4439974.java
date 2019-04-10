@@ -7,7 +7,7 @@ import net.minecraft.resource.manager.ResourceReloadListener;
 
 public interface C_4439974 extends ResourceReloadListener {
     @Override
-    default CompletableFuture<Void> reload(
+    default CompletableFuture<Void> m_2814469(
         ResourceReloadListener.C_4125937 c_4125937,
         ResourceManager resourceManager,
         C_5142493 c_5142493,

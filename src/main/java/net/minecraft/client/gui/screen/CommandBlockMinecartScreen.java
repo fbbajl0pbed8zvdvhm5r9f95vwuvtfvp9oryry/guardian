@@ -87,6 +87,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
         this.output.setText("-");
         this.children.add(this.output);
         this.m_6584723(this.input);
+        this.input.setFocused(true);
         this.updateCommandInfo();
     }
 

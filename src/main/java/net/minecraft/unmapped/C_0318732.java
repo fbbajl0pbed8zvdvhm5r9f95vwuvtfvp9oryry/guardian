@@ -10,7 +10,7 @@ import net.minecraft.resource.manager.ResourceReloadListener;
 @Environment(EnvType.CLIENT)
 public abstract class C_0318732<T> implements ResourceReloadListener {
     @Override
-    public final CompletableFuture<Void> reload(
+    public final CompletableFuture<Void> m_2814469(
         ResourceReloadListener.C_4125937 c_4125937,
         ResourceManager resourceManager,
         C_5142493 c_5142493,

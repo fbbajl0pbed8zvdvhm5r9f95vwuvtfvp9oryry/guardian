@@ -12,7 +12,6 @@ import com.google.gson.JsonParseException;
 import com.google.gson.internal.Streams;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
-import com.mojang.datafixers.DataFixTypes;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.JsonOps;
 import java.io.File;
@@ -43,6 +42,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_2536913;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -134,7 +134,7 @@ public class PlayerAdvancements {
 
                 dynamic = this.server
                     .getDataFixerUpper()
-                    .update(DataFixTypes.ADVANCEMENTS, dynamic, dynamic.get("DataVersion").asInt(0), SharedConstants.m_0171173().getWorldVersion());
+                    .update(C_2536913.f_1988964.m_2097804(), dynamic, dynamic.get("DataVersion").asInt(0), SharedConstants.m_0171173().getWorldVersion());
                 dynamic = dynamic.remove("DataVersion");
                 Map<Identifier, AdvancementProgress> map = GSON.getAdapter(TYPE_TOKEN).fromJsonTree(dynamic.getValue());
                 if (map == null) {

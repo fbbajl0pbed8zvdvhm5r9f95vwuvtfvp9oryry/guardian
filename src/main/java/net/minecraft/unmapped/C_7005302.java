@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
+import net.minecraft.block.ScaffoldingBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
@@ -29,7 +30,7 @@ public class C_7005302 extends BlockItem {
         BlockState blockState = world.getBlockState(blockPos);
         Block block = this.getBlock();
         if (blockState.getBlock() != block) {
-            return blockPlaceContext;
+            return ScaffoldingBlock.m_6609263(world, blockPos) == 7 ? null : blockPlaceContext;
         }
 
         Direction direction;
@@ -70,6 +71,11 @@ public class C_7005302 extends BlockItem {
         }
 
         return null;
+    }
+
+    @Override
+    protected boolean m_8652191() {
+        return false;
     }
 }
 

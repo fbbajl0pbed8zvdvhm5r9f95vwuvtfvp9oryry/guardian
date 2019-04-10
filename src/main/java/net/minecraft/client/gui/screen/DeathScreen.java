@@ -55,12 +55,11 @@ public class DeathScreen extends Screen {
                         this.minecraft.openScreen(new TitleScreen());
                     } else {
                         ConfirmScreen confirmScreen = new ConfirmScreen(
-                            this,
+                            this::m_2564944,
                             new TranslatableText("deathScreen.quit.confirm"),
                             new LiteralText(""),
                             I18n.translate("deathScreen.titleScreen"),
-                            I18n.translate("deathScreen.respawn"),
-                            0
+                            I18n.translate("deathScreen.respawn")
                         );
                         this.minecraft.openScreen(confirmScreen);
                         confirmScreen.disableButtons(20);
@@ -82,11 +81,8 @@ public class DeathScreen extends Screen {
         return false;
     }
 
-    @Override
-    public void confirmResult(boolean bl, int i) {
-        if (i == 31102009) {
-            super.confirmResult(bl, i);
-        } else if (bl) {
+    private void m_2564944(boolean bl) {
+        if (bl) {
             if (this.minecraft.world != null) {
                 this.minecraft.world.disconnect();
             }

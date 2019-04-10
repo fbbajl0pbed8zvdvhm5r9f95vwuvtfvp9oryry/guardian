@@ -65,11 +65,11 @@ public class MathHelper {
     }
 
     public static float abs(float f) {
-        return f >= 0.0F ? f : -f;
+        return Math.abs(f);
     }
 
     public static int abs(int i) {
-        return i >= 0 ? i : -i;
+        return Math.abs(i);
     }
 
     public static int ceil(float f) {
@@ -154,24 +154,15 @@ public class MathHelper {
 
     @Environment(EnvType.CLIENT)
     public static boolean equalsApproximate(float f, float g) {
-        return abs(g - f) < 1.0E-5F;
+        return Math.abs(g - f) < 1.0E-5F;
+    }
+
+    public static boolean m_9895934(double d, double e) {
+        return Math.abs(e - d) < 1.0E-5F;
     }
 
     public static int floorMod(int i, int j) {
         return Math.floorMod(i, j);
-    }
-
-    public static float wrapDegrees(float f) {
-        float g = f % 360.0F;
-        if (g >= 180.0F) {
-            g -= 360.0F;
-        }
-
-        if (g < -180.0F) {
-            g += 360.0F;
-        }
-
-        return g;
     }
 
     @Environment(EnvType.CLIENT)
@@ -196,6 +187,19 @@ public class MathHelper {
         }
 
         return j;
+    }
+
+    public static float wrapDegrees(float f) {
+        float g = f % 360.0F;
+        if (g >= 180.0F) {
+            g -= 360.0F;
+        }
+
+        if (g < -180.0F) {
+            g += 360.0F;
+        }
+
+        return g;
     }
 
     public static double wrapDegrees(double d) {
@@ -235,6 +239,16 @@ public class MathHelper {
         return stepTowards(f, f + i, h);
     }
 
+    public static int smallestEncompassingPowerOfTwo(int i) {
+        int j = i - 1;
+        j |= j >> 1;
+        j |= j >> 2;
+        j |= j >> 4;
+        j |= j >> 8;
+        j |= j >> 16;
+        return j + 1;
+    }
+
     @Environment(EnvType.CLIENT)
     public static int parseInt(String string, int i) {
         return NumberUtils.toInt(string, i);
@@ -257,16 +271,6 @@ public class MathHelper {
     @Environment(EnvType.CLIENT)
     public static double m_8481882(String string, double d, double e) {
         return Math.max(e, m_4563721(string, d));
-    }
-
-    public static int smallestEncompassingPowerOfTwo(int i) {
-        int j = i - 1;
-        j |= j >> 1;
-        j |= j >> 2;
-        j |= j >> 4;
-        j |= j >> 8;
-        j |= j >> 16;
-        return j + 1;
     }
 
     private static boolean isPowerOfTwo(int i) {
@@ -299,10 +303,6 @@ public class MathHelper {
         return k == 0 ? i : i + j - k;
     }
 
-    public static double fractionalPart(double d) {
-        return d - lfloor(d);
-    }
-
     @Environment(EnvType.CLIENT)
     public static int packRGB(float f, float g, float h) {
         return packRGB(floor(f * 255.0F), floor(g * 255.0F), floor(h * 255.0F));
@@ -327,6 +327,10 @@ public class MathHelper {
         int r = (int)((float)m * n / 255.0F);
         int s = (int)((float)o * p / 255.0F);
         return i & 0xFF000000 | q << 16 | r << 8 | s;
+    }
+
+    public static double fractionalPart(double d) {
+        return d - lfloor(d);
     }
 
     public static long hashCode(Vec3i vec3i) {
@@ -410,14 +414,6 @@ public class MathHelper {
         return d * (1.5 - e * d * d);
     }
 
-    public static int idealHash(int i) {
-        i ^= i >>> 16;
-        i *= -2048144789;
-        i ^= i >>> 13;
-        i *= -1028477387;
-        return i ^ i >>> 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public static int toRgb(float f, float g, float h) {
         int i = (int)(f * 6.0F) % 6;
@@ -467,6 +463,14 @@ public class MathHelper {
         int jb = clamp((int)(o * 255.0F), 0, 255);
         int kb = clamp((int)(p * 255.0F), 0, 255);
         return ib << 16 | jb << 8 | kb;
+    }
+
+    public static int idealHash(int i) {
+        i ^= i >>> 16;
+        i *= -2048144789;
+        i ^= i >>> 13;
+        i *= -1028477387;
+        return i ^ i >>> 16;
     }
 
     public static int binarySearch(int i, int j, IntPredicate intPredicate) {

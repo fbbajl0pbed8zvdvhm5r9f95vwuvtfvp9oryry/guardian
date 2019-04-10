@@ -29,6 +29,7 @@ import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SuspiciousStewItem;
+import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.text.TranslatableText;
@@ -672,7 +673,10 @@ public class C_3982444 {
         @Override
         public TradeOffer m_0112619(Entity entity, Random random) {
             ItemStack itemStack = new ItemStack(Items.EMERALD, this.f_7129722);
-            List<Potion> list = Registry.POTION.stream().filter(potionx -> !potionx.getEffects().isEmpty()).collect(Collectors.toList());
+            List<Potion> list = Registry.POTION
+                .stream()
+                .filter(potionx -> !potionx.getEffects().isEmpty() && BrewingRecipes.m_4118305(potionx))
+                .collect(Collectors.toList());
             Potion potion = list.get(random.nextInt(list.size()));
             ItemStack itemStack2 = PotionUtils.setPotion(new ItemStack(this.f_4338695.getItem(), this.f_8453041), potion);
             return new TradeOffer(itemStack, new ItemStack(this.f_3536287, this.f_9816749), itemStack2, this.f_1651023, this.f_8286851, this.f_2489167);

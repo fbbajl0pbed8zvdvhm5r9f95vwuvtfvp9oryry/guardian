@@ -109,7 +109,7 @@
         {pos: [2, 1, 2], state: "minecraft:orange_bed{part:head,facing:north,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [2, 1, 3], state: "minecraft:orange_bed{part:foot,facing:north,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [5, 0, 6], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/villagers"}},
-        {pos: [3, 1, 6], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [3, 1, 6], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [0, 1, 0], state: "minecraft:grass"},
         {pos: [1, 1, 0], state: "minecraft:grass"},
         {pos: [2, 1, 0], state: "minecraft:air"},

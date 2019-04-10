@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -12,14 +13,14 @@ import net.minecraft.unmapped.C_0818095;
 @Environment(EnvType.CLIENT)
 public class DirectConnectScreen extends Screen {
     private C_0818095 f_9265488;
-    private final Screen parent;
     private final ServerListEntry server;
     private TextFieldWidget serverField;
+    private final BooleanConsumer f_3175781;
 
-    public DirectConnectScreen(Screen screen, ServerListEntry serverListEntry) {
+    public DirectConnectScreen(BooleanConsumer booleanConsumer, ServerListEntry serverListEntry) {
         super(new TranslatableText("selectServer.direct"));
-        this.parent = screen;
         this.server = serverListEntry;
+        this.f_3175781 = booleanConsumer;
     }
 
     @Override
@@ -34,9 +35,7 @@ public class DirectConnectScreen extends Screen {
             new C_0818095(this.width / 2 - 100, this.height / 4 + 96 + 12, 200, 20, I18n.translate("selectServer.select"), c_0818095 -> this.m_4627039())
         );
         this.addButton(
-            new C_0818095(
-                this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20, I18n.translate("gui.cancel"), c_0818095 -> this.parent.confirmResult(false, 0)
-            )
+            new C_0818095(this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20, I18n.translate("gui.cancel"), c_0818095 -> this.f_3175781.accept(false))
         );
         this.serverField = new TextFieldWidget(this.font, this.width / 2 - 100, 116, 200, 20);
         this.serverField.setMaxLength(128);
@@ -57,7 +56,7 @@ public class DirectConnectScreen extends Screen {
 
     private void m_4627039() {
         this.server.ip = this.serverField.getText();
-        this.parent.confirmResult(true, 0);
+        this.f_3175781.accept(true);
     }
 
     @Override

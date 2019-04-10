@@ -224,11 +224,6 @@ public class RealmsScreenProxy extends Screen {
     }
 
     @Override
-    public void confirmResult(boolean bl, int i) {
-        this.screen.confirmResult(bl, i);
-    }
-
-    @Override
     public void removed() {
         this.screen.removed();
         super.removed();

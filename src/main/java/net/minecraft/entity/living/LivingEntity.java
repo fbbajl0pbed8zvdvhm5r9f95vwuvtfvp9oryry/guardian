@@ -2748,7 +2748,7 @@ public abstract class LivingEntity extends Entity {
         this.getSleepingPos().filter(this.world::isChunkLoaded).ifPresent(blockPos -> {
             BlockState blockState = this.world.getBlockState(blockPos);
             if (blockState.getBlock() instanceof BedBlock) {
-                this.world.setBlockState(blockPos, blockState.set(BedBlock.OCCUPIED, false), 4);
+                this.world.setBlockState(blockPos, blockState.set(BedBlock.OCCUPIED, false), 3);
                 BlockPos blockPos2 = BedBlock.getSpawnPoint(this.world, blockPos, 0);
                 if (blockPos2 == null) {
                     blockPos2 = blockPos.up();

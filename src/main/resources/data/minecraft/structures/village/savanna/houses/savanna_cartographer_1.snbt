@@ -139,7 +139,7 @@
         {pos: [5, 3, 0], state: "minecraft:brown_wall_banner{facing:north}", nbt: {Patterns: [], id: "minecraft:banner"}},
         {pos: [2, 5, 3], state: "minecraft:brown_wall_banner{facing:west}", nbt: {Patterns: [], id: "minecraft:banner"}},
         {pos: [0, 0, 4], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:acacia_stairs[facing=east]", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
-        {pos: [4, 0, 4], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/cats"}},
+        {pos: [4, 0, 4], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/cats"}},
         {pos: [2, 5, 5], state: "minecraft:brown_wall_banner{facing:west}", nbt: {Patterns: [], id: "minecraft:banner"}},
         {pos: [4, 3, 6], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {Lock: "", LootTable: "minecraft:chests/village/village_cartographer", id: "minecraft:chest"}},
         {pos: [3, 3, 8], state: "minecraft:brown_wall_banner{facing:south}", nbt: {Patterns: [], id: "minecraft:banner"}},

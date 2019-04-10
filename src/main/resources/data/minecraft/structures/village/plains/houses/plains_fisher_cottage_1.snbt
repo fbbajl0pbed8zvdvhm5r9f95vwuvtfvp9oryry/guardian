@@ -224,7 +224,7 @@
         {pos: [8, 1, 9], state: "minecraft:grass_block{snowy:false}"},
         {pos: [2, 2, 2], state: "minecraft:barrel{facing:up}", nbt: {Items: [], id: "minecraft:barrel"}},
         {pos: [4, 3, 6], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {Items: [], LootTable: "minecraft:chests/village/village_fisher", LootTableSeed: 0L, id: "minecraft:chest"}},
-        {pos: [0, 2, 7], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 2, 7], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [9, 2, 7], state: "minecraft:barrel{facing:up}", nbt: {Items: [], id: "minecraft:barrel"}},
         {pos: [0, 2, 0], state: "minecraft:air"},
         {pos: [1, 2, 0], state: "minecraft:air"},

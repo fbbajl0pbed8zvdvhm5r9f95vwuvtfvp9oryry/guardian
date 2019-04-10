@@ -1,6 +1,5 @@
 package net.minecraft.client;
 
-import com.mojang.datafixers.DataFixTypes;
 import com.mojang.datafixers.DataFixer;
 import java.io.File;
 import net.fabricmc.api.EnvType;
@@ -9,6 +8,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.unmapped.C_2536913;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -40,7 +40,7 @@ public class HotbarManager {
                 nbtCompound.putInt("DataVersion", 1343);
             }
 
-            nbtCompound = NbtUtils.fix(this.dataFixer, DataFixTypes.HOTBAR, nbtCompound, nbtCompound.getInt("DataVersion"));
+            nbtCompound = NbtUtils.fix(this.dataFixer, C_2536913.f_5130678, nbtCompound, nbtCompound.getInt("DataVersion"));
 
             for (int i = 0; i < 9; i++) {
                 this.hotbars[i].readNbt(nbtCompound.getList(String.valueOf(i), 10));

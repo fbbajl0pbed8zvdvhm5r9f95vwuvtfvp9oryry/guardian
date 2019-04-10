@@ -75,8 +75,8 @@ public class C_0605708 extends LlamaEntity {
         if (this.f_7677543 > 0 && --this.f_7677543 == 0 && this.getLeashHolder() instanceof C_0124228) {
             C_0124228 c_0124228 = (C_0124228)this.getLeashHolder();
             int i = c_0124228.m_3372540();
-            if (i > 0) {
-                this.f_7677543 = i;
+            if (i - 1 > 0) {
+                this.f_7677543 = i - 1;
             } else {
                 this.remove();
             }

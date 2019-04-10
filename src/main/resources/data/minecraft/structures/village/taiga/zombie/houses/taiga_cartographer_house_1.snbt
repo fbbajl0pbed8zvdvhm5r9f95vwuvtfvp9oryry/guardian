@@ -205,7 +205,7 @@
         {pos: [4, 8, 7], state: "minecraft:spruce_log{axis:z}"},
         {pos: [3, 9, 7], state: "minecraft:spruce_log{axis:z}"},
         {pos: [0, 0, 0], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/taiga/zombie/decor"}},
-        {pos: [3, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [3, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [2, 4, 3], state: "minecraft:chest{waterlogged:false,facing:south,type:single}", nbt: {LootTable: "minecraft:chests/village/village_cartographer", id: "minecraft:chest"}},
         {pos: [1, 0, 0], state: "minecraft:air"},
         {pos: [3, 0, 0], state: "minecraft:grass_path"},

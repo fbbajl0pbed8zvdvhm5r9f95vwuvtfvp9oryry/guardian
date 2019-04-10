@@ -290,7 +290,7 @@
         {pos: [6, 8, 7], state: "minecraft:spruce_log{axis:z}"},
         {pos: [5, 9, 7], state: "minecraft:spruce_log{axis:z}"},
         {pos: [0, 0, 0], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/taiga/zombie/decor"}},
-        {pos: [5, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [5, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [8, 1, 5], state: "minecraft:lectern{facing:west}", nbt: {id: "minecraft:lectern"}},
         {pos: [1, 0, 7], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/cats"}},
         {pos: [3, 0, 7], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/cats"}},

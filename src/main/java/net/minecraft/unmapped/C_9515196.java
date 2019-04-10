@@ -1,7 +1,6 @@
 package net.minecraft.unmapped;
 
 import com.google.common.base.Charsets;
-import com.mojang.datafixers.DataFixTypes;
 import com.mojang.datafixers.DataFixer;
 import java.io.IOException;
 import java.io.InputStream;
@@ -97,7 +96,7 @@ public class C_9515196 implements DataProvider {
 
     private static NbtCompound m_6255621(DataFixer dataFixer, NbtCompound nbtCompound) {
         StructureTemplate structureTemplate = new StructureTemplate();
-        structureTemplate.readNbt(NbtUtils.fix(dataFixer, DataFixTypes.STRUCTURE, nbtCompound, nbtCompound.getInt("DataVersion")));
+        structureTemplate.readNbt(NbtUtils.fix(dataFixer, C_2536913.f_9621534, nbtCompound, nbtCompound.getInt("DataVersion")));
         return structureTemplate.writeNbt(new NbtCompound());
     }
 

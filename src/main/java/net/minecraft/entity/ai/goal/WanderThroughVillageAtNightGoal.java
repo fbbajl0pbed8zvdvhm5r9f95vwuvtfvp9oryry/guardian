@@ -48,6 +48,10 @@ public class WanderThroughVillageAtNightGoal extends Goal {
 
         ServerWorld serverWorld = (ServerWorld)this.entity.world;
         BlockPos blockPos = new BlockPos(this.entity);
+        if (!serverWorld.m_5492750(blockPos, 4)) {
+            return false;
+        }
+
         Vec3d vec3d = TargetFinder.m_6111688(
             this.entity,
             15,

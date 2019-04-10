@@ -13,16 +13,21 @@ public class C_8714735 extends Screen {
     private final Screen f_3124449;
     protected final C_8714735.C_9488014 f_7194624;
     private final Text f_9497534;
+    private final boolean f_6620168;
     private final List<String> f_3612793 = Lists.newArrayList();
-    protected final String f_6349446;
-    protected final String f_5611906;
-    protected final String f_6598797;
+    private final String f_4227058;
+    private final String f_6349446;
+    private final String f_5611906;
+    private final String f_6598797;
+    private C_2660294 f_5266151;
 
-    public C_8714735(Screen screen, C_8714735.C_9488014 c_9488014, Text text, Text text2) {
+    public C_8714735(Screen screen, C_8714735.C_9488014 c_9488014, Text text, Text text2, boolean bl) {
         super(text);
         this.f_3124449 = screen;
         this.f_7194624 = c_9488014;
         this.f_9497534 = text2;
+        this.f_6620168 = bl;
+        this.f_4227058 = I18n.translate("selectWorld.backupEraseCache");
         this.f_6349446 = I18n.translate("selectWorld.backupJoinConfirmButton");
         this.f_5611906 = I18n.translate("selectWorld.backupJoinSkipButton");
         this.f_6598797 = I18n.translate("gui.cancel");
@@ -33,31 +38,25 @@ public class C_8714735 extends Screen {
         super.init();
         this.f_3612793.clear();
         this.f_3612793.addAll(this.font.split(this.f_9497534.getFormattedString(), this.width - 50));
+        int i = (this.f_3612793.size() + 1) * 9;
         this.addButton(
-            new C_0818095(this.width / 2 - 155, 100 + (this.f_3612793.size() + 1) * 9, 150, 20, this.f_6349446, c_0818095 -> this.f_7194624.proceed(true))
+            new C_0818095(this.width / 2 - 155, 100 + i, 150, 20, this.f_6349446, c_0818095 -> this.f_7194624.proceed(true, this.f_5266151.m_8549275()))
         );
         this.addButton(
-            new C_0818095(
-                this.width / 2 - 155 + 160, 100 + (this.f_3612793.size() + 1) * 9, 150, 20, this.f_5611906, c_0818095 -> this.f_7194624.proceed(false)
-            )
+            new C_0818095(this.width / 2 - 155 + 160, 100 + i, 150, 20, this.f_5611906, c_0818095 -> this.f_7194624.proceed(false, this.f_5266151.m_8549275()))
         );
-        this.addButton(
-            new C_0818095(
-                this.width / 2 - 155 + 80,
-                124 + (this.f_3612793.size() + 1) * 9,
-                150,
-                20,
-                this.f_6598797,
-                c_0818095 -> this.minecraft.openScreen(this.f_3124449)
-            )
-        );
+        this.addButton(new C_0818095(this.width / 2 - 155 + 80, 124 + i, 150, 20, this.f_6598797, c_0818095 -> this.minecraft.openScreen(this.f_3124449)));
+        this.f_5266151 = new C_2660294(this.width / 2 - 155 + 80, 76 + i, 150, 20, this.f_4227058, false);
+        if (this.f_6620168) {
+            this.addButton(this.f_5266151);
+        }
     }
 
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 70, 16777215);
-        int k = 90;
+        this.drawCenteredString(this.font, this.title.getFormattedString(), this.width / 2, 50, 16777215);
+        int k = 70;
 
         for (String string : this.f_3612793) {
             this.drawCenteredString(this.font, string, this.width / 2, k, 16777215);
@@ -84,7 +83,7 @@ public class C_8714735 extends Screen {
 
     @Environment(EnvType.CLIENT)
     public interface C_9488014 {
-        void proceed(boolean bl);
+        void proceed(boolean bl, boolean bl2);
     }
 }
 

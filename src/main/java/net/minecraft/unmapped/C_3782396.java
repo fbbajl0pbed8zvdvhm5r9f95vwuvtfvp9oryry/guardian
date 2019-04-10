@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.Dynamic;
@@ -9,6 +10,8 @@ import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
@@ -21,18 +24,17 @@ public class C_3782396 implements C_1106167 {
     private final Short2ObjectMap<C_7624804> f_0319469 = new Short2ObjectOpenHashMap<>();
     private final Map<C_4402181, Set<C_7624804>> f_0350401 = Maps.newHashMap();
     private final Runnable f_0746564;
+    private boolean f_0731029;
 
     public C_3782396(Runnable runnable) {
         this.f_0746564 = runnable;
+        this.f_0731029 = true;
     }
 
     public <T> C_3782396(Runnable runnable, Dynamic<T> dynamic) {
-        this(runnable);
-        dynamic.asStream().forEach(dynamicx -> {
-            C_7624804 c_7624804 = new C_7624804(dynamicx, runnable);
-            this.f_0319469.put(SectionPos.blockToLocalPos(c_7624804.m_9336560()), c_7624804);
-            this.f_0350401.computeIfAbsent(c_7624804.m_2794413(), c_4402181 -> Sets.newHashSet()).add(c_7624804);
-        });
+        this.f_0746564 = runnable;
+        this.f_0731029 = dynamic.get("Valid").asBoolean(false);
+        dynamic.get("Records").asStream().forEach(dynamicx -> this.m_9169775(new C_7624804(dynamicx, runnable)));
     }
 
     public Stream<C_7624804> m_3823240(Predicate<C_4402181> predicate, C_6863048.C_8566788 c_8566788) {
@@ -45,18 +47,27 @@ public class C_3782396 implements C_1106167 {
     }
 
     public void m_9866340(BlockPos blockPos, C_4402181 c_4402181) {
+        if (this.m_9169775(new C_7624804(blockPos, c_4402181, this.f_0746564))) {
+            f_0023897.debug(String.format("Added POI of type %s @ %s", c_4402181, blockPos));
+            this.f_0746564.run();
+        }
+    }
+
+    private boolean m_9169775(C_7624804 c_7624804) {
+        BlockPos blockPos = c_7624804.m_9336560();
+        C_4402181 c_4402181 = c_7624804.m_2794413();
         short s = SectionPos.blockToLocalPos(blockPos);
-        C_7624804 c_7624804 = this.f_0319469.get(s);
-        if (c_7624804 != null) {
-            if (!c_4402181.equals(c_7624804.m_2794413())) {
+        C_7624804 c_76248042 = this.f_0319469.get(s);
+        if (c_76248042 != null) {
+            if (c_4402181.equals(c_76248042.m_2794413())) {
+                return false;
+            } else {
                 throw new IllegalStateException("POI data mismatch: already registered at " + blockPos);
             }
         } else {
-            C_7624804 c_76248042 = new C_7624804(blockPos, c_4402181, this.f_0746564);
-            this.f_0319469.put(s, c_76248042);
-            this.f_0350401.computeIfAbsent(c_4402181, c_4402181x -> Sets.newHashSet()).add(c_76248042);
-            f_0023897.debug(String.format("Added POI of type %s @ %s", c_4402181, blockPos));
-            this.f_0746564.run();
+            this.f_0319469.put(s, c_7624804);
+            this.f_0350401.computeIfAbsent(c_4402181, c_4402181x -> Sets.newHashSet()).add(c_7624804);
+            return true;
         }
     }
 
@@ -96,7 +107,25 @@ public class C_3782396 implements C_1106167 {
 
     @Override
     public <T> T m_0868415(DynamicOps<T> dynamicOps) {
-        return dynamicOps.createList(this.f_0319469.values().stream().map(c_7624804 -> c_7624804.m_0868415(dynamicOps)));
+        T object = dynamicOps.createList(this.f_0319469.values().stream().map(c_7624804 -> c_7624804.m_0868415(dynamicOps)));
+        return dynamicOps.createMap(
+            ImmutableMap.of(dynamicOps.createString("Records"), object, dynamicOps.createString("Valid"), dynamicOps.createBoolean(this.f_0731029))
+        );
+    }
+
+    public void m_2272458(Consumer<BiConsumer<BlockPos, C_4402181>> consumer) {
+        if (!this.f_0731029) {
+            Short2ObjectMap<C_7624804> short2ObjectMap = new Short2ObjectOpenHashMap<>(this.f_0319469);
+            this.f_0319469.clear();
+            this.f_0350401.clear();
+            consumer.accept((blockPos, c_4402181) -> {
+                short s = SectionPos.blockToLocalPos(blockPos);
+                C_7624804 c_7624804 = short2ObjectMap.computeIfAbsent(s, i -> new C_7624804(blockPos, c_4402181, this.f_0746564));
+                this.m_9169775(c_7624804);
+            });
+            this.f_0731029 = true;
+            this.f_0746564.run();
+        }
     }
 }
 

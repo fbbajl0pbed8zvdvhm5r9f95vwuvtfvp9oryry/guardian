@@ -65,11 +65,19 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
         );
     }
 
+    protected void m_5296912(ChunkPos chunkPos) {
+        this.m_7301876(chunkPos.x, chunkPos.z, () -> 0, ChunkMap.C_3698642.f_2723406, Utils.m_5481761(() -> {
+            for (int i = 0; i < 16; i++) {
+                super.m_3567210(SectionPos.of(chunkPos, i), true);
+            }
+        }, () -> "updateChunkStatus " + chunkPos + " " + true));
+    }
+
     @Override
     public void m_3567210(SectionPos sectionPos, boolean bl) {
         this.m_7301876(
-            sectionPos.getX(),
-            sectionPos.getZ(),
+            sectionPos.x(),
+            sectionPos.z(),
             () -> 0,
             ChunkMap.C_3698642.f_2723406,
             Utils.m_5481761(() -> super.m_3567210(sectionPos, bl), () -> "updateSectionStatus " + sectionPos + " " + bl)
@@ -89,8 +97,8 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
     @Override
     public void m_2414596(LightType lightType, SectionPos sectionPos, ChunkNibbleStorage chunkNibbleStorage) {
         this.m_1924295(
-            sectionPos.getX(),
-            sectionPos.getZ(),
+            sectionPos.x(),
+            sectionPos.z(),
             ChunkMap.C_3698642.f_2723406,
             Utils.m_5481761(() -> super.m_2414596(lightType, sectionPos, chunkNibbleStorage), () -> "queueData " + sectionPos)
         );

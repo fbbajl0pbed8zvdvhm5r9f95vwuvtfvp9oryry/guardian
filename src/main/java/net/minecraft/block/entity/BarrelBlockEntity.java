@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import net.minecraft.block.BarrelBlock;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -15,13 +16,11 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Vec3i;
 
-public class BarrelBlockEntity extends LootInventoryBlockEntity implements Tickable {
+public class BarrelBlockEntity extends LootInventoryBlockEntity {
     private DefaultedList<ItemStack> inventory = DefaultedList.of(27, ItemStack.EMPTY);
     private int ticks;
-    private int f_1947375;
 
     private BarrelBlockEntity(BlockEntityType<?> blockEntityType) {
         super(blockEntityType);
@@ -122,6 +121,40 @@ public class BarrelBlockEntity extends LootInventoryBlockEntity implements Ticka
             }
 
             this.ticks++;
+            BlockState blockState = this.getBlockState();
+            boolean bl = blockState.get(BarrelBlock.OPEN);
+            if (!bl) {
+                this.m_0683167(blockState, SoundEvents.f_5080273);
+                this.m_7539638(blockState, true);
+            }
+
+            this.m_4800837();
+        }
+    }
+
+    private void m_4800837() {
+        this.world.getBlockTicks().scheduleTick(this.getPos(), this.getBlockState().getBlock(), 5);
+    }
+
+    public void m_9447319() {
+        int i = this.pos.getX();
+        int j = this.pos.getY();
+        int k = this.pos.getZ();
+        this.ticks = ChestBlockEntity.m_8347357(this.world, this, i, j, k);
+        if (this.ticks > 0) {
+            this.m_4800837();
+        } else {
+            BlockState blockState = this.getBlockState();
+            if (blockState.getBlock() != Blocks.BARREL) {
+                this.markRemoved();
+                return;
+            }
+
+            boolean bl = blockState.get(BarrelBlock.OPEN);
+            if (bl) {
+                this.m_0683167(blockState, SoundEvents.f_2536213);
+                this.m_7539638(blockState, false);
+            }
         }
     }
 
@@ -129,24 +162,6 @@ public class BarrelBlockEntity extends LootInventoryBlockEntity implements Ticka
     public void onClose(PlayerEntity playerEntity) {
         if (!playerEntity.isSpectator()) {
             this.ticks--;
-        }
-    }
-
-    @Override
-    public void tick() {
-        if (!this.world.isClient) {
-            int i = this.pos.getX();
-            int j = this.pos.getY();
-            int k = this.pos.getZ();
-            this.f_1947375++;
-            this.ticks = ChestBlockEntity.m_8347357(this.world, this, this.f_1947375, i, j, k, this.ticks);
-            BlockState blockState = this.getBlockState();
-            boolean bl = blockState.get(BarrelBlock.OPEN);
-            boolean bl2 = this.ticks > 0;
-            if (bl2 != bl) {
-                this.m_0683167(blockState, bl2 ? SoundEvents.f_5080273 : SoundEvents.f_2536213);
-                this.m_7539638(blockState, bl2);
-            }
         }
     }
 

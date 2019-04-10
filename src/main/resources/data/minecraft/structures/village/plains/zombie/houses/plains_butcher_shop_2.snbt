@@ -242,7 +242,7 @@
         {pos: [8, 8, 5], state: "minecraft:oak_log{axis:y}"},
         {pos: [14, 0, 0], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:dirt", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/zombie/decor"}},
         {pos: [12, 0, 3], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:dirt", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/butcher_animals"}},
-        {pos: [0, 1, 3], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/zombie/streets"}},
+        {pos: [0, 1, 3], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/zombie/streets"}},
         {pos: [5, 5, 4], state: "minecraft:smoker{lit:false,facing:east}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], Lock: "", RecipesUsedSize: 0s, id: "minecraft:smoker"}},
         {pos: [5, 0, 6], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:dirt", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/zombie/decor"}},
         {pos: [11, 0, 6], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/cats"}},

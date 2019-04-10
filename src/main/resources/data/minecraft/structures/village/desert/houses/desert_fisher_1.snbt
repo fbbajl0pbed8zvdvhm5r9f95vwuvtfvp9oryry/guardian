@@ -177,7 +177,7 @@
         {pos: [6, 1, 4], state: "minecraft:barrel{facing:up}", nbt: {Items: [], Lock: "", id: "minecraft:barrel"}},
         {pos: [2, 1, 5], state: "minecraft:barrel{facing:south}", nbt: {Items: [], Lock: "", id: "minecraft:barrel"}},
         {pos: [2, 2, 5], state: "minecraft:barrel{facing:up}", nbt: {Items: [], Lock: "", id: "minecraft:barrel"}},
-        {pos: [0, 1, 6], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 1, 6], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [5, 1, 8], state: "minecraft:barrel{facing:east}", nbt: {Items: [], Lock: "", id: "minecraft:barrel"}},
         {pos: [6, 1, 8], state: "minecraft:barrel{facing:west}", nbt: {Items: [], Lock: "", id: "minecraft:barrel"}},
         {pos: [6, 2, 8], state: "minecraft:barrel{facing:north}", nbt: {Items: [], Lock: "", id: "minecraft:barrel"}},

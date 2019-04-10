@@ -1,16 +1,23 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Maps;
+import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OptionalDynamic;
+import com.mojang.datafixers.types.DynamicOps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import java.io.File;
 import java.io.IOException;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
@@ -27,32 +34,21 @@ public class C_6222595<R extends C_1106167> extends RegionIo {
     private final LongLinkedOpenHashSet f_5827461 = new LongLinkedOpenHashSet();
     private final BiFunction<Runnable, Dynamic<?>, R> f_9140576;
     private final Function<Runnable, R> f_7306672;
+    private final DataFixer f_6927883;
+    private final C_2536913 f_5444194;
 
-    public C_6222595(File file, BiFunction<Runnable, Dynamic<?>, R> biFunction, Function<Runnable, R> function) {
+    public C_6222595(File file, BiFunction<Runnable, Dynamic<?>, R> biFunction, Function<Runnable, R> function, DataFixer dataFixer, C_2536913 c_2536913) {
         super(file);
         this.f_9140576 = biFunction;
         this.f_7306672 = function;
+        this.f_6927883 = dataFixer;
+        this.f_5444194 = c_2536913;
     }
 
     protected void m_1340669(BooleanSupplier booleanSupplier) {
         while (!this.f_5827461.isEmpty() && booleanSupplier.getAsBoolean()) {
             ChunkPos chunkPos = SectionPos.fromLong(this.f_5827461.firstLong()).toChunkPos();
-            NbtCompound nbtCompound = new NbtCompound();
-
-            for (int i = 0; i < 16; i++) {
-                long l = SectionPos.of(chunkPos, i).toLong();
-                this.f_5827461.remove(l);
-                Optional<R> optional = this.f_5875254.get(l);
-                if (optional != null && optional.isPresent()) {
-                    nbtCompound.put(Integer.toString(i), optional.get().m_0868415(NbtOps.INSTANCE));
-                }
-            }
-
-            try {
-                this.m_2859614(chunkPos, nbtCompound);
-            } catch (IOException iOException) {
-                f_0245073.error("Error writing data to disk", iOException);
-            }
+            this.m_4525190(chunkPos);
         }
     }
 
@@ -99,25 +95,76 @@ public class C_6222595<R extends C_1106167> extends RegionIo {
     private void m_9901912(ChunkPos chunkPos) {
         try {
             NbtCompound nbtCompound = this.m_3127405(chunkPos);
-
-            for (int i = 0; i < 16; i++) {
-                long l = SectionPos.of(chunkPos, i).toLong();
-                this.f_5875254.put(l, Optional.empty());
-                if (nbtCompound != null) {
-                    try {
-                        NbtElement nbtElement = nbtCompound.get(Integer.toString(i));
-                        if (nbtElement != null) {
-                            this.f_5875254.put(l, Optional.of(this.f_9140576.apply(() -> this.m_3716717(l), new Dynamic<>(NbtOps.INSTANCE, nbtElement))));
-                            this.m_1682345(l);
-                        }
-                    } catch (NumberFormatException numberFormatException) {
-                        f_0245073.error("Error reading data from disk", numberFormatException);
-                    }
-                }
-            }
+            this.m_4984216(chunkPos, NbtOps.INSTANCE, nbtCompound);
         } catch (IOException iOException) {
             f_0245073.error("Error reading data from disk", iOException);
         }
+    }
+
+    private <T> void m_4984216(ChunkPos chunkPos, DynamicOps<T> dynamicOps, @Nullable T object) {
+        if (object == null) {
+            for (int i = 0; i < 16; i++) {
+                this.f_5875254.put(SectionPos.of(chunkPos, i).toLong(), Optional.empty());
+            }
+        } else {
+            Dynamic<T> dynamic = new Dynamic<>(dynamicOps, object);
+            int j = m_5627955(dynamic);
+            int k = SharedConstants.m_0171173().getWorldVersion();
+            boolean bl = j != k;
+            Dynamic<T> dynamic2 = this.f_6927883.update(this.f_5444194.m_2097804(), dynamic, j, k);
+            OptionalDynamic<T> optionalDynamic = dynamic2.get("Sections");
+
+            for (int l = 0; l < 16; l++) {
+                long m = SectionPos.of(chunkPos, l).toLong();
+                Optional<R> optional = optionalDynamic.get(Integer.toString(l)).get().map(dynamicx -> this.f_9140576.apply(() -> this.m_3716717(m), dynamicx));
+                this.f_5875254.put(m, optional);
+                optional.ifPresent(c_1106167 -> {
+                    this.m_1682345(m);
+                    if (bl) {
+                        this.m_3716717(m);
+                    }
+                });
+            }
+        }
+    }
+
+    private void m_4525190(ChunkPos chunkPos) {
+        Dynamic<NbtElement> dynamic = this.m_4222078(chunkPos, NbtOps.INSTANCE);
+        NbtElement nbtElement = dynamic.getValue();
+        if (nbtElement instanceof NbtCompound) {
+            try {
+                this.m_2859614(chunkPos, (NbtCompound)nbtElement);
+            } catch (IOException iOException) {
+                f_0245073.error("Error writing data to disk", iOException);
+            }
+        } else {
+            f_0245073.error("Expected compound tag, got {}", nbtElement);
+        }
+    }
+
+    private <T> Dynamic<T> m_4222078(ChunkPos chunkPos, DynamicOps<T> dynamicOps) {
+        Map<T, T> map = Maps.newHashMap();
+
+        for (int i = 0; i < 16; i++) {
+            long l = SectionPos.of(chunkPos, i).toLong();
+            this.f_5827461.remove(l);
+            Optional<R> optional = this.f_5875254.get(l);
+            if (optional != null && optional.isPresent()) {
+                map.put(dynamicOps.createString(Integer.toString(i)), optional.get().m_0868415(dynamicOps));
+            }
+        }
+
+        return new Dynamic<>(
+            dynamicOps,
+            dynamicOps.createMap(
+                ImmutableMap.of(
+                    dynamicOps.createString("Sections"),
+                    dynamicOps.createMap(map),
+                    dynamicOps.createString("DataVersion"),
+                    dynamicOps.createInt(SharedConstants.m_0171173().getWorldVersion())
+                )
+            )
+        );
     }
 
     protected void m_1682345(long l) {
@@ -130,6 +177,10 @@ public class C_6222595<R extends C_1106167> extends RegionIo {
         } else {
             f_0245073.warn("No data for position: {}", SectionPos.fromLong(l));
         }
+    }
+
+    private static int m_5627955(Dynamic<?> dynamic) {
+        return dynamic.get("DataVersion").asNumber().orElse(1945).intValue();
     }
 }
 

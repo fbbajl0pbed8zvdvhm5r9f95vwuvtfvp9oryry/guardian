@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import com.mojang.datafixers.DataFixer;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import java.io.File;
@@ -8,12 +9,14 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.SectionPos;
@@ -22,8 +25,8 @@ import net.minecraft.world.chunk.WorldChunkSection;
 public class C_6863048 extends C_6222595<C_3782396> {
     private final C_6863048.C_4030578 f_2608291 = new C_6863048.C_4030578();
 
-    public C_6863048(File file) {
-        super(file, C_3782396::new, C_3782396::new);
+    public C_6863048(File file, DataFixer dataFixer) {
+        super(file, C_3782396::new, C_3782396::new, dataFixer, C_2536913.f_2011378);
     }
 
     public void m_1809123(BlockPos blockPos, C_4402181 c_4402181) {
@@ -134,22 +137,34 @@ public class C_6863048 extends C_6222595<C_3782396> {
 
     public void m_7744033(ChunkPos chunkPos, WorldChunkSection worldChunkSection) {
         SectionPos sectionPos = SectionPos.of(chunkPos, worldChunkSection.getOffsetY() >> 4);
-        Optional<C_3782396> optional = this.m_6105818(sectionPos.toLong());
-        if (!optional.isPresent()) {
-            if (!C_4402181.m_0892342().noneMatch(worldChunkSection::m_1986342)) {
-                sectionPos.m_7227022()
-                    .forEach(
-                        blockPos -> {
-                            BlockState blockState = worldChunkSection.getBlockState(
-                                SectionPos.blockToLocalCoord(blockPos.getX()),
-                                SectionPos.blockToLocalCoord(blockPos.getY()),
-                                SectionPos.blockToLocalCoord(blockPos.getZ())
-                            );
-                            C_4402181.m_7419381(blockState).ifPresent(c_4402181 -> this.m_1809123(blockPos, c_4402181));
-                        }
-                    );
+        Utils.m_1582637(this.m_6105818(sectionPos.toLong()), c_3782396 -> c_3782396.m_2272458(biConsumer -> {
+            if (m_1934840(worldChunkSection)) {
+                this.m_4418752(worldChunkSection, sectionPos, biConsumer);
             }
-        }
+        }), () -> {
+            if (m_1934840(worldChunkSection)) {
+                C_3782396 c_3782396 = this.m_2564937(sectionPos.toLong());
+                this.m_4418752(worldChunkSection, sectionPos, c_3782396::m_9866340);
+            }
+        });
+    }
+
+    private static boolean m_1934840(WorldChunkSection worldChunkSection) {
+        return C_4402181.m_0892342().anyMatch(worldChunkSection::m_1986342);
+    }
+
+    private void m_4418752(WorldChunkSection worldChunkSection, SectionPos sectionPos, BiConsumer<BlockPos, C_4402181> biConsumer) {
+        sectionPos.m_7227022()
+            .forEach(
+                blockPos -> {
+                    BlockState blockState = worldChunkSection.getBlockState(
+                        SectionPos.blockToLocalCoord(blockPos.getX()),
+                        SectionPos.blockToLocalCoord(blockPos.getY()),
+                        SectionPos.blockToLocalCoord(blockPos.getZ())
+                    );
+                    C_4402181.m_7419381(blockState).ifPresent(c_4402181 -> biConsumer.accept(blockPos, c_4402181));
+                }
+            );
     }
 
     final class C_4030578 extends C_0956697 {

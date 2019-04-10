@@ -21,11 +21,6 @@ public class RealmsObjectSelectionListProxy<E extends C_6274072.C_7057267<E>> ex
     }
 
     @Override
-    public void moveSelection(int i) {
-        this.realmsObjectSelectionList.moveSelection(i);
-    }
-
-    @Override
     public boolean isFocused() {
         return this.realmsObjectSelectionList.isFocused();
     }
@@ -38,11 +33,7 @@ public class RealmsObjectSelectionListProxy<E extends C_6274072.C_7057267<E>> ex
 
     public void setSelected(@Nullable E c_7057267) {
         super.setSelected(c_7057267);
-        this.realmsObjectSelectionList.selectItem(super.children().indexOf(c_7057267), 0, 0.0, 0.0);
-    }
-
-    protected void moveSelectionSuper(int i) {
-        super.moveSelection(i);
+        this.realmsObjectSelectionList.selectItem(super.children().indexOf(c_7057267));
     }
 
     @Override
@@ -116,6 +107,11 @@ public class RealmsObjectSelectionListProxy<E extends C_6274072.C_7057267<E>> ex
 
     public int itemHeight() {
         return this.itemHeight;
+    }
+
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        return super.keyPressed(i, j, k) ? true : this.realmsObjectSelectionList.keyPressed(i, j, k);
     }
 }
 

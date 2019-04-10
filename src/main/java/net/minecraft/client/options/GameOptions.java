@@ -7,7 +7,6 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.Gson;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.datafixers.DataFixTypes;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -35,6 +34,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.resource.pack.repository.PackRepository;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.unmapped.C_2536913;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.Difficulty;
 import org.apache.commons.io.IOUtils;
@@ -526,7 +526,7 @@ public class GameOptions {
         } catch (RuntimeException var4) {
         }
 
-        return NbtUtils.fix(this.minecraft.getDataFixerUpper(), DataFixTypes.OPTIONS, nbtCompound, i);
+        return NbtUtils.fix(this.minecraft.getDataFixerUpper(), C_2536913.f_9257267, nbtCompound, i);
     }
 
     private static float parseFloat(String string) {

@@ -290,19 +290,19 @@ public class WorldSelectionList extends C_6274072<WorldSelectionList.C_8357738> 
                     text2 = new TranslatableText("selectWorld.backupWarning.customized");
                 }
 
-                this.f_3268950.openScreen(new C_8714735(this.f_8059585, bl -> {
+                this.f_3268950.openScreen(new C_8714735(this.f_8059585, (bl, bl2) -> {
                     if (bl) {
                         String string = this.f_4787648.getSaveName();
                         EditWorldScreen.m_9348861(this.f_3268950.getWorldStorageSource(), string);
                     }
 
                     this.m_5435951();
-                }, text, text2));
+                }, text, text2, false));
             } else if (this.f_4787648.isTooNew()) {
                 this.f_3268950
                     .openScreen(
                         new ConfirmScreen(
-                            (bl, i) -> {
+                            bl -> {
                                 if (bl) {
                                     try {
                                         this.m_5435951();
@@ -324,8 +324,7 @@ public class WorldSelectionList extends C_6274072<WorldSelectionList.C_8357738> 
                             new TranslatableText("selectWorld.versionQuestion"),
                             new TranslatableText("selectWorld.versionWarning", this.f_4787648.getVersionName().getFormattedString()),
                             I18n.translate("selectWorld.versionJoinButton"),
-                            I18n.translate("gui.cancel"),
-                            0
+                            I18n.translate("gui.cancel")
                         )
                     );
             } else {
@@ -337,7 +336,7 @@ public class WorldSelectionList extends C_6274072<WorldSelectionList.C_8357738> 
             this.f_3268950
                 .openScreen(
                     new ConfirmScreen(
-                        (bl, i) -> {
+                        bl -> {
                             if (bl) {
                                 this.f_3268950.openScreen(new ProgressScreen());
                                 WorldStorageSource worldStorageSource = this.f_3268950.getWorldStorageSource();
@@ -350,14 +349,13 @@ public class WorldSelectionList extends C_6274072<WorldSelectionList.C_8357738> 
                         new TranslatableText("selectWorld.deleteQuestion"),
                         new TranslatableText("selectWorld.deleteWarning", this.f_4787648.getName()),
                         I18n.translate("selectWorld.deleteButton"),
-                        I18n.translate("gui.cancel"),
-                        0
+                        I18n.translate("gui.cancel")
                     )
                 );
         }
 
         public void m_3983741() {
-            this.f_3268950.openScreen(new EditWorldScreen((bl, i) -> {
+            this.f_3268950.openScreen(new EditWorldScreen(bl -> {
                 if (bl) {
                     WorldSelectionList.this.load(() -> this.f_8059585.f_8575388.getText(), true);
                 }
@@ -378,18 +376,11 @@ public class WorldSelectionList extends C_6274072<WorldSelectionList.C_8357738> 
                         this.f_3268950
                             .openScreen(
                                 new ConfirmScreen(
-                                    (bl, i) -> {
-                                        if (bl) {
-                                            this.f_3268950.openScreen(createWorldScreen);
-                                        } else {
-                                            this.f_3268950.openScreen(this.f_8059585);
-                                        }
-                                    },
+                                    bl -> this.f_3268950.openScreen(bl ? createWorldScreen : this.f_8059585),
                                     new TranslatableText("selectWorld.recreate.customized.title"),
                                     new TranslatableText("selectWorld.recreate.customized.text"),
                                     I18n.translate("gui.proceed"),
-                                    I18n.translate("gui.cancel"),
-                                    0
+                                    I18n.translate("gui.cancel")
                                 )
                             );
                     } else {

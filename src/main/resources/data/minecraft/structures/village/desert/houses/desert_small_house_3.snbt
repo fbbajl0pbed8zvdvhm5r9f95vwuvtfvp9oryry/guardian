@@ -77,7 +77,7 @@
         {pos: [2, 0, 1], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:smooth_sandstone", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/villagers"}},
         {pos: [3, 1, 1], state: "minecraft:green_bed{part:head,facing:north,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [3, 1, 2], state: "minecraft:green_bed{part:foot,facing:north,occupied:false}", nbt: {id: "minecraft:bed"}},
-        {pos: [2, 1, 5], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [2, 1, 5], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [2, 3, 0], state: "minecraft:smooth_sandstone_slab{waterlogged:false,type:top}"},
         {pos: [0, 4, 0], state: "minecraft:smooth_sandstone_stairs{half:bottom,waterlogged:false,shape:straight,facing:east}"},
         {pos: [1, 4, 0], state: "minecraft:smooth_sandstone_stairs{half:bottom,waterlogged:false,shape:straight,facing:west}"},

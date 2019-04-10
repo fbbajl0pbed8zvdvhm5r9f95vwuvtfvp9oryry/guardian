@@ -33,10 +33,6 @@ public class MultiplayerScreen extends Screen {
     private C_0818095 editButton;
     private C_0818095 joinButton;
     private C_0818095 deleteButton;
-    private boolean deleteServerConfirmationDialogOpen;
-    private boolean addServerDialogOpen;
-    private boolean editServerDialogOpen;
-    private boolean serverOpen;
     private String tooltip;
     private ServerListEntry newServer;
     private LanServerQueryManager.LanServerList lanServerList;
@@ -76,23 +72,20 @@ public class MultiplayerScreen extends Screen {
             new C_0818095(this.width / 2 - 154, this.height - 52, 100, 20, I18n.translate("selectServer.select"), c_0818095 -> this.connect())
         );
         this.addButton(new C_0818095(this.width / 2 - 50, this.height - 52, 100, 20, I18n.translate("selectServer.direct"), c_0818095 -> {
-            this.serverOpen = true;
             this.newServer = new ServerListEntry(I18n.translate("selectServer.defaultName"), "", false);
-            this.minecraft.openScreen(new DirectConnectScreen(this, this.newServer));
+            this.minecraft.openScreen(new DirectConnectScreen(this::m_6509758, this.newServer));
         }));
         this.addButton(new C_0818095(this.width / 2 + 4 + 50, this.height - 52, 100, 20, I18n.translate("selectServer.add"), c_0818095 -> {
-            this.addServerDialogOpen = true;
             this.newServer = new ServerListEntry(I18n.translate("selectServer.defaultName"), "", false);
-            this.minecraft.openScreen(new AddServerScreen(this, this.newServer));
+            this.minecraft.openScreen(new AddServerScreen(this::m_6324816, this.newServer));
         }));
         this.editButton = this.addButton(new C_0818095(this.width / 2 - 154, this.height - 28, 70, 20, I18n.translate("selectServer.edit"), c_0818095 -> {
             C_2723876.C_6890414 c_6890414 = this.serverList.getSelected();
-            this.editServerDialogOpen = true;
             if (c_6890414 instanceof C_2723876.C_2487019) {
                 ServerListEntry serverListEntry = ((C_2723876.C_2487019)c_6890414).m_3064978();
                 this.newServer = new ServerListEntry(serverListEntry.name, serverListEntry.ip, false);
                 this.newServer.set(serverListEntry);
-                this.minecraft.openScreen(new AddServerScreen(this, this.newServer));
+                this.minecraft.openScreen(new AddServerScreen(this::m_1620354, this.newServer));
             }
         }));
         this.deleteButton = this.addButton(new C_0818095(this.width / 2 - 74, this.height - 28, 70, 20, I18n.translate("selectServer.delete"), c_0818095 -> {
@@ -100,12 +93,11 @@ public class MultiplayerScreen extends Screen {
             if (c_6890414 instanceof C_2723876.C_2487019) {
                 String string = ((C_2723876.C_2487019)c_6890414).m_3064978().name;
                 if (string != null) {
-                    this.deleteServerConfirmationDialogOpen = true;
                     Text text = new TranslatableText("selectServer.deleteQuestion");
                     Text text2 = new TranslatableText("selectServer.deleteWarning", string);
                     String string2 = I18n.translate("selectServer.deleteButton");
                     String string3 = I18n.translate("gui.cancel");
-                    this.minecraft.openScreen(new ConfirmScreen(this, text, text2, string2, string3, 0));
+                    this.minecraft.openScreen(new ConfirmScreen(this::m_1859955, text, text2, string2, string3));
                 }
             }
         }));
@@ -143,48 +135,47 @@ public class MultiplayerScreen extends Screen {
         this.minecraft.openScreen(new MultiplayerScreen(this.parent));
     }
 
-    @Override
-    public void confirmResult(boolean bl, int i) {
-        if (this.deleteServerConfirmationDialogOpen) {
-            this.deleteServerConfirmationDialogOpen = false;
-            C_2723876.C_6890414 c_6890414 = this.serverList.getSelected();
-            if (bl && c_6890414 instanceof C_2723876.C_2487019) {
-                this.servers.remove(((C_2723876.C_2487019)c_6890414).m_3064978());
-                this.servers.save();
-                this.serverList.setSelected((C_2723876.C_6890414)null);
-                this.serverList.m_2947999(this.servers);
-            }
+    private void m_1859955(boolean bl) {
+        C_2723876.C_6890414 c_6890414 = this.serverList.getSelected();
+        if (bl && c_6890414 instanceof C_2723876.C_2487019) {
+            this.servers.remove(((C_2723876.C_2487019)c_6890414).m_3064978());
+            this.servers.save();
+            this.serverList.setSelected((C_2723876.C_6890414)null);
+            this.serverList.m_2947999(this.servers);
+        }
 
-            this.minecraft.openScreen(this);
-        } else if (this.serverOpen) {
-            this.serverOpen = false;
-            if (bl) {
-                this.connect(this.newServer);
-            } else {
-                this.minecraft.openScreen(this);
-            }
-        } else if (this.addServerDialogOpen) {
-            this.addServerDialogOpen = false;
-            if (bl) {
-                this.servers.add(this.newServer);
-                this.servers.save();
-                this.serverList.setSelected((C_2723876.C_6890414)null);
-                this.serverList.m_2947999(this.servers);
-            }
+        this.minecraft.openScreen(this);
+    }
 
-            this.minecraft.openScreen(this);
-        } else if (this.editServerDialogOpen) {
-            this.editServerDialogOpen = false;
-            C_2723876.C_6890414 c_68904142 = this.serverList.getSelected();
-            if (bl && c_68904142 instanceof C_2723876.C_2487019) {
-                ServerListEntry serverListEntry = ((C_2723876.C_2487019)c_68904142).m_3064978();
-                serverListEntry.name = this.newServer.name;
-                serverListEntry.ip = this.newServer.ip;
-                serverListEntry.set(this.newServer);
-                this.servers.save();
-                this.serverList.m_2947999(this.servers);
-            }
+    private void m_1620354(boolean bl) {
+        C_2723876.C_6890414 c_6890414 = this.serverList.getSelected();
+        if (bl && c_6890414 instanceof C_2723876.C_2487019) {
+            ServerListEntry serverListEntry = ((C_2723876.C_2487019)c_6890414).m_3064978();
+            serverListEntry.name = this.newServer.name;
+            serverListEntry.ip = this.newServer.ip;
+            serverListEntry.set(this.newServer);
+            this.servers.save();
+            this.serverList.m_2947999(this.servers);
+        }
 
+        this.minecraft.openScreen(this);
+    }
+
+    private void m_6324816(boolean bl) {
+        if (bl) {
+            this.servers.add(this.newServer);
+            this.servers.save();
+            this.serverList.setSelected((C_2723876.C_6890414)null);
+            this.serverList.m_2947999(this.servers);
+        }
+
+        this.minecraft.openScreen(this);
+    }
+
+    private void m_6509758(boolean bl) {
+        if (bl) {
+            this.connect(this.newServer);
+        } else {
             this.minecraft.openScreen(this);
         }
     }

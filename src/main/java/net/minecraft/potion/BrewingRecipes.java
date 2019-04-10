@@ -52,6 +52,18 @@ public class BrewingRecipes {
         return false;
     }
 
+    public static boolean m_4118305(Potion potion) {
+        int i = 0;
+
+        for (int j = POTION_RECIPES.size(); i < j; i++) {
+            if (POTION_RECIPES.get(i).result == potion) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static boolean hasRecipe(ItemStack itemStack, ItemStack itemStack2) {
         return !BOTTLE_ITEM_PREDICATE.test(itemStack) ? false : hasBottleRecipe(itemStack, itemStack2) || hasPotionRecipe(itemStack, itemStack2);
     }

@@ -1,5 +1,7 @@
 package net.minecraft.entity.ai.pathing;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,16 +10,14 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.math.Vec3d;
 
 public class Path {
-    private final PathNode[] nodes;
+    private final List<PathNode> nodes;
     private PathNode[] open = new PathNode[0];
     private PathNode[] closed = new PathNode[0];
     private PathNode debugTarget;
     private int currentIndex;
-    private int length;
 
-    public Path(PathNode[] pathNodes) {
-        this.nodes = pathNodes;
-        this.length = pathNodes.length;
+    public Path(List<PathNode> list) {
+        this.nodes = list;
     }
 
     public void advance() {
@@ -25,32 +25,34 @@ public class Path {
     }
 
     public boolean isDone() {
-        return this.currentIndex >= this.length;
+        return this.currentIndex >= this.nodes.size();
     }
 
     @Nullable
     public PathNode getTarget() {
-        return this.length > 0 ? this.nodes[this.length - 1] : null;
+        return !this.nodes.isEmpty() ? this.nodes.get(this.nodes.size() - 1) : null;
     }
 
     public PathNode getNode(int i) {
-        return this.nodes[i];
+        return this.nodes.get(i);
     }
 
-    public PathNode[] m_5498478() {
+    public List<PathNode> m_5498478() {
         return this.nodes;
     }
 
+    public void truncate(int i) {
+        if (this.nodes.size() > i) {
+            this.nodes.subList(i, this.nodes.size()).clear();
+        }
+    }
+
     public void setNode(int i, PathNode pathNode) {
-        this.nodes[i] = pathNode;
+        this.nodes.set(i, pathNode);
     }
 
     public int length() {
-        return this.length;
-    }
-
-    public void truncate(int i) {
-        this.length = i;
+        return this.nodes.size();
     }
 
     public int getCurrentIndex() {
@@ -62,9 +64,10 @@ public class Path {
     }
 
     public Vec3d getPos(Entity entity, int i) {
-        double d = this.nodes[i].x + (int)(entity.m_2698934() + 1.0F) * 0.5;
-        double e = this.nodes[i].y;
-        double f = this.nodes[i].z + (int)(entity.m_2698934() + 1.0F) * 0.5;
+        PathNode pathNode = this.nodes.get(i);
+        double d = pathNode.x + (int)(entity.m_2698934() + 1.0F) * 0.5;
+        double e = pathNode.y;
+        double f = pathNode.z + (int)(entity.m_2698934() + 1.0F) * 0.5;
         return new Vec3d(d, e, f);
     }
 
@@ -73,21 +76,23 @@ public class Path {
     }
 
     public Vec3d getCurrentPos() {
-        PathNode pathNode = this.nodes[this.currentIndex];
+        PathNode pathNode = this.nodes.get(this.currentIndex);
         return new Vec3d(pathNode.x, pathNode.y, pathNode.z);
     }
 
-    public boolean equals(Path path) {
+    public boolean equals(@Nullable Path path) {
         if (path == null) {
             return false;
         }
 
-        if (path.nodes.length != this.nodes.length) {
+        if (path.nodes.size() != this.nodes.size()) {
             return false;
         }
 
-        for (int i = 0; i < this.nodes.length; i++) {
-            if (this.nodes[i].x != path.nodes[i].x || this.nodes[i].y != path.nodes[i].y || this.nodes[i].z != path.nodes[i].z) {
+        for (int i = 0; i < this.nodes.size(); i++) {
+            PathNode pathNode = this.nodes.get(i);
+            PathNode pathNode2 = path.nodes.get(i);
+            if (pathNode.x != pathNode2.x || pathNode.y != pathNode2.y || pathNode.z != pathNode2.z) {
                 return false;
             }
         }
@@ -122,34 +127,35 @@ public class Path {
 
     @Override
     public String toString() {
-        return "Path(length=" + this.length + ")";
+        return "Path(length=" + this.nodes.size() + ")";
     }
 
     @Environment(EnvType.CLIENT)
     public static Path fromPacket(PacketByteBuf packetByteBuf) {
         int i = packetByteBuf.readInt();
         PathNode pathNode = PathNode.fromPacket(packetByteBuf);
+        List<PathNode> list = Lists.newArrayList();
+        int j = packetByteBuf.readInt();
+
+        for (int k = 0; k < j; k++) {
+            list.add(PathNode.fromPacket(packetByteBuf));
+        }
+
         PathNode[] pathNodes = new PathNode[packetByteBuf.readInt()];
 
-        for (int j = 0; j < pathNodes.length; j++) {
-            pathNodes[j] = PathNode.fromPacket(packetByteBuf);
+        for (int l = 0; l < pathNodes.length; l++) {
+            pathNodes[l] = PathNode.fromPacket(packetByteBuf);
         }
 
         PathNode[] pathNodes2 = new PathNode[packetByteBuf.readInt()];
 
-        for (int k = 0; k < pathNodes2.length; k++) {
-            pathNodes2[k] = PathNode.fromPacket(packetByteBuf);
+        for (int m = 0; m < pathNodes2.length; m++) {
+            pathNodes2[m] = PathNode.fromPacket(packetByteBuf);
         }
 
-        PathNode[] pathNodes3 = new PathNode[packetByteBuf.readInt()];
-
-        for (int l = 0; l < pathNodes3.length; l++) {
-            pathNodes3[l] = PathNode.fromPacket(packetByteBuf);
-        }
-
-        Path path = new Path(pathNodes);
-        path.open = pathNodes2;
-        path.closed = pathNodes3;
+        Path path = new Path(list);
+        path.open = pathNodes;
+        path.closed = pathNodes2;
         path.debugTarget = pathNode;
         path.currentIndex = i;
         return path;

@@ -146,7 +146,7 @@
         {pos: [5, 0, 8], state: "minecraft:stripped_spruce_wood{axis:y}"},
         {pos: [3, 0, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:spruce_stairs[facing=south]", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [4, 1, 4], state: "minecraft:smoker{lit:false,facing:north}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], Lock: "", RecipesUsedSize: 0s, id: "minecraft:smoker"}},
-        {pos: [3, 0, 7], state: "minecraft:grass_block{snowy:false}", nbt: {attachement_type: "minecraft:empty", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [3, 0, 7], state: "minecraft:grass_block{snowy:false}", nbt: {attachement_type: "minecraft:empty", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [4, 0, 7], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:dirt", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/butcher_animals"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [1, 0, 0], state: "minecraft:snow{layers:1}"},

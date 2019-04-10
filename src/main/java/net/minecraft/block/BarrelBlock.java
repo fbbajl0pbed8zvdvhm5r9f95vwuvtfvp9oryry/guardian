@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BarrelBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
@@ -59,6 +60,14 @@ public class BarrelBlock extends BlockWithBlockEntity {
             }
 
             super.onRemoved(blockState, world, blockPos, blockState2, bl);
+        }
+    }
+
+    @Override
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof BarrelBlockEntity) {
+            ((BarrelBlockEntity)blockEntity).m_9447319();
         }
     }
 

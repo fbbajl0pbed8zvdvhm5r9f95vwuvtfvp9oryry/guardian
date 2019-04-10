@@ -131,7 +131,7 @@
         {pos: [6, 0, 8], state: "minecraft:grass_block{snowy:false}"},
         {pos: [7, 0, 8], state: "minecraft:grass_block{snowy:false}"},
         {pos: [5, 3, 3], state: "minecraft:brown_wall_banner{facing:east}", nbt: {Patterns: [], id: "minecraft:banner"}},
-        {pos: [7, 1, 4], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [7, 1, 4], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [5, 3, 5], state: "minecraft:brown_wall_banner{facing:east}", nbt: {Patterns: [], id: "minecraft:banner"}},
         {pos: [0, 1, 0], state: "minecraft:air"},
         {pos: [1, 1, 0], state: "minecraft:air"},

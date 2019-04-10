@@ -12,6 +12,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
 import net.minecraft.client.gui.chat.NarratorChatListener;
@@ -137,6 +138,18 @@ public class Realms {
                 exception.printStackTrace();
             }
         }
+    }
+
+    public static void openUri(String string) {
+        Utils.getOS().openUri(string);
+    }
+
+    public static void setClipboard(String string) {
+        Minecraft.getInstance().keyboardHandler.setClipboard(string);
+    }
+
+    public static String getMinecraftVersionString() {
+        return SharedConstants.m_0171173().getName();
     }
 
     public static Identifier resourceLocation(String string) {

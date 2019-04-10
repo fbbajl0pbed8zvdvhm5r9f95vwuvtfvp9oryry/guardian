@@ -1,16 +1,16 @@
 package net.minecraft.realms;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiEventListener;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsObjectSelectionList extends RealmsGuiEventListener {
-    private final RealmsObjectSelectionListProxy proxy;
-    private int selected = -1;
+    private final RealmsObjectSelectionListProxy<RealmListEntry> proxy;
 
     public RealmsObjectSelectionList(int i, int j, int k, int l, int m) {
-        this.proxy = new RealmsObjectSelectionListProxy(this, i, j, k, l, m);
+        this.proxy = new RealmsObjectSelectionListProxy<>(this, i, j, k, l, m);
     }
 
     public void render(int i, int j, float f) {
@@ -32,23 +32,12 @@ public abstract class RealmsObjectSelectionList extends RealmsGuiEventListener {
     protected void renderItem(int i, int j, int k, int l, Tezzelator tezzelator, int m, int n) {
     }
 
-    public int getSelectedIndex() {
-        return this.proxy.children().indexOf(this.proxy.getSelected());
-    }
-
-    protected void moveSelection(int i) {
-        this.proxy.moveSelectionSuper(i);
-    }
-
     public void setLeftPos(int i) {
         this.proxy.setLeftPos(i);
     }
 
     public void renderItem(int i, int j, int k, int l, int m, int n) {
         this.renderItem(i, j, k, l, Tezzelator.instance, m, n);
-    }
-
-    public void renderSelected(int i, int j, int k, Tezzelator tezzelator) {
     }
 
     public void setSelected(int i) {
@@ -60,14 +49,6 @@ public abstract class RealmsObjectSelectionList extends RealmsGuiEventListener {
 
     public int getItemCount() {
         return this.proxy.getItemCount();
-    }
-
-    public boolean selectItem(int i, int j, double d, double e) {
-        return true;
-    }
-
-    public boolean isSelectedItem(int i) {
-        return i == this.selected;
     }
 
     public void renderBackground() {
@@ -115,5 +96,14 @@ public abstract class RealmsObjectSelectionList extends RealmsGuiEventListener {
     }
 
     public abstract boolean isFocused();
+
+    public void selectItem(int i) {
+        this.setSelected(i);
+    }
+
+    @Nullable
+    public RealmListEntry getSelected() {
+        return this.proxy.getSelected();
+    }
 }
 

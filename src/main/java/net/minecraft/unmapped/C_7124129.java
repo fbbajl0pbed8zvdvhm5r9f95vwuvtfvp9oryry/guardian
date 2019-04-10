@@ -36,6 +36,7 @@ public class C_7124129 {
     private static final Logger f_4988216 = LogManager.getLogger();
     private static final ThreadFactory f_5377654 = new ThreadFactoryBuilder().setDaemon(true).build();
     private final String f_1001118;
+    private final boolean f_3172588;
     private final AlphaWorldStorage f_9976348;
     private final Thread f_6506523;
     private final File f_4847616;
@@ -50,8 +51,9 @@ public class C_7124129 {
     private static final Pattern f_7204483 = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
     private final SavedDataStorage f_7512123;
 
-    public C_7124129(String string, WorldStorageSource worldStorageSource, WorldData worldData) {
+    public C_7124129(String string, WorldStorageSource worldStorageSource, WorldData worldData, boolean bl) {
         this.f_1001118 = worldData.getName();
+        this.f_3172588 = bl;
         this.f_9976348 = worldStorageSource.get(string, null);
         this.f_9976348.m_6356619(worldData);
         this.f_7512123 = new SavedDataStorage(new File(DimensionType.OVERWORLD.getDir(this.f_9976348.m_5319974()), "data"), this.f_9976348.m_4633164());
@@ -116,7 +118,16 @@ public class C_7124129 {
                             if (nbtCompound != null) {
                                 int i = C_5798871.m_4726830(nbtCompound);
                                 NbtCompound nbtCompound2 = c_5798871.m_7550732(dimensionType3, () -> this.f_7512123, nbtCompound);
-                                if (i < SharedConstants.m_0171173().getWorldVersion()) {
+                                boolean bl3 = i < SharedConstants.m_0171173().getWorldVersion();
+                                if (this.f_3172588) {
+                                    NbtCompound nbtCompound3 = nbtCompound2.getCompound("Level");
+                                    bl3 = bl3 || nbtCompound3.contains("Heightmaps");
+                                    nbtCompound3.remove("Heightmaps");
+                                    bl3 = bl3 || nbtCompound3.contains("isLightOn");
+                                    nbtCompound3.remove("isLightOn");
+                                }
+
+                                if (bl3) {
                                     c_5798871.m_2859614(chunkPos, nbtCompound2);
                                     bl2 = true;
                                 }

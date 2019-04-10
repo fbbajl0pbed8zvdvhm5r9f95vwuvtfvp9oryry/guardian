@@ -260,8 +260,9 @@ public class ServerChunkCache extends ChunkSource {
             while (objectBidirectionalIterator.hasNext()) {
                 Entry<ChunkHolder> entry = objectBidirectionalIterator.next();
                 ChunkHolder chunkHolder = entry.getValue();
-                WorldChunk worldChunk = chunkHolder.m_7951067();
-                if (worldChunk != null) {
+                Optional<WorldChunk> optional = chunkHolder.m_6544019().getNow(ChunkHolder.f_2456820).left();
+                if (optional.isPresent()) {
+                    WorldChunk worldChunk = optional.get();
                     chunkHolder.sendChanges(worldChunk);
                     ChunkPos chunkPos = chunkHolder.getPos();
                     if (!this.f_0774654.m_5449505(chunkPos)) {

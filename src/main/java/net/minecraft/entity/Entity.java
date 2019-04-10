@@ -472,8 +472,8 @@ public abstract class Entity implements Nameable, CommandSource {
 
             this.world.m_6826177().pop();
             this.world.m_6826177().push("rest");
-            this.collidingHorizontally = vec3d.x != vec3d2.x || vec3d.z != vec3d2.z;
-            this.collidingVertically = vec3d.y != vec3d2.y;
+            this.collidingHorizontally = !MathHelper.m_9895934(vec3d.x, vec3d2.x) || !MathHelper.m_9895934(vec3d.z, vec3d2.z);
+            this.collidingVertically = !MathHelper.m_9895934(vec3d.y, vec3d2.y);
             this.onGround = this.collidingVertically && vec3d.y < 0.0;
             this.colliding = this.collidingHorizontally || this.collidingVertically;
             int i = MathHelper.floor(this.x);
@@ -1585,10 +1585,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     protected boolean m_9352417(C_7147563 c_7147563) {
-        C_9864909 c_9864909 = this.m_7463743(c_7147563);
-        Box box = this.getShape();
-        box = new Box(box.minX, box.minY, box.minZ, box.minX + c_9864909.f_1239645, box.minY + c_9864909.f_2243091, box.minZ + c_9864909.f_1239645);
-        return this.world.hasNoCollisions(this, box);
+        return this.world.hasNoCollisions(this, this.m_5131798(c_7147563));
     }
 
     public void yeetPassengers() {
@@ -2255,8 +2252,12 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.shape;
     }
 
-    public void setShape(Box box) {
-        this.shape = box;
+    protected Box m_5131798(C_7147563 c_7147563) {
+        C_9864909 c_9864909 = this.m_7463743(c_7147563);
+        float f = c_9864909.f_1239645 / 2.0F;
+        Vec3d vec3d = new Vec3d(this.x - f, this.y, this.z - f);
+        Vec3d vec3d2 = new Vec3d(this.x + f, this.y + c_9864909.f_2243091, this.z + f);
+        return new Box(vec3d, vec3d2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -2264,17 +2265,21 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getShape();
     }
 
-    protected float m_8288492(C_7147563 c_7147563, C_9864909 c_9864909) {
-        return c_9864909.f_2243091 * 0.85F;
+    public void setShape(Box box) {
+        this.shape = box;
     }
 
-    public final float getEyeHeight() {
-        return this.f_3220851;
+    protected float m_8288492(C_7147563 c_7147563, C_9864909 c_9864909) {
+        return c_9864909.f_2243091 * 0.85F;
     }
 
     @Environment(EnvType.CLIENT)
     public float m_9614935(C_7147563 c_7147563) {
         return this.m_8288492(c_7147563, this.m_7463743(c_7147563));
+    }
+
+    public final float getEyeHeight() {
+        return this.f_3220851;
     }
 
     public boolean replaceItem(int i, ItemStack itemStack) {

@@ -51,13 +51,13 @@ public class GameMenuScreen extends Screen {
                 98,
                 20,
                 I18n.translate("menu.sendFeedback"),
-                c_0818095x -> this.minecraft.openScreen(new ConfirmChatLinkScreen((bl, ix) -> {
+                c_0818095x -> this.minecraft.openScreen(new ConfirmChatLinkScreen(bl -> {
                     if (bl) {
                         Utils.getOS().openUri("https://aka.ms/snapshotfeedback?ref=game");
                     }
 
                     this.minecraft.openScreen(this);
-                }, "https://aka.ms/snapshotfeedback?ref=game", 0, true))
+                }, "https://aka.ms/snapshotfeedback?ref=game", true))
             )
         );
         this.addButton(
@@ -67,13 +67,13 @@ public class GameMenuScreen extends Screen {
                 98,
                 20,
                 I18n.translate("menu.reportBugs"),
-                c_0818095x -> this.minecraft.openScreen(new ConfirmChatLinkScreen((bl, ix) -> {
+                c_0818095x -> this.minecraft.openScreen(new ConfirmChatLinkScreen(bl -> {
                     if (bl) {
                         Utils.getOS().openUri("https://aka.ms/snapshotbugs?ref=game");
                     }
 
                     this.minecraft.openScreen(this);
-                }, "https://aka.ms/snapshotbugs?ref=game", 0, true))
+                }, "https://aka.ms/snapshotbugs?ref=game", true))
             )
         );
         this.addButton(

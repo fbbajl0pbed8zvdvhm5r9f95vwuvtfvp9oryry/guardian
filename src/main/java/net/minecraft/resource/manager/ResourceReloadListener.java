@@ -5,7 +5,7 @@ import java.util.concurrent.Executor;
 import net.minecraft.unmapped.C_5142493;
 
 public interface ResourceReloadListener {
-    CompletableFuture<Void> reload(
+    CompletableFuture<Void> m_2814469(
         ResourceReloadListener.C_4125937 c_4125937,
         ResourceManager resourceManager,
         C_5142493 c_5142493,

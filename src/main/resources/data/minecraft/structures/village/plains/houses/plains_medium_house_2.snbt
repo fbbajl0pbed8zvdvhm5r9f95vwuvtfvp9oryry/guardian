@@ -323,7 +323,7 @@
         {pos: [3, 1, 5], state: "minecraft:air"},
         {pos: [4, 1, 5], state: "minecraft:air"},
         {pos: [6, 1, 5], state: "minecraft:air"},
-        {pos: [0, 2, 5], state: "minecraft:air"},
+        {pos: [0, 2, 5], state: "minecraft:wall_torch{facing:west}"},
         {pos: [2, 2, 5], state: "minecraft:air"},
         {pos: [3, 2, 5], state: "minecraft:air"},
         {pos: [4, 2, 5], state: "minecraft:wall_torch{facing:west}"},
@@ -359,7 +359,7 @@
         {pos: [2, 2, 6], state: "minecraft:air"},
         {pos: [3, 2, 6], state: "minecraft:air"},
         {pos: [4, 2, 6], state: "minecraft:air"},
-        {pos: [6, 2, 6], state: "minecraft:air"},
+        {pos: [6, 2, 6], state: "minecraft:wall_torch{facing:east}"},
         {pos: [0, 3, 6], state: "minecraft:oak_slab{waterlogged:false,type:top}"},
         {pos: [2, 3, 6], state: "minecraft:air"},
         {pos: [3, 3, 6], state: "minecraft:air"},
@@ -379,7 +379,7 @@
         {pos: [3, 1, 7], state: "minecraft:air"},
         {pos: [4, 1, 7], state: "minecraft:air"},
         {pos: [6, 1, 7], state: "minecraft:air"},
-        {pos: [0, 2, 7], state: "minecraft:air"},
+        {pos: [0, 2, 7], state: "minecraft:wall_torch{facing:west}"},
         {pos: [2, 2, 7], state: "minecraft:air"},
         {pos: [3, 2, 7], state: "minecraft:air"},
         {pos: [4, 2, 7], state: "minecraft:wall_torch{facing:west}"},
@@ -574,6 +574,7 @@
         "minecraft:wall_torch{facing:west}",
         "minecraft:oak_door{hinge:right,half:lower,powered:false,facing:east,open:false}",
         "minecraft:oak_door{hinge:right,half:upper,powered:false,facing:east,open:false}",
+        "minecraft:wall_torch{facing:east}",
         "minecraft:oak_slab{waterlogged:false,type:top}"
     ]
 }

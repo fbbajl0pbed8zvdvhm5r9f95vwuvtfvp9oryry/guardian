@@ -1,6 +1,8 @@
 package net.minecraft.entity.ai.pathing;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -74,24 +76,20 @@ public class PathFinder {
             }
         }
 
-        return pathNode3 == pathNode ? null : this.buildPath(pathNode, pathNode3);
+        return pathNode3 == pathNode ? null : this.buildPath(pathNode3);
     }
 
-    private Path buildPath(PathNode pathNode, PathNode pathNode2) {
-        int i = 1;
+    private Path buildPath(PathNode pathNode) {
+        List<PathNode> list = Lists.newArrayList();
+        PathNode pathNode2 = pathNode;
+        list.add(0, pathNode2);
 
-        for (PathNode pathNode3 = pathNode2; pathNode3.prev != null; pathNode3 = pathNode3.prev) {
-            i++;
+        while (pathNode2.prev != null) {
+            pathNode2 = pathNode2.prev;
+            list.add(0, pathNode2);
         }
 
-        PathNode[] pathNodes = new PathNode[i];
-        PathNode var7 = pathNode2;
-
-        for (pathNodes[--i] = var7; var7.prev != null; pathNodes[--i] = var7) {
-            var7 = var7.prev;
-        }
-
-        return new Path(pathNodes);
+        return new Path(list);
     }
 }
 

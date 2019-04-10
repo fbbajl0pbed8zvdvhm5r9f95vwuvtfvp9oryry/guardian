@@ -101,7 +101,7 @@ public class GroundPathNavigation extends PathNavigation {
             for (int i = 0; i < this.path.length(); i++) {
                 PathNode pathNode = this.path.getNode(i);
                 if (this.world.hasSkyAccess(new BlockPos(pathNode.x, pathNode.y, pathNode.z))) {
-                    this.path.truncate(i - 1);
+                    this.path.truncate(i);
                     return;
                 }
             }

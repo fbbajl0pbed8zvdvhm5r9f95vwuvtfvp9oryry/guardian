@@ -54,6 +54,7 @@ public class ChunkHolder {
     private final C_5079592 f_5147223;
     private final ChunkHolder.C_5701759 f_3466690;
     private final ChunkHolder.C_0417715 f_4709506;
+    private boolean f_5781891;
 
     public ChunkHolder(ChunkPos chunkPos, int i, C_5079592 c_5079592, ChunkHolder.C_5701759 c_5701759, ChunkHolder.C_0417715 c_0417715) {
         this.pos = chunkPos;
@@ -268,6 +269,7 @@ public class ChunkHolder {
     protected void m_1911196(C_6792903 c_6792903) {
         ChunkStatus chunkStatus = m_6605507(this.f_0662022);
         ChunkStatus chunkStatus2 = m_6605507(this.f_6764509);
+        this.f_5781891 = this.f_5781891 | chunkStatus2.isAtLeast(ChunkStatus.FULL_CHUNK);
         boolean bl = this.f_0662022 <= C_6792903.f_6981430;
         boolean bl2 = this.f_6764509 <= C_6792903.f_6981430;
         ChunkHolder.C_7318955 c_7318955 = m_8368201(this.f_0662022);
@@ -334,6 +336,14 @@ public class ChunkHolder {
 
     public static ChunkHolder.C_7318955 m_8368201(int i) {
         return f_9328317[MathHelper.clamp(33 - i, 0, f_9328317.length - 1)];
+    }
+
+    public boolean m_1507625() {
+        return this.f_5781891;
+    }
+
+    public void m_9141331() {
+        this.f_5781891 = m_6605507(this.f_6764509).isAtLeast(ChunkStatus.FULL_CHUNK);
     }
 
     public interface C_0417715 {

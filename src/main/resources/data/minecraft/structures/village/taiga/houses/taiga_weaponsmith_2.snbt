@@ -46,7 +46,7 @@
         {pos: [2, 1, 6], state: "minecraft:spruce_log{axis:x}"},
         {pos: [3, 1, 6], state: "minecraft:spruce_log{axis:x}"},
         {pos: [4, 1, 6], state: "minecraft:spruce_log{axis:x}"},
-        {pos: [2, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [2, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [5, 0, 2], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/taiga/decor"}},
         {pos: [1, 0, 0], state: "minecraft:grass_path"},
         {pos: [3, 0, 0], state: "minecraft:grass_path"},

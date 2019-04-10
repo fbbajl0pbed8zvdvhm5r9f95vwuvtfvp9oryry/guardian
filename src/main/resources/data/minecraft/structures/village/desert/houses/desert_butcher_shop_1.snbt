@@ -106,7 +106,7 @@
         {pos: [6, 0, 7], state: "minecraft:cut_sandstone"},
         {pos: [7, 0, 7], state: "minecraft:cut_sandstone"},
         {pos: [3, 1, 1], state: "minecraft:smoker{lit:false,facing:south}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], RecipesUsedSize: 0s, id: "minecraft:smoker"}},
-        {pos: [0, 0, 3], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 0, 3], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [6, 0, 6], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/common/butcher_animals"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [0, 1, 0], state: "minecraft:air"},

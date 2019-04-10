@@ -2,7 +2,6 @@ package net.minecraft.world;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.mojang.datafixers.DataFixTypes;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.JsonOps;
@@ -20,6 +19,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.unmapped.C_2536913;
 import net.minecraft.unmapped.C_3264593;
 import net.minecraft.unmapped.C_4702610;
 import net.minecraft.util.Utils;
@@ -411,7 +411,7 @@ public class WorldData {
                     throw new NullPointerException("Fixer Upper not set inside LevelData, and the player tag is not upgraded.");
                 }
 
-                this.playerData = NbtUtils.fix(this.dataFixer, DataFixTypes.PLAYER, this.playerData, this.playerDataVersion);
+                this.playerData = NbtUtils.fix(this.dataFixer, C_2536913.f_3822165, this.playerData, this.playerDataVersion);
             }
 
             this.dimension = this.playerData.getInt("Dimension");

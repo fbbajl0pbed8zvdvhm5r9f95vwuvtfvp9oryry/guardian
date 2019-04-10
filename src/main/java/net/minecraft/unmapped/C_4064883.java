@@ -37,7 +37,7 @@ public class C_4064883<S> implements C_3804018 {
             executor2,
             resourceManager,
             list,
-            (c_4125937, resourceManagerx, resourceReloadListener, executor2x, executor3) -> resourceReloadListener.reload(
+            (c_4125937, resourceManagerx, resourceReloadListener, executor2x, executor3) -> resourceReloadListener.m_2814469(
                 c_4125937, resourceManagerx, C_0361706.f_8701212, C_0361706.f_8701212, executor, executor3
             ),
             completableFuture

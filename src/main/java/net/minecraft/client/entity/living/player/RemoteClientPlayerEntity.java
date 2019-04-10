@@ -93,9 +93,5 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
     public void sendMessage(Text text) {
         Minecraft.getInstance().gui.getChat().addMessage(text);
     }
-
-    @Override
-    protected void updatePlayerPose() {
-    }
 }
 

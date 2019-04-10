@@ -43,16 +43,9 @@ public abstract class RegionIo implements AutoCloseable {
     public NbtCompound m_3127405(ChunkPos chunkPos) throws IOException {
         RegionFile regionFile = this.getRegionFile(chunkPos);
 
-        NbtCompound nbtCompound;
         try (DataInputStream dataInputStream = regionFile.getChunkInputStream(chunkPos)) {
-            if (dataInputStream == null) {
-                return null;
-            }
-
-            nbtCompound = NbtIo.read(dataInputStream);
+            return dataInputStream == null ? null : NbtIo.read(dataInputStream);
         }
-
-        return nbtCompound;
     }
 
     protected void m_2859614(ChunkPos chunkPos, NbtCompound nbtCompound) throws IOException {

@@ -326,6 +326,11 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     @Override
+    protected boolean m_3191264(WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos) {
+        return worldAccess.getFluidState(blockPos).is(FluidTags.WATER);
+    }
+
+    @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
         if (!this.isMoving() && !damageSource.getMagic() && damageSource.getSource() instanceof LivingEntity) {
             LivingEntity livingEntity = (LivingEntity)damageSource.getSource();

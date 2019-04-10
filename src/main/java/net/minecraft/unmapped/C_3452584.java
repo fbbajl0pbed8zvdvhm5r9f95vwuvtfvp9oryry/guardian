@@ -76,7 +76,7 @@ public class C_3452584 {
             C_0124228 c_0124228 = EntityType.f_8836400.m_6566248(this.f_7561990, null, null, null, blockPos3, C_6558498.f_4367401, false, false);
             if (c_0124228 != null) {
                 for (int j = 0; j < 2; j++) {
-                    this.m_5914014(c_0124228, 8);
+                    this.m_5914014(c_0124228, 4);
                 }
 
                 this.f_7561990.getData().m_5042967(c_0124228.getUuid());

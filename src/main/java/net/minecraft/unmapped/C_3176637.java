@@ -34,7 +34,7 @@ public class C_3176637 extends C_4064883<C_3176637.C_5046762> {
                 AtomicLong atomicLong2 = new AtomicLong();
                 Profiler profiler = new Profiler(Utils.getTimeNanos(), () -> 0);
                 Profiler profiler2 = new Profiler(Utils.getTimeNanos(), () -> 0);
-                CompletableFuture<Void> completableFuturex = resourceReloadListener.reload(
+                CompletableFuture<Void> completableFuturex = resourceReloadListener.m_2814469(
                     c_4125937, resourceManagerx, profiler, profiler2, runnable -> executor2x.execute(() -> {
                         long l = Utils.getTimeNanos();
                         runnable.run();

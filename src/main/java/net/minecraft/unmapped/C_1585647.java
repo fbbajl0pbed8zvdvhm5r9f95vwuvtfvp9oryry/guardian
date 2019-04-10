@@ -315,6 +315,7 @@ public class C_1585647 extends Schema {
         schema.registerType(false, TypeReferences.OBJECTIVE, DSL::remainder);
         schema.registerType(false, TypeReferences.TEAM, DSL::remainder);
         schema.registerType(true, TypeReferences.UNTAGGED_SPAWNER, DSL::remainder);
+        schema.registerType(false, TypeReferences.f_7412863, DSL::remainder);
     }
 
     protected static <T> T m_3020681(Dynamic<T> dynamic, Map<String, String> map, String string) {

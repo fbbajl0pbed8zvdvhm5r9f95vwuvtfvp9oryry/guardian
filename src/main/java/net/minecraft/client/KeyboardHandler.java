@@ -12,6 +12,7 @@ import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.options.ChatOptionsScreen;
 import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.options.Option;
 import net.minecraft.command.argument.BlockStateParser;
@@ -23,6 +24,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_2847524;
 import net.minecraft.unmapped.C_5721836;
+import net.minecraft.unmapped.C_5751893;
 import net.minecraft.unmapped.C_8068111;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
@@ -284,9 +286,8 @@ public class KeyboardHandler {
                 this.debugCrashKeyReportedCount = 0L;
             }
 
-            GuiEventListener guiEventListener = this.minecraft.screen;
-            if (k == 1
-                && (!(this.minecraft.screen instanceof ControlsOptionsScreen) || ((ControlsOptionsScreen)guiEventListener).time <= Utils.getTimeMillis() - 20L)
+            C_5751893 c_5751893 = this.minecraft.screen;
+            if (k == 1 && (!(this.minecraft.screen instanceof ControlsOptionsScreen) || ((ControlsOptionsScreen)c_5751893).time <= Utils.getTimeMillis() - 20L)
                 )
              {
                 if (this.minecraft.options.fullscreenKey.matches(i, j)) {
@@ -310,28 +311,29 @@ public class KeyboardHandler {
                 }
             }
 
-            if (k != 0 && i == 66 && Screen.hasControlDown()) {
+            boolean bl = c_5751893 == null || !(c_5751893.getFocused() instanceof TextFieldWidget) || !((TextFieldWidget)c_5751893.getFocused()).m_4968487();
+            if (k != 0 && i == 66 && Screen.hasControlDown() && bl) {
                 Option.NARRATOR.m_3547969(this.minecraft.options, 1);
-                if (guiEventListener instanceof ChatOptionsScreen) {
-                    ((ChatOptionsScreen)guiEventListener).updateNarratorButtonText();
+                if (c_5751893 instanceof ChatOptionsScreen) {
+                    ((ChatOptionsScreen)c_5751893).updateNarratorButtonText();
                 }
 
-                if (guiEventListener instanceof C_8068111) {
-                    ((C_8068111)guiEventListener).m_7659085();
+                if (c_5751893 instanceof C_8068111) {
+                    ((C_8068111)c_5751893).m_7659085();
                 }
             }
 
-            if (guiEventListener != null) {
+            if (c_5751893 != null) {
                 boolean[] bls = new boolean[]{false};
                 Screen.wrapScreenError(() -> {
                     if (k != 1 && (k != 2 || !this.sendRepeatsToGui)) {
                         if (k == 0) {
-                            bls[0] = guiEventListener.keyReleased(i, j, m);
+                            bls[0] = c_5751893.keyReleased(i, j, m);
                         }
                     } else {
-                        bls[0] = guiEventListener.keyPressed(i, j, m);
+                        bls[0] = c_5751893.keyPressed(i, j, m);
                     }
-                }, "keyPressed event handler", guiEventListener.getClass().getCanonicalName());
+                }, "keyPressed event handler", c_5751893.getClass().getCanonicalName());
                 if (bls[0]) {
                     return;
                 }
@@ -355,20 +357,20 @@ public class KeyboardHandler {
                         this.minecraft.gameRenderer.disableShader();
                     }
 
-                    boolean bl = false;
+                    boolean bl2 = false;
                     if (this.minecraft.screen == null) {
                         if (i == 256) {
                             this.minecraft.pauseGame();
                         }
 
-                        bl = InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 292) && this.handleDebugKeys(i);
-                        this.handledDebugKey |= bl;
+                        bl2 = InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 292) && this.handleDebugKeys(i);
+                        this.handledDebugKey |= bl2;
                         if (i == 290) {
                             this.minecraft.options.hideGui = !this.minecraft.options.hideGui;
                         }
                     }
 
-                    if (bl) {
+                    if (bl2) {
                         KeyBinding.set(key, false);
                     } else {
                         KeyBinding.set(key, true);

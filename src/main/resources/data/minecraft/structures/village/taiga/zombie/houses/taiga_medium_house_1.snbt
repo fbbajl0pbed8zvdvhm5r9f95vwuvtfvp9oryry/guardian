@@ -224,7 +224,7 @@
         {pos: [3, 5, 3], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:spruce_planks", id: "minecraft:jigsaw", target_pool: "minecraft:village/taiga/zombie/villagers"}},
         {pos: [2, 6, 3], state: "minecraft:blue_bed{part:foot,facing:south,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [2, 6, 4], state: "minecraft:blue_bed{part:head,facing:south,occupied:false}", nbt: {id: "minecraft:bed"}},
-        {pos: [5, 3, 6], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [5, 3, 6], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [2, 0, 0], state: "minecraft:spruce_stairs{half:bottom,waterlogged:false,shape:straight,facing:west}"},
         {pos: [3, 0, 0], state: "minecraft:air"},
         {pos: [2, 1, 0], state: "minecraft:air"},

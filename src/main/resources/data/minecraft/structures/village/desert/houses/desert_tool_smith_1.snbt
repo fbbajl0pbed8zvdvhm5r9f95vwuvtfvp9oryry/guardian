@@ -344,7 +344,7 @@
         {pos: [6, 5, 8], state: "minecraft:smooth_sandstone"},
         {pos: [7, 5, 8], state: "minecraft:smooth_sandstone"},
         {pos: [7, 5, 1], state: "minecraft:chest{waterlogged:false,facing:south,type:single}", nbt: {Items: [], Lock: "", LootTable: "minecraft:chests/village/village_toolsmith", LootTableSeed: 0L, id: "minecraft:chest"}},
-        {pos: [0, 3, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 3, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [0, 3, 0], state: "minecraft:smooth_sandstone_stairs{half:bottom,waterlogged:false,shape:outer_left,facing:south}"},
         {pos: [1, 3, 0], state: "minecraft:smooth_sandstone_stairs{half:bottom,waterlogged:false,shape:straight,facing:south}"},
         {pos: [2, 3, 0], state: "minecraft:smooth_sandstone_stairs{half:bottom,waterlogged:false,shape:straight,facing:south}"},

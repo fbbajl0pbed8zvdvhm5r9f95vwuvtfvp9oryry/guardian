@@ -291,7 +291,9 @@ public class C_8254487 {
                     new Identifier("village/savanna/villagers"),
                     new Identifier("empty"),
                     ImmutableList.of(
-                        new Pair<>(new C_2328505("village/savanna/villagers/nitwit"), 1), new Pair<>(new C_2328505("village/savanna/villagers/unemployed"), 10)
+                        new Pair<>(new C_2328505("village/savanna/villagers/nitwit"), 1),
+                        new Pair<>(new C_2328505("village/savanna/villagers/baby"), 1),
+                        new Pair<>(new C_2328505("village/savanna/villagers/unemployed"), 10)
                     ),
                     C_6553606.C_2272876.f_0822411
                 )

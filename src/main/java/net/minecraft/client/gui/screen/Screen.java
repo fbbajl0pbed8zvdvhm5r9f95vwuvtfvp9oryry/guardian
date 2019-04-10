@@ -44,10 +44,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public abstract class Screen extends AbstractContainerEventHandler implements Widget, ConfirmationListener {
+public abstract class Screen extends AbstractContainerEventHandler implements Widget {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Set<String> ALLOWED_PROTOCOLS = Sets.newHashSet("http", "https");
-    protected static final int CONFIRM_URL_BUTTON_ID = 31102009;
     protected final Text title;
     protected final List<GuiEventListener> children = Lists.newArrayList();
     @Nullable
@@ -278,7 +277,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
 
                     if (this.minecraft.options.chatLinksPrompt) {
                         this.clickedLink = uRI;
-                        this.minecraft.openScreen(new ConfirmChatLinkScreen(this, clickEvent.getValue(), 31102009, false));
+                        this.minecraft.openScreen(new ConfirmChatLinkScreen(this::confirmLink, clickEvent.getValue(), false));
                     } else {
                         this.openLink(uRI);
                     }
@@ -377,16 +376,13 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         return true;
     }
 
-    @Override
-    public void confirmResult(boolean bl, int i) {
-        if (i == 31102009) {
-            if (bl) {
-                this.openLink(this.clickedLink);
-            }
-
-            this.clickedLink = null;
-            this.minecraft.openScreen(this);
+    private void confirmLink(boolean bl) {
+        if (bl) {
+            this.openLink(this.clickedLink);
         }
+
+        this.clickedLink = null;
+        this.minecraft.openScreen(this);
     }
 
     private void openLink(URI uRI) {

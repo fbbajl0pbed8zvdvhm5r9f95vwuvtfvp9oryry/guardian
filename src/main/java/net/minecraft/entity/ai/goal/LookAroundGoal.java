@@ -35,15 +35,7 @@ public class LookAroundGoal extends Goal {
     @Override
     public void tick() {
         this.lookTime--;
-        this.entity
-            .getLookControl()
-            .lookAt(
-                this.entity.x + this.deltaX,
-                this.entity.y + this.entity.getEyeHeight(),
-                this.entity.z + this.deltaZ,
-                this.entity.getMaxHeadRotation(),
-                this.entity.getLookPitchSpeed()
-            );
+        this.entity.getLookControl().m_8583289(this.entity.x + this.deltaX, this.entity.y + this.entity.getEyeHeight(), this.entity.z + this.deltaZ);
     }
 }
 

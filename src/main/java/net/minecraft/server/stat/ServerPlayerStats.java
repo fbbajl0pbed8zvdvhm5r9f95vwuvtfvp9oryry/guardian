@@ -8,7 +8,6 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonReader;
-import com.mojang.datafixers.DataFixTypes;
 import com.mojang.datafixers.DataFixer;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -30,6 +29,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.StatType;
+import net.minecraft.unmapped.C_2536913;
 import net.minecraft.util.Utils;
 import net.minecraft.util.registry.Registry;
 import org.apache.commons.io.FileUtils;
@@ -87,7 +87,7 @@ public class ServerPlayerStats extends PlayerStats {
                     nbtCompound.putInt("DataVersion", 1343);
                 }
 
-                nbtCompound = NbtUtils.fix(dataFixer, DataFixTypes.STATS, nbtCompound, nbtCompound.getInt("DataVersion"));
+                nbtCompound = NbtUtils.fix(dataFixer, C_2536913.f_2783063, nbtCompound, nbtCompound.getInt("DataVersion"));
                 if (nbtCompound.contains("stats", 10)) {
                     NbtCompound nbtCompound2 = nbtCompound.getCompound("stats");
 

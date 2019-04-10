@@ -964,7 +964,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     @Override
     protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
-        return c_9864909.f_2243091;
+        return c_9864909.f_2243091 * 0.95F;
     }
 
     public boolean hasArmorSlot() {

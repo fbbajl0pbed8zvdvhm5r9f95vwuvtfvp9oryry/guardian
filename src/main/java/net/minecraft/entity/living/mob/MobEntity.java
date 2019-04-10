@@ -668,8 +668,12 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        BlockPos blockPos = new BlockPos(this).down();
-        return c_6558498 == C_6558498.f_3372839 || worldAccess.getBlockState(blockPos).canSpawn(worldAccess, blockPos, this.getType());
+        return this.m_3191264(worldAccess, c_6558498, new BlockPos(this));
+    }
+
+    protected boolean m_3191264(WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos) {
+        BlockPos blockPos2 = blockPos.down();
+        return c_6558498 == C_6558498.f_3372839 || worldAccess.getBlockState(blockPos2).canSpawn(worldAccess, blockPos2, this.getType());
     }
 
     public boolean isUnobstructed(WorldView worldView) {
@@ -1057,6 +1061,12 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void m_5473890(int i) {
+        this.f_5986856 = i;
+        this.detachLeash(false, false);
+    }
+
     @Override
     public boolean startRiding(Entity entity, boolean bl) {
         boolean bl2 = super.startRiding(entity, bl);
@@ -1065,12 +1075,6 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         return bl2;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void m_5473890(int i) {
-        this.f_5986856 = i;
-        this.detachLeash(false, false);
     }
 
     private void readLeashNbt() {
