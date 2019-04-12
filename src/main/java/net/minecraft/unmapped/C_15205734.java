@@ -76,7 +76,7 @@ public class C_15205734 {
                             new C_15205734.C_87012579(StatusEffects.WEAKNESS, 140, 15),
                             new C_15205734.C_87012579(StatusEffects.BLINDNESS, 120, 15),
                             new C_15205734.C_87012579(StatusEffects.POISON, 280, 15),
-                            new C_15205734.C_87012579(StatusEffects.SATURATION, 160, 15)
+                            new C_15205734.C_87012579(StatusEffects.SATURATION, 7, 15)
                         },
                         5,
                         new C_15205734.C_45502249[]{

@@ -75,15 +75,13 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
             h = 0.0F;
         }
 
-        float j;
         if (!this.onGround && !(this.getHealth() <= 0.0F)) {
-            j = (float)Math.atan(-this.m_94091929().y * 0.2F) * 15.0F;
+            float j = (float)Math.atan(-this.m_94091929().y * 0.2F) * 15.0F;
         } else {
-            j = 0.0F;
+            float i = 0.0F;
         }
 
         this.bob = this.bob + (h - this.bob) * 0.4F;
-        this.tilt = this.tilt + (j - this.tilt) * 0.8F;
         this.world.m_29372137().push("push");
         this.pushAwayCollidingEntities();
         this.world.m_29372137().pop();

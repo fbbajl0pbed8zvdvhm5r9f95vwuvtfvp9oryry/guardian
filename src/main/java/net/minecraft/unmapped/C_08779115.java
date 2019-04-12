@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.entity.Entity;
@@ -33,6 +34,7 @@ import net.minecraft.server.world.ServerBossEvent;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -290,24 +292,26 @@ public class C_08779115 {
                         this.f_73429244++;
                     } else {
                         this.f_17663562 = C_08779115.C_67506433.VICTORY;
+
+                        for (UUID uUID : this.f_78023893) {
+                            Entity entity = this.f_13838785.getEntity(uUID);
+                            if (entity instanceof LivingEntity && !entity.isSpectator()) {
+                                LivingEntity livingEntity = (LivingEntity)entity;
+                                livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.HERO_OF_THE_VILLAGE, 48000, this.f_61407524 - 1));
+                                if (livingEntity instanceof ServerPlayerEntity) {
+                                    ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)livingEntity;
+                                    serverPlayerEntity.incrementStat(Stats.RAID_WIN);
+                                    CriterionTriggers.f_26524028.run(serverPlayerEntity);
+                                }
+                            }
+                        }
                     }
                 }
 
                 this.m_22698243();
             } else if (this.m_28392676()) {
                 this.f_23545829++;
-                boolean bl3 = this.m_96431520();
                 if (this.f_23545829 >= 600) {
-                    if (bl3) {
-                        for (UUID uUID : this.f_78023893) {
-                            Entity entity = this.f_13838785.getEntity(uUID);
-                            if (entity instanceof LivingEntity && !entity.isSpectator()) {
-                                LivingEntity livingEntity = (LivingEntity)entity;
-                                livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.HERO_OF_THE_VILLAGE, 48000, this.f_61407524 - 1));
-                            }
-                        }
-                    }
-
                     this.m_88767153();
                     return;
                 }
@@ -315,7 +319,7 @@ public class C_08779115 {
                 if (this.f_23545829 % 20 == 0) {
                     this.m_69762735();
                     this.f_77558025.setVisible(true);
-                    if (bl3) {
+                    if (this.m_96431520()) {
                         this.f_77558025.setProgress(0.0F);
                         this.f_77558025.setName(f_82927069);
                     } else {
@@ -529,7 +533,7 @@ public class C_08779115 {
             .m_29589006(BannerPattern.BORDER, DyeColor.BLACK)
             .m_85416984();
         nbtCompound.put("Patterns", nbtList);
-        itemStack.setHoverName(new TranslatableText("block.minecraft.illager_banner").setFormatting(Formatting.GOLD));
+        itemStack.setHoverName(new TranslatableText("block.minecraft.ominous_banner").setFormatting(Formatting.GOLD));
         return itemStack;
     }
 

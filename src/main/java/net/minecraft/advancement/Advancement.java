@@ -191,6 +191,12 @@ public class Advancement {
             return this;
         }
 
+        public Advancement.Builder m_18956229(
+            ItemStack itemStack, Text text, Text text2, @Nullable Identifier identifier, FrameType frameType, boolean bl, boolean bl2, boolean bl3
+        ) {
+            return this.info(new AdvancementInfo(itemStack, text, text2, identifier, frameType, bl, bl2, bl3));
+        }
+
         public Advancement.Builder info(
             ItemLike itemLike, Text text, Text text2, @Nullable Identifier identifier, FrameType frameType, boolean bl, boolean bl2, boolean bl3
         ) {

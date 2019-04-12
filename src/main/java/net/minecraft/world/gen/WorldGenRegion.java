@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -360,6 +362,7 @@ public class WorldGenRegion implements WorldAccess {
     public void m_92696259(@Nullable PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public BlockPos getSpawnPoint() {
         return this.world.getSpawnPoint();

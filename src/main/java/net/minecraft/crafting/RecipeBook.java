@@ -10,6 +10,7 @@ import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_15220194;
 import net.minecraft.unmapped.C_55596534;
+import net.minecraft.unmapped.C_85402711;
 
 public class RecipeBook {
     protected final Set<Identifier> recipes = Sets.newHashSet();
@@ -88,8 +89,10 @@ public class RecipeBook {
     public boolean isFilteringCraftable(AbstractRecipeMenu<?> abstractRecipeMenu) {
         if (abstractRecipeMenu instanceof C_55596534) {
             return this.furnaceFilteringCraftable;
+        } else if (abstractRecipeMenu instanceof C_15220194) {
+            return this.f_77016431;
         } else {
-            return abstractRecipeMenu instanceof C_15220194 ? this.f_77016431 : this.filteringCraftable;
+            return abstractRecipeMenu instanceof C_85402711 ? this.f_48442109 : this.filteringCraftable;
         }
     }
 

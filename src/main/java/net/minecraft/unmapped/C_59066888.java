@@ -138,7 +138,7 @@ public final class C_59066888 extends C_71862855<C_48904445.C_64117059, C_489044
                     if (chunkNibbleStorage4 != null) {
                         r = this.m_16781641(o, l, this.m_69599760(chunkNibbleStorage4, o));
                     } else {
-                        r = this.f_09061425.m_97771809(p) ? 15 : 0;
+                        r = this.f_09061425.m_97771809(p) ? 0 : 15;
                     }
 
                     if (j > r) {

@@ -41,7 +41,11 @@ public class C_36034722 extends LootItemFunction {
             int i = random.nextInt(this.f_68300758.size());
             Entry<StatusEffect, RandomNumberBounds> entry = Iterables.get(this.f_68300758.entrySet(), i);
             StatusEffect statusEffect = entry.getKey();
-            int j = entry.getValue().getInt(random) * 20;
+            int j = entry.getValue().getInt(random);
+            if (!statusEffect.isInstant()) {
+                j *= 20;
+            }
+
             SuspiciousStewItem.addEffectToItem(itemStack, statusEffect, j);
             return itemStack;
         } else {

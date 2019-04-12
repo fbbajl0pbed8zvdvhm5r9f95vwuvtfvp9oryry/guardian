@@ -29,7 +29,6 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -89,24 +88,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             }
         }
 
-        if (world.dimension.hasSpawnPoint() && world.getBiome(blockPos) != Biomes.HELL) {
-            if (blockState.get(OCCUPIED)) {
-                if (!this.m_17030718(world, blockPos)) {
-                    playerEntity.addMessage(new TranslatableText("block.minecraft.bed.occupied"), true);
-                    return true;
-                }
-
-                blockState = blockState.set(OCCUPIED, false);
-                world.setBlockState(blockPos, blockState, 4);
-            }
-
-            playerEntity.trySleep(blockPos).ifLeft(sleepAllowedStatus -> {
-                if (sleepAllowedStatus != null) {
-                    playerEntity.addMessage(sleepAllowedStatus.m_10075735(), true);
-                }
-            });
-            return true;
-        } else {
+        if (!world.dimension.hasSpawnPoint() || world.getBiome(blockPos) == Biomes.HELL) {
             world.removeBlock(blockPos, false);
             BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
             if (world.getBlockState(blockPos2).getBlock() == this) {
@@ -117,16 +99,17 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
                 null, DamageSource.m_11973270(), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0F, true, Explosion.C_95624445.DESTROY
             );
             return true;
+        } else if (blockState.get(OCCUPIED)) {
+            playerEntity.addMessage(new TranslatableText("block.minecraft.bed.occupied"), true);
+            return true;
+        } else {
+            playerEntity.trySleep(blockPos).ifLeft(sleepAllowedStatus -> {
+                if (sleepAllowedStatus != null) {
+                    playerEntity.addMessage(sleepAllowedStatus.m_10075735(), true);
+                }
+            });
+            return true;
         }
-    }
-
-    private boolean m_17030718(World world, BlockPos blockPos) {
-        return world.m_07436051(
-                LivingEntity.class,
-                new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 2, blockPos.getZ() + 1),
-                LivingEntity::isSleeping
-            )
-            .isEmpty();
     }
 
     @Override
@@ -216,12 +199,6 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean hasCustomMiningProgress(BlockState blockState) {
-        return true;
-    }
-
     @Nullable
     public static BlockPos getSpawnPoint(BlockView blockView, BlockPos blockPos, int i) {
         Direction direction = blockView.getBlockState(blockPos).get(FACING);
@@ -250,6 +227,12 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         }
 
         return null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean hasCustomMiningProgress(BlockState blockState) {
+        return true;
     }
 
     protected static boolean isValidSpawnPos(BlockView blockView, BlockPos blockPos) {
@@ -296,6 +279,11 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         }
     }
 
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
@@ -306,11 +294,6 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.offset(blockState.get(FACING), blockState.get(PART) == BedPart.HEAD ? 0 : 1);
         return MathHelper.hashCode(blockPos2.getX(), blockPos.getY(), blockPos2.getZ());
-    }
-
-    @Override
-    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
-        return false;
     }
 }
 

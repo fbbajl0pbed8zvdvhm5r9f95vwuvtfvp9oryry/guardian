@@ -142,8 +142,6 @@ public abstract class LivingEntity extends Entity {
     public float walkAnimationSpeed;
     public float walkAnimationProgress;
     public final int invulnerableTicks = 20;
-    public float lastTilt;
-    public float tilt;
     public final float f_26584770;
     public final float f_75186175;
     public float bodyYaw;
@@ -337,7 +335,6 @@ public abstract class LivingEntity extends Entity {
             this.extinguish();
         }
 
-        this.lastTilt = this.tilt;
         if (this.damagedTimer > 0) {
             this.damagedTimer--;
         }
@@ -1099,6 +1096,10 @@ public abstract class LivingEntity extends Entity {
 
             if (entity != null) {
                 entity.onKill(this);
+            }
+
+            if (this.isSleeping()) {
+                this.stopSleeping();
             }
 
             this.dead = true;

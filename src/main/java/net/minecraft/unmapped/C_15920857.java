@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.concurrent.atomic.AtomicBoolean;
 import javax.annotation.Nullable;
 import javax.sound.sampled.AudioFormat;
 import net.fabricmc.api.EnvType;
@@ -15,7 +16,7 @@ import org.lwjgl.openal.AL10;
 public class C_15920857 {
     private static final Logger f_38259739 = LogManager.getLogger();
     private final int f_78042809;
-    private boolean f_32450070;
+    private AtomicBoolean f_32450070 = new AtomicBoolean(true);
     private int f_09400308 = 16384;
     @Nullable
     private C_80178284 f_56494323;
@@ -29,12 +30,12 @@ public class C_15920857 {
 
     private C_15920857(int i) {
         this.f_78042809 = i;
-        this.f_32450070 = true;
     }
 
     public void m_34487499() {
-        if (this.f_32450070) {
+        if (this.f_32450070.compareAndSet(true, false)) {
             AL10.alSourceStop(this.f_78042809);
+            C_32052139.m_47589736("Stop");
             if (this.f_56494323 != null) {
                 try {
                     this.f_56494323.close();
@@ -48,7 +49,6 @@ public class C_15920857 {
 
             AL10.alDeleteSources(new int[]{this.f_78042809});
             C_32052139.m_47589736("Cleanup");
-            this.f_32450070 = false;
         }
     }
 
@@ -57,7 +57,7 @@ public class C_15920857 {
     }
 
     private int m_79789419() {
-        return AL10.alGetSourcei(this.f_78042809, 4112);
+        return !this.f_32450070.get() ? 4116 : AL10.alGetSourcei(this.f_78042809, 4112);
     }
 
     public void m_25952205() {
@@ -73,7 +73,10 @@ public class C_15920857 {
     }
 
     public void m_70591291() {
-        AL10.alSourceStop(this.f_78042809);
+        if (this.f_32450070.get()) {
+            AL10.alSourceStop(this.f_78042809);
+            C_32052139.m_47589736("Stop");
+        }
     }
 
     public boolean m_12456477() {

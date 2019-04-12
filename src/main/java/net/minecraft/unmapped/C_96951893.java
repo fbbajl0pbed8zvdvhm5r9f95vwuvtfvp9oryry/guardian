@@ -11,6 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.WorldData;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.HeightMap;
 
 public class C_96951893 {
@@ -73,6 +74,10 @@ public class C_96951893 {
         BlockPos blockPos2 = optional.orElse(blockPos);
         BlockPos blockPos3 = this.m_33504559(blockPos2, 48);
         if (blockPos3 != null) {
+            if (this.f_87752097.getBiome(blockPos3) == Biomes.VOID) {
+                return false;
+            }
+
             C_19852238 c_19852238 = EntityType.WANDERING_TRADER.m_27747205(this.f_87752097, null, null, null, blockPos3, C_31453009.EVENT, false, false);
             if (c_19852238 != null) {
                 for (int j = 0; j < 2; j++) {

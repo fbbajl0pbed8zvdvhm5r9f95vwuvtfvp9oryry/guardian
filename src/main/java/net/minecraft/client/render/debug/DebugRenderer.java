@@ -71,6 +71,23 @@ public class DebugRenderer {
         this.f_76302569 = new C_75775536(minecraft);
     }
 
+    public void m_92940973() {
+        this.pathfindingRenderer.m_04721891();
+        this.waterRenderer.m_04721891();
+        this.chunkBorderRenderer.m_04721891();
+        this.heightMapRenderer.m_04721891();
+        this.collisionRenderer.m_04721891();
+        this.blockUpdateRenderer.m_04721891();
+        this.caveRenderer.m_04721891();
+        this.structureRenderer.m_04721891();
+        this.skyLightRenderer.m_04721891();
+        this.worldGenAttemptRenderer.m_04721891();
+        this.solidFaceRenderer.m_04721891();
+        this.f_12526196.m_04721891();
+        this.f_15612677.m_04721891();
+        this.f_76302569.m_04721891();
+    }
+
     public boolean shouldRender() {
         return this.renderChunkBorders
             || this.renderPathfinding
@@ -237,6 +254,9 @@ public class DebugRenderer {
     @Environment(EnvType.CLIENT)
     public interface SimpleDebugRenderer {
         void render(long l);
+
+        default void m_04721891() {
+        }
     }
 }
 

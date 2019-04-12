@@ -16,6 +16,11 @@ public class C_75775536 implements DebugRenderer.SimpleDebugRenderer {
     private final Minecraft f_20419471;
     private final Map<Integer, List<C_75775536.C_52051088>> f_93644898 = Maps.newHashMap();
 
+    @Override
+    public void m_04721891() {
+        this.f_93644898.clear();
+    }
+
     public void m_41244966(int i, List<C_75775536.C_52051088> list) {
         this.f_93644898.put(i, list);
     }

@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class C_84763372<T extends C_39394311> extends Model<T> {
-    private final ModelPart f_98017839;
+    public final ModelPart f_98017839;
     private final ModelPart f_04750955;
     private final ModelPart f_59747623;
     private final ModelPart f_42069929;
@@ -83,11 +83,11 @@ public class C_84763372<T extends C_39394311> extends Model<T> {
             this.f_98017839.setPos(-1.0F, 16.5F + i, -3.0F);
         } else if (c_39394311.isSleeping()) {
             this.f_12938980.rotationZ = (float) (-Math.PI / 2);
-            this.f_12938980.setPos(0.0F, 19.0F + c_39394311.m_75739102(h), -6.0F);
+            this.f_12938980.setPos(0.0F, 21.0F + c_39394311.m_75739102(h), -6.0F);
             this.f_39178534.rotationX = (float) (-Math.PI * 5.0 / 6.0);
             if (this.isBaby) {
                 this.f_39178534.rotationX = -2.1816616F;
-                this.f_12938980.setPos(0.0F, 19.0F + c_39394311.m_75739102(h), -2.0F);
+                this.f_12938980.setPos(0.0F, 21.0F + c_39394311.m_75739102(h), -2.0F);
             }
 
             this.f_98017839.setPos(1.0F, 19.49F, -3.0F);
@@ -123,13 +123,13 @@ public class C_84763372<T extends C_39394311> extends Model<T> {
             GlStateManager.pushMatrix();
             float l = 0.75F;
             GlStateManager.scale(0.75F, 0.75F, 0.75F);
-            GlStateManager.translate(2.0F * k, 8.0F * k, 3.35F * k);
+            GlStateManager.translate(0.0F, 8.0F * k, 3.35F * k);
             this.f_98017839.render(k);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
             float m = 0.5F;
             GlStateManager.scale(0.5F, 0.5F, 0.5F);
-            GlStateManager.translate(2.0F * k, 24.0F * k, 0.0F);
+            GlStateManager.translate(0.0F, 24.0F * k, 0.0F);
             this.f_12938980.render(k);
             this.f_83207324.render(k);
             this.f_68801826.render(k);
@@ -150,6 +150,11 @@ public class C_84763372<T extends C_39394311> extends Model<T> {
 
     public void m_84915892(T c_39394311, float f, float g, float h, float i, float j, float k) {
         super.setup(c_39394311, f, g, h, i, j, k);
+        if (!c_39394311.isSleeping() && !c_39394311.m_38387856() && !c_39394311.m_58217862()) {
+            this.f_98017839.rotationX = j * (float) (Math.PI / 180.0);
+            this.f_98017839.rotationY = i * (float) (Math.PI / 180.0);
+        }
+
         if (c_39394311.isSleeping()) {
             this.f_98017839.rotationZ = MathHelper.cos(h * 0.027F) / 22.0F;
         }

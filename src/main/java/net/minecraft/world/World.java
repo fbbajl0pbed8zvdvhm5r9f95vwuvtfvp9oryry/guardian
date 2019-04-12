@@ -530,6 +530,10 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
     }
 
     public boolean addBlockEntity(BlockEntity blockEntity) {
+        if (this.isTickingBlockEntities) {
+            LOGGER.error("Adding block entity while ticking: {} @ {}", () -> Registry.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType()), blockEntity::getPos);
+        }
+
         boolean bl = this.blockEntities.add(blockEntity);
         if (bl && blockEntity instanceof Tickable) {
             this.tickingBlockEntities.add(blockEntity);

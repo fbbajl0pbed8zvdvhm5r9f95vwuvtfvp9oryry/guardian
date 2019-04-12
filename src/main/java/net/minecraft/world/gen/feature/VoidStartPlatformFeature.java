@@ -5,13 +5,21 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
 public class VoidStartPlatformFeature extends Feature<FlowerConfiguration> {
+    private static final BlockPos f_70507709 = new BlockPos(8, 3, 8);
+    private static final ChunkPos f_77025176 = new ChunkPos(f_70507709);
+
     public VoidStartPlatformFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
         super(function);
+    }
+
+    private static int m_55733978(int i, int j, int k, int l) {
+        return Math.max(Math.abs(i - k), Math.abs(j - l));
     }
 
     public boolean place(
@@ -21,22 +29,18 @@ public class VoidStartPlatformFeature extends Feature<FlowerConfiguration> {
         BlockPos blockPos,
         FlowerConfiguration flowerConfiguration
     ) {
-        BlockPos blockPos2 = worldAccess.getSpawnPoint();
-        int i = 16;
-        double d = blockPos2.squaredDistanceTo(blockPos.add(8, blockPos2.getY(), 8));
-        if (d > 1024.0) {
+        ChunkPos chunkPos = new ChunkPos(blockPos);
+        if (m_55733978(chunkPos.x, chunkPos.z, f_77025176.x, f_77025176.z) > 1) {
             return true;
         }
 
-        BlockPos blockPos3 = new BlockPos(blockPos2.getX() - 16, Math.max(blockPos2.getY(), 4) - 1, blockPos2.getZ() - 16);
-        BlockPos blockPos4 = new BlockPos(blockPos2.getX() + 16, Math.max(blockPos2.getY(), 4) - 1, blockPos2.getZ() + 16);
-        BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos3);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int j = blockPos.getZ(); j < blockPos.getZ() + 16; j++) {
-            for (int k = blockPos.getX(); k < blockPos.getX() + 16; k++) {
-                if (j >= blockPos3.getZ() && j <= blockPos4.getZ() && k >= blockPos3.getX() && k <= blockPos4.getX()) {
-                    mutable.set(k, mutable.getY(), j);
-                    if (blockPos2.getX() == k && blockPos2.getZ() == j) {
+        for (int i = chunkPos.getMinBlockPosZ(); i <= chunkPos.getMaxBlockPosZ(); i++) {
+            for (int j = chunkPos.getMinBlockPosX(); j <= chunkPos.getMaxBlockPosX(); j++) {
+                if (m_55733978(f_70507709.getX(), f_70507709.getZ(), j, i) <= 16) {
+                    mutable.set(j, f_70507709.getY(), i);
+                    if (mutable.equals(f_70507709)) {
                         worldAccess.setBlockState(mutable, Blocks.COBBLESTONE.defaultState(), 2);
                     } else {
                         worldAccess.setBlockState(mutable, Blocks.STONE.defaultState(), 2);

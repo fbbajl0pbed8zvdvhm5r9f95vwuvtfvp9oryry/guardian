@@ -23,8 +23,11 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_08779115;
 import net.minecraft.unmapped.C_14244240;
+import net.minecraft.unmapped.C_41742216;
 import net.minecraft.unmapped.C_63270582;
+import net.minecraft.unmapped.C_92011645;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
@@ -356,6 +359,38 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
             .rewards(AdvancementRewards.Builder.xp(85))
             .criterion("arbalistic", C_63270582.C_07911462.m_95969029(NumberPredicate.Ints.of(5)))
             .build(consumer, "adventure/arbalistic");
+        Advancement advancement17 = Advancement.Builder.create()
+            .parent(advancement)
+            .m_18956229(
+                C_08779115.f_23281850,
+                new TranslatableText("advancements.adventure.voluntary_exile.title"),
+                new TranslatableText("advancements.adventure.voluntary_exile.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                true
+            )
+            .criterion(
+                "voluntary_exile",
+                KilledTrigger.Instance.playerKilledEntity(EntityPredicate.Builder.create().m_39630675(C_41742216.f_00535522).m_16771517(C_92011645.f_96699644))
+            )
+            .build(consumer, "adventure/voluntary_exile");
+        Advancement advancement18 = Advancement.Builder.create()
+            .parent(advancement17)
+            .m_18956229(
+                C_08779115.f_23281850,
+                new TranslatableText("advancements.adventure.hero_of_the_village.title"),
+                new TranslatableText("advancements.adventure.hero_of_the_village.description"),
+                null,
+                FrameType.CHALLENGE,
+                true,
+                true,
+                true
+            )
+            .rewards(AdvancementRewards.Builder.xp(100))
+            .criterion("hero_of_the_village", LocationTrigger.Instance.m_98247558())
+            .build(consumer, "adventure/hero_of_the_village");
     }
 
     private Advancement.Builder addMobsToKill(Advancement.Builder builder) {

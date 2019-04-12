@@ -21,48 +21,35 @@ public class C_99373579 extends EntityRenderLayer<C_39394311, C_84763372<C_39394
         if (!itemStack.isEmpty()) {
             boolean bl = c_39394311.isSleeping();
             boolean bl2 = c_39394311.isBaby();
-            float m = -0.14F;
-            float n = -0.7F;
-            float o = 1.3F;
-            if (bl2) {
-                m = -0.01F;
-                o = 1.355F;
-                n = -0.37F;
-                if (c_39394311.m_51714212()) {
-                    o = 1.19F;
-                    n = -0.4F;
-                } else if (bl) {
-                    m = 0.55F;
-                    o = 1.5F;
-                    n = 0.125F;
-                } else if (c_39394311.m_16935265()) {
-                    m = -0.08F;
-                    o = 1.32F;
-                }
-            } else if (c_39394311.m_51714212()) {
-                o = 0.9F;
-                n = -0.52F;
-            } else if (bl) {
-                m = 0.6F;
-                n = 0.0F;
-                o = 1.5F;
-            } else if (c_39394311.m_16935265()) {
-                m = -0.225F;
-                o = 1.25F;
-            }
-
-            if (c_39394311.m_58217862()) {
-                o += c_39394311.m_75739102(h) / (bl2 ? 22 : 16);
-            }
-
             GlStateManager.pushMatrix();
-            GlStateManager.translate(m, o, n);
+            if (bl2) {
+                float m = 0.75F;
+                GlStateManager.scale(0.75F, 0.75F, 0.75F);
+                GlStateManager.translate(0.0F, 8.0F * l, 3.35F * l);
+            }
+
+            GlStateManager.translate(this.getModel().f_98017839.x / 16.0F, this.getModel().f_98017839.y / 16.0F, this.getModel().f_98017839.z / 16.0F);
+            float n = c_39394311.m_44641234(h) * (180.0F / (float)Math.PI);
+            GlStateManager.rotate(n, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotate(j, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(k, 1.0F, 0.0F, 0.0F);
+            if (c_39394311.isBaby()) {
+                if (bl) {
+                    GlStateManager.translate(0.4F, 0.26F, 0.15F);
+                } else {
+                    GlStateManager.translate(0.0F, 0.26F, -0.5F);
+                }
+            } else if (bl) {
+                GlStateManager.translate(0.46F, 0.26F, 0.22F);
+            } else {
+                GlStateManager.translate(0.05F, 0.3F, -0.5F);
+            }
+
             GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
             if (bl) {
                 GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
             }
 
-            GlStateManager.rotate(c_39394311.m_44641234(h) * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
             Minecraft.getInstance().getItemRenderer().renderItemInHand(itemStack, c_39394311, ModelTransformations.Type.GROUND, false);
             GlStateManager.popMatrix();
         }

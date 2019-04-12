@@ -35,7 +35,11 @@ public class C_10018021 extends C_87953623<LivingEntity> {
 
                 for (Direction direction : Direction.Plane.HORIZONTAL) {
                     if (bellBlock.m_91978877(
-                        serverWorld, blockState, serverWorld.getBlockEntity(blockPos), new BlockHitResult(new Vec3d(0.5, 0.5, 0.5), direction, blockPos, false)
+                        serverWorld,
+                        blockState,
+                        serverWorld.getBlockEntity(blockPos),
+                        new BlockHitResult(new Vec3d(0.5, 0.5, 0.5), direction, blockPos, false),
+                        null
                     )) {
                         break;
                     }

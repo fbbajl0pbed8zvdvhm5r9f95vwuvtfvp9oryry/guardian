@@ -190,6 +190,10 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
 
     public abstract int m_07203520(int i, int j, HeightMap.Type type);
 
+    public int m_43136814(int i, int j, HeightMap.Type type) {
+        return this.m_07203520(i, j, type);
+    }
+
     public int m_75724241(int i, int j, HeightMap.Type type) {
         return this.m_07203520(i, j, type) - 1;
     }

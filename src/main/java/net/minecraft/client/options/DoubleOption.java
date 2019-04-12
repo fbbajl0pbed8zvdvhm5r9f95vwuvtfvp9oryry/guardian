@@ -11,9 +11,9 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class DoubleOption extends Option {
-    private final float steps;
-    private final double minValue;
-    private double maxValue;
+    protected final float steps;
+    protected final double minValue;
+    protected double maxValue;
     private final Function<GameOptions, Double> getter;
     private final BiConsumer<GameOptions, Double> setter;
     private final BiFunction<GameOptions, DoubleOption, String> toString;

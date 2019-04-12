@@ -105,6 +105,7 @@ public class GameOptions {
     public boolean renderClouds = true;
     public boolean forceUnicodeFont;
     public boolean invertMouseY;
+    public boolean f_59695100;
     public boolean realmsNotifications = true;
     public boolean reducedDebugInfo;
     public boolean snooperEnabled = true;
@@ -548,6 +549,7 @@ public class GameOptions {
             printWriter.println("enableVsync:" + Option.ENABLE_VSYNC.m_23193452(this));
             printWriter.println("entityShadows:" + Option.ENTITY_SHADOWS.m_23193452(this));
             printWriter.println("forceUnicodeFont:" + Option.FORCE_UNICODE_FONT.m_23193452(this));
+            printWriter.println("discrete_mouse_scroll:" + Option.DISCRETE_MOUSE_SCROLL.m_23193452(this));
             printWriter.println("invertYMouse:" + Option.INVERT_MOUSE.m_23193452(this));
             printWriter.println("realmsNotifications:" + Option.REALMS_NOTIFICATIONS.m_23193452(this));
             printWriter.println("reducedDebugInfo:" + Option.REDUCED_DEBUG_INFO.m_23193452(this));

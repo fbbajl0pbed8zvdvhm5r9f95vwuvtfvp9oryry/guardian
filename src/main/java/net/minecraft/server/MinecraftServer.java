@@ -181,6 +181,8 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         new Thread(this, "Server thread"), thread -> thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable))
     );
     private long nextTickTime = Utils.getTimeMillis();
+    private long f_91369690;
+    private boolean f_71059040;
     @Environment(EnvType.CLIENT)
     private boolean hasIcon;
     private final ReloadableResourceManager resourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA, this.thread);
@@ -610,6 +612,8 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
                     this.profiler.push("tick");
                     this.tick(this::hasTimeLeft);
                     this.profiler.swap("nextTickWait");
+                    this.f_71059040 = true;
+                    this.f_91369690 = Math.max(Utils.getTimeMillis() + 20L, this.nextTickTime);
                     this.m_83688254();
                     this.profiler.pop();
                     this.profiler.stop();
@@ -650,7 +654,7 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
     }
 
     private boolean hasTimeLeft() {
-        return this.m_59088784() || Utils.getTimeMillis() < this.nextTickTime;
+        return this.m_59088784() || Utils.getTimeMillis() < (this.f_71059040 ? this.f_91369690 : this.nextTickTime);
     }
 
     protected void m_83688254() {
@@ -668,6 +672,12 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
 
     @Override
     public boolean runNextTask() {
+        boolean bl = this.m_11649563();
+        this.f_71059040 = bl;
+        return bl;
+    }
+
+    private boolean m_11649563() {
         if (super.runNextTask()) {
             return true;
         }
@@ -746,7 +756,7 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
             this.status.getPlayers().set(gameProfiles);
         }
 
-        if (this.ticks % 900 == 0) {
+        if (this.ticks % 6000 == 0) {
             LOGGER.debug("Autosave started");
             this.profiler.push("save");
             this.playerManager.saveAll();

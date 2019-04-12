@@ -512,15 +512,7 @@ public abstract class PlayerEntity extends LivingEntity {
             g = 0.0F;
         }
 
-        float i;
-        if (!this.onGround && !(this.getHealth() <= 0.0F)) {
-            i = (float)(Math.atan(-this.m_94091929().y * 0.2F) * 15.0);
-        } else {
-            i = 0.0F;
-        }
-
         this.bob = this.bob + (g - this.bob) * 0.4F;
-        this.tilt = this.tilt + (i - this.tilt) * 0.8F;
         if (this.getHealth() > 0.0F && !this.isSpectator()) {
             Box box;
             if (this.isRiding() && !this.getMount().removed) {
@@ -531,8 +523,8 @@ public abstract class PlayerEntity extends LivingEntity {
 
             List<Entity> list = this.world.getEntities(this, box);
 
-            for (int j = 0; j < list.size(); j++) {
-                Entity entity = list.get(j);
+            for (int i = 0; i < list.size(); i++) {
+                Entity entity = list.get(i);
                 if (!entity.removed) {
                     this.onEntityCollision(entity);
                 }

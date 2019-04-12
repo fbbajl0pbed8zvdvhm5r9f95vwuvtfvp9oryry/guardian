@@ -61,6 +61,7 @@ public interface WorldAccess extends EntityView, WorldView, C_97772630 {
 
     void onBlockChanged(BlockPos blockPos, Block block);
 
+    @Environment(EnvType.CLIENT)
     BlockPos getSpawnPoint();
 
     void playSound(@Nullable PlayerEntity playerEntity, BlockPos blockPos, SoundEvent soundEvent, SoundCategory soundCategory, float f, float g);

@@ -194,6 +194,10 @@ public class AdvancementInfo {
     private JsonObject iconToJson() {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("item", Registry.ITEM.getKey(this.icon.getItem()).toString());
+        if (this.icon.hasNbt()) {
+            jsonObject.addProperty("nbt", this.icon.getNbt().toString());
+        }
+
         return jsonObject;
     }
 }

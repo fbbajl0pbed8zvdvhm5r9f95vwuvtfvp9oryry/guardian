@@ -106,7 +106,7 @@ public class C_51272023 {
             StructureBox structureBox = c_11783614.getBounds();
             int j = (structureBox.maxX + structureBox.minX) / 2;
             int k = (structureBox.maxZ + structureBox.minZ) / 2;
-            int l = abstractChunkGenerator.m_75724241(j, k, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+            int l = abstractChunkGenerator.m_43136814(j, k, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
             c_11783614.move(0, l - (structureBox.minY + c_11783614.m_30064379()), 0);
             list.add(c_11783614);
             if (i > 0) {
@@ -215,10 +215,10 @@ public class C_51272023 {
                                         u = k + t;
                                     } else {
                                         if (m == -1) {
-                                            m = this.f_43372206.m_75724241(blockPos2.getX(), blockPos2.getZ(), HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+                                            m = this.f_43372206.m_43136814(blockPos2.getX(), blockPos2.getZ(), HeightMap.Type.WORLD_SURFACE_WORLDGEN);
                                         }
 
-                                        u = m + t;
+                                        u = m - s;
                                     }
 
                                     int w = u - r;
@@ -254,7 +254,7 @@ public class C_51272023 {
                                             bb = u + s;
                                         } else {
                                             if (m == -1) {
-                                                m = this.f_43372206.m_75724241(blockPos2.getX(), blockPos2.getZ(), HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+                                                m = this.f_43372206.m_43136814(blockPos2.getX(), blockPos2.getZ(), HeightMap.Type.WORLD_SURFACE_WORLDGEN);
                                             }
 
                                             bb = m + t / 2;

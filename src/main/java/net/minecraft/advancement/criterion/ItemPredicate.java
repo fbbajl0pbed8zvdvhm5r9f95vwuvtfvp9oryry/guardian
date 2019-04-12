@@ -15,6 +15,7 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.resource.Identifier;
@@ -223,6 +224,11 @@ public class ItemPredicate {
 
         public ItemPredicate.Builder withCount(NumberPredicate.Ints ints) {
             this.count = ints;
+            return this;
+        }
+
+        public ItemPredicate.Builder m_09833517(NbtCompound nbtCompound) {
+            this.nbt = new NbtPredicate(nbtCompound);
             return this;
         }
 

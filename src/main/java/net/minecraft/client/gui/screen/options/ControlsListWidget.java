@@ -21,7 +21,7 @@ public class ControlsListWidget extends ObjectListWidget<ControlsListWidget.C_73
     private int maxKeyNameLength;
 
     public ControlsListWidget(ControlsOptionsScreen controlsOptionsScreen, Minecraft minecraft) {
-        super(minecraft, controlsOptionsScreen.width + 45, controlsOptionsScreen.height, 63, controlsOptionsScreen.height - 32, 20);
+        super(minecraft, controlsOptionsScreen.width + 45, controlsOptionsScreen.height, 43, controlsOptionsScreen.height - 32, 20);
         this.parent = controlsOptionsScreen;
         KeyBinding[] keyBindings = ArrayUtils.clone(minecraft.options.keyBindings);
         Arrays.sort(keyBindings);

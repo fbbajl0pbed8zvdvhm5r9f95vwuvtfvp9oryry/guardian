@@ -79,6 +79,12 @@ public class Stats {
     public static final Identifier INTERACT_WITH_SMOKER = register("interact_with_smoker", StatFormatter.NUMBER);
     public static final Identifier INTERACT_WITH_LECTERN = register("interact_with_lectern", StatFormatter.NUMBER);
     public static final Identifier INTERACT_WITH_CAMPFIRE = register("interact_with_campfire", StatFormatter.NUMBER);
+    public static final Identifier INTERACT_WITH_CARTOGRAPHY_TABLE = register("interact_with_cartography_table", StatFormatter.NUMBER);
+    public static final Identifier INTERACT_WITH_LOOM = register("interact_with_loom", StatFormatter.NUMBER);
+    public static final Identifier INTERACT_WITH_STONECUTTER = register("interact_with_stonecutter", StatFormatter.NUMBER);
+    public static final Identifier BELL_RING = register("bell_ring", StatFormatter.NUMBER);
+    public static final Identifier RAID_TRIGGER = register("raid_trigger", StatFormatter.NUMBER);
+    public static final Identifier RAID_WIN = register("raid_win", StatFormatter.NUMBER);
 
     private static Identifier register(String string, StatFormatter statFormatter) {
         Identifier identifier = new Identifier(string);

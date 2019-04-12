@@ -9,6 +9,7 @@ import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_01279039;
 import net.minecraft.unmapped.C_01559903;
 import net.minecraft.util.Utils;
 
@@ -30,15 +31,12 @@ public class ControlsOptionsScreen extends Screen {
 
     @Override
     protected void init() {
-        int i = 0;
-
-        for (Option option : OPTIONS) {
-            int j = this.width / 2 - 155 + i % 2 * 160;
-            int k = 18 + 24 * (i >> 1);
-            this.addButton(option.createButton(this.minecraft.options, j, k, 150));
-            i++;
-        }
-
+        this.addButton(
+            new C_01559903(
+                this.width / 2 - 155, 18, 150, 20, I18n.translate("options.mouse_settings"), c_01559903 -> this.minecraft.openScreen(new C_01279039(this))
+            )
+        );
+        this.addButton(Option.AUTO_JUMP.createButton(this.minecraft.options, this.width / 2 - 155 + 160, 18, 150));
         this.controlsList = new ControlsListWidget(this, this.minecraft);
         this.children.add(this.controlsList);
         this.resetAllButton = this.addButton(

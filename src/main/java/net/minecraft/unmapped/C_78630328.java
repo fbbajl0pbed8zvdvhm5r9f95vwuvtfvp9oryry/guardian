@@ -56,7 +56,8 @@ public class C_78630328 extends InventoryMenu {
                 }
 
                 @Override
-                public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
+                public ItemStack removeItem(int i) {
+                    ItemStack itemStack = super.removeItem(i);
                     ItemStack itemStack2 = c_69568211.<ItemStack>m_25449637((world, blockPos) -> {
                         if (!C_78630328.this.f_64498454 && C_78630328.this.f_16226671.getItem(1).getItem() == Items.GLASS_PANE) {
                             ItemStack itemStack2x = FilledMapItem.m_14127415(world, C_78630328.this.f_54165467);
@@ -70,11 +71,16 @@ public class C_78630328 extends InventoryMenu {
                     }).orElse(itemStack);
                     this.inventory.removeItem(0, 1);
                     this.inventory.removeItem(1, 1);
-                    itemStack2.getItem().onResult(itemStack2, playerEntity.world, playerEntity);
+                    return itemStack2;
+                }
+
+                @Override
+                public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
+                    itemStack.getItem().onResult(itemStack, playerEntity.world, playerEntity);
                     c_69568211.m_37657725(
                         (world, blockPos) -> world.playSound(null, blockPos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundCategory.BLOCKS, 1.0F, 1.0F)
                     );
-                    return super.onItemRemoved(playerEntity, itemStack2);
+                    return super.onItemRemoved(playerEntity, itemStack);
                 }
             }
         );
@@ -125,9 +131,11 @@ public class C_78630328 extends InventoryMenu {
                     itemStack4 = itemStack.copy();
                     itemStack4.setSize(1);
                     itemStack4.getOrCreateNbt().putInt("map_scale_direction", 1);
+                    this.updateListeners();
                 } else if (item == Items.GLASS_PANE && !savedMapData.f_40964241) {
                     itemStack4 = itemStack.copy();
                     itemStack4.setSize(1);
+                    this.updateListeners();
                 } else {
                     if (item != Items.EMPTY_MAP) {
                         this.f_16226671.removeItemQuietly(2);
@@ -137,6 +145,7 @@ public class C_78630328 extends InventoryMenu {
 
                     itemStack4 = itemStack.copy();
                     itemStack4.setSize(2);
+                    this.updateListeners();
                 }
 
                 if (!ItemStack.matches(itemStack4, itemStack3)) {

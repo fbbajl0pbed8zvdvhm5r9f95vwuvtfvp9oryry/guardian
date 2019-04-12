@@ -402,11 +402,9 @@ public class GameRenderer implements AutoCloseable, C_75610005 {
             float g = playerEntity.walkDistance - playerEntity.lastWalkDistance;
             float h = -(playerEntity.walkDistance + g * f);
             float i = MathHelper.m_59757993(f, playerEntity.lastBob, playerEntity.bob);
-            float j = MathHelper.m_59757993(f, playerEntity.lastTilt, playerEntity.tilt);
             GlStateManager.translate(MathHelper.sin(h * (float) Math.PI) * i * 0.5F, -Math.abs(MathHelper.cos(h * (float) Math.PI) * i), 0.0F);
             GlStateManager.rotate(MathHelper.sin(h * (float) Math.PI) * i * 3.0F, 0.0F, 0.0F, 1.0F);
             GlStateManager.rotate(Math.abs(MathHelper.cos(h * (float) Math.PI - 0.2F) * i) * 5.0F, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotate(j, 1.0F, 0.0F, 0.0F);
         }
     }
 

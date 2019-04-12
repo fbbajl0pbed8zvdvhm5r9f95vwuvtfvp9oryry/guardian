@@ -43,7 +43,9 @@ public class VideoOptionsScreen extends Screen {
     @Override
     protected void init() {
         this.f_35071086 = this.options.mipmapLevels;
-        this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
+        this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25);
+        this.listWidget.m_82784223(Option.f_16117511);
+        this.listWidget.m_91865538(VIDEO_OPTIONS);
         this.children.add(this.listWidget);
         this.addButton(new C_01559903(this.width / 2 - 100, this.height - 27, 200, 20, I18n.translate("gui.done"), c_01559903 -> {
             this.minecraft.options.save();

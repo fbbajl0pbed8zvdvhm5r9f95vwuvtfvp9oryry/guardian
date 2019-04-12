@@ -36,7 +36,10 @@ public class BlockItem extends Item {
 
     @Override
     public InteractionResult useOn(ItemUseContext itemUseContext) {
-        return this.place(new BlockPlaceContext(itemUseContext));
+        InteractionResult interactionResult = this.place(new BlockPlaceContext(itemUseContext));
+        return interactionResult != InteractionResult.SUCCESS && this.m_12968870()
+            ? this.startUsing(itemUseContext.world, itemUseContext.player, itemUseContext.f_95126607).getResult()
+            : interactionResult;
     }
 
     public InteractionResult place(BlockPlaceContext blockPlaceContext) {

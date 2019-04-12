@@ -36,6 +36,14 @@ public class C_43995598 implements DebugRenderer.SimpleDebugRenderer {
         this.f_23036658 = minecraft;
     }
 
+    @Override
+    public void m_04721891() {
+        this.f_90893371.clear();
+        this.f_65039017.clear();
+        this.f_93707926.clear();
+        this.f_54173634 = null;
+    }
+
     public void m_41964044(C_43995598.C_49282059 c_49282059) {
         this.f_90893371.put(c_49282059.f_45801962, c_49282059);
     }

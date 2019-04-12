@@ -140,17 +140,16 @@ public abstract class Option {
             return d == 0.0 ? string + I18n.translate("options.off") : string + (int)d;
         }
     );
-    public static final DoubleOption MOUSE_WHEEL_SENSITIVITY = new DoubleOption(
+    public static final DoubleOption MOUSE_WHEEL_SENSITIVITY = new LogarithmicDoubleOption(
         "options.mouseWheelSensitivity",
-        1.0,
+        0.01,
         10.0,
-        0.5F,
+        0.01F,
         gameOptions -> gameOptions.discreteMouseScroll,
         (gameOptions, double_) -> gameOptions.discreteMouseScroll = double_,
         (gameOptions, doubleOption) -> {
             double d = doubleOption.m_33125844(doubleOption.m_45739383(gameOptions));
-            String string = doubleOption.getDisplayPrefix();
-            return d == 1.0 ? string + I18n.translate("options.mouseWheelSensitivity.default") : string + "+" + (int)d + "." + (int)(d * 10.0) % 10;
+            return doubleOption.getDisplayPrefix() + String.format("%.2f", doubleOption.m_12116496(d));
         }
     );
     public static final DoubleOption RENDER_DISTANCE = new DoubleOption(
@@ -267,6 +266,9 @@ public abstract class Option {
     );
     public static final BooleanOption CHAT_LINKS_PROMPT = new BooleanOption(
         "options.chat.links.prompt", gameOptions -> gameOptions.chatLinksPrompt, (gameOptions, boolean_) -> gameOptions.chatLinksPrompt = boolean_
+    );
+    public static final BooleanOption DISCRETE_MOUSE_SCROLL = new BooleanOption(
+        "options.discrete_mouse_scroll", gameOptions -> gameOptions.f_59695100, (gameOptions, boolean_) -> gameOptions.f_59695100 = boolean_
     );
     public static final BooleanOption ENABLE_VSYNC = new BooleanOption("options.vsync", gameOptions -> gameOptions.vsync, (gameOptions, boolean_) -> {
         gameOptions.vsync = boolean_;

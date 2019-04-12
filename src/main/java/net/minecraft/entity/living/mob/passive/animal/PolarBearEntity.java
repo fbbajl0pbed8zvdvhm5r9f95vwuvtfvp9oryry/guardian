@@ -121,7 +121,7 @@ public class PolarBearEntity extends AnimalEntity {
 
     protected void playWarningSound() {
         if (this.warningSoundCooldown <= 0) {
-            this.playSound(SoundEvents.ENTITY_POLAR_BEAR_WARNING, 1.0F, 1.0F);
+            this.playSound(SoundEvents.ENTITY_POLAR_BEAR_WARNING, 1.0F, this.getSoundPitch());
             this.warningSoundCooldown = 40;
         }
     }
