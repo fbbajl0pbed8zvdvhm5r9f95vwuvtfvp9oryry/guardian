@@ -15,7 +15,7 @@ public class C_7624804 implements C_1106167 {
     private final Runnable f_5102182;
 
     private C_7624804(BlockPos blockPos, C_4402181 c_4402181, int i, Runnable runnable) {
-        this.f_6353329 = blockPos;
+        this.f_6353329 = blockPos.immutable();
         this.f_7570001 = c_4402181;
         this.f_0468012 = i;
         this.f_5102182 = runnable;

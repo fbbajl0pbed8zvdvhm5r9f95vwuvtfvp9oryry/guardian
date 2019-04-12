@@ -82,6 +82,10 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
             return new LocationTrigger.Instance(CriterionTriggers.SLEPT_IN_BED.id, LocationPredicate.ANY);
         }
 
+        public static LocationTrigger.Instance m_4620089() {
+            return new LocationTrigger.Instance(CriterionTriggers.f_8733260.id, LocationPredicate.ANY);
+        }
+
         public boolean run(ServerWorld serverWorld, double d, double e, double f) {
             return this.location.matches(serverWorld, d, e, f);
         }

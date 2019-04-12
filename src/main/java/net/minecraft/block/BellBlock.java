@@ -15,6 +15,7 @@ import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
@@ -52,7 +53,9 @@ public class BellBlock extends BlockWithBlockEntity {
     @Override
     public void m_0997328(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
         if (entity instanceof AbstractArrowEntity) {
-            this.m_1510718(world, blockState, world.getBlockEntity(blockHitResult.getPos()), blockHitResult);
+            Entity entity2 = ((AbstractArrowEntity)entity).getEntity();
+            PlayerEntity playerEntity = entity2 instanceof PlayerEntity ? (PlayerEntity)entity2 : null;
+            this.m_1510718(world, blockState, world.getBlockEntity(blockHitResult.getPos()), blockHitResult, playerEntity);
         }
     }
 
@@ -60,10 +63,12 @@ public class BellBlock extends BlockWithBlockEntity {
     public boolean use(
         BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
-        return this.m_1510718(world, blockState, world.getBlockEntity(blockPos), blockHitResult);
+        return this.m_1510718(world, blockState, world.getBlockEntity(blockPos), blockHitResult, playerEntity);
     }
 
-    public boolean m_1510718(World world, BlockState blockState, @Nullable BlockEntity blockEntity, BlockHitResult blockHitResult) {
+    public boolean m_1510718(
+        World world, BlockState blockState, @Nullable BlockEntity blockEntity, BlockHitResult blockHitResult, @Nullable PlayerEntity playerEntity
+    ) {
         Direction direction = blockHitResult.getFace();
         BlockPos blockPos = blockHitResult.getPos();
         if (!world.isClient && blockEntity instanceof BellBlockEntity && this.m_3565588(blockState, direction, blockHitResult.getFacePos().y - blockPos.getY())
@@ -71,6 +76,10 @@ public class BellBlock extends BlockWithBlockEntity {
          {
             ((BellBlockEntity)blockEntity).onRing(direction);
             this.m_7270402(world, blockPos);
+            if (playerEntity != null) {
+                playerEntity.incrementStat(Stats.f_5954976);
+            }
+
             return true;
         } else {
             return true;

@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_3882954;
 import net.minecraft.unmapped.C_8710623;
 import net.minecraft.unmapped.C_9208451;
 
@@ -88,8 +89,10 @@ public class RecipeBook {
     public boolean isFilteringCraftable(AbstractRecipeMenu<?> abstractRecipeMenu) {
         if (abstractRecipeMenu instanceof C_9208451) {
             return this.furnaceFilteringCraftable;
+        } else if (abstractRecipeMenu instanceof C_8710623) {
+            return this.f_7001528;
         } else {
-            return abstractRecipeMenu instanceof C_8710623 ? this.f_7001528 : this.filteringCraftable;
+            return abstractRecipeMenu instanceof C_3882954 ? this.f_0518044 : this.filteringCraftable;
         }
     }
 

@@ -54,7 +54,7 @@ public class C_5167212 extends C_2956943<VillagerEntity> {
     protected void m_2832564(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         if (l > this.f_6574523 && this.f_4428429 != null) {
             villagerEntity.m_2916169().m_4814735(C_9625670.f_4659237, new C_8555533(this.f_4428429.m_3536034(), this.f_3852670, this.f_1126767));
-            this.f_6574523 = l + 40L;
+            this.f_6574523 = l + 100L;
         }
     }
 }

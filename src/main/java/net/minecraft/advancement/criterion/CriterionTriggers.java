@@ -42,6 +42,8 @@ public class CriterionTriggers {
     public static final ChanneledLightningTrigger CHANNELED_LIGHTNING = register(new ChanneledLightningTrigger());
     public static final C_1237358 f_9301516 = register(new C_1237358());
     public static final C_5020978 f_6240389 = register(new C_5020978());
+    public static final LocationTrigger f_8733260 = register(new LocationTrigger(new Identifier("hero_of_the_village")));
+    public static final LocationTrigger f_8927211 = register(new LocationTrigger(new Identifier("voluntary_exile")));
 
     private static <T extends CriterionTrigger<?>> T register(T criterionTrigger) {
         if (ALL.containsKey(criterionTrigger.getId())) {

@@ -11,6 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.WorldData;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.HeightMap;
 
 public class C_3452584 {
@@ -73,6 +74,10 @@ public class C_3452584 {
         BlockPos blockPos2 = optional.orElse(blockPos);
         BlockPos blockPos3 = this.m_8585504(blockPos2, 48);
         if (blockPos3 != null) {
+            if (this.f_7561990.getBiome(blockPos3) == Biomes.VOID) {
+                return false;
+            }
+
             C_0124228 c_0124228 = EntityType.f_8836400.m_6566248(this.f_7561990, null, null, null, blockPos3, C_6558498.f_4367401, false, false);
             if (c_0124228 != null) {
                 for (int j = 0; j < 2; j++) {

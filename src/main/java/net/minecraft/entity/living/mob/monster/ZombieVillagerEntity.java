@@ -275,10 +275,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
     public EntityData initialize(
         WorldAccess worldAccess, LocalDifficulty localDifficulty, C_6558498 c_6558498, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound
     ) {
-        if (c_6558498 == C_6558498.f_5005073 || c_6558498 == C_6558498.f_4580564 || c_6558498 == C_6558498.f_3372839) {
-            this.setProfession(this.m_4252004().m_1177841(C_7594746.m_9411193(worldAccess.getBiome(new BlockPos(this)))));
-        }
-
+        this.setProfession(this.m_4252004().m_1177841(C_7594746.m_9411193(worldAccess.getBiome(new BlockPos(this)))));
         return super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
     }
 

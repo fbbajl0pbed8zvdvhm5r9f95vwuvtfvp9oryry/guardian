@@ -5,6 +5,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.EmptyMenuProvider;
 import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_3067825;
@@ -30,6 +31,7 @@ public class LoomBlock extends HorizontalFacingBlock {
         }
 
         playerEntity.m_4386806(blockState.m_6834596(world, blockPos));
+        playerEntity.incrementStat(Stats.f_4594220);
         return true;
     }
 

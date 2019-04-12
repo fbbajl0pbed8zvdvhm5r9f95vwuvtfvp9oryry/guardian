@@ -33,8 +33,15 @@ public class C_3782396 implements C_1106167 {
 
     public <T> C_3782396(Runnable runnable, Dynamic<T> dynamic) {
         this.f_0746564 = runnable;
-        this.f_0731029 = dynamic.get("Valid").asBoolean(false);
-        dynamic.get("Records").asStream().forEach(dynamicx -> this.m_9169775(new C_7624804(dynamicx, runnable)));
+
+        try {
+            this.f_0731029 = dynamic.get("Valid").asBoolean(false);
+            dynamic.get("Records").asStream().forEach(dynamicx -> this.m_9169775(new C_7624804(dynamicx, runnable)));
+        } catch (Exception exception) {
+            f_0023897.error("Failed to load POI chunk", exception);
+            this.m_7545211();
+            this.f_0731029 = false;
+        }
     }
 
     public Stream<C_7624804> m_3823240(Predicate<C_4402181> predicate, C_6863048.C_8566788 c_8566788) {
@@ -116,8 +123,7 @@ public class C_3782396 implements C_1106167 {
     public void m_2272458(Consumer<BiConsumer<BlockPos, C_4402181>> consumer) {
         if (!this.f_0731029) {
             Short2ObjectMap<C_7624804> short2ObjectMap = new Short2ObjectOpenHashMap<>(this.f_0319469);
-            this.f_0319469.clear();
-            this.f_0350401.clear();
+            this.m_7545211();
             consumer.accept((blockPos, c_4402181) -> {
                 short s = SectionPos.blockToLocalPos(blockPos);
                 C_7624804 c_7624804 = short2ObjectMap.computeIfAbsent(s, i -> new C_7624804(blockPos, c_4402181, this.f_0746564));
@@ -126,6 +132,11 @@ public class C_3782396 implements C_1106167 {
             this.f_0731029 = true;
             this.f_0746564.run();
         }
+    }
+
+    private void m_7545211() {
+        this.f_0319469.clear();
+        this.f_0350401.clear();
     }
 }
 

@@ -12,6 +12,7 @@ import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.Item;
@@ -125,8 +126,11 @@ public class C_5741807 extends InventoryMenu {
         ItemStack itemStack2 = this.f_0600436.getItem(1);
         boolean bl = !itemStack.isEmpty() || !itemStack2.isEmpty();
         boolean bl2 = !itemStack.isEmpty() && !itemStack2.isEmpty();
-        if (bl) {
-            if (itemStack.getSize() > 1 || itemStack2.getSize() > 1) {
+        if (!bl) {
+            this.f_6771642.setItem(0, ItemStack.EMPTY);
+        } else {
+            boolean bl3 = !itemStack.isEmpty() && !itemStack.hasEnchantments() || !itemStack2.isEmpty() && !itemStack2.hasEnchantments();
+            if (itemStack.getSize() > 1 || itemStack2.getSize() > 1 || !bl2 && bl3) {
                 this.f_6771642.setItem(0, ItemStack.EMPTY);
                 this.updateListeners();
                 return;
@@ -158,14 +162,12 @@ public class C_5741807 extends InventoryMenu {
                     i = 2;
                 }
             } else {
-                boolean bl3 = !itemStack.isEmpty();
-                m = bl3 ? itemStack.getDamage() : itemStack2.getDamage();
-                itemStack3 = bl3 ? itemStack : itemStack2;
+                boolean bl4 = !itemStack.isEmpty();
+                m = bl4 ? itemStack.getDamage() : itemStack2.getDamage();
+                itemStack3 = bl4 ? itemStack : itemStack2;
             }
 
             this.f_6771642.setItem(0, this.m_5341441(itemStack3, m, i));
-        } else {
-            this.f_6771642.setItem(0, ItemStack.EMPTY);
         }
 
         this.updateListeners();
@@ -204,6 +206,12 @@ public class C_5741807 extends InventoryMenu {
         EnchantmentHelper.setEnchantments(map, itemStack2);
         if (itemStack2.getItem() == Items.ENCHANTED_BOOK && map.size() == 0) {
             itemStack2 = new ItemStack(Items.BOOK);
+        }
+
+        itemStack2.setRepairCost(0);
+
+        for (int k = 0; k < map.size(); k++) {
+            itemStack2.setRepairCost(AnvilMenu.m_3146049(itemStack2.getRepairCost()));
         }
 
         return itemStack2;

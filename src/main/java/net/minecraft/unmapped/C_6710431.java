@@ -669,6 +669,17 @@ public class C_6710431 extends AnimalEntity {
         return this.m_5358850().contains(uUID);
     }
 
+    @Override
+    protected void m_6911118(DamageSource damageSource) {
+        ItemStack itemStack = this.getEquipment(EquipmentSlot.MAIN_HAND);
+        if (!itemStack.isEmpty()) {
+            this.dropItem(itemStack);
+            this.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.EMPTY);
+        }
+
+        super.m_6911118(damageSource);
+    }
+
     public static boolean m_8485960(C_6710431 c_6710431, LivingEntity livingEntity) {
         double d = livingEntity.z - c_6710431.z;
         double e = livingEntity.x - c_6710431.x;
@@ -966,6 +977,7 @@ public class C_6710431 extends AnimalEntity {
 
             LivingEntity livingEntity = C_6710431.this.getAttackTarget();
             return livingEntity != null
+                && livingEntity.isAlive()
                 && C_6710431.f_0934442.test(livingEntity)
                 && C_6710431.this.squaredDistanceTo(livingEntity) > 36.0
                 && !C_6710431.this.m_5214707()

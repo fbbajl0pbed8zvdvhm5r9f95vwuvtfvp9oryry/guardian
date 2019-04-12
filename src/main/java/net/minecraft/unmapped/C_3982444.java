@@ -74,7 +74,7 @@ public class C_3982444 {
                             new C_3982444.C_3082853(StatusEffects.WEAKNESS, 140, 15),
                             new C_3982444.C_3082853(StatusEffects.BLINDNESS, 120, 15),
                             new C_3982444.C_3082853(StatusEffects.POISON, 280, 15),
-                            new C_3982444.C_3082853(StatusEffects.SATURATION, 160, 15)
+                            new C_3982444.C_3082853(StatusEffects.SATURATION, 7, 15)
                         },
                         5,
                         new C_3982444.C_6431897[]{

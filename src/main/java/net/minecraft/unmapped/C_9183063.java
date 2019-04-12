@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class C_9183063<T extends C_6710431> extends Model<T> {
-    private final ModelPart f_1547975;
+    public final ModelPart f_1547975;
     private final ModelPart f_3207963;
     private final ModelPart f_1983893;
     private final ModelPart f_2555857;
@@ -83,11 +83,11 @@ public class C_9183063<T extends C_6710431> extends Model<T> {
             this.f_1547975.setPos(-1.0F, 16.5F + i, -3.0F);
         } else if (c_6710431.isSleeping()) {
             this.f_4833096.rotationZ = (float) (-Math.PI / 2);
-            this.f_4833096.setPos(0.0F, 19.0F + c_6710431.m_3828221(h), -6.0F);
+            this.f_4833096.setPos(0.0F, 21.0F + c_6710431.m_3828221(h), -6.0F);
             this.f_5260967.rotationX = (float) (-Math.PI * 5.0 / 6.0);
             if (this.isBaby) {
                 this.f_5260967.rotationX = -2.1816616F;
-                this.f_4833096.setPos(0.0F, 19.0F + c_6710431.m_3828221(h), -2.0F);
+                this.f_4833096.setPos(0.0F, 21.0F + c_6710431.m_3828221(h), -2.0F);
             }
 
             this.f_1547975.setPos(1.0F, 19.49F, -3.0F);
@@ -123,13 +123,13 @@ public class C_9183063<T extends C_6710431> extends Model<T> {
             GlStateManager.pushMatrix();
             float l = 0.75F;
             GlStateManager.scalef(0.75F, 0.75F, 0.75F);
-            GlStateManager.translatef(2.0F * k, 8.0F * k, 3.35F * k);
+            GlStateManager.translatef(0.0F, 8.0F * k, 3.35F * k);
             this.f_1547975.render(k);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
             float m = 0.5F;
             GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-            GlStateManager.translatef(2.0F * k, 24.0F * k, 0.0F);
+            GlStateManager.translatef(0.0F, 24.0F * k, 0.0F);
             this.f_4833096.render(k);
             this.f_4735858.render(k);
             this.f_0303943.render(k);
@@ -150,6 +150,11 @@ public class C_9183063<T extends C_6710431> extends Model<T> {
 
     public void setup(T c_6710431, float f, float g, float h, float i, float j, float k) {
         super.setup(c_6710431, f, g, h, i, j, k);
+        if (!c_6710431.isSleeping() && !c_6710431.m_2799996() && !c_6710431.m_5214707()) {
+            this.f_1547975.rotationX = j * (float) (Math.PI / 180.0);
+            this.f_1547975.rotationY = i * (float) (Math.PI / 180.0);
+        }
+
         if (c_6710431.isSleeping()) {
             this.f_1547975.rotationZ = MathHelper.cos(h * 0.027F) / 22.0F;
         }

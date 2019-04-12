@@ -93,13 +93,14 @@ public class ItemEntity extends Entity {
 
             this.move(MoverType.SELF, this.m_9899189());
             boolean bl = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
-            if (bl || this.ticks % 25 == 0) {
+            int i = bl ? 2 : 40;
+            if (this.ticks % i == 0) {
                 if (this.world.getFluidState(new BlockPos(this)).is(FluidTags.LAVA)) {
                     this.m_3016726((this.random.nextFloat() - this.random.nextFloat()) * 0.2F, 0.2F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
                     this.playSound(SoundEvents.ENTITY_GENERIC_BURN, 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
                 }
 
-                if (!this.world.isClient) {
+                if (!this.world.isClient && this.m_9161409()) {
                     this.mergeWithNearbyItems();
                 }
             }
@@ -138,7 +139,8 @@ public class ItemEntity extends Entity {
     }
 
     private void mergeWithNearbyItems() {
-        List<ItemEntity> list = this.world.m_8025410(ItemEntity.class, this.getShape().grown(0.5, 0.0, 0.5));
+        List<ItemEntity> list = this.world
+            .m_1263396(ItemEntity.class, this.getShape().grown(0.5, 0.0, 0.5), itemEntityx -> itemEntityx != this && itemEntityx.m_9161409());
         if (!list.isEmpty()) {
             for (ItemEntity itemEntity : list) {
                 this.mergeWith(itemEntity);
@@ -146,51 +148,26 @@ public class ItemEntity extends Entity {
         }
     }
 
-    private boolean mergeWith(ItemEntity itemEntity) {
-        if (itemEntity == this) {
-            return false;
-        }
+    private boolean m_9161409() {
+        ItemStack itemStack = this.getItem();
+        return !this.isAlive() && this.pickUpDelay != 32767 && this.age != -32768 && this.age < 6000 && itemStack.getSize() < itemStack.getMaxSize();
+    }
 
-        if (!itemEntity.isAlive() || !this.isAlive()) {
-            return false;
-        }
-
-        if (this.pickUpDelay == 32767 || itemEntity.pickUpDelay == 32767) {
-            return false;
-        }
-
-        if (this.age != -32768 && itemEntity.age != -32768) {
-            ItemStack itemStack = this.getItem();
-            if (itemStack.getSize() == itemStack.getMaxSize()) {
-                return false;
+    private void mergeWith(ItemEntity itemEntity) {
+        ItemStack itemStack = this.getItem();
+        ItemStack itemStack2 = itemEntity.getItem();
+        if (itemStack2.getItem() == itemStack.getItem()) {
+            if (itemStack2.getSize() + itemStack.getSize() <= itemStack2.getMaxSize()) {
+                if (!(itemStack2.hasNbt() ^ itemStack.hasNbt())) {
+                    if (!itemStack2.hasNbt() || itemStack2.getNbt().equals(itemStack.getNbt())) {
+                        if (itemStack2.getSize() < itemStack.getSize()) {
+                            m_8631898(this, itemStack, itemEntity, itemStack2);
+                        } else {
+                            m_8631898(itemEntity, itemStack2, this, itemStack);
+                        }
+                    }
+                }
             }
-
-            ItemStack itemStack2 = itemEntity.getItem();
-            if (itemStack2.getItem() != itemStack.getItem()) {
-                return false;
-            }
-
-            if (itemStack2.getSize() + itemStack.getSize() > itemStack2.getMaxSize()) {
-                return false;
-            }
-
-            if (itemStack2.hasNbt() ^ itemStack.hasNbt()) {
-                return false;
-            }
-
-            if (itemStack2.hasNbt() && !itemStack2.getNbt().equals(itemStack.getNbt())) {
-                return false;
-            }
-
-            if (itemStack2.getSize() < itemStack.getSize()) {
-                m_8631898(this, itemStack, itemEntity, itemStack2);
-            } else {
-                m_8631898(itemEntity, itemStack2, this, itemStack);
-            }
-
-            return true;
-        } else {
-            return false;
         }
     }
 

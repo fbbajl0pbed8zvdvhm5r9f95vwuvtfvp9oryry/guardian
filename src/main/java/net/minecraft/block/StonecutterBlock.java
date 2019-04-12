@@ -9,6 +9,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.EmptyMenuProvider;
 import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.text.TranslatableText;
@@ -42,6 +43,7 @@ public class StonecutterBlock extends Block {
         BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         playerEntity.m_4386806(blockState.m_6834596(world, blockPos));
+        playerEntity.incrementStat(Stats.f_1262610);
         return true;
     }
 

@@ -26,7 +26,7 @@ public class CartographyTableBlock extends Block {
         BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         playerEntity.m_4386806(blockState.m_6834596(world, blockPos));
-        playerEntity.incrementStat(Stats.CRAFTING_TABLE_INTERACTIONS);
+        playerEntity.incrementStat(Stats.f_6769273);
         return true;
     }
 

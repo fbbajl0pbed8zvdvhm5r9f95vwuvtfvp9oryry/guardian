@@ -279,7 +279,7 @@ public class AnvilMenu extends InventoryMenu {
                 }
 
                 if (k != i || k == 0) {
-                    w = w * 2 + 1;
+                    w = m_3146049(w);
                 }
 
                 itemStack2.setRepairCost(w);
@@ -289,6 +289,10 @@ public class AnvilMenu extends InventoryMenu {
             this.resultInventory.setItem(0, itemStack2);
             this.updateListeners();
         }
+    }
+
+    public static int m_3146049(int i) {
+        return i * 2 + 1;
     }
 
     @Override

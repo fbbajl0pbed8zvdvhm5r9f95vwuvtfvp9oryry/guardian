@@ -418,21 +418,20 @@ public class WorldChunk implements ChunkAccess {
     public void addBlockEntity(BlockEntity blockEntity) {
         this.setBlockEntity(blockEntity.getPos(), blockEntity);
         if (this.loaded || this.world.isClient()) {
-            this.world.addBlockEntity(blockEntity);
+            this.world.setBlockEntity(blockEntity.getPos(), blockEntity);
         }
     }
 
     @Override
     public void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity) {
-        blockEntity.setWorld(this.world);
-        blockEntity.setPos(blockPos);
         if (this.getBlockState(blockPos).getBlock() instanceof BlockEntityProvider) {
-            if (this.blockEntities.containsKey(blockPos)) {
-                this.blockEntities.get(blockPos).markRemoved();
-            }
-
+            blockEntity.setWorld(this.world);
+            blockEntity.setPos(blockPos);
             blockEntity.cancelRemoval();
-            this.blockEntities.put(blockPos.immutable(), blockEntity);
+            BlockEntity blockEntity2 = this.blockEntities.put(blockPos.immutable(), blockEntity);
+            if (blockEntity2 != null && blockEntity2 != blockEntity) {
+                blockEntity2.markRemoved();
+            }
         }
     }
 

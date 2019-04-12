@@ -362,6 +362,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             }
         }
 
+        this.minecraft.debugRenderer.m_1944251();
         this.minecraft.player.resetPos();
         int i = loginS2CPacket.getEntityId();
         this.world.m_2455084(i, this.minecraft.player);

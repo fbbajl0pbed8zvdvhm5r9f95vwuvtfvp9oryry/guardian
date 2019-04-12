@@ -11,6 +11,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
@@ -127,7 +128,20 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof ShulkerBoxBlockEntity) {
-            ((ShulkerBoxBlockEntity)blockEntity).unpackLoot(playerEntity);
+            ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
+            if (!world.isClient && playerEntity.isCreative()) {
+                ItemStack itemStack = getItemForColor(this.getColor());
+                NbtCompound nbtCompound = shulkerBoxBlockEntity.saveNbt(new NbtCompound());
+                if (!nbtCompound.isEmpty()) {
+                    itemStack.addToNbt("BlockEntityTag", nbtCompound);
+                }
+
+                ItemEntity itemEntity = new ItemEntity(world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack);
+                itemEntity.setDefaultPickUpDelay();
+                world.addEntity(itemEntity);
+            } else {
+                shulkerBoxBlockEntity.unpackLoot(playerEntity);
+            }
         }
 
         super.beforeMinedByPlayer(world, blockPos, blockState, playerEntity);
@@ -233,7 +247,7 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         return InventoryMenu.getAnalogSignal((Inventory)world.getBlockEntity(blockPos));
     }
 
-    public static Block byColor(DyeColor dyeColor) {
+    public static Block byColor(@Nullable DyeColor dyeColor) {
         if (dyeColor == null) {
             return Blocks.SHULKER_BOX;
         }
@@ -301,12 +315,11 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
     }
 
-    public static ItemStack getItemForColor(DyeColor dyeColor) {
+    public static ItemStack getItemForColor(@Nullable DyeColor dyeColor) {
         return new ItemStack(byColor(dyeColor));
     }
 

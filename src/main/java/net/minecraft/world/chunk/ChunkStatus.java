@@ -14,7 +14,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.ChunkMap;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Utils;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.WorldGenRegion;
@@ -35,11 +34,6 @@ public class ChunkStatus {
         f_2258218,
         ChunkStatus.ChunkType.PROTO_CHUNK,
         (chunkStatus, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
-            if (!chunkAccess.getStatus().isAtLeast(m_8131443()) || !chunkAccess.updatesHeightMaps()) {
-                ChunkPos chunkPos = chunkAccess.getPos();
-                chunkMap.m_0306347(chunkPos, true);
-            }
-
             if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
                 if (serverWorld.getData().allowStructures()) {
                     abstractChunkGenerator.m_6100832(chunkAccess, abstractChunkGenerator, structureManager);
@@ -214,10 +208,6 @@ public class ChunkStatus {
         list.add(chunkStatus);
         Collections.reverse(list);
         return list;
-    }
-
-    private static ChunkStatus m_8131443() {
-        return LIGHTED;
     }
 
     public static ChunkStatus m_8278601(int i) {

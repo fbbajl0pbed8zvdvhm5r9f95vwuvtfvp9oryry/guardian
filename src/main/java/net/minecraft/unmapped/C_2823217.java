@@ -1033,7 +1033,7 @@ public class C_2823217 implements Consumer<BiConsumer<Identifier, LootTable.C_77
         );
         this.m_0222726(Blocks.SEA_GRASS, C_2823217::m_0796255);
         this.m_0222726(Blocks.VINE, C_2823217::m_0796255);
-        this.m_0222726(Blocks.TALL_SEAGRASS, C_2823217::m_0796255);
+        this.m_5825812(Blocks.TALL_SEAGRASS, m_0796255(Blocks.SEA_GRASS));
         this.m_5825812(Blocks.LARGE_FERN, m_0796255(Blocks.FERN));
         this.m_0222726(
             Blocks.TALL_GRASS,

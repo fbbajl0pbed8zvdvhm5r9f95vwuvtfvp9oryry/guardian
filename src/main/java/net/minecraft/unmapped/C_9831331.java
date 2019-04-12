@@ -8,11 +8,20 @@ import net.minecraft.advancement.criterion.ItemPredicate;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.item.Items;
 import net.minecraft.util.JsonUtils;
 
 public class C_9831331 {
     public static final C_9831331 f_3795035 = new C_9831331(
         ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY
+    );
+    public static final C_9831331 f_1943458 = new C_9831331(
+        ItemPredicate.Builder.item().of(Items.WHITE_BANNER).m_2504327(C_1227692.f_8524986.getNbt()).build(),
+        ItemPredicate.ANY,
+        ItemPredicate.ANY,
+        ItemPredicate.ANY,
+        ItemPredicate.ANY,
+        ItemPredicate.ANY
     );
     private final ItemPredicate f_7433706;
     private final ItemPredicate f_5593697;

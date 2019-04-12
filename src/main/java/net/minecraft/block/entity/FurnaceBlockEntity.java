@@ -437,19 +437,16 @@ public abstract class FurnaceBlockEntity extends InventoryBlockEntity implements
     }
 
     public void m_8719815(PlayerEntity playerEntity) {
-        if (!this.world.getGameRules().getBoolean("doLimitedCrafting")) {
-            List<Recipe<?>> list = Lists.newArrayList();
+        List<Recipe<?>> list = Lists.newArrayList();
 
-            for (Entry<Identifier, Integer> entry : this.usedRecipes.entrySet()) {
-                playerEntity.world.getCraftingManager().getRecipe(entry.getKey()).ifPresent(recipe -> {
-                    list.add((Recipe<?>)recipe);
-                    m_9691256(playerEntity, entry.getValue(), ((SmeltingRecipe)recipe).getXp());
-                });
-            }
-
-            playerEntity.unlockRecipes(list);
+        for (Entry<Identifier, Integer> entry : this.usedRecipes.entrySet()) {
+            playerEntity.world.getCraftingManager().getRecipe(entry.getKey()).ifPresent(recipe -> {
+                list.add((Recipe<?>)recipe);
+                m_9691256(playerEntity, entry.getValue(), ((SmeltingRecipe)recipe).getXp());
+            });
         }
 
+        playerEntity.unlockRecipes(list);
         this.usedRecipes.clear();
     }
 

@@ -18,11 +18,11 @@ public class C_1255463 {
             case 40961:
                 return "Invalid name parameter.";
             case 40962:
-                return "Invalid parameter.";
-            case 40963:
                 return "Invalid enumerated parameter value.";
+            case 40963:
+                return "Invalid parameter parameter value.";
             case 40964:
-                return "Illegal call.";
+                return "Invalid operation.";
             case 40965:
                 return "Unable to allocate memory.";
             default:

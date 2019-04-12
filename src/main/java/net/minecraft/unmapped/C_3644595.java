@@ -55,7 +55,8 @@ public class C_3644595 extends InventoryMenu {
             }
 
             @Override
-            public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
+            public ItemStack removeItem(int i) {
+                ItemStack itemStack = super.removeItem(i);
                 ItemStack itemStack2 = c_3672670.<ItemStack>m_0386374((world, blockPos) -> {
                     if (!C_3644595.this.f_3481345 && C_3644595.this.f_6105688.getItem(1).getItem() == Items.GLASS_PANE) {
                         ItemStack itemStack2x = FilledMapItem.m_9141412(world, C_3644595.this.f_8595991);
@@ -69,9 +70,14 @@ public class C_3644595 extends InventoryMenu {
                 }).orElse(itemStack);
                 this.inventory.removeItem(0, 1);
                 this.inventory.removeItem(1, 1);
-                itemStack2.getItem().onResult(itemStack2, playerEntity.world, playerEntity);
+                return itemStack2;
+            }
+
+            @Override
+            public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
+                itemStack.getItem().onResult(itemStack, playerEntity.world, playerEntity);
                 c_3672670.m_1622027((world, blockPos) -> world.playSound(null, blockPos, SoundEvents.f_3013288, SoundCategory.BLOCKS, 1.0F, 1.0F));
-                return super.onItemRemoved(playerEntity, itemStack2);
+                return super.onItemRemoved(playerEntity, itemStack);
             }
         });
 
@@ -121,9 +127,11 @@ public class C_3644595 extends InventoryMenu {
                     itemStack4 = itemStack.copy();
                     itemStack4.setSize(1);
                     itemStack4.getOrCreateNbt().putInt("map_scale_direction", 1);
+                    this.updateListeners();
                 } else if (item == Items.GLASS_PANE && !savedMapData.f_7296612) {
                     itemStack4 = itemStack.copy();
                     itemStack4.setSize(1);
+                    this.updateListeners();
                 } else {
                     if (item != Items.EMPTY_MAP) {
                         this.f_6105688.removeItemQuietly(2);
@@ -133,6 +141,7 @@ public class C_3644595 extends InventoryMenu {
 
                     itemStack4 = itemStack.copy();
                     itemStack4.setSize(2);
+                    this.updateListeners();
                 }
 
                 if (!ItemStack.matches(itemStack4, itemStack3)) {

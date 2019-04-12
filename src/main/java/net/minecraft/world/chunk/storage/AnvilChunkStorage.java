@@ -103,7 +103,6 @@ public class AnvilChunkStorage {
         boolean bl2 = world.getDimension().hasSkyLight();
         ChunkSource chunkSource = world.getChunkSource();
         C_5079592 c_5079592 = chunkSource.m_4366730();
-        c_5079592.m_0306347(chunkPos, true);
 
         for (int l = 0; l < nbtList.size(); l++) {
             NbtCompound nbtCompound3 = nbtList.getCompound(l);

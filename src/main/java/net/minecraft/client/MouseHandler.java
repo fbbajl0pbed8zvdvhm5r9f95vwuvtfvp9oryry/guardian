@@ -114,7 +114,7 @@ public class MouseHandler {
 
     private void onScroll(long l, double d, double e) {
         if (l == Minecraft.getInstance().window.getWindow()) {
-            double f = e * this.minecraft.options.discreteMouseScroll;
+            double f = (this.minecraft.options.f_0863510 ? Math.signum(e) : e) * this.minecraft.options.discreteMouseScroll;
             if (this.minecraft.overlay == null) {
                 if (this.minecraft.screen != null) {
                     double g = this.xpos * this.minecraft.window.getGuiScaledWidth() / this.minecraft.window.getScreenWidth();
