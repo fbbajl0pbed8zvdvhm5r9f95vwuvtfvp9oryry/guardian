@@ -156,6 +156,8 @@ public class C_84763372<T extends C_39394311> extends Model<T> {
         }
 
         if (c_39394311.isSleeping()) {
+            this.f_98017839.rotationX = 0.0F;
+            this.f_98017839.rotationY = (float) (-Math.PI * 2.0 / 3.0);
             this.f_98017839.rotationZ = MathHelper.cos(h * 0.027F) / 22.0F;
         }
 

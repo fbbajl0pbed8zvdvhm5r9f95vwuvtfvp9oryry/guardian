@@ -5,6 +5,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.EmptyMenuProvider;
 import net.minecraft.inventory.menu.NamedMenuProvider;
@@ -61,6 +62,16 @@ public class StonecutterBlock extends Block {
     }
 
     @Override
+    public boolean isCube(BlockState blockState) {
+        return true;
+    }
+
+    @Override
+    public boolean hasAmbientOcclusion(BlockState blockState) {
+        return true;
+    }
+
+    @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.MODEL;
     }
@@ -83,6 +94,11 @@ public class StonecutterBlock extends Block {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
+    }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        return false;
     }
 }
 

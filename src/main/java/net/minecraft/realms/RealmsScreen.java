@@ -170,7 +170,11 @@ public abstract class RealmsScreen extends RealmsGuiEventListener implements Rea
     }
 
     public RealmsEditBox m_97368964(int i, int j, int k, int l, int m) {
-        return new RealmsEditBox(i, j, k, l, m);
+        return this.m_25568068(i, j, k, l, m, "");
+    }
+
+    public RealmsEditBox m_25568068(int i, int j, int k, int l, int m, String string) {
+        return new RealmsEditBox(i, j, k, l, m, string);
     }
 
     @Override

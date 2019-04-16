@@ -39,7 +39,7 @@ public class SelectWorldScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.f_33034138 = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 22, 200, 20, this.f_33034138);
+        this.f_33034138 = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 22, 200, 20, this.f_33034138, I18n.translate("selectWorld.search"));
         this.f_33034138.setResponder(string -> this.worldList.load(() -> string, false));
         this.worldList = new WorldSelectionList(
             this, this.minecraft, this.width, this.height, 48, this.height - 64, 36, () -> this.f_33034138.getText(), this.worldList

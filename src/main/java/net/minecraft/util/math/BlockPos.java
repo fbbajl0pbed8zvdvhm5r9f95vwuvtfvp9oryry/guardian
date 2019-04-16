@@ -79,11 +79,6 @@ public class BlockPos extends Vec3i implements C_32694969 {
         return toLong(parseX(l) + i, parseY(l) + j, parseZ(l) + k);
     }
 
-    public static boolean m_78903109(long l) {
-        int i = parseY(l);
-        return i < 0 || i >= 256;
-    }
-
     public static int parseX(long l) {
         return (int)(l << 64 - SIZE_Y - OFFSET_X >> 64 - OFFSET_X);
     }
@@ -217,6 +212,17 @@ public class BlockPos extends Vec3i implements C_32694969 {
 
     public static Iterable<BlockPos> iterateRegion(BlockPos blockPos, BlockPos blockPos2) {
         return iterateRegion(
+            Math.min(blockPos.getX(), blockPos2.getX()),
+            Math.min(blockPos.getY(), blockPos2.getY()),
+            Math.min(blockPos.getZ(), blockPos2.getZ()),
+            Math.max(blockPos.getX(), blockPos2.getX()),
+            Math.max(blockPos.getY(), blockPos2.getY()),
+            Math.max(blockPos.getZ(), blockPos2.getZ())
+        );
+    }
+
+    public static Stream<BlockPos> m_67375459(BlockPos blockPos, BlockPos blockPos2) {
+        return m_48143730(
             Math.min(blockPos.getX(), blockPos2.getX()),
             Math.min(blockPos.getY(), blockPos2.getY()),
             Math.min(blockPos.getZ(), blockPos2.getZ()),

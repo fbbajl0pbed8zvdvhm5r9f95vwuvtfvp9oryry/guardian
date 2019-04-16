@@ -100,7 +100,7 @@ public class EditWorldScreen extends Screen {
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
         WorldData worldData = worldStorageSource.needsConversion(this.worldName);
         String string = worldData == null ? "" : worldData.getName();
-        this.searchField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 53, 200, 20);
+        this.searchField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 53, 200, 20, I18n.translate("selectWorld.enterName"));
         this.searchField.setText(string);
         this.searchField.setResponder(stringx -> this.f_70498418.active = !stringx.trim().isEmpty());
         this.children.add(this.searchField);

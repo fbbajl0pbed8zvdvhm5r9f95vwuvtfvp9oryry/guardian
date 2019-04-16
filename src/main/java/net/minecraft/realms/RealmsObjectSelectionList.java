@@ -25,6 +25,14 @@ public abstract class RealmsObjectSelectionList extends RealmsGuiEventListener {
         this.f_87644393.m_95536423(i);
     }
 
+    public void m_15192806() {
+        this.f_87644393.m_46348979();
+    }
+
+    public boolean m_46965097(RealmListEntry realmListEntry) {
+        return this.f_87644393.m_49998955(realmListEntry);
+    }
+
     public int m_01007253() {
         return this.f_87644393.m_52289502();
     }

@@ -10,8 +10,8 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 public class RealmsEditBox extends RealmsGuiEventListener {
     private final TextFieldWidget proxy;
 
-    public RealmsEditBox(int i, int j, int k, int l, int m) {
-        this.proxy = new TextFieldWidget(Minecraft.getInstance().textRenderer, j, k, l, m);
+    public RealmsEditBox(int i, int j, int k, int l, int m, String string) {
+        this.proxy = new TextFieldWidget(Minecraft.getInstance().textRenderer, j, k, l, m, null, string);
     }
 
     public String m_22283783() {
@@ -42,7 +42,7 @@ public class RealmsEditBox extends RealmsGuiEventListener {
     }
 
     public boolean m_24699723() {
-        return this.proxy.isFocused();
+        return this.proxy.m_17837825();
     }
 
     @Override

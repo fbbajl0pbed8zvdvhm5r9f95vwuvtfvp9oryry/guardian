@@ -154,6 +154,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
     public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world, C_21963375 c_21963375) {
         super(entityType, world);
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
+        this.getNavigation().setCanFloat(true);
         this.setCanPickupLoot(true);
         this.setProfession(this.m_18826860().m_58774715(c_21963375).m_68879866(C_12106340.NONE));
         this.f_97351903 = this.m_00351985(new Dynamic<>(NbtOps.INSTANCE, new NbtCompound()));
@@ -195,7 +196,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         c_51222497.m_98448079(
             C_39532271.MEET, C_48784713.m_32727224(c_12106340, f), ImmutableSet.of(Pair.of(C_72847347.MEETING_POINT, C_10635490.VALUE_PRESENT))
         );
-        c_51222497.m_98448079(C_39532271.REST, C_48784713.m_26060570(c_12106340, f), ImmutableSet.of(Pair.of(C_72847347.HOME, C_10635490.VALUE_PRESENT)));
+        c_51222497.m_10747250(C_39532271.REST, C_48784713.m_26060570(c_12106340, f));
         c_51222497.m_10747250(C_39532271.IDLE, C_48784713.m_66036259(c_12106340, f));
         c_51222497.m_10747250(C_39532271.PANIC, C_48784713.m_73287206(c_12106340, f));
         c_51222497.m_10747250(C_39532271.PRE_RAID, C_48784713.m_03832502(c_12106340, f));
@@ -286,12 +287,16 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
             return super.interactMob(playerEntity, interactionHand);
         }
 
+        boolean bl2 = this.getOffers().isEmpty();
         if (interactionHand == InteractionHand.MAIN_HAND) {
+            if (bl2) {
+                this.m_66934348();
+            }
+
             playerEntity.incrementStat(Stats.TALKED_TO_VILLAGER);
         }
 
-        if (this.getOffers().isEmpty()) {
-            this.m_66934348();
+        if (bl2) {
             return super.interactMob(playerEntity, interactionHand);
         }
 

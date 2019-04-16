@@ -67,7 +67,7 @@ public class CreateWorldScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.displayNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
+        this.displayNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20, I18n.translate("selectWorld.enterName"));
         this.displayNameField.setText(this.worldName);
         this.displayNameField.setResponder(string -> {
             this.worldName = string;
@@ -112,7 +112,7 @@ public class CreateWorldScreen extends Screen {
 
             this.updateSettingsLabels();
         }));
-        this.seedField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
+        this.seedField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20, I18n.translate("selectWorld.enterSeed"));
         this.seedField.setText(this.seed);
         this.seedField.setResponder(string -> this.seed = this.seedField.getText());
         this.children.add(this.seedField);

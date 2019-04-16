@@ -9,6 +9,7 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.item.BlockPlaceContext;
@@ -74,6 +75,11 @@ public class LecternBlock extends BlockWithBlockEntity {
     @Override
     public VoxelShape getOcclusionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return f_33276426;
+    }
+
+    @Override
+    public boolean isCube(BlockState blockState) {
+        return true;
     }
 
     @Override
@@ -261,6 +267,11 @@ public class LecternBlock extends BlockWithBlockEntity {
             playerEntity.m_82890790((LecternBlockEntity)blockEntity);
             playerEntity.incrementStat(Stats.INTERACT_WITH_LECTERN);
         }
+    }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        return false;
     }
 }
 

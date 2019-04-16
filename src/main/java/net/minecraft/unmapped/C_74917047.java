@@ -41,7 +41,7 @@ public class C_74917047 extends Goal {
 
         ServerWorld serverWorld = (ServerWorld)this.f_09335690.world;
         BlockPos blockPos = new BlockPos(this.f_09335690);
-        if (!serverWorld.m_50707307(blockPos, 4)) {
+        if (!serverWorld.m_50707307(blockPos, 6)) {
             return false;
         }
 

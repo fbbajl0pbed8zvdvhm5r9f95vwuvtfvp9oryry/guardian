@@ -145,6 +145,10 @@ public class ItemEntity extends Entity {
             .m_07436051(ItemEntity.class, this.getShape().grown(0.5, 0.0, 0.5), itemEntityx -> itemEntityx != this && itemEntityx.m_37562128());
         if (!list.isEmpty()) {
             for (ItemEntity itemEntity : list) {
+                if (!this.m_37562128()) {
+                    return;
+                }
+
                 this.mergeWith(itemEntity);
             }
         }
@@ -152,7 +156,7 @@ public class ItemEntity extends Entity {
 
     private boolean m_37562128() {
         ItemStack itemStack = this.getItem();
-        return !this.isAlive() && this.pickUpDelay != 32767 && this.age != -32768 && this.age < 6000 && itemStack.getSize() < itemStack.getMaxSize();
+        return this.isAlive() && this.pickUpDelay != 32767 && this.age != -32768 && this.age < 6000 && itemStack.getSize() < itemStack.getMaxSize();
     }
 
     private void mergeWith(ItemEntity itemEntity) {
@@ -174,12 +178,17 @@ public class ItemEntity extends Entity {
     }
 
     private static void m_89438877(ItemEntity itemEntity, ItemStack itemStack, ItemEntity itemEntity2, ItemStack itemStack2) {
+        int i = Math.min(itemStack.getMaxSize() - itemStack.getSize(), itemStack2.getSize());
         ItemStack itemStack3 = itemStack.copy();
-        itemStack3.increase(itemStack2.getSize());
+        itemStack3.increase(i);
         itemEntity.setItem(itemStack3);
+        itemStack2.decrease(i);
+        itemEntity2.setItem(itemStack2);
         itemEntity.pickUpDelay = Math.max(itemEntity.pickUpDelay, itemEntity2.pickUpDelay);
         itemEntity.age = Math.min(itemEntity.age, itemEntity2.age);
-        itemEntity2.remove();
+        if (itemStack2.isEmpty()) {
+            itemEntity2.remove();
+        }
     }
 
     public void resetAge() {

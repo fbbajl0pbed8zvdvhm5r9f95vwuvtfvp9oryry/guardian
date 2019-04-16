@@ -193,13 +193,13 @@ public class C_94545702 extends C_20669541<C_82261543> {
         private final Long2ByteMap f_35798704 = new Long2ByteOpenHashMap();
 
         protected C_80338788() {
-            super(5, 16, 256);
-            this.f_35798704.defaultReturnValue((byte)5);
+            super(7, 16, 256);
+            this.f_35798704.defaultReturnValue((byte)7);
         }
 
         @Override
         protected int m_38391197(long l) {
-            return C_94545702.this.m_72017940(l) ? 0 : 5;
+            return C_94545702.this.m_72017940(l) ? 0 : 7;
         }
 
         @Override
@@ -209,7 +209,7 @@ public class C_94545702 extends C_20669541<C_82261543> {
 
         @Override
         protected void m_96468888(long l, int i) {
-            if (i > 4) {
+            if (i > 6) {
                 this.f_35798704.remove(l);
             } else {
                 this.f_35798704.put(l, (byte)i);

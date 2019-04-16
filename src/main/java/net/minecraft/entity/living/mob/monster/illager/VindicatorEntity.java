@@ -38,6 +38,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_08779115;
+import net.minecraft.unmapped.C_22685453;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.unmapped.C_35862624;
 import net.minecraft.unmapped.C_53420757;
@@ -62,7 +63,7 @@ public class VindicatorEntity extends IllagerEntity {
         this.goalSelector.addGoal(1, new VindicatorEntity.C_91566512(this));
         this.goalSelector.addGoal(2, new IllagerEntity.C_23828683(this));
         this.goalSelector.addGoal(3, new C_53420757.C_24270853(this, 10.0F));
-        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
+        this.goalSelector.addGoal(4, new VindicatorEntity.C_47581901(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, C_53420757.class).m_30474081());
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, C_35862624.class, true));
@@ -196,6 +197,22 @@ public class VindicatorEntity extends IllagerEntity {
         }
 
         this.setEquipment(EquipmentSlot.MAIN_HAND, itemStack);
+    }
+
+    class C_47581901 extends MeleeAttackGoal {
+        public C_47581901(VindicatorEntity vindicatorEntity) {
+            super(vindicatorEntity, 1.0, false);
+        }
+
+        @Override
+        protected double getReach(LivingEntity livingEntity) {
+            if (this.entity.getMount() instanceof C_22685453) {
+                float f = this.entity.getMount().m_64705399() - 0.1F;
+                return f * 2.0F * (f * 2.0F) + livingEntity.m_64705399();
+            } else {
+                return super.getReach(livingEntity);
+            }
+        }
     }
 
     static class C_91566512 extends BreakDoorGoal {

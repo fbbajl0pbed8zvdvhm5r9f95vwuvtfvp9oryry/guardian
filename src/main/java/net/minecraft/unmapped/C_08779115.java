@@ -262,6 +262,8 @@ public class C_08779115 {
                         } else {
                             this.f_77558025.setName(f_67463092);
                         }
+                    } else {
+                        this.f_77558025.setName(f_67463092);
                     }
                 }
 
@@ -297,7 +299,9 @@ public class C_08779115 {
                             Entity entity = this.f_13838785.getEntity(uUID);
                             if (entity instanceof LivingEntity && !entity.isSpectator()) {
                                 LivingEntity livingEntity = (LivingEntity)entity;
-                                livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.HERO_OF_THE_VILLAGE, 48000, this.f_61407524 - 1));
+                                livingEntity.addStatusEffect(
+                                    new StatusEffectInstance(StatusEffects.HERO_OF_THE_VILLAGE, 48000, this.f_61407524 - 1, false, false, true)
+                                );
                                 if (livingEntity instanceof ServerPlayerEntity) {
                                     ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)livingEntity;
                                     serverPlayerEntity.incrementStat(Stats.RAID_WIN);

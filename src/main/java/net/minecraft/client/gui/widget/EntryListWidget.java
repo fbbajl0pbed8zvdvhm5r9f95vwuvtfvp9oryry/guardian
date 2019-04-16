@@ -448,7 +448,17 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     protected E m_95536423(int i) {
-        return this.children.remove(i);
+        E entry = this.children.get(i);
+        return this.m_49998955(this.children.get(i)) ? entry : null;
+    }
+
+    protected boolean m_49998955(E entry) {
+        boolean bl = this.children.remove(entry);
+        if (bl && entry == this.getSelected()) {
+            this.setSelected(null);
+        }
+
+        return bl;
     }
 
     @Environment(EnvType.CLIENT)

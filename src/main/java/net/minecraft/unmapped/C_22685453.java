@@ -10,6 +10,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
@@ -28,6 +29,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.illager.IllagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -63,6 +65,16 @@ public class C_22685453 extends C_53420757 {
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(4, new ActiveTargetGoal<>(this, C_35862624.class, true));
         this.targetSelector.addGoal(4, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
+    }
+
+    @Override
+    protected void m_95935556() {
+        boolean bl = !(this.getControllingPassenger() instanceof MobEntity) || this.getControllingPassenger().getType().m_55676420(C_41742216.f_00535522);
+        boolean bl2 = !(this.getMount() instanceof BoatEntity);
+        this.goalSelector.setControlFlag(Goal.C_33472295.MOVE, bl);
+        this.goalSelector.setControlFlag(Goal.C_33472295.JUMP, bl && bl2);
+        this.goalSelector.setControlFlag(Goal.C_33472295.LOOK, bl);
+        this.goalSelector.setControlFlag(Goal.C_33472295.TARGET, bl);
     }
 
     @Override

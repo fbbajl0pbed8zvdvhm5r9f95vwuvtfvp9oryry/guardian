@@ -171,6 +171,11 @@ public abstract class C_41155727 {
         this.m_48541358(chunkPos.toLong(), new C_75699279<>(c_61669465, i, object, this.f_16261393));
     }
 
+    public <T> void m_27037710(C_61669465<T> c_61669465, ChunkPos chunkPos, int i, T object) {
+        C_75699279<T> c_75699279 = new C_75699279<>(c_61669465, i, object, this.f_16261393);
+        this.m_00601866(chunkPos.toLong(), c_75699279);
+    }
+
     public <T> void m_21213213(C_61669465<T> c_61669465, ChunkPos chunkPos, int i, T object) {
         this.m_48541358(chunkPos.toLong(), new C_75699279<>(c_61669465, 33 - i, object, this.f_16261393));
     }

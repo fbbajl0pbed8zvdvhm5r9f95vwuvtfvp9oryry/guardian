@@ -194,10 +194,6 @@ public class RealmsScreenProxy extends Screen {
         this.buttons.remove(realmsButton.getProxy());
     }
 
-    public RealmsEditBox m_01097242(int i, int j, int k, int l, int m) {
-        return new RealmsEditBox(i, j, k, l, m);
-    }
-
     @Override
     public boolean mouseClicked(double d, double e, int i) {
         return this.f_55154828.m_10802945(d, e, i) ? true : super.mouseClicked(d, e, i);

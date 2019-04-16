@@ -15,9 +15,15 @@ public abstract class C_08318585<E extends EntryListWidget.Entry<E>> extends Ent
 
     @Override
     public boolean m_92379633(boolean bl) {
+        if (!this.f_17508169 && this.size() == 0) {
+            return false;
+        }
+
         this.f_17508169 = !this.f_17508169;
         if (this.f_17508169 && this.getSelected() == null && this.size() > 0) {
             this.m_64376010(1);
+        } else if (this.f_17508169 && this.getSelected() != null) {
+            this.m_64376010(0);
         }
 
         return this.f_17508169;

@@ -146,7 +146,7 @@ public class C_39394311 extends AnimalEntity {
         this.goalSelector.addGoal(5, new C_39394311.C_89452161());
         this.goalSelector.addGoal(5, new C_39394311.C_12559332(1.0));
         this.goalSelector.addGoal(5, new C_39394311.C_27821556(1.25));
-        this.goalSelector.addGoal(6, new C_39394311.C_87784415(1.0, true));
+        this.goalSelector.addGoal(6, new C_39394311.C_87784415(1.2F, true));
         this.goalSelector.addGoal(6, new C_39394311.C_77446132());
         this.goalSelector.addGoal(7, new C_39394311.C_30978607(this, 1.25));
         this.goalSelector.addGoal(8, new C_39394311.C_13539479(32, 200));
@@ -154,7 +154,7 @@ public class C_39394311 extends AnimalEntity {
         this.goalSelector.addGoal(9, new PounceAtTargetGoal(this, 0.4F));
         this.goalSelector.addGoal(10, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(10, new C_39394311.C_96921829());
-        this.goalSelector.addGoal(11, new LookAtEntityGoal(this, PlayerEntity.class, 24.0F));
+        this.goalSelector.addGoal(11, new C_39394311.C_43161838(this, PlayerEntity.class, 24.0F));
         this.goalSelector.addGoal(12, new C_39394311.C_11210901());
         this.targetSelector
             .addGoal(
@@ -532,7 +532,6 @@ public class C_39394311 extends AnimalEntity {
         ((C_39394311)passiveEntity).m_91058395(playerEntity.getUuid());
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean m_18684396() {
         return this.m_99723251(16);
     }
@@ -561,6 +560,15 @@ public class C_39394311 extends AnimalEntity {
         return this.m_99723251(8);
     }
 
+    @Override
+    public void setAttackTarget(@Nullable LivingEntity livingEntity) {
+        if (this.m_28848187() && livingEntity == null) {
+            this.m_84406137(false);
+        }
+
+        super.setAttackTarget(livingEntity);
+    }
+
     @Environment(EnvType.CLIENT)
     public float m_44641234(float f) {
         return MathHelper.m_59757993(f, this.f_73130008, this.f_83360534) * 0.11F * (float) Math.PI;
@@ -569,15 +577,6 @@ public class C_39394311 extends AnimalEntity {
     @Environment(EnvType.CLIENT)
     public float m_75739102(float f) {
         return MathHelper.m_59757993(f, this.f_06475240, this.f_53575421);
-    }
-
-    @Override
-    public void setAttackTarget(@Nullable LivingEntity livingEntity) {
-        if (this.m_28848187() && livingEntity == null) {
-            this.m_84406137(false);
-        }
-
-        super.setAttackTarget(livingEntity);
     }
 
     @Override
@@ -717,7 +716,9 @@ public class C_39394311 extends AnimalEntity {
                 && !C_39394311.this.isSleeping()
                 && C_39394311.this.getAttackTarget() == null
                 && C_39394311.this.getNavigation().isDone()
-                && !this.m_39635856();
+                && !this.m_39635856()
+                && !C_39394311.this.m_18684396()
+                && !C_39394311.this.m_58217862();
         }
 
         @Override
@@ -1007,6 +1008,22 @@ public class C_39394311 extends AnimalEntity {
         }
     }
 
+    class C_43161838 extends LookAtEntityGoal {
+        public C_43161838(MobEntity mobEntity, Class<? extends LivingEntity> class_, float f) {
+            super(mobEntity, class_, f);
+        }
+
+        @Override
+        public boolean canStart() {
+            return super.canStart() && !C_39394311.this.m_38387856() && !C_39394311.this.m_16935265();
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            return super.shouldContinue() && !C_39394311.this.m_38387856() && !C_39394311.this.m_16935265();
+        }
+    }
+
     public class C_44814700 extends net.minecraft.entity.ai.control.LookControl {
         public C_44814700() {
             super(C_39394311.this);
@@ -1017,6 +1034,11 @@ public class C_39394311 extends AnimalEntity {
             if (!C_39394311.this.isSleeping()) {
                 super.tick();
             }
+        }
+
+        @Override
+        protected boolean m_65006910() {
+            return !C_39394311.this.m_18684396() && !C_39394311.this.m_58217862() && !C_39394311.this.m_16935265() & !C_39394311.this.m_38387856();
         }
     }
 
@@ -1044,6 +1066,7 @@ public class C_39394311 extends AnimalEntity {
         @Override
         public void start() {
             C_39394311.this.m_10907762(false);
+            C_39394311.this.m_74017729(false);
         }
 
         @Override
@@ -1175,7 +1198,9 @@ public class C_39394311 extends AnimalEntity {
 
         @Override
         public boolean canStart() {
-            return this.m_97398941() || C_39394311.this.isSleeping();
+            return C_39394311.this.sidewaysSpeed == 0.0F && C_39394311.this.verticalSpeed == 0.0F && C_39394311.this.forwardSpeed == 0.0F
+                ? this.m_97398941() || C_39394311.this.isSleeping()
+                : false;
         }
 
         @Override
@@ -1269,9 +1294,13 @@ public class C_39394311 extends AnimalEntity {
 
         @Override
         public boolean shouldContinue() {
-            double d = C_39394311.this.m_94091929().y;
-            return (!(d * d < 0.03F) || C_39394311.this.pitch == 0.0F || !(Math.abs(C_39394311.this.pitch) < 10.0F) || !C_39394311.this.onGround)
-                && !C_39394311.this.m_38387856();
+            LivingEntity livingEntity = C_39394311.this.getAttackTarget();
+            if (livingEntity != null && livingEntity.isAlive()) {
+                double d = C_39394311.this.m_94091929().y;
+                return (!(d * d < 0.05F) || !(Math.abs(C_39394311.this.pitch) < 15.0F) || !C_39394311.this.onGround) && !C_39394311.this.m_38387856();
+            } else {
+                return false;
+            }
         }
 
         @Override
@@ -1285,7 +1314,7 @@ public class C_39394311 extends AnimalEntity {
             C_39394311.this.m_33003479(true);
             C_39394311.this.m_16695670(false);
             LivingEntity livingEntity = C_39394311.this.getAttackTarget();
-            C_39394311.this.getLookControl().setLookatValues(livingEntity, 30.0F, 30.0F);
+            C_39394311.this.getLookControl().setLookatValues(livingEntity, 60.0F, 30.0F);
             Vec3d vec3d = new Vec3d(livingEntity.x - C_39394311.this.x, livingEntity.y - C_39394311.this.y, livingEntity.z - C_39394311.this.z).normalize();
             C_39394311.this.m_28162558(C_39394311.this.m_94091929().add(vec3d.x * 0.8, 0.9, vec3d.z * 0.8));
             C_39394311.this.getNavigation().stop();
@@ -1294,6 +1323,8 @@ public class C_39394311 extends AnimalEntity {
         @Override
         public void stop() {
             C_39394311.this.m_68146568(false);
+            C_39394311.this.f_53575421 = 0.0F;
+            C_39394311.this.f_06475240 = 0.0F;
             C_39394311.this.m_16695670(false);
             C_39394311.this.m_33003479(false);
         }
@@ -1302,7 +1333,7 @@ public class C_39394311 extends AnimalEntity {
         public void tick() {
             LivingEntity livingEntity = C_39394311.this.getAttackTarget();
             if (livingEntity != null) {
-                C_39394311.this.getLookControl().setLookatValues(livingEntity, 30.0F, 30.0F);
+                C_39394311.this.getLookControl().setLookatValues(livingEntity, 60.0F, 30.0F);
             }
 
             if (!C_39394311.this.m_38387856()) {
@@ -1320,14 +1351,11 @@ public class C_39394311 extends AnimalEntity {
                 C_39394311.this.tryDamage(livingEntity);
             } else if (C_39394311.this.pitch > 0.0F
                 && C_39394311.this.onGround
-                && C_39394311.this.m_94091929().y != 0.0
+                && (float)C_39394311.this.m_94091929().y != 0.0F
                 && C_39394311.this.world.getBlockState(new BlockPos(C_39394311.this)).getBlock() == Blocks.SNOW_LAYER) {
-                if (C_39394311.this.pitch < 0.0F) {
-                    C_39394311.this.pitch = 0.0F;
-                } else {
-                    C_39394311.this.setAttackTarget(null);
-                    C_39394311.this.m_74017729(true);
-                }
+                C_39394311.this.pitch = 60.0F;
+                C_39394311.this.setAttackTarget(null);
+                C_39394311.this.m_74017729(true);
             }
         }
     }
@@ -1359,7 +1387,12 @@ public class C_39394311 extends AnimalEntity {
 
         @Override
         public boolean canStart() {
-            return C_39394311.this.m_38387856() && C_39394311.this.pitch > 0.0F;
+            return C_39394311.this.m_38387856();
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            return this.canStart() && this.f_00619137 > 0;
         }
 
         @Override
@@ -1368,11 +1401,13 @@ public class C_39394311 extends AnimalEntity {
         }
 
         @Override
+        public void stop() {
+            C_39394311.this.m_74017729(false);
+        }
+
+        @Override
         public void tick() {
             this.f_00619137--;
-            if (this.f_00619137 <= 0) {
-                C_39394311.this.m_74017729(false);
-            }
         }
     }
 

@@ -240,7 +240,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
         if (this.minecraft.interactionManager.hasCreativeInventory()) {
             super.init();
             this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-            this.searchField = new TextFieldWidget(this.textRenderer, this.x + 82, this.y + 6, 80, 9);
+            this.searchField = new TextFieldWidget(this.textRenderer, this.x + 82, this.y + 6, 80, 9, I18n.translate("itemGroup.search"));
             this.searchField.setMaxLength(50);
             this.searchField.setHasBorder(false);
             this.searchField.setVisible(false);
@@ -325,7 +325,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen<CreativeInven
 
                 return true;
             } else {
-                return this.searchField.isFocused() && this.searchField.isVisible() && i != 256 ? true : super.keyPressed(i, j, k);
+                return this.searchField.m_17837825() && this.searchField.isVisible() && i != 256 ? true : super.keyPressed(i, j, k);
             }
         }
     }

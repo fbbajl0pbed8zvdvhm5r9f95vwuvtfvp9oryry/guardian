@@ -4,8 +4,8 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
+import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
@@ -133,7 +133,7 @@ import org.apache.logging.log4j.Logger;
 public class ServerWorld extends World {
     private static final Logger LOGGER = LogManager.getLogger();
     private final List<Entity> f_05126744 = Lists.newArrayList();
-    private final Int2ObjectMap<Entity> f_56247673 = new Int2ObjectOpenHashMap<>();
+    private final Int2ObjectMap<Entity> f_56247673 = new Int2ObjectLinkedOpenHashMap<>();
     private final Map<UUID, Entity> entitiesByUuid = Maps.newHashMap();
     private final Queue<Entity> f_60324745 = Queues.newArrayDeque();
     private final List<ServerPlayerEntity> f_60048031 = Lists.newArrayList();
@@ -868,10 +868,13 @@ public class ServerWorld extends World {
         return true;
     }
 
-    public void m_82460173(Entity entity) {
-        if (!this.m_37116560(entity)) {
-            this.m_07366867(entity);
+    public boolean m_82460173(Entity entity) {
+        if (this.m_37116560(entity)) {
+            return false;
         }
+
+        this.m_07366867(entity);
+        return true;
     }
 
     private boolean m_37116560(Entity entity) {
@@ -1317,7 +1320,7 @@ public class ServerWorld extends World {
     }
 
     public boolean m_50707307(BlockPos blockPos, int i) {
-        return i > 4 ? false : this.m_33207607(SectionPos.of(blockPos)) <= i;
+        return i > 6 ? false : this.m_33207607(SectionPos.of(blockPos)) <= i;
     }
 
     public int m_33207607(SectionPos sectionPos) {

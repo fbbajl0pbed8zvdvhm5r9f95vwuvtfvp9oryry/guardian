@@ -80,7 +80,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     private final LongSet f_45432423 = new LongOpenHashSet();
     private final ServerWorld f_90630102;
     private final ChunkMap f_63590765;
-    private final BlockableEventLoop<?> f_21090113;
+    private final BlockableEventLoop<Runnable> f_21090113;
     private final AbstractChunkGenerator<?> f_66075486;
     private final Supplier<SavedDataStorage> f_33846313;
     private final C_94545702 f_63310451;
@@ -105,7 +105,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         DataFixer dataFixer,
         StructureManager structureManager,
         Executor executor,
-        BlockableEventLoop<?> blockableEventLoop,
+        BlockableEventLoop<Runnable> blockableEventLoop,
         C_23010493 c_23010493,
         AbstractChunkGenerator<?> abstractChunkGenerator,
         C_27121018 c_27121018,
@@ -400,6 +400,10 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
             );
         }
 
+        if (chunkStatus == ChunkStatus.LIGHTED) {
+            this.f_35264413.m_02368225(C_61669465.LIGHT, chunkPos, 33 + ChunkStatus.m_18089344(ChunkStatus.DECORATED), chunkPos);
+        }
+
         CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.C_79647026>> completableFuture = this.m_01343159(
             chunkPos, chunkStatus.getRange(), i -> this.m_94280115(chunkStatus, i)
         );
@@ -427,10 +431,23 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                         throw new CrashException(crashReport);
                     }
                 },
-                c_79647026 -> CompletableFuture.completedFuture(Either.right(c_79647026))
+                c_79647026 -> {
+                    this.m_00360788(chunkPos);
+                    return CompletableFuture.completedFuture(Either.right(c_79647026));
+                }
             ),
             runnable -> this.f_88160012.tell(C_27540468.m_33300236(chunkHolder, runnable))
         );
+    }
+
+    protected void m_00360788(ChunkPos chunkPos) {
+        this.f_21090113
+            .tell(
+                Utils.m_33086432(
+                    () -> this.f_35264413.m_27037710(C_61669465.LIGHT, chunkPos, 33 + ChunkStatus.m_18089344(ChunkStatus.DECORATED), chunkPos),
+                    () -> "release light ticket " + chunkPos
+                )
+            );
     }
 
     private ChunkStatus m_94280115(ChunkStatus chunkStatus, int i) {
@@ -459,9 +476,24 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
             if (this.f_45432423.add(chunkPos.toLong())) {
                 worldChunk.setLoaded(true);
                 this.f_90630102.loadEntities(worldChunk.getBlockEntities().values());
+                List<Entity> list = null;
+                TypeInstanceMultiMap[] var6 = worldChunk.getEntities();
+                int var7 = var6.length;
 
-                for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : worldChunk.getEntities()) {
-                    typeInstanceMultiMap.stream().filter(entity -> !(entity instanceof PlayerEntity)).forEach(this.f_90630102::m_82460173);
+                for (int var8 = 0; var8 < var7; var8++) {
+                    for (Entity entity : var6[var8]) {
+                        if (!(entity instanceof PlayerEntity) && !this.f_90630102.m_82460173(entity)) {
+                            if (list == null) {
+                                list = Lists.newArrayList(entity);
+                            } else {
+                                list.add(entity);
+                            }
+                        }
+                    }
+                }
+
+                if (list != null) {
+                    list.forEach(worldChunk::removeEntity);
                 }
             }
 
@@ -491,6 +523,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     }
 
     private void m_12093324(ChunkAccess chunkAccess) {
+        this.f_63310451.m_76401758(chunkAccess.getPos());
         if (chunkAccess.isDirty()) {
             try {
                 this.f_90630102.m_75538572();

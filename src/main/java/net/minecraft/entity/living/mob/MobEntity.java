@@ -290,13 +290,17 @@ public abstract class MobEntity extends LivingEntity {
         if (!this.world.isClient) {
             this.updateLeashStatus();
             if (this.ticks % 5 == 0) {
-                boolean bl = !(this.getControllingPassenger() instanceof MobEntity);
-                boolean bl2 = !(this.getMount() instanceof BoatEntity);
-                this.goalSelector.setControlFlag(Goal.C_33472295.MOVE, bl);
-                this.goalSelector.setControlFlag(Goal.C_33472295.JUMP, bl && bl2);
-                this.goalSelector.setControlFlag(Goal.C_33472295.LOOK, bl);
+                this.m_95935556();
             }
         }
+    }
+
+    protected void m_95935556() {
+        boolean bl = !(this.getControllingPassenger() instanceof MobEntity);
+        boolean bl2 = !(this.getMount() instanceof BoatEntity);
+        this.goalSelector.setControlFlag(Goal.C_33472295.MOVE, bl);
+        this.goalSelector.setControlFlag(Goal.C_33472295.JUMP, bl && bl2);
+        this.goalSelector.setControlFlag(Goal.C_33472295.LOOK, bl);
     }
 
     @Override
@@ -1061,12 +1065,6 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void m_22963756(int i) {
-        this.f_09682632 = i;
-        this.detachLeash(false, false);
-    }
-
     @Override
     public boolean startRiding(Entity entity, boolean bl) {
         boolean bl2 = super.startRiding(entity, bl);
@@ -1075,6 +1073,12 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         return bl2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void m_22963756(int i) {
+        this.f_09682632 = i;
+        this.detachLeash(false, false);
     }
 
     private void readLeashNbt() {

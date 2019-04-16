@@ -20,6 +20,10 @@ public class RealmsObjectSelectionListProxy<E extends C_08318585.C_95756557<E>> 
         return super.size();
     }
 
+    public void m_46348979() {
+        super.clear();
+    }
+
     @Override
     public boolean m_11149223() {
         return this.f_95018057.m_41267172();
@@ -86,6 +90,10 @@ public class RealmsObjectSelectionListProxy<E extends C_08318585.C_95756557<E>> 
 
     public E m_95536423(int i) {
         return super.m_95536423(i);
+    }
+
+    public boolean m_49998955(E c_95756557) {
+        return super.m_49998955(c_95756557);
     }
 
     @Override

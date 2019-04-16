@@ -14,6 +14,7 @@ import net.minecraft.client.render.block.RenderType;
 import net.minecraft.crafting.recipe.CampfireRecipe;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -256,6 +257,11 @@ public class CampfireBlock extends BlockWithBlockEntity implements C_95330409 {
     @Override
     public BlockEntity createBlockEntity(BlockView blockView) {
         return new CampfireBlockEntity();
+    }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        return false;
     }
 }
 

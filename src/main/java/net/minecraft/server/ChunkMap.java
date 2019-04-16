@@ -140,6 +140,7 @@ public class ChunkMap extends C_04050123 implements AutoCloseable {
             }
 
             chunkAccess.setUpdateHeightMaps(true);
+            this.f_06988845.m_00360788(chunkPos);
         }, () -> "lightChunk " + chunkPos + " " + bl));
         return CompletableFuture.supplyAsync(() -> chunkAccess, runnable -> this.m_27827291(chunkPos.x, chunkPos.z, ChunkMap.C_12911519.POST_UPDATE, runnable));
     }

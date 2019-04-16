@@ -76,12 +76,12 @@ public abstract class CommandBlockMinecartScreen extends Screen {
             commandExecutor.setTrackOutput(!commandExecutor.trackOutput());
             this.updateToggleOutputButton();
         }));
-        this.input = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 50, 300, 20);
+        this.input = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 50, 300, 20, I18n.translate("advMode.command"));
         this.input.setMaxLength(32500);
         this.input.setFormatter(this::m_10245591);
         this.input.setResponder(this::m_07993107);
         this.children.add(this.input);
-        this.output = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, this.getPrevY(), 276, 20);
+        this.output = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, this.getPrevY(), 276, 20, I18n.translate("advMode.previousOutput"));
         this.output.setMaxLength(32500);
         this.output.setEditable(false);
         this.output.setText("-");

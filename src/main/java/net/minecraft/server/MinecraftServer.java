@@ -613,7 +613,7 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
                     this.tick(this::hasTimeLeft);
                     this.profiler.swap("nextTickWait");
                     this.f_71059040 = true;
-                    this.f_91369690 = Math.max(Utils.getTimeMillis() + 20L, this.nextTickTime);
+                    this.f_91369690 = Math.max(Utils.getTimeMillis() + 50L, this.nextTickTime);
                     this.m_83688254();
                     this.profiler.pop();
                     this.profiler.stop();
