@@ -18,8 +18,6 @@ import net.minecraft.world.map.SavedMapData;
 public class C_3644595 extends InventoryMenu {
     private final C_3672670 f_5420677;
     private boolean f_3481345;
-    private ItemStack f_8595991 = ItemStack.EMPTY;
-    private ItemStack f_9015913 = ItemStack.EMPTY;
     public final Inventory f_6105688 = new SimpleInventory(3) {
         @Override
         public void markDirty() {
@@ -59,7 +57,7 @@ public class C_3644595 extends InventoryMenu {
                 ItemStack itemStack = super.removeItem(i);
                 ItemStack itemStack2 = c_3672670.<ItemStack>m_0386374((world, blockPos) -> {
                     if (!C_3644595.this.f_3481345 && C_3644595.this.f_6105688.getItem(1).getItem() == Items.GLASS_PANE) {
-                        ItemStack itemStack2x = FilledMapItem.m_9141412(world, C_3644595.this.f_8595991);
+                        ItemStack itemStack2x = FilledMapItem.m_9141412(world, C_3644595.this.f_6105688.getItem(0));
                         if (itemStack2x != null) {
                             itemStack2x.setSize(1);
                             return itemStack2x;
@@ -71,6 +69,12 @@ public class C_3644595 extends InventoryMenu {
                 this.inventory.removeItem(0, 1);
                 this.inventory.removeItem(1, 1);
                 return itemStack2;
+            }
+
+            @Override
+            protected void onQuickMoved(ItemStack itemStack, int ix) {
+                this.removeItem(ix);
+                super.onQuickMoved(itemStack, ix);
             }
 
             @Override
@@ -101,19 +105,13 @@ public class C_3644595 extends InventoryMenu {
     public void onContentsChanged(Inventory inventory) {
         ItemStack itemStack = this.f_6105688.getItem(0);
         ItemStack itemStack2 = this.f_6105688.getItem(1);
-        boolean bl = !ItemStack.matches(itemStack, this.f_8595991);
-        boolean bl2 = !ItemStack.matches(itemStack2, this.f_9015913);
-        this.f_8595991 = itemStack.copy();
-        this.f_9015913 = itemStack2.copy();
-        if (bl || bl2) {
-            ItemStack itemStack3 = this.f_6105688.getItem(2);
-            if (itemStack3.isEmpty() || !itemStack.isEmpty() && !itemStack2.isEmpty()) {
-                if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
-                    this.m_9869203(itemStack, itemStack2, itemStack3);
-                }
-            } else {
-                this.f_6105688.removeItemQuietly(2);
+        ItemStack itemStack3 = this.f_6105688.getItem(2);
+        if (itemStack3.isEmpty() || !itemStack.isEmpty() && !itemStack2.isEmpty()) {
+            if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
+                this.m_9869203(itemStack, itemStack2, itemStack3);
             }
+        } else {
+            this.f_6105688.removeItemQuietly(2);
         }
     }
 
@@ -169,8 +167,13 @@ public class C_3644595 extends InventoryMenu {
             if (i == 2) {
                 if (this.f_6105688.getItem(1).getItem() == Items.GLASS_PANE) {
                     itemStack3 = this.f_5420677.<ItemStack>m_0386374((world, blockPos) -> {
-                        ItemStack itemStack2x = FilledMapItem.m_9141412(world, this.f_8595991);
-                        return itemStack2x != null ? itemStack2x : itemStack2;
+                        ItemStack itemStack2x = FilledMapItem.m_9141412(world, this.f_6105688.getItem(0));
+                        if (itemStack2x != null) {
+                            itemStack2x.setSize(1);
+                            return itemStack2x;
+                        } else {
+                            return itemStack2;
+                        }
                     }).orElse(itemStack3);
                 }
 

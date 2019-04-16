@@ -182,5 +182,17 @@ public class C_6222595<R extends C_1106167> extends RegionIo {
     private static int m_5627955(Dynamic<?> dynamic) {
         return dynamic.get("DataVersion").asNumber().orElse(1945).intValue();
     }
+
+    public void m_5431152(ChunkPos chunkPos) {
+        if (!this.f_5827461.isEmpty()) {
+            for (int i = 0; i < 16; i++) {
+                long l = SectionPos.of(chunkPos, i).toLong();
+                if (this.f_5827461.contains(l)) {
+                    this.m_4525190(chunkPos);
+                    return;
+                }
+            }
+        }
+    }
 }
 

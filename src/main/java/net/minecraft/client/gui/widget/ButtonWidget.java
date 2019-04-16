@@ -192,10 +192,14 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
     public boolean changeFocus(boolean bl) {
         if (this.active && this.visible) {
             this.focused = !this.focused;
+            this.onFocusedChanged(this.focused);
             return this.focused;
         } else {
             return false;
         }
+    }
+
+    protected void onFocusedChanged(boolean bl) {
     }
 
     @Override
@@ -232,6 +236,14 @@ public abstract class ButtonWidget extends GuiElement implements Widget, GuiEven
 
     public String getMessage() {
         return this.message;
+    }
+
+    public boolean isFocused() {
+        return this.focused;
+    }
+
+    protected void setFocused(boolean bl) {
+        this.focused = bl;
     }
 }
 

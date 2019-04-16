@@ -1,9 +1,11 @@
 package net.minecraft.util.math;
 
+import java.util.Spliterators.AbstractSpliterator;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.stream.StreamSupport;
 import net.minecraft.entity.Entity;
+import net.minecraft.unmapped.C_4589341;
 
 public class SectionPos extends Vec3i {
     private SectionPos(int i, int j, int k) {
@@ -115,12 +117,10 @@ public class SectionPos extends Vec3i {
         return l & -1048576L;
     }
 
-    @Environment(EnvType.CLIENT)
     public BlockPos origin() {
         return new BlockPos(sectionToBlockCoord(this.x()), sectionToBlockCoord(this.y()), sectionToBlockCoord(this.z()));
     }
 
-    @Environment(EnvType.CLIENT)
     public BlockPos center() {
         int i = 8;
         return this.origin().add(8, 8, 8);
@@ -143,6 +143,29 @@ public class SectionPos extends Vec3i {
 
     public Stream<BlockPos> m_7227022() {
         return BlockPos.m_7860863(this.minBlockX(), this.minBlockY(), this.minBlockZ(), this.maxBlockX(), this.maxBlockY(), this.maxBlockZ());
+    }
+
+    public static Stream<SectionPos> m_9629277(SectionPos sectionPos, int i) {
+        int j = sectionPos.x();
+        int k = sectionPos.y();
+        int l = sectionPos.z();
+        return m_2746200(j - i, k - i, l - i, j + i, k + i, l + i);
+    }
+
+    public static Stream<SectionPos> m_2746200(final int i, final int j, final int k, final int l, final int m, final int n) {
+        return StreamSupport.stream(new AbstractSpliterator<SectionPos>((l - i + 1) * (m - j + 1) * (n - k + 1), 64) {
+            final C_4589341 f_6584092 = new C_4589341(i, j, k, l, m, n);
+
+            @Override
+            public boolean tryAdvance(Consumer<? super SectionPos> consumer) {
+                if (this.f_6584092.m_4681456()) {
+                    consumer.accept(new SectionPos(this.f_6584092.m_0557017(), this.f_6584092.m_8887246(), this.f_6584092.m_9170752()));
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+        }, false);
     }
 }
 

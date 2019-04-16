@@ -6,6 +6,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
@@ -78,6 +79,11 @@ public class LanternBlock extends Block {
         return m_3025401(blockState).getOpposite() == direction && !blockState.canSurvive(worldAccess, blockPos)
             ? Blocks.AIR.defaultState()
             : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+    }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        return false;
     }
 }
 

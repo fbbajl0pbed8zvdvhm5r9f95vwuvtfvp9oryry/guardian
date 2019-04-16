@@ -47,12 +47,12 @@ public class PresetsScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.customPresetField = new TextFieldWidget(this.font, 50, 40, this.width - 100, 20);
+        this.shareText = I18n.translate("createWorld.customize.presets.share");
+        this.listText = I18n.translate("createWorld.customize.presets.list");
+        this.customPresetField = new TextFieldWidget(this.font, 50, 40, this.width - 100, 20, this.shareText);
         this.customPresetField.setMaxLength(1230);
         this.customPresetField.setText(this.parent.getGeneratorOptions());
         this.children.add(this.customPresetField);
-        this.shareText = I18n.translate("createWorld.customize.presets.share");
-        this.listText = I18n.translate("createWorld.customize.presets.list");
         this.listWidget = new PresetsScreen.C_2307656();
         this.children.add(this.listWidget);
         this.selectButton = this.addButton(

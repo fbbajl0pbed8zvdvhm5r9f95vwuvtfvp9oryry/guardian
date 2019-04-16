@@ -37,7 +37,7 @@ public class DirectConnectScreen extends Screen {
         this.addButton(
             new C_0818095(this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20, I18n.translate("gui.cancel"), c_0818095 -> this.f_3175781.accept(false))
         );
-        this.serverField = new TextFieldWidget(this.font, this.width / 2 - 100, 116, 200, 20);
+        this.serverField = new TextFieldWidget(this.font, this.width / 2 - 100, 116, 200, 20, I18n.translate("addServer.enterIp"));
         this.serverField.setMaxLength(128);
         this.serverField.setFocused(true);
         this.serverField.setText(this.minecraft.options.lastServer);

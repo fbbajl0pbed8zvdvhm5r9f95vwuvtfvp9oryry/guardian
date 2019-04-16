@@ -154,6 +154,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world, C_7594746 c_7594746) {
         super(entityType, world);
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
+        this.getNavigation().setCanFloat(true);
         this.setCanPickupLoot(true);
         this.setProfession(this.m_4252004().m_1177841(c_7594746).m_7252422(C_2686800.f_1799754));
         this.f_0165905 = this.m_3816438(new Dynamic<>(NbtOps.INSTANCE, new NbtCompound()));
@@ -191,7 +192,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
 
         c_9009409.m_1288424(C_2900586.f_7588719, C_1478403.m_8944088(c_2686800, f));
         c_9009409.m_5551967(C_2900586.f_2920290, C_1478403.m_4881908(c_2686800, f), ImmutableSet.of(Pair.of(C_9625670.f_0223361, C_6869777.f_0436064)));
-        c_9009409.m_5551967(C_2900586.f_1089227, C_1478403.m_9776372(c_2686800, f), ImmutableSet.of(Pair.of(C_9625670.f_7187062, C_6869777.f_0436064)));
+        c_9009409.m_1288424(C_2900586.f_1089227, C_1478403.m_9776372(c_2686800, f));
         c_9009409.m_1288424(C_2900586.f_9760839, C_1478403.m_1617855(c_2686800, f));
         c_9009409.m_1288424(C_2900586.f_5347650, C_1478403.m_0245769(c_2686800, f));
         c_9009409.m_1288424(C_2900586.f_3907432, C_1478403.m_4686340(c_2686800, f));
@@ -282,12 +283,16 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
             return super.interactMob(playerEntity, interactionHand);
         }
 
+        boolean bl2 = this.getOffers().isEmpty();
         if (interactionHand == InteractionHand.MAIN_HAND) {
+            if (bl2) {
+                this.m_5835317();
+            }
+
             playerEntity.incrementStat(Stats.TALKED_TO_VILLAGER);
         }
 
-        if (this.getOffers().isEmpty()) {
-            this.m_5835317();
+        if (bl2) {
             return super.interactMob(playerEntity, interactionHand);
         }
 

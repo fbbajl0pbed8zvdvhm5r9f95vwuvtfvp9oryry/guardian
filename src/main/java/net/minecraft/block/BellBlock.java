@@ -10,6 +10,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BellAttachment;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.BlockPlaceContext;
@@ -236,6 +237,11 @@ public class BellBlock extends BlockWithBlockEntity {
     @Override
     public BlockEntity createBlockEntity(BlockView blockView) {
         return new BellBlockEntity();
+    }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        return false;
     }
 }
 

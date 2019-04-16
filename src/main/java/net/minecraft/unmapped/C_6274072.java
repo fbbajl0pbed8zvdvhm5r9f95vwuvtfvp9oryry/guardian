@@ -15,9 +15,15 @@ public abstract class C_6274072<E extends EntryListWidget.Entry<E>> extends Entr
 
     @Override
     public boolean changeFocus(boolean bl) {
+        if (!this.inFocus && this.getItemCount() == 0) {
+            return false;
+        }
+
         this.inFocus = !this.inFocus;
         if (this.inFocus && this.getSelected() == null && this.getItemCount() > 0) {
             this.moveSelection(1);
+        } else if (this.inFocus && this.getSelected() != null) {
+            this.moveSelection(0);
         }
 
         return this.inFocus;

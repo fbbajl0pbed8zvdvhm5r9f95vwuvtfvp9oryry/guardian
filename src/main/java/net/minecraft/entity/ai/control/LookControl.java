@@ -41,7 +41,10 @@ public class LookControl {
     }
 
     public void tick() {
-        this.mob.pitch = 0.0F;
+        if (this.m_9304001()) {
+            this.mob.pitch = 0.0F;
+        }
+
         if (this.active) {
             this.active = false;
             this.mob.headYaw = this.clampAndWrapAngle(this.mob.headYaw, this.m_1680696(), this.yaw);
@@ -53,6 +56,10 @@ public class LookControl {
         if (!this.mob.getNavigation().isDone()) {
             this.mob.headYaw = MathHelper.m_6033138(this.mob.headYaw, this.mob.bodyYaw, this.mob.getMaxHeadRotation());
         }
+    }
+
+    protected boolean m_9304001() {
+        return true;
     }
 
     public boolean isLookingAtSpecificPosition() {

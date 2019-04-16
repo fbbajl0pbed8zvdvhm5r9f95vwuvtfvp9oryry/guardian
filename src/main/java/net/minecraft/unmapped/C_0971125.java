@@ -10,6 +10,7 @@ public class C_0971125<T> {
     public static final C_0971125<C_8987975> f_1755838 = m_4257002("dragon", (c_8987975, c_89879752) -> 0);
     public static final C_0971125<ChunkPos> f_3058799 = m_4257002("player", Comparator.comparingLong(ChunkPos::toLong));
     public static final C_0971125<ChunkPos> f_8735958 = m_4257002("forced", Comparator.comparingLong(ChunkPos::toLong));
+    public static final C_0971125<ChunkPos> f_9600413 = m_4257002("light", Comparator.comparingLong(ChunkPos::toLong));
     public static final C_0971125<ChunkPos> f_4243322 = m_4257002("unknown", Comparator.comparingLong(ChunkPos::toLong));
 
     public static <T> C_0971125<T> m_4257002(String string, Comparator<T> comparator) {

@@ -160,7 +160,7 @@ public class StructureBlockScreen extends Screen {
             this.structureBlock.setRotation(BlockRotation.COUNTERCLOCKWISE_90);
             this.updateRotationButtons();
         }));
-        this.nameField = new TextFieldWidget(this.font, this.width / 2 - 152, 40, 300, 20) {
+        this.nameField = new TextFieldWidget(this.font, this.width / 2 - 152, 40, 300, 20, I18n.translate("structure_block.structure_name")) {
             @Override
             public boolean charTyped(char c, int i) {
                 return !StructureBlockScreen.this.isValidCharacterForName(this.getText(), c, this.getCursor()) ? false : super.charTyped(c, i);
@@ -170,40 +170,40 @@ public class StructureBlockScreen extends Screen {
         this.nameField.setText(this.structureBlock.getName());
         this.children.add(this.nameField);
         BlockPos blockPos = this.structureBlock.getStructurePos();
-        this.posXField = new TextFieldWidget(this.font, this.width / 2 - 152, 80, 80, 20);
+        this.posXField = new TextFieldWidget(this.font, this.width / 2 - 152, 80, 80, 20, I18n.translate("structure_block.position.x"));
         this.posXField.setMaxLength(15);
         this.posXField.setText(Integer.toString(blockPos.getX()));
         this.children.add(this.posXField);
-        this.posYField = new TextFieldWidget(this.font, this.width / 2 - 72, 80, 80, 20);
+        this.posYField = new TextFieldWidget(this.font, this.width / 2 - 72, 80, 80, 20, I18n.translate("structure_block.position.y"));
         this.posYField.setMaxLength(15);
         this.posYField.setText(Integer.toString(blockPos.getY()));
         this.children.add(this.posYField);
-        this.posZField = new TextFieldWidget(this.font, this.width / 2 + 8, 80, 80, 20);
+        this.posZField = new TextFieldWidget(this.font, this.width / 2 + 8, 80, 80, 20, I18n.translate("structure_block.position.z"));
         this.posZField.setMaxLength(15);
         this.posZField.setText(Integer.toString(blockPos.getZ()));
         this.children.add(this.posZField);
         BlockPos blockPos2 = this.structureBlock.getSize();
-        this.sizeXField = new TextFieldWidget(this.font, this.width / 2 - 152, 120, 80, 20);
+        this.sizeXField = new TextFieldWidget(this.font, this.width / 2 - 152, 120, 80, 20, I18n.translate("structure_block.size.x"));
         this.sizeXField.setMaxLength(15);
         this.sizeXField.setText(Integer.toString(blockPos2.getX()));
         this.children.add(this.sizeXField);
-        this.sizeYField = new TextFieldWidget(this.font, this.width / 2 - 72, 120, 80, 20);
+        this.sizeYField = new TextFieldWidget(this.font, this.width / 2 - 72, 120, 80, 20, I18n.translate("structure_block.size.y"));
         this.sizeYField.setMaxLength(15);
         this.sizeYField.setText(Integer.toString(blockPos2.getY()));
         this.children.add(this.sizeYField);
-        this.sizeZField = new TextFieldWidget(this.font, this.width / 2 + 8, 120, 80, 20);
+        this.sizeZField = new TextFieldWidget(this.font, this.width / 2 + 8, 120, 80, 20, I18n.translate("structure_block.size.z"));
         this.sizeZField.setMaxLength(15);
         this.sizeZField.setText(Integer.toString(blockPos2.getZ()));
         this.children.add(this.sizeZField);
-        this.integrityField = new TextFieldWidget(this.font, this.width / 2 - 152, 120, 80, 20);
+        this.integrityField = new TextFieldWidget(this.font, this.width / 2 - 152, 120, 80, 20, I18n.translate("structure_block.integrity.integrity"));
         this.integrityField.setMaxLength(15);
         this.integrityField.setText(this.decimalFormat.format(this.structureBlock.getIntegrity()));
         this.children.add(this.integrityField);
-        this.seedField = new TextFieldWidget(this.font, this.width / 2 - 72, 120, 80, 20);
+        this.seedField = new TextFieldWidget(this.font, this.width / 2 - 72, 120, 80, 20, I18n.translate("structure_block.integrity.seed"));
         this.seedField.setMaxLength(31);
         this.seedField.setText(Long.toString(this.structureBlock.getSeed()));
         this.children.add(this.seedField);
-        this.dataField = new TextFieldWidget(this.font, this.width / 2 - 152, 120, 240, 20);
+        this.dataField = new TextFieldWidget(this.font, this.width / 2 - 152, 120, 240, 20, I18n.translate("structure_block.custom_data"));
         this.dataField.setMaxLength(128);
         this.dataField.setText(this.structureBlock.getStructureMetadata());
         this.children.add(this.dataField);

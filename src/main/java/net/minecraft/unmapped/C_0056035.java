@@ -7,7 +7,6 @@ import javax.sound.sampled.AudioFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.openal.AL10;
-import org.lwjgl.openal.AL11;
 
 @Environment(EnvType.CLIENT)
 public class C_0056035 {
@@ -50,7 +49,7 @@ public class C_0056035 {
 
     public void m_4527225() {
         if (this.f_9116146) {
-            AL11.alDeleteBuffers(new int[]{this.f_1696614});
+            AL10.alDeleteBuffers(new int[]{this.f_1696614});
             if (C_1255463.m_3585974("Deleting stream buffers")) {
                 return;
             }

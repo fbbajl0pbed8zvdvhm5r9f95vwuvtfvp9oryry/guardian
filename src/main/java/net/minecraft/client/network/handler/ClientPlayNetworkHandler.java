@@ -277,6 +277,7 @@ import net.minecraft.unmapped.C_9202718;
 import net.minecraft.unmapped.C_9625057;
 import net.minecraft.unmapped.C_9856223;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.IPosition;
 import net.minecraft.util.math.MathHelper;
@@ -758,6 +759,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (worldChunk != null) {
             this.world.m_8119674(worldChunk);
         }
+
+        this.world.getChunkSource().m_4366730().m_0306347(new ChunkPos(i, j), true);
 
         for (int k = 0; k < 16; k++) {
             this.world.m_0936974(i, k, j);

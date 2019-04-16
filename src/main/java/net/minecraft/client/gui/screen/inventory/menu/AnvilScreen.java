@@ -32,7 +32,7 @@ public class AnvilScreen extends InventoryMenuScreen<AnvilMenu> implements Inven
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
-        this.renameTextField = new TextFieldWidget(this.font, i + 62, j + 24, 103, 12);
+        this.renameTextField = new TextFieldWidget(this.font, i + 62, j + 24, 103, 12, I18n.translate("container.repair"));
         this.renameTextField.setFocusUnlocked(false);
         this.renameTextField.changeFocus(true);
         this.renameTextField.setEditableColor(-1);

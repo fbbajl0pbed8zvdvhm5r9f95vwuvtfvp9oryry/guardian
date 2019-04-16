@@ -57,14 +57,26 @@ dependencies {
     implementation("it.unimi.dsi:fastutil:8.2.1")
     implementation("org.apache.logging.log4j:log4j-api:2.8.1")
     implementation("org.apache.logging.log4j:log4j-core:2.8.1")
-    implementation("com.mojang:realms:1.14.6")
-    implementation("org.lwjgl:lwjgl:3.2.1")
-    implementation("org.lwjgl:lwjgl-jemalloc:3.2.1")
-    implementation("org.lwjgl:lwjgl-openal:3.2.1")
-    implementation("org.lwjgl:lwjgl-opengl:3.2.1")
-    implementation("org.lwjgl:lwjgl-glfw:3.2.1")
-    implementation("org.lwjgl:lwjgl-stb:3.2.1")
+    implementation("com.mojang:realms:1.14.8")
     implementation("com.mojang:text2speech:1.11.3")
+
+    if (os_name == "linux") {
+        implementation("org.lwjgl:lwjgl:3.1.6")
+        implementation("org.lwjgl:lwjgl-jemalloc:3.1.6")
+        implementation("org.lwjgl:lwjgl-openal:3.1.6")
+        implementation("org.lwjgl:lwjgl-opengl:3.1.6")
+        implementation("org.lwjgl:lwjgl-glfw:3.1.6")
+        implementation("org.lwjgl:lwjgl-stb:3.1.6")
+    }
+
+    if (os_name != "linux") {
+        implementation("org.lwjgl:lwjgl:3.2.1")
+        implementation("org.lwjgl:lwjgl-jemalloc:3.2.1")
+        implementation("org.lwjgl:lwjgl-openal:3.2.1")
+        implementation("org.lwjgl:lwjgl-opengl:3.2.1")
+        implementation("org.lwjgl:lwjgl-glfw:3.2.1")
+        implementation("org.lwjgl:lwjgl-stb:3.2.1")
+    }
 
     if (os_name == "osx") {
         implementation("ca.weblite:java-objc-bridge:1.0.0")

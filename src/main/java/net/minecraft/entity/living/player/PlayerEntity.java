@@ -335,7 +335,7 @@ public abstract class PlayerEntity extends LivingEntity {
                 c_7147563 = C_7147563.f_8867101;
             } else if (this.isDoingSpinAttack()) {
                 c_7147563 = C_7147563.f_3647114;
-            } else if (this.isSneaking()) {
+            } else if (this.isSneaking() && !this.abilities.flying) {
                 c_7147563 = C_7147563.f_9456940;
             } else {
                 c_7147563 = C_7147563.f_1911355;

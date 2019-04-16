@@ -1,11 +1,14 @@
 package net.minecraft.unmapped;
 
+import java.util.Comparator;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.math.Vec3d;
 
 public class C_3607982 {
@@ -60,6 +63,14 @@ public class C_3607982 {
         itemEntity.m_5189207(vec3d);
         itemEntity.setDefaultPickUpDelay();
         livingEntity.world.addEntity(itemEntity);
+    }
+
+    public static SectionPos m_4778167(ServerWorld serverWorld, SectionPos sectionPos, int i) {
+        int j = serverWorld.m_9585678(sectionPos);
+        return SectionPos.m_9629277(sectionPos, i)
+            .filter(sectionPosx -> serverWorld.m_9585678(sectionPosx) < j)
+            .min(Comparator.comparingInt(serverWorld::m_9585678))
+            .orElse(sectionPos);
     }
 }
 

@@ -29,6 +29,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
@@ -62,7 +63,7 @@ public class ChatScreen extends Screen {
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.messageHistorySize = this.minecraft.gui.getChat().getRecentMessages().size();
-        this.chatField = new TextFieldWidget(this.font, 4, this.height - 12, this.width - 4, 12);
+        this.chatField = new TextFieldWidget(this.font, 4, this.height - 12, this.width - 4, 12, I18n.translate("chat.editBox"));
         this.chatField.setMaxLength(256);
         this.chatField.setHasBorder(false);
         this.chatField.setText(this.f_0134592);

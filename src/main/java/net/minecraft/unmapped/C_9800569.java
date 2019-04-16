@@ -72,49 +72,45 @@ public abstract class C_9800569<M extends C_3403949<M>, S extends C_3449060<M>> 
 
     protected int m_6016370(long l, long m) {
         this.f_5839032.m_7860037();
-        if (!BlockPos.m_6088457(l) && !BlockPos.m_6088457(m)) {
-            this.f_5958409.set(l);
-            this.f_2114883.set(m);
-            int i = SectionPos.blockToSectionCoord(this.f_5958409.getX());
-            int j = SectionPos.blockToSectionCoord(this.f_5958409.getZ());
-            int k = SectionPos.blockToSectionCoord(this.f_2114883.getX());
-            int n = SectionPos.blockToSectionCoord(this.f_2114883.getZ());
-            BlockView blockView = this.m_3311556(k, n);
-            if (blockView == null) {
-                return 16;
-            }
-
-            BlockState blockState = blockView.getBlockState(this.f_2114883);
-            BlockView blockView2 = this.f_8423823.m_8827957();
-            int o = blockState.getOpacity(blockView2, this.f_2114883);
-            if (!blockState.m_5284400() && o >= 15) {
-                return 16;
-            }
-
-            BlockView blockView3;
-            if (i == k && j == n) {
-                blockView3 = blockView;
-            } else {
-                blockView3 = this.m_3311556(i, j);
-            }
-
-            if (blockView3 == null) {
-                return 16;
-            }
-
-            int p = Integer.signum(this.f_2114883.getX() - this.f_5958409.getX());
-            int q = Integer.signum(this.f_2114883.getY() - this.f_5958409.getY());
-            int r = Integer.signum(this.f_2114883.getZ() - this.f_5958409.getZ());
-            Direction direction = Direction.m_1440102(this.f_7286160.set(p, q, r));
-            if (direction == null) {
-                return 16;
-            }
-
-            BlockState blockState2 = blockView3.getBlockState(this.f_5958409);
-            return m_2397827(blockView2, blockState2, this.f_5958409, blockState, this.f_2114883, direction, o);
-        } else {
-            return 0;
+        this.f_5958409.set(l);
+        this.f_2114883.set(m);
+        int i = SectionPos.blockToSectionCoord(this.f_5958409.getX());
+        int j = SectionPos.blockToSectionCoord(this.f_5958409.getZ());
+        int k = SectionPos.blockToSectionCoord(this.f_2114883.getX());
+        int n = SectionPos.blockToSectionCoord(this.f_2114883.getZ());
+        BlockView blockView = this.m_3311556(k, n);
+        if (blockView == null) {
+            return 16;
         }
+
+        BlockState blockState = blockView.getBlockState(this.f_2114883);
+        BlockView blockView2 = this.f_8423823.m_8827957();
+        int o = blockState.getOpacity(blockView2, this.f_2114883);
+        if (!blockState.m_5284400() && o >= 15) {
+            return 16;
+        }
+
+        BlockView blockView3;
+        if (i == k && j == n) {
+            blockView3 = blockView;
+        } else {
+            blockView3 = this.m_3311556(i, j);
+        }
+
+        if (blockView3 == null) {
+            return 16;
+        }
+
+        int p = Integer.signum(this.f_2114883.getX() - this.f_5958409.getX());
+        int q = Integer.signum(this.f_2114883.getY() - this.f_5958409.getY());
+        int r = Integer.signum(this.f_2114883.getZ() - this.f_5958409.getZ());
+        Direction direction = Direction.m_1440102(this.f_7286160.set(p, q, r));
+        if (direction == null) {
+            return 16;
+        }
+
+        BlockState blockState2 = blockView3.getBlockState(this.f_5958409);
+        return m_2397827(blockView2, blockState2, this.f_5958409, blockState, this.f_2114883, direction, o);
     }
 
     public static int m_2397827(

@@ -35,6 +35,11 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public boolean isCube(BlockState blockState) {
+        return true;
+    }
+
+    @Override
     public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return blockState.get(POWER);
     }

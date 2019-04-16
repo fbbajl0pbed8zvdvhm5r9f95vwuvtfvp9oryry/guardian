@@ -351,7 +351,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             if (entity.isAlive()) {
                 this.updatePositionAndAngles(entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
                 this.getServerWorld().getChunkSource().m_2121899(this);
-                if (this.m_0355163()) {
+                if (this.isSneaking()) {
                     this.setCamera(this);
                 }
             } else {

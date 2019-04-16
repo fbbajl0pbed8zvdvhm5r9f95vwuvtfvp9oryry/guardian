@@ -80,7 +80,7 @@ public class C_6792903 extends C_5798871 implements ChunkHolder.C_0417715 {
     private final LongSet f_4971428 = new LongOpenHashSet();
     private final ServerWorld f_6996610;
     private final ChunkMap f_8539950;
-    private final BlockableEventLoop<?> f_5905684;
+    private final BlockableEventLoop<Runnable> f_5905684;
     private final AbstractChunkGenerator<?> f_2384756;
     private final Supplier<SavedDataStorage> f_9018348;
     private final C_6863048 f_2115660;
@@ -105,7 +105,7 @@ public class C_6792903 extends C_5798871 implements ChunkHolder.C_0417715 {
         DataFixer dataFixer,
         StructureManager structureManager,
         Executor executor,
-        BlockableEventLoop<?> blockableEventLoop,
+        BlockableEventLoop<Runnable> blockableEventLoop,
         C_4983465 c_4983465,
         AbstractChunkGenerator<?> abstractChunkGenerator,
         C_9126287 c_9126287,
@@ -398,6 +398,10 @@ public class C_6792903 extends C_5798871 implements ChunkHolder.C_0417715 {
             );
         }
 
+        if (chunkStatus == ChunkStatus.LIGHTED) {
+            this.f_7784404.m_9417472(C_0971125.f_9600413, chunkPos, 33 + ChunkStatus.m_0650033(ChunkStatus.DECORATED), chunkPos);
+        }
+
         CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.C_7867660>> completableFuture = this.m_7472446(
             chunkPos, chunkStatus.getRange(), i -> this.m_9416137(chunkStatus, i)
         );
@@ -425,10 +429,23 @@ public class C_6792903 extends C_5798871 implements ChunkHolder.C_0417715 {
                         throw new CrashException(crashReport);
                     }
                 },
-                c_7867660 -> CompletableFuture.completedFuture(Either.right(c_7867660))
+                c_7867660 -> {
+                    this.m_8010063(chunkPos);
+                    return CompletableFuture.completedFuture(Either.right(c_7867660));
+                }
             ),
             runnable -> this.f_8334529.tell(C_5409725.m_0094145(chunkHolder, runnable))
         );
+    }
+
+    protected void m_8010063(ChunkPos chunkPos) {
+        this.f_5905684
+            .tell(
+                Utils.m_5481761(
+                    () -> this.f_7784404.m_7781256(C_0971125.f_9600413, chunkPos, 33 + ChunkStatus.m_0650033(ChunkStatus.DECORATED), chunkPos),
+                    () -> "release light ticket " + chunkPos
+                )
+            );
     }
 
     private ChunkStatus m_9416137(ChunkStatus chunkStatus, int i) {
@@ -457,9 +474,24 @@ public class C_6792903 extends C_5798871 implements ChunkHolder.C_0417715 {
             if (this.f_4971428.add(chunkPos.toLong())) {
                 worldChunk.setLoaded(true);
                 this.f_6996610.loadEntities(worldChunk.getBlockEntities().values());
+                List<Entity> list = null;
+                TypeInstanceMultiMap[] var6 = worldChunk.getEntities();
+                int var7 = var6.length;
 
-                for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : worldChunk.getEntities()) {
-                    typeInstanceMultiMap.stream().filter(entity -> !(entity instanceof PlayerEntity)).forEach(this.f_6996610::m_6413919);
+                for (int var8 = 0; var8 < var7; var8++) {
+                    for (Entity entity : var6[var8]) {
+                        if (!(entity instanceof PlayerEntity) && !this.f_6996610.m_6413919(entity)) {
+                            if (list == null) {
+                                list = Lists.newArrayList(entity);
+                            } else {
+                                list.add(entity);
+                            }
+                        }
+                    }
+                }
+
+                if (list != null) {
+                    list.forEach(worldChunk::removeEntity);
                 }
             }
 
@@ -489,6 +521,7 @@ public class C_6792903 extends C_5798871 implements ChunkHolder.C_0417715 {
     }
 
     private void m_0639104(ChunkAccess chunkAccess) {
+        this.f_2115660.m_5431152(chunkAccess.getPos());
         if (chunkAccess.isDirty()) {
             try {
                 this.f_6996610.m_9613882();

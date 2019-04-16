@@ -129,7 +129,8 @@ public class C_5741807 extends InventoryMenu {
         if (!bl) {
             this.f_6771642.setItem(0, ItemStack.EMPTY);
         } else {
-            boolean bl3 = !itemStack.isEmpty() && !itemStack.hasEnchantments() || !itemStack2.isEmpty() && !itemStack2.hasEnchantments();
+            boolean bl3 = !itemStack.isEmpty() && itemStack.getItem() != Items.ENCHANTED_BOOK && !itemStack.hasEnchantments()
+                || !itemStack2.isEmpty() && itemStack2.getItem() != Items.ENCHANTED_BOOK && !itemStack2.hasEnchantments();
             if (itemStack.getSize() > 1 || itemStack2.getSize() > 1 || !bl2 && bl3) {
                 this.f_6771642.setItem(0, ItemStack.EMPTY);
                 this.updateListeners();

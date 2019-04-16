@@ -262,6 +262,8 @@ public class C_1227692 {
                         } else {
                             this.f_5371194.setName(f_9794628);
                         }
+                    } else {
+                        this.f_5371194.setName(f_9794628);
                     }
                 }
 
@@ -297,7 +299,7 @@ public class C_1227692 {
                             Entity entity = this.f_9827613.getEntity(uUID);
                             if (entity instanceof LivingEntity && !entity.isSpectator()) {
                                 LivingEntity livingEntity = (LivingEntity)entity;
-                                livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.f_2952921, 48000, this.f_2378791 - 1));
+                                livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.f_2952921, 48000, this.f_2378791 - 1, false, false, true));
                                 if (livingEntity instanceof ServerPlayerEntity) {
                                     ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)livingEntity;
                                     serverPlayerEntity.incrementStat(Stats.f_8737335);

@@ -41,6 +41,7 @@ import net.minecraft.unmapped.C_1227692;
 import net.minecraft.unmapped.C_3095931;
 import net.minecraft.unmapped.C_3178861;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.unmapped.C_9609197;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
@@ -62,7 +63,7 @@ public class VindicatorEntity extends IllagerEntity {
         this.goalSelector.addGoal(1, new VindicatorEntity.C_3911882(this));
         this.goalSelector.addGoal(2, new IllagerEntity.C_9724432(this));
         this.goalSelector.addGoal(3, new C_3095931.C_3893138(this, 10.0F));
-        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
+        this.goalSelector.addGoal(4, new VindicatorEntity.C_9818285(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, C_3095931.class).m_0133861());
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, C_3178861.class, true));
@@ -220,6 +221,22 @@ public class VindicatorEntity extends IllagerEntity {
         public void start() {
             super.start();
             this.mob.m_8801491(0);
+        }
+    }
+
+    class C_9818285 extends MeleeAttackGoal {
+        public C_9818285(VindicatorEntity vindicatorEntity) {
+            super(vindicatorEntity, 1.0, false);
+        }
+
+        @Override
+        protected double getReach(LivingEntity livingEntity) {
+            if (this.entity.getMount() instanceof C_9609197) {
+                float f = this.entity.getMount().m_2698934() - 0.1F;
+                return f * 2.0F * (f * 2.0F) + livingEntity.m_2698934();
+            } else {
+                return super.getReach(livingEntity);
+            }
         }
     }
 

@@ -79,6 +79,13 @@ public class C_1478403 {
             Pair.of(2, new C_9153818(C_9625670.f_7187062, f, 1, 150)),
             Pair.of(3, new C_3439899(C_4402181.f_5473632, C_9625670.f_7187062)),
             Pair.of(3, new C_0904511()),
+            Pair.of(
+                5,
+                new C_0819242<>(
+                    ImmutableSet.of(Pair.of(C_9625670.f_7187062, C_6869777.f_9124570)),
+                    ImmutableList.of(Pair.of(new C_7092174(f), 1), Pair.of(new C_9593910(f), 4), Pair.of(new C_1151112(20, 40), 2))
+                )
+            ),
             m_1471583(),
             Pair.of(99, new C_7937932())
         );

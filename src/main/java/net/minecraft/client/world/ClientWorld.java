@@ -217,6 +217,7 @@ public class ClientWorld extends World {
 
     public void m_6564039(WorldChunk worldChunk) {
         this.f_2379447.addAll(worldChunk.getBlockEntities().values());
+        this.chunkSource.m_4366730().m_0306347(worldChunk.getPos(), false);
     }
 
     @Override

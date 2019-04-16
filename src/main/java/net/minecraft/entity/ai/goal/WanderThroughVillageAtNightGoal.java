@@ -48,7 +48,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
 
         ServerWorld serverWorld = (ServerWorld)this.entity.world;
         BlockPos blockPos = new BlockPos(this.entity);
-        if (!serverWorld.m_5492750(blockPos, 4)) {
+        if (!serverWorld.m_5492750(blockPos, 6)) {
             return false;
         }
 

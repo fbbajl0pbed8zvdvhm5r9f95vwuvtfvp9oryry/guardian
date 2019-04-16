@@ -473,7 +473,7 @@ public abstract class Entity implements Nameable, CommandSource {
             this.world.m_6826177().pop();
             this.world.m_6826177().push("rest");
             this.collidingHorizontally = !MathHelper.m_9895934(vec3d.x, vec3d2.x) || !MathHelper.m_9895934(vec3d.z, vec3d2.z);
-            this.collidingVertically = !MathHelper.m_9895934(vec3d.y, vec3d2.y);
+            this.collidingVertically = vec3d.y != vec3d2.y;
             this.onGround = this.collidingVertically && vec3d.y < 0.0;
             this.colliding = this.collidingHorizontally || this.collidingVertically;
             int i = MathHelper.floor(this.x);
@@ -1760,6 +1760,7 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getFlag(1);
     }
 
+    @Environment(EnvType.CLIENT)
     public boolean m_0355163() {
         return this.m_8104683() == C_7147563.f_9456940;
     }
@@ -1803,6 +1804,11 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getFlag(5);
     }
 
+    @Nullable
+    public AbstractTeam getTeam() {
+        return this.world.getScoreboard().getTeamOfMember(this.getScoreboardName());
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
         if (playerEntity.isSpectator()) {
@@ -1813,11 +1819,6 @@ public abstract class Entity implements Nameable, CommandSource {
         return abstractTeam != null && playerEntity != null && playerEntity.getTeam() == abstractTeam && abstractTeam.showFriendlyInvisibles()
             ? false
             : this.isInvisible();
-    }
-
-    @Nullable
-    public AbstractTeam getTeam() {
-        return this.world.getScoreboard().getTeamOfMember(this.getScoreboardName());
     }
 
     public boolean isAlliedTo(Entity entity) {
@@ -2119,14 +2120,14 @@ public abstract class Entity implements Nameable, CommandSource {
         crashReportCategory.add("Entity's Vehicle", () -> this.getMount().toString());
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldRenderOnFire() {
-        return this.isOnFire();
-    }
-
     public void setUuid(UUID uUID) {
         this.uuid = uUID;
         this.uuidString = this.uuid.toString();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldRenderOnFire() {
+        return this.isOnFire();
     }
 
     public UUID getUuid() {
@@ -2145,12 +2146,6 @@ public abstract class Entity implements Nameable, CommandSource {
         return true;
     }
 
-    @Override
-    public Text getDisplayName() {
-        return Team.getMemberDisplayName(this.getTeam(), this.getName())
-            .withStyle(style -> style.setHoverEvent(this.getHoverEvent()).setInsertion(this.getUuidString()));
-    }
-
     @Environment(EnvType.CLIENT)
     public static double getViewDistanceScaling() {
         return viewDistanceScaling;
@@ -2159,6 +2154,12 @@ public abstract class Entity implements Nameable, CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setViewDistanceScaling(double d) {
         viewDistanceScaling = d;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return Team.getMemberDisplayName(this.getTeam(), this.getName())
+            .withStyle(style -> style.setHoverEvent(this.getHoverEvent()).setInsertion(this.getUuidString()));
     }
 
     public void setCustomName(@Nullable Text text) {
@@ -2192,15 +2193,15 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldShowNameTag() {
-        return this.isCustomNameVisible();
-    }
-
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         if (f_4390582.equals(dataAttribute)) {
             this.m_3885781();
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldShowNameTag() {
+        return this.isCustomNameVisible();
     }
 
     public void m_3885781() {
@@ -2252,17 +2253,17 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.shape;
     }
 
+    @Environment(EnvType.CLIENT)
+    public Box getCullingShape() {
+        return this.getShape();
+    }
+
     protected Box m_5131798(C_7147563 c_7147563) {
         C_9864909 c_9864909 = this.m_7463743(c_7147563);
         float f = c_9864909.f_1239645 / 2.0F;
         Vec3d vec3d = new Vec3d(this.x - f, this.y, this.z - f);
         Vec3d vec3d2 = new Vec3d(this.x + f, this.y + c_9864909.f_2243091, this.z + f);
         return new Box(vec3d, vec3d2);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Box getCullingShape() {
-        return this.getShape();
     }
 
     public void setShape(Box box) {
@@ -2273,13 +2274,13 @@ public abstract class Entity implements Nameable, CommandSource {
         return c_9864909.f_2243091 * 0.85F;
     }
 
+    public final float getEyeHeight() {
+        return this.f_3220851;
+    }
+
     @Environment(EnvType.CLIENT)
     public float m_9614935(C_7147563 c_7147563) {
         return this.m_8288492(c_7147563, this.m_7463743(c_7147563));
-    }
-
-    public final float getEyeHeight() {
-        return this.f_3220851;
     }
 
     public boolean replaceItem(int i, ItemStack itemStack) {

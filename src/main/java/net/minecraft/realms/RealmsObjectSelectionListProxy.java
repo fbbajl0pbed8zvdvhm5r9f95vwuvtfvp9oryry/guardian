@@ -20,6 +20,10 @@ public class RealmsObjectSelectionListProxy<E extends C_6274072.C_7057267<E>> ex
         return super.getItemCount();
     }
 
+    public void clear() {
+        super.clearEntries();
+    }
+
     @Override
     public boolean isFocused() {
         return this.realmsObjectSelectionList.isFocused();
@@ -86,6 +90,10 @@ public class RealmsObjectSelectionListProxy<E extends C_6274072.C_7057267<E>> ex
 
     public E remove(int i) {
         return super.remove(i);
+    }
+
+    public boolean removeEntry(E c_7057267) {
+        return super.removeEntry(c_7057267);
     }
 
     @Override

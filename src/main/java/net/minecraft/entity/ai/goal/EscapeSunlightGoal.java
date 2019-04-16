@@ -26,7 +26,9 @@ public class EscapeSunlightGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if (!this.world.isSunny()) {
+        if (this.entity.getAttackTarget() != null) {
+            return false;
+        } else if (!this.world.isSunny()) {
             return false;
         } else if (!this.entity.isOnFire()) {
             return false;

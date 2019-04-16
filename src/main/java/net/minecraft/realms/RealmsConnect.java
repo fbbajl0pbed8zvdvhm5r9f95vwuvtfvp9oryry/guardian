@@ -27,6 +27,7 @@ public class RealmsConnect {
 
     public void connect(final String string, final int i) {
         Realms.setConnectedToRealms(true);
+        Realms.narrateNow(Realms.getLocalizedString("mco.connect.success"));
         (new Thread("Realms-connect-task") {
                 @Override
                 public void run() {

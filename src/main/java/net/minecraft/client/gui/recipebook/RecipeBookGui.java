@@ -79,7 +79,7 @@ public class RecipeBookGui extends GuiElement implements Widget, GuiEventListene
         this.minecraft.player.inventory.fill(this.contents);
         this.menu.populateRecipeFinder(this.contents);
         String string = this.searchField != null ? this.searchField.getText() : "";
-        this.searchField = new TextFieldWidget(this.minecraft.textRenderer, i + 25, j + 14, 80, 9 + 5);
+        this.searchField = new TextFieldWidget(this.minecraft.textRenderer, i + 25, j + 14, 80, 9 + 5, I18n.translate("itemGroup.search"));
         this.searchField.setMaxLength(50);
         this.searchField.setHasBorder(false);
         this.searchField.setVisible(true);

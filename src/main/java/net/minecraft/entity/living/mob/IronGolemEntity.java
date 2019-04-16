@@ -30,6 +30,7 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_4651485;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.NaturalSpawner;
@@ -50,6 +51,7 @@ public class IronGolemEntity extends GolemEntity {
     protected void initGoals() {
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));
         this.goalSelector.addGoal(2, new GoToEntityTargetGoal(this, 0.9, 32.0F));
+        this.goalSelector.addGoal(2, new C_4651485(this, 0.6));
         this.goalSelector.addGoal(3, new WanderThroughVillageAtNightGoal(this, 0.6, false, 4, () -> false));
         this.goalSelector.addGoal(5, new IronGolemLookGoal(this));
         this.goalSelector.addGoal(6, new WaterAvoidingWanderAroundGoal(this, 0.6));

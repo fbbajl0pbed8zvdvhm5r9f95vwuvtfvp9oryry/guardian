@@ -68,6 +68,7 @@ import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_1412058;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.unmapped.C_2749474;
+import net.minecraft.unmapped.C_7147563;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -585,8 +586,18 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.minecraft.particleManager.addEmitter(entity, ParticleTypes.ENCHANTED_HIT);
     }
 
+    @Override
+    public boolean isSneaking() {
+        return this.m_9888331();
+    }
+
     public boolean m_9888331() {
         return this.input != null && this.input.sneaking;
+    }
+
+    @Override
+    public boolean m_0355163() {
+        return !this.abilities.flying && this.m_9352417(C_7147563.f_9456940) ? this.m_9888331() || !this.m_9352417(C_7147563.f_1911355) : false;
     }
 
     @Override
@@ -619,7 +630,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         boolean bl2 = this.input.sneaking;
         float f = 0.8F;
         boolean bl3 = this.input.movementForward >= 0.8F;
-        this.input.tick(this.m_0355163());
+        this.input.tick(this.m_0355163(), this.isSpectator());
         this.minecraft.getTutorial().onPlayerInput(this.input);
         if (this.isUsingItem() && !this.isRiding()) {
             this.input.movementSideways *= 0.2F;
