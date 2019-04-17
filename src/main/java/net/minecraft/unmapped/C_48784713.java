@@ -23,7 +23,8 @@ public class C_48784713 {
             Pair.of(10, new C_49584911(c_12106340.m_64651906(), C_72847347.JOB_SITE, true)),
             Pair.of(10, new C_49584911(C_99937716.HOME, C_72847347.HOME, false)),
             Pair.of(10, new C_49584911(C_99937716.MEETING, C_72847347.MEETING_POINT, true)),
-            Pair.of(10, new C_24973314())
+            Pair.of(10, new C_24973314()),
+            Pair.of(10, new C_28749270())
         );
     }
 

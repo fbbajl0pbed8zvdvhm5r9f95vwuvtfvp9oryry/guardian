@@ -1,23 +1,25 @@
 package net.minecraft.realms;
 
+import java.util.Collection;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiEventListener;
 
 @Environment(EnvType.CLIENT)
-public abstract class RealmsObjectSelectionList extends RealmsGuiEventListener {
-    private final RealmsObjectSelectionListProxy<RealmListEntry> f_87644393;
+public abstract class RealmsObjectSelectionList<E extends RealmListEntry> extends RealmsGuiEventListener {
+    private final RealmsObjectSelectionListProxy f_87644393;
 
     public RealmsObjectSelectionList(int i, int j, int k, int l, int m) {
-        this.f_87644393 = new RealmsObjectSelectionListProxy<>(this, i, j, k, l, m);
+        this.f_87644393 = new RealmsObjectSelectionListProxy(this, i, j, k, l, m);
     }
 
     public void m_16436240(int i, int j, float f) {
         this.f_87644393.render(i, j, f);
     }
 
-    public void m_33958347(RealmListEntry realmListEntry) {
+    public void m_33958347(E realmListEntry) {
         this.f_87644393.add(realmListEntry);
     }
 
@@ -29,7 +31,7 @@ public abstract class RealmsObjectSelectionList extends RealmsGuiEventListener {
         this.f_87644393.m_46348979();
     }
 
-    public boolean m_46965097(RealmListEntry realmListEntry) {
+    public boolean m_46965097(E realmListEntry) {
         return this.f_87644393.m_49998955(realmListEntry);
     }
 
@@ -67,7 +69,7 @@ public abstract class RealmsObjectSelectionList extends RealmsGuiEventListener {
     }
 
     public int m_58016945() {
-        return this.f_87644393.m_52289502() / 2 + 124;
+        return this.f_87644393.m_26712707() + this.f_87644393.getRowWidth();
     }
 
     public int m_42306112() {
@@ -110,8 +112,24 @@ public abstract class RealmsObjectSelectionList extends RealmsGuiEventListener {
     }
 
     @Nullable
-    public RealmListEntry m_00350933() {
-        return this.f_87644393.getSelected();
+    public E m_00350933() {
+        return (E)this.f_87644393.getSelected();
+    }
+
+    public List<E> m_13646062() {
+        return (List<E>)this.f_87644393.getChildren();
+    }
+
+    public void m_06796118(Collection<E> collection) {
+        this.f_87644393.m_78210090(collection);
+    }
+
+    public int m_60113750(int i) {
+        return this.f_87644393.m_07834828(i);
+    }
+
+    public int m_09140019() {
+        return this.f_87644393.m_26712707();
     }
 }
 

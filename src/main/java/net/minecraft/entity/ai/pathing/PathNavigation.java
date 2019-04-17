@@ -210,14 +210,16 @@ public abstract class PathNavigation {
             this.path.setCurrentIndex(this.path.getCurrentIndex() + 1);
         }
 
-        int k = MathHelper.ceil(this.mob.m_64705399());
-        int l = MathHelper.ceil(this.mob.m_94915055());
-        int m = k;
+        if (this.mob.world.getTime() % 5L == 0L) {
+            int k = MathHelper.ceil(this.mob.m_64705399());
+            int l = MathHelper.ceil(this.mob.m_94915055());
+            int m = k;
 
-        for (int n = i - 1; n >= this.path.getCurrentIndex(); n--) {
-            if (this.canMoveDirectly(vec3d, this.path.getPos(this.mob, n), k, l, m)) {
-                this.path.setCurrentIndex(n);
-                break;
+            for (int n = i - 1; n >= this.path.getCurrentIndex(); n--) {
+                if (this.canMoveDirectly(vec3d, this.path.getPos(this.mob, n), k, l, m)) {
+                    this.path.setCurrentIndex(n);
+                    break;
+                }
             }
         }
 

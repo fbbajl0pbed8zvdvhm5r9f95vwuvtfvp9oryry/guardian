@@ -19,7 +19,7 @@ import net.minecraft.text.Text;
 @Environment(EnvType.CLIENT)
 public class UnopenedResourcePack extends UnopenedPack {
     @Nullable
-    private final NativeImage icon;
+    private NativeImage icon;
     @Nullable
     private Identifier iconLocation;
 
@@ -69,6 +69,7 @@ public class UnopenedResourcePack extends UnopenedPack {
         super.close();
         if (this.icon != null) {
             this.icon.close();
+            this.icon = null;
         }
     }
 }

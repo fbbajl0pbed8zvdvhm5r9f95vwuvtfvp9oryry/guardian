@@ -2,6 +2,7 @@ package net.minecraft.world.chunk;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Collections;
@@ -11,6 +12,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.ChunkHolder;
 import net.minecraft.server.ChunkMap;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Utils;
@@ -44,7 +46,7 @@ public class ChunkStatus {
                 }
             }
 
-            return CompletableFuture.completedFuture(chunkAccess);
+            return CompletableFuture.completedFuture(Either.left(chunkAccess));
         }
     );
     public static final ChunkStatus STRUCTURE_REFERENCES = m_87302881(
@@ -116,7 +118,7 @@ public class ChunkStatus {
                 }
             }
 
-            return CompletableFuture.completedFuture(chunkAccess);
+            return CompletableFuture.completedFuture(Either.left(chunkAccess));
         }
     );
     public static final ChunkStatus LIGHTED = m_10348597(
@@ -131,7 +133,7 @@ public class ChunkStatus {
                 ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
             }
 
-            return chunkMap.m_08275675(chunkAccess, bl);
+            return chunkMap.m_08275675(chunkAccess, bl).thenApply(Either::left);
         }
     );
     public static final ChunkStatus MOBS_SPAWNED = m_87302881(
@@ -267,12 +269,12 @@ public class ChunkStatus {
         return this.f_84321717;
     }
 
-    public CompletableFuture<ChunkAccess> run(
+    public CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> run(
         ServerWorld serverWorld,
         AbstractChunkGenerator<?> abstractChunkGenerator,
         StructureManager structureManager,
         ChunkMap chunkMap,
-        Function<ChunkAccess, CompletableFuture<ChunkAccess>> function,
+        Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>>> function,
         List<ChunkAccess> list
     ) {
         return this.task.m_78823569(this, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, list.get(list.size() / 2));
@@ -305,13 +307,13 @@ public class ChunkStatus {
 
     interface C_21467530 extends ChunkStatus.C_47540903 {
         @Override
-        default CompletableFuture<ChunkAccess> m_78823569(
+        default CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> m_78823569(
             ChunkStatus chunkStatus,
             ServerWorld serverWorld,
             AbstractChunkGenerator<?> abstractChunkGenerator,
             StructureManager structureManager,
             ChunkMap chunkMap,
-            Function<ChunkAccess, CompletableFuture<ChunkAccess>> function,
+            Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>>> function,
             List<ChunkAccess> list,
             ChunkAccess chunkAccess
         ) {
@@ -322,20 +324,20 @@ public class ChunkStatus {
                 }
             }
 
-            return CompletableFuture.completedFuture(chunkAccess);
+            return CompletableFuture.completedFuture(Either.left(chunkAccess));
         }
 
         void m_13668506(ServerWorld serverWorld, AbstractChunkGenerator<?> abstractChunkGenerator, List<ChunkAccess> list, ChunkAccess chunkAccess);
     }
 
     interface C_47540903 {
-        CompletableFuture<ChunkAccess> m_78823569(
+        CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> m_78823569(
             ChunkStatus chunkStatus,
             ServerWorld serverWorld,
             AbstractChunkGenerator<?> abstractChunkGenerator,
             StructureManager structureManager,
             ChunkMap chunkMap,
-            Function<ChunkAccess, CompletableFuture<ChunkAccess>> function,
+            Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>>> function,
             List<ChunkAccess> list,
             ChunkAccess chunkAccess
         );

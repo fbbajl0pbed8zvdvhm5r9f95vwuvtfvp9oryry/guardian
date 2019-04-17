@@ -54,6 +54,7 @@ import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.FishEntity;
 import net.minecraft.entity.living.mob.water.SchoolingFishEntity;
@@ -141,7 +142,7 @@ public class C_39394311 extends AnimalEntity {
                     this, PlayerEntity.class, 16.0F, 1.6, 1.4, livingEntity -> f_96813380.test(livingEntity) && !this.m_98940212(livingEntity.getUuid())
                 )
             );
-        this.goalSelector.addGoal(3, new FleeEntityGoal<>(this, WolfEntity.class, 8.0F, 1.6, 1.4, EntityFilter.NOT_SPECTATOR::test));
+        this.goalSelector.addGoal(3, new FleeEntityGoal<>(this, WolfEntity.class, 8.0F, 1.6, 1.4, livingEntity -> !((WolfEntity)livingEntity).isTamed()));
         this.goalSelector.addGoal(4, new C_39394311.C_50130364());
         this.goalSelector.addGoal(5, new C_39394311.C_89452161());
         this.goalSelector.addGoal(5, new C_39394311.C_12559332(1.0));
@@ -177,7 +178,11 @@ public class C_39394311 extends AnimalEntity {
             ItemStack itemStack = this.getEquipment(EquipmentSlot.MAIN_HAND);
             if (this.m_60009053(itemStack)) {
                 if (this.f_01669225 > 600) {
-                    itemStack.finishUsing(this.world, this);
+                    ItemStack itemStack2 = itemStack.finishUsing(this.world, this);
+                    if (!itemStack2.isEmpty()) {
+                        this.setEquipment(EquipmentSlot.MAIN_HAND, itemStack2);
+                    }
+
                     this.f_01669225 = 0;
                 } else if (this.f_01669225 > 560 && this.random.nextFloat() < 0.1F) {
                     this.playSound(this.m_45465396(itemStack), 1.0F, 1.0F);
@@ -268,7 +273,7 @@ public class C_39394311 extends AnimalEntity {
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.3F);
-        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(20.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(10.0);
         this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(32.0);
         this.getAttributes().register(EntityAttributes.ATTACK_DAMAGE).setBase(2.0);
     }
@@ -1101,16 +1106,14 @@ public class C_39394311 extends AnimalEntity {
         public boolean test(LivingEntity livingEntity) {
             if (livingEntity instanceof C_39394311) {
                 return false;
-            }
-
-            if (!(livingEntity instanceof ChickenEntity) && !(livingEntity instanceof RabbitEntity) && !(livingEntity instanceof MonsterEntity)) {
-                if (!(livingEntity instanceof PlayerEntity) || !livingEntity.isSpectator() && !((PlayerEntity)livingEntity).isCreative()) {
-                    return C_39394311.this.m_98940212(livingEntity.getUuid()) ? false : !livingEntity.isSleeping() && !livingEntity.isSneaking();
-                } else {
-                    return false;
-                }
-            } else {
+            } else if (livingEntity instanceof ChickenEntity || livingEntity instanceof RabbitEntity || livingEntity instanceof MonsterEntity) {
                 return true;
+            } else if (livingEntity instanceof TameableEntity) {
+                return !((TameableEntity)livingEntity).isTamed();
+            } else if (!(livingEntity instanceof PlayerEntity) || !livingEntity.isSpectator() && !((PlayerEntity)livingEntity).isCreative()) {
+                return C_39394311.this.m_98940212(livingEntity.getUuid()) ? false : !livingEntity.isSleeping() && !livingEntity.isSneaking();
+            } else {
+                return false;
             }
         }
     }

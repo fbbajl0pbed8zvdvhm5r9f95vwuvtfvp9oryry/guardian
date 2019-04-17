@@ -27,7 +27,7 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
 
     public VillagerScreen(TraderMenu traderMenu, PlayerInventory playerInventory, Text text) {
         super(traderMenu, playerInventory, text);
-        this.backgroundWidth = 275;
+        this.backgroundWidth = 276;
     }
 
     private void m_05451574() {

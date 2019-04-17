@@ -37,12 +37,12 @@ public class C_99373579 extends EntityRenderLayer<C_39394311, C_84763372<C_39394
                 if (bl) {
                     GlStateManager.translate(0.4F, 0.26F, 0.15F);
                 } else {
-                    GlStateManager.translate(0.0F, 0.26F, -0.5F);
+                    GlStateManager.translate(0.06F, 0.26F, -0.5F);
                 }
             } else if (bl) {
                 GlStateManager.translate(0.46F, 0.26F, 0.22F);
             } else {
-                GlStateManager.translate(0.05F, 0.3F, -0.5F);
+                GlStateManager.translate(0.06F, 0.27F, -0.5F);
             }
 
             GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);

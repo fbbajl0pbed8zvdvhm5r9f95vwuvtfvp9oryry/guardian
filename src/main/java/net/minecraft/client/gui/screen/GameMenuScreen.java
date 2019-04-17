@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.OptionsScreen;
 import net.minecraft.client.resource.language.I18n;
@@ -44,6 +45,7 @@ public class GameMenuScreen extends Screen {
                 c_01559903x -> this.minecraft.openScreen(new StatsScreen(this, this.minecraft.player.getStats()))
             )
         );
+        String string = SharedConstants.m_66841122().isStable() ? "https://aka.ms/javafeedback?ref=game" : "https://aka.ms/snapshotfeedback?ref=game";
         this.addButton(
             new C_01559903(
                 this.width / 2 - 102,
@@ -53,11 +55,11 @@ public class GameMenuScreen extends Screen {
                 I18n.translate("menu.sendFeedback"),
                 c_01559903x -> this.minecraft.openScreen(new ConfirmChatLinkScreen(bl -> {
                     if (bl) {
-                        Utils.getOS().openUri("https://aka.ms/snapshotfeedback?ref=game");
+                        Utils.getOS().openUri(string);
                     }
 
                     this.minecraft.openScreen(this);
-                }, "https://aka.ms/snapshotfeedback?ref=game", true))
+                }, string, true))
             )
         );
         this.addButton(

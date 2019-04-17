@@ -8,6 +8,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
@@ -16,6 +17,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.dimension.Dimension;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.saveddata.SavedData;
 
 public class C_21270082 extends SavedData {
@@ -73,6 +75,11 @@ public class C_21270082 extends SavedData {
             return null;
         }
 
+        DimensionType dimensionType = serverPlayerEntity.world.getDimension().getType();
+        if (dimensionType == DimensionType.NETHER) {
+            return null;
+        }
+
         BlockPos blockPos = new BlockPos(serverPlayerEntity);
         Optional<BlockPos> optional = this.f_01605761
             .m_57890485()
@@ -91,13 +98,18 @@ public class C_21270082 extends SavedData {
             bl = true;
         } else if (c_08779115.m_47381953() < c_08779115.m_48920030()) {
             bl = true;
+        } else {
+            serverPlayerEntity.removeStatusEffect(StatusEffects.BAD_OMEN);
+            serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, (byte)43));
         }
 
         if (bl) {
             c_08779115.m_75834386(serverPlayerEntity);
             serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, (byte)43));
-            serverPlayerEntity.incrementStat(Stats.RAID_TRIGGER);
-            CriterionTriggers.f_23867425.run(serverPlayerEntity);
+            if (!c_08779115.m_28425560()) {
+                serverPlayerEntity.incrementStat(Stats.RAID_TRIGGER);
+                CriterionTriggers.f_23867425.run(serverPlayerEntity);
+            }
         }
 
         this.markDirty();

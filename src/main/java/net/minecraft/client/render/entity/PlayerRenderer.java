@@ -206,7 +206,9 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity, Pla
             }
         } else if (i > 0.0F) {
             super.applyRotation(clientPlayerEntity, f, g, h);
-            GlStateManager.rotate(MathHelper.m_59757993(i, clientPlayerEntity.pitch, -90.0F - clientPlayerEntity.pitch), 1.0F, 0.0F, 0.0F);
+            float n = clientPlayerEntity.isInWater() ? -90.0F - clientPlayerEntity.pitch : -90.0F;
+            float o = MathHelper.m_59757993(i, 0.0F, n);
+            GlStateManager.rotate(o, 1.0F, 0.0F, 0.0F);
             if (clientPlayerEntity.m_00306336()) {
                 GlStateManager.translate(0.0F, -1.0F, 0.3F);
             }

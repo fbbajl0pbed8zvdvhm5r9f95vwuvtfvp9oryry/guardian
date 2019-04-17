@@ -406,6 +406,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         }
 
         this.setCanPickupLoot(true);
+        this.m_81978877((ServerWorld)this.world);
     }
 
     @Override

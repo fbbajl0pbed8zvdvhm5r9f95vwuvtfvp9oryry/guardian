@@ -1,5 +1,6 @@
 package net.minecraft.realms;
 
+import java.util.Collection;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -30,8 +31,11 @@ public class RealmsObjectSelectionListProxy<E extends C_08318585.C_95756557<E>> 
     }
 
     protected void m_69072640(int i) {
-        if (super.size() != 0) {
-            super.setSelected(super.getEntry(i));
+        if (i == -1) {
+            super.setSelected(null);
+        } else if (super.size() != 0) {
+            E c_95756557 = super.getEntry(i);
+            super.setSelected(c_95756557);
         }
     }
 
@@ -120,6 +124,21 @@ public class RealmsObjectSelectionListProxy<E extends C_08318585.C_95756557<E>> 
     @Override
     public boolean keyPressed(int i, int j, int k) {
         return super.keyPressed(i, j, k) ? true : this.f_95018057.m_56852870(i, j, k);
+    }
+
+    @Override
+    public void m_78210090(Collection<E> collection) {
+        super.m_78210090(collection);
+    }
+
+    @Override
+    public int m_07834828(int i) {
+        return super.m_07834828(i);
+    }
+
+    @Override
+    public int m_26712707() {
+        return super.m_26712707();
     }
 }
 

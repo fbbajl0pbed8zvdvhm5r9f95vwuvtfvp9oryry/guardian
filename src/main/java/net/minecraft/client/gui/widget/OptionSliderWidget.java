@@ -45,37 +45,27 @@ public abstract class OptionSliderWidget extends ButtonWidget {
 
     @Override
     public void m_15978786(double d, double e) {
-        this.m_06980439(d);
+        this.m_41287442(d);
     }
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        if (i == 263) {
-            double d = this.value;
-            double e = 1.0 / (this.width - 8);
-            this.value = MathHelper.clamp(this.value - e, 0.0, 1.0);
-            if (d != this.value) {
-                this.m_10325391();
-            }
-
-            this.update();
-        } else if (i == 262) {
-            double f = this.value;
-            double g = 1.0 / (this.width - 8);
-            this.value = MathHelper.clamp(this.value + g, 0.0, 1.0);
-            if (f != this.value) {
-                this.m_10325391();
-            }
-
-            this.update();
+        boolean bl = i == 263;
+        if (bl || i == 262) {
+            float f = bl ? -1.0F : 1.0F;
+            this.m_06980439(this.value + f / (this.width - 8));
         }
 
         return false;
     }
 
+    private void m_41287442(double d) {
+        this.m_06980439((d - (this.x + 4)) / (this.width - 8));
+    }
+
     private void m_06980439(double d) {
         double e = this.value;
-        this.value = MathHelper.clamp((d - (this.x + 4)) / (this.width - 8), 0.0, 1.0);
+        this.value = MathHelper.clamp(d, 0.0, 1.0);
         if (e != this.value) {
             this.m_10325391();
         }
@@ -85,7 +75,7 @@ public abstract class OptionSliderWidget extends ButtonWidget {
 
     @Override
     protected void drag(double d, double e, double f, double g) {
-        this.m_06980439(d);
+        this.m_41287442(d);
         super.drag(d, e, f, g);
     }
 

@@ -65,15 +65,15 @@ public class C_84763372<T extends C_39394311> extends Model<T> {
         this.f_68801826.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
         this.f_63325472.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
         this.f_25563282.rotationX = MathHelper.cos(f * 0.6662F) * 1.4F * g;
+        this.f_98017839.setPos(-1.0F, 16.5F, -3.0F);
+        this.f_98017839.rotationY = 0.0F;
         this.f_98017839.rotationZ = c_39394311.m_44641234(h);
         this.f_83207324.visible = true;
         this.f_68801826.visible = true;
         this.f_63325472.visible = true;
         this.f_25563282.visible = true;
-        this.f_98017839.setPos(-1.0F, 16.5F, -3.0F);
         this.f_12938980.setPos(0.0F, 16.0F, -6.0F);
         this.f_12938980.rotationZ = 0.0F;
-        this.f_98017839.rotationY = 0.0F;
         this.f_83207324.setPos(-5.0F, 17.5F, 7.0F);
         this.f_68801826.setPos(-1.0F, 17.5F, 7.0F);
         if (c_39394311.m_58217862()) {
@@ -81,17 +81,20 @@ public class C_84763372<T extends C_39394311> extends Model<T> {
             float i = c_39394311.m_75739102(h);
             this.f_12938980.setPos(0.0F, 16.0F + c_39394311.m_75739102(h), -6.0F);
             this.f_98017839.setPos(-1.0F, 16.5F + i, -3.0F);
+            this.f_98017839.rotationY = 0.0F;
         } else if (c_39394311.isSleeping()) {
             this.f_12938980.rotationZ = (float) (-Math.PI / 2);
-            this.f_12938980.setPos(0.0F, 21.0F + c_39394311.m_75739102(h), -6.0F);
+            this.f_12938980.setPos(0.0F, 21.0F, -6.0F);
             this.f_39178534.rotationX = (float) (-Math.PI * 5.0 / 6.0);
             if (this.isBaby) {
                 this.f_39178534.rotationX = -2.1816616F;
-                this.f_12938980.setPos(0.0F, 21.0F + c_39394311.m_75739102(h), -2.0F);
+                this.f_12938980.setPos(0.0F, 21.0F, -2.0F);
             }
 
             this.f_98017839.setPos(1.0F, 19.49F, -3.0F);
+            this.f_98017839.rotationX = 0.0F;
             this.f_98017839.rotationY = (float) (-Math.PI * 2.0 / 3.0);
+            this.f_98017839.rotationZ = 0.0F;
             this.f_83207324.visible = false;
             this.f_68801826.visible = false;
             this.f_63325472.visible = false;
@@ -103,6 +106,7 @@ public class C_84763372<T extends C_39394311> extends Model<T> {
             this.f_39178534.setPos(-4.0F, 15.0F, -2.0F);
             this.f_98017839.setPos(-1.0F, 10.0F, -0.25F);
             this.f_98017839.rotationX = 0.0F;
+            this.f_98017839.rotationY = 0.0F;
             if (this.isBaby) {
                 this.f_98017839.setPos(-1.0F, 13.0F, -3.75F);
             }

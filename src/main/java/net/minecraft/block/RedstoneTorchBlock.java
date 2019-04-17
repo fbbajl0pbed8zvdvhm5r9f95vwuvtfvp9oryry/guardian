@@ -1,10 +1,10 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.WeakHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -19,7 +19,7 @@ import net.minecraft.world.WorldView;
 
 public class RedstoneTorchBlock extends TorchBlock {
     public static final BooleanProperty LIT = net.minecraft.state.property.Properties.LIT;
-    private static final Map<BlockView, List<RedstoneTorchBlock.ToggleEntry>> RECENT_TOGGLES = Maps.newHashMap();
+    private static final Map<BlockView, List<RedstoneTorchBlock.ToggleEntry>> RECENT_TOGGLES = new WeakHashMap<>();
 
     protected RedstoneTorchBlock(Block.Properties properties) {
         super(properties);
@@ -120,12 +120,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     private static boolean shouldBurnOut(World world, BlockPos blockPos, boolean bl) {
-        List<RedstoneTorchBlock.ToggleEntry> list = RECENT_TOGGLES.get(world);
-        if (list == null) {
-            list = Lists.newArrayList();
-            RECENT_TOGGLES.put(world, list);
-        }
-
+        List<RedstoneTorchBlock.ToggleEntry> list = RECENT_TOGGLES.computeIfAbsent(world, blockView -> Lists.newArrayList());
         if (bl) {
             list.add(new RedstoneTorchBlock.ToggleEntry(blockPos.immutable(), world.getTime()));
         }

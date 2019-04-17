@@ -10,6 +10,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.fluid.FlowingFluid;
 import net.minecraft.fluid.Fluid;
@@ -165,6 +166,13 @@ public class LiquidBlock extends Block implements Bucketable {
             return this.liquid;
         } else {
             return Fluids.EMPTY;
+        }
+    }
+
+    @Override
+    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
+        if (this.liquid.is(FluidTags.LAVA)) {
+            entity.m_43101496();
         }
     }
 }

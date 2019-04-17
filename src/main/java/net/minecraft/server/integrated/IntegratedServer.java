@@ -126,7 +126,7 @@ public class IntegratedServer extends MinecraftServer {
             c_78821150.push("autoSave");
             LOGGER.info("Saving and pausing game...");
             this.getPlayerManager().saveAll();
-            this.saveWorlds(false, true, false);
+            this.saveWorlds(false, false, false);
             c_78821150.pop();
         }
 

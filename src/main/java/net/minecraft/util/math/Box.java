@@ -246,10 +246,6 @@ public class Box {
         return this.maxZ - this.minZ;
     }
 
-    public Box contract(double d, double e, double f) {
-        return this.grown(-d, -e, -f);
-    }
-
     public Box contract(double d) {
         return this.expand(-d);
     }
@@ -344,14 +340,6 @@ public class Box {
         return "box[" + this.minX + ", " + this.minY + ", " + this.minZ + "] -> [" + this.maxX + ", " + this.maxY + ", " + this.maxZ + "]";
     }
 
-    public Vec3d center() {
-        return new Vec3d(
-            MathHelper.m_23874002(0.5, this.minX, this.maxX),
-            MathHelper.m_23874002(0.5, this.minY, this.maxY),
-            MathHelper.m_23874002(0.5, this.minZ, this.maxZ)
-        );
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isInvalid() {
         return Double.isNaN(this.minX)
@@ -360,6 +348,14 @@ public class Box {
             || Double.isNaN(this.maxX)
             || Double.isNaN(this.maxY)
             || Double.isNaN(this.maxZ);
+    }
+
+    public Vec3d center() {
+        return new Vec3d(
+            MathHelper.m_23874002(0.5, this.minX, this.maxX),
+            MathHelper.m_23874002(0.5, this.minY, this.maxY),
+            MathHelper.m_23874002(0.5, this.minZ, this.maxZ)
+        );
     }
 }
 

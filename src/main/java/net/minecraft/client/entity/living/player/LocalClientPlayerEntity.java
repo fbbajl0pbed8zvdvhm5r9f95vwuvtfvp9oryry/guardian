@@ -630,7 +630,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         boolean bl2 = this.input.sneaking;
         float f = 0.8F;
         boolean bl3 = this.input.movementForward >= 0.8F;
-        this.input.tick(this.m_63723874(), this.isSpectator());
+        boolean bl4 = this.m_63723874() || this.m_99544176();
+        this.input.tick(bl4, this.isSpectator());
         this.minecraft.getTutorial().onPlayerInput(this.input);
         if (this.isUsingItem() && !this.isRiding()) {
             this.input.movementSideways *= 0.2F;
@@ -638,10 +639,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.doubleTapSprintTime = 0;
         }
 
-        boolean bl4 = false;
+        boolean bl5 = false;
         if (this.ticksToNextAutojump > 0) {
             this.ticksToNextAutojump--;
-            bl4 = true;
+            bl5 = true;
             this.input.jumping = true;
         }
 
@@ -653,13 +654,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.pushAwayFrom(this.x + this.m_64705399() * 0.35, box.minY + 0.5, this.z + this.m_64705399() * 0.35);
         }
 
-        boolean bl5 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
+        boolean bl6 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
         if ((this.onGround || this.isSubmergedInWater())
             && !bl2
             && !bl3
             && this.input.movementForward >= 0.8F
             && !this.isSprinting()
-            && bl5
+            && bl6
             && !this.isUsingItem()
             && !this.hasStatusEffect(StatusEffects.BLINDNESS)) {
             if (this.doubleTapSprintTime <= 0 && !this.minecraft.options.sprintKey.isPressed()) {
@@ -672,7 +673,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         if (!this.isSprinting()
             && (!this.isInWater() || this.isSubmergedInWater())
             && this.input.movementForward >= 0.8F
-            && bl5
+            && bl6
             && !this.isUsingItem()
             && !this.hasStatusEffect(StatusEffects.BLINDNESS)
             && this.minecraft.options.sprintKey.isPressed()) {
@@ -680,13 +681,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
 
         if (this.isSprinting()) {
-            boolean bl6 = this.input.movementForward < 0.8F || !bl5;
-            boolean bl7 = bl6 || this.collidingHorizontally || this.isInWater() && !this.isSubmergedInWater();
+            boolean bl7 = this.input.movementForward < 0.8F || !bl6;
+            boolean bl8 = bl7 || this.collidingHorizontally || this.isInWater() && !this.isSubmergedInWater();
             if (this.isSwimming()) {
-                if (!this.onGround && !this.input.sneaking && bl6 || !this.isInWater()) {
+                if (!this.onGround && !this.input.sneaking && bl7 || !this.isInWater()) {
                     this.setSprinting(false);
                 }
-            } else if (bl7) {
+            } else if (bl8) {
                 this.setSprinting(false);
             }
         }
@@ -697,7 +698,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                     this.abilities.flying = true;
                     this.syncAbilities();
                 }
-            } else if (!bl && this.input.jumping && !bl4) {
+            } else if (!bl && this.input.jumping && !bl5) {
                 if (this.pressedJumpTwiceTimer == 0) {
                     this.pressedJumpTwiceTimer = 7;
                 } else if (!this.isSwimming()) {

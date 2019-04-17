@@ -35,6 +35,7 @@ import net.minecraft.unmapped.C_14633379;
 import net.minecraft.unmapped.C_15042954;
 import net.minecraft.unmapped.C_15874933;
 import net.minecraft.unmapped.C_16644759;
+import net.minecraft.unmapped.C_17322631;
 import net.minecraft.unmapped.C_18097419;
 import net.minecraft.unmapped.C_18704686;
 import net.minecraft.unmapped.C_19879216;
@@ -508,6 +509,8 @@ public class DataFixes {
         dataFixerBuilder.addFixer(new C_08195868(schema91, false));
         Schema schema92 = dataFixerBuilder.addSchema(1946, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new C_33791503(schema92, false));
+        Schema schema93 = dataFixerBuilder.addSchema(1948, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_17322631(schema93, false));
     }
 }
 

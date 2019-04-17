@@ -4,6 +4,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -18,7 +19,14 @@ import net.minecraft.world.map.SavedMapData;
 public class C_78630328 extends InventoryMenu {
     private final C_69568211 f_13203531;
     private boolean f_64498454;
-    public final Inventory f_16226671 = new SimpleInventory(3) {
+    public final Inventory f_16226671 = new SimpleInventory(2) {
+        @Override
+        public void markDirty() {
+            C_78630328.this.onContentsChanged(this);
+            super.markDirty();
+        }
+    };
+    private final ResultInventory f_90016295 = new ResultInventory() {
         @Override
         public void markDirty() {
             C_78630328.this.onContentsChanged(this);
@@ -47,7 +55,7 @@ public class C_78630328 extends InventoryMenu {
             }
         });
         this.addSlot(
-            new InventorySlot(this.f_16226671, 2, 145, 39) {
+            new InventorySlot(this.f_90016295, 2, 145, 39) {
                 @Override
                 public boolean isItemAllowed(ItemStack itemStack) {
                     return false;
@@ -67,8 +75,8 @@ public class C_78630328 extends InventoryMenu {
 
                         return itemStack;
                     }).orElse(itemStack);
-                    this.inventory.removeItem(0, 1);
-                    this.inventory.removeItem(1, 1);
+                    C_78630328.this.f_16226671.removeItem(0, 1);
+                    C_78630328.this.f_16226671.removeItem(1, 1);
                     return itemStack2;
                 }
 
@@ -109,13 +117,13 @@ public class C_78630328 extends InventoryMenu {
     public void onContentsChanged(Inventory inventory) {
         ItemStack itemStack = this.f_16226671.getItem(0);
         ItemStack itemStack2 = this.f_16226671.getItem(1);
-        ItemStack itemStack3 = this.f_16226671.getItem(2);
+        ItemStack itemStack3 = this.f_90016295.getItem(2);
         if (itemStack3.isEmpty() || !itemStack.isEmpty() && !itemStack2.isEmpty()) {
             if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
                 this.m_45922266(itemStack, itemStack2, itemStack3);
             }
         } else {
-            this.f_16226671.removeItemQuietly(2);
+            this.f_90016295.removeItemQuietly(2);
         }
     }
 
@@ -136,7 +144,7 @@ public class C_78630328 extends InventoryMenu {
                     this.updateListeners();
                 } else {
                     if (item != Items.EMPTY_MAP) {
-                        this.f_16226671.removeItemQuietly(2);
+                        this.f_90016295.removeItemQuietly(2);
                         this.updateListeners();
                         return;
                     }
@@ -147,7 +155,7 @@ public class C_78630328 extends InventoryMenu {
                 }
 
                 if (!ItemStack.matches(itemStack4, itemStack3)) {
-                    this.f_16226671.setItem(2, itemStack4);
+                    this.f_90016295.setItem(2, itemStack4);
                     this.updateListeners();
                 }
             }
@@ -228,7 +236,7 @@ public class C_78630328 extends InventoryMenu {
     @Override
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
-        this.f_16226671.removeItemQuietly(2);
+        this.f_90016295.removeItemQuietly(2);
         this.f_13203531.m_37657725((world, blockPos) -> this.dropAll(playerEntity, playerEntity.world, this.f_16226671));
     }
 }
