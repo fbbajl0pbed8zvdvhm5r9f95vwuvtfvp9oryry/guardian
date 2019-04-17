@@ -700,10 +700,10 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
             item.addToCreativeMenu(CreativeModeTab.SEARCH, defaultedList);
 
             for (ItemStack itemStack : defaultedList) {
-                String string = new TranslatableText(itemStack.getTranslationKey()).getString();
-                if (string.toLowerCase(Locale.ROOT).equals(string)) {
-                    LOGGER.debug("Missing translation for: {} {} {}", itemStack, itemStack.getTranslationKey(), itemStack.getItem());
-                    bl = true;
+                String string = itemStack.getTranslationKey();
+                String string2 = new TranslatableText(string).getString();
+                if (string2.toLowerCase(Locale.ROOT).equals(item.getTranslationKey())) {
+                    LOGGER.debug("Missing translation for: {} {} {}", itemStack, string, itemStack.getItem());
                 }
             }
         }

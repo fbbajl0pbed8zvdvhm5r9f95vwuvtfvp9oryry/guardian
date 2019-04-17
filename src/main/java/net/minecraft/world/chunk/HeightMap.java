@@ -7,6 +7,8 @@ import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
@@ -15,7 +17,7 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 
 public class HeightMap {
-    private static final Predicate<BlockState> f_4698801 = blockState -> true;
+    private static final Predicate<BlockState> f_4698801 = blockState -> !blockState.isAir();
     private static final Predicate<BlockState> f_7628602 = blockState -> blockState.getMaterial().blocksMovement();
     private final BitStorage data = new BitStorage(9, 256);
     private final Predicate<BlockState> isOpaque;
@@ -81,14 +83,11 @@ public class HeightMap {
                 mutable.set(i, m, k);
                 if (this.isOpaque.test(this.chunk.getBlockState(mutable))) {
                     this.set(i, k, m + 1);
-                    break;
-                }
-
-                if (m == 0) {
-                    this.set(i, k, 0);
+                    return true;
                 }
             }
 
+            this.set(i, k, 0);
             return true;
         }
 
@@ -155,6 +154,11 @@ public class HeightMap {
 
         public boolean m_5297081() {
             return this.usage == HeightMap.Usage.f_5972482;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public boolean m_4209021() {
+            return this.usage != HeightMap.Usage.WORLDGEN;
         }
 
         public static HeightMap.Type byId(String string) {

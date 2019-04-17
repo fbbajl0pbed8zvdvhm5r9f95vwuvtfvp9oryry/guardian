@@ -282,6 +282,10 @@ public class GameOptions {
                         Option.FORCE_UNICODE_FONT.m_8149437(this, string3);
                     }
 
+                    if ("discrete_mouse_scroll".equals(string2)) {
+                        Option.DISCRETE_MOUSE_SCROLL.m_8149437(this, string3);
+                    }
+
                     if ("invertYMouse".equals(string2)) {
                         Option.INVERT_MOUSE.m_8149437(this, string3);
                     }
@@ -634,8 +638,8 @@ public class GameOptions {
     }
 
     public void setSoundCategoryVolume(SoundCategory soundCategory, float f) {
-        this.minecraft.getSoundManager().setVolume(soundCategory, f);
         this.soundCategoryVolumes.put(soundCategory, f);
+        this.minecraft.getSoundManager().setVolume(soundCategory, f);
     }
 
     public void syncClientSettings() {

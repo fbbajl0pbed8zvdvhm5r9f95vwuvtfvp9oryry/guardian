@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
 import java.util.AbstractList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -86,6 +87,11 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
     protected final void clearEntries() {
         this.children.clear();
+    }
+
+    protected void replaceEntries(Collection<E> collection) {
+        this.children.clear();
+        this.children.addAll(collection);
     }
 
     protected E getEntry(int i) {

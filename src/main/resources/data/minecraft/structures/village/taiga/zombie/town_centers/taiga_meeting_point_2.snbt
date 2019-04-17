@@ -31,7 +31,7 @@
         {pos: [6, 2, 2], state: "minecraft:cobblestone"},
         {pos: [2, 5, 2], state: "minecraft:spruce_log{axis:z}"},
         {pos: [6, 5, 2], state: "minecraft:spruce_log{axis:z}"},
-        {pos: [3, 6, 2], state: "minecraft:spruce_log{axis:x}"},
+        {pos: [3, 6, 2], state: "minecraft:spruce_log{axis:z}"},
         {pos: [4, 6, 2], state: "minecraft:spruce_log{axis:z}"},
         {pos: [5, 6, 2], state: "minecraft:spruce_log{axis:z}"},
         {pos: [0, 0, 3], state: "minecraft:grass_block{snowy:false}"},

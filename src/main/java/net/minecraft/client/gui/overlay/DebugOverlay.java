@@ -7,8 +7,10 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.datafixers.DataFixUtils;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
@@ -43,11 +45,20 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
 
 @Environment(EnvType.CLIENT)
 public class DebugOverlay extends GuiElement {
+    private static final Map<HeightMap.Type, String> f_5532591 = Utils.make(new EnumMap<>(HeightMap.Type.class), enumMap -> {
+        enumMap.put(HeightMap.Type.WORLD_SURFACE_WORLDGEN, "SW");
+        enumMap.put(HeightMap.Type.WORLD_SURFACE, "S");
+        enumMap.put(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, "OW");
+        enumMap.put(HeightMap.Type.OCEAN_FLOOR, "O");
+        enumMap.put(HeightMap.Type.MOTION_BLOCKING, "M");
+        enumMap.put(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, "ML");
+    });
     private final Minecraft minecraft;
     private final TextRenderer textRenderer;
     private HitResult f_3240358;
@@ -252,6 +263,34 @@ public class DebugOverlay extends GuiElement {
                                 + c_5079592.m_5433833(LightType.BLOCK).m_7382250(blockPos)
                                 + " block)"
                         );
+                    }
+
+                    StringBuilder stringBuilder = new StringBuilder("CH");
+
+                    for (HeightMap.Type type : HeightMap.Type.values()) {
+                        if (type.m_5297081()) {
+                            stringBuilder.append(" ")
+                                .append(f_5532591.get(type))
+                                .append(": ")
+                                .append(worldChunk.getHeight(type, blockPos.getX(), blockPos.getZ()));
+                        }
+                    }
+
+                    list.add(stringBuilder.toString());
+                    if (worldChunk2 != null) {
+                        stringBuilder.setLength(0);
+                        stringBuilder.append("SH");
+
+                        for (HeightMap.Type type2 : HeightMap.Type.values()) {
+                            if (type2.m_4209021()) {
+                                stringBuilder.append(" ")
+                                    .append(f_5532591.get(type2))
+                                    .append(": ")
+                                    .append(worldChunk2.getHeight(type2, blockPos.getX(), blockPos.getZ()));
+                            }
+                        }
+
+                        list.add(stringBuilder.toString());
                     }
 
                     if (blockPos.getY() >= 0 && blockPos.getY() < 256) {

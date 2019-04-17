@@ -28,6 +28,8 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.chunk.ImposterProtoChunk;
+import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.chunk.WorldChunk;
 
 public class ChunkHolder {
@@ -306,8 +308,9 @@ public class ChunkHolder {
         }
 
         if (bl3 && !bl4) {
-            this.f_3798792.complete(f_2456820);
+            CompletableFuture<Either<WorldChunk, ChunkHolder.C_7867660>> completableFuture2 = this.f_3798792;
             this.f_3798792 = f_7263965;
+            completableFuture2.thenAccept(either -> either.ifLeft(c_6792903::m_8399692));
         }
 
         boolean bl5 = c_7318955.m_0692230(ChunkHolder.C_7318955.f_0392508);
@@ -344,6 +347,20 @@ public class ChunkHolder {
 
     public void m_9141331() {
         this.f_5781891 = m_6605507(this.f_6764509).isAtLeast(ChunkStatus.FULL_CHUNK);
+    }
+
+    public void m_0287498(ImposterProtoChunk imposterProtoChunk) {
+        for (int i = 0; i < this.f_2323887.length(); i++) {
+            CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> completableFuture = this.f_2323887.get(i);
+            if (completableFuture != null) {
+                Optional<ChunkAccess> optional = completableFuture.getNow(f_3066090).left();
+                if (optional.isPresent() && optional.get() instanceof ProtoChunk) {
+                    this.f_2323887.set(i, CompletableFuture.completedFuture(Either.left(imposterProtoChunk)));
+                }
+            }
+        }
+
+        this.m_4988585(CompletableFuture.completedFuture(Either.left(imposterProtoChunk.m_8442175())));
     }
 
     public interface C_0417715 {

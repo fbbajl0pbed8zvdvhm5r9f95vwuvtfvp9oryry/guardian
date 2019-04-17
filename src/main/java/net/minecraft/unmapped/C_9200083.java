@@ -8,6 +8,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
@@ -16,6 +17,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.dimension.Dimension;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.saveddata.SavedData;
 
 public class C_9200083 extends SavedData {
@@ -73,6 +75,11 @@ public class C_9200083 extends SavedData {
             return null;
         }
 
+        DimensionType dimensionType = serverPlayerEntity.world.getDimension().getType();
+        if (dimensionType == DimensionType.NETHER) {
+            return null;
+        }
+
         BlockPos blockPos = new BlockPos(serverPlayerEntity);
         Optional<BlockPos> optional = this.f_0533156
             .m_4612032()
@@ -91,13 +98,18 @@ public class C_9200083 extends SavedData {
             bl = true;
         } else if (c_1227692.m_7092487() < c_1227692.m_6393467()) {
             bl = true;
+        } else {
+            serverPlayerEntity.removeStatusEffect(StatusEffects.f_3965771);
+            serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, (byte)43));
         }
 
         if (bl) {
             c_1227692.m_7120020(serverPlayerEntity);
             serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, (byte)43));
-            serverPlayerEntity.incrementStat(Stats.f_4114393);
-            CriterionTriggers.f_8927211.run(serverPlayerEntity);
+            if (!c_1227692.m_0494107()) {
+                serverPlayerEntity.incrementStat(Stats.f_4114393);
+                CriterionTriggers.f_8927211.run(serverPlayerEntity);
+            }
         }
 
         this.markDirty();

@@ -717,19 +717,7 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         int m = MathHelper.floor(box.minZ);
         int n = MathHelper.ceil(box.maxZ);
         MaterialPredicate materialPredicate = MaterialPredicate.of(material);
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-
-        for (int o = i; o < j; o++) {
-            for (int p = k; p < l; p++) {
-                for (int q = m; q < n; q++) {
-                    if (materialPredicate.test(this.getBlockState(mutable.set(o, p, q)))) {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
+        return BlockPos.m_7860863(i, k, m, j - 1, l - 1, n - 1).anyMatch(blockPos -> materialPredicate.test(this.getBlockState(blockPos)));
     }
 
     public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, Explosion.C_0195050 c_0195050) {

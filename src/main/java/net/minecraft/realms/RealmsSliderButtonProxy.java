@@ -72,6 +72,7 @@ public class RealmsSliderButtonProxy extends OptionSliderWidget implements Realm
         return this.value;
     }
 
+    @Override
     public void setValue(double d) {
         this.value = d;
     }

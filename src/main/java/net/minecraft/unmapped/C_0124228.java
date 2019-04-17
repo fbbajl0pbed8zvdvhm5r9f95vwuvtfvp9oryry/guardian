@@ -158,6 +158,8 @@ public class C_0124228 extends C_3178861 {
         if (nbtCompound.contains("WanderTarget")) {
             this.f_8659578 = NbtUtils.readBlockPos(nbtCompound.getCompound("WanderTarget"));
         }
+
+        this.setBreedingAge(Math.max(0, this.getBreedingAge()));
     }
 
     @Override
