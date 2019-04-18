@@ -1,10 +1,9 @@
 package net.minecraft.world.tick;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.stream.Stream;
+import net.minecraft.server.world.tick.ScheduledTick;
 import net.minecraft.util.math.BlockPos;
 
-@Environment(EnvType.CLIENT)
 public class EmptyTickList<T> implements TickList<T> {
     private static final EmptyTickList<Object> INSTANCE = new EmptyTickList<>();
 
@@ -28,6 +27,10 @@ public class EmptyTickList<T> implements TickList<T> {
     @Override
     public boolean willTickThisTick(BlockPos blockPos, T object) {
         return false;
+    }
+
+    @Override
+    public void m_27960277(Stream<ScheduledTick<T>> stream) {
     }
 }
 

@@ -146,7 +146,7 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33562525 {
         this.f_97194195 = !this.f_66525857.isEmpty();
     }
 
-    private ChunkNibbleStorage m_14684386(long l) {
+    protected ChunkNibbleStorage m_14684386(long l) {
         ChunkNibbleStorage chunkNibbleStorage = this.f_69358116.get(l);
         return chunkNibbleStorage != null ? chunkNibbleStorage : new ChunkNibbleStorage();
     }

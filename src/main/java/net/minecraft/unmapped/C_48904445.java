@@ -144,6 +144,19 @@ public class C_48904445 extends C_60041178<C_48904445.C_64117059> {
     }
 
     @Override
+    protected ChunkNibbleStorage m_14684386(long l) {
+        ChunkNibbleStorage chunkNibbleStorage = this.f_69358116.get(l);
+        if (chunkNibbleStorage != null) {
+            return chunkNibbleStorage;
+        }
+
+        if (this.m_97771809(l)) {
+        }
+
+        return new ChunkNibbleStorage();
+    }
+
+    @Override
     protected void m_73263358(C_71862855<C_48904445.C_64117059, ?> c_71862855, boolean bl, boolean bl2) {
         super.m_73263358(c_71862855, bl, bl2);
         if (bl) {

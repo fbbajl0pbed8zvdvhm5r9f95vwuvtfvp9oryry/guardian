@@ -1,6 +1,8 @@
 package net.minecraft.world.tick;
 
 import java.util.function.Function;
+import java.util.stream.Stream;
+import net.minecraft.server.world.tick.ScheduledTick;
 import net.minecraft.util.math.BlockPos;
 
 public class DelegatedTickList<T> implements TickList<T> {
@@ -23,6 +25,11 @@ public class DelegatedTickList<T> implements TickList<T> {
     @Override
     public boolean willTickThisTick(BlockPos blockPos, T object) {
         return false;
+    }
+
+    @Override
+    public void m_27960277(Stream<ScheduledTick<T>> stream) {
+        stream.forEach(scheduledTick -> this.delegates.apply(scheduledTick.pos).m_27960277(Stream.of((ScheduledTick<T>)scheduledTick)));
     }
 }
 

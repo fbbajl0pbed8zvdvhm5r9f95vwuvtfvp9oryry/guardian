@@ -122,10 +122,7 @@ public class ChunkMap extends C_04050123 implements AutoCloseable {
     public CompletableFuture<ChunkAccess> m_08275675(ChunkAccess chunkAccess, boolean bl) {
         ChunkPos chunkPos = chunkAccess.getPos();
         this.m_27827291(chunkPos.x, chunkPos.z, ChunkMap.C_12911519.PRE_UPDATE, Utils.m_33086432(() -> {
-            if (!bl) {
-                super.m_60985086(chunkPos, true);
-            }
-
+            super.m_60985086(chunkPos, true);
             WorldChunkSection[] worldChunkSections = chunkAccess.getSections();
 
             for (int i = 0; i < 16; i++) {

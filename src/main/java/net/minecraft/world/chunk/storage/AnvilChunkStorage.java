@@ -24,6 +24,7 @@ import net.minecraft.nbt.NbtLongArray;
 import net.minecraft.nbt.NbtShort;
 import net.minecraft.server.world.tick.ServerTickList;
 import net.minecraft.unmapped.C_04050123;
+import net.minecraft.unmapped.C_42543738;
 import net.minecraft.unmapped.C_94545702;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -370,12 +371,20 @@ public class AnvilChunkStorage {
             nbtCompound2.put("ToBeTicked", ((ProtoTickList)chunkAccess.getBlockTicks()).toNbt());
         }
 
+        if (chunkAccess.getBlockTicks() instanceof C_42543738) {
+            nbtCompound2.put("TileTicks", ((C_42543738)chunkAccess.getBlockTicks()).m_42606284(world.getTime()));
+        }
+
         if (world.getFluidTicks() instanceof ServerTickList) {
             nbtCompound2.put("LiquidTicks", ((ServerTickList)world.getFluidTicks()).toNbt(chunkPos));
         }
 
         if (chunkAccess.getFluidTicks() instanceof ProtoTickList) {
             nbtCompound2.put("LiquidsToBeTicked", ((ProtoTickList)chunkAccess.getFluidTicks()).toNbt());
+        }
+
+        if (chunkAccess.getFluidTicks() instanceof C_42543738) {
+            nbtCompound2.put("LiquidTicks", ((C_42543738)chunkAccess.getFluidTicks()).m_42606284(world.getTime()));
         }
 
         nbtCompound2.put("PostProcessing", writeShortListToNbt(chunkAccess.getPostProcessing()));

@@ -180,7 +180,11 @@ public class Realms {
     }
 
     public static void m_75268384(Iterable<String> iterable) {
-        m_58352341(String.join(System.lineSeparator(), iterable));
+        m_58352341(m_40604236(iterable));
+    }
+
+    public static String m_40604236(Iterable<String> iterable) {
+        return String.join(System.lineSeparator(), iterable);
     }
 
     public static void m_63669312(String string) {

@@ -163,26 +163,44 @@ public class ChunkHolder {
     public void sendChanges(WorldChunk worldChunk) {
         if (this.blocksChanged != 0 || this.f_29580497 != 0 || this.f_01509105 != 0) {
             World world = worldChunk.getWorld();
+            if (this.blocksChanged == 64) {
+                this.f_47381544 = -1;
+            }
+
+            if (this.f_29580497 != 0 || this.f_01509105 != 0) {
+                this.sendPacket(
+                    new C_08834914(worldChunk.getPos(), this.f_52229468, this.f_29580497 & ~this.f_47381544, this.f_01509105 & ~this.f_47381544), true
+                );
+                int i = this.f_29580497 & this.f_47381544;
+                int j = this.f_01509105 & this.f_47381544;
+                if (i != 0 || j != 0) {
+                    this.sendPacket(new C_08834914(worldChunk.getPos(), this.f_52229468, i, j), false);
+                }
+
+                this.f_29580497 = 0;
+                this.f_01509105 = 0;
+                this.f_47381544 = this.f_47381544 & ~(this.f_29580497 & this.f_01509105);
+            }
+
             if (this.blocksChanged == 1) {
-                int i = (this.dirtyBlocks[0] >> 12 & 15) + this.pos.x * 16;
-                int j = this.dirtyBlocks[0] & 255;
-                int k = (this.dirtyBlocks[0] >> 8 & 15) + this.pos.z * 16;
-                BlockPos blockPos = new BlockPos(i, j, k);
+                int k = (this.dirtyBlocks[0] >> 12 & 15) + this.pos.x * 16;
+                int l = this.dirtyBlocks[0] & 255;
+                int m = (this.dirtyBlocks[0] >> 8 & 15) + this.pos.z * 16;
+                BlockPos blockPos = new BlockPos(k, l, m);
                 this.sendPacket(new BlockUpdateS2CPacket(world, blockPos), false);
                 if (world.getBlockState(blockPos).getBlock().hasBlockEntity()) {
                     this.sendBlockEntityUpdate(world, blockPos);
                 }
             } else if (this.blocksChanged == 64) {
                 this.sendPacket(new WorldChunkS2CPacket(worldChunk, this.dirtySections), false);
-                this.f_47381544 = this.dirtySections << 1;
             } else if (this.blocksChanged != 0) {
                 this.sendPacket(new BlocksUpdateS2CPacket(this.blocksChanged, this.dirtyBlocks, worldChunk), false);
 
-                for (int l = 0; l < this.blocksChanged; l++) {
-                    int m = (this.dirtyBlocks[l] >> 12 & 15) + this.pos.x * 16;
-                    int n = this.dirtyBlocks[l] & 255;
-                    int o = (this.dirtyBlocks[l] >> 8 & 15) + this.pos.z * 16;
-                    BlockPos blockPos2 = new BlockPos(m, n, o);
+                for (int n = 0; n < this.blocksChanged; n++) {
+                    int o = (this.dirtyBlocks[n] >> 12 & 15) + this.pos.x * 16;
+                    int p = this.dirtyBlocks[n] & 255;
+                    int q = (this.dirtyBlocks[n] >> 8 & 15) + this.pos.z * 16;
+                    BlockPos blockPos2 = new BlockPos(o, p, q);
                     if (world.getBlockState(blockPos2).getBlock().hasBlockEntity()) {
                         this.sendBlockEntityUpdate(world, blockPos2);
                     }
@@ -191,20 +209,6 @@ public class ChunkHolder {
 
             this.blocksChanged = 0;
             this.dirtySections = 0;
-            if (this.f_29580497 != 0 || this.f_01509105 != 0) {
-                this.sendPacket(
-                    new C_08834914(worldChunk.getPos(), this.f_52229468, this.f_29580497 & ~this.f_47381544, this.f_01509105 & ~this.f_47381544), true
-                );
-                int p = this.f_29580497 & this.f_47381544;
-                int q = this.f_01509105 & this.f_47381544;
-                if (p != 0 || q != 0) {
-                    this.sendPacket(new C_08834914(worldChunk.getPos(), this.f_52229468, p, q), false);
-                }
-
-                this.f_29580497 = 0;
-                this.f_01509105 = 0;
-                this.f_47381544 = this.f_47381544 & ~(this.f_29580497 & this.f_01509105);
-            }
         }
     }
 

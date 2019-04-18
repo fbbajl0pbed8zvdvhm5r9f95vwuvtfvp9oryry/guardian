@@ -12,6 +12,7 @@ import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_04366906;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.dimension.DimensionType;
 
@@ -97,8 +98,8 @@ public class ForceLoadCommand {
         );
     }
 
-    private static int query(CommandSourceStack commandSourceStack, ColumnPosArgument.ColumnPos columnPos) throws CommandSyntaxException {
-        ChunkPos chunkPos = new ChunkPos(columnPos.x >> 4, columnPos.z >> 4);
+    private static int query(CommandSourceStack commandSourceStack, C_04366906 c_04366906) throws CommandSyntaxException {
+        ChunkPos chunkPos = new ChunkPos(c_04366906.f_11982426 >> 4, c_04366906.f_80479636 >> 4);
         DimensionType dimensionType = commandSourceStack.getWorld().getDimension().getType();
         boolean bl = commandSourceStack.getServer().getWorld(dimensionType).m_52868788().contains(chunkPos.toLong());
         if (bl) {
@@ -136,11 +137,11 @@ public class ForceLoadCommand {
         return 0;
     }
 
-    private static int set(CommandSourceStack commandSourceStack, ColumnPosArgument.ColumnPos columnPos, ColumnPosArgument.ColumnPos columnPos2, boolean bl) throws CommandSyntaxException {
-        int i = Math.min(columnPos.x, columnPos2.x);
-        int j = Math.min(columnPos.z, columnPos2.z);
-        int k = Math.max(columnPos.x, columnPos2.x);
-        int l = Math.max(columnPos.z, columnPos2.z);
+    private static int set(CommandSourceStack commandSourceStack, C_04366906 c_04366906, C_04366906 c_043669062, boolean bl) throws CommandSyntaxException {
+        int i = Math.min(c_04366906.f_11982426, c_043669062.f_11982426);
+        int j = Math.min(c_04366906.f_80479636, c_043669062.f_80479636);
+        int k = Math.max(c_04366906.f_11982426, c_043669062.f_11982426);
+        int l = Math.max(c_04366906.f_80479636, c_043669062.f_80479636);
         if (i >= -30000000 && j >= -30000000 && k < 30000000 && l < 30000000) {
             int m = i >> 4;
             int n = j >> 4;

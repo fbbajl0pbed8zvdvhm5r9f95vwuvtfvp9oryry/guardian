@@ -3,8 +3,10 @@ package net.minecraft.world.tick;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.world.tick.ScheduledTick;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.chunk.ChunkAccess;
@@ -67,6 +69,11 @@ public class ProtoTickList<T> implements TickList<T> {
     @Override
     public boolean willTickThisTick(BlockPos blockPos, T object) {
         return false;
+    }
+
+    @Override
+    public void m_27960277(Stream<ScheduledTick<T>> stream) {
+        stream.forEach(scheduledTick -> this.scheduleTick(scheduledTick.pos, scheduledTick.getType(), 0, scheduledTick.priority));
     }
 }
 
