@@ -15,6 +15,7 @@ import net.minecraft.command.SuggestionProvider;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_8368998;
 import net.minecraft.util.math.BlockPos;
 
 public class ColumnPosArgument implements ArgumentType<Coordinates> {
@@ -25,9 +26,9 @@ public class ColumnPosArgument implements ArgumentType<Coordinates> {
         return new ColumnPosArgument();
     }
 
-    public static ColumnPosArgument.ColumnPos getColumnPos(CommandContext<CommandSourceStack> commandContext, String string) {
+    public static C_8368998 getColumnPos(CommandContext<CommandSourceStack> commandContext, String string) {
         BlockPos blockPos = commandContext.getArgument(string, Coordinates.class).getBlockPos(commandContext.getSource());
-        return new ColumnPosArgument.ColumnPos(blockPos.getX(), blockPos.getZ());
+        return new C_8368998(blockPos.getX(), blockPos.getZ());
     }
 
     public Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
@@ -67,21 +68,6 @@ public class ColumnPosArgument implements ArgumentType<Coordinates> {
     @Override
     public Collection<String> getExamples() {
         return EXAMPLES;
-    }
-
-    public static class ColumnPos {
-        public final int x;
-        public final int z;
-
-        public ColumnPos(int i, int j) {
-            this.x = i;
-            this.z = j;
-        }
-
-        @Override
-        public String toString() {
-            return "[" + this.x + ", " + this.z + "]";
-        }
     }
 }
 

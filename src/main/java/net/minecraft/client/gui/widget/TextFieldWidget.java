@@ -18,6 +18,7 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -67,7 +68,7 @@ public class TextFieldWidget extends ButtonWidget implements Widget, GuiEventLis
     @Override
     protected String getNarrationMessage() {
         String string = this.getMessage();
-        return string.isEmpty() ? "" : I18n.translate("gui.narrate.editBox", string);
+        return string.isEmpty() ? "" : I18n.translate("gui.narrate.editBox", string, this.text);
     }
 
     public void setText(String string) {
@@ -133,6 +134,8 @@ public class TextFieldWidget extends ButtonWidget implements Widget, GuiEventLis
         if (this.responder != null) {
             this.responder.accept(string);
         }
+
+        this.nextNarration = Utils.getTimeMillis() + 500L;
     }
 
     private void m_3825263(int i) {

@@ -1310,8 +1310,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     public void m_0015132(ChunkPos chunkPos, Packet<?> packet, Packet<?> packet2) {
-        this.networkHandler.sendPacket(packet);
         this.networkHandler.sendPacket(packet2);
+        this.networkHandler.sendPacket(packet);
     }
 
     public void m_1175838(ChunkPos chunkPos) {

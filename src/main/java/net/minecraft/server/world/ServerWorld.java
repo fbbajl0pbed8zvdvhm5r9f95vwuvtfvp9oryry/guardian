@@ -316,7 +316,7 @@ public class ServerWorld extends World {
         c_5142493.swap("village");
         this.villageSiege.tick();
         c_5142493.swap("portalForcer");
-        this.portalForcer.tick(this.getTime());
+        this.portalForcer.m_5121477(this.getTime());
         c_5142493.swap("raid");
         this.f_4890990.m_2469882();
         if (this.f_7328872 != null) {

@@ -10,6 +10,7 @@ import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
@@ -100,6 +101,11 @@ public class ServerTickList<T> implements TickList<T> {
         return this.ticksThisTick.contains(new ScheduledTick(blockPos, object));
     }
 
+    @Override
+    public void m_7679394(Stream<ScheduledTick<T>> stream) {
+        stream.forEach(this::m_9295374);
+    }
+
     public List<ScheduledTick<T>> getScheduledTicks(boolean bl, ChunkPos chunkPos) {
         int i = (chunkPos.x << 4) - 2;
         int j = i + 16 + 2;
@@ -157,12 +163,15 @@ public class ServerTickList<T> implements TickList<T> {
 
     public NbtList toNbt(ChunkPos chunkPos) {
         List<ScheduledTick<T>> list = this.getScheduledTicks(false, chunkPos);
-        long l = this.world.getTime();
+        return m_9976465(this.typeToKey, list, this.world.getTime());
+    }
+
+    public static <T> NbtList m_9976465(Function<T, Identifier> function, Iterable<ScheduledTick<T>> iterable, long l) {
         NbtList nbtList = new NbtList();
 
-        for (ScheduledTick<T> scheduledTick : list) {
+        for (ScheduledTick<T> scheduledTick : iterable) {
             NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.putString("i", this.typeToKey.apply(scheduledTick.getType()).toString());
+            nbtCompound.putString("i", function.apply(scheduledTick.getType()).toString());
             nbtCompound.putInt("x", scheduledTick.pos.getX());
             nbtCompound.putInt("y", scheduledTick.pos.getY());
             nbtCompound.putInt("z", scheduledTick.pos.getZ());
@@ -209,6 +218,10 @@ public class ServerTickList<T> implements TickList<T> {
 
     private void addTick(BlockPos blockPos, T object, int i, TickPriority tickPriority) {
         ScheduledTick<T> scheduledTick = new ScheduledTick<>(blockPos, object, i + this.world.getTime(), tickPriority);
+        this.m_9295374(scheduledTick);
+    }
+
+    private void m_9295374(ScheduledTick<T> scheduledTick) {
         if (!this.ticks.contains(scheduledTick)) {
             this.ticks.add(scheduledTick);
             this.ticksInOrder.add(scheduledTick);

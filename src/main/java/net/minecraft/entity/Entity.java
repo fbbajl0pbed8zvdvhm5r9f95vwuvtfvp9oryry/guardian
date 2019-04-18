@@ -85,7 +85,6 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
@@ -2057,15 +2056,16 @@ public abstract class Entity implements Nameable, CommandSource {
                 d = MathHelper.clamp(d, h, j);
                 e = MathHelper.clamp(e, i, k);
                 Vec3d vec3d2 = this.getLastPortalOffset();
-                long l = ChunkPos.toLong(MathHelper.floor(d), MathHelper.floor(e));
                 blockPos = new BlockPos(d, this.y, e);
                 Pair<Vec3d, Pair<Vec3d, Integer>> pair = serverWorld2.getPortalForcer()
-                    .m_8635317(blockPos, vec3d, l, this.getLastPortalFacing(), vec3d2.x, vec3d2.y);
-                if (pair != null) {
-                    blockPos = new BlockPos(pair.getFirst());
-                    vec3d = pair.getSecond().getFirst();
-                    f = pair.getSecond().getSecond().intValue();
+                    .m_8635317(blockPos, vec3d, this.getLastPortalFacing(), vec3d2.x, vec3d2.y, this instanceof PlayerEntity);
+                if (pair == null) {
+                    return null;
                 }
+
+                blockPos = new BlockPos(pair.getFirst());
+                vec3d = pair.getSecond().getFirst();
+                f = pair.getSecond().getSecond().intValue();
             }
 
             this.world.m_6826177().swap("reloading");

@@ -873,13 +873,7 @@ public class C_6792903 extends C_5798871 implements ChunkHolder.C_0417715 {
     }
 
     public void m_8399692(WorldChunk worldChunk) {
-        this.f_5905684.tell(() -> {
-            worldChunk.setDirty(true);
-            this.m_0639104(worldChunk);
-            ChunkPos chunkPos = worldChunk.getPos();
-            this.f_6996610.getBlockTicks().getScheduledTicks(true, chunkPos);
-            this.f_6996610.getFluidTicks().getScheduledTicks(true, chunkPos);
-        });
+        this.f_5905684.tell(() -> worldChunk.m_7675970(this.f_6996610));
     }
 
     class C_4463853 {

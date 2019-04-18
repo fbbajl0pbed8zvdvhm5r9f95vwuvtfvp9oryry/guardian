@@ -1,28 +1,38 @@
 package net.minecraft.server.world;
 
+import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.objects.Object2LongMap;
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+import java.util.Iterator;
+import java.util.Map;
 import java.util.Random;
+import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PortalBlock;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.unmapped.C_0971125;
+import net.minecraft.unmapped.C_8368998;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class PortalForcer {
+    private static final Logger f_6041324 = LogManager.getLogger();
     private static final PortalBlock PORTAL_BLOCK = (PortalBlock)Blocks.NETHER_PORTAL;
     private final ServerWorld world;
     private final Random random;
-    private final Long2ObjectMap<PortalForcer.PortalPos> portalCache = new Long2ObjectOpenHashMap<>(4096);
+    private final Map<C_8368998, PortalForcer.PortalPos> f_4412550 = Maps.newHashMapWithExpectedSize(4096);
+    private final Object2LongMap<C_8368998> portalCache = new Object2LongOpenHashMap<>();
 
     public PortalForcer(ServerWorld serverWorld) {
         this.world = serverWorld;
@@ -32,8 +42,9 @@ public class PortalForcer {
     public boolean findNetherPortal(Entity entity, float f) {
         Vec3d vec3d = entity.getLastPortalOffset();
         Direction direction = entity.getLastPortalFacing();
-        long l = ChunkPos.toLong(MathHelper.floor(entity.x), MathHelper.floor(entity.z));
-        Pair<Vec3d, Pair<Vec3d, Integer>> pair = this.m_8635317(new BlockPos(entity), entity.m_9899189(), l, direction, vec3d.x, vec3d.y);
+        Pair<Vec3d, Pair<Vec3d, Integer>> pair = this.m_8635317(
+            new BlockPos(entity), entity.m_9899189(), direction, vec3d.x, vec3d.y, entity instanceof PlayerEntity
+        );
         if (pair == null) {
             return false;
         }
@@ -53,15 +64,20 @@ public class PortalForcer {
     }
 
     @Nullable
-    public Pair<Vec3d, Pair<Vec3d, Integer>> m_8635317(BlockPos blockPos, Vec3d vec3d, long l, Direction direction, double d, double e) {
+    public Pair<Vec3d, Pair<Vec3d, Integer>> m_8635317(BlockPos blockPos, Vec3d vec3d, Direction direction, double d, double e, boolean bl) {
         int i = 128;
-        boolean bl = true;
+        boolean bl2 = true;
         BlockPos blockPos2 = null;
-        if (this.portalCache.containsKey(l)) {
-            PortalForcer.PortalPos portalPos = this.portalCache.get(l);
-            blockPos2 = portalPos;
+        C_8368998 c_8368998 = new C_8368998(blockPos);
+        if (!bl && this.portalCache.containsKey(c_8368998)) {
+            return null;
+        }
+
+        PortalForcer.PortalPos portalPos = this.f_4412550.get(c_8368998);
+        if (portalPos != null) {
+            blockPos2 = portalPos.f_2179283;
             portalPos.lastUseTime = this.world.getTime();
-            bl = false;
+            bl2 = false;
         } else {
             double f = Double.MAX_VALUE;
 
@@ -90,11 +106,15 @@ public class PortalForcer {
         }
 
         if (blockPos2 == null) {
+            long l = this.world.getTime() + 300L;
+            this.portalCache.put(c_8368998, l);
             return null;
         }
 
-        if (bl) {
-            this.portalCache.put(l, new PortalForcer.PortalPos(blockPos2, this.world.getTime()));
+        if (bl2) {
+            this.f_4412550.put(c_8368998, new PortalForcer.PortalPos(blockPos2, this.world.getTime()));
+            f_6041324.debug("Adding nether portal ticket for {}:{}", this.world.getDimension()::getType, () -> c_8368998);
+            this.world.getChunkSource().m_2807050(C_0971125.f_4577691, c_8368998.m_2183673(), 3, c_8368998);
         }
 
         BlockPattern.Match match = PORTAL_BLOCK.findPortalShape(this.world, blockPos2);
@@ -260,25 +280,46 @@ public class PortalForcer {
         return true;
     }
 
-    public void tick(long l) {
+    public void m_5121477(long l) {
         if (l % 100L == 0L) {
-            long m = l - 300L;
-            ObjectIterator<PortalForcer.PortalPos> objectIterator = this.portalCache.values().iterator();
+            this.tick(l);
+            this.m_5285012(l);
+        }
+    }
 
-            while (objectIterator.hasNext()) {
-                PortalForcer.PortalPos portalPos = objectIterator.next();
-                if (portalPos == null || portalPos.lastUseTime < m) {
-                    objectIterator.remove();
-                }
+    private void tick(long l) {
+        LongIterator longIterator = this.portalCache.values().iterator();
+
+        while (longIterator.hasNext()) {
+            long m = longIterator.nextLong();
+            if (m <= l) {
+                longIterator.remove();
             }
         }
     }
 
-    public class PortalPos extends BlockPos {
+    private void m_5285012(long l) {
+        long m = l - 300L;
+        Iterator<Entry<C_8368998, PortalForcer.PortalPos>> iterator = this.f_4412550.entrySet().iterator();
+
+        while (iterator.hasNext()) {
+            Entry<C_8368998, PortalForcer.PortalPos> entry = iterator.next();
+            PortalForcer.PortalPos portalPos = entry.getValue();
+            if (portalPos == null || portalPos.lastUseTime < m) {
+                C_8368998 c_8368998 = entry.getKey();
+                f_6041324.debug("Removing nether portal ticket for {}:{}", this.world.getDimension()::getType, () -> c_8368998);
+                this.world.getChunkSource().m_0228457(C_0971125.f_4577691, c_8368998.m_2183673(), 3, c_8368998);
+                iterator.remove();
+            }
+        }
+    }
+
+    public class PortalPos {
+        public final BlockPos f_2179283;
         public long lastUseTime;
 
         public PortalPos(BlockPos blockPos, long l) {
-            super(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+            this.f_2179283 = blockPos;
             this.lastUseTime = l;
         }
     }

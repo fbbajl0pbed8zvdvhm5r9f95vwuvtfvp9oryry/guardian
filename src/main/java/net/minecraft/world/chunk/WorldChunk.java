@@ -34,7 +34,9 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.ChunkHolder;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_5079592;
+import net.minecraft.unmapped.C_6177028;
 import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -70,8 +72,8 @@ public class WorldChunk implements ChunkAccess {
     private final Map<String, StructureStart> structureStarts = Maps.newHashMap();
     private final Map<String, LongSet> structureReferences = Maps.newHashMap();
     private final ShortList[] postProcessing = new ShortList[16];
-    private final TickList<Block> blockTicks;
-    private final TickList<Fluid> fluidTicks;
+    private TickList<Block> blockTicks;
+    private TickList<Fluid> fluidTicks;
     private boolean lastSaveHadEntities;
     private long lastSaveTime;
     private boolean dirty;
@@ -709,10 +711,16 @@ public class WorldChunk implements ChunkAccess {
 
         if (this.blockTicks instanceof ProtoTickList) {
             ((ProtoTickList)this.blockTicks).copyInto(this.world.getBlockTicks(), blockPosx -> this.getBlockState(blockPosx).getBlock());
+        } else if (this.blockTicks instanceof C_6177028) {
+            this.world.getBlockTicks().m_7679394(((C_6177028)this.blockTicks).m_4044145());
+            this.blockTicks = EmptyTickList.getInstance();
         }
 
         if (this.fluidTicks instanceof ProtoTickList) {
             ((ProtoTickList)this.fluidTicks).copyInto(this.world.getFluidTicks(), blockPosx -> this.getFluidState(blockPosx).getFluid());
+        } else if (this.fluidTicks instanceof C_6177028) {
+            this.world.getFluidTicks().m_7679394(((C_6177028)this.fluidTicks).m_4044145());
+            this.fluidTicks = EmptyTickList.getInstance();
         }
 
         for (BlockPos blockPos2 : Sets.newHashSet(this.pendingBlockEntities.keySet())) {
@@ -756,6 +764,12 @@ public class WorldChunk implements ChunkAccess {
     @Override
     public ShortList[] getPostProcessing() {
         return this.postProcessing;
+    }
+
+    public void m_7675970(ServerWorld serverWorld) {
+        this.blockTicks = new C_6177028<>(Registry.BLOCK::getKey, serverWorld.getBlockTicks().getScheduledTicks(true, this.pos));
+        this.fluidTicks = new C_6177028<>(Registry.FLUID::getKey, serverWorld.getFluidTicks().getScheduledTicks(true, this.pos));
+        this.setDirty(true);
     }
 
     @Override

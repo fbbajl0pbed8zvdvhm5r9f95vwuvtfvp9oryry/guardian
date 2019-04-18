@@ -1,5 +1,7 @@
 package net.minecraft.world.tick;
 
+import java.util.stream.Stream;
+import net.minecraft.server.world.tick.ScheduledTick;
 import net.minecraft.util.math.BlockPos;
 
 public interface TickList<T> {
@@ -12,5 +14,7 @@ public interface TickList<T> {
     void scheduleTick(BlockPos blockPos, T object, int i, TickPriority tickPriority);
 
     boolean willTickThisTick(BlockPos blockPos, T object);
+
+    void m_7679394(Stream<ScheduledTick<T>> stream);
 }
 

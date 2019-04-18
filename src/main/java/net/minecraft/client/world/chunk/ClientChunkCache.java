@@ -105,6 +105,7 @@ public class ClientChunkCache extends ChunkSource {
 
         WorldChunkSection[] worldChunkSections = worldChunk.getSections();
         C_5079592 c_5079592 = this.m_4366730();
+        c_5079592.m_0306347(new ChunkPos(i, j), true);
 
         for (int m = 0; m < worldChunkSections.length; m++) {
             WorldChunkSection worldChunkSection = worldChunkSections[m];
