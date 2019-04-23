@@ -755,7 +755,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         if (this.f_87533644 < l + 1200L) {
             this.f_87533644 = l + 1200L;
             Entity entity = ((ServerWorld)this.world).getEntity(this.f_65019087);
-            if (entity == null || !entity.isAlive() || this.squaredDistanceTo(entity) > 80.0) {
+            if (entity == null || !entity.isAlive() || this.squaredDistanceTo(entity) > 6400.0) {
                 this.f_65019087 = null;
                 return true;
             }

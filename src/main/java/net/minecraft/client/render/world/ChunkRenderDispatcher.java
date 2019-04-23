@@ -51,9 +51,9 @@ public class ChunkRenderDispatcher {
     public ChunkRenderDispatcher() {
         int i = Math.max(1, (int)(Runtime.getRuntime().maxMemory() * 0.3) / 10485760);
         int j = Math.max(1, MathHelper.clamp(Runtime.getRuntime().availableProcessors(), 1, i / 5));
-        this.bufferCount = MathHelper.clamp(j * 10, 1, i);
+        int k = MathHelper.clamp(j * 10, 1, i);
         if (j > 1) {
-            for (int k = 0; k < j; k++) {
+            for (int l = 0; l < j; l++) {
                 ChunkRenderWorker chunkRenderWorker = new ChunkRenderWorker(this);
                 Thread thread = CHUNK_BATCHER_FACTORY.newThread(chunkRenderWorker);
                 thread.start();
@@ -62,12 +62,19 @@ public class ChunkRenderDispatcher {
             }
         }
 
-        this.availableBuffers = Queues.newArrayBlockingQueue(this.bufferCount);
+        List<ChunkBufferBuilders> list = Lists.newArrayListWithExpectedSize(k);
 
-        for (int l = 0; l < this.bufferCount; l++) {
-            this.availableBuffers.add(new ChunkBufferBuilders());
+        try {
+            list.add(new ChunkBufferBuilders());
+        } catch (OutOfMemoryError outOfMemoryError) {
+            LOGGER.error("Allocated only {}/{} buffers", list.size(), k);
+            list.remove(list.size() - 1);
+            System.gc();
         }
 
+        this.bufferCount = list.size();
+        this.availableBuffers = Queues.newArrayBlockingQueue(this.bufferCount);
+        this.availableBuffers.addAll(list);
         this.localWorker = new ChunkRenderWorker(this, new ChunkBufferBuilders());
     }
 

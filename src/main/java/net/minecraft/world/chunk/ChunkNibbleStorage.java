@@ -16,6 +16,10 @@ public class ChunkNibbleStorage {
         }
     }
 
+    protected ChunkNibbleStorage(int i) {
+        this.data = new byte[i];
+    }
+
     public int get(int i, int j, int k) {
         return this.get(this.getId(i, j, k));
     }

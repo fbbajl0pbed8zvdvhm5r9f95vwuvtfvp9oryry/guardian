@@ -231,8 +231,8 @@ public enum Direction implements StringSerializable {
     }
 
     @Nullable
-    public static Direction m_03449521(BlockPos blockPos) {
-        return f_65559930.get(blockPos.toLong());
+    public static Direction m_03449521(int i, int j, int k) {
+        return f_65559930.get(BlockPos.toLong(i, j, k));
     }
 
     public static Direction byRotation(double d) {

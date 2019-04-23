@@ -96,7 +96,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     }
 
     private BlockState getStateForShape() {
-        return !this.isExtending() && this.isSource()
+        return !this.isExtending() && this.isSource() && this.movedState.getBlock() instanceof PistonBaseBlock
             ? Blocks.PISTON_HEAD
                 .defaultState()
                 .set(PistonHeadBlock.TYPE, this.movedState.getBlock() == Blocks.STICKY_PISTON ? PistonType.STICKY : PistonType.NORMAL)

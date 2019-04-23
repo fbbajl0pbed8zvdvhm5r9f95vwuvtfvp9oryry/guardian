@@ -3,7 +3,6 @@ package net.minecraft.entity;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import com.mojang.datafixers.util.Pair;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -2057,15 +2056,15 @@ public abstract class Entity implements Nameable, CommandSource {
                 e = MathHelper.clamp(e, i, k);
                 Vec3d vec3d2 = this.getLastPortalOffset();
                 blockPos = new BlockPos(d, this.y, e);
-                Pair<Vec3d, Pair<Vec3d, Integer>> pair = serverWorld2.getPortalForcer()
+                BlockPattern.C_85778958 c_85778958 = serverWorld2.getPortalForcer()
                     .m_24057900(blockPos, vec3d, this.getLastPortalFacing(), vec3d2.x, vec3d2.y, this instanceof PlayerEntity);
-                if (pair == null) {
+                if (c_85778958 == null) {
                     return null;
                 }
 
-                blockPos = new BlockPos(pair.getFirst());
-                vec3d = pair.getSecond().getFirst();
-                f = pair.getSecond().getSecond().intValue();
+                blockPos = new BlockPos(c_85778958.f_12520984);
+                vec3d = c_85778958.f_42209286;
+                f = c_85778958.f_19960204;
             }
 
             this.world.m_29372137().swap("reloading");

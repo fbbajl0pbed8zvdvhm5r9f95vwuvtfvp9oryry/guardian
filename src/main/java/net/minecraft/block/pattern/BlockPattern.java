@@ -4,7 +4,6 @@ import com.google.common.base.MoreObjects;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import com.mojang.datafixers.util.Pair;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
@@ -116,6 +115,18 @@ public class BlockPattern {
         }
     }
 
+    public static class C_85778958 {
+        public final Vec3d f_12520984;
+        public final Vec3d f_42209286;
+        public final int f_19960204;
+
+        public C_85778958(Vec3d vec3d, Vec3d vec3d2, int i) {
+            this.f_12520984 = vec3d;
+            this.f_42209286 = vec3d2;
+            this.f_19960204 = i;
+        }
+    }
+
     public static class Match {
         private final BlockPos topLeftFront;
         private final Direction forward;
@@ -164,7 +175,7 @@ public class BlockPattern {
             return MoreObjects.toStringHelper(this).add("up", this.up).add("forwards", this.forward).add("frontTopLeft", this.topLeftFront).toString();
         }
 
-        public Pair<Vec3d, Pair<Vec3d, Integer>> m_08407431(Direction direction, BlockPos blockPos, double d, Vec3d vec3d, double e) {
+        public BlockPattern.C_85778958 m_08407431(Direction direction, BlockPos blockPos, double d, Vec3d vec3d, double e) {
             Direction direction2 = this.getForward();
             Direction direction3 = direction2.clockwiseY();
             double f = this.getTopLeftFront().getY() + 1 - d * this.getHeight();
@@ -201,7 +212,7 @@ public class BlockPattern {
             }
 
             int w = (direction2.getIdHorizontal() - direction.getOpposite().getIdHorizontal()) * 90;
-            return Pair.of(new Vec3d(g, f, h), Pair.of(new Vec3d(o, vec3d.y, p), w));
+            return new BlockPattern.C_85778958(new Vec3d(g, f, h), new Vec3d(o, vec3d.y, p), w);
         }
     }
 }

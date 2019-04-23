@@ -398,9 +398,14 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                             f_13317690.error("Chunk file at {} is missing level data, skipping", chunkPos);
                         }
                     } catch (CrashException crashException) {
-                        throw crashException;
+                        Throwable throwable = crashException.getCause();
+                        if (!(throwable instanceof IOException)) {
+                            throw crashException;
+                        }
+
+                        f_13317690.error("Couldn't load chunk {}", chunkPos, throwable);
                     } catch (Exception exception) {
-                        f_13317690.error("Couldn't load chunk", exception);
+                        f_13317690.error("Couldn't load chunk {}", chunkPos, exception);
                     }
 
                     return Either.left(new ProtoChunk(chunkPos, UpgradeData.EMPTY));

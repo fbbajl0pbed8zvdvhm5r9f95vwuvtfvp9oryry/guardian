@@ -144,7 +144,7 @@ public class ParticleManager implements ResourceReloadListener {
         this.m_59052582(ParticleTypes.DRIPPING_WATER, LiquidDripParticle.C_51324152::new);
         this.m_59052582(ParticleTypes.FALLING_WATER, LiquidDripParticle.WaterFactory::new);
         this.m_59052582(ParticleTypes.DUST, RedstoneParticle.Factory::new);
-        this.m_59052582(ParticleTypes.EFFECT, SpellParticle.InstantEffectFactory::new);
+        this.m_59052582(ParticleTypes.EFFECT, SpellParticle.Factory::new);
         this.register(ParticleTypes.ELDER_GUARDIAN, new MobAppearanceParticle.Factory());
         this.m_59052582(ParticleTypes.ENCHANTED_HIT, CriticalHitParticle.MagicFactory::new);
         this.m_59052582(ParticleTypes.ENCHANT, EnchantingParticle.Factory::new);
@@ -159,7 +159,7 @@ public class ParticleManager implements ResourceReloadListener {
         this.m_59052582(ParticleTypes.FLASH, FireworksParticles.C_24635875::new);
         this.m_59052582(ParticleTypes.HAPPY_VILLAGER, DepthSuspendParticle.HappyFactory::new);
         this.m_59052582(ParticleTypes.HEART, EmotionParticle.Factory::new);
-        this.m_59052582(ParticleTypes.INSTANT_EFFECT, SpellParticle.Factory::new);
+        this.m_59052582(ParticleTypes.INSTANT_EFFECT, SpellParticle.InstantEffectFactory::new);
         this.register(ParticleTypes.ITEM, new ItemParticle.Factory());
         this.register(ParticleTypes.ITEM_SLIME, new ItemParticle.SlimeBallFactory());
         this.register(ParticleTypes.ITEM_SNOWBALL, new ItemParticle.SnowballFactory());

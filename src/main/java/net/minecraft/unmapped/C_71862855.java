@@ -1,6 +1,7 @@
 package net.minecraft.unmapped;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,9 +22,7 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
     protected final LightType f_01431849;
     protected final S f_09061425;
     private boolean f_92668869;
-    private final BlockPos.Mutable f_12982914 = new BlockPos.Mutable();
-    private final BlockPos.Mutable f_10105491 = new BlockPos.Mutable();
-    private final BlockPos.Mutable f_79519424 = new BlockPos.Mutable();
+    private final BlockPos.Mutable f_50254597 = new BlockPos.Mutable();
     private final long[] f_70934607 = new long[2];
     private final BlockView[] f_10799812 = new BlockView[2];
 
@@ -70,47 +69,34 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
         Arrays.fill(this.f_10799812, null);
     }
 
-    protected int m_40608457(long l, long m) {
-        this.f_09061425.m_12183393();
-        this.f_12982914.set(l);
-        this.f_10105491.set(m);
-        int i = SectionPos.blockToSectionCoord(this.f_12982914.getX());
-        int j = SectionPos.blockToSectionCoord(this.f_12982914.getZ());
-        int k = SectionPos.blockToSectionCoord(this.f_10105491.getX());
-        int n = SectionPos.blockToSectionCoord(this.f_10105491.getZ());
-        BlockView blockView = this.m_46682929(k, n);
-        if (blockView == null) {
-            return 16;
-        }
+    protected VoxelShape m_91262735(long l, @Nullable AtomicInteger atomicInteger) {
+        if (l == Long.MAX_VALUE) {
+            if (atomicInteger != null) {
+                atomicInteger.set(0);
+            }
 
-        BlockState blockState = blockView.getBlockState(this.f_10105491);
-        BlockView blockView2 = this.f_44876715.m_18984568();
-        int o = blockState.getOpacity(blockView2, this.f_10105491);
-        if (!blockState.m_10025167() && o >= 15) {
-            return 16;
-        }
-
-        BlockView blockView3;
-        if (i == k && j == n) {
-            blockView3 = blockView;
+            return VoxelShapes.empty();
         } else {
-            blockView3 = this.m_46682929(i, j);
-        }
+            int i = SectionPos.blockToSectionCoord(BlockPos.parseX(l));
+            int j = SectionPos.blockToSectionCoord(BlockPos.parseZ(l));
+            BlockView blockView = this.m_46682929(i, j);
+            if (blockView == null) {
+                if (atomicInteger != null) {
+                    atomicInteger.set(16);
+                }
 
-        if (blockView3 == null) {
-            return 16;
-        }
+                return VoxelShapes.block();
+            } else {
+                this.f_50254597.set(l);
+                BlockState blockState = blockView.getBlockState(this.f_50254597);
+                boolean bl = blockState.hasAmbientOcclusion() && blockState.m_10025167();
+                if (atomicInteger != null) {
+                    atomicInteger.set(blockState.getOpacity(this.f_44876715.m_18984568(), this.f_50254597));
+                }
 
-        int p = Integer.signum(this.f_10105491.getX() - this.f_12982914.getX());
-        int q = Integer.signum(this.f_10105491.getY() - this.f_12982914.getY());
-        int r = Integer.signum(this.f_10105491.getZ() - this.f_12982914.getZ());
-        Direction direction = Direction.m_03449521(this.f_79519424.set(p, q, r));
-        if (direction == null) {
-            return 16;
+                return bl ? blockState.getOcclusionShape(this.f_44876715.m_18984568(), this.f_50254597) : VoxelShapes.empty();
+            }
         }
-
-        BlockState blockState2 = blockView3.getBlockState(this.f_12982914);
-        return m_15283789(blockView2, blockState2, this.f_12982914, blockState, this.f_10105491, direction, o);
     }
 
     public static int m_15283789(
@@ -230,6 +216,7 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
 
     public void m_33580596(ChunkPos chunkPos, boolean bl) {
         long l = SectionPos.m_66878152(SectionPos.toLong(chunkPos.x, 0, chunkPos.z));
+        this.f_09061425.m_12183393();
         this.f_09061425.m_11807919(l, bl);
     }
 }

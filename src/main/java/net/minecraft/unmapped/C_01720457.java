@@ -1,5 +1,8 @@
 package net.minecraft.unmapped;
 
+import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.SectionPos;
@@ -27,11 +30,32 @@ public final class C_01720457 extends C_71862855<C_64609550.C_49127402, C_646095
     protected int m_16781641(long l, long m, int i) {
         if (m == Long.MAX_VALUE) {
             return 15;
-        } else if (l == Long.MAX_VALUE) {
-            return i + 15 - this.m_53333502(m);
-        } else {
-            return i >= 15 ? i : i + Math.max(1, this.m_40608457(l, m));
         }
+
+        if (l == Long.MAX_VALUE) {
+            return i + 15 - this.m_53333502(m);
+        }
+
+        if (i >= 15) {
+            return i;
+        }
+
+        int j = Integer.signum(BlockPos.parseX(m) - BlockPos.parseX(l));
+        int k = Integer.signum(BlockPos.parseY(m) - BlockPos.parseY(l));
+        int n = Integer.signum(BlockPos.parseZ(m) - BlockPos.parseZ(l));
+        Direction direction = Direction.m_03449521(j, k, n);
+        if (direction == null) {
+            return 15;
+        }
+
+        AtomicInteger atomicInteger = new AtomicInteger();
+        VoxelShape voxelShape = this.m_91262735(m, atomicInteger);
+        if (atomicInteger.get() >= 15) {
+            return 15;
+        }
+
+        VoxelShape voxelShape2 = this.m_91262735(l, null);
+        return VoxelShapes.adjacentSidesCoverSquare(voxelShape2, voxelShape, direction) ? 15 : i + Math.max(1, atomicInteger.get());
     }
 
     @Override

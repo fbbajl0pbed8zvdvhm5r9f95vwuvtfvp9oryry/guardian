@@ -44,10 +44,10 @@ public class SkyLightRenderer implements DebugRenderer.SimpleDebugRenderer {
             long m = SectionPos.blockToSectionPos(blockPos2.toLong());
             if (longSet.add(m)) {
                 DebugRenderer.m_05333228(
-                    world.getChunkSource().m_42492483().m_83823253(LightType.SKY, BlockPos.fromLong(m)),
-                    BlockPos.parseX(m) + 8,
-                    BlockPos.parseY(m) + 8,
-                    BlockPos.parseZ(m) + 8,
+                    world.getChunkSource().m_42492483().m_83823253(LightType.SKY, SectionPos.fromLong(m)),
+                    SectionPos.parseX(m) * 16 + 8,
+                    SectionPos.parseY(m) * 16 + 8,
+                    SectionPos.parseZ(m) * 16 + 8,
                     16711680,
                     0.3F
                 );

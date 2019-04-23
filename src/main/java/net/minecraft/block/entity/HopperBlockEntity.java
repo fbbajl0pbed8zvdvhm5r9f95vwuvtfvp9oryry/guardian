@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.HopperBlock;
 import net.minecraft.block.InventoryMaker;
@@ -92,11 +93,13 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     @Override
     public void tick() {
         if (this.world != null && !this.world.isClient) {
-            this.transferCooldown--;
-            this.lastTickTime = this.world.getTime();
-            if (!this.isOnCooldown()) {
-                this.setCooldown(0);
-                this.transferItems(() -> pullItem(this));
+            if (this.getBlockState().getBlock() == Blocks.HOPPER) {
+                this.transferCooldown--;
+                this.lastTickTime = this.world.getTime();
+                if (!this.isOnCooldown()) {
+                    this.setCooldown(0);
+                    this.transferItems(() -> pullItem(this));
+                }
             }
         }
     }

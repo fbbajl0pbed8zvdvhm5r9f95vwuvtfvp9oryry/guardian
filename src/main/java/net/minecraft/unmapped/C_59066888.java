@@ -1,7 +1,10 @@
 package net.minecraft.unmapped;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.SectionPos;
@@ -34,10 +37,52 @@ public final class C_59066888 extends C_71862855<C_48904445.C_64117059, C_489044
             return i;
         }
 
-        int j = this.m_40608457(l, m);
-        boolean bl = l == Long.MAX_VALUE
-            || BlockPos.parseX(l) == BlockPos.parseX(m) && BlockPos.parseZ(l) == BlockPos.parseZ(m) && BlockPos.parseY(l) > BlockPos.parseY(m);
-        return bl && i == 0 && j == 0 ? 0 : i + Math.max(1, j);
+        AtomicInteger atomicInteger = new AtomicInteger();
+        VoxelShape voxelShape = this.m_91262735(m, atomicInteger);
+        if (atomicInteger.get() >= 15) {
+            return 15;
+        }
+
+        int j = BlockPos.parseX(l);
+        int k = BlockPos.parseY(l);
+        int n = BlockPos.parseZ(l);
+        int o = BlockPos.parseX(m);
+        int p = BlockPos.parseY(m);
+        int q = BlockPos.parseZ(m);
+        boolean bl = j == o && n == q;
+        int r = Integer.signum(o - j);
+        int s = Integer.signum(p - k);
+        int t = Integer.signum(q - n);
+        Direction direction;
+        if (l == Long.MAX_VALUE) {
+            direction = Direction.DOWN;
+        } else {
+            direction = Direction.m_03449521(r, s, t);
+        }
+
+        VoxelShape voxelShape2 = this.m_91262735(l, null);
+        if (direction != null) {
+            if (VoxelShapes.adjacentSidesCoverSquare(voxelShape2, voxelShape, direction)) {
+                return 15;
+            }
+        } else {
+            if (VoxelShapes.adjacentSidesCoverSquare(voxelShape2, VoxelShapes.empty(), Direction.DOWN)) {
+                return 15;
+            }
+
+            int u = bl ? -1 : 0;
+            Direction direction3 = Direction.m_03449521(r, u, t);
+            if (direction3 == null) {
+                return 15;
+            }
+
+            if (VoxelShapes.adjacentSidesCoverSquare(VoxelShapes.empty(), voxelShape, direction3)) {
+                return 15;
+            }
+        }
+
+        boolean bl2 = l == Long.MAX_VALUE || bl && k > p;
+        return bl2 && i == 0 && atomicInteger.get() == 0 ? 0 : i + Math.max(1, atomicInteger.get());
     }
 
     @Override
@@ -85,7 +130,7 @@ public final class C_59066888 extends C_71862855<C_48904445.C_64117059, C_489044
                 if (this.f_09061425.m_01360377(x)) {
                     this.m_50680673(l, w, i, bl);
                 }
-            } while (++v < o * 16);
+            } while (++v <= o * 16);
         }
     }
 

@@ -362,6 +362,8 @@ public class Minecraft extends C_08114195<Runnable> implements SnooperPopulator,
 
         try {
             try {
+                boolean bl = false;
+
                 while (this.running) {
                     if (this.crashed && this.crashReport != null) {
                         this.gameCrashed(this.crashReport);
@@ -369,11 +371,17 @@ public class Minecraft extends C_08114195<Runnable> implements SnooperPopulator,
                     }
 
                     try {
-                        this.m_79405552(true);
+                        this.m_79405552(!bl);
                     } catch (OutOfMemoryError outOfMemoryError) {
+                        if (bl) {
+                            throw outOfMemoryError;
+                        }
+
                         this.cleanHeap();
                         this.openScreen(new OutOfMemoryScreen());
                         System.gc();
+                        LOGGER.fatal("Out of memory", outOfMemoryError);
+                        bl = true;
                     }
                 }
 

@@ -108,7 +108,12 @@ public class C_00334684 implements GlyphProvider {
                         char c = string.charAt(n);
                         if (c != 0 && c != ' ') {
                             int o = this.m_03383341(nativeImage, k, l, n, m);
-                            char2ObjectMap.put(c, new C_00334684.C_10637460(f, nativeImage, n * k, m * l, k, l, (int)(0.5 + o * f) + 1, this.f_86329040));
+                            C_00334684.C_10637460 c_10637460 = char2ObjectMap.put(
+                                c, new C_00334684.C_10637460(f, nativeImage, n * k, m * l, k, l, (int)(0.5 + o * f) + 1, this.f_86329040)
+                            );
+                            if (c_10637460 != null) {
+                                C_00334684.f_40138145.warn("Codepoint '{}' declared multiple times in {}", Integer.toHexString(c), this.f_49790993);
+                            }
                         }
                     }
                 }

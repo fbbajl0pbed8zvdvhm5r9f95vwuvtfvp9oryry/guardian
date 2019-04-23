@@ -395,35 +395,38 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         BufferBuilder bufferBuilder = tessellator.getBuffer();
 
         for (int n = 0; n < m; n++) {
-            int o = j + n * this.itemHeight + this.headerHeight;
-            int p = this.itemHeight - 4;
-            E entry = this.getEntry(n);
-            int q = this.getRowWidth();
-            if (this.renderSelectionHighlight && this.isSelected(n)) {
-                int r = this.minX + this.width / 2 - q / 2;
-                int s = this.minX + this.width / 2 + q / 2;
-                GlStateManager.disableBoundTexture();
-                float g = this.m_11149223() ? 1.0F : 0.5F;
-                GlStateManager.color(g, g, g, 1.0F);
-                bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
-                bufferBuilder.vertex(r, o + p + 2, 0.0).nextVertex();
-                bufferBuilder.vertex(s, o + p + 2, 0.0).nextVertex();
-                bufferBuilder.vertex(s, o - 2, 0.0).nextVertex();
-                bufferBuilder.vertex(r, o - 2, 0.0).nextVertex();
-                tessellator.end();
-                GlStateManager.color(0.0F, 0.0F, 0.0F, 1.0F);
-                bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
-                bufferBuilder.vertex(r + 1, o + p + 1, 0.0).nextVertex();
-                bufferBuilder.vertex(s - 1, o + p + 1, 0.0).nextVertex();
-                bufferBuilder.vertex(s - 1, o - 1, 0.0).nextVertex();
-                bufferBuilder.vertex(r + 1, o - 1, 0.0).nextVertex();
-                tessellator.end();
-                GlStateManager.enableBoundTexture();
-            }
+            int o = this.m_07834828(n);
+            int p = this.m_42533237(n);
+            if (p >= this.minY && o <= this.maxY) {
+                int q = j + n * this.itemHeight + this.headerHeight;
+                int r = this.itemHeight - 4;
+                E entry = this.getEntry(n);
+                int s = this.getRowWidth();
+                if (this.renderSelectionHighlight && this.isSelected(n)) {
+                    int t = this.minX + this.width / 2 - s / 2;
+                    int u = this.minX + this.width / 2 + s / 2;
+                    GlStateManager.disableBoundTexture();
+                    float g = this.m_11149223() ? 1.0F : 0.5F;
+                    GlStateManager.color(g, g, g, 1.0F);
+                    bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+                    bufferBuilder.vertex(t, q + r + 2, 0.0).nextVertex();
+                    bufferBuilder.vertex(u, q + r + 2, 0.0).nextVertex();
+                    bufferBuilder.vertex(u, q - 2, 0.0).nextVertex();
+                    bufferBuilder.vertex(t, q - 2, 0.0).nextVertex();
+                    tessellator.end();
+                    GlStateManager.color(0.0F, 0.0F, 0.0F, 1.0F);
+                    bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+                    bufferBuilder.vertex(t + 1, q + r + 1, 0.0).nextVertex();
+                    bufferBuilder.vertex(u - 1, q + r + 1, 0.0).nextVertex();
+                    bufferBuilder.vertex(u - 1, q - 1, 0.0).nextVertex();
+                    bufferBuilder.vertex(t + 1, q - 1, 0.0).nextVertex();
+                    tessellator.end();
+                    GlStateManager.enableBoundTexture();
+                }
 
-            int t = this.m_07834828(n);
-            int u = this.m_26712707();
-            entry.m_79286027(n, t, u, q, p, k, l, this.m_74503738(k, l) && Objects.equals(this.getEntryAt(k, l), entry), f);
+                int v = this.m_26712707();
+                entry.m_79286027(n, o, v, s, r, k, l, this.m_74503738(k, l) && Objects.equals(this.getEntryAt(k, l), entry), f);
+            }
         }
     }
 
@@ -433,6 +436,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
     protected int m_07834828(int i) {
         return this.minY + 4 - (int)this.m_90350902() + i * this.itemHeight + this.headerHeight;
+    }
+
+    private int m_42533237(int i) {
+        return this.m_07834828(i) + this.itemHeight;
     }
 
     protected boolean m_11149223() {

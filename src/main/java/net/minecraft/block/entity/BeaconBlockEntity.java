@@ -152,10 +152,6 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
             int n = this.levels;
             boolean bl = this.levels > 0 && !this.f_19683066.isEmpty();
             this.f_19683066 = this.f_57792370;
-            if (!this.f_19683066.isEmpty() && this.world.getTime() % 80L == 0L) {
-                this.m_47722779(i, j, k);
-            }
-
             if (!this.world.isClient) {
                 if (n < this.levels) {
                     for (ServerPlayerEntity serverPlayerEntity : this.world
@@ -171,9 +167,15 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
             }
         }
 
-        if (this.world.getTime() % 80L == 0L && this.levels > 0 && !this.f_19683066.isEmpty()) {
-            this.spreadEffects();
-            this.playSound(SoundEvents.BLOCK_BEACON_AMBIENT);
+        if (this.world.getTime() % 80L == 0L) {
+            if (!this.f_19683066.isEmpty()) {
+                this.m_47722779(i, j, k);
+            }
+
+            if (this.levels > 0 && !this.f_19683066.isEmpty()) {
+                this.spreadEffects();
+                this.playSound(SoundEvents.BLOCK_BEACON_AMBIENT);
+            }
         }
     }
 

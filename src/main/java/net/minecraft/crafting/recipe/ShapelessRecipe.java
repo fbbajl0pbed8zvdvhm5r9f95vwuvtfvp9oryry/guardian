@@ -61,7 +61,7 @@ public class ShapelessRecipe implements CraftingRecipe {
             ItemStack itemStack = craftingInventory.getItem(j);
             if (!itemStack.isEmpty()) {
                 i++;
-                stackedContents.addInput(itemStack);
+                stackedContents.m_32241134(itemStack, 1);
             }
         }
 
