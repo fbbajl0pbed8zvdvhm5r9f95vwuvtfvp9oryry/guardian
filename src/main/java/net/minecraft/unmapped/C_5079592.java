@@ -84,13 +84,13 @@ public class C_5079592 implements C_1531917 {
     }
 
     @Environment(EnvType.CLIENT)
-    public String m_1852599(LightType lightType, BlockPos blockPos) {
+    public String m_1852599(LightType lightType, SectionPos sectionPos) {
         if (lightType == LightType.BLOCK) {
             if (this.f_4723522 != null) {
-                return this.f_4723522.m_2119320(SectionPos.blockToSectionPos(blockPos.toLong()));
+                return this.f_4723522.m_2119320(sectionPos.toLong());
             }
         } else if (this.f_0282087 != null) {
-            return this.f_0282087.m_2119320(SectionPos.blockToSectionPos(blockPos.toLong()));
+            return this.f_0282087.m_2119320(sectionPos.toLong());
         }
 
         return "n/a";

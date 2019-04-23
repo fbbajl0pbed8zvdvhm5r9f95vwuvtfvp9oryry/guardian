@@ -22,6 +22,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
+import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.RegionFile;
@@ -132,6 +133,13 @@ public class C_7124129 {
                                     bl2 = true;
                                 }
                             }
+                        } catch (CrashException crashException) {
+                            Throwable throwable = crashException.getCause();
+                            if (!(throwable instanceof IOException)) {
+                                throw crashException;
+                            }
+
+                            f_4988216.error("Error upgrading chunk {}", chunkPos, throwable);
                         } catch (IOException iOException) {
                             f_4988216.error("Error upgrading chunk {}", chunkPos, iOException);
                         }

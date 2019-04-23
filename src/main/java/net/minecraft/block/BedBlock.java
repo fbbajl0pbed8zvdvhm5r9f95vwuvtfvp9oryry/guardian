@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,6 +16,7 @@ import net.minecraft.block.state.property.BedPart;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
@@ -29,6 +31,7 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -37,6 +40,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.explosion.Explosion;
 
@@ -199,9 +203,8 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         }
     }
 
-    @Nullable
-    public static BlockPos getSpawnPoint(BlockView blockView, BlockPos blockPos, int i) {
-        Direction direction = blockView.getBlockState(blockPos).get(FACING);
+    public static Optional<Vec3d> getSpawnPoint(EntityType<?> entityType, WorldView worldView, BlockPos blockPos, int i) {
+        Direction direction = worldView.getBlockState(blockPos).get(FACING);
         int j = blockPos.getX();
         int k = blockPos.getY();
         int l = blockPos.getZ();
@@ -215,9 +218,10 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             for (int r = n; r <= p; r++) {
                 for (int s = o; s <= q; s++) {
                     BlockPos blockPos2 = new BlockPos(r, k, s);
-                    if (isValidSpawnPos(blockView, blockPos2)) {
+                    Optional<Vec3d> optional = isValidSpawnPos(entityType, worldView, blockPos2);
+                    if (optional.isPresent()) {
                         if (i <= 0) {
-                            return blockPos2;
+                            return optional;
                         }
 
                         i--;
@@ -226,7 +230,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             }
         }
 
-        return null;
+        return Optional.empty();
     }
 
     @Environment(EnvType.CLIENT)
@@ -235,12 +239,33 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         return true;
     }
 
-    protected static boolean isValidSpawnPos(BlockView blockView, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.down();
-        BlockPos blockPos3 = blockPos.up();
-        return Block.m_2291999(blockView.getBlockState(blockPos2), blockView, blockPos2, Direction.UP)
-            && blockView.getBlockState(blockPos).getCollisionShape(blockView, blockPos).isEmpty()
-            && blockView.getBlockState(blockPos3).getCollisionShape(blockView, blockPos3).isEmpty();
+    protected static Optional<Vec3d> isValidSpawnPos(EntityType<?> entityType, WorldView worldView, BlockPos blockPos) {
+        VoxelShape voxelShape = worldView.getBlockState(blockPos).getCollisionShape(worldView, blockPos);
+        if (voxelShape.max(Direction.Axis.Y) > 0.4375) {
+            return Optional.empty();
+        }
+
+        BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);
+
+        while (mutable.getY() >= 0 && blockPos.getY() - mutable.getY() <= 2 && worldView.getBlockState(mutable).getCollisionShape(worldView, mutable).isEmpty()) {
+            mutable.move(Direction.DOWN);
+        }
+
+        VoxelShape voxelShape2 = worldView.getBlockState(mutable).getCollisionShape(worldView, mutable);
+        if (voxelShape2.isEmpty()) {
+            return Optional.empty();
+        }
+
+        double d = mutable.getY() + voxelShape2.max(Direction.Axis.Y) + 2.0E-7;
+        if (blockPos.getY() - d > 2.0) {
+            return Optional.empty();
+        }
+
+        float f = entityType.m_2657486() / 2.0F;
+        Vec3d vec3d = new Vec3d(mutable.getX() + 0.5, d, mutable.getZ() + 0.5);
+        return worldView.m_2361646(new Box(vec3d.x - f, vec3d.y, vec3d.z - f, vec3d.x + f, vec3d.y + entityType.m_7219569(), vec3d.z + f))
+            ? Optional.of(vec3d)
+            : Optional.empty();
     }
 
     @Override

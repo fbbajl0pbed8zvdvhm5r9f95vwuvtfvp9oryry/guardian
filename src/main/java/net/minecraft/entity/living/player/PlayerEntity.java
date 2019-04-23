@@ -98,12 +98,12 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.village.trade.TradeOffers;
 
 public abstract class PlayerEntity extends LivingEntity {
@@ -1289,19 +1289,18 @@ public abstract class PlayerEntity extends LivingEntity {
         this.wakeUp(true, true, false);
     }
 
-    @Nullable
-    public static BlockPos loadSpawnPoint(BlockView blockView, BlockPos blockPos, boolean bl) {
-        Block block = blockView.getBlockState(blockPos).getBlock();
+    public static Optional<Vec3d> loadSpawnPoint(WorldView worldView, BlockPos blockPos, boolean bl) {
+        Block block = worldView.getBlockState(blockPos).getBlock();
         if (!(block instanceof BedBlock)) {
             if (!bl) {
-                return null;
+                return Optional.empty();
             }
 
             boolean bl2 = block.canRespawnIn();
-            boolean bl3 = blockView.getBlockState(blockPos.up()).getBlock().canRespawnIn();
-            return bl2 && bl3 ? blockPos : null;
+            boolean bl3 = worldView.getBlockState(blockPos.up()).getBlock().canRespawnIn();
+            return bl2 && bl3 ? Optional.of(new Vec3d(blockPos.getX() + 0.5, blockPos.getY() + 0.1, blockPos.getZ() + 0.5)) : Optional.empty();
         } else {
-            return BedBlock.getSpawnPoint(blockView, blockPos, 0);
+            return BedBlock.getSpawnPoint(EntityType.PLAYER, worldView, blockPos, 0);
         }
     }
 

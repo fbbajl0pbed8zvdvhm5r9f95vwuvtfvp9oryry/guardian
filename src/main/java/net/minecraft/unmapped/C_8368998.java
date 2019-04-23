@@ -1,7 +1,6 @@
 package net.minecraft.unmapped;
 
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 
 public class C_8368998 {
     public final int f_6916930;
@@ -15,10 +14,6 @@ public class C_8368998 {
     public C_8368998(BlockPos blockPos) {
         this.f_6916930 = blockPos.getX();
         this.f_4232363 = blockPos.getZ();
-    }
-
-    public ChunkPos m_2183673() {
-        return new ChunkPos(this.f_6916930 >> 4, this.f_4232363 >> 4);
     }
 
     public long m_3849084() {

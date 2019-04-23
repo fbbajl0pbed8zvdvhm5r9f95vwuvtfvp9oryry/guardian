@@ -10,6 +10,7 @@ import java.net.SocketAddress;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -57,6 +58,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_2088086;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldData;
@@ -417,9 +419,10 @@ public abstract class PlayerManager {
         ServerWorld serverWorld = this.server.getWorld(serverPlayerEntity.dimension);
         this.copyGameMode(serverPlayerEntity2, serverPlayerEntity, serverWorld);
         if (blockPos != null) {
-            BlockPos blockPos2 = PlayerEntity.loadSpawnPoint(this.server.getWorld(serverPlayerEntity.dimension), blockPos, bl2);
-            if (blockPos2 != null) {
-                serverPlayerEntity2.setPositionAndAngles(blockPos2.getX() + 0.5F, blockPos2.getY() + 0.1F, blockPos2.getZ() + 0.5F, 0.0F, 0.0F);
+            Optional<Vec3d> optional = PlayerEntity.loadSpawnPoint(this.server.getWorld(serverPlayerEntity.dimension), blockPos, bl2);
+            if (optional.isPresent()) {
+                Vec3d vec3d = optional.get();
+                serverPlayerEntity2.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, 0.0F, 0.0F);
                 serverPlayerEntity2.setSpawnPoint(blockPos, bl2);
             } else {
                 serverPlayerEntity2.networkHandler.sendPacket(new GameEventS2CPacket(0, 0.0F));
@@ -435,10 +438,10 @@ public abstract class PlayerManager {
             .sendPacket(
                 new PlayerRespawnS2CPacket(serverPlayerEntity2.dimension, worldData.getGeneratorType(), serverPlayerEntity2.interactionManager.getGameMode())
             );
-        BlockPos blockPos3 = serverWorld.getSpawnPoint();
+        BlockPos blockPos2 = serverWorld.getSpawnPoint();
         serverPlayerEntity2.networkHandler
             .teleport(serverPlayerEntity2.x, serverPlayerEntity2.y, serverPlayerEntity2.z, serverPlayerEntity2.yaw, serverPlayerEntity2.pitch);
-        serverPlayerEntity2.networkHandler.sendPacket(new SpawnPointS2CPacket(blockPos3));
+        serverPlayerEntity2.networkHandler.sendPacket(new SpawnPointS2CPacket(blockPos2));
         serverPlayerEntity2.networkHandler.sendPacket(new DifficultyS2CPacket(worldData.getDifficulty(), worldData.isDifficultyLocked()));
         serverPlayerEntity2.networkHandler
             .sendPacket(new PlayerXpS2CPacket(serverPlayerEntity2.xpProgress, serverPlayerEntity2.xp, serverPlayerEntity2.xpLevel));

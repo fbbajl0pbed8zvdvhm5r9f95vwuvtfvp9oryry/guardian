@@ -198,6 +198,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                     Entity entity2 = this.getEntity();
                     if (entity instanceof PlayerEntity && entity2 instanceof PlayerEntity && !((PlayerEntity)entity2).canAttack((PlayerEntity)entity)) {
                         hitResult = null;
+                        entityHitResult = null;
                     }
                 }
 
@@ -343,7 +344,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     protected void onEntityHit(EntityHitResult entityHitResult) {
         Entity entity = entityHitResult.getEntity();
         float f = (float)this.m_9899189().length();
-        int i = MathHelper.ceil(f * this.damage);
+        int i = MathHelper.ceil(Math.max(f * this.damage, 0.0));
         if (this.m_2949724() > 0) {
             if (this.f_6257753 == null) {
                 this.f_6257753 = new IntOpenHashSet(5);

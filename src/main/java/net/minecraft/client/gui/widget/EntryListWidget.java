@@ -395,35 +395,38 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         BufferBuilder bufferBuilder = tessellator.getBuffer();
 
         for (int n = 0; n < m; n++) {
-            int o = j + n * this.itemHeight + this.headerHeight;
-            int p = this.itemHeight - 4;
-            E entry = this.getEntry(n);
-            int q = this.getRowWidth();
-            if (this.renderSelection && this.isSelectedItem(n)) {
-                int r = this.minX + this.width / 2 - q / 2;
-                int s = this.minX + this.width / 2 + q / 2;
-                GlStateManager.disableTexture();
-                float g = this.isFocused() ? 1.0F : 0.5F;
-                GlStateManager.color4f(g, g, g, 1.0F);
-                bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
-                bufferBuilder.vertex(r, o + p + 2, 0.0).nextVertex();
-                bufferBuilder.vertex(s, o + p + 2, 0.0).nextVertex();
-                bufferBuilder.vertex(s, o - 2, 0.0).nextVertex();
-                bufferBuilder.vertex(r, o - 2, 0.0).nextVertex();
-                tessellator.end();
-                GlStateManager.color4f(0.0F, 0.0F, 0.0F, 1.0F);
-                bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
-                bufferBuilder.vertex(r + 1, o + p + 1, 0.0).nextVertex();
-                bufferBuilder.vertex(s - 1, o + p + 1, 0.0).nextVertex();
-                bufferBuilder.vertex(s - 1, o - 1, 0.0).nextVertex();
-                bufferBuilder.vertex(r + 1, o - 1, 0.0).nextVertex();
-                tessellator.end();
-                GlStateManager.enableTexture();
-            }
+            int o = this.getRowTop(n);
+            int p = this.getRowBottom(n);
+            if (p >= this.minY && o <= this.maxY) {
+                int q = j + n * this.itemHeight + this.headerHeight;
+                int r = this.itemHeight - 4;
+                E entry = this.getEntry(n);
+                int s = this.getRowWidth();
+                if (this.renderSelection && this.isSelectedItem(n)) {
+                    int t = this.minX + this.width / 2 - s / 2;
+                    int u = this.minX + this.width / 2 + s / 2;
+                    GlStateManager.disableTexture();
+                    float g = this.isFocused() ? 1.0F : 0.5F;
+                    GlStateManager.color4f(g, g, g, 1.0F);
+                    bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+                    bufferBuilder.vertex(t, q + r + 2, 0.0).nextVertex();
+                    bufferBuilder.vertex(u, q + r + 2, 0.0).nextVertex();
+                    bufferBuilder.vertex(u, q - 2, 0.0).nextVertex();
+                    bufferBuilder.vertex(t, q - 2, 0.0).nextVertex();
+                    tessellator.end();
+                    GlStateManager.color4f(0.0F, 0.0F, 0.0F, 1.0F);
+                    bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+                    bufferBuilder.vertex(t + 1, q + r + 1, 0.0).nextVertex();
+                    bufferBuilder.vertex(u - 1, q + r + 1, 0.0).nextVertex();
+                    bufferBuilder.vertex(u - 1, q - 1, 0.0).nextVertex();
+                    bufferBuilder.vertex(t + 1, q - 1, 0.0).nextVertex();
+                    tessellator.end();
+                    GlStateManager.enableTexture();
+                }
 
-            int t = this.getRowTop(n);
-            int u = this.getRowLeft();
-            entry.render(n, t, u, q, p, k, l, this.isMouseOver(k, l) && Objects.equals(this.getEntryAtPosition(k, l), entry), f);
+                int v = this.getRowLeft();
+                entry.render(n, o, v, s, r, k, l, this.isMouseOver(k, l) && Objects.equals(this.getEntryAtPosition(k, l), entry), f);
+            }
         }
     }
 
@@ -433,6 +436,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
     protected int getRowTop(int i) {
         return this.minY + 4 - (int)this.getScrollAmount() + i * this.itemHeight + this.headerHeight;
+    }
+
+    private int getRowBottom(int i) {
+        return this.getRowTop(i) + this.itemHeight;
     }
 
     protected boolean isFocused() {

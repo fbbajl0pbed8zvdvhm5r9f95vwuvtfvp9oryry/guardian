@@ -25,10 +25,14 @@ public class StackedContents {
     }
 
     public void addInput(ItemStack itemStack) {
+        this.m_5004500(itemStack, 64);
+    }
+
+    public void m_5004500(ItemStack itemStack, int i) {
         if (!itemStack.isEmpty()) {
-            int i = getStackingIndex(itemStack);
-            int j = itemStack.getSize();
-            this.addInput(i, j);
+            int j = getStackingIndex(itemStack);
+            int k = Math.min(i, itemStack.getSize());
+            this.addInput(j, k);
         }
     }
 

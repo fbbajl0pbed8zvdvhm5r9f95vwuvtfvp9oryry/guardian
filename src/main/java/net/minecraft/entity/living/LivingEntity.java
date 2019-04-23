@@ -2750,12 +2750,11 @@ public abstract class LivingEntity extends Entity {
             BlockState blockState = this.world.getBlockState(blockPos);
             if (blockState.getBlock() instanceof BedBlock) {
                 this.world.setBlockState(blockPos, blockState.set(BedBlock.OCCUPIED, false), 3);
-                BlockPos blockPos2 = BedBlock.getSpawnPoint(this.world, blockPos, 0);
-                if (blockPos2 == null) {
-                    blockPos2 = blockPos.up();
-                }
-
-                this.setPosition(blockPos2.getX() + 0.5F, blockPos2.getY() + 0.1F, blockPos2.getZ() + 0.5F);
+                Vec3d vec3d = BedBlock.getSpawnPoint(this.getType(), this.world, blockPos, 0).orElseGet(() -> {
+                    BlockPos blockPos2 = blockPos.up();
+                    return new Vec3d(blockPos2.getX() + 0.5, blockPos2.getY() + 0.1, blockPos2.getZ() + 0.5);
+                });
+                this.setPosition(vec3d.x, vec3d.y, vec3d.z);
             }
         });
         this.m_4281816(C_7147563.f_1911355);
