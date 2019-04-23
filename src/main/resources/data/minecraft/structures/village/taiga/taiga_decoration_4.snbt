@@ -1,0 +1,16 @@
+{
+    size: [1, 2, 2],
+    data: [
+        {pos: [0, 0, 0], state: "minecraft:jigsaw{facing:down}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:cobblestone", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 1, 0], state: "minecraft:cobblestone_stairs{half:bottom,waterlogged:false,shape:straight,facing:south}"},
+        {pos: [0, 0, 1], state: "minecraft:cobblestone_stairs{half:bottom,waterlogged:false,shape:straight,facing:north}"},
+        {pos: [0, 1, 1], state: "minecraft:air"}
+    ],
+    entities: [],
+    palette: [
+        "minecraft:jigsaw{facing:down}",
+        "minecraft:cobblestone_stairs{half:bottom,waterlogged:false,shape:straight,facing:south}",
+        "minecraft:cobblestone_stairs{half:bottom,waterlogged:false,shape:straight,facing:north}",
+        "minecraft:air"
+    ]
+}

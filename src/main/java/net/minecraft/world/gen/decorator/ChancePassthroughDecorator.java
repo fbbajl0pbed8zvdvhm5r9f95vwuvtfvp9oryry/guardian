@@ -1,0 +1,18 @@
+package net.minecraft.world.gen.decorator;
+
+import com.mojang.datafixers.Dynamic;
+import java.util.Random;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import net.minecraft.util.math.BlockPos;
+
+public class ChancePassthroughDecorator extends SimpleDecorator<ChanceDecoratorConfig> {
+    public ChancePassthroughDecorator(Function<Dynamic<?>, ? extends ChanceDecoratorConfig> function) {
+        super(function);
+    }
+
+    public Stream<BlockPos> method_14347(Random random, ChanceDecoratorConfig chanceDecoratorConfig, BlockPos blockPos) {
+        return random.nextFloat() < 1.0F / chanceDecoratorConfig.chance ? Stream.of(blockPos) : Stream.empty();
+    }
+}
+

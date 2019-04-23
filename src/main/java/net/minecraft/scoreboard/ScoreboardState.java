@@ -1,0 +1,221 @@
+package net.minecraft.scoreboard;
+
+import net.minecraft.ChatFormat;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.PersistentState;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class ScoreboardState extends PersistentState {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private Scoreboard scoreboard;
+    private CompoundTag tag;
+
+    public ScoreboardState() {
+        super("scoreboard");
+    }
+
+    public void setScoreboard(Scoreboard scoreboard) {
+        this.scoreboard = scoreboard;
+        if (this.tag != null) {
+            this.fromTag(this.tag);
+        }
+    }
+
+    @Override
+    public void fromTag(CompoundTag compoundTag) {
+        if (this.scoreboard == null) {
+            this.tag = compoundTag;
+        } else {
+            this.deserializeObjectives(compoundTag.getList("Objectives", 10));
+            this.scoreboard.fromTag(compoundTag.getList("PlayerScores", 10));
+            if (compoundTag.containsKey("DisplaySlots", 10)) {
+                this.deserializeDisplaySlots(compoundTag.getCompound("DisplaySlots"));
+            }
+
+            if (compoundTag.containsKey("Teams", 9)) {
+                this.deserializeTeams(compoundTag.getList("Teams", 10));
+            }
+        }
+    }
+
+    protected void deserializeTeams(ListTag listTag) {
+        for (int i = 0; i < listTag.size(); i++) {
+            CompoundTag compoundTag = listTag.getCompoundTag(i);
+            String string = compoundTag.getString("Name");
+            if (string.length() > 16) {
+                string = string.substring(0, 16);
+            }
+
+            Team team = this.scoreboard.addTeam(string);
+            Component component = Component.Serializer.fromJsonString(compoundTag.getString("DisplayName"));
+            if (component != null) {
+                team.setDisplayName(component);
+            }
+
+            if (compoundTag.containsKey("TeamColor", 8)) {
+                team.setColor(ChatFormat.getFormatByName(compoundTag.getString("TeamColor")));
+            }
+
+            if (compoundTag.containsKey("AllowFriendlyFire", 99)) {
+                team.setFriendlyFireAllowed(compoundTag.getBoolean("AllowFriendlyFire"));
+            }
+
+            if (compoundTag.containsKey("SeeFriendlyInvisibles", 99)) {
+                team.setShowFriendlyInvisibles(compoundTag.getBoolean("SeeFriendlyInvisibles"));
+            }
+
+            if (compoundTag.containsKey("MemberNamePrefix", 8)) {
+                Component component2 = Component.Serializer.fromJsonString(compoundTag.getString("MemberNamePrefix"));
+                if (component2 != null) {
+                    team.setPrefix(component2);
+                }
+            }
+
+            if (compoundTag.containsKey("MemberNameSuffix", 8)) {
+                Component component3 = Component.Serializer.fromJsonString(compoundTag.getString("MemberNameSuffix"));
+                if (component3 != null) {
+                    team.setSuffix(component3);
+                }
+            }
+
+            if (compoundTag.containsKey("NameTagVisibility", 8)) {
+                AbstractTeam.VisibilityRule visibilityRule = AbstractTeam.VisibilityRule.getRule(compoundTag.getString("NameTagVisibility"));
+                if (visibilityRule != null) {
+                    team.setNameTagVisibilityRule(visibilityRule);
+                }
+            }
+
+            if (compoundTag.containsKey("DeathMessageVisibility", 8)) {
+                AbstractTeam.VisibilityRule visibilityRule2 = AbstractTeam.VisibilityRule.getRule(compoundTag.getString("DeathMessageVisibility"));
+                if (visibilityRule2 != null) {
+                    team.setDeathMessageVisibilityRule(visibilityRule2);
+                }
+            }
+
+            if (compoundTag.containsKey("CollisionRule", 8)) {
+                AbstractTeam.CollisionRule collisionRule = AbstractTeam.CollisionRule.getRule(compoundTag.getString("CollisionRule"));
+                if (collisionRule != null) {
+                    team.setCollisionRule(collisionRule);
+                }
+            }
+
+            this.deserializeTeamPlayers(team, compoundTag.getList("Players", 8));
+        }
+    }
+
+    protected void deserializeTeamPlayers(Team team, ListTag listTag) {
+        for (int i = 0; i < listTag.size(); i++) {
+            this.scoreboard.addPlayerToTeam(listTag.getString(i), team);
+        }
+    }
+
+    protected void deserializeDisplaySlots(CompoundTag compoundTag) {
+        for (int i = 0; i < 19; i++) {
+            if (compoundTag.containsKey("slot_" + i, 8)) {
+                String string = compoundTag.getString("slot_" + i);
+                ScoreboardObjective scoreboardObjective = this.scoreboard.getNullableObjective(string);
+                this.scoreboard.setObjectiveSlot(i, scoreboardObjective);
+            }
+        }
+    }
+
+    protected void deserializeObjectives(ListTag listTag) {
+        for (int i = 0; i < listTag.size(); i++) {
+            CompoundTag compoundTag = listTag.getCompoundTag(i);
+            ScoreboardCriterion.createStatCriterion(compoundTag.getString("CriteriaName")).ifPresent(scoreboardCriterion -> {
+                String string = compoundTag.getString("Name");
+                if (string.length() > 16) {
+                    string = string.substring(0, 16);
+                }
+
+                Component component = Component.Serializer.fromJsonString(compoundTag.getString("DisplayName"));
+                ScoreboardCriterion.RenderType renderType = ScoreboardCriterion.RenderType.getType(compoundTag.getString("RenderType"));
+                this.scoreboard.addObjective(string, scoreboardCriterion, component, renderType);
+            });
+        }
+    }
+
+    @Override
+    public CompoundTag toTag(CompoundTag compoundTag) {
+        if (this.scoreboard == null) {
+            LOGGER.warn("Tried to save scoreboard without having a scoreboard...");
+            return compoundTag;
+        } else {
+            compoundTag.put("Objectives", this.serializeObjectives());
+            compoundTag.put("PlayerScores", this.scoreboard.toTag());
+            compoundTag.put("Teams", this.serializeTeams());
+            this.serializeSlots(compoundTag);
+            return compoundTag;
+        }
+    }
+
+    protected ListTag serializeTeams() {
+        ListTag listTag = new ListTag();
+
+        for (Team team : this.scoreboard.getTeams()) {
+            CompoundTag compoundTag = new CompoundTag();
+            compoundTag.putString("Name", team.getName());
+            compoundTag.putString("DisplayName", Component.Serializer.toJsonString(team.getDisplayName()));
+            if (team.getColor().getId() >= 0) {
+                compoundTag.putString("TeamColor", team.getColor().getName());
+            }
+
+            compoundTag.putBoolean("AllowFriendlyFire", team.isFriendlyFireAllowed());
+            compoundTag.putBoolean("SeeFriendlyInvisibles", team.shouldShowFriendlyInvisibles());
+            compoundTag.putString("MemberNamePrefix", Component.Serializer.toJsonString(team.getPrefix()));
+            compoundTag.putString("MemberNameSuffix", Component.Serializer.toJsonString(team.getSuffix()));
+            compoundTag.putString("NameTagVisibility", team.getNameTagVisibilityRule().name);
+            compoundTag.putString("DeathMessageVisibility", team.getDeathMessageVisibilityRule().name);
+            compoundTag.putString("CollisionRule", team.getCollisionRule().name);
+            ListTag listTag2 = new ListTag();
+
+            for (String string : team.getPlayerList()) {
+                listTag2.add(new StringTag(string));
+            }
+
+            compoundTag.put("Players", listTag2);
+            listTag.add(compoundTag);
+        }
+
+        return listTag;
+    }
+
+    protected void serializeSlots(CompoundTag compoundTag) {
+        CompoundTag compoundTag2 = new CompoundTag();
+        boolean bl = false;
+
+        for (int i = 0; i < 19; i++) {
+            ScoreboardObjective scoreboardObjective = this.scoreboard.getObjectiveForSlot(i);
+            if (scoreboardObjective != null) {
+                compoundTag2.putString("slot_" + i, scoreboardObjective.getName());
+                bl = true;
+            }
+        }
+
+        if (bl) {
+            compoundTag.put("DisplaySlots", compoundTag2);
+        }
+    }
+
+    protected ListTag serializeObjectives() {
+        ListTag listTag = new ListTag();
+
+        for (ScoreboardObjective scoreboardObjective : this.scoreboard.getObjectives()) {
+            if (scoreboardObjective.getCriterion() != null) {
+                CompoundTag compoundTag = new CompoundTag();
+                compoundTag.putString("Name", scoreboardObjective.getName());
+                compoundTag.putString("CriteriaName", scoreboardObjective.getCriterion().getName());
+                compoundTag.putString("DisplayName", Component.Serializer.toJsonString(scoreboardObjective.getDisplayName()));
+                compoundTag.putString("RenderType", scoreboardObjective.getRenderType().getName());
+                listTag.add(compoundTag);
+            }
+        }
+
+        return listTag;
+    }
+}
+
