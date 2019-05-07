@@ -1,9 +1,7 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
+import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
-import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -19,12 +17,8 @@ public class C_86314924 extends C_87953623<MobEntity> {
     private int f_69651471;
 
     public C_86314924(float f) {
+        super(ImmutableMap.of(C_72847347.NEAREST_BED, C_10635490.VALUE_PRESENT, C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT));
         this.f_68766051 = f;
-    }
-
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.NEAREST_BED, C_10635490.VALUE_PRESENT), Pair.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT));
     }
 
     protected boolean m_84604066(ServerWorld serverWorld, MobEntity mobEntity) {

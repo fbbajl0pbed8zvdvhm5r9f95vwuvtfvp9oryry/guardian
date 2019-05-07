@@ -5,12 +5,12 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.Arrays;
 import net.minecraft.util.math.Direction;
 
-final class ArrayVoxelShape extends VoxelShape {
+public final class ArrayVoxelShape extends VoxelShape {
     private final DoubleList x;
     private final DoubleList y;
     private final DoubleList z;
 
-    ArrayVoxelShape(VoxelSet voxelSet, double[] ds, double[] es, double[] fs) {
+    protected ArrayVoxelShape(VoxelSet voxelSet, double[] ds, double[] es, double[] fs) {
         this(
             voxelSet,
             DoubleArrayList.wrap(Arrays.copyOf(ds, voxelSet.sizeX() + 1)),

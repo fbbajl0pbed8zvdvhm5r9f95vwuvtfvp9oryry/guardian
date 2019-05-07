@@ -184,7 +184,7 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
     @Nullable
     @Override
     public ChunkNibbleStorage m_51678358(SectionPos sectionPos) {
-        return this.f_09061425.m_46496608(sectionPos.toLong(), false);
+        return this.f_09061425.m_26342109(sectionPos.toLong());
     }
 
     @Override

@@ -24,7 +24,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.util.Utils;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -48,12 +47,35 @@ public class ChunkRenderDispatcher {
     private final ChunkRenderWorker localWorker;
     private Vec3d f_84059912 = Vec3d.ZERO;
 
-    public ChunkRenderDispatcher() {
-        int i = Math.max(1, (int)(Runtime.getRuntime().maxMemory() * 0.3) / 10485760);
-        int j = Math.max(1, MathHelper.clamp(Runtime.getRuntime().availableProcessors(), 1, i / 5));
-        int k = MathHelper.clamp(j * 10, 1, i);
-        if (j > 1) {
-            for (int l = 0; l < j; l++) {
+    public ChunkRenderDispatcher(boolean bl) {
+        int i = Math.max(1, (int)(Runtime.getRuntime().maxMemory() * 0.3) / 10485760 - 1);
+        int j = Runtime.getRuntime().availableProcessors();
+        int k = bl ? j : Math.min(j, 4);
+        int l = Math.max(1, Math.min(k * 3, i));
+        this.localWorker = new ChunkRenderWorker(this, new ChunkBufferBuilders());
+        List<ChunkBufferBuilders> list = Lists.newArrayListWithExpectedSize(l);
+
+        try {
+            for (int m = 0; m < l; m++) {
+                list.add(new ChunkBufferBuilders());
+            }
+        } catch (OutOfMemoryError outOfMemoryError) {
+            LOGGER.warn("Allocated only {}/{} buffers", list.size(), l);
+            int n = list.size() * 2 / 3;
+
+            for (int o = 0; o < n; o++) {
+                list.remove(list.size() - 1);
+            }
+
+            System.gc();
+        }
+
+        this.bufferCount = list.size();
+        this.availableBuffers = Queues.newArrayBlockingQueue(this.bufferCount);
+        this.availableBuffers.addAll(list);
+        int p = Math.min(k, this.bufferCount);
+        if (p > 1) {
+            for (int q = 0; q < p; q++) {
                 ChunkRenderWorker chunkRenderWorker = new ChunkRenderWorker(this);
                 Thread thread = CHUNK_BATCHER_FACTORY.newThread(chunkRenderWorker);
                 thread.start();
@@ -61,21 +83,6 @@ public class ChunkRenderDispatcher {
                 this.threads.add(thread);
             }
         }
-
-        List<ChunkBufferBuilders> list = Lists.newArrayListWithExpectedSize(k);
-
-        try {
-            list.add(new ChunkBufferBuilders());
-        } catch (OutOfMemoryError outOfMemoryError) {
-            LOGGER.error("Allocated only {}/{} buffers", list.size(), k);
-            list.remove(list.size() - 1);
-            System.gc();
-        }
-
-        this.bufferCount = list.size();
-        this.availableBuffers = Queues.newArrayBlockingQueue(this.bufferCount);
-        this.availableBuffers.addAll(list);
-        this.localWorker = new ChunkRenderWorker(this, new ChunkBufferBuilders());
     }
 
     public String getChunkDebugInfo() {

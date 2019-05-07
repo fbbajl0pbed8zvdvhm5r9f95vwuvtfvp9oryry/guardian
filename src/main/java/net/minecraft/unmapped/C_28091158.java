@@ -1,10 +1,8 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
+import com.google.common.collect.ImmutableMap;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 
@@ -12,17 +10,21 @@ public class C_28091158 extends C_87953623<VillagerEntity> {
     private int f_21808669;
     private boolean f_06670101;
 
-    protected boolean m_93501659(ServerWorld serverWorld, VillagerEntity villagerEntity) {
-        return this.m_79654048(serverWorld.getTimeOfDay() % 24000L, villagerEntity.m_72630976());
+    public C_28091158() {
+        super(
+            ImmutableMap.of(
+                C_72847347.JOB_SITE,
+                C_10635490.VALUE_PRESENT,
+                C_72847347.LOOK_TARGET,
+                C_10635490.REGISTERED,
+                C_72847347.GOLEM_SPAWN_CONDITIONS,
+                C_10635490.REGISTERED
+            )
+        );
     }
 
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(
-            Pair.of(C_72847347.JOB_SITE, C_10635490.VALUE_PRESENT),
-            Pair.of(C_72847347.LOOK_TARGET, C_10635490.REGISTERED),
-            Pair.of(C_72847347.GOLEM_SPAWN_CONDITIONS, C_10635490.REGISTERED)
-        );
+    protected boolean m_93501659(ServerWorld serverWorld, VillagerEntity villagerEntity) {
+        return this.m_79654048(serverWorld.getTimeOfDay() % 24000L, villagerEntity.m_72630976());
     }
 
     protected void m_20052348(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {

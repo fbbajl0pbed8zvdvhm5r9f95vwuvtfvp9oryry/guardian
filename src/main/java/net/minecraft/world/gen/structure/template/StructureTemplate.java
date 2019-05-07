@@ -270,21 +270,7 @@ public class StructureTemplate {
                         voxelSet.set(blockPos6.getX() - q, blockPos6.getY() - r, blockPos6.getZ() - s, true, true);
                     }
 
-                    voxelSet.forEachFace((direction, mx, nx, ox) -> {
-                        BlockPos blockPosx = new BlockPos(q + mx, r + nx, s + ox);
-                        BlockPos blockPos2 = blockPosx.offset(direction);
-                        BlockState blockState = worldAccess.getBlockState(blockPosx);
-                        BlockState blockState2 = worldAccess.getBlockState(blockPos2);
-                        BlockState blockState3 = blockState.updateShape(direction, blockState2, worldAccess, blockPosx, blockPos2);
-                        if (blockState != blockState3) {
-                            worldAccess.setBlockState(blockPosx, blockState3, i & -2 | 16);
-                        }
-
-                        BlockState blockState4x = blockState2.updateShape(direction.getOpposite(), blockState3, worldAccess, blockPos2, blockPosx);
-                        if (blockState2 != blockState4x) {
-                            worldAccess.setBlockState(blockPos2, blockState4x, i & -2 | 16);
-                        }
-                    });
+                    m_45089684(worldAccess, i, voxelSet, q, r, s);
                 }
 
                 for (Pair<BlockPos, NbtCompound> pair2 : list3) {
@@ -323,6 +309,24 @@ public class StructureTemplate {
         } else {
             return false;
         }
+    }
+
+    public static void m_45089684(WorldAccess worldAccess, int i, VoxelSet voxelSet, int j, int k, int l) {
+        voxelSet.forEachFace((direction, m, n, o) -> {
+            BlockPos blockPos = new BlockPos(j + m, k + n, l + o);
+            BlockPos blockPos2 = blockPos.offset(direction);
+            BlockState blockState = worldAccess.getBlockState(blockPos);
+            BlockState blockState2 = worldAccess.getBlockState(blockPos2);
+            BlockState blockState3 = blockState.updateShape(direction, blockState2, worldAccess, blockPos, blockPos2);
+            if (blockState != blockState3) {
+                worldAccess.setBlockState(blockPos, blockState3, i & -2 | 16);
+            }
+
+            BlockState blockState4 = blockState2.updateShape(direction.getOpposite(), blockState3, worldAccess, blockPos2, blockPos);
+            if (blockState2 != blockState4) {
+                worldAccess.setBlockState(blockPos2, blockState4, i & -2 | 16);
+            }
+        });
     }
 
     public static List<StructureTemplate.StructureBlock> m_30298255(

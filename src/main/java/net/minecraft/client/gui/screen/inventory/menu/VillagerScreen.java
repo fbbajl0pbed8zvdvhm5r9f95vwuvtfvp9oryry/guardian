@@ -130,12 +130,13 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
         if (k > 1) {
             int l = 139 - (27 + (k - 1) * 139 / k);
             int m = 1 + l / k + 139 / k;
-            int n = this.f_14280275 * m;
+            int n = 113;
+            int o = Math.min(113, this.f_14280275 * m);
             if (this.f_14280275 == k - 1) {
-                n = 113;
+                o = 113;
             }
 
-            drawTexture(i + 94, j + 18 + n, this.drawOffset, 0.0F, 199.0F, 6, 27, 256, 512);
+            drawTexture(i + 94, j + 18 + o, this.drawOffset, 0.0F, 199.0F, 6, 27, 256, 512);
         } else {
             drawTexture(i + 94, j + 18, this.drawOffset, 6.0F, 199.0F, 6, 27, 256, 512);
         }

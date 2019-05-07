@@ -55,6 +55,9 @@ public class SignEditScreen extends Screen {
     @Override
     public void tick() {
         this.ticks++;
+        if (!this.sign.getType().m_03153006(this.sign.getBlockState().getBlock())) {
+            this.m_76942676();
+        }
     }
 
     private void m_76942676() {
@@ -103,12 +106,6 @@ public class SignEditScreen extends Screen {
         if (blockState.getBlock() instanceof StandingSignBlock) {
             h = blockState.get(StandingSignBlock.ROTATION) * 360 / 16.0F;
         } else {
-            if (!(blockState.getBlock() instanceof WallSignBlock)) {
-                GlStateManager.popMatrix();
-                this.m_76942676();
-                return;
-            }
-
             h = blockState.get(WallSignBlock.FACING).getRotation();
         }
 

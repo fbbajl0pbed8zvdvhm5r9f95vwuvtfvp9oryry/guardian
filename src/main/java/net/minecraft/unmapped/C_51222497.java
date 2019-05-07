@@ -49,7 +49,7 @@ public class C_51222497<E extends LivingEntity> implements C_32694969 {
         });
 
         for (Entry<Dynamic<T>, Dynamic<T>> entry : dynamic.get("memories").asMap(Function.identity(), Function.identity()).entrySet()) {
-            this.m_35340578(Registry.f_28758062.getOrDefault(new Identifier(entry.getKey().asString(""))), entry.getValue());
+            this.m_35340578(Registry.MEMORY_MODULE_TYPE.getOrDefault(new Identifier(entry.getKey().asString(""))), entry.getValue());
         }
     }
 
@@ -61,7 +61,7 @@ public class C_51222497<E extends LivingEntity> implements C_32694969 {
         this.m_67864849(c_72847347, c_72847347.m_43025915().orElseThrow(RuntimeException::new).apply(dynamic));
     }
 
-    public void m_23697047(C_72847347<?> c_72847347) {
+    public <U> void m_23697047(C_72847347<U> c_72847347) {
         this.m_08908582(c_72847347, Optional.empty());
     }
 
@@ -183,7 +183,8 @@ public class C_51222497<E extends LivingEntity> implements C_32694969 {
                 .filter(entry -> entry.getKey().m_43025915().isPresent() && entry.getValue().isPresent())
                 .map(
                     entry -> Pair.of(
-                        dynamicOps.createString(entry.getKey().m_95751621().toString()), ((C_32694969)entry.getValue().get()).m_66868116(dynamicOps)
+                        dynamicOps.createString(Registry.MEMORY_MODULE_TYPE.getKey(entry.getKey()).toString()),
+                        ((C_32694969)entry.getValue().get()).m_66868116(dynamicOps)
                     )
                 )
                 .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond))

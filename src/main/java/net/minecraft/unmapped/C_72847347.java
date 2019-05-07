@@ -37,19 +37,16 @@ public class C_72847347<U> {
     public static final C_72847347<VillagerEntity.C_38894168> GOLEM_SPAWN_CONDITIONS = m_76973545("golem_spawn_conditions", Optional.empty());
     public static final C_72847347<C_64984079> HIDING_PLACE = m_76973545("hiding_place", Optional.empty());
     public static final C_72847347<Long> HEARD_BELL_TIME = m_76973545("heard_bell_time", Optional.empty());
+    public static final C_72847347<Long> CANT_REACH_WALK_TARGET_SINCE = m_76973545("cant_reach_walk_target_since", Optional.empty());
     private final Optional<Function<Dynamic<?>, U>> f_20172702;
 
     private C_72847347(Optional<Function<Dynamic<?>, U>> optional) {
         this.f_20172702 = optional;
     }
 
-    public Identifier m_95751621() {
-        return Registry.f_28758062.getKey(this);
-    }
-
     @Override
     public String toString() {
-        return this.m_95751621().toString();
+        return Registry.MEMORY_MODULE_TYPE.getKey(this).toString();
     }
 
     public Optional<Function<Dynamic<?>, U>> m_43025915() {
@@ -57,7 +54,7 @@ public class C_72847347<U> {
     }
 
     private static <U> C_72847347<U> m_76973545(String string, Optional<Function<Dynamic<?>, U>> optional) {
-        return Registry.register(Registry.f_28758062, new Identifier(string), new C_72847347<>(optional));
+        return Registry.register(Registry.MEMORY_MODULE_TYPE, new Identifier(string), new C_72847347<>(optional));
     }
 }
 

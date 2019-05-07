@@ -1,11 +1,9 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
+import com.google.common.collect.ImmutableMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -15,12 +13,8 @@ public class C_18194756 extends C_87953623<PathFinderMobEntity> {
     private final float f_88147345;
 
     public C_18194756(float f) {
+        super(ImmutableMap.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT));
         this.f_88147345 = f;
-    }
-
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT));
     }
 
     protected boolean m_14946364(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity) {

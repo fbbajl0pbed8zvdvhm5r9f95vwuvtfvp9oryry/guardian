@@ -11,14 +11,15 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldView;
 
 public class TurtleNodeEvaluator extends WalkNodeEvaluator {
     private float oldWalkableWeight;
     private float oldWaterBorderWeight;
 
     @Override
-    public void prepare(BlockView blockView, MobEntity mobEntity) {
-        super.prepare(blockView, mobEntity);
+    public void prepare(WorldView worldView, MobEntity mobEntity) {
+        super.prepare(worldView, mobEntity);
         mobEntity.setPathfindingPenalty(PathBlockingType.WATER, 0.0F);
         this.oldWalkableWeight = mobEntity.getPathfindingPenalty(PathBlockingType.WALKABLE);
         mobEntity.setPathfindingPenalty(PathBlockingType.WALKABLE, 6.0F);
@@ -46,70 +47,70 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    public int getNeighbors(PathNode[] pathNodes, PathNode pathNode, PathNode pathNode2, float f) {
+    public int getNeighbors(PathNode[] pathNodes, PathNode pathNode) {
         int i = 0;
         int j = 1;
         BlockPos blockPos = new BlockPos(pathNode.x, pathNode.y, pathNode.z);
         double d = this.m_59979147(blockPos);
-        PathNode pathNode3 = this.m_72192747(pathNode.x, pathNode.y, pathNode.z + 1, 1, d);
-        PathNode pathNode4 = this.m_72192747(pathNode.x - 1, pathNode.y, pathNode.z, 1, d);
-        PathNode pathNode5 = this.m_72192747(pathNode.x + 1, pathNode.y, pathNode.z, 1, d);
-        PathNode pathNode6 = this.m_72192747(pathNode.x, pathNode.y, pathNode.z - 1, 1, d);
-        PathNode pathNode7 = this.m_72192747(pathNode.x, pathNode.y + 1, pathNode.z, 0, d);
-        PathNode pathNode8 = this.m_72192747(pathNode.x, pathNode.y - 1, pathNode.z, 1, d);
-        if (pathNode3 != null && !pathNode3.visited && pathNode3.distanceTo(pathNode2) < f) {
+        PathNode pathNode2 = this.m_72192747(pathNode.x, pathNode.y, pathNode.z + 1, 1, d);
+        PathNode pathNode3 = this.m_72192747(pathNode.x - 1, pathNode.y, pathNode.z, 1, d);
+        PathNode pathNode4 = this.m_72192747(pathNode.x + 1, pathNode.y, pathNode.z, 1, d);
+        PathNode pathNode5 = this.m_72192747(pathNode.x, pathNode.y, pathNode.z - 1, 1, d);
+        PathNode pathNode6 = this.m_72192747(pathNode.x, pathNode.y + 1, pathNode.z, 0, d);
+        PathNode pathNode7 = this.m_72192747(pathNode.x, pathNode.y - 1, pathNode.z, 1, d);
+        if (pathNode2 != null && !pathNode2.visited) {
+            pathNodes[i++] = pathNode2;
+        }
+
+        if (pathNode3 != null && !pathNode3.visited) {
             pathNodes[i++] = pathNode3;
         }
 
-        if (pathNode4 != null && !pathNode4.visited && pathNode4.distanceTo(pathNode2) < f) {
+        if (pathNode4 != null && !pathNode4.visited) {
             pathNodes[i++] = pathNode4;
         }
 
-        if (pathNode5 != null && !pathNode5.visited && pathNode5.distanceTo(pathNode2) < f) {
+        if (pathNode5 != null && !pathNode5.visited) {
             pathNodes[i++] = pathNode5;
         }
 
-        if (pathNode6 != null && !pathNode6.visited && pathNode6.distanceTo(pathNode2) < f) {
+        if (pathNode6 != null && !pathNode6.visited) {
             pathNodes[i++] = pathNode6;
         }
 
-        if (pathNode7 != null && !pathNode7.visited && pathNode7.distanceTo(pathNode2) < f) {
+        if (pathNode7 != null && !pathNode7.visited) {
             pathNodes[i++] = pathNode7;
         }
 
-        if (pathNode8 != null && !pathNode8.visited && pathNode8.distanceTo(pathNode2) < f) {
-            pathNodes[i++] = pathNode8;
-        }
-
-        boolean bl = pathNode6 == null || pathNode6.type == PathBlockingType.OPEN || pathNode6.f_34525936 != 0.0F;
-        boolean bl2 = pathNode3 == null || pathNode3.type == PathBlockingType.OPEN || pathNode3.f_34525936 != 0.0F;
-        boolean bl3 = pathNode5 == null || pathNode5.type == PathBlockingType.OPEN || pathNode5.f_34525936 != 0.0F;
-        boolean bl4 = pathNode4 == null || pathNode4.type == PathBlockingType.OPEN || pathNode4.f_34525936 != 0.0F;
+        boolean bl = pathNode5 == null || pathNode5.type == PathBlockingType.OPEN || pathNode5.f_34525936 != 0.0F;
+        boolean bl2 = pathNode2 == null || pathNode2.type == PathBlockingType.OPEN || pathNode2.f_34525936 != 0.0F;
+        boolean bl3 = pathNode4 == null || pathNode4.type == PathBlockingType.OPEN || pathNode4.f_34525936 != 0.0F;
+        boolean bl4 = pathNode3 == null || pathNode3.type == PathBlockingType.OPEN || pathNode3.f_34525936 != 0.0F;
         if (bl && bl4) {
-            PathNode pathNode9 = this.m_72192747(pathNode.x - 1, pathNode.y, pathNode.z - 1, 1, d);
-            if (pathNode9 != null && !pathNode9.visited && pathNode9.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode9;
+            PathNode pathNode8 = this.m_72192747(pathNode.x - 1, pathNode.y, pathNode.z - 1, 1, d);
+            if (pathNode8 != null && !pathNode8.visited) {
+                pathNodes[i++] = pathNode8;
             }
         }
 
         if (bl && bl3) {
-            PathNode pathNode10 = this.m_72192747(pathNode.x + 1, pathNode.y, pathNode.z - 1, 1, d);
-            if (pathNode10 != null && !pathNode10.visited && pathNode10.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode10;
+            PathNode pathNode9 = this.m_72192747(pathNode.x + 1, pathNode.y, pathNode.z - 1, 1, d);
+            if (pathNode9 != null && !pathNode9.visited) {
+                pathNodes[i++] = pathNode9;
             }
         }
 
         if (bl2 && bl4) {
-            PathNode pathNode11 = this.m_72192747(pathNode.x - 1, pathNode.y, pathNode.z + 1, 1, d);
-            if (pathNode11 != null && !pathNode11.visited && pathNode11.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode11;
+            PathNode pathNode10 = this.m_72192747(pathNode.x - 1, pathNode.y, pathNode.z + 1, 1, d);
+            if (pathNode10 != null && !pathNode10.visited) {
+                pathNodes[i++] = pathNode10;
             }
         }
 
         if (bl2 && bl3) {
-            PathNode pathNode12 = this.m_72192747(pathNode.x + 1, pathNode.y, pathNode.z + 1, 1, d);
-            if (pathNode12 != null && !pathNode12.visited && pathNode12.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode12;
+            PathNode pathNode11 = this.m_72192747(pathNode.x + 1, pathNode.y, pathNode.z + 1, 1, d);
+            if (pathNode11 != null && !pathNode11.visited) {
+                pathNodes[i++] = pathNode11;
             }
         }
 

@@ -10,11 +10,12 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldView;
 
 public class FlyNodeEvaluator extends WalkNodeEvaluator {
     @Override
-    public void prepare(BlockView blockView, MobEntity mobEntity) {
-        super.prepare(blockView, mobEntity);
+    public void prepare(WorldView worldView, MobEntity mobEntity) {
+        super.prepare(worldView, mobEntity);
         this.oldWaterWeight = mobEntity.getPathfindingPenalty(PathBlockingType.WATER);
     }
 
@@ -28,11 +29,11 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     public PathNode getStart() {
         int i;
         if (this.canFloat() && this.mob.isInWater()) {
-            i = (int)this.mob.getShape().minY;
-            BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(this.mob.x), i, MathHelper.floor(this.mob.z));
+            i = MathHelper.floor(this.mob.getShape().minY);
+            BlockPos.Mutable mutable = new BlockPos.Mutable(this.mob.x, i, this.mob.z);
 
             for (Block block = this.world.getBlockState(mutable).getBlock(); block == Blocks.WATER; block = this.world.getBlockState(mutable).getBlock()) {
-                mutable.set(MathHelper.floor(this.mob.x), ++i, MathHelper.floor(this.mob.z));
+                mutable.set(this.mob.x, ++i, this.mob.z);
             }
         } else {
             i = MathHelper.floor(this.mob.getShape().minY + 0.5);
@@ -64,125 +65,125 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    public int getNeighbors(PathNode[] pathNodes, PathNode pathNode, PathNode pathNode2, float f) {
+    public int getNeighbors(PathNode[] pathNodes, PathNode pathNode) {
         int i = 0;
-        PathNode pathNode3 = this.getNode(pathNode.x, pathNode.y, pathNode.z + 1);
-        PathNode pathNode4 = this.getNode(pathNode.x - 1, pathNode.y, pathNode.z);
-        PathNode pathNode5 = this.getNode(pathNode.x + 1, pathNode.y, pathNode.z);
-        PathNode pathNode6 = this.getNode(pathNode.x, pathNode.y, pathNode.z - 1);
-        PathNode pathNode7 = this.getNode(pathNode.x, pathNode.y + 1, pathNode.z);
-        PathNode pathNode8 = this.getNode(pathNode.x, pathNode.y - 1, pathNode.z);
-        if (pathNode3 != null && !pathNode3.visited && pathNode3.distanceTo(pathNode2) < f) {
+        PathNode pathNode2 = this.getNode(pathNode.x, pathNode.y, pathNode.z + 1);
+        PathNode pathNode3 = this.getNode(pathNode.x - 1, pathNode.y, pathNode.z);
+        PathNode pathNode4 = this.getNode(pathNode.x + 1, pathNode.y, pathNode.z);
+        PathNode pathNode5 = this.getNode(pathNode.x, pathNode.y, pathNode.z - 1);
+        PathNode pathNode6 = this.getNode(pathNode.x, pathNode.y + 1, pathNode.z);
+        PathNode pathNode7 = this.getNode(pathNode.x, pathNode.y - 1, pathNode.z);
+        if (pathNode2 != null && !pathNode2.visited) {
+            pathNodes[i++] = pathNode2;
+        }
+
+        if (pathNode3 != null && !pathNode3.visited) {
             pathNodes[i++] = pathNode3;
         }
 
-        if (pathNode4 != null && !pathNode4.visited && pathNode4.distanceTo(pathNode2) < f) {
+        if (pathNode4 != null && !pathNode4.visited) {
             pathNodes[i++] = pathNode4;
         }
 
-        if (pathNode5 != null && !pathNode5.visited && pathNode5.distanceTo(pathNode2) < f) {
+        if (pathNode5 != null && !pathNode5.visited) {
             pathNodes[i++] = pathNode5;
         }
 
-        if (pathNode6 != null && !pathNode6.visited && pathNode6.distanceTo(pathNode2) < f) {
+        if (pathNode6 != null && !pathNode6.visited) {
             pathNodes[i++] = pathNode6;
         }
 
-        if (pathNode7 != null && !pathNode7.visited && pathNode7.distanceTo(pathNode2) < f) {
+        if (pathNode7 != null && !pathNode7.visited) {
             pathNodes[i++] = pathNode7;
         }
 
-        if (pathNode8 != null && !pathNode8.visited && pathNode8.distanceTo(pathNode2) < f) {
-            pathNodes[i++] = pathNode8;
-        }
-
-        boolean bl = pathNode6 == null || pathNode6.f_34525936 != 0.0F;
-        boolean bl2 = pathNode3 == null || pathNode3.f_34525936 != 0.0F;
-        boolean bl3 = pathNode5 == null || pathNode5.f_34525936 != 0.0F;
-        boolean bl4 = pathNode4 == null || pathNode4.f_34525936 != 0.0F;
-        boolean bl5 = pathNode7 == null || pathNode7.f_34525936 != 0.0F;
-        boolean bl6 = pathNode8 == null || pathNode8.f_34525936 != 0.0F;
+        boolean bl = pathNode5 == null || pathNode5.f_34525936 != 0.0F;
+        boolean bl2 = pathNode2 == null || pathNode2.f_34525936 != 0.0F;
+        boolean bl3 = pathNode4 == null || pathNode4.f_34525936 != 0.0F;
+        boolean bl4 = pathNode3 == null || pathNode3.f_34525936 != 0.0F;
+        boolean bl5 = pathNode6 == null || pathNode6.f_34525936 != 0.0F;
+        boolean bl6 = pathNode7 == null || pathNode7.f_34525936 != 0.0F;
         if (bl && bl4) {
-            PathNode pathNode9 = this.getNode(pathNode.x - 1, pathNode.y, pathNode.z - 1);
-            if (pathNode9 != null && !pathNode9.visited && pathNode9.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode9;
+            PathNode pathNode8 = this.getNode(pathNode.x - 1, pathNode.y, pathNode.z - 1);
+            if (pathNode8 != null && !pathNode8.visited) {
+                pathNodes[i++] = pathNode8;
             }
         }
 
         if (bl && bl3) {
-            PathNode pathNode10 = this.getNode(pathNode.x + 1, pathNode.y, pathNode.z - 1);
-            if (pathNode10 != null && !pathNode10.visited && pathNode10.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode10;
+            PathNode pathNode9 = this.getNode(pathNode.x + 1, pathNode.y, pathNode.z - 1);
+            if (pathNode9 != null && !pathNode9.visited) {
+                pathNodes[i++] = pathNode9;
             }
         }
 
         if (bl2 && bl4) {
-            PathNode pathNode11 = this.getNode(pathNode.x - 1, pathNode.y, pathNode.z + 1);
-            if (pathNode11 != null && !pathNode11.visited && pathNode11.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode11;
+            PathNode pathNode10 = this.getNode(pathNode.x - 1, pathNode.y, pathNode.z + 1);
+            if (pathNode10 != null && !pathNode10.visited) {
+                pathNodes[i++] = pathNode10;
             }
         }
 
         if (bl2 && bl3) {
-            PathNode pathNode12 = this.getNode(pathNode.x + 1, pathNode.y, pathNode.z + 1);
-            if (pathNode12 != null && !pathNode12.visited && pathNode12.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode12;
+            PathNode pathNode11 = this.getNode(pathNode.x + 1, pathNode.y, pathNode.z + 1);
+            if (pathNode11 != null && !pathNode11.visited) {
+                pathNodes[i++] = pathNode11;
             }
         }
 
         if (bl && bl5) {
-            PathNode pathNode13 = this.getNode(pathNode.x, pathNode.y + 1, pathNode.z - 1);
-            if (pathNode13 != null && !pathNode13.visited && pathNode13.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode13;
+            PathNode pathNode12 = this.getNode(pathNode.x, pathNode.y + 1, pathNode.z - 1);
+            if (pathNode12 != null && !pathNode12.visited) {
+                pathNodes[i++] = pathNode12;
             }
         }
 
         if (bl2 && bl5) {
-            PathNode pathNode14 = this.getNode(pathNode.x, pathNode.y + 1, pathNode.z + 1);
-            if (pathNode14 != null && !pathNode14.visited && pathNode14.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode14;
+            PathNode pathNode13 = this.getNode(pathNode.x, pathNode.y + 1, pathNode.z + 1);
+            if (pathNode13 != null && !pathNode13.visited) {
+                pathNodes[i++] = pathNode13;
             }
         }
 
         if (bl3 && bl5) {
-            PathNode pathNode15 = this.getNode(pathNode.x + 1, pathNode.y + 1, pathNode.z);
-            if (pathNode15 != null && !pathNode15.visited && pathNode15.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode15;
+            PathNode pathNode14 = this.getNode(pathNode.x + 1, pathNode.y + 1, pathNode.z);
+            if (pathNode14 != null && !pathNode14.visited) {
+                pathNodes[i++] = pathNode14;
             }
         }
 
         if (bl4 && bl5) {
-            PathNode pathNode16 = this.getNode(pathNode.x - 1, pathNode.y + 1, pathNode.z);
-            if (pathNode16 != null && !pathNode16.visited && pathNode16.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode16;
+            PathNode pathNode15 = this.getNode(pathNode.x - 1, pathNode.y + 1, pathNode.z);
+            if (pathNode15 != null && !pathNode15.visited) {
+                pathNodes[i++] = pathNode15;
             }
         }
 
         if (bl && bl6) {
-            PathNode pathNode17 = this.getNode(pathNode.x, pathNode.y - 1, pathNode.z - 1);
-            if (pathNode17 != null && !pathNode17.visited && pathNode17.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode17;
+            PathNode pathNode16 = this.getNode(pathNode.x, pathNode.y - 1, pathNode.z - 1);
+            if (pathNode16 != null && !pathNode16.visited) {
+                pathNodes[i++] = pathNode16;
             }
         }
 
         if (bl2 && bl6) {
-            PathNode pathNode18 = this.getNode(pathNode.x, pathNode.y - 1, pathNode.z + 1);
-            if (pathNode18 != null && !pathNode18.visited && pathNode18.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode18;
+            PathNode pathNode17 = this.getNode(pathNode.x, pathNode.y - 1, pathNode.z + 1);
+            if (pathNode17 != null && !pathNode17.visited) {
+                pathNodes[i++] = pathNode17;
             }
         }
 
         if (bl3 && bl6) {
-            PathNode pathNode19 = this.getNode(pathNode.x + 1, pathNode.y - 1, pathNode.z);
-            if (pathNode19 != null && !pathNode19.visited && pathNode19.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode19;
+            PathNode pathNode18 = this.getNode(pathNode.x + 1, pathNode.y - 1, pathNode.z);
+            if (pathNode18 != null && !pathNode18.visited) {
+                pathNodes[i++] = pathNode18;
             }
         }
 
         if (bl4 && bl6) {
-            PathNode pathNode20 = this.getNode(pathNode.x - 1, pathNode.y - 1, pathNode.z);
-            if (pathNode20 != null && !pathNode20.visited && pathNode20.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode20;
+            PathNode pathNode19 = this.getNode(pathNode.x - 1, pathNode.y - 1, pathNode.z);
+            if (pathNode19 != null && !pathNode19.visited) {
+                pathNodes[i++] = pathNode19;
             }
         }
 

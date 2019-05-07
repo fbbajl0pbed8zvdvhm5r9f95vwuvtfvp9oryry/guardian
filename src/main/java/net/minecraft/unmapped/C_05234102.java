@@ -205,11 +205,11 @@ public class C_05234102 extends InventoryMenu {
             .filter(entry -> entry.getKey().isCurse())
             .collect(Collectors.toMap(Entry::getKey, Entry::getValue));
         EnchantmentHelper.setEnchantments(map, itemStack2);
+        itemStack2.setRepairCost(0);
         if (itemStack2.getItem() == Items.ENCHANTED_BOOK && map.size() == 0) {
             itemStack2 = new ItemStack(Items.BOOK);
+            itemStack2.setHoverName(itemStack.getHoverName());
         }
-
-        itemStack2.setRepairCost(0);
 
         for (int k = 0; k < map.size(); k++) {
             itemStack2.setRepairCost(AnvilMenu.m_65188531(itemStack2.getRepairCost()));

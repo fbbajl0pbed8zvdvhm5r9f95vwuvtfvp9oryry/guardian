@@ -131,11 +131,9 @@ public class BlockEntityRenderDispatcher {
         BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.getRenderer(blockEntity);
         if (blockEntityRenderer != null) {
             try {
-                if (!bl && (!blockEntity.hasWorld() || !blockEntity.getBlockState().getBlock().hasBlockEntity())) {
-                    return;
+                if (bl || blockEntity.hasWorld() && blockEntity.getType().m_03153006(blockEntity.getBlockState().getBlock())) {
+                    blockEntityRenderer.render(blockEntity, d, e, f, g, i);
                 }
-
-                blockEntityRenderer.render(blockEntity, d, e, f, g, i);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Rendering Block Entity");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block Entity Details");

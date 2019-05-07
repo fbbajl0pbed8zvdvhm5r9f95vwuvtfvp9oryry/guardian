@@ -262,7 +262,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
-        BlockPos blockPos = new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
+        BlockPos blockPos = new BlockPos(this.x, 0.0, this.z);
         if (worldAccess.getData().getGeneratorType() == WorldGeneratorType.FLAT && this.random.nextInt(4) != 1) {
             return false;
         }

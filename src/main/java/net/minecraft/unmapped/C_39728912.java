@@ -1,11 +1,9 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
+import com.google.common.collect.ImmutableMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -21,6 +19,7 @@ public class C_39728912 extends C_87953623<VillagerEntity> {
     private C_64984079 f_78756345;
 
     public C_39728912(C_72847347<List<C_64984079>> c_72847347, float f, int i, int j, C_72847347<C_64984079> c_728473472) {
+        super(ImmutableMap.of(C_72847347.WALK_TARGET, C_10635490.REGISTERED, c_72847347, C_10635490.VALUE_PRESENT, c_728473472, C_10635490.VALUE_PRESENT));
         this.f_48860905 = c_72847347;
         this.f_96945307 = f;
         this.f_61226631 = i;
@@ -42,15 +41,6 @@ public class C_39728912 extends C_87953623<VillagerEntity> {
         }
 
         return false;
-    }
-
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(
-            Pair.of(C_72847347.WALK_TARGET, C_10635490.REGISTERED),
-            Pair.of(this.f_48860905, C_10635490.VALUE_PRESENT),
-            Pair.of(this.f_71801923, C_10635490.VALUE_PRESENT)
-        );
     }
 
     protected void m_17899987(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {

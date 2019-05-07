@@ -25,6 +25,7 @@ public abstract class BlockEntity {
     protected boolean removed;
     @Nullable
     private BlockState blockState;
+    private boolean f_98752809;
 
     public BlockEntity(BlockEntityType<?> blockEntityType) {
         this.type = blockEntityType;
@@ -176,6 +177,13 @@ public abstract class BlockEntity {
 
     public BlockEntityType<?> getType() {
         return this.type;
+    }
+
+    public void m_32309779() {
+        if (!this.f_98752809) {
+            this.f_98752809 = true;
+            LOGGER.warn("Block entity invalid: {} @ {}", () -> Registry.BLOCK_ENTITY_TYPE.getKey(this.getType()), this::getPos);
+        }
     }
 }
 

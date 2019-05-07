@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.unmapped.C_04050123;
 import net.minecraft.unmapped.C_23010493;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.BlockView;
 
@@ -50,6 +51,10 @@ public abstract class ChunkSource implements C_23010493, AutoCloseable {
     }
 
     public boolean m_58065033(Entity entity) {
+        return true;
+    }
+
+    public boolean m_08795432(BlockPos blockPos) {
         return true;
     }
 }

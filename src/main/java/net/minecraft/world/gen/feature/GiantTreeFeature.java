@@ -2,12 +2,14 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.datafixers.Dynamic;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.unmapped.C_14120560;
 import net.minecraft.unmapped.C_97772630;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.structure.StructureBox;
 
 public abstract class GiantTreeFeature<T extends Configuration> extends AbstractTreeFeature<T> {
     protected final int baseHeight;
@@ -75,7 +77,7 @@ public abstract class GiantTreeFeature<T extends Configuration> extends Abstract
         return this.canGrow(c_97772630, blockPos, i) && this.checkAndPlaceDirtUnderneath(c_97772630, blockPos);
     }
 
-    protected void placeLeavesRingStrict(C_97772630 c_97772630, BlockPos blockPos, int i) {
+    protected void placeLeavesRingStrict(C_97772630 c_97772630, BlockPos blockPos, int i, StructureBox structureBox, Set<BlockPos> set) {
         int j = i * i;
 
         for (int k = -i; k <= i + 1; k++) {
@@ -85,14 +87,14 @@ public abstract class GiantTreeFeature<T extends Configuration> extends Abstract
                 if (m + n < 7 && m * m + n * n <= j) {
                     BlockPos blockPos2 = blockPos.add(k, 0, l);
                     if (m_97620912(c_97772630, blockPos2)) {
-                        this.setBlockState(c_97772630, blockPos2, this.leaves);
+                        this.setBlockState(set, c_97772630, blockPos2, this.leaves, structureBox);
                     }
                 }
             }
         }
     }
 
-    protected void placeLeavesRing(C_97772630 c_97772630, BlockPos blockPos, int i) {
+    protected void placeLeavesRing(C_97772630 c_97772630, BlockPos blockPos, int i, StructureBox structureBox, Set<BlockPos> set) {
         int j = i * i;
 
         for (int k = -i; k <= i; k++) {
@@ -100,7 +102,7 @@ public abstract class GiantTreeFeature<T extends Configuration> extends Abstract
                 if (k * k + l * l <= j) {
                     BlockPos blockPos2 = blockPos.add(k, 0, l);
                     if (m_97620912(c_97772630, blockPos2)) {
-                        this.setBlockState(c_97772630, blockPos2, this.leaves);
+                        this.setBlockState(set, c_97772630, blockPos2, this.leaves, structureBox);
                     }
                 }
             }

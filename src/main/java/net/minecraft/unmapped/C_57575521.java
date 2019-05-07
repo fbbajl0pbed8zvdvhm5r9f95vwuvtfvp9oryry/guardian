@@ -1,8 +1,6 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
-import java.util.Set;
+import com.google.common.collect.ImmutableMap;
 import java.util.function.Predicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
@@ -18,6 +16,18 @@ public class C_57575521<E extends LivingEntity, T extends LivingEntity> extends 
     private final C_72847347<T> f_59140425;
 
     public C_57575521(EntityType<? extends T> entityType, int i, Predicate<E> predicate, Predicate<T> predicate2, C_72847347<T> c_72847347, float f, int j) {
+        super(
+            ImmutableMap.of(
+                C_72847347.LOOK_TARGET,
+                C_10635490.REGISTERED,
+                C_72847347.WALK_TARGET,
+                C_10635490.VALUE_ABSENT,
+                c_72847347,
+                C_10635490.VALUE_ABSENT,
+                C_72847347.VISIBLE_MOBS,
+                C_10635490.VALUE_PRESENT
+            )
+        );
         this.f_56367583 = entityType;
         this.f_43945670 = f;
         this.f_06393567 = i * i;
@@ -31,16 +41,6 @@ public class C_57575521<E extends LivingEntity, T extends LivingEntity> extends 
         EntityType<? extends T> entityType, int i, C_72847347<T> c_72847347, float f, int j
     ) {
         return new C_57575521<>(entityType, i, livingEntity -> true, livingEntity -> true, c_72847347, f, j);
-    }
-
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(
-            Pair.of(C_72847347.LOOK_TARGET, C_10635490.REGISTERED),
-            Pair.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT),
-            Pair.of(this.f_59140425, C_10635490.VALUE_ABSENT),
-            Pair.of(C_72847347.VISIBLE_MOBS, C_10635490.VALUE_PRESENT)
-        );
     }
 
     @Override

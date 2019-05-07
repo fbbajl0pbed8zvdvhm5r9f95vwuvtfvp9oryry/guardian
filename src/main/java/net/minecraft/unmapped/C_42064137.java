@@ -15,11 +15,9 @@ public class C_42064137<U extends C_49935367<?>> {
     public static final C_42064137<C_66981545> f_24591280 = m_11084935("villager_babies", C_66981545::new);
     public static final C_42064137<C_96745917> f_08952267 = m_11084935("secondary_pois", C_96745917::new);
     private final Supplier<U> f_74381326;
-    private final Identifier f_68193513;
 
-    private C_42064137(Supplier<U> supplier, String string) {
+    private C_42064137(Supplier<U> supplier) {
         this.f_74381326 = supplier;
-        this.f_68193513 = new Identifier(string);
     }
 
     public U m_73127748() {
@@ -27,7 +25,7 @@ public class C_42064137<U extends C_49935367<?>> {
     }
 
     private static <U extends C_49935367<?>> C_42064137<U> m_11084935(String string, Supplier<U> supplier) {
-        return Registry.register(Registry.f_85785327, new Identifier(string), new C_42064137<>(supplier, string));
+        return Registry.register(Registry.SENSOR_TYPE, new Identifier(string), new C_42064137<>(supplier));
     }
 }
 

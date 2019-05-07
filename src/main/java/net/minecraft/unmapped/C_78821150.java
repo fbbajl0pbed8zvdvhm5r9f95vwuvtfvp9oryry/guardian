@@ -7,8 +7,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Utils;
 import net.minecraft.util.profiler.Profiler;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class C_78821150 implements C_74621486 {
+    private static final Logger f_38155581 = LogManager.getLogger();
     private static final long f_58210580 = Duration.ofMillis(300L).toNanos();
     private final IntSupplier f_95458839;
     private final C_78821150.C_17670213 f_55363684 = new C_78821150.C_17670213();

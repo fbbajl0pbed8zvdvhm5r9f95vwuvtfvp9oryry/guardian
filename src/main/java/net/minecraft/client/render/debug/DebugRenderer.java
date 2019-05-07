@@ -18,6 +18,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.ProjectileUtils;
 import net.minecraft.unmapped.C_43995598;
 import net.minecraft.unmapped.C_75775536;
+import net.minecraft.unmapped.C_91001916;
 import net.minecraft.unmapped.C_94774494;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -39,6 +40,7 @@ public class DebugRenderer {
     public final DebugRenderer.SimpleDebugRenderer solidFaceRenderer;
     public final DebugRenderer.SimpleDebugRenderer f_12526196;
     public final C_43995598 f_15612677;
+    public final C_91001916 f_85059798;
     public final C_75775536 f_76302569;
     private boolean renderChunkBorders;
     private boolean renderPathfinding;
@@ -68,6 +70,7 @@ public class DebugRenderer {
         this.solidFaceRenderer = new SolidFaceRenderer(minecraft);
         this.f_12526196 = new C_94774494(minecraft);
         this.f_15612677 = new C_43995598(minecraft);
+        this.f_85059798 = new C_91001916(minecraft);
         this.f_76302569 = new C_75775536(minecraft);
     }
 
@@ -85,6 +88,7 @@ public class DebugRenderer {
         this.solidFaceRenderer.m_04721891();
         this.f_12526196.m_04721891();
         this.f_15612677.m_04721891();
+        this.f_85059798.m_04721891();
         this.f_76302569.m_04721891();
     }
 

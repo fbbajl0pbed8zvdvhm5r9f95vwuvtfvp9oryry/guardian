@@ -1,15 +1,12 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
-import java.util.Set;
+import com.google.common.collect.ImmutableMap;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 
 public class C_37975174 extends C_87953623<LivingEntity> {
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of();
+    public C_37975174() {
+        super(ImmutableMap.of());
     }
 
     @Override

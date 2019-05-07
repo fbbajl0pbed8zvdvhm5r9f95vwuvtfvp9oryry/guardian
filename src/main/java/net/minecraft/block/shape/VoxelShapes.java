@@ -21,7 +21,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.chunk.ChunkAccess;
 
 public final class VoxelShapes {
     private static final VoxelShape BLOCK = Utils.make(() -> {
@@ -255,38 +254,27 @@ public final class VoxelShapes {
         int m = bl ? MathHelper.floor(box.max(axis3) - 1.0E-7) - 1 : MathHelper.floor(box.min(axis3) + 1.0E-7) + 1;
         int n = m_54268787(d, e, f);
         int o = bl ? 1 : -1;
-        int p = Integer.MAX_VALUE;
-        int q = Integer.MAX_VALUE;
-        ChunkAccess chunkAccess = null;
 
-        for (int r = m; bl ? r <= n : r >= n; r += o) {
-            for (int s = i; s <= j; s++) {
-                for (int t = k; t <= l; t++) {
-                    int u = 0;
-                    if (s == i || s == j) {
-                        u++;
+        for (int p = m; bl ? p <= n : p >= n; p += o) {
+            for (int q = i; q <= j; q++) {
+                for (int r = k; r <= l; r++) {
+                    int s = 0;
+                    if (q == i || q == j) {
+                        s++;
                     }
 
-                    if (t == k || t == l) {
-                        u++;
+                    if (r == k || r == l) {
+                        s++;
                     }
 
-                    if (r == m || r == n) {
-                        u++;
+                    if (p == m || p == n) {
+                        s++;
                     }
 
-                    if (u < 3) {
-                        mutable.cycle(axisCycle2, s, t, r);
-                        int v = mutable.getX() >> 4;
-                        int w = mutable.getZ() >> 4;
-                        if (v != p || w != q) {
-                            chunkAccess = worldView.m_94964779(v, w);
-                            p = v;
-                            q = w;
-                        }
-
-                        BlockState blockState = chunkAccess.getBlockState(mutable);
-                        if ((u != 1 || blockState.m_21740404()) && (u != 2 || blockState.getBlock() == Blocks.MOVING_BLOCK)) {
+                    if (s < 3) {
+                        mutable.cycle(axisCycle2, q, r, p);
+                        BlockState blockState = worldView.getBlockState(mutable);
+                        if ((s != 1 || blockState.m_21740404()) && (s != 2 || blockState.getBlock() == Blocks.MOVING_BLOCK)) {
                             d = blockState.m_97764628(worldView, mutable, c_76113457)
                                 .calculateMaxDistance(axis3, box.moved(-mutable.getX(), -mutable.getY(), -mutable.getZ()), d);
                             if (Math.abs(d) < 1.0E-7) {

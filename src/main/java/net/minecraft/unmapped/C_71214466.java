@@ -5,7 +5,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
-final class C_71214466 {
+public final class C_71214466 {
     private final Set<ServerPlayerEntity> f_90066755 = Sets.newHashSet();
     private final Set<ServerPlayerEntity> f_69153375 = Sets.newHashSet();
 

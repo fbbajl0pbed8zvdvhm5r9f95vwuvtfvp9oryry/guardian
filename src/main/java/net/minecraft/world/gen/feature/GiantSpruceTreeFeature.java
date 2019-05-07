@@ -9,6 +9,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.unmapped.C_97772630;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.gen.structure.StructureBox;
 
 public class GiantSpruceTreeFeature extends GiantTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.SPRUCE_LOG.defaultState();
@@ -22,30 +23,30 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature<FlowerConfiguration
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, C_97772630 c_97772630, Random random, BlockPos blockPos) {
+    public boolean doPlace(Set<BlockPos> set, C_97772630 c_97772630, Random random, BlockPos blockPos, StructureBox structureBox) {
         int i = this.getRandomHeight(random);
         if (!this.canGrowAt(c_97772630, blockPos, i)) {
             return false;
         }
 
-        this.placeLeaves(c_97772630, blockPos.getX(), blockPos.getZ(), blockPos.getY() + i, 0, random);
+        this.placeLeaves(c_97772630, blockPos.getX(), blockPos.getZ(), blockPos.getY() + i, 0, random, structureBox, set);
 
         for (int j = 0; j < i; j++) {
             if (m_97620912(c_97772630, blockPos.up(j))) {
-                this.setBlockState(set, c_97772630, blockPos.up(j), this.log);
+                this.setBlockState(set, c_97772630, blockPos.up(j), this.log, structureBox);
             }
 
             if (j < i - 1) {
                 if (m_97620912(c_97772630, blockPos.add(1, j, 0))) {
-                    this.setBlockState(set, c_97772630, blockPos.add(1, j, 0), this.log);
+                    this.setBlockState(set, c_97772630, blockPos.add(1, j, 0), this.log, structureBox);
                 }
 
                 if (m_97620912(c_97772630, blockPos.add(1, j, 1))) {
-                    this.setBlockState(set, c_97772630, blockPos.add(1, j, 1), this.log);
+                    this.setBlockState(set, c_97772630, blockPos.add(1, j, 1), this.log, structureBox);
                 }
 
                 if (m_97620912(c_97772630, blockPos.add(0, j, 1))) {
-                    this.setBlockState(set, c_97772630, blockPos.add(0, j, 1), this.log);
+                    this.setBlockState(set, c_97772630, blockPos.add(0, j, 1), this.log, structureBox);
                 }
             }
         }
@@ -54,14 +55,14 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature<FlowerConfiguration
         return true;
     }
 
-    private void placeLeaves(C_97772630 c_97772630, int i, int j, int k, int l, Random random) {
+    private void placeLeaves(C_97772630 c_97772630, int i, int j, int k, int l, Random random, StructureBox structureBox, Set<BlockPos> set) {
         int m = random.nextInt(5) + (this.sparseLeaves ? this.baseHeight : 3);
         int n = 0;
 
         for (int o = k - m; o <= k; o++) {
             int p = k - o;
             int q = l + MathHelper.floor((float)p / m * 3.5F);
-            this.placeLeavesRingStrict(c_97772630, new BlockPos(i, o, j), q + (p > 0 && q == n && (o & 1) == 0 ? 1 : 0));
+            this.placeLeavesRingStrict(c_97772630, new BlockPos(i, o, j), q + (p > 0 && q == n && (o & 1) == 0 ? 1 : 0), structureBox, set);
             n = q;
         }
     }

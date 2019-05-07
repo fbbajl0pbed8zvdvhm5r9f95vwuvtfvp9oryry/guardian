@@ -3,6 +3,8 @@ package net.minecraft.unmapped;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.Registry;
 
@@ -20,8 +22,8 @@ public class C_56505508 {
 
     public C_56505508(Dynamic<?> dynamic) {
         this(
-            Registry.f_64742964.getOrDefault(Identifier.parse(dynamic.get("type").asString(""))),
-            Registry.f_54084131.getOrDefault(Identifier.parse(dynamic.get("profession").asString(""))),
+            Registry.VILLAGER_TYPE.getOrDefault(Identifier.parse(dynamic.get("type").asString(""))),
+            Registry.VILLAGER_PROFESSION.getOrDefault(Identifier.parse(dynamic.get("profession").asString(""))),
             dynamic.get("level").asInt(1)
         );
     }
@@ -54,15 +56,16 @@ public class C_56505508 {
         return dynamicOps.createMap(
             ImmutableMap.of(
                 dynamicOps.createString("type"),
-                dynamicOps.createString(Registry.f_64742964.getKey(this.f_95370621).toString()),
+                dynamicOps.createString(Registry.VILLAGER_TYPE.getKey(this.f_95370621).toString()),
                 dynamicOps.createString("profession"),
-                dynamicOps.createString(Registry.f_54084131.getKey(this.f_52976728).toString()),
+                dynamicOps.createString(Registry.VILLAGER_PROFESSION.getKey(this.f_52976728).toString()),
                 dynamicOps.createString("level"),
                 dynamicOps.createInt(this.f_31858483)
             )
         );
     }
 
+    @Environment(EnvType.CLIENT)
     public static int m_00832838(int i) {
         return m_47168661(i) ? f_64435579[i - 1] : 0;
     }

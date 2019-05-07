@@ -196,8 +196,8 @@ public class EndIslandDecorator extends Feature<C_24859560> {
             List<EndIslandDecorator.C_52940601> list2 = Lists.newArrayList();
 
             for (int i = 0; i < 10; i++) {
-                int j = (int)(42.0 * Math.cos(2.0 * (-Math.PI + (Math.PI / 10) * i)));
-                int k = (int)(42.0 * Math.sin(2.0 * (-Math.PI + (Math.PI / 10) * i)));
+                int j = MathHelper.floor(42.0 * Math.cos(2.0 * (-Math.PI + (Math.PI / 10) * i)));
+                int k = MathHelper.floor(42.0 * Math.sin(2.0 * (-Math.PI + (Math.PI / 10) * i)));
                 int l = list.get(i);
                 int m = 2 + l / 3;
                 int n = 76 + l * 3;

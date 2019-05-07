@@ -98,11 +98,12 @@ public class TntBlock extends Block {
     }
 
     @Override
-    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
+    public void m_58009607(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
         if (!world.isClient && entity instanceof AbstractArrowEntity) {
             AbstractArrowEntity abstractArrowEntity = (AbstractArrowEntity)entity;
             Entity entity2 = abstractArrowEntity.getEntity();
             if (abstractArrowEntity.isOnFire()) {
+                BlockPos blockPos = blockHitResult.getPos();
                 ignite(world, blockPos, entity2 instanceof LivingEntity ? (LivingEntity)entity2 : null);
                 world.removeBlock(blockPos, false);
             }

@@ -14,6 +14,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.unmapped.C_00684922;
 import net.minecraft.unmapped.C_02496452;
+import net.minecraft.unmapped.C_03547600;
 import net.minecraft.unmapped.C_04375631;
 import net.minecraft.unmapped.C_09995215;
 import net.minecraft.unmapped.C_17256484;
@@ -128,12 +129,8 @@ public abstract class Feature<FC extends Configuration> {
     public static final Feature<FlowerConfiguration> DESERT_WELL = m_38513235("desert_well", new DesertWellFeature(FlowerConfiguration::m_09962017));
     public static final Feature<FlowerConfiguration> FOSSIL = m_38513235("fossil", new FossilFeature(FlowerConfiguration::m_09962017));
     public static final Feature<FlowerConfiguration> FIRE_PATCH = m_38513235("hell_fire", new FirePatchFeature(FlowerConfiguration::m_09962017));
-    public static final Feature<FlowerConfiguration> HUGE_RED_MUSHROOM = m_38513235(
-        "huge_red_mushroom", new HugeRedMushroomFeature(FlowerConfiguration::m_09962017)
-    );
-    public static final Feature<FlowerConfiguration> HUGE_BROWN_MUSHROOM = m_38513235(
-        "huge_brown_mushroom", new HugeBrownMushroomFeature(FlowerConfiguration::m_09962017)
-    );
+    public static final Feature<C_03547600> HUGE_RED_MUSHROOM = m_38513235("huge_red_mushroom", new HugeRedMushroomFeature(C_03547600::m_99430831));
+    public static final Feature<C_03547600> HUGE_BROWN_MUSHROOM = m_38513235("huge_brown_mushroom", new HugeBrownMushroomFeature(C_03547600::m_99430831));
     public static final Feature<FlowerConfiguration> ICE_SPIKE = m_38513235("ice_spike", new IceSpikeFeature(FlowerConfiguration::m_09962017));
     public static final Feature<FlowerConfiguration> GLOWSTONE_CLUSTER = m_38513235(
         "glowstone_blob", new GlowstoneClusterFeature(FlowerConfiguration::m_09962017)

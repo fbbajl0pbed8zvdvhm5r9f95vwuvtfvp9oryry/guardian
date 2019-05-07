@@ -26,6 +26,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -68,6 +69,7 @@ import net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.exception.SessionLockException;
+import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -299,29 +301,48 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
 
     @Override
     public void close() throws IOException {
-        this.f_97153118.close();
         this.m_31625480(true);
+        this.f_97153118.close();
         this.f_63310451.close();
         super.close();
     }
 
     protected void m_31625480(boolean bl) {
-        this.f_65841868
-            .values()
-            .stream()
-            .filter(ChunkHolder::m_41668451)
-            .peek(ChunkHolder::m_36298412)
-            .map(chunkHolder -> chunkHolder.m_41494639(ChunkStatus.FULL_CHUNK))
-            .forEach(completableFuture -> {
-                if (bl) {
-                    this.f_21090113.managedBlock(completableFuture::isDone);
-                    completableFuture.join().ifLeft(this::m_12093324);
-                } else {
-                    completableFuture.getNow(ChunkHolder.f_84074002).ifLeft(this::m_12093324);
+        if (bl) {
+            List<ChunkHolder> list = this.f_65841868
+                .values()
+                .stream()
+                .filter(ChunkHolder::m_41668451)
+                .peek(ChunkHolder::m_36298412)
+                .collect(Collectors.toList());
+            MutableBoolean mutableBoolean = new MutableBoolean();
+
+            do {
+                mutableBoolean.setFalse();
+                list.stream()
+                    .map(chunkHolder -> {
+                        CompletableFuture<ChunkAccess> completableFuture;
+                        do {
+                            completableFuture = chunkHolder.m_49953931();
+                            this.f_21090113.managedBlock(completableFuture::isDone);
+                        } while (completableFuture != chunkHolder.m_49953931());
+
+                        return completableFuture.join();
+                    })
+                    .filter(chunkAccess -> chunkAccess instanceof ImposterProtoChunk || chunkAccess instanceof WorldChunk)
+                    .filter(this::m_12093324)
+                    .forEach(chunkAccess -> mutableBoolean.setTrue());
+            } while (mutableBoolean.isTrue());
+
+            f_13317690.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", this.f_67384067.getName());
+        } else {
+            this.f_65841868.values().stream().filter(ChunkHolder::m_41668451).forEach(chunkHolder -> {
+                ChunkAccess chunkAccess = chunkHolder.m_49953931().getNow(null);
+                if (chunkAccess instanceof ImposterProtoChunk || chunkAccess instanceof WorldChunk) {
+                    this.m_12093324(chunkAccess);
+                    chunkHolder.m_36298412();
                 }
             });
-        if (bl) {
-            f_13317690.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", this.f_67384067.getName());
         }
     }
 
@@ -536,42 +557,54 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         return completableFuture2;
     }
 
+    public CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> m_51762836(ChunkHolder chunkHolder) {
+        return chunkHolder.m_76831749(ChunkStatus.FULL_CHUNK, this).thenApplyAsync(either -> either.mapLeft(chunkAccess -> {
+            WorldChunk worldChunk = (WorldChunk)chunkAccess;
+            worldChunk.m_22159277();
+            return worldChunk;
+        }), runnable -> this.f_84918702.tell(C_27540468.m_33300236(chunkHolder, runnable)));
+    }
+
     public int m_79453447() {
         return this.f_84319169.get();
     }
 
-    private void m_12093324(ChunkAccess chunkAccess) {
+    private boolean m_12093324(ChunkAccess chunkAccess) {
         this.f_63310451.m_76401758(chunkAccess.getPos());
-        if (chunkAccess.isDirty()) {
-            try {
-                this.f_90630102.m_75538572();
-            } catch (SessionLockException sessionLockException) {
-                f_13317690.error("Couldn't save chunk; already in use by another instance of Minecraft?", sessionLockException);
-                return;
-            }
+        if (!chunkAccess.isDirty()) {
+            return false;
+        }
 
-            chunkAccess.setLastSaveTime(this.f_90630102.getTime());
-            chunkAccess.setDirty(false);
-            ChunkPos chunkPos = chunkAccess.getPos();
+        try {
+            this.f_90630102.m_75538572();
+        } catch (SessionLockException sessionLockException) {
+            f_13317690.error("Couldn't save chunk; already in use by another instance of Minecraft?", sessionLockException);
+            return false;
+        }
 
-            try {
-                ChunkStatus chunkStatus = chunkAccess.getStatus();
-                if (chunkStatus.getChunkType() != ChunkStatus.ChunkType.WORLD_CHUNK) {
-                    NbtCompound nbtCompound = this.m_12768904(chunkPos);
-                    if (nbtCompound != null && AnvilChunkStorage.getChunkType(nbtCompound) == ChunkStatus.ChunkType.WORLD_CHUNK) {
-                        return;
-                    }
+        chunkAccess.setLastSaveTime(this.f_90630102.getTime());
+        chunkAccess.setDirty(false);
+        ChunkPos chunkPos = chunkAccess.getPos();
 
-                    if (chunkStatus == ChunkStatus.EMPTY && chunkAccess.getStructureStarts().values().stream().noneMatch(StructureStart::m_42672907)) {
-                        return;
-                    }
+        try {
+            ChunkStatus chunkStatus = chunkAccess.getStatus();
+            if (chunkStatus.getChunkType() != ChunkStatus.ChunkType.WORLD_CHUNK) {
+                NbtCompound nbtCompound = this.m_12768904(chunkPos);
+                if (nbtCompound != null && AnvilChunkStorage.getChunkType(nbtCompound) == ChunkStatus.ChunkType.WORLD_CHUNK) {
+                    return false;
                 }
 
-                NbtCompound nbtCompound2 = AnvilChunkStorage.m_65663774(this.f_90630102, chunkAccess);
-                this.m_69077461(chunkPos, nbtCompound2);
-            } catch (Exception exception) {
-                f_13317690.error("Failed to save chunk {},{}", chunkPos.x, chunkPos.z, exception);
+                if (chunkStatus == ChunkStatus.EMPTY && chunkAccess.getStructureStarts().values().stream().noneMatch(StructureStart::m_42672907)) {
+                    return false;
+                }
             }
+
+            NbtCompound nbtCompound2 = AnvilChunkStorage.m_65663774(this.f_90630102, chunkAccess);
+            this.m_69077461(chunkPos, nbtCompound2);
+            return true;
+        } catch (Exception exception) {
+            f_13317690.error("Failed to save chunk {},{}", chunkPos.x, chunkPos.z, exception);
+            return false;
         }
     }
 
@@ -884,8 +917,8 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         return this.f_63310451;
     }
 
-    public void m_52906712(WorldChunk worldChunk) {
-        this.f_21090113.tell(() -> worldChunk.m_02165610(this.f_90630102));
+    public CompletableFuture<Void> m_13039524(WorldChunk worldChunk) {
+        return this.f_21090113.submit(() -> worldChunk.m_02165610(this.f_90630102));
     }
 
     class C_42042215 {

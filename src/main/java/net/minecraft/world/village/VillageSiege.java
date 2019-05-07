@@ -66,9 +66,9 @@ public class VillageSiege {
                 if (this.world.m_26091050(blockPos)) {
                     for (int i = 0; i < 10; i++) {
                         float f = this.world.random.nextFloat() * (float) (Math.PI * 2);
-                        this.siegeX = blockPos.getX() + (int)(MathHelper.cos(f) * 32.0F);
+                        this.siegeX = blockPos.getX() + MathHelper.floor(MathHelper.cos(f) * 32.0F);
                         this.siegeY = blockPos.getY();
-                        this.siegeZ = blockPos.getZ() + (int)(MathHelper.sin(f) * 32.0F);
+                        this.siegeZ = blockPos.getZ() + MathHelper.floor(MathHelper.sin(f) * 32.0F);
                     }
 
                     Vec3d vec3d = this.findSpawnPos(new BlockPos(this.siegeX, this.siegeY, this.siegeZ));

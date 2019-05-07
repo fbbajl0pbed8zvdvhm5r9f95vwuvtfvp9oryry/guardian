@@ -9,6 +9,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 public class ExplosionS2CPacket implements Packet<ClientPlayPacketHandler> {
@@ -45,9 +46,9 @@ public class ExplosionS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.power = packetByteBuf.readFloat();
         int i = packetByteBuf.readInt();
         this.damagedBlocks = Lists.newArrayListWithCapacity(i);
-        int j = (int)this.x;
-        int k = (int)this.y;
-        int l = (int)this.z;
+        int j = MathHelper.floor(this.x);
+        int k = MathHelper.floor(this.y);
+        int l = MathHelper.floor(this.z);
 
         for (int m = 0; m < i; m++) {
             int n = packetByteBuf.readByte() + j;
@@ -68,9 +69,9 @@ public class ExplosionS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeFloat((float)this.z);
         packetByteBuf.writeFloat(this.power);
         packetByteBuf.writeInt(this.damagedBlocks.size());
-        int i = (int)this.x;
-        int j = (int)this.y;
-        int k = (int)this.z;
+        int i = MathHelper.floor(this.x);
+        int j = MathHelper.floor(this.y);
+        int k = MathHelper.floor(this.z);
 
         for (BlockPos blockPos : this.damagedBlocks) {
             int l = blockPos.getX() - i;

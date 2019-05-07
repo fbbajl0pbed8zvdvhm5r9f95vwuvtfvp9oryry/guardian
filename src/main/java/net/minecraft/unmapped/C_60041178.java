@@ -53,6 +53,12 @@ public abstract class C_60041178<M extends C_76216631<M>> extends C_33562525 {
         return c_76216631.m_68975363(l);
     }
 
+    @Nullable
+    public ChunkNibbleStorage m_26342109(long l) {
+        ChunkNibbleStorage chunkNibbleStorage = this.f_69358116.get(l);
+        return chunkNibbleStorage != null ? chunkNibbleStorage : this.m_46496608(l, false);
+    }
+
     protected abstract int m_76184289(long l);
 
     protected int m_20335006(long l) {

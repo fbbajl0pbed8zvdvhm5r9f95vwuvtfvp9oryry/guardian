@@ -126,7 +126,8 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         C_72847347.SECONDARY_JOB_SITE,
         C_72847347.GOLEM_SPAWN_CONDITIONS,
         C_72847347.HIDING_PLACE,
-        C_72847347.HEARD_BELL_TIME
+        C_72847347.HEARD_BELL_TIME,
+        C_72847347.CANT_REACH_WALK_TARGET_SINCE
     );
     private static final ImmutableList<C_42064137<? extends C_49935367<? super VillagerEntity>>> f_40805822 = ImmutableList.of(
         C_42064137.f_38861799,
@@ -264,8 +265,8 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
     @Override
     public void tick() {
         super.tick();
-        if (this.m_05527760() > 0) {
-            this.m_15022466(this.m_05527760() - 1);
+        if (this.m_14931057() > 0) {
+            this.m_82100406(this.m_14931057() - 1);
         }
     }
 
@@ -289,7 +290,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
 
         boolean bl2 = this.getOffers().isEmpty();
         if (interactionHand == InteractionHand.MAIN_HAND) {
-            if (bl2) {
+            if (bl2 && !this.world.isClient) {
                 this.m_66934348();
             }
 
@@ -308,7 +309,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
     }
 
     private void m_66934348() {
-        this.m_15022466(40);
+        this.m_82100406(40);
         if (!this.world.isClient()) {
             this.playSound(SoundEvents.ENTITY_VILLAGER_NO, this.getSoundVolume(), this.getSoundPitch());
         }
@@ -318,6 +319,15 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         this.m_04263066(playerEntity);
         this.setCustomer(playerEntity);
         this.m_52922416(playerEntity, this.getDisplayName(), this.m_18826860().m_10860073());
+    }
+
+    @Override
+    public void setCustomer(@Nullable PlayerEntity playerEntity) {
+        boolean bl = this.getCustomer() != null && playerEntity == null;
+        super.setCustomer(playerEntity);
+        if (bl) {
+            this.m_29193269();
+        }
     }
 
     public void m_24026368() {
@@ -393,11 +403,6 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         this.f_26686061.m_11710197(new Dynamic<>(NbtOps.INSTANCE, nbtList));
         if (nbtCompound.contains("Xp", 3)) {
             this.f_89028152 = nbtCompound.getInt("Xp");
-        } else {
-            int i = this.m_18826860().m_10860073();
-            if (C_56505508.m_47168661(i)) {
-                this.f_89028152 = C_56505508.m_00832838(i);
-            }
         }
 
         this.f_58765511 = nbtCompound.getLong("LastRestock");
@@ -561,7 +566,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         }
 
         C_12106340 c_12106340 = this.m_18826860().m_90064816();
-        Text text2 = new TranslatableText(this.getType().getTranslationKey() + '.' + Registry.f_54084131.getKey(c_12106340).getPath())
+        Text text2 = new TranslatableText(this.getType().getTranslationKey() + '.' + Registry.VILLAGER_PROFESSION.getKey(c_12106340).getPath())
             .withStyle(style -> style.setHoverEvent(this.getHoverEvent()).setInsertion(this.getUuidString()));
         if (abstractTeam != null) {
             text2.setFormatting(abstractTeam.getColor());

@@ -58,7 +58,7 @@ public class SignBlockEntity extends BlockEntity {
 
         for (int i = 0; i < 4; i++) {
             String string = nbtCompound.getString("Text" + (i + 1));
-            Text text = Text.Serializer.fromJson(string);
+            Text text = Text.Serializer.fromJson(string.isEmpty() ? "\"\"" : string);
             if (this.world instanceof ServerWorld) {
                 try {
                     this.lines[i] = TextUtils.m_58513138(this.createCommandSourceStack(null), text, null);

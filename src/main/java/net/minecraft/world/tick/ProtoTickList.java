@@ -5,7 +5,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.tick.ScheduledTick;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -15,19 +14,15 @@ import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 
 public class ProtoTickList<T> implements TickList<T> {
     protected final Predicate<T> filter;
-    protected final Function<T, Identifier> typeToKey;
-    protected final Function<Identifier, T> keyToType;
     private final ChunkPos pos;
     private final ShortList[] scheduledTicks = new ShortList[16];
 
-    public ProtoTickList(Predicate<T> predicate, Function<T, Identifier> function, Function<Identifier, T> function2, ChunkPos chunkPos) {
-        this(predicate, function, function2, chunkPos, new NbtList());
+    public ProtoTickList(Predicate<T> predicate, ChunkPos chunkPos) {
+        this(predicate, chunkPos, new NbtList());
     }
 
-    public ProtoTickList(Predicate<T> predicate, Function<T, Identifier> function, Function<Identifier, T> function2, ChunkPos chunkPos, NbtList nbtList) {
+    public ProtoTickList(Predicate<T> predicate, ChunkPos chunkPos, NbtList nbtList) {
         this.filter = predicate;
-        this.typeToKey = function;
-        this.keyToType = function2;
         this.pos = chunkPos;
 
         for (int i = 0; i < nbtList.size(); i++) {

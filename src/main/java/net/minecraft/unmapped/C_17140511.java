@@ -8,6 +8,7 @@ import java.util.Set;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.MathHelper;
 
 public class C_17140511 extends C_49935367<LivingEntity> {
     private static final ImmutableMap<EntityType<?>, Float> f_74546898 = ImmutableMap.<EntityType<?>, Float>builder()
@@ -46,7 +47,7 @@ public class C_17140511 extends C_49935367<LivingEntity> {
     }
 
     private int m_71069365(LivingEntity livingEntity, LivingEntity livingEntity2, LivingEntity livingEntity3) {
-        return (int)livingEntity2.squaredDistanceTo(livingEntity) - (int)livingEntity3.squaredDistanceTo(livingEntity);
+        return MathHelper.floor(livingEntity2.squaredDistanceTo(livingEntity) - livingEntity3.squaredDistanceTo(livingEntity));
     }
 
     private boolean m_50819448(LivingEntity livingEntity, LivingEntity livingEntity2) {

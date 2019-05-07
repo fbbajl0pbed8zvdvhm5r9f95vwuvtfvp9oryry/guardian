@@ -2,13 +2,13 @@ package net.minecraft.unmapped;
 
 import java.util.Objects;
 
-final class C_75699279<T> implements Comparable<C_75699279<?>> {
+public final class C_75699279<T> implements Comparable<C_75699279<?>> {
     private final C_61669465<T> f_59471998;
     private final int f_52832669;
     private final T f_64233055;
     private final long f_26080083;
 
-    C_75699279(C_61669465<T> c_61669465, int i, T object, long l) {
+    protected C_75699279(C_61669465<T> c_61669465, int i, T object, long l) {
         this.f_59471998 = c_61669465;
         this.f_52832669 = i;
         this.f_64233055 = object;

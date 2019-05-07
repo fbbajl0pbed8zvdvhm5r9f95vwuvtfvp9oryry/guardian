@@ -1,8 +1,6 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
-import java.util.Set;
+import com.google.common.collect.ImmutableMap;
 import java.util.function.Predicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
@@ -22,13 +20,9 @@ public class C_38237980 extends C_87953623<LivingEntity> {
     }
 
     public C_38237980(Predicate<LivingEntity> predicate, float f) {
+        super(ImmutableMap.of(C_72847347.LOOK_TARGET, C_10635490.VALUE_ABSENT, C_72847347.VISIBLE_MOBS, C_10635490.VALUE_PRESENT));
         this.f_11104854 = predicate;
         this.f_11943888 = f * f;
-    }
-
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.LOOK_TARGET, C_10635490.VALUE_ABSENT), Pair.of(C_72847347.VISIBLE_MOBS, C_10635490.VALUE_PRESENT));
     }
 
     @Override

@@ -1,9 +1,7 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
+import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.living.LivingEntity;
@@ -18,12 +16,8 @@ public class C_87989553 extends C_87953623<LivingEntity> {
     private long f_92753438;
 
     public C_87989553(float f) {
+        super(ImmutableMap.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT, C_72847347.HOME, C_10635490.VALUE_ABSENT));
         this.f_61488401 = f;
-    }
-
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT), Pair.of(C_72847347.HOME, C_10635490.VALUE_ABSENT));
     }
 
     @Override
@@ -56,8 +50,8 @@ public class C_87989553 extends C_87953623<LivingEntity> {
                 mutable.move(Direction.DOWN);
             }
 
-            Path path = pathFinderMobEntity.getNavigation().findPath(mutable.immutable());
-            return path != null && path.m_68184273();
+            Path path = pathFinderMobEntity.getNavigation().findPath(mutable);
+            return path != null && path.m_29569285(mutable);
         };
         c_94545702.m_89886322(C_99937716.HOME.m_07288650(), predicate, new BlockPos(livingEntity), 48, C_94545702.C_69834923.ANY).ifPresent(blockPos -> {
             livingEntity.m_14073201().m_67864849(C_72847347.WALK_TARGET, new C_13556111(blockPos, this.f_61488401, 1));

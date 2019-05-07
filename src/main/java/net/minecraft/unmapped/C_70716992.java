@@ -46,17 +46,17 @@ public class C_70716992<T extends LivingEntity & C_79834421, M extends Model<T> 
             C_56505508 c_56505508 = livingEntity.m_18826860();
             C_21963375 c_21963375 = c_56505508.m_46248067();
             C_12106340 c_12106340 = c_56505508.m_90064816();
-            C_72793465.C_68748726 c_68748726 = this.m_65779380(this.f_25772046, "type", Registry.f_64742964, c_21963375);
-            C_72793465.C_68748726 c_687487262 = this.m_65779380(this.f_65444610, "profession", Registry.f_54084131, c_12106340);
+            C_72793465.C_68748726 c_68748726 = this.m_65779380(this.f_25772046, "type", Registry.VILLAGER_TYPE, c_21963375);
+            C_72793465.C_68748726 c_687487262 = this.m_65779380(this.f_65444610, "profession", Registry.VILLAGER_PROFESSION, c_12106340);
             M model = this.getModel();
-            this.bindTexture(this.m_45490857("type", Registry.f_64742964.getKey(c_21963375)));
+            this.bindTexture(this.m_45490857("type", Registry.VILLAGER_TYPE.getKey(c_21963375)));
             model.m_11393557(
                 c_687487262 == C_72793465.C_68748726.NONE || c_687487262 == C_72793465.C_68748726.PARTIAL && c_68748726 != C_72793465.C_68748726.FULL
             );
             model.render(livingEntity, f, g, i, j, k, l);
             model.m_11393557(true);
             if (c_12106340 != C_12106340.NONE && !livingEntity.isBaby()) {
-                this.bindTexture(this.m_45490857("profession", Registry.f_54084131.getKey(c_12106340)));
+                this.bindTexture(this.m_45490857("profession", Registry.VILLAGER_PROFESSION.getKey(c_12106340)));
                 model.render(livingEntity, f, g, i, j, k, l);
                 this.bindTexture(this.m_45490857("profession_level", f_66415540.get(MathHelper.clamp(c_56505508.m_10860073(), 1, f_66415540.size()))));
                 model.render(livingEntity, f, g, i, j, k, l);

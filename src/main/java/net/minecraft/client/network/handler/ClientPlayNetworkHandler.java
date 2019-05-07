@@ -1943,39 +1943,58 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 }
 
                 this.minecraft.debugRenderer.f_76302569.m_41244966(w, list5);
+            } else if (CustomPayloadS2CPacket.f_33343712.equals(identifier)) {
+                int ab = packetByteBuf.readInt();
+                Collection<BlockPos> collection = Lists.newArrayList();
+
+                for (int bb = 0; bb < ab; bb++) {
+                    collection.add(packetByteBuf.readBlockPos());
+                }
+
+                this.minecraft.debugRenderer.f_85059798.m_53351314(collection);
             } else if (CustomPayloadS2CPacket.f_08572583.equals(identifier)) {
                 double d = packetByteBuf.readDouble();
                 double e = packetByteBuf.readDouble();
                 double g = packetByteBuf.readDouble();
                 IPosition iPosition = new Position(d, e, g);
                 UUID uUID = packetByteBuf.readUuid();
-                int ab = packetByteBuf.readInt();
+                int cb = packetByteBuf.readInt();
                 String string3 = packetByteBuf.readString();
-                C_43995598.C_57732524 c_57732524 = new C_43995598.C_57732524(uUID, ab, string3, iPosition);
-                int bb = packetByteBuf.readInt();
-
-                for (int cb = 0; cb < bb; cb++) {
-                    String string4 = packetByteBuf.readString();
-                    c_57732524.f_04368260.add(string4);
-                }
-
+                String string4 = packetByteBuf.readString();
                 int db = packetByteBuf.readInt();
+                boolean bl2 = packetByteBuf.readBoolean();
+                Path path2;
+                if (bl2) {
+                    path2 = Path.fromPacket(packetByteBuf);
+                } else {
+                    path2 = null;
+                }
 
-                for (int eb = 0; eb < db; eb++) {
+                C_43995598.C_57732524 c_57732524 = new C_43995598.C_57732524(uUID, cb, string3, string4, db, iPosition, path2);
+                int eb = packetByteBuf.readInt();
+
+                for (int fb = 0; fb < eb; fb++) {
                     String string5 = packetByteBuf.readString();
-                    c_57732524.f_54626335.add(string5);
+                    c_57732524.f_04368260.add(string5);
                 }
 
-                int fb = packetByteBuf.readInt();
+                int gb = packetByteBuf.readInt();
 
-                for (int gb = 0; gb < fb; gb++) {
+                for (int hb = 0; hb < gb; hb++) {
                     String string6 = packetByteBuf.readString();
-                    c_57732524.f_02033445.add(string6);
+                    c_57732524.f_54626335.add(string6);
                 }
 
-                int hb = packetByteBuf.readInt();
+                int ib = packetByteBuf.readInt();
 
-                for (int ib = 0; ib < hb; ib++) {
+                for (int jb = 0; jb < ib; jb++) {
+                    String string7 = packetByteBuf.readString();
+                    c_57732524.f_02033445.add(string7);
+                }
+
+                int kb = packetByteBuf.readInt();
+
+                for (int lb = 0; lb < kb; lb++) {
                     BlockPos blockPos7 = packetByteBuf.readBlockPos();
                     c_57732524.f_99910678.add(blockPos7);
                 }

@@ -28,7 +28,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.unmapped.C_04050123;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.GenerationStep;
@@ -40,7 +39,7 @@ import org.apache.logging.log4j.Logger;
 public class ProtoChunk implements ChunkAccess {
     private static final Logger LOGGER = LogManager.getLogger();
     private final ChunkPos pos;
-    private boolean dirty;
+    private volatile boolean dirty;
     private Biome[] biomes;
     @Nullable
     private volatile C_04050123 f_37331315;
@@ -66,8 +65,8 @@ public class ProtoChunk implements ChunkAccess {
             chunkPos,
             upgradeData,
             null,
-            new ProtoTickList<>(block -> block == null || block.defaultState().isAir(), Registry.BLOCK::getKey, Registry.BLOCK::getOrDefault, chunkPos),
-            new ProtoTickList<>(fluid -> fluid == null || fluid == Fluids.EMPTY, Registry.FLUID::getKey, Registry.FLUID::getOrDefault, chunkPos)
+            new ProtoTickList<>(block -> block == null || block.defaultState().isAir(), chunkPos),
+            new ProtoTickList<>(fluid -> fluid == null || fluid == Fluids.EMPTY, chunkPos)
         );
     }
 

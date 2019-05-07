@@ -18,18 +18,20 @@ public class AttackWithOwnerGoal extends TrackTargetGoal {
 
     @Override
     public boolean canStart() {
-        if (!this.pet.isTamed()) {
+        if (this.pet.isTamed() && !this.pet.isSitting()) {
+            LivingEntity livingEntity = this.pet.getOwner();
+            if (livingEntity == null) {
+                return false;
+            }
+
+            this.targetEntity = livingEntity.getAttacker();
+            int i = livingEntity.getLastAttackedTime();
+            return i != this.lasAttackTime
+                && this.canTarget(this.targetEntity, C_33411697.f_36661685)
+                && this.pet.shouldAttack(this.targetEntity, livingEntity);
+        } else {
             return false;
         }
-
-        LivingEntity livingEntity = this.pet.getOwner();
-        if (livingEntity == null) {
-            return false;
-        }
-
-        this.targetEntity = livingEntity.getAttacker();
-        int i = livingEntity.getLastAttackedTime();
-        return i != this.lasAttackTime && this.canTarget(this.targetEntity, C_33411697.f_36661685) && this.pet.shouldAttack(this.targetEntity, livingEntity);
     }
 
     @Override

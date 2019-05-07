@@ -1,13 +1,11 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -44,16 +42,18 @@ public class C_20478737 extends C_87953623<VillagerEntity> {
     private long f_55934219;
 
     public C_20478737(int i) {
-        super(i);
-    }
-
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(
-            Pair.of(C_72847347.WALK_TARGET, C_10635490.REGISTERED),
-            Pair.of(C_72847347.LOOK_TARGET, C_10635490.REGISTERED),
-            Pair.of(C_72847347.INTERACTION_TARGET, C_10635490.REGISTERED),
-            Pair.of(C_72847347.NEAREST_VISIBLE_PLAYER, C_10635490.VALUE_PRESENT)
+        super(
+            ImmutableMap.of(
+                C_72847347.WALK_TARGET,
+                C_10635490.REGISTERED,
+                C_72847347.LOOK_TARGET,
+                C_10635490.REGISTERED,
+                C_72847347.INTERACTION_TARGET,
+                C_10635490.REGISTERED,
+                C_72847347.NEAREST_VISIBLE_PLAYER,
+                C_10635490.VALUE_PRESENT
+            ),
+            i
         );
     }
 

@@ -76,7 +76,7 @@ public class WorldChunk implements ChunkAccess {
     private TickList<Fluid> fluidTicks;
     private boolean lastSaveHadEntities;
     private long lastSaveTime;
-    private boolean dirty;
+    private volatile boolean dirty;
     private long inhabitedTime;
     @Nullable
     private Supplier<ChunkHolder.C_75441385> f_96991779;
@@ -85,7 +85,6 @@ public class WorldChunk implements ChunkAccess {
     private final ChunkPos pos;
     private volatile boolean updateHeightMaps;
 
-    @Environment(EnvType.CLIENT)
     public WorldChunk(World world, ChunkPos chunkPos, Biome[] biomes) {
         this(world, chunkPos, biomes, UpgradeData.EMPTY, EmptyTickList.getInstance(), EmptyTickList.getInstance(), 0L, null, null);
     }
@@ -709,19 +708,7 @@ public class WorldChunk implements ChunkAccess {
             }
         }
 
-        if (this.blockTicks instanceof ProtoTickList) {
-            ((ProtoTickList)this.blockTicks).copyInto(this.world.getBlockTicks(), blockPosx -> this.getBlockState(blockPosx).getBlock());
-        } else if (this.blockTicks instanceof C_42543738) {
-            this.world.getBlockTicks().m_27960277(((C_42543738)this.blockTicks).m_19005249());
-            this.blockTicks = EmptyTickList.getInstance();
-        }
-
-        if (this.fluidTicks instanceof ProtoTickList) {
-            ((ProtoTickList)this.fluidTicks).copyInto(this.world.getFluidTicks(), blockPosx -> this.getFluidState(blockPosx).getFluid());
-        } else if (this.fluidTicks instanceof C_42543738) {
-            this.world.getFluidTicks().m_27960277(((C_42543738)this.fluidTicks).m_19005249());
-            this.fluidTicks = EmptyTickList.getInstance();
-        }
+        this.m_22159277();
 
         for (BlockPos blockPos2 : Sets.newHashSet(this.pendingBlockEntities.keySet())) {
             this.getBlockEntity(blockPos2);
@@ -766,10 +753,34 @@ public class WorldChunk implements ChunkAccess {
         return this.postProcessing;
     }
 
+    public void m_22159277() {
+        if (this.blockTicks instanceof ProtoTickList) {
+            ((ProtoTickList)this.blockTicks).copyInto(this.world.getBlockTicks(), blockPos -> this.getBlockState(blockPos).getBlock());
+            this.blockTicks = EmptyTickList.getInstance();
+        } else if (this.blockTicks instanceof C_42543738) {
+            this.world.getBlockTicks().m_27960277(((C_42543738)this.blockTicks).m_19005249());
+            this.blockTicks = EmptyTickList.getInstance();
+        }
+
+        if (this.fluidTicks instanceof ProtoTickList) {
+            ((ProtoTickList)this.fluidTicks).copyInto(this.world.getFluidTicks(), blockPos -> this.getFluidState(blockPos).getFluid());
+            this.fluidTicks = EmptyTickList.getInstance();
+        } else if (this.fluidTicks instanceof C_42543738) {
+            this.world.getFluidTicks().m_27960277(((C_42543738)this.fluidTicks).m_19005249());
+            this.fluidTicks = EmptyTickList.getInstance();
+        }
+    }
+
     public void m_02165610(ServerWorld serverWorld) {
-        this.blockTicks = new C_42543738<>(Registry.BLOCK::getKey, serverWorld.getBlockTicks().getScheduledTicks(true, this.pos));
-        this.fluidTicks = new C_42543738<>(Registry.FLUID::getKey, serverWorld.getFluidTicks().getScheduledTicks(true, this.pos));
-        this.setDirty(true);
+        if (this.blockTicks == EmptyTickList.getInstance()) {
+            this.blockTicks = new C_42543738<>(Registry.BLOCK::getKey, serverWorld.getBlockTicks().getScheduledTicks(true, this.pos));
+            this.setDirty(true);
+        }
+
+        if (this.fluidTicks == EmptyTickList.getInstance()) {
+            this.fluidTicks = new C_42543738<>(Registry.FLUID::getKey, serverWorld.getFluidTicks().getScheduledTicks(true, this.pos));
+            this.setDirty(true);
+        }
     }
 
     @Override

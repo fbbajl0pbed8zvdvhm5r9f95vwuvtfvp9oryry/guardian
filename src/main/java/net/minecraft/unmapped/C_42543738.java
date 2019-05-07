@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.tick.ScheduledTick;
@@ -14,12 +15,16 @@ import net.minecraft.world.tick.TickList;
 import net.minecraft.world.tick.TickPriority;
 
 public class C_42543738<T> implements TickList<T> {
-    protected final Set<ScheduledTick<T>> f_95753622 = Sets.newHashSet();
+    private final Set<ScheduledTick<T>> f_95753622;
     private final Function<T, Identifier> f_46980619;
 
     public C_42543738(Function<T, Identifier> function, List<ScheduledTick<T>> list) {
+        this(function, Sets.newHashSet(list));
+    }
+
+    private C_42543738(Function<T, Identifier> function, Set<ScheduledTick<T>> set) {
+        this.f_95753622 = set;
         this.f_46980619 = function;
-        this.f_95753622.addAll(list);
     }
 
     @Override
@@ -48,6 +53,27 @@ public class C_42543738<T> implements TickList<T> {
 
     public NbtList m_42606284(long l) {
         return ServerTickList.m_72900200(this.f_46980619, this.f_95753622, l);
+    }
+
+    public static <T> C_42543738<T> m_87829991(NbtList nbtList, Function<T, Identifier> function, Function<Identifier, T> function2) {
+        Set<ScheduledTick<T>> set = Sets.newHashSet();
+
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound = nbtList.getCompound(i);
+            T object = function2.apply(new Identifier(nbtCompound.getString("i")));
+            if (object != null) {
+                set.add(
+                    new ScheduledTick<>(
+                        new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z")),
+                        object,
+                        nbtCompound.getInt("t"),
+                        TickPriority.byId(nbtCompound.getInt("p"))
+                    )
+                );
+            }
+        }
+
+        return new C_42543738<>(function, set);
     }
 }
 

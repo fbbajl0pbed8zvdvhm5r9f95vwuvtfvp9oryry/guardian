@@ -51,7 +51,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
 
     public ZombieVillagerEntity(EntityType<? extends ZombieVillagerEntity> entityType, World world) {
         super(entityType, world);
-        this.setProfession(this.m_18826860().m_68879866(Registry.f_54084131.pick(this.random)));
+        this.setProfession(this.m_18826860().m_68879866(Registry.VILLAGER_PROFESSION.pick(this.random)));
     }
 
     @Override
@@ -94,8 +94,6 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
 
         if (nbtCompound.contains("Xp", 3)) {
             this.f_21812849 = nbtCompound.getInt("Xp");
-        } else {
-            this.f_21812849 = C_56505508.m_00832838(this.m_18826860().m_10860073());
         }
     }
 
@@ -206,7 +204,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_79834421 {
         }
 
         villagerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 200, 0));
-        serverWorld.m_92696259(null, 1027, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
+        serverWorld.m_92696259(null, 1027, new BlockPos(this), 0);
     }
 
     protected int getConversionRate() {

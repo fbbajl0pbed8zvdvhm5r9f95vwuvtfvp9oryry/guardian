@@ -4,12 +4,12 @@ import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 
-final class SimpleIndexMerger implements IndexMerger {
+public final class SimpleIndexMerger implements IndexMerger {
     private final DoubleArrayList valueIndices;
     private final IntArrayList minValues;
     private final IntArrayList maxValues;
 
-    SimpleIndexMerger(DoubleList doubleList, DoubleList doubleList2, boolean bl, boolean bl2) {
+    protected SimpleIndexMerger(DoubleList doubleList, DoubleList doubleList2, boolean bl, boolean bl2) {
         int i = 0;
         int j = 0;
         double d = Double.NaN;

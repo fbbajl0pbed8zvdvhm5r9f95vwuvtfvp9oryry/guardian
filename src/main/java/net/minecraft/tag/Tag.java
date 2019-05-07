@@ -101,11 +101,6 @@ public class Tag<T> {
             return this;
         }
 
-        public Tag.Builder<T> add(Identifier identifier) {
-            this.values.add(new Tag.TagEntry<>(identifier));
-            return this;
-        }
-
         public Tag.Builder<T> add(Tag<T> tag) {
             this.values.add(new Tag.TagEntry<>(tag));
             return this;
@@ -132,20 +127,27 @@ public class Tag<T> {
 
         public Tag.Builder<T> add(Function<Identifier, Optional<T>> function, JsonObject jsonObject) {
             JsonArray jsonArray = JsonUtils.getJsonArray(jsonObject, "values");
-            if (JsonUtils.getBooleanOrDefault(jsonObject, "replace", false)) {
-                this.values.clear();
-            }
+            List<Tag.Entry<T>> list = Lists.newArrayList();
 
             for (JsonElement jsonElement : jsonArray) {
                 String string = JsonUtils.asString(jsonElement, "value");
                 if (string.startsWith("#")) {
-                    this.add(new Identifier(string.substring(1)));
+                    list.add(new Tag.TagEntry<>(new Identifier(string.substring(1))));
                 } else {
                     Identifier identifier = new Identifier(string);
-                    this.add(function.apply(identifier).orElseThrow(() -> new JsonParseException("Unknown value '" + identifier + "'")));
+                    list.add(
+                        new Tag.ValuesEntry<>(
+                            Collections.singleton(function.apply(identifier).orElseThrow(() -> new JsonParseException("Unknown value '" + identifier + "'")))
+                        )
+                    );
                 }
             }
 
+            if (JsonUtils.getBooleanOrDefault(jsonObject, "replace", false)) {
+                this.values.clear();
+            }
+
+            this.values.addAll(list);
             return this;
         }
     }

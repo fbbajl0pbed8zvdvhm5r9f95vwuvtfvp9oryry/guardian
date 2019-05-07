@@ -1,17 +1,14 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
-import java.util.Set;
+import com.google.common.collect.ImmutableMap;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.registry.Registry;
 
 public class C_24973314 extends C_87953623<VillagerEntity> {
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.JOB_SITE, C_10635490.VALUE_PRESENT));
+    public C_24973314() {
+        super(ImmutableMap.of(C_72847347.JOB_SITE, C_10635490.VALUE_PRESENT));
     }
 
     protected boolean m_30913235(ServerWorld serverWorld, VillagerEntity villagerEntity) {
@@ -25,10 +22,14 @@ public class C_24973314 extends C_87953623<VillagerEntity> {
             .m_57890485()
             .m_45447779(c_64984079.m_98408279())
             .ifPresent(
-                c_99937716 -> Registry.f_54084131.stream().filter(c_12106340 -> c_12106340.m_64651906() == c_99937716).findFirst().ifPresent(c_12106340 -> {
-                    villagerEntity.setProfession(villagerEntity.m_18826860().m_68879866(c_12106340));
-                    villagerEntity.m_81978877(serverWorld);
-                })
+                c_99937716 -> Registry.VILLAGER_PROFESSION
+                    .stream()
+                    .filter(c_12106340 -> c_12106340.m_64651906() == c_99937716)
+                    .findFirst()
+                    .ifPresent(c_12106340 -> {
+                        villagerEntity.setProfession(villagerEntity.m_18826860().m_68879866(c_12106340));
+                        villagerEntity.m_81978877(serverWorld);
+                    })
             );
     }
 }

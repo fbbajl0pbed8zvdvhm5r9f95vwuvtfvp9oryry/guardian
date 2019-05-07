@@ -23,6 +23,7 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
@@ -91,8 +92,22 @@ public class ItemEntity extends Entity {
                 }
             }
 
-            this.move(MoverType.SELF, this.m_94091929());
-            boolean bl = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
+            if (!this.onGround || m_23572928(this.m_94091929()) > 1.0E-5F || (this.ticks + this.getNetworkId()) % 4 == 0) {
+                this.move(MoverType.SELF, this.m_94091929());
+                float f = 0.98F;
+                if (this.onGround) {
+                    f = this.world.getBlockState(new BlockPos(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness() * 0.98F;
+                }
+
+                this.m_28162558(this.m_94091929().m_17023014(f, 0.98, f));
+                if (this.onGround) {
+                    this.m_28162558(this.m_94091929().m_17023014(1.0, -0.5, 1.0));
+                }
+            }
+
+            boolean bl = MathHelper.floor(this.lastX) != MathHelper.floor(this.x)
+                || MathHelper.floor(this.lastY) != MathHelper.floor(this.y)
+                || MathHelper.floor(this.lastZ) != MathHelper.floor(this.z);
             int i = bl ? 2 : 40;
             if (this.ticks % i == 0) {
                 if (this.world.getFluidState(new BlockPos(this)).is(FluidTags.LAVA)) {
@@ -105,16 +120,6 @@ public class ItemEntity extends Entity {
                 if (!this.world.isClient && this.m_37562128()) {
                     this.mergeWithNearbyItems();
                 }
-            }
-
-            float f = 0.98F;
-            if (this.onGround) {
-                f = this.world.getBlockState(new BlockPos(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness() * 0.98F;
-            }
-
-            this.m_28162558(this.m_94091929().m_17023014(f, 0.98, f));
-            if (this.onGround) {
-                this.m_28162558(this.m_94091929().m_17023014(1.0, -0.5, 1.0));
             }
 
             if (this.age != -32768) {

@@ -1,8 +1,6 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
-import java.util.Set;
+import com.google.common.collect.ImmutableMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -14,6 +12,7 @@ public class C_98302246 extends C_87953623<PathFinderMobEntity> {
     private final float f_56570988;
 
     public C_98302246(C_72847347<? extends Entity> c_72847347, float f) {
+        super(ImmutableMap.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT, c_72847347, C_10635490.VALUE_PRESENT));
         this.f_25129558 = c_72847347;
         this.f_56570988 = f;
     }
@@ -21,11 +20,6 @@ public class C_98302246 extends C_87953623<PathFinderMobEntity> {
     protected boolean m_70790908(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity) {
         Entity entity = pathFinderMobEntity.m_14073201().m_82945195(this.f_25129558).get();
         return pathFinderMobEntity.squaredDistanceTo(entity) < 16.0;
-    }
-
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT), Pair.of(this.f_25129558, C_10635490.VALUE_PRESENT));
     }
 
     protected void m_41777529(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity, long l) {

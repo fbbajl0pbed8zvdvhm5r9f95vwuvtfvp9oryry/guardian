@@ -1112,11 +1112,14 @@ public class Minecraft extends C_08114195<Runnable> implements SnooperPopulator,
         this.running = false;
     }
 
-    public void pauseGame() {
+    public void m_83094703(boolean bl) {
         if (this.screen == null) {
-            this.openScreen(new GameMenuScreen());
-            if (this.isSingleplayer() && !this.server.isPublished()) {
+            boolean bl2 = this.isSingleplayer() && !this.server.isPublished();
+            if (bl2) {
+                this.openScreen(new GameMenuScreen(!bl));
                 this.soundManager.pause();
+            } else {
+                this.openScreen(new GameMenuScreen(true));
             }
         }
     }
@@ -1951,7 +1954,7 @@ public class Minecraft extends C_08114195<Runnable> implements SnooperPopulator,
         } else if (this.player.world.dimension instanceof TheEndDimension) {
             return this.gui.getBossEventOverlay().hasMusic() ? MusicManager.Music.END_BOSS : MusicManager.Music.END;
         } else {
-            Biome.BiomeCategory biomeCategory = this.player.world.getBiome(new BlockPos(this.player.x, this.player.y, this.player.z)).getBiomeCategory();
+            Biome.BiomeCategory biomeCategory = this.player.world.getBiome(new BlockPos(this.player)).getBiomeCategory();
             if (!this.musicManager.isPlaying(MusicManager.Music.UNDER_WATER)
                 && (
                     !this.player.isSubmergedInWater()

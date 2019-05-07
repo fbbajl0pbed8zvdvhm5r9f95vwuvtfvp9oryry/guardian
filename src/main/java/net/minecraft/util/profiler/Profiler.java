@@ -1,10 +1,12 @@
 package net.minecraft.util.profiler;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongList;
+import it.unimi.dsi.fastutil.objects.Object2LongMap;
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
@@ -20,8 +22,8 @@ public class Profiler implements C_91661102 {
     private static final long TIME_THRESHOLD = Duration.ofMillis(100L).toNanos();
     private static final Logger LOGGER = LogManager.getLogger();
     private final List<String> locations = Lists.newArrayList();
-    private final List<Long> times = Lists.newArrayList();
-    private final Map<String, Long> timesByLocation = Maps.newHashMap();
+    private final LongList times = new LongArrayList();
+    private final Object2LongMap<String> timesByLocation = new Object2LongOpenHashMap<>();
     private final IntSupplier lastResetTicksSupplier;
     private final long lastResetTimeNanos;
     private final int lastResetTicks;
@@ -87,15 +89,10 @@ public class Profiler implements C_91661102 {
             LOGGER.error("Tried to pop one too many times! Mismatched push() and pop()?");
         } else {
             long l = Utils.getTimeNanos();
-            long m = this.times.remove(this.times.size() - 1);
+            long m = this.times.removeLong(this.times.size() - 1);
             this.locations.remove(this.locations.size() - 1);
             long n = l - m;
-            if (this.timesByLocation.containsKey(this.currentLocation)) {
-                this.timesByLocation.put(this.currentLocation, this.timesByLocation.get(this.currentLocation) + n);
-            } else {
-                this.timesByLocation.put(this.currentLocation, n);
-            }
-
+            this.timesByLocation.put(this.currentLocation, this.timesByLocation.getLong(this.currentLocation) + n);
             if (n > TIME_THRESHOLD) {
                 LOGGER.warn("Something's taking too long! '{}' took aprox {} ms", this.currentLocation, n / 1000000.0);
             }

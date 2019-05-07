@@ -56,7 +56,7 @@ public class BellBlock extends BlockWithBlockEntity {
         if (entity instanceof AbstractArrowEntity) {
             Entity entity2 = ((AbstractArrowEntity)entity).getEntity();
             PlayerEntity playerEntity = entity2 instanceof PlayerEntity ? (PlayerEntity)entity2 : null;
-            this.m_91978877(world, blockState, world.getBlockEntity(blockHitResult.getPos()), blockHitResult, playerEntity);
+            this.m_91978877(world, blockState, world.getBlockEntity(blockHitResult.getPos()), blockHitResult, playerEntity, true);
         }
     }
 
@@ -64,17 +64,16 @@ public class BellBlock extends BlockWithBlockEntity {
     public boolean use(
         BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
-        return this.m_91978877(world, blockState, world.getBlockEntity(blockPos), blockHitResult, playerEntity);
+        return this.m_91978877(world, blockState, world.getBlockEntity(blockPos), blockHitResult, playerEntity, true);
     }
 
     public boolean m_91978877(
-        World world, BlockState blockState, @Nullable BlockEntity blockEntity, BlockHitResult blockHitResult, @Nullable PlayerEntity playerEntity
+        World world, BlockState blockState, @Nullable BlockEntity blockEntity, BlockHitResult blockHitResult, @Nullable PlayerEntity playerEntity, boolean bl
     ) {
         Direction direction = blockHitResult.getFace();
         BlockPos blockPos = blockHitResult.getPos();
-        if (!world.isClient
-            && blockEntity instanceof BellBlockEntity
-            && this.m_28958940(blockState, direction, blockHitResult.getFacePos().y - blockPos.getY())) {
+        boolean bl2 = !bl || this.m_28958940(blockState, direction, blockHitResult.getFacePos().y - blockPos.getY());
+        if (!world.isClient && blockEntity instanceof BellBlockEntity && bl2) {
             ((BellBlockEntity)blockEntity).onRing(direction);
             this.m_16011734(world, blockPos);
             if (playerEntity != null) {

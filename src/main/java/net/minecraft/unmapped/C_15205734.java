@@ -309,7 +309,7 @@ public class C_15205734 {
                         new C_15205734.C_45502249[]{new C_15205734.C_22287061(Items.PAPER, 24, 8, 2), new C_15205734.C_12385629(Items.EMPTY_MAP, 7, 1, 1)},
                         2,
                         new C_15205734.C_45502249[]{
-                            new C_15205734.C_22287061(Items.GLASS_PANE, 10, 8, 10),
+                            new C_15205734.C_22287061(Items.GLASS_PANE, 11, 8, 10),
                             new C_15205734.C_60105851(13, "Monument", MapDecoration.Type.MONUMENT, 6, 5)
                         },
                         3,
@@ -456,7 +456,7 @@ public class C_15205734 {
                             new C_15205734.C_66386989(Items.IRON_AXE, 1, 2, 10, 0.2F),
                             new C_15205734.C_66386989(Items.IRON_SHOVEL, 2, 2, 10, 0.2F),
                             new C_15205734.C_66386989(Items.IRON_PICKAXE, 3, 2, 10, 0.2F),
-                            new C_15205734.C_66386989(Items.DIAMOND_HOE, 9, 2, 10, 0.2F)
+                            new C_15205734.C_12385629(new ItemStack(Items.DIAMOND_HOE), 4, 1, 2, 10, 0.2F)
                         },
                         4,
                         new C_15205734.C_45502249[]{
@@ -769,8 +769,8 @@ public class C_15205734 {
         private final int f_26941295;
 
         public C_33002519(int i, int j, int k, Map<C_21963375, Item> map) {
-            Registry.f_64742964.stream().filter(c_21963375 -> !map.containsKey(c_21963375)).findAny().ifPresent(c_21963375 -> {
-                throw new IllegalStateException("Missing trade for villager type: " + Registry.f_64742964.getKey(c_21963375));
+            Registry.VILLAGER_TYPE.stream().filter(c_21963375 -> !map.containsKey(c_21963375)).findAny().ifPresent(c_21963375 -> {
+                throw new IllegalStateException("Missing trade for villager type: " + Registry.VILLAGER_TYPE.getKey(c_21963375));
             });
             this.f_89440618 = map;
             this.f_60752981 = i;

@@ -208,7 +208,7 @@ public class ChunkStatus {
         ChunkStatus.ChunkType chunkType,
         ChunkStatus.C_47540903 c_47540903
     ) {
-        return Registry.register(Registry.f_57605105, string, new ChunkStatus(string, chunkStatus, i, enumSet, chunkType, c_47540903));
+        return Registry.register(Registry.CHUNK_STATUS, string, new ChunkStatus(string, chunkStatus, i, enumSet, chunkType, c_47540903));
     }
 
     public static List<ChunkStatus> m_82504149() {
@@ -289,7 +289,7 @@ public class ChunkStatus {
     }
 
     public static ChunkStatus byKey(String string) {
-        return Registry.f_57605105.getOrDefault(Identifier.parse(string));
+        return Registry.CHUNK_STATUS.getOrDefault(Identifier.parse(string));
     }
 
     public EnumSet<HeightMap.Type> updateHeightMaps() {
@@ -302,7 +302,7 @@ public class ChunkStatus {
 
     @Override
     public String toString() {
-        return Registry.f_57605105.getKey(this).toString();
+        return Registry.CHUNK_STATUS.getKey(this).toString();
     }
 
     interface C_21467530 extends ChunkStatus.C_47540903 {

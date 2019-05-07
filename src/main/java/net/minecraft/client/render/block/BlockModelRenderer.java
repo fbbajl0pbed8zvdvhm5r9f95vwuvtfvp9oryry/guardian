@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
+import it.unimi.dsi.fastutil.objects.Object2FloatLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
 import java.util.BitSet;
 import java.util.List;
@@ -30,16 +31,9 @@ import net.minecraft.world.BlockBiomeView;
 @Environment(EnvType.CLIENT)
 public class BlockModelRenderer {
     private final BlockColors colors;
-    private static final ThreadLocal<Object2IntLinkedOpenHashMap<BlockPos>> LIGHT_COLOR_CACHE = ThreadLocal.withInitial(() -> {
-        Object2IntLinkedOpenHashMap<BlockPos> object2IntLinkedOpenHashMap = new Object2IntLinkedOpenHashMap<BlockPos>(50) {
-            @Override
-            protected void rehash(int i) {
-            }
-        };
-        object2IntLinkedOpenHashMap.defaultReturnValue(Integer.MAX_VALUE);
-        return object2IntLinkedOpenHashMap;
-    });
-    private static final ThreadLocal<Boolean> LIGHT_COLOR_CACHE_ENABLED = ThreadLocal.withInitial(() -> false);
+    private static final ThreadLocal<BlockModelRenderer.C_33359539> LIGHT_COLOR_CACHE_ENABLED = ThreadLocal.withInitial(
+        () -> new BlockModelRenderer.C_33359539()
+    );
 
     public BlockModelRenderer(BlockColors blockColors) {
         this.colors = blockColors;
@@ -348,36 +342,12 @@ public class BlockModelRenderer {
         }
     }
 
-    public static void enableLightColorCache() {
-        LIGHT_COLOR_CACHE_ENABLED.set(true);
+    public static void m_17600867() {
+        LIGHT_COLOR_CACHE_ENABLED.get().m_36032002();
     }
 
-    public static void clearLightColorCache() {
-        LIGHT_COLOR_CACHE.get().clear();
-        LIGHT_COLOR_CACHE_ENABLED.set(false);
-    }
-
-    private static int getLightColor(BlockState blockState, BlockBiomeView blockBiomeView, BlockPos blockPos) {
-        Boolean boolean_ = LIGHT_COLOR_CACHE_ENABLED.get();
-        Object2IntLinkedOpenHashMap<BlockPos> object2IntLinkedOpenHashMap = null;
-        if (boolean_) {
-            object2IntLinkedOpenHashMap = LIGHT_COLOR_CACHE.get();
-            int i = object2IntLinkedOpenHashMap.getInt(blockPos);
-            if (i != Integer.MAX_VALUE) {
-                return i;
-            }
-        }
-
-        int j = blockState.getLightColor(blockBiomeView, blockPos);
-        if (object2IntLinkedOpenHashMap != null) {
-            if (object2IntLinkedOpenHashMap.size() == 50) {
-                object2IntLinkedOpenHashMap.removeFirstInt();
-            }
-
-            object2IntLinkedOpenHashMap.put(blockPos.immutable(), j);
-        }
-
-        return j;
+    public static void m_91452343() {
+        LIGHT_COLOR_CACHE_ENABLED.get().m_05811423();
     }
 
     @Environment(EnvType.CLIENT)
@@ -702,22 +672,23 @@ public class BlockModelRenderer {
             BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(direction) : blockPos;
             BlockModelRenderer.AdjacencyData adjacencyData = BlockModelRenderer.AdjacencyData.byDirection(direction);
             BlockPos.Mutable mutable = new BlockPos.Mutable();
+            BlockModelRenderer.C_33359539 c_33359539 = BlockModelRenderer.LIGHT_COLOR_CACHE_ENABLED.get();
             mutable.set(blockPos2).move(adjacencyData.corners[0]);
             BlockState blockState2 = blockBiomeView.getBlockState(mutable);
-            int i = BlockModelRenderer.getLightColor(blockState2, blockBiomeView, mutable);
-            float f = blockState2.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
+            int i = c_33359539.m_10124187(blockState2, blockBiomeView, mutable);
+            float f = c_33359539.m_49087650(blockState2, blockBiomeView, mutable);
             mutable.set(blockPos2).move(adjacencyData.corners[1]);
             BlockState blockState3 = blockBiomeView.getBlockState(mutable);
-            int j = BlockModelRenderer.getLightColor(blockState3, blockBiomeView, mutable);
-            float g = blockState3.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
+            int j = c_33359539.m_10124187(blockState3, blockBiomeView, mutable);
+            float g = c_33359539.m_49087650(blockState3, blockBiomeView, mutable);
             mutable.set(blockPos2).move(adjacencyData.corners[2]);
             BlockState blockState4 = blockBiomeView.getBlockState(mutable);
-            int k = BlockModelRenderer.getLightColor(blockState4, blockBiomeView, mutable);
-            float h = blockState4.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
+            int k = c_33359539.m_10124187(blockState4, blockBiomeView, mutable);
+            float h = c_33359539.m_49087650(blockState4, blockBiomeView, mutable);
             mutable.set(blockPos2).move(adjacencyData.corners[3]);
             BlockState blockState5 = blockBiomeView.getBlockState(mutable);
-            int l = BlockModelRenderer.getLightColor(blockState5, blockBiomeView, mutable);
-            float m = blockState5.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
+            int l = c_33359539.m_10124187(blockState5, blockBiomeView, mutable);
+            float m = c_33359539.m_49087650(blockState5, blockBiomeView, mutable);
             mutable.set(blockPos2).move(adjacencyData.corners[0]).move(direction);
             boolean bl = blockBiomeView.getBlockState(mutable).getOpacity(blockBiomeView, mutable) == 0;
             mutable.set(blockPos2).move(adjacencyData.corners[1]).move(direction);
@@ -734,8 +705,8 @@ public class BlockModelRenderer {
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[0]).move(adjacencyData.corners[2]);
                 BlockState blockState6 = blockBiomeView.getBlockState(mutable);
-                p = blockState6.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
-                q = BlockModelRenderer.getLightColor(blockState6, blockBiomeView, mutable);
+                p = c_33359539.m_49087650(blockState6, blockBiomeView, mutable);
+                q = c_33359539.m_10124187(blockState6, blockBiomeView, mutable);
             }
 
             float t;
@@ -746,8 +717,8 @@ public class BlockModelRenderer {
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[0]).move(adjacencyData.corners[3]);
                 BlockState blockState7 = blockBiomeView.getBlockState(mutable);
-                t = blockState7.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
-                u = BlockModelRenderer.getLightColor(blockState7, blockBiomeView, mutable);
+                t = c_33359539.m_49087650(blockState7, blockBiomeView, mutable);
+                u = c_33359539.m_10124187(blockState7, blockBiomeView, mutable);
             }
 
             float x;
@@ -758,8 +729,8 @@ public class BlockModelRenderer {
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[1]).move(adjacencyData.corners[2]);
                 BlockState blockState8 = blockBiomeView.getBlockState(mutable);
-                x = blockState8.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
-                y = BlockModelRenderer.getLightColor(blockState8, blockBiomeView, mutable);
+                x = c_33359539.m_49087650(blockState8, blockBiomeView, mutable);
+                y = c_33359539.m_10124187(blockState8, blockBiomeView, mutable);
             }
 
             float bb;
@@ -770,20 +741,20 @@ public class BlockModelRenderer {
             } else {
                 mutable.set(blockPos2).move(adjacencyData.corners[1]).move(adjacencyData.corners[3]);
                 BlockState blockState9 = blockBiomeView.getBlockState(mutable);
-                bb = blockState9.getAmbientOcclusionLightLevel(blockBiomeView, mutable);
-                cb = BlockModelRenderer.getLightColor(blockState9, blockBiomeView, mutable);
+                bb = c_33359539.m_49087650(blockState9, blockBiomeView, mutable);
+                cb = c_33359539.m_10124187(blockState9, blockBiomeView, mutable);
             }
 
-            int db = BlockModelRenderer.getLightColor(blockState, blockBiomeView, blockPos);
+            int db = c_33359539.m_10124187(blockState, blockBiomeView, blockPos);
             mutable.set(blockPos).move(direction);
             BlockState blockState10 = blockBiomeView.getBlockState(mutable);
             if (bitSet.get(0) || !blockState10.isSolidRender(blockBiomeView, mutable)) {
-                db = BlockModelRenderer.getLightColor(blockState10, blockBiomeView, mutable);
+                db = c_33359539.m_10124187(blockState10, blockBiomeView, mutable);
             }
 
             float eb = bitSet.get(0)
-                ? blockBiomeView.getBlockState(blockPos2).getAmbientOcclusionLightLevel(blockBiomeView, blockPos2)
-                : blockBiomeView.getBlockState(blockPos).getAmbientOcclusionLightLevel(blockBiomeView, blockPos);
+                ? c_33359539.m_49087650(blockBiomeView.getBlockState(blockPos2), blockBiomeView, blockPos2)
+                : c_33359539.m_49087650(blockBiomeView.getBlockState(blockPos), blockBiomeView, blockPos);
             BlockModelRenderer.AmbientVertexRemap ambientVertexRemap = BlockModelRenderer.AmbientVertexRemap.byDirection(direction);
             if (bitSet.get(1) && adjacencyData.nonCubicWeight) {
                 float jb = (m + f + t + eb) * 0.25F;
@@ -888,6 +859,82 @@ public class BlockModelRenderer {
 
         public static BlockModelRenderer.AmbientVertexRemap byDirection(Direction direction) {
             return ALL[direction.getId()];
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class C_33359539 {
+        private boolean f_28252228;
+        private final Object2IntLinkedOpenHashMap<BlockPos> f_17632187 = Utils.make(() -> {
+            Object2IntLinkedOpenHashMap<BlockPos> object2IntLinkedOpenHashMap = new Object2IntLinkedOpenHashMap<BlockPos>(50, 0.25F) {
+                @Override
+                protected void rehash(int i) {
+                }
+            };
+            object2IntLinkedOpenHashMap.defaultReturnValue(Integer.MAX_VALUE);
+            return object2IntLinkedOpenHashMap;
+        });
+        private final Object2FloatLinkedOpenHashMap<BlockPos> f_81835098 = Utils.make(() -> {
+            Object2FloatLinkedOpenHashMap<BlockPos> object2FloatLinkedOpenHashMap = new Object2FloatLinkedOpenHashMap<BlockPos>(50, 0.25F) {
+                @Override
+                protected void rehash(int i) {
+                }
+            };
+            object2FloatLinkedOpenHashMap.defaultReturnValue(Float.NaN);
+            return object2FloatLinkedOpenHashMap;
+        });
+
+        private C_33359539() {
+        }
+
+        public void m_36032002() {
+            this.f_28252228 = true;
+        }
+
+        public void m_05811423() {
+            this.f_28252228 = false;
+            this.f_17632187.clear();
+            this.f_81835098.clear();
+        }
+
+        public int m_10124187(BlockState blockState, BlockBiomeView blockBiomeView, BlockPos blockPos) {
+            if (this.f_28252228) {
+                int i = this.f_17632187.getInt(blockPos);
+                if (i != Integer.MAX_VALUE) {
+                    return i;
+                }
+            }
+
+            int j = blockState.getLightColor(blockBiomeView, blockPos);
+            if (this.f_28252228) {
+                if (this.f_17632187.size() == 50) {
+                    this.f_17632187.removeFirstInt();
+                }
+
+                this.f_17632187.put(blockPos.immutable(), j);
+            }
+
+            return j;
+        }
+
+        public float m_49087650(BlockState blockState, BlockBiomeView blockBiomeView, BlockPos blockPos) {
+            if (this.f_28252228) {
+                float f = this.f_81835098.getFloat(blockPos);
+                if (!Float.isNaN(f)) {
+                    return f;
+                }
+            }
+
+            float g = blockState.getAmbientOcclusionLightLevel(blockBiomeView, blockPos);
+            if (this.f_28252228) {
+                if (this.f_81835098.size() == 50) {
+                    this.f_81835098.removeFirstFloat();
+                }
+
+                this.f_81835098.put(blockPos.immutable(), g);
+            }
+
+            return g;
         }
     }
 

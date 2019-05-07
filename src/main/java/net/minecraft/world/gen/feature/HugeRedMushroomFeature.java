@@ -8,14 +8,15 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.MushroomBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.unmapped.C_03547600;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
 
-public class HugeRedMushroomFeature extends Feature<FlowerConfiguration> {
-    public HugeRedMushroomFeature(Function<Dynamic<?>, ? extends FlowerConfiguration> function) {
+public class HugeRedMushroomFeature extends Feature<C_03547600> {
+    public HugeRedMushroomFeature(Function<Dynamic<?>, ? extends C_03547600> function) {
         super(function);
     }
 
@@ -24,7 +25,7 @@ public class HugeRedMushroomFeature extends Feature<FlowerConfiguration> {
         AbstractChunkGenerator<? extends BaseChunkGeneratorSettings> abstractChunkGenerator,
         Random random,
         BlockPos blockPos,
-        FlowerConfiguration flowerConfiguration
+        C_03547600 c_03547600
     ) {
         int i = random.nextInt(3) + 4;
         if (random.nextInt(12) == 0) {
@@ -95,7 +96,11 @@ public class HugeRedMushroomFeature extends Feature<FlowerConfiguration> {
             for (int t = 0; t < i; t++) {
                 mutable.set(blockPos).move(Direction.UP, t);
                 if (!worldAccess.getBlockState(mutable).isSolidRender(worldAccess, mutable)) {
-                    this.setBlockState(worldAccess, mutable, blockState3);
+                    if (c_03547600.f_84164815) {
+                        worldAccess.setBlockState(mutable, blockState3, 3);
+                    } else {
+                        this.setBlockState(worldAccess, mutable, blockState3);
+                    }
                 }
             }
 

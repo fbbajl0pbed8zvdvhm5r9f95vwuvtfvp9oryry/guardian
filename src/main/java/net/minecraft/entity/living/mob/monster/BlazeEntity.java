@@ -240,7 +240,7 @@ public class BlazeEntity extends MonsterEntity {
 
                     if (this.step > 1) {
                         float h = MathHelper.sqrt(MathHelper.sqrt(d)) * 0.5F;
-                        this.blaze.world.m_92696259(null, 1018, new BlockPos((int)this.blaze.x, (int)this.blaze.y, (int)this.blaze.z), 0);
+                        this.blaze.world.m_92696259(null, 1018, new BlockPos(this.blaze), 0);
 
                         for (int i = 0; i < 1; i++) {
                             SmallFireballEntity smallFireballEntity = new SmallFireballEntity(

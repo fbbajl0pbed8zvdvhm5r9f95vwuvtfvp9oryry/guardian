@@ -1,5 +1,8 @@
 package net.minecraft.block;
 
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
 import java.util.Collections;
 import java.util.List;
@@ -80,6 +83,14 @@ public class Block implements ItemLike {
     private static final Direction[] UPDATE_SHAPE_ORDER = new Direction[]{
         Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP
     };
+    private static final LoadingCache<VoxelShape, Boolean> f_66983806 = CacheBuilder.newBuilder()
+        .maximumSize(512L)
+        .weakKeys()
+        .build(new CacheLoader<VoxelShape, Boolean>() {
+            public Boolean load(VoxelShape voxelShape) {
+                return !VoxelShapes.overlap(VoxelShapes.block(), voxelShape, BooleanOp.NOT_EQUALS);
+            }
+        });
     private static final VoxelShape f_74398438 = VoxelShapes.join(VoxelShapes.block(), block(2.0, 0.0, 2.0, 14.0, 16.0, 14.0), BooleanOp.ONLY_FIRST);
     private static final VoxelShape f_15659838 = block(6.0, 0.0, 6.0, 10.0, 10.0, 10.0);
     protected final int light;
@@ -389,13 +400,13 @@ public class Block implements ItemLike {
     public static boolean m_18288584(BlockView blockView, BlockPos blockPos) {
         BlockState blockState = blockView.getBlockState(blockPos);
         return !blockState.is(BlockTags.LEAVES)
-            && !VoxelShapes.overlap(blockState.getCollisionShape(blockView, blockPos).getFaceShape(Direction.UP), f_74398438, BooleanOp.ONLY_SECOND);
+            && !VoxelShapes.overlap(blockState.getCollisionShape(blockView, blockPos).m_67423623(Direction.UP), f_74398438, BooleanOp.ONLY_SECOND);
     }
 
     public static boolean m_30289923(WorldView worldView, BlockPos blockPos, Direction direction) {
         BlockState blockState = worldView.getBlockState(blockPos);
         return !blockState.is(BlockTags.LEAVES)
-            && !VoxelShapes.overlap(blockState.getCollisionShape(worldView, blockPos).getFaceShape(direction), f_15659838, BooleanOp.ONLY_SECOND);
+            && !VoxelShapes.overlap(blockState.getCollisionShape(worldView, blockPos).m_67423623(direction), f_15659838, BooleanOp.ONLY_SECOND);
     }
 
     public static boolean m_32626984(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
@@ -403,12 +414,12 @@ public class Block implements ItemLike {
     }
 
     public static boolean isFaceFull(VoxelShape voxelShape, Direction direction) {
-        VoxelShape voxelShape2 = voxelShape.getFaceShape(direction);
+        VoxelShape voxelShape2 = voxelShape.m_67423623(direction);
         return isShapeFullBlock(voxelShape2);
     }
 
     public static boolean isShapeFullBlock(VoxelShape voxelShape) {
-        return !VoxelShapes.overlap(VoxelShapes.block(), voxelShape, BooleanOp.NOT_EQUALS);
+        return f_66983806.getUnchecked(voxelShape);
     }
 
     @Deprecated

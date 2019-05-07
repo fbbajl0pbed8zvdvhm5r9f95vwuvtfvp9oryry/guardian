@@ -8,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.unmapped.C_97772630;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.gen.structure.StructureBox;
 
 public class BirchTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.BIRCH_LOG.defaultState();
@@ -20,7 +21,7 @@ public class BirchTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, C_97772630 c_97772630, Random random, BlockPos blockPos) {
+    public boolean doPlace(Set<BlockPos> set, C_97772630 c_97772630, Random random, BlockPos blockPos, StructureBox structureBox) {
         int i = random.nextInt(3) + 5;
         if (this.tall) {
             i += random.nextInt(7);
@@ -70,7 +71,7 @@ public class BirchTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                             if (Math.abs(r) != p || Math.abs(t) != p || random.nextInt(2) != 0 && o != 0) {
                                 BlockPos blockPos2 = new BlockPos(q, n, s);
                                 if (m_97620912(c_97772630, blockPos2)) {
-                                    this.setBlockState(c_97772630, blockPos2, LEAVES);
+                                    this.setBlockState(set, c_97772630, blockPos2, LEAVES, structureBox);
                                 }
                             }
                         }
@@ -79,7 +80,7 @@ public class BirchTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
 
                 for (int u = 0; u < i; u++) {
                     if (m_97620912(c_97772630, blockPos.up(u))) {
-                        this.setBlockState(set, c_97772630, blockPos.up(u), LOG);
+                        this.setBlockState(set, c_97772630, blockPos.up(u), LOG, structureBox);
                     }
                 }
 

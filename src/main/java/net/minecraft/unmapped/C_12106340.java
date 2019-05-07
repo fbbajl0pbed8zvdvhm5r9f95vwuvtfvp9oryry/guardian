@@ -60,7 +60,7 @@ public class C_12106340 {
     }
 
     static C_12106340 m_36215617(String string, C_99937716 c_99937716, ImmutableSet<Item> immutableSet, ImmutableSet<Block> immutableSet2) {
-        return Registry.register(Registry.f_54084131, new Identifier(string), new C_12106340(string, c_99937716, immutableSet, immutableSet2));
+        return Registry.register(Registry.VILLAGER_PROFESSION, new Identifier(string), new C_12106340(string, c_99937716, immutableSet, immutableSet2));
     }
 }
 

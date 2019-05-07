@@ -1,9 +1,7 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
+import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
-import java.util.Set;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -15,18 +13,14 @@ public class C_19240402 extends C_87953623<LivingEntity> {
     private Optional<BlockPos> f_73302353 = Optional.empty();
 
     public C_19240402(int i, float f, int j) {
+        super(
+            ImmutableMap.of(
+                C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT, C_72847347.HOME, C_10635490.REGISTERED, C_72847347.HIDING_PLACE, C_10635490.REGISTERED
+            )
+        );
         this.f_02278279 = i;
         this.f_98916328 = f;
         this.f_48814489 = j;
-    }
-
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(
-            Pair.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT),
-            Pair.of(C_72847347.HOME, C_10635490.REGISTERED),
-            Pair.of(C_72847347.HIDING_PLACE, C_10635490.REGISTERED)
-        );
     }
 
     @Override

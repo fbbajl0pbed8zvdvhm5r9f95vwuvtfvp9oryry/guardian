@@ -150,29 +150,18 @@ public class C_48904445 extends C_60041178<C_48904445.C_64117059> {
             return chunkNibbleStorage;
         }
 
-        if (!this.m_97771809(l)) {
-            return new ChunkNibbleStorage();
-        }
-
         long m = SectionPos.offset(l, Direction.UP);
         int i = this.f_28246201.f_68260670.get(SectionPos.m_66878152(l));
+        if (i != this.f_28246201.f_87594517 && SectionPos.parseY(m) < i) {
+            ChunkNibbleStorage chunkNibbleStorage2;
+            while ((chunkNibbleStorage2 = this.m_46496608(m, true)) == null) {
+                m = SectionPos.offset(m, Direction.UP);
+            }
 
-        while (i != this.f_28246201.f_87594517 && SectionPos.parseY(m) < i && !this.m_01360377(m)) {
-            m = SectionPos.offset(m, Direction.UP);
-        }
-
-        ChunkNibbleStorage chunkNibbleStorage2 = this.f_28246201.m_68975363(m);
-        if (chunkNibbleStorage2 != null) {
             return new ChunkNibbleStorage(new C_20141282(chunkNibbleStorage2, 0).getData());
-        }
-
-        if (this.f_32982099.contains(SectionPos.toLong(SectionPos.parseX(l), i - 1, SectionPos.parseZ(l)))) {
+        } else {
             return new ChunkNibbleStorage();
         }
-
-        ChunkNibbleStorage chunkNibbleStorage3 = new ChunkNibbleStorage();
-        Arrays.fill(chunkNibbleStorage3.getData(), (byte)-1);
-        return chunkNibbleStorage3;
     }
 
     @Override

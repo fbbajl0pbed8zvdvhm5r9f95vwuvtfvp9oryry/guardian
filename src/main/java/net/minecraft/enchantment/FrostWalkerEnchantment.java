@@ -48,8 +48,7 @@ public class FrostWalkerEnchantment extends Enchantment {
                             && blockState.canSurvive(world, blockPos2)
                             && world.canBuildIn(blockState, blockPos2, C_76113457.m_79502571())) {
                             world.setBlockState(blockPos2, blockState);
-                            world.getBlockTicks()
-                                .scheduleTick(blockPos2.immutable(), Blocks.FROSTED_ICE, MathHelper.nextInt(livingEntity.getRandom(), 60, 120));
+                            world.getBlockTicks().scheduleTick(blockPos2, Blocks.FROSTED_ICE, MathHelper.nextInt(livingEntity.getRandom(), 60, 120));
                         }
                     }
                 }

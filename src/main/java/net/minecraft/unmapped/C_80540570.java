@@ -1,13 +1,11 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import com.mojang.datafixers.util.Pair;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.entity.ai.TargetFinder;
@@ -18,13 +16,18 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 public class C_80540570 extends C_87953623<PathFinderMobEntity> {
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(
-            Pair.of(C_72847347.VISIBLE_VILLAGER_BABIES, C_10635490.VALUE_PRESENT),
-            Pair.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT),
-            Pair.of(C_72847347.LOOK_TARGET, C_10635490.REGISTERED),
-            Pair.of(C_72847347.INTERACTION_TARGET, C_10635490.REGISTERED)
+    public C_80540570() {
+        super(
+            ImmutableMap.of(
+                C_72847347.VISIBLE_VILLAGER_BABIES,
+                C_10635490.VALUE_PRESENT,
+                C_72847347.WALK_TARGET,
+                C_10635490.VALUE_ABSENT,
+                C_72847347.LOOK_TARGET,
+                C_10635490.REGISTERED,
+                C_72847347.INTERACTION_TARGET,
+                C_10635490.REGISTERED
+            )
         );
     }
 

@@ -21,6 +21,7 @@ public class CustomPayloadS2CPacket implements Packet<ClientPlayPacketHandler> {
     public static final Identifier f_21380044 = new Identifier("debug/village_sections");
     public static final Identifier f_68345230 = new Identifier("debug/goal_selector");
     public static final Identifier f_08572583 = new Identifier("debug/brain");
+    public static final Identifier f_33343712 = new Identifier("debug/raids");
     private Identifier channel;
     private PacketByteBuf data;
 

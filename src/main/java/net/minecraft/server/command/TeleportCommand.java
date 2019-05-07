@@ -154,7 +154,7 @@ public class TeleportCommand {
             teleport(
                 commandSourceStack,
                 entity2,
-                commandSourceStack.getWorld(),
+                (ServerWorld)entity.world,
                 entity.x,
                 entity.y,
                 entity.z,

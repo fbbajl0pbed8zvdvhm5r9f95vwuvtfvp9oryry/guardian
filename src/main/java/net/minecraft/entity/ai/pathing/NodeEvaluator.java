@@ -5,9 +5,10 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldView;
 
 public abstract class NodeEvaluator {
-    protected BlockView world;
+    protected WorldView world;
     protected MobEntity mob;
     protected final Int2ObjectMap<PathNode> nodes = new Int2ObjectOpenHashMap<>();
     protected int entityWidth;
@@ -17,8 +18,8 @@ public abstract class NodeEvaluator {
     protected boolean canOpenDoors;
     protected boolean canFloat;
 
-    public void prepare(BlockView blockView, MobEntity mobEntity) {
-        this.world = blockView;
+    public void prepare(WorldView worldView, MobEntity mobEntity) {
+        this.world = worldView;
         this.mob = mobEntity;
         this.nodes.clear();
         this.entityWidth = MathHelper.floor(mobEntity.m_64705399() + 1.0F);
@@ -39,7 +40,7 @@ public abstract class NodeEvaluator {
 
     public abstract PathNode getTarget(double d, double e, double f);
 
-    public abstract int getNeighbors(PathNode[] pathNodes, PathNode pathNode, PathNode pathNode2, float f);
+    public abstract int getNeighbors(PathNode[] pathNodes, PathNode pathNode);
 
     public abstract PathBlockingType getBlockingType(
         BlockView blockView, int i, int j, int k, MobEntity mobEntity, int l, int m, int n, boolean bl, boolean bl2

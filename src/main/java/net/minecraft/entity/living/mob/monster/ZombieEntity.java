@@ -243,7 +243,7 @@ public class ZombieEntity extends MonsterEntity {
 
     protected void convertInWater() {
         this.convertTo(EntityType.DROWNED);
-        this.world.m_92696259(null, 1040, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
+        this.world.m_92696259(null, 1040, new BlockPos(this), 0);
     }
 
     protected void convertTo(EntityType<? extends ZombieEntity> entityType) {

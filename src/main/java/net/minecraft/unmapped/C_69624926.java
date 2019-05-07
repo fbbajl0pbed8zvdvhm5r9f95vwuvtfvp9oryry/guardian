@@ -1,9 +1,7 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
+import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
-import java.util.Set;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -13,12 +11,7 @@ public class C_69624926 extends C_87953623<VillagerEntity> {
     private long f_66050413;
 
     public C_69624926() {
-        super(350, 350);
-    }
-
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.BREED_TARGET, C_10635490.VALUE_PRESENT), Pair.of(C_72847347.VISIBLE_MOBS, C_10635490.VALUE_PRESENT));
+        super(ImmutableMap.of(C_72847347.BREED_TARGET, C_10635490.VALUE_PRESENT, C_72847347.VISIBLE_MOBS, C_10635490.VALUE_PRESENT), 350, 350);
     }
 
     protected boolean m_47693488(ServerWorld serverWorld, VillagerEntity villagerEntity) {

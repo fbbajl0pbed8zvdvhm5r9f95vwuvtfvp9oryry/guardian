@@ -22,6 +22,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.Utils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -108,9 +109,10 @@ public class TagCollection<T> {
                                         resource.getSourceName()
                                     );
                                 } else {
-                                    Tag.Builder<T> builder = map.getOrDefault(identifier2, Tag.Builder.create());
-                                    builder.add(this.getter, jsonObject);
-                                    map.put(identifier2, builder);
+                                    map.computeIfAbsent(
+                                            identifier2, identifierx -> Utils.make(Tag.Builder.create(), builder -> builder.setOrdered(this.ordered))
+                                        )
+                                        .add(this.getter, jsonObject);
                                 }
                             } catch (IOException | RuntimeException exception) {
                                 LOGGER.error(
@@ -163,7 +165,7 @@ public class TagCollection<T> {
         }
 
         for (Entry<Identifier, Tag.Builder<T>> entry3 : map.entrySet()) {
-            this.add(entry3.getValue().setOrdered(this.ordered).build(entry3.getKey()));
+            this.add(entry3.getValue().build(entry3.getKey()));
         }
     }
 

@@ -1,19 +1,12 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
-import java.util.Set;
+import com.google.common.collect.ImmutableMap;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.server.world.ServerWorld;
 
 public class C_58348797 extends C_87953623<MobEntity> {
     public C_58348797(int i, int j) {
-        super(i, j);
-    }
-
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.LOOK_TARGET, C_10635490.VALUE_PRESENT));
+        super(ImmutableMap.of(C_72847347.LOOK_TARGET, C_10635490.VALUE_PRESENT), i, j);
     }
 
     protected boolean m_33510557(ServerWorld serverWorld, MobEntity mobEntity, long l) {

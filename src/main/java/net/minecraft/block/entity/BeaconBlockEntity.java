@@ -134,7 +134,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
                     this.f_57792370.add(beamSection);
                 }
             } else {
-                if (blockState.getOpacity(this.world, blockPos) >= 15 && block != Blocks.BEDROCK) {
+                if (beamSection == null || blockState.getOpacity(this.world, blockPos) >= 15 && block != Blocks.BEDROCK) {
                     this.f_57792370.clear();
                     this.f_54808551 = l;
                     break;
@@ -283,6 +283,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
         super.writeNbt(nbtCompound);
         nbtCompound.putInt("Primary", StatusEffect.getId(this.primaryEffect));
         nbtCompound.putInt("Secondary", StatusEffect.getId(this.secondaryEffect));
+        nbtCompound.putInt("Levels", this.levels);
         if (this.customName != null) {
             nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
         }

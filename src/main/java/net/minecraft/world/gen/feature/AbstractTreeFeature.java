@@ -10,6 +10,8 @@ import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.BitSetVoxelSet;
+import net.minecraft.block.shape.VoxelSet;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.state.property.Properties;
 import net.minecraft.tag.BlockTags;
@@ -22,6 +24,8 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.BaseChunkGeneratorSettings;
+import net.minecraft.world.gen.structure.StructureBox;
+import net.minecraft.world.gen.structure.template.StructureTemplate;
 
 public abstract class AbstractTreeFeature<T extends Configuration> extends Feature<T> {
     public AbstractTreeFeature(Function<Dynamic<?>, ? extends T> function, boolean bl) {
@@ -96,8 +100,9 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
         this.doSetBlockState(modifiableWorld, blockPos, blockState);
     }
 
-    protected final void setBlockState(Set<BlockPos> set, ModifiableWorld modifiableWorld, BlockPos blockPos, BlockState blockState) {
+    protected final void setBlockState(Set<BlockPos> set, ModifiableWorld modifiableWorld, BlockPos blockPos, BlockState blockState, StructureBox structureBox) {
         this.doSetBlockState(modifiableWorld, blockPos, blockState);
+        structureBox.union(new StructureBox(blockPos, blockPos));
         if (BlockTags.LOGS.contains(blockState.getBlock())) {
             set.add(blockPos.immutable());
         }
@@ -120,7 +125,12 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
         T configuration
     ) {
         Set<BlockPos> set = Sets.newHashSet();
-        boolean bl = this.doPlace(set, worldAccess, random, blockPos);
+        StructureBox structureBox = StructureBox.infinite();
+        boolean bl = this.doPlace(set, worldAccess, random, blockPos, structureBox);
+        if (structureBox.minX > structureBox.maxX) {
+            return false;
+        }
+
         List<Set<BlockPos>> list = Lists.newArrayList();
         int i = 6;
 
@@ -128,9 +138,17 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
             list.add(Sets.newHashSet());
         }
 
+        VoxelSet voxelSet = new BitSetVoxelSet(structureBox.getSpanX(), structureBox.getSpanY(), structureBox.getSpanZ());
+
         try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             if (bl && !set.isEmpty()) {
                 for (BlockPos blockPos2 : Lists.newArrayList(set)) {
+                    if (structureBox.contains(blockPos2)) {
+                        voxelSet.set(
+                            blockPos2.getX() - structureBox.minX, blockPos2.getY() - structureBox.minY, blockPos2.getZ() - structureBox.minZ, true, true
+                        );
+                    }
+
                     for (Direction direction : Direction.values()) {
                         pooledMutable.set(blockPos2).move(direction);
                         if (!set.contains(pooledMutable)) {
@@ -138,6 +156,15 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
                             if (blockState.m_32529332(Properties.DISTANCE)) {
                                 list.get(0).add(pooledMutable.immutable());
                                 this.doSetBlockState(worldAccess, pooledMutable, blockState.set(Properties.DISTANCE, 1));
+                                if (structureBox.contains(pooledMutable)) {
+                                    voxelSet.set(
+                                        pooledMutable.getX() - structureBox.minX,
+                                        pooledMutable.getY() - structureBox.minY,
+                                        pooledMutable.getZ() - structureBox.minZ,
+                                        true,
+                                        true
+                                    );
+                                }
                             }
                         }
                     }
@@ -149,6 +176,12 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
                 Set<BlockPos> set3 = list.get(k);
 
                 for (BlockPos blockPos3 : set2) {
+                    if (structureBox.contains(blockPos3)) {
+                        voxelSet.set(
+                            blockPos3.getX() - structureBox.minX, blockPos3.getY() - structureBox.minY, blockPos3.getZ() - structureBox.minZ, true, true
+                        );
+                    }
+
                     for (Direction direction2 : Direction.values()) {
                         pooledMutable.set(blockPos3).move(direction2);
                         if (!set2.contains(pooledMutable) && !set3.contains(pooledMutable)) {
@@ -158,6 +191,16 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
                                 if (l > k + 1) {
                                     BlockState blockState3 = blockState2.set(Properties.DISTANCE, k + 1);
                                     this.doSetBlockState(worldAccess, pooledMutable, blockState3);
+                                    if (structureBox.contains(pooledMutable)) {
+                                        voxelSet.set(
+                                            pooledMutable.getX() - structureBox.minX,
+                                            pooledMutable.getY() - structureBox.minY,
+                                            pooledMutable.getZ() - structureBox.minZ,
+                                            true,
+                                            true
+                                        );
+                                    }
+
                                     set3.add(pooledMutable.immutable());
                                 }
                             }
@@ -167,9 +210,10 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
             }
         }
 
+        StructureTemplate.m_45089684(worldAccess, 3, voxelSet, structureBox.minX, structureBox.minY, structureBox.minZ);
         return bl;
     }
 
-    protected abstract boolean doPlace(Set<BlockPos> set, C_97772630 c_97772630, Random random, BlockPos blockPos);
+    protected abstract boolean doPlace(Set<BlockPos> set, C_97772630 c_97772630, Random random, BlockPos blockPos, StructureBox structureBox);
 }
 

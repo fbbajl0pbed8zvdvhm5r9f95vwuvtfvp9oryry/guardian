@@ -1,8 +1,6 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
-import java.util.Set;
+import com.google.common.collect.ImmutableMap;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 
@@ -11,13 +9,9 @@ public class C_89296359 extends C_87953623<LivingEntity> {
     private final int f_99559369;
 
     public C_89296359(float f, int i) {
+        super(ImmutableMap.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT, C_72847347.LOOK_TARGET, C_10635490.VALUE_PRESENT));
         this.f_78601666 = f;
         this.f_99559369 = i;
-    }
-
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT), Pair.of(C_72847347.LOOK_TARGET, C_10635490.VALUE_PRESENT));
     }
 
     @Override

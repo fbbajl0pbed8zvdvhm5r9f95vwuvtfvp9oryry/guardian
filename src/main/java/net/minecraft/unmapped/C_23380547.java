@@ -1,9 +1,7 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
+import com.google.common.collect.ImmutableMap;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
@@ -16,6 +14,16 @@ public class C_23380547 extends C_87953623<LivingEntity> {
     private final Predicate<LivingEntity> f_61090352;
 
     public C_23380547(EntityType<?> entityType, int i, Predicate<LivingEntity> predicate, Predicate<LivingEntity> predicate2) {
+        super(
+            ImmutableMap.of(
+                C_72847347.LOOK_TARGET,
+                C_10635490.REGISTERED,
+                C_72847347.INTERACTION_TARGET,
+                C_10635490.VALUE_ABSENT,
+                C_72847347.VISIBLE_MOBS,
+                C_10635490.VALUE_PRESENT
+            )
+        );
         this.f_29571933 = entityType;
         this.f_18402543 = i * i;
         this.f_51068833 = predicate2;
@@ -24,15 +32,6 @@ public class C_23380547 extends C_87953623<LivingEntity> {
 
     public C_23380547(EntityType<?> entityType, int i) {
         this(entityType, i, livingEntity -> true, livingEntity -> true);
-    }
-
-    @Override
-    public Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(
-            Pair.of(C_72847347.LOOK_TARGET, C_10635490.REGISTERED),
-            Pair.of(C_72847347.INTERACTION_TARGET, C_10635490.VALUE_ABSENT),
-            Pair.of(C_72847347.VISIBLE_MOBS, C_10635490.VALUE_PRESENT)
-        );
     }
 
     @Override

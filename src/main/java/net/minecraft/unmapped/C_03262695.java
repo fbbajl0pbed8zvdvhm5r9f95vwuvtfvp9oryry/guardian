@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.Registry;
 
 public class C_03262695 {
@@ -29,7 +28,7 @@ public class C_03262695 {
     private final Map<C_39532271, C_34292371> f_45941174 = Maps.newHashMap();
 
     protected static C_62243747 m_67625691(String string) {
-        C_03262695 c_03262695 = Registry.f_27488096.m_30368144(new Identifier(string), new C_03262695());
+        C_03262695 c_03262695 = Registry.register(Registry.SCHEDULE, string, new C_03262695());
         return new C_62243747(c_03262695);
     }
 

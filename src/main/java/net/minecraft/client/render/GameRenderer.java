@@ -507,7 +507,7 @@ public class GameRenderer implements AutoCloseable, C_75610005 {
             && this.minecraft.options.pauseOnUnfocus
             && (!this.minecraft.options.touchscreen || !this.minecraft.mouseHandler.isRightPressed())) {
             if (Utils.getTimeMillis() - this.lastWorldRenderTime > 500L) {
-                this.minecraft.pauseGame();
+                this.minecraft.m_83094703(false);
             }
         } else {
             this.lastWorldRenderTime = Utils.getTimeMillis();

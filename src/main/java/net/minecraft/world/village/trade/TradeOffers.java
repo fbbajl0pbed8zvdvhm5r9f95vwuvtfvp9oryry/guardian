@@ -41,7 +41,7 @@ public class TradeOffers extends ArrayList<TradeOffer> {
 
         for (int i = 0; i < this.size(); i++) {
             TradeOffer tradeOffer = this.get(i);
-            packetByteBuf.writeItem(tradeOffer.m_41068099());
+            packetByteBuf.writeItem(tradeOffer.getPrimaryPayment());
             packetByteBuf.writeItem(tradeOffer.getResult());
             ItemStack itemStack = tradeOffer.getSecondaryPayment();
             packetByteBuf.writeBoolean(!itemStack.isEmpty());

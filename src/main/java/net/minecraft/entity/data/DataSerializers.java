@@ -255,14 +255,16 @@ public class DataSerializers {
     };
     public static final DataSerializer<C_56505508> f_86631518 = new DataSerializer<C_56505508>() {
         public void write(PacketByteBuf packetByteBuf, C_56505508 c_56505508) {
-            packetByteBuf.writeVarInt(Registry.f_64742964.getId(c_56505508.m_46248067()));
-            packetByteBuf.writeVarInt(Registry.f_54084131.getId(c_56505508.m_90064816()));
+            packetByteBuf.writeVarInt(Registry.VILLAGER_TYPE.getId(c_56505508.m_46248067()));
+            packetByteBuf.writeVarInt(Registry.VILLAGER_PROFESSION.getId(c_56505508.m_90064816()));
             packetByteBuf.writeVarInt(c_56505508.m_10860073());
         }
 
         public C_56505508 read(PacketByteBuf packetByteBuf) {
             return new C_56505508(
-                Registry.f_64742964.get(packetByteBuf.readVarInt()), Registry.f_54084131.get(packetByteBuf.readVarInt()), packetByteBuf.readVarInt()
+                Registry.VILLAGER_TYPE.get(packetByteBuf.readVarInt()),
+                Registry.VILLAGER_PROFESSION.get(packetByteBuf.readVarInt()),
+                packetByteBuf.readVarInt()
             );
         }
 

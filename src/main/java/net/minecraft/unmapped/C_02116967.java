@@ -70,17 +70,33 @@ public class C_02116967 extends LlamaEntity {
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        if (this.f_24214211 > 0 && --this.f_24214211 == 0 && this.getLeashHolder() instanceof C_19852238) {
-            C_19852238 c_19852238 = (C_19852238)this.getLeashHolder();
-            int i = c_19852238.m_14333125();
-            if (i - 1 > 0) {
-                this.f_24214211 = i - 1;
-            } else {
+    public void mobTick() {
+        super.mobTick();
+        if (!this.world.isClient) {
+            this.m_28265058();
+        }
+    }
+
+    private void m_28265058() {
+        if (this.m_93950059()) {
+            this.f_24214211 = this.m_55909396() ? ((C_19852238)this.getLeashHolder()).m_14333125() - 1 : this.f_24214211 - 1;
+            if (this.f_24214211 <= 0) {
+                this.detachLeash(true, false);
                 this.remove();
             }
         }
+    }
+
+    private boolean m_93950059() {
+        return !this.isTame() && !this.m_19401532() && !this.hasPlayerRider();
+    }
+
+    private boolean m_55909396() {
+        return this.getLeashHolder() instanceof C_19852238;
+    }
+
+    private boolean m_19401532() {
+        return this.isLeashed() && !this.m_55909396();
     }
 
     @Nullable

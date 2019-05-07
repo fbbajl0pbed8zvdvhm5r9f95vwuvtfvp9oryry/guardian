@@ -33,8 +33,9 @@ public class FunctionManager implements C_75610005 {
     public static final int PATH_SUFFIX_LENGTH = ".mcfunction".length();
     private final MinecraftServer server;
     private final Map<Identifier, CommandFunction> customFunctions = Maps.newHashMap();
-    private final ArrayDeque<FunctionManager.QueuedCommand> queuedCommands = new ArrayDeque<>();
     private boolean isInFunction;
+    private final ArrayDeque<FunctionManager.QueuedCommand> queuedCommands = new ArrayDeque<>();
+    private final List<FunctionManager.QueuedCommand> f_93140242 = Lists.newArrayList();
     private final TagCollection<CommandFunction> tags = new TagCollection<>(this::get, "tags/functions", true, "function");
     private final List<CommandFunction> functions = Lists.newArrayList();
     private boolean loaded;
@@ -87,8 +88,8 @@ public class FunctionManager implements C_75610005 {
     public int run(CommandFunction commandFunction, CommandSourceStack commandSourceStack) {
         int i = this.getMaxCommandChainLength();
         if (this.isInFunction) {
-            if (this.queuedCommands.size() < i) {
-                this.queuedCommands.addFirst(new FunctionManager.QueuedCommand(this, commandSourceStack, new CommandFunction.FunctionEntry(commandFunction)));
+            if (this.queuedCommands.size() + this.f_93140242.size() < i) {
+                this.f_93140242.add(new FunctionManager.QueuedCommand(this, commandSourceStack, new CommandFunction.FunctionEntry(commandFunction)));
             }
 
             return 0;
@@ -107,6 +108,10 @@ public class FunctionManager implements C_75610005 {
                         FunctionManager.QueuedCommand queuedCommand = this.queuedCommands.removeFirst();
                         this.server.m_87981447().push(queuedCommand::toString);
                         queuedCommand.run(this.queuedCommands, i);
+                        if (!this.f_93140242.isEmpty()) {
+                            Lists.reverse(this.f_93140242).forEach(this.queuedCommands::addFirst);
+                            this.f_93140242.clear();
+                        }
                     } finally {
                         this.server.m_87981447().pop();
                     }
@@ -119,6 +124,7 @@ public class FunctionManager implements C_75610005 {
                 return j;
             } finally {
                 this.queuedCommands.clear();
+                this.f_93140242.clear();
                 this.isInFunction = false;
             }
         }

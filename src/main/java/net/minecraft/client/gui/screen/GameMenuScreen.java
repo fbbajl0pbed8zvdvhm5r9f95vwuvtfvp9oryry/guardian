@@ -13,12 +13,21 @@ import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public class GameMenuScreen extends Screen {
-    public GameMenuScreen() {
-        super(new TranslatableText("menu.game"));
+    private final boolean f_13722762;
+
+    public GameMenuScreen(boolean bl) {
+        super(bl ? new TranslatableText("menu.game") : new TranslatableText("menu.paused"));
+        this.f_13722762 = bl;
     }
 
     @Override
     protected void init() {
+        if (this.f_13722762) {
+            this.m_94028172();
+        }
+    }
+
+    private void m_94028172() {
         int i = -16;
         int j = 98;
         this.addButton(new C_01559903(this.width / 2 - 102, this.height / 4 + 24 + -16, 204, 20, I18n.translate("menu.returnToGame"), c_01559903x -> {
@@ -133,8 +142,13 @@ public class GameMenuScreen extends Screen {
 
     @Override
     public void render(int i, int j, float f) {
-        this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.f_89436361.getFormattedString(), this.width / 2, 40, 16777215);
+        if (this.f_13722762) {
+            this.renderBackground();
+            this.drawCenteredString(this.textRenderer, this.f_89436361.getFormattedString(), this.width / 2, 40, 16777215);
+        } else {
+            this.drawCenteredString(this.textRenderer, this.f_89436361.getFormattedString(), this.width / 2, 10, 16777215);
+        }
+
         super.render(i, j, f);
     }
 }

@@ -1,26 +1,21 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
+import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import java.util.Random;
-import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.chunk.HeightMap;
 
 public class C_61403009 extends C_87953623<LivingEntity> {
     private final float f_62398505;
 
     public C_61403009(float f) {
+        super(ImmutableMap.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT));
         this.f_62398505 = f;
-    }
-
-    @Override
-    protected Set<Pair<C_72847347<?>, C_10635490>> m_29932944() {
-        return ImmutableSet.of(Pair.of(C_72847347.WALK_TARGET, C_10635490.VALUE_ABSENT));
     }
 
     @Override
@@ -43,12 +38,17 @@ public class C_61403009 extends C_87953623<LivingEntity> {
 
         for (int i = 0; i < 10; i++) {
             BlockPos blockPos2 = blockPos.add(random.nextInt(20) - 10, random.nextInt(6) - 3, random.nextInt(20) - 10);
-            if (serverWorld.hasSkyAccess(blockPos2)) {
+            if (m_29128903(serverWorld, livingEntity)) {
                 return new Vec3d(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
             }
         }
 
         return null;
+    }
+
+    public static boolean m_29128903(ServerWorld serverWorld, LivingEntity livingEntity) {
+        return serverWorld.hasSkyAccess(new BlockPos(livingEntity))
+            && serverWorld.getHeight(HeightMap.Type.MOTION_BLOCKING, new BlockPos(livingEntity)).getY() <= livingEntity.y;
     }
 }
 

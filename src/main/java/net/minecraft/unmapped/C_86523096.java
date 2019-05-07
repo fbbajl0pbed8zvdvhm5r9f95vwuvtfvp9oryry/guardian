@@ -28,7 +28,7 @@ public class C_86523096 implements C_32694969 {
     public <T> C_86523096(Dynamic<T> dynamic, Runnable runnable) {
         this(
             dynamic.get("pos").map(BlockPos::m_48640966).orElse(new BlockPos(0, 0, 0)),
-            Registry.f_08174034.getOrDefault(new Identifier(dynamic.get("type").asString(""))),
+            Registry.POINT_OF_INTEREST_TYPE.getOrDefault(new Identifier(dynamic.get("type").asString(""))),
             dynamic.get("free_tickets").asInt(0),
             runnable
         );
@@ -41,7 +41,7 @@ public class C_86523096 implements C_32694969 {
                 dynamicOps.createString("pos"),
                 this.f_66059657.m_66868116(dynamicOps),
                 dynamicOps.createString("type"),
-                dynamicOps.createString(Registry.f_08174034.getKey(this.f_26796115).toString()),
+                dynamicOps.createString(Registry.POINT_OF_INTEREST_TYPE.getKey(this.f_26796115).toString()),
                 dynamicOps.createString("free_tickets"),
                 dynamicOps.createInt(this.f_54054653)
             )

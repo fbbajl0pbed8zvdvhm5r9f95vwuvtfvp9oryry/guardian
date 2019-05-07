@@ -42,6 +42,7 @@ import net.minecraft.unmapped.C_33411697;
 import net.minecraft.unmapped.C_40419101;
 import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
@@ -227,7 +228,7 @@ public class EndermanEntity extends MonsterEntity {
         return this.teleportTo(d, e, f);
     }
 
-    protected boolean teleportTo(Entity entity) {
+    private boolean teleportTo(Entity entity) {
         Vec3d vec3d = new Vec3d(this.x - entity.x, this.getShape().minY + this.m_94915055() / 2.0F - entity.y + entity.getEyeHeight(), this.z - entity.z);
         vec3d = vec3d.normalize();
         double d = 16.0;
@@ -238,6 +239,16 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     private boolean teleportTo(double d, double e, double f) {
+        BlockPos.Mutable mutable = new BlockPos.Mutable(d, e, f);
+
+        while (mutable.getY() > 0 && !this.world.getBlockState(mutable).getMaterial().blocksMovement()) {
+            mutable.move(Direction.DOWN);
+        }
+
+        if (!this.world.getBlockState(mutable).getMaterial().blocksMovement()) {
+            return false;
+        }
+
         boolean bl = this.tryTeleport(d, e, f, true);
         if (bl) {
             this.world.playSound(null, this.lastX, this.lastY, this.lastZ, SoundEvents.ENTITY_ENDERMEN_TELEPORT, this.getSoundCategory(), 1.0F, 1.0F);

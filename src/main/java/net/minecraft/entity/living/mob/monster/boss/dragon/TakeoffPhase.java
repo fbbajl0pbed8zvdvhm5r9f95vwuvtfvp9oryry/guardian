@@ -21,7 +21,7 @@ public class TakeoffPhase extends AbstractEnderDragonPhaseInstance {
     public void serverTick() {
         if (!this.ticked && this.path != null) {
             BlockPos blockPos = this.dragon.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, EndExitPortalFeature.PORTAL_POS);
-            if (!blockPos.m_69706092(this.dragon.m_91583273(), 100.0)) {
+            if (!blockPos.m_69706092(this.dragon.m_91583273(), 10.0)) {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
             }
         } else {

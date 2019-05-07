@@ -10,6 +10,7 @@ import net.minecraft.unmapped.C_14120560;
 import net.minecraft.unmapped.C_97772630;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.gen.structure.StructureBox;
 
 public class DarkOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.DARK_OAK_LOG.defaultState();
@@ -20,7 +21,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration>
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, C_97772630 c_97772630, Random random, BlockPos blockPos) {
+    public boolean doPlace(Set<BlockPos> set, C_97772630 c_97772630, Random random, BlockPos blockPos, StructureBox structureBox) {
         int i = random.nextInt(3) + random.nextInt(2) + 6;
         int j = blockPos.getX();
         int k = blockPos.getY();
@@ -56,41 +57,41 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration>
                 int s = k + r;
                 BlockPos blockPos3 = new BlockPos(o, s, p);
                 if (m_97620912(c_97772630, blockPos3)) {
-                    this.placeLog(set, c_97772630, blockPos3);
-                    this.placeLog(set, c_97772630, blockPos3.east());
-                    this.placeLog(set, c_97772630, blockPos3.south());
-                    this.placeLog(set, c_97772630, blockPos3.east().south());
+                    this.placeLog(set, c_97772630, blockPos3, structureBox);
+                    this.placeLog(set, c_97772630, blockPos3.east(), structureBox);
+                    this.placeLog(set, c_97772630, blockPos3.south(), structureBox);
+                    this.placeLog(set, c_97772630, blockPos3.east().south(), structureBox);
                 }
             }
 
             for (int t = -2; t <= 0; t++) {
                 for (int u = -2; u <= 0; u++) {
                     int v = -1;
-                    this.placeLeaves(c_97772630, o + t, q + v, p + u);
-                    this.placeLeaves(c_97772630, 1 + o - t, q + v, p + u);
-                    this.placeLeaves(c_97772630, o + t, q + v, 1 + p - u);
-                    this.placeLeaves(c_97772630, 1 + o - t, q + v, 1 + p - u);
+                    this.placeLeaves(c_97772630, o + t, q + v, p + u, structureBox, set);
+                    this.placeLeaves(c_97772630, 1 + o - t, q + v, p + u, structureBox, set);
+                    this.placeLeaves(c_97772630, o + t, q + v, 1 + p - u, structureBox, set);
+                    this.placeLeaves(c_97772630, 1 + o - t, q + v, 1 + p - u, structureBox, set);
                     if ((t > -2 || u > -1) && (t != -1 || u != -2)) {
-                        int var28 = 1;
-                        this.placeLeaves(c_97772630, o + t, q + var28, p + u);
-                        this.placeLeaves(c_97772630, 1 + o - t, q + var28, p + u);
-                        this.placeLeaves(c_97772630, o + t, q + var28, 1 + p - u);
-                        this.placeLeaves(c_97772630, 1 + o - t, q + var28, 1 + p - u);
+                        int var29 = 1;
+                        this.placeLeaves(c_97772630, o + t, q + var29, p + u, structureBox, set);
+                        this.placeLeaves(c_97772630, 1 + o - t, q + var29, p + u, structureBox, set);
+                        this.placeLeaves(c_97772630, o + t, q + var29, 1 + p - u, structureBox, set);
+                        this.placeLeaves(c_97772630, 1 + o - t, q + var29, 1 + p - u, structureBox, set);
                     }
                 }
             }
 
             if (random.nextBoolean()) {
-                this.placeLeaves(c_97772630, o, q + 2, p);
-                this.placeLeaves(c_97772630, o + 1, q + 2, p);
-                this.placeLeaves(c_97772630, o + 1, q + 2, p + 1);
-                this.placeLeaves(c_97772630, o, q + 2, p + 1);
+                this.placeLeaves(c_97772630, o, q + 2, p, structureBox, set);
+                this.placeLeaves(c_97772630, o + 1, q + 2, p, structureBox, set);
+                this.placeLeaves(c_97772630, o + 1, q + 2, p + 1, structureBox, set);
+                this.placeLeaves(c_97772630, o, q + 2, p + 1, structureBox, set);
             }
 
             for (int w = -3; w <= 4; w++) {
                 for (int x = -3; x <= 4; x++) {
                     if ((w != -3 || x != -3) && (w != -3 || x != 4) && (w != 4 || x != -3) && (w != 4 || x != 4) && (Math.abs(w) < 3 || Math.abs(x) < 3)) {
-                        this.placeLeaves(c_97772630, o + w, q, p + x);
+                        this.placeLeaves(c_97772630, o + w, q, p + x, structureBox, set);
                     }
                 }
             }
@@ -101,19 +102,19 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration>
                         int ab = random.nextInt(3) + 2;
 
                         for (int bb = 0; bb < ab; bb++) {
-                            this.placeLog(set, c_97772630, new BlockPos(j + y, q - bb - 1, l + z));
+                            this.placeLog(set, c_97772630, new BlockPos(j + y, q - bb - 1, l + z), structureBox);
                         }
 
                         for (int cb = -1; cb <= 1; cb++) {
                             for (int db = -1; db <= 1; db++) {
-                                this.placeLeaves(c_97772630, o + y + cb, q, p + z + db);
+                                this.placeLeaves(c_97772630, o + y + cb, q, p + z + db, structureBox, set);
                             }
                         }
 
                         for (int eb = -2; eb <= 2; eb++) {
                             for (int fb = -2; fb <= 2; fb++) {
                                 if (Math.abs(eb) != 2 || Math.abs(fb) != 2) {
-                                    this.placeLeaves(c_97772630, o + y + eb, q - 1, p + z + fb);
+                                    this.placeLeaves(c_97772630, o + y + eb, q - 1, p + z + fb, structureBox, set);
                                 }
                             }
                         }
@@ -155,16 +156,16 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration>
         return true;
     }
 
-    private void placeLog(Set<BlockPos> set, C_97772630 c_97772630, BlockPos blockPos) {
+    private void placeLog(Set<BlockPos> set, C_97772630 c_97772630, BlockPos blockPos, StructureBox structureBox) {
         if (m_11495834(c_97772630, blockPos)) {
-            this.setBlockState(set, c_97772630, blockPos, LOG);
+            this.setBlockState(set, c_97772630, blockPos, LOG, structureBox);
         }
     }
 
-    private void placeLeaves(C_97772630 c_97772630, int i, int j, int k) {
+    private void placeLeaves(C_97772630 c_97772630, int i, int j, int k, StructureBox structureBox, Set<BlockPos> set) {
         BlockPos blockPos = new BlockPos(i, j, k);
         if (m_65628508(c_97772630, blockPos)) {
-            this.setBlockState(c_97772630, blockPos, LEAVES);
+            this.setBlockState(set, c_97772630, blockPos, LEAVES, structureBox);
         }
     }
 }

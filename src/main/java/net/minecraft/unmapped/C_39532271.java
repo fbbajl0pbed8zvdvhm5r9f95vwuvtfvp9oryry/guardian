@@ -1,6 +1,5 @@
 package net.minecraft.unmapped;
 
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.Registry;
 
 public class C_39532271 {
@@ -25,7 +24,7 @@ public class C_39532271 {
     }
 
     private static C_39532271 m_44143964(String string) {
-        return Registry.f_56092622.m_30368144(new Identifier(string), new C_39532271(string));
+        return Registry.register(Registry.ACTIVITY, string, new C_39532271(string));
     }
 
     @Override

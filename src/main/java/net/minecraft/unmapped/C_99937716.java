@@ -21,7 +21,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.registry.Registry;
 
 public class C_99937716 {
-    private static final Predicate<C_99937716> f_70098276 = c_99937716 -> Registry.f_54084131
+    private static final Predicate<C_99937716> f_70098276 = c_99937716 -> Registry.VILLAGER_PROFESSION
         .stream()
         .map(C_12106340::m_64651906)
         .collect(Collectors.toSet())
@@ -115,11 +115,11 @@ public class C_99937716 {
     }
 
     private static C_99937716 m_11391333(String string, Set<BlockState> set, int i, @Nullable SoundEvent soundEvent) {
-        return m_39911460(Registry.f_08174034.m_30368144(new Identifier(string), new C_99937716(string, set, i, soundEvent)));
+        return m_39911460(Registry.POINT_OF_INTEREST_TYPE.m_30368144(new Identifier(string), new C_99937716(string, set, i, soundEvent)));
     }
 
     private static C_99937716 m_01596398(String string, Set<BlockState> set, int i, @Nullable SoundEvent soundEvent, Predicate<C_99937716> predicate) {
-        return m_39911460(Registry.f_08174034.m_30368144(new Identifier(string), new C_99937716(string, set, i, soundEvent, predicate)));
+        return m_39911460(Registry.POINT_OF_INTEREST_TYPE.m_30368144(new Identifier(string), new C_99937716(string, set, i, soundEvent, predicate)));
     }
 
     private static C_99937716 m_39911460(C_99937716 c_99937716) {

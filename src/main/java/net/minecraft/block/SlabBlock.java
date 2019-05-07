@@ -120,7 +120,7 @@ public class SlabBlock extends Block implements C_95330409 {
     public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         switch (entityNavigationType) {
             case LAND:
-                return blockState.get(HALF) == SlabType.BOTTOM;
+                return false;
             case WATER:
                 return blockView.getFluidState(blockPos).is(FluidTags.WATER);
             case AIR:

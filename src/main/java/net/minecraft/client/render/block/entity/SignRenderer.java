@@ -39,11 +39,6 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
             GlStateManager.rotate(-(blockState.get(StandingSignBlock.ROTATION) * 360 / 16.0F), 0.0F, 1.0F, 0.0F);
             this.model.getPole().visible = true;
         } else {
-            if (!(blockState.getBlock() instanceof WallSignBlock)) {
-                GlStateManager.popMatrix();
-                return;
-            }
-
             GlStateManager.translate((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
             GlStateManager.rotate(-blockState.get(WallSignBlock.FACING).getRotation(), 0.0F, 1.0F, 0.0F);
             GlStateManager.translate(0.0F, -0.3125F, -0.4375F);
