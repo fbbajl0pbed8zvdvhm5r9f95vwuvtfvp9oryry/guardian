@@ -4,6 +4,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.unmapped.C_3146632;
 import net.minecraft.unmapped.C_5886288;
+import net.minecraft.unmapped.C_8814697;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
@@ -29,6 +30,7 @@ public final class IceBiome extends Biome {
         this.addStructure(Feature.IGLOO, Configuration.NONE);
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, Configuration.NONE);
+        this.addStructure(Feature.f_1389645, new C_8814697(0.004));
         C_5886288.m_2466334(this);
         C_5886288.m_2771005(this);
         C_5886288.m_8843547(this);

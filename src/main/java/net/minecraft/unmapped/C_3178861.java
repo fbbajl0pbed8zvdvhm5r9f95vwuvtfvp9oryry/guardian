@@ -7,6 +7,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.mob.passive.Npc;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -24,15 +27,23 @@ import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 
 public abstract class C_3178861 extends PassiveEntity implements Npc, Trader {
+    private static final DataAttribute<Integer> f_4939410 = SyncedData.registerSerializer(C_3178861.class, DataSerializers.INTEGER);
     @Nullable
     private PlayerEntity f_6571831;
     @Nullable
     protected TradeOffers f_3190629;
     private final SimpleInventory f_0029651 = new SimpleInventory(8);
-    private int f_9777734;
 
     public C_3178861(EntityType<? extends C_3178861> entityType, World world) {
         super(entityType, world);
+    }
+
+    public int m_9097907() {
+        return this.syncedData.get(f_4939410);
+    }
+
+    public void m_8842365(int i) {
+        this.syncedData.set(f_4939410, i);
     }
 
     @Override
@@ -43,6 +54,12 @@ public abstract class C_3178861 extends PassiveEntity implements Npc, Trader {
     @Override
     protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
         return this.isBaby() ? 0.81F : 1.62F;
+    }
+
+    @Override
+    protected void registerSyncedData() {
+        super.registerSyncedData();
+        this.syncedData.register(f_4939410, 0);
     }
 
     @Override
@@ -176,14 +193,6 @@ public abstract class C_3178861 extends PassiveEntity implements Npc, Trader {
     @Override
     public boolean isTameable(PlayerEntity playerEntity) {
         return false;
-    }
-
-    public int m_0078440() {
-        return this.f_9777734;
-    }
-
-    public void m_0759979(int i) {
-        this.f_9777734 = i;
     }
 
     public SimpleInventory m_7778622() {

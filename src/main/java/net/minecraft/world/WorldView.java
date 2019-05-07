@@ -1,24 +1,24 @@
 package net.minecraft.world;
 
+import com.google.common.collect.Streams;
 import java.util.Collections;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Predicate;
+import java.util.Spliterators.AbstractSpliterator;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
-import net.minecraft.block.shape.BitSetVoxelSet;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.shape.BooleanOp;
-import net.minecraft.block.shape.IntVoxelShape;
-import net.minecraft.block.shape.VoxelSet;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.unmapped.C_2273071;
+import net.minecraft.unmapped.C_4589341;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.border.WorldBorder;
@@ -74,7 +74,9 @@ public interface WorldView extends BlockBiomeView {
 
     boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape);
 
-    int getDirectSignal(BlockPos blockPos, Direction direction);
+    default int getDirectSignal(BlockPos blockPos, Direction direction) {
+        return this.getBlockState(blockPos).getDirectSignal(this, blockPos, direction);
+    }
 
     boolean isClient();
 
@@ -106,18 +108,18 @@ public interface WorldView extends BlockBiomeView {
     }
 
     default boolean m_2361646(Box box) {
-        return this.getCollisions(null, box, Collections.emptySet()).allMatch(VoxelShape::isEmpty);
+        return this.hasNoCollisions(null, box, Collections.emptySet());
     }
 
     default boolean m_2450148(Entity entity) {
-        return this.getCollisions(entity, entity.getShape(), Collections.emptySet()).allMatch(VoxelShape::isEmpty);
+        return this.hasNoCollisions(entity, entity.getShape(), Collections.emptySet());
     }
 
     default boolean hasNoCollisions(Entity entity, Box box) {
-        return this.getCollisions(entity, box, Collections.emptySet()).allMatch(VoxelShape::isEmpty);
+        return this.hasNoCollisions(entity, box, Collections.emptySet());
     }
 
-    default boolean hasNoCollisions(Entity entity, Box box, Set<Entity> set) {
+    default boolean hasNoCollisions(@Nullable Entity entity, Box box, Set<Entity> set) {
         return this.getCollisions(entity, box, set).allMatch(VoxelShape::isEmpty);
     }
 
@@ -125,76 +127,72 @@ public interface WorldView extends BlockBiomeView {
         return Stream.empty();
     }
 
-    default Stream<VoxelShape> getCollisions(@Nullable Entity entity, Box box, Set<Entity> set) {
-        VoxelShape voxelShape = VoxelShapes.block(box);
-        Stream<VoxelShape> stream;
-        C_2273071 c_2273071;
-        if (entity == null) {
-            c_2273071 = C_2273071.m_3265165();
-            stream = Stream.empty();
-        } else {
-            c_2273071 = C_2273071.m_5299361(entity);
-            VoxelShape voxelShape2 = this.getWorldBorder().m_5270294();
-            boolean bl = VoxelShapes.overlap(voxelShape2, VoxelShapes.block(entity.getShape().contract(1.0E-7)), BooleanOp.AND);
-            boolean bl2 = VoxelShapes.overlap(voxelShape2, VoxelShapes.block(entity.getShape().expand(1.0E-7)), BooleanOp.AND);
-            if (!bl && bl2) {
-                stream = Stream.concat(Stream.of(voxelShape2), this.getEntityCollisions(entity, voxelShape, set));
-            } else {
-                stream = this.getEntityCollisions(entity, voxelShape, set);
-            }
-        }
+    default Stream<VoxelShape> getCollisions(@Nullable final Entity entity, Box box, Set<Entity> set) {
+        final VoxelShape voxelShape = VoxelShapes.block(box);
+        final int i = MathHelper.floor(voxelShape.min(Direction.Axis.X) - 1.0E-7) - 1;
+        final int j = MathHelper.floor(voxelShape.max(Direction.Axis.X) + 1.0E-7) + 1;
+        final int k = MathHelper.floor(voxelShape.min(Direction.Axis.Y) - 1.0E-7) - 1;
+        final int l = MathHelper.floor(voxelShape.max(Direction.Axis.Y) + 1.0E-7) + 1;
+        final int m = MathHelper.floor(voxelShape.min(Direction.Axis.Z) - 1.0E-7) - 1;
+        final int n = MathHelper.floor(voxelShape.max(Direction.Axis.Z) + 1.0E-7) + 1;
+        final C_2273071 c_2273071 = entity == null ? C_2273071.m_3265165() : C_2273071.m_5299361(entity);
+        final C_4589341 c_4589341 = new C_4589341(i, k, m, j, l, n);
+        final BlockPos.Mutable mutable = new BlockPos.Mutable();
+        return Streams.concat(StreamSupport.stream(new AbstractSpliterator<VoxelShape>(Long.MAX_VALUE, 0) {
+            boolean f_1799526 = entity == null;
 
-        int i = MathHelper.floor(voxelShape.min(Direction.Axis.X)) - 1;
-        int j = MathHelper.ceil(voxelShape.max(Direction.Axis.X)) + 1;
-        int k = MathHelper.floor(voxelShape.min(Direction.Axis.Y)) - 1;
-        int l = MathHelper.ceil(voxelShape.max(Direction.Axis.Y)) + 1;
-        int m = MathHelper.floor(voxelShape.min(Direction.Axis.Z)) - 1;
-        int n = MathHelper.ceil(voxelShape.max(Direction.Axis.Z)) + 1;
-        VoxelSet voxelSet = new BitSetVoxelSet(j - i, l - k, n - m);
-        Predicate<VoxelShape> predicate = voxelShape2 -> !voxelShape2.isEmpty() && VoxelShapes.overlap(voxelShape, voxelShape2, BooleanOp.AND);
-        AtomicReference<ChunkPos> atomicReference = new AtomicReference<>(new ChunkPos(i >> 4, m >> 4));
-        AtomicReference<ChunkAccess> atomicReference2 = new AtomicReference<>(this.m_4529093(i >> 4, m >> 4, this.m_0699824(), false));
-        Stream<VoxelShape> stream4 = BlockPos.m_7860863(i, k, m, j - 1, l - 1, n - 1).map(blockPos -> {
-            int o = blockPos.getX();
-            int p = blockPos.getY();
-            int q = blockPos.getZ();
-            if (World.m_1227698(p)) {
-                return VoxelShapes.empty();
-            }
-
-            boolean bl = o == i || o == j - 1;
-            boolean bl2 = p == k || p == l - 1;
-            boolean bl3 = q == m || q == n - 1;
-            ChunkPos chunkPos = atomicReference.get();
-            int r = o >> 4;
-            int s = q >> 4;
-            ChunkAccess chunkAccess2;
-            if (chunkPos.x == r && chunkPos.z == s) {
-                chunkAccess2 = atomicReference2.get();
-            } else {
-                chunkAccess2 = this.m_4529093(r, s, this.m_0699824(), false);
-                atomicReference.set(new ChunkPos(r, s));
-                atomicReference2.set(chunkAccess2);
-            }
-
-            if ((!bl || !bl2) && (!bl2 || !bl3) && (!bl3 || !bl) && chunkAccess2 != null) {
-                VoxelShape voxelShapex = chunkAccess2.getBlockState(blockPos).m_5027221(this, blockPos, c_2273071);
-                VoxelShape voxelShape2 = VoxelShapes.empty().move(-o, -p, -q);
-                if (VoxelShapes.overlap(voxelShape2, voxelShapex, BooleanOp.AND)) {
-                    return VoxelShapes.empty();
-                } else if (voxelShapex == VoxelShapes.block()) {
-                    voxelSet.set(o - i, p - k, q - m, true, true);
-                    return VoxelShapes.empty();
-                } else {
-                    return voxelShapex.move(o, p, q);
+            @Override
+            public boolean tryAdvance(Consumer<? super VoxelShape> consumer) {
+                if (!this.f_1799526) {
+                    this.f_1799526 = true;
+                    VoxelShape voxelShapex = WorldView.this.getWorldBorder().m_5270294();
+                    boolean bl = VoxelShapes.overlap(voxelShapex, VoxelShapes.block(entity.getShape().contract(1.0E-7)), BooleanOp.AND);
+                    boolean bl2 = VoxelShapes.overlap(voxelShapex, VoxelShapes.block(entity.getShape().expand(1.0E-7)), BooleanOp.AND);
+                    if (!bl && bl2) {
+                        consumer.accept(voxelShapex);
+                        return true;
+                    }
                 }
-            } else {
-                return VoxelShapes.empty();
+
+                while (c_4589341.m_4681456()) {
+                    int ix = c_4589341.m_0557017();
+                    int jx = c_4589341.m_8887246();
+                    int kx = c_4589341.m_9170752();
+                    int lx = 0;
+                    if (ix == i || ix == j) {
+                        lx++;
+                    }
+
+                    if (jx == k || jx == l) {
+                        lx++;
+                    }
+
+                    if (kx == m || kx == n) {
+                        lx++;
+                    }
+
+                    if (lx < 3) {
+                        int mx = ix >> 4;
+                        int nx = kx >> 4;
+                        ChunkAccess chunkAccess = WorldView.this.m_4529093(mx, nx, WorldView.this.m_0699824(), false);
+                        if (chunkAccess != null) {
+                            mutable.set(ix, jx, kx);
+                            BlockState blockState = chunkAccess.getBlockState(mutable);
+                            if ((lx != 1 || blockState.m_7669660()) && (lx != 2 || blockState.getBlock() == Blocks.MOVING_BLOCK)) {
+                                VoxelShape voxelShape2 = WorldView.this.getBlockState(mutable).m_5027221(WorldView.this, mutable, c_2273071);
+                                VoxelShape voxelShape3 = voxelShape2.move(ix, jx, kx);
+                                if (VoxelShapes.overlap(voxelShape, voxelShape3, BooleanOp.AND)) {
+                                    consumer.accept(voxelShape3);
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return false;
             }
-        });
-        return Stream.concat(
-            stream, Stream.concat(stream4, Stream.<VoxelShape>generate(() -> new IntVoxelShape(voxelSet, i, k, m)).limit(1L)).filter(predicate)
-        );
+        }, false), this.getEntityCollisions(entity, voxelShape, set));
     }
 
     default boolean isWater(BlockPos blockPos) {

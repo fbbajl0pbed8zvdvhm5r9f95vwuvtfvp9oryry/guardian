@@ -1,8 +1,6 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
-import java.util.Set;
+import com.google.common.collect.ImmutableMap;
 import java.util.function.Predicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
@@ -18,6 +16,18 @@ public class C_6038672<E extends LivingEntity, T extends LivingEntity> extends C
     private final C_9625670<T> f_7143715;
 
     public C_6038672(EntityType<? extends T> entityType, int i, Predicate<E> predicate, Predicate<T> predicate2, C_9625670<T> c_9625670, float f, int j) {
+        super(
+            ImmutableMap.of(
+                C_9625670.f_9913996,
+                C_6869777.f_5419773,
+                C_9625670.f_4659237,
+                C_6869777.f_9124570,
+                c_9625670,
+                C_6869777.f_9124570,
+                C_9625670.f_7030087,
+                C_6869777.f_0436064
+            )
+        );
         this.f_3293644 = entityType;
         this.f_6620868 = f;
         this.f_3721095 = i * i;
@@ -31,16 +41,6 @@ public class C_6038672<E extends LivingEntity, T extends LivingEntity> extends C
         EntityType<? extends T> entityType, int i, C_9625670<T> c_9625670, float f, int j
     ) {
         return new C_6038672<>(entityType, i, livingEntity -> true, livingEntity -> true, c_9625670, f, j);
-    }
-
-    @Override
-    protected Set<Pair<C_9625670<?>, C_6869777>> m_7086530() {
-        return ImmutableSet.of(
-            Pair.of(C_9625670.f_9913996, C_6869777.f_5419773),
-            Pair.of(C_9625670.f_4659237, C_6869777.f_9124570),
-            Pair.of(this.f_7143715, C_6869777.f_9124570),
-            Pair.of(C_9625670.f_7030087, C_6869777.f_0436064)
-        );
     }
 
     @Override

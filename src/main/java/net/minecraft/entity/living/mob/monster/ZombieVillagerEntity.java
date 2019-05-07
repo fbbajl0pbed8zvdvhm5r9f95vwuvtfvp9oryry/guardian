@@ -94,8 +94,6 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
 
         if (nbtCompound.contains("Xp", 3)) {
             this.f_6455419 = nbtCompound.getInt("Xp");
-        } else {
-            this.f_6455419 = C_8673367.m_0421968(this.m_4252004().m_2418892());
         }
     }
 
@@ -206,7 +204,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
         }
 
         villagerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 200, 0));
-        serverWorld.m_7298518(null, 1027, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
+        serverWorld.m_7298518(null, 1027, new BlockPos(this), 0);
     }
 
     protected int getConversionRate() {

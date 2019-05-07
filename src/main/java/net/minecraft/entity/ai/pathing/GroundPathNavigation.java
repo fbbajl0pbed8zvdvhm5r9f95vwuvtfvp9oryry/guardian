@@ -73,20 +73,20 @@ public class GroundPathNavigation extends PathNavigation {
 
     private int getSurfaceY() {
         if (this.mob.isInWater() && this.canFloat()) {
-            int i = (int)this.mob.getShape().minY;
-            Block block = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), i, MathHelper.floor(this.mob.z))).getBlock();
+            int i = MathHelper.floor(this.mob.getShape().minY);
+            Block block = this.world.getBlockState(new BlockPos(this.mob.x, i, this.mob.z)).getBlock();
             int j = 0;
 
             while (block == Blocks.WATER) {
-                block = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), ++i, MathHelper.floor(this.mob.z))).getBlock();
+                block = this.world.getBlockState(new BlockPos(this.mob.x, ++i, this.mob.z)).getBlock();
                 if (++j > 16) {
-                    return (int)this.mob.getShape().minY;
+                    return MathHelper.floor(this.mob.getShape().minY);
                 }
             }
 
             return i;
         } else {
-            return (int)(this.mob.getShape().minY + 0.5);
+            return MathHelper.floor(this.mob.getShape().minY + 0.5);
         }
     }
 
@@ -94,7 +94,7 @@ public class GroundPathNavigation extends PathNavigation {
     protected void trimPath() {
         super.trimPath();
         if (this.avoidSunLight) {
-            if (this.world.hasSkyAccess(new BlockPos(MathHelper.floor(this.mob.x), (int)(this.mob.getShape().minY + 0.5), MathHelper.floor(this.mob.z)))) {
+            if (this.world.hasSkyAccess(new BlockPos(this.mob.x, this.mob.getShape().minY + 0.5, this.mob.z))) {
                 return;
             }
 
@@ -124,7 +124,7 @@ public class GroundPathNavigation extends PathNavigation {
         e *= g;
         i += 2;
         k += 2;
-        if (!this.canWalkOn(l, (int)vec3d.y, m, i, j, k, vec3d, d, e)) {
+        if (!this.canWalkOn(l, MathHelper.floor(vec3d.y), m, i, j, k, vec3d, d, e)) {
             return false;
         }
 
@@ -162,7 +162,7 @@ public class GroundPathNavigation extends PathNavigation {
                 v = t - m;
             }
 
-            if (!this.canWalkOn(l, (int)vec3d.y, m, i, j, k, vec3d, d, e)) {
+            if (!this.canWalkOn(l, MathHelper.floor(vec3d.y), m, i, j, k, vec3d, d, e)) {
                 return false;
             }
         }

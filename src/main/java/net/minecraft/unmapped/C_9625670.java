@@ -37,19 +37,16 @@ public class C_9625670<U> {
     public static final C_9625670<VillagerEntity.C_6449768> f_9317649 = m_4280668("golem_spawn_conditions", Optional.empty());
     public static final C_9625670<C_9000156> f_8702981 = m_4280668("hiding_place", Optional.empty());
     public static final C_9625670<Long> f_6517305 = m_4280668("heard_bell_time", Optional.empty());
+    public static final C_9625670<Long> f_2674530 = m_4280668("cant_reach_walk_target_since", Optional.empty());
     private final Optional<Function<Dynamic<?>, U>> f_2445960;
 
     private C_9625670(Optional<Function<Dynamic<?>, U>> optional) {
         this.f_2445960 = optional;
     }
 
-    public Identifier m_4993580() {
-        return Registry.f_5665685.getKey(this);
-    }
-
     @Override
     public String toString() {
-        return this.m_4993580().toString();
+        return Registry.f_5665685.getKey(this).toString();
     }
 
     public Optional<Function<Dynamic<?>, U>> m_5081229() {

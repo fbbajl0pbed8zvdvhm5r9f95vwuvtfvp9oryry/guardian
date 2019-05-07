@@ -13,9 +13,9 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldRegion;
+import net.minecraft.world.WorldView;
 
 public abstract class PathNavigation {
     protected final MobEntity mob;
@@ -108,13 +108,13 @@ public abstract class PathNavigation {
             return this.path;
         }
 
-        this.target = blockPos;
+        this.target = blockPos.immutable();
         float g = this.getFollowRange();
         this.world.m_6826177().push("pathfind");
         BlockPos blockPos2 = bl ? new BlockPos(this.mob).up() : new BlockPos(this.mob);
         int j = (int)(g + i);
-        BlockView blockView = new WorldRegion(this.world, blockPos2.add(-j, -j, -j), blockPos2.add(j, j, j));
-        Path path = this.pathFinder.findPath(blockView, this.mob, d, e, f, g);
+        WorldView worldView = new WorldRegion(this.world, blockPos2.add(-j, -j, -j), blockPos2.add(j, j, j));
+        Path path = this.pathFinder.findPath(worldView, this.mob, d, e, f, g);
         this.world.m_6826177().pop();
         return path;
     }
@@ -193,34 +193,12 @@ public abstract class PathNavigation {
 
     protected void updatePath() {
         Vec3d vec3d = this.getTempPos();
-        int i = this.path.length();
-
-        for (int j = this.path.getCurrentIndex(); j < this.path.length(); j++) {
-            if (this.path.getNode(j).y != Math.floor(vec3d.y)) {
-                i = j;
-                break;
-            }
-        }
-
         this.maxDistanceToWaypoint = this.mob.m_2698934() > 0.75F ? this.mob.m_2698934() / 2.0F : 0.75F - this.mob.m_2698934() / 2.0F;
         Vec3d vec3d2 = this.path.getCurrentPos();
         if (Math.abs(this.mob.x - (vec3d2.x + 0.5)) < this.maxDistanceToWaypoint
             && Math.abs(this.mob.z - (vec3d2.z + 0.5)) < this.maxDistanceToWaypoint
             && Math.abs(this.mob.y - vec3d2.y) < 1.0) {
             this.path.setCurrentIndex(this.path.getCurrentIndex() + 1);
-        }
-
-        if (this.mob.world.getTime() % 5L == 0L) {
-            int k = MathHelper.ceil(this.mob.m_2698934());
-            int l = MathHelper.ceil(this.mob.m_1368493());
-            int m = k;
-
-            for (int n = i - 1; n >= this.path.getCurrentIndex(); n--) {
-                if (this.canMoveDirectly(vec3d, this.path.getPos(this.mob, n), k, l, m)) {
-                    this.path.setCurrentIndex(n);
-                    break;
-                }
-            }
         }
 
         this.doStuckCheck(vec3d);

@@ -13,7 +13,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -22,7 +21,6 @@ import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
@@ -782,7 +780,7 @@ public class ServerWorld extends World {
         for (Entity entity : this.f_0274293.values()) {
             if (!(entity instanceof MobEntity) || !((MobEntity)entity).isPersistent()) {
                 MobCategory mobCategory = entity.getType().getType();
-                if (mobCategory != MobCategory.f_4501862) {
+                if (mobCategory != MobCategory.f_4501862 && this.getChunkSource().m_9814056(entity)) {
                     object2IntMap.computeInt(mobCategory, (mobCategoryx, integer) -> 1 + (integer == null ? 0 : integer));
                 }
             }
@@ -964,8 +962,8 @@ public class ServerWorld extends World {
 
     public void m_9375965(ServerPlayerEntity serverPlayerEntity) {
         serverPlayerEntity.remove();
-        this.m_7705847();
         this.m_5094250(serverPlayerEntity);
+        this.m_7705847();
     }
 
     public void m_9623963(LightningBoltEntity lightningBoltEntity) {
@@ -1085,13 +1083,6 @@ public class ServerWorld extends World {
         return explosion;
     }
 
-    @Environment(EnvType.CLIENT)
-    public CompletableFuture<WorldChunk> m_3179829(int i, int j, boolean bl) {
-        return this.getChunkSource()
-            .m_5536108(i, j, ChunkStatus.FULL_CHUNK, bl)
-            .thenApply(either -> either.map(chunkAccess -> (WorldChunk)chunkAccess, c_7867660 -> null));
-    }
-
     @Override
     public void addBlockEvent(BlockPos blockPos, Block block, int i, int j) {
         this.blockEvents.add(new BlockEvent(blockPos, block, i, j));
@@ -1121,12 +1112,6 @@ public class ServerWorld extends World {
         return blockState.getBlock() == blockEvent.getBlock()
             ? blockState.doEvent(this, blockEvent.getPos(), blockEvent.getData(), blockEvent.getType())
             : false;
-    }
-
-    @Override
-    public void close() throws IOException {
-        this.chunkSource.close();
-        super.close();
     }
 
     public ServerTickList<Block> getBlockTicks() {
@@ -1296,10 +1281,10 @@ public class ServerWorld extends World {
 
     @Override
     public void m_4928540(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
-        BlockPos blockPos2 = blockPos.immutable();
         Optional<C_4402181> optional = C_4402181.m_7419381(blockState);
         Optional<C_4402181> optional2 = C_4402181.m_7419381(blockState2);
         if (!Objects.equals(optional, optional2)) {
+            BlockPos blockPos2 = blockPos.immutable();
             optional.ifPresent(c_4402181 -> this.getServer().execute(() -> {
                 this.m_4612032().m_9396955(blockPos2);
                 C_2992739.m_3370770(this, blockPos2);
@@ -1319,6 +1304,10 @@ public class ServerWorld extends World {
         return this.m_5492750(blockPos, 1);
     }
 
+    public boolean m_1818343(SectionPos sectionPos) {
+        return this.m_9130187(sectionPos.center());
+    }
+
     public boolean m_5492750(BlockPos blockPos, int i) {
         return i > 6 ? false : this.m_9585678(SectionPos.of(blockPos)) <= i;
     }
@@ -1333,7 +1322,8 @@ public class ServerWorld extends World {
 
     @Nullable
     public C_1227692 m_9692470(BlockPos blockPos) {
-        return this.f_4890990.m_9556041(blockPos);
+        C_1227692 c_1227692 = this.f_4890990.m_9556041(blockPos, 9216);
+        return this.m_9130187(blockPos) ? c_1227692 : null;
     }
 
     public boolean m_7571392(BlockPos blockPos) {

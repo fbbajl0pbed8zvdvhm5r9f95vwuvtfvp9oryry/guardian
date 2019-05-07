@@ -3,7 +3,6 @@ package net.minecraft.entity.ai.pathing;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class WallClimberPathNavigation extends GroundPathNavigation {
@@ -46,8 +45,7 @@ public class WallClimberPathNavigation extends GroundPathNavigation {
                 if (!this.target.m_6350174(this.mob.m_1784731(), this.mob.m_2698934())
                     && (
                         !(this.mob.y > this.target.getY())
-                            || !new BlockPos(this.target.getX(), MathHelper.floor(this.mob.y), this.target.getZ())
-                                .m_6350174(this.mob.m_1784731(), this.mob.m_2698934())
+                            || !new BlockPos(this.target.getX(), this.mob.y, this.target.getZ()).m_6350174(this.mob.m_1784731(), this.mob.m_2698934())
                     )) {
                     this.mob.getMovementControl().update(this.target.getX(), this.target.getY(), this.target.getZ(), this.speed);
                 } else {

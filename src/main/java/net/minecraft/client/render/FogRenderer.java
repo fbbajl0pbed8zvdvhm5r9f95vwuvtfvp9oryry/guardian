@@ -260,7 +260,7 @@ public class FogRenderer {
             }
 
             GLX.setupNvFogDistance();
-            if (this.minecraft.world.dimension.isFogThick((int)camera.m_0477329().x, (int)camera.m_0477329().z)
+            if (this.minecraft.world.dimension.isFogThick(MathHelper.floor(camera.m_0477329().x), MathHelper.floor(camera.m_0477329().z))
                 || this.minecraft.gui.getBossEventOverlay().hasFog()) {
                 GlStateManager.fogStart(h * 0.05F);
                 GlStateManager.fogEnd(Math.min(h, 192.0F) * 0.5F);

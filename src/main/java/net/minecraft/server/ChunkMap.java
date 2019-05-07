@@ -119,6 +119,7 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
 
     public CompletableFuture<ChunkAccess> m_9701677(ChunkAccess chunkAccess, boolean bl) {
         ChunkPos chunkPos = chunkAccess.getPos();
+        chunkAccess.setUpdateHeightMaps(false);
         this.m_1924295(chunkPos.x, chunkPos.z, ChunkMap.C_3698642.f_2723406, Utils.m_5481761(() -> {
             WorldChunkSection[] worldChunkSections = chunkAccess.getSections();
 
@@ -134,10 +135,12 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
                 chunkAccess.getLights().forEach(blockPos -> super.m_6088664(blockPos, chunkAccess.getBlockLight(blockPos)));
             }
 
-            chunkAccess.setUpdateHeightMaps(true);
             this.f_7211200.m_8010063(chunkPos);
         }, () -> "lightChunk " + chunkPos + " " + bl));
-        return CompletableFuture.supplyAsync(() -> chunkAccess, runnable -> this.m_1924295(chunkPos.x, chunkPos.z, ChunkMap.C_3698642.f_2625626, runnable));
+        return CompletableFuture.supplyAsync(() -> {
+            chunkAccess.setUpdateHeightMaps(true);
+            return chunkAccess;
+        }, runnable -> this.m_1924295(chunkPos.x, chunkPos.z, ChunkMap.C_3698642.f_2625626, runnable));
     }
 
     public void m_8792114() {

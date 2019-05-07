@@ -144,7 +144,7 @@ public class RenderChunk {
             if (c_8446601 != null) {
                 updateCounter++;
                 boolean[] bls = new boolean[BlockLayer.values().length];
-                BlockModelRenderer.enableLightColorCache();
+                BlockModelRenderer.m_7376054();
                 Random random = new Random();
                 BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
 
@@ -204,7 +204,7 @@ public class RenderChunk {
                     }
                 }
 
-                BlockModelRenderer.clearLightColorCache();
+                BlockModelRenderer.m_5625279();
             }
 
             compiledChunk.setOcclusionData(chunkOcclusionGraph.resolve());

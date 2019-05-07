@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tessellator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -23,7 +24,7 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrbEntity> {
     }
 
     public void render(ExperienceOrbEntity experienceOrbEntity, double d, double e, double f, float g, float h) {
-        if (!this.solidRender) {
+        if (!this.solidRender && Minecraft.getInstance().getEntityRenderDispatcher().options != null) {
             GlStateManager.pushMatrix();
             GlStateManager.translatef((float)d, (float)e, (float)f);
             this.bindTexture(experienceOrbEntity);

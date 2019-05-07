@@ -3,9 +3,7 @@ package net.minecraft.block.entity;
 import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.recipe.CampfireRecipe;
 import net.minecraft.crafting.recipe.RecipeType;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -35,22 +33,19 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
 
     @Override
     public void tick() {
-        BlockState blockState = this.hasWorld() ? this.getBlockState() : null;
-        if (blockState != null && blockState.getBlock() == Blocks.CAMPFIRE) {
-            boolean bl = blockState.get(CampfireBlock.LIT);
-            boolean bl2 = this.world.isClient;
-            if (bl2) {
-                if (bl) {
-                    this.m_0177510();
-                }
+        boolean bl = this.getBlockState().get(CampfireBlock.LIT);
+        boolean bl2 = this.world.isClient;
+        if (bl2) {
+            if (bl) {
+                this.m_0177510();
+            }
+        } else {
+            if (bl) {
+                this.m_9118525();
             } else {
-                if (bl) {
-                    this.m_9118525();
-                } else {
-                    for (int i = 0; i < this.inventory.size(); i++) {
-                        if (this.cookingTime[i] > 0) {
-                            this.cookingTime[i] = MathHelper.clamp(this.cookingTime[i] - 2, 0, this.cookingTotalTime[i]);
-                        }
+                for (int i = 0; i < this.inventory.size(); i++) {
+                    if (this.cookingTime[i] > 0) {
+                        this.cookingTime[i] = MathHelper.clamp(this.cookingTime[i] - 2, 0, this.cookingTotalTime[i]);
                     }
                 }
             }

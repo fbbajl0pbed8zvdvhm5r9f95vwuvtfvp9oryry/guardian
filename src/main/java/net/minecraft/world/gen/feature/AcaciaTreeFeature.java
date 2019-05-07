@@ -10,6 +10,7 @@ import net.minecraft.unmapped.C_3994775;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.ModifiableWorld;
+import net.minecraft.world.gen.structure.StructureBox;
 
 public class AcaciaTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.ACACIA_LOG.defaultState();
@@ -20,7 +21,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FlowerConfiguration> 
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos) {
+    public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos, StructureBox structureBox) {
         int i = random.nextInt(3) + random.nextInt(3) + 5;
         boolean bl = true;
         if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 <= 256) {
@@ -70,7 +71,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FlowerConfiguration> 
 
                     BlockPos blockPos2 = new BlockPos(p, t, q);
                     if (m_1598654(c_3994775, blockPos2)) {
-                        this.placeLog(set, c_3994775, blockPos2);
+                        this.placeLog(set, c_3994775, blockPos2, structureBox);
                         r = t;
                     }
                 }
@@ -80,7 +81,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FlowerConfiguration> 
                 for (int u = -3; u <= 3; u++) {
                     for (int v = -3; v <= 3; v++) {
                         if (Math.abs(u) != 3 || Math.abs(v) != 3) {
-                            this.placeLeaves(c_3994775, blockPos3.add(u, 0, v));
+                            this.placeLeaves(set, c_3994775, blockPos3.add(u, 0, v), structureBox);
                         }
                     }
                 }
@@ -89,14 +90,14 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FlowerConfiguration> 
 
                 for (int w = -1; w <= 1; w++) {
                     for (int x = -1; x <= 1; x++) {
-                        this.placeLeaves(c_3994775, blockPos3.add(w, 0, x));
+                        this.placeLeaves(set, c_3994775, blockPos3.add(w, 0, x), structureBox);
                     }
                 }
 
-                this.placeLeaves(c_3994775, blockPos3.east(2));
-                this.placeLeaves(c_3994775, blockPos3.west(2));
-                this.placeLeaves(c_3994775, blockPos3.south(2));
-                this.placeLeaves(c_3994775, blockPos3.north(2));
+                this.placeLeaves(set, c_3994775, blockPos3.east(2), structureBox);
+                this.placeLeaves(set, c_3994775, blockPos3.west(2), structureBox);
+                this.placeLeaves(set, c_3994775, blockPos3.south(2), structureBox);
+                this.placeLeaves(set, c_3994775, blockPos3.north(2), structureBox);
                 p = blockPos.getX();
                 q = blockPos.getZ();
                 Direction direction2 = Direction.Plane.HORIZONTAL.pick(random);
@@ -112,7 +113,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FlowerConfiguration> 
                             q += direction2.getOffsetZ();
                             BlockPos blockPos4 = new BlockPos(p, bb, q);
                             if (m_1598654(c_3994775, blockPos4)) {
-                                this.placeLog(set, c_3994775, blockPos4);
+                                this.placeLog(set, c_3994775, blockPos4, structureBox);
                                 r = bb;
                             }
                         }
@@ -126,7 +127,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FlowerConfiguration> 
                         for (int cb = -2; cb <= 2; cb++) {
                             for (int db = -2; db <= 2; db++) {
                                 if (Math.abs(cb) != 2 || Math.abs(db) != 2) {
-                                    this.placeLeaves(c_3994775, blockPos5.add(cb, 0, db));
+                                    this.placeLeaves(set, c_3994775, blockPos5.add(cb, 0, db), structureBox);
                                 }
                             }
                         }
@@ -135,7 +136,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FlowerConfiguration> 
 
                         for (int eb = -1; eb <= 1; eb++) {
                             for (int fb = -1; fb <= 1; fb++) {
-                                this.placeLeaves(c_3994775, blockPos5.add(eb, 0, fb));
+                                this.placeLeaves(set, c_3994775, blockPos5.add(eb, 0, fb), structureBox);
                             }
                         }
                     }
@@ -150,13 +151,13 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FlowerConfiguration> 
         }
     }
 
-    private void placeLog(Set<BlockPos> set, ModifiableWorld modifiableWorld, BlockPos blockPos) {
-        this.setBlockState(set, modifiableWorld, blockPos, LOG);
+    private void placeLog(Set<BlockPos> set, ModifiableWorld modifiableWorld, BlockPos blockPos, StructureBox structureBox) {
+        this.setBlockState(set, modifiableWorld, blockPos, LOG, structureBox);
     }
 
-    private void placeLeaves(C_3994775 c_3994775, BlockPos blockPos) {
+    private void placeLeaves(Set<BlockPos> set, C_3994775 c_3994775, BlockPos blockPos, StructureBox structureBox) {
         if (m_1598654(c_3994775, blockPos)) {
-            this.setBlockState(c_3994775, blockPos, LEAVES);
+            this.setBlockState(set, c_3994775, blockPos, LEAVES, structureBox);
         }
     }
 }

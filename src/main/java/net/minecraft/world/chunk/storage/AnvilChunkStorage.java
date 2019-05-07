@@ -22,7 +22,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtLongArray;
 import net.minecraft.nbt.NbtShort;
-import net.minecraft.server.world.tick.ServerTickList;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_5079592;
 import net.minecraft.unmapped.C_6177028;
 import net.minecraft.unmapped.C_6863048;
@@ -50,14 +50,17 @@ import net.minecraft.world.gen.structure.StructureRegistry;
 import net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.tick.ProtoTickList;
+import net.minecraft.world.tick.TickList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class AnvilChunkStorage {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public static ProtoChunk writeSectionsToNbt(World world, StructureManager structureManager, C_6863048 c_6863048, ChunkPos chunkPos, NbtCompound nbtCompound) {
-        AbstractChunkGenerator<?> abstractChunkGenerator = world.getChunkSource().getGenerator();
+    public static ProtoChunk writeSectionsToNbt(
+        ServerWorld serverWorld, StructureManager structureManager, C_6863048 c_6863048, ChunkPos chunkPos, NbtCompound nbtCompound
+    ) {
+        AbstractChunkGenerator<?> abstractChunkGenerator = serverWorld.getChunkSource().getGenerator();
         BiomeSource biomeSource = abstractChunkGenerator.getBiomeSource();
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Level");
         ChunkPos chunkPos2 = new ChunkPos(nbtCompound2.getInt("xPos"), nbtCompound2.getInt("zPos"));
@@ -84,25 +87,17 @@ public class AnvilChunkStorage {
 
         UpgradeData upgradeData = nbtCompound2.contains("UpgradeData", 10) ? new UpgradeData(nbtCompound2.getCompound("UpgradeData")) : UpgradeData.EMPTY;
         ProtoTickList<Block> protoTickList = new ProtoTickList<>(
-            block -> block == null || block.defaultState().isAir(),
-            Registry.BLOCK::getKey,
-            Registry.BLOCK::getOrDefault,
-            chunkPos,
-            nbtCompound2.getList("ToBeTicked", 9)
+            block -> block == null || block.defaultState().isAir(), chunkPos, nbtCompound2.getList("ToBeTicked", 9)
         );
         ProtoTickList<Fluid> protoTickList2 = new ProtoTickList<>(
-            fluid -> fluid == null || fluid == Fluids.EMPTY,
-            Registry.FLUID::getKey,
-            Registry.FLUID::getOrDefault,
-            chunkPos,
-            nbtCompound2.getList("LiquidsToBeTicked", 9)
+            fluid -> fluid == null || fluid == Fluids.EMPTY, chunkPos, nbtCompound2.getList("LiquidsToBeTicked", 9)
         );
         boolean bl = nbtCompound2.getBoolean("isLightOn");
         NbtList nbtList = nbtCompound2.getList("Sections", 10);
         int k = 16;
         WorldChunkSection[] worldChunkSections = new WorldChunkSection[16];
-        boolean bl2 = world.getDimension().hasSkyLight();
-        ChunkSource chunkSource = world.getChunkSource();
+        boolean bl2 = serverWorld.getDimension().hasSkyLight();
+        ChunkSource chunkSource = serverWorld.getChunkSource();
         C_5079592 c_5079592 = chunkSource.m_4366730();
 
         for (int l = 0; l < nbtList.size(); l++) {
@@ -134,13 +129,27 @@ public class AnvilChunkStorage {
         ChunkStatus.ChunkType chunkType = getChunkType(nbtCompound);
         ChunkAccess chunkAccess;
         if (chunkType == ChunkStatus.ChunkType.WORLD_CHUNK) {
+            TickList<Block> tickList;
+            if (nbtCompound2.contains("TileTicks", 9)) {
+                tickList = C_6177028.m_8688270(nbtCompound2.getList("TileTicks", 10), Registry.BLOCK::getKey, Registry.BLOCK::getOrDefault);
+            } else {
+                tickList = protoTickList;
+            }
+
+            TickList<Fluid> tickList3;
+            if (nbtCompound2.contains("LiquidTicks", 9)) {
+                tickList3 = C_6177028.m_8688270(nbtCompound2.getList("LiquidTicks", 10), Registry.FLUID::getKey, Registry.FLUID::getOrDefault);
+            } else {
+                tickList3 = protoTickList2;
+            }
+
             chunkAccess = new WorldChunk(
-                world.getWorld(),
+                serverWorld.getWorld(),
                 chunkPos,
                 biomes,
                 upgradeData,
-                protoTickList,
-                protoTickList2,
+                tickList,
+                tickList3,
                 n,
                 worldChunkSections,
                 worldChunk -> readChunkFromNbt(nbtCompound2, worldChunk)
@@ -235,7 +244,7 @@ public class AnvilChunkStorage {
         return protoChunk2;
     }
 
-    public static NbtCompound m_6783567(World world, ChunkAccess chunkAccess) {
+    public static NbtCompound m_6783567(ServerWorld serverWorld, ChunkAccess chunkAccess) {
         ChunkPos chunkPos = chunkAccess.getPos();
         NbtCompound nbtCompound = new NbtCompound();
         NbtCompound nbtCompound2 = new NbtCompound();
@@ -243,7 +252,7 @@ public class AnvilChunkStorage {
         nbtCompound.put("Level", nbtCompound2);
         nbtCompound2.putInt("xPos", chunkPos.x);
         nbtCompound2.putInt("zPos", chunkPos.z);
-        nbtCompound2.putLong("LastUpdate", world.getTime());
+        nbtCompound2.putLong("LastUpdate", serverWorld.getTime());
         nbtCompound2.putLong("InhabitedTime", chunkAccess.getInhabitedTime());
         nbtCompound2.putString("Status", chunkAccess.getStatus().getKey());
         UpgradeData upgradeData = chunkAccess.getUpgradeData();
@@ -253,7 +262,7 @@ public class AnvilChunkStorage {
 
         WorldChunkSection[] worldChunkSections = chunkAccess.getSections();
         NbtList nbtList = new NbtList();
-        C_5079592 c_5079592 = world.getChunkSource().m_4366730();
+        C_5079592 c_5079592 = serverWorld.getChunkSource().m_4366730();
 
         for (int i = -1; i < 17; i++) {
             int j = i;
@@ -361,28 +370,22 @@ public class AnvilChunkStorage {
         }
 
         nbtCompound2.put("Entities", nbtList3);
-        if (world.getBlockTicks() instanceof ServerTickList) {
-            nbtCompound2.put("TileTicks", ((ServerTickList)world.getBlockTicks()).toNbt(chunkPos));
+        TickList<Block> tickList = chunkAccess.getBlockTicks();
+        if (tickList instanceof ProtoTickList) {
+            nbtCompound2.put("ToBeTicked", ((ProtoTickList)tickList).toNbt());
+        } else if (tickList instanceof C_6177028) {
+            nbtCompound2.put("TileTicks", ((C_6177028)tickList).m_4426694(serverWorld.getTime()));
+        } else {
+            nbtCompound2.put("TileTicks", serverWorld.getBlockTicks().toNbt(chunkPos));
         }
 
-        if (chunkAccess.getBlockTicks() instanceof ProtoTickList) {
-            nbtCompound2.put("ToBeTicked", ((ProtoTickList)chunkAccess.getBlockTicks()).toNbt());
-        }
-
-        if (chunkAccess.getBlockTicks() instanceof C_6177028) {
-            nbtCompound2.put("TileTicks", ((C_6177028)chunkAccess.getBlockTicks()).m_4426694(world.getTime()));
-        }
-
-        if (world.getFluidTicks() instanceof ServerTickList) {
-            nbtCompound2.put("LiquidTicks", ((ServerTickList)world.getFluidTicks()).toNbt(chunkPos));
-        }
-
-        if (chunkAccess.getFluidTicks() instanceof ProtoTickList) {
-            nbtCompound2.put("LiquidsToBeTicked", ((ProtoTickList)chunkAccess.getFluidTicks()).toNbt());
-        }
-
-        if (chunkAccess.getFluidTicks() instanceof C_6177028) {
-            nbtCompound2.put("LiquidTicks", ((C_6177028)chunkAccess.getFluidTicks()).m_4426694(world.getTime()));
+        TickList<Fluid> tickList2 = chunkAccess.getFluidTicks();
+        if (tickList2 instanceof ProtoTickList) {
+            nbtCompound2.put("LiquidsToBeTicked", ((ProtoTickList)tickList2).toNbt());
+        } else if (tickList2 instanceof C_6177028) {
+            nbtCompound2.put("LiquidTicks", ((C_6177028)tickList2).m_4426694(serverWorld.getTime()));
+        } else {
+            nbtCompound2.put("LiquidTicks", serverWorld.getFluidTicks().toNbt(chunkPos));
         }
 
         nbtCompound2.put("PostProcessing", writeShortListToNbt(chunkAccess.getPostProcessing()));
@@ -436,14 +439,6 @@ public class AnvilChunkStorage {
                     worldChunk.addBlockEntity(blockEntity);
                 }
             }
-        }
-
-        if (nbtCompound.contains("TileTicks", 9) && world.getBlockTicks() instanceof ServerTickList) {
-            ((ServerTickList)world.getBlockTicks()).readNbt(nbtCompound.getList("TileTicks", 10));
-        }
-
-        if (nbtCompound.contains("LiquidTicks", 9) && world.getFluidTicks() instanceof ServerTickList) {
-            ((ServerTickList)world.getFluidTicks()).readNbt(nbtCompound.getList("LiquidTicks", 10));
         }
     }
 

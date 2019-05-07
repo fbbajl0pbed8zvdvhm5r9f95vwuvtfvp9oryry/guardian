@@ -239,10 +239,15 @@ public class IronGolemEntity extends GolemEntity {
             return false;
         }
 
-        BlockPos blockPos3 = blockPos.up();
-        BlockState blockState2 = worldView.getBlockState(blockPos3);
-        return NaturalSpawner.canSpawnInside(worldView, blockPos3, blockState2, blockState2.getFluidState())
-            && NaturalSpawner.canSpawnInside(worldView, blockPos, worldView.getBlockState(blockPos), Fluids.EMPTY.defaultState())
+        for (int i = 1; i < 3; i++) {
+            BlockPos blockPos3 = blockPos.up(i);
+            BlockState blockState2 = worldView.getBlockState(blockPos3);
+            if (!NaturalSpawner.canSpawnInside(worldView, blockPos3, blockState2, blockState2.getFluidState())) {
+                return false;
+            }
+        }
+
+        return NaturalSpawner.canSpawnInside(worldView, blockPos, worldView.getBlockState(blockPos), Fluids.EMPTY.defaultState())
             && worldView.isUnobstructed(this);
     }
 }

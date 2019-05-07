@@ -1,10 +1,8 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.util.Pair;
 import java.util.List;
-import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -23,7 +21,7 @@ public class C_1845204 extends C_2956943<VillagerEntity> {
     private int f_4947289;
 
     public C_1845204(int i, int j) {
-        super(i, j);
+        super(ImmutableMap.of(C_9625670.f_6235287, C_6869777.f_0436064), i, j);
     }
 
     public boolean m_0488171(ServerWorld serverWorld, VillagerEntity villagerEntity) {
@@ -70,11 +68,6 @@ public class C_1845204 extends C_2956943<VillagerEntity> {
         villagerEntity.m_2916169().m_7753808(C_9625670.f_6235287);
         villagerEntity.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.EMPTY);
         this.f_0285604 = null;
-    }
-
-    @Override
-    public Set<Pair<C_9625670<?>, C_6869777>> m_7086530() {
-        return ImmutableSet.of(Pair.of(C_9625670.f_6235287, C_6869777.f_0436064));
     }
 
     private void m_3219848(LivingEntity livingEntity, VillagerEntity villagerEntity) {

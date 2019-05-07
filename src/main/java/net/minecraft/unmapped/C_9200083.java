@@ -7,7 +7,6 @@ import java.util.Objects;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -54,6 +53,8 @@ public class C_9200083 extends SavedData {
         if (this.f_6787571 % 200 == 0) {
             this.markDirty();
         }
+
+        C_2992739.m_0649599(this.f_0533156, this.f_7932687.values());
     }
 
     public static boolean m_9047128(C_3095931 c_3095931, C_1227692 c_1227692) {
@@ -63,10 +64,6 @@ public class C_9200083 extends SavedData {
                 && c_3095931.getDespawnTimer() <= 2400
                 && c_3095931.world.getDimension().getType() == c_1227692.m_4278414().getDimension().getType()
             : false;
-    }
-
-    public static boolean m_8367946(LivingEntity livingEntity, BlockPos blockPos, int i) {
-        return blockPos.squaredDistanceTo(new BlockPos(livingEntity.x, livingEntity.y, livingEntity.z)) < i * i + 24;
     }
 
     @Nullable
@@ -83,7 +80,7 @@ public class C_9200083 extends SavedData {
         BlockPos blockPos = new BlockPos(serverPlayerEntity);
         Optional<BlockPos> optional = this.f_0533156
             .m_4612032()
-            .m_1575682(c_4402181 -> c_4402181 == C_4402181.f_3899472, Objects::nonNull, blockPos, 15, C_6863048.C_8566788.f_1782613);
+            .m_1575682(c_4402181 -> c_4402181 == C_4402181.f_3899472, Objects::nonNull, blockPos, 48, C_6863048.C_8566788.f_1782613);
         if (!optional.isPresent()) {
             optional = Optional.of(blockPos);
         }
@@ -159,9 +156,9 @@ public class C_9200083 extends SavedData {
     }
 
     @Nullable
-    public C_1227692 m_9556041(BlockPos blockPos) {
+    public C_1227692 m_9556041(BlockPos blockPos, int i) {
         C_1227692 c_1227692 = null;
-        double d = 2.147483647E9;
+        double d = i;
 
         for (C_1227692 c_12276922 : this.f_7932687.values()) {
             double e = c_12276922.m_7023110().squaredDistanceTo(blockPos);

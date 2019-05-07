@@ -25,7 +25,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
@@ -280,11 +279,6 @@ public class WorldGenRegion implements WorldAccess {
     @Override
     public boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape) {
         return true;
-    }
-
-    @Override
-    public int getDirectSignal(BlockPos blockPos, Direction direction) {
-        return this.getBlockState(blockPos).getDirectSignal(this, blockPos, direction);
     }
 
     @Override

@@ -3,6 +3,8 @@ package net.minecraft.unmapped;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.Registry;
 
@@ -63,6 +65,7 @@ public class C_8673367 {
         );
     }
 
+    @Environment(EnvType.CLIENT)
     public static int m_0421968(int i) {
         return m_3986103(i) ? f_1701898[i - 1] : 0;
     }

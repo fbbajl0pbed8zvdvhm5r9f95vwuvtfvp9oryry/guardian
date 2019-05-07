@@ -167,7 +167,7 @@ public abstract class C_4118253 extends MonsterEntity {
                     Vec3d vec3d3 = vec3d2.subtract(vec3d);
                     vec3d = vec3d3.rotateY(90.0F).scale(0.4).add(vec3d);
                     Vec3d vec3d4 = vec3d.subtract(vec3d2).normalize().scale(10.0).add(vec3d2);
-                    BlockPos blockPos = new BlockPos((int)vec3d4.x, (int)vec3d4.y, (int)vec3d4.z);
+                    BlockPos blockPos = new BlockPos(vec3d4);
                     blockPos = this.f_3451983.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos);
                     if (!pathNavigation.moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), bl ? this.f_0239242 : this.f_4485779)) {
                         this.m_3189485();

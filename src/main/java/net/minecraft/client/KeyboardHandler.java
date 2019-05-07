@@ -158,7 +158,7 @@ public class KeyboardHandler {
                     this.sendDebugInfo("debug.creative_spectator.error");
                 } else if (this.minecraft.player.isCreative()) {
                     this.minecraft.player.sendChat("/gamemode spectator");
-                } else if (this.minecraft.player.isSpectator()) {
+                } else {
                     this.minecraft.player.sendChat("/gamemode creative");
                 }
 
@@ -183,6 +183,7 @@ public class KeyboardHandler {
                 chatGui.addMessage(new TranslatableText("debug.pause_focus.help"));
                 chatGui.addMessage(new TranslatableText("debug.help.help"));
                 chatGui.addMessage(new TranslatableText("debug.reload_resourcepacks.help"));
+                chatGui.addMessage(new TranslatableText("debug.pause.help"));
                 return true;
             case 84:
                 this.sendDebugInfo("debug.reload_resourcepacks.message");
@@ -360,7 +361,8 @@ public class KeyboardHandler {
                     boolean bl2 = false;
                     if (this.minecraft.screen == null) {
                         if (i == 256) {
-                            this.minecraft.pauseGame();
+                            boolean bl3 = InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 292);
+                            this.minecraft.m_0023254(bl3);
                         }
 
                         bl2 = InputConstants.getKey(Minecraft.getInstance().window.getWindow(), 292) && this.handleDebugKeys(i);

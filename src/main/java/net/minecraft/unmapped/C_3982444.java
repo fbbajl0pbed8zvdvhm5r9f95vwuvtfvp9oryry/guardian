@@ -301,7 +301,7 @@ public class C_3982444 {
                         new C_3982444.C_6431897[]{new C_3982444.C_3631031(Items.PAPER, 24, 8, 2), new C_3982444.C_5867065(Items.EMPTY_MAP, 7, 1, 1)},
                         2,
                         new C_3982444.C_6431897[]{
-                            new C_3982444.C_3631031(Items.GLASS_PANE, 10, 8, 10), new C_3982444.C_6453942(13, "Monument", MapDecoration.Type.MONUMENT, 6, 5)
+                            new C_3982444.C_3631031(Items.GLASS_PANE, 11, 8, 10), new C_3982444.C_6453942(13, "Monument", MapDecoration.Type.MONUMENT, 6, 5)
                         },
                         3,
                         new C_3982444.C_6431897[]{
@@ -440,7 +440,7 @@ public class C_3982444 {
                             new C_3982444.C_8564427(Items.IRON_AXE, 1, 2, 10, 0.2F),
                             new C_3982444.C_8564427(Items.IRON_SHOVEL, 2, 2, 10, 0.2F),
                             new C_3982444.C_8564427(Items.IRON_PICKAXE, 3, 2, 10, 0.2F),
-                            new C_3982444.C_8564427(Items.DIAMOND_HOE, 9, 2, 10, 0.2F)
+                            new C_3982444.C_5867065(new ItemStack(Items.DIAMOND_HOE), 4, 1, 2, 10, 0.2F)
                         },
                         4,
                         new C_3982444.C_6431897[]{

@@ -7,7 +7,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
 
 public class Path {
     private final List<PathNode> nodes;
@@ -100,14 +102,9 @@ public class Path {
         return true;
     }
 
-    public boolean m_8076467() {
+    public boolean m_7154564(BlockPos blockPos) {
         PathNode pathNode = this.getTarget();
-        return pathNode != null && this.m_7154564(pathNode.m_0779551());
-    }
-
-    public boolean m_7154564(Vec3d vec3d) {
-        PathNode pathNode = this.getTarget();
-        return pathNode == null ? false : pathNode.x == (int)vec3d.x && pathNode.y == (int)vec3d.y && pathNode.z == (int)vec3d.z;
+        return pathNode == null ? false : blockPos.m_1062224(new Vec3i(pathNode.x, pathNode.y, pathNode.z), 2.0);
     }
 
     @Environment(EnvType.CLIENT)

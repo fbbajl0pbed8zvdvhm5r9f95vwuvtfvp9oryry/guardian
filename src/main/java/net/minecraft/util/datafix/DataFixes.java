@@ -15,6 +15,7 @@ import net.minecraft.unmapped.C_0080226;
 import net.minecraft.unmapped.C_0088668;
 import net.minecraft.unmapped.C_0555610;
 import net.minecraft.unmapped.C_0558321;
+import net.minecraft.unmapped.C_0613410;
 import net.minecraft.unmapped.C_0679584;
 import net.minecraft.unmapped.C_0841880;
 import net.minecraft.unmapped.C_0868208;
@@ -40,6 +41,7 @@ import net.minecraft.unmapped.C_2665405;
 import net.minecraft.unmapped.C_2825543;
 import net.minecraft.unmapped.C_2945241;
 import net.minecraft.unmapped.C_2984396;
+import net.minecraft.unmapped.C_3030817;
 import net.minecraft.unmapped.C_3173200;
 import net.minecraft.unmapped.C_3245010;
 import net.minecraft.unmapped.C_3271582;
@@ -86,6 +88,7 @@ import net.minecraft.unmapped.C_7254174;
 import net.minecraft.unmapped.C_7316932;
 import net.minecraft.unmapped.C_7347232;
 import net.minecraft.unmapped.C_7377706;
+import net.minecraft.unmapped.C_7409053;
 import net.minecraft.unmapped.C_7659113;
 import net.minecraft.unmapped.C_7684347;
 import net.minecraft.unmapped.C_7985402;
@@ -511,6 +514,11 @@ public class DataFixes {
         dataFixerBuilder.addFixer(new C_0868208(schema92, false));
         Schema schema93 = dataFixerBuilder.addSchema(1948, NAMESPACED_SCHEMA_FACTORY);
         dataFixerBuilder.addFixer(new C_1628760(schema93, false));
+        Schema schema94 = dataFixerBuilder.addSchema(1953, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_7409053(schema94, false));
+        Schema schema95 = dataFixerBuilder.addSchema(1955, NAMESPACED_SCHEMA_FACTORY);
+        dataFixerBuilder.addFixer(new C_3030817(schema95, false));
+        dataFixerBuilder.addFixer(new C_0613410(schema95, false));
     }
 }
 

@@ -135,9 +135,9 @@ public class BatEntity extends AmbientMobEntity {
 
             if (this.hangPos == null || this.random.nextInt(30) == 0 || this.hangPos.m_6350174(this.m_1784731(), 2.0)) {
                 this.hangPos = new BlockPos(
-                    (int)this.x + this.random.nextInt(7) - this.random.nextInt(7),
-                    (int)this.y + this.random.nextInt(6) - 2,
-                    (int)this.z + this.random.nextInt(7) - this.random.nextInt(7)
+                    this.x + this.random.nextInt(7) - this.random.nextInt(7),
+                    this.y + this.random.nextInt(6) - 2.0,
+                    this.z + this.random.nextInt(7) - this.random.nextInt(7)
                 );
             }
 

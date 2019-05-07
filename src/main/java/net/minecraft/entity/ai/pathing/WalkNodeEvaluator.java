@@ -11,7 +11,6 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.fluid.state.FluidState;
@@ -22,13 +21,14 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldView;
 
 public class WalkNodeEvaluator extends NodeEvaluator {
     protected float oldWaterWeight;
 
     @Override
-    public void prepare(BlockView blockView, MobEntity mobEntity) {
-        super.prepare(blockView, mobEntity);
+    public void prepare(WorldView worldView, MobEntity mobEntity) {
+        super.prepare(worldView, mobEntity);
         this.oldWaterWeight = mobEntity.getPathfindingPenalty(PathBlockingType.WATER);
     }
 
@@ -42,11 +42,11 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     public PathNode getStart() {
         int i;
         if (this.canFloat() && this.mob.isInWater()) {
-            i = (int)this.mob.getShape().minY;
-            BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(this.mob.x), i, MathHelper.floor(this.mob.z));
+            i = MathHelper.floor(this.mob.getShape().minY);
+            BlockPos.Mutable mutable = new BlockPos.Mutable(this.mob.x, i, this.mob.z);
 
             for (Block block = this.world.getBlockState(mutable).getBlock(); block == Blocks.WATER; block = this.world.getBlockState(mutable).getBlock()) {
-                mutable.set(MathHelper.floor(this.mob.x), ++i, MathHelper.floor(this.mob.z));
+                mutable.set(this.mob.x, ++i, this.mob.z);
             }
 
             i--;
@@ -94,7 +94,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     }
 
     @Override
-    public int getNeighbors(PathNode[] pathNodes, PathNode pathNode, PathNode pathNode2, float f) {
+    public int getNeighbors(PathNode[] pathNodes, PathNode pathNode) {
         int i = 0;
         int j = 0;
         PathBlockingType pathBlockingType = this.getBlockingType(this.mob, pathNode.x, pathNode.y + 1, pathNode.z);
@@ -103,59 +103,103 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
 
         double d = m_9668633(this.world, new BlockPos(pathNode.x, pathNode.y, pathNode.z));
-        PathNode pathNode3 = this.getValidNode(pathNode.x, pathNode.y, pathNode.z + 1, j, d, Direction.SOUTH);
-        PathNode pathNode4 = this.getValidNode(pathNode.x - 1, pathNode.y, pathNode.z, j, d, Direction.WEST);
-        PathNode pathNode5 = this.getValidNode(pathNode.x + 1, pathNode.y, pathNode.z, j, d, Direction.EAST);
-        PathNode pathNode6 = this.getValidNode(pathNode.x, pathNode.y, pathNode.z - 1, j, d, Direction.NORTH);
-        if (pathNode3 != null && !pathNode3.visited && pathNode3.distanceTo(pathNode2) < f) {
+        PathNode pathNode2 = this.m_4127572(pathNode.x, pathNode.y, pathNode.z + 1, j, d, Direction.SOUTH);
+        if (pathNode2 != null && !pathNode2.visited) {
+            pathNodes[i++] = pathNode2;
+        }
+
+        PathNode pathNode3 = this.m_4127572(pathNode.x - 1, pathNode.y, pathNode.z, j, d, Direction.WEST);
+        if (pathNode3 != null && !pathNode3.visited) {
             pathNodes[i++] = pathNode3;
         }
 
-        if (pathNode4 != null && !pathNode4.visited && pathNode4.distanceTo(pathNode2) < f) {
+        PathNode pathNode4 = this.m_4127572(pathNode.x + 1, pathNode.y, pathNode.z, j, d, Direction.EAST);
+        if (pathNode4 != null && !pathNode4.visited) {
             pathNodes[i++] = pathNode4;
         }
 
-        if (pathNode5 != null && !pathNode5.visited && pathNode5.distanceTo(pathNode2) < f) {
+        PathNode pathNode5 = this.m_4127572(pathNode.x, pathNode.y, pathNode.z - 1, j, d, Direction.NORTH);
+        if (pathNode5 != null && !pathNode5.visited) {
             pathNodes[i++] = pathNode5;
         }
 
-        if (pathNode6 != null && !pathNode6.visited && pathNode6.distanceTo(pathNode2) < f) {
+        PathNode pathNode6 = this.m_4127572(pathNode.x - 1, pathNode.y, pathNode.z - 1, j, d, Direction.NORTH);
+        if (this.m_0523372(pathNode, pathNode3, pathNode5, pathNode6)) {
             pathNodes[i++] = pathNode6;
         }
 
-        boolean bl = pathNode6 == null || pathNode6.type == PathBlockingType.OPEN || pathNode6.f_7376914 != 0.0F;
-        boolean bl2 = pathNode3 == null || pathNode3.type == PathBlockingType.OPEN || pathNode3.f_7376914 != 0.0F;
-        boolean bl3 = pathNode5 == null || pathNode5.type == PathBlockingType.OPEN || pathNode5.f_7376914 != 0.0F;
-        boolean bl4 = pathNode4 == null || pathNode4.type == PathBlockingType.OPEN || pathNode4.f_7376914 != 0.0F;
-        if (bl && bl4) {
-            PathNode pathNode7 = this.getValidNode(pathNode.x - 1, pathNode.y, pathNode.z - 1, j, d, Direction.NORTH);
-            if (pathNode7 != null && !pathNode7.visited && pathNode7.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode7;
-            }
+        PathNode pathNode7 = this.m_4127572(pathNode.x + 1, pathNode.y, pathNode.z - 1, j, d, Direction.NORTH);
+        if (this.m_0523372(pathNode, pathNode4, pathNode5, pathNode7)) {
+            pathNodes[i++] = pathNode7;
         }
 
-        if (bl && bl3) {
-            PathNode pathNode8 = this.getValidNode(pathNode.x + 1, pathNode.y, pathNode.z - 1, j, d, Direction.NORTH);
-            if (pathNode8 != null && !pathNode8.visited && pathNode8.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode8;
-            }
+        PathNode pathNode8 = this.m_4127572(pathNode.x - 1, pathNode.y, pathNode.z + 1, j, d, Direction.SOUTH);
+        if (this.m_0523372(pathNode, pathNode3, pathNode2, pathNode8)) {
+            pathNodes[i++] = pathNode8;
         }
 
-        if (bl2 && bl4) {
-            PathNode pathNode9 = this.getValidNode(pathNode.x - 1, pathNode.y, pathNode.z + 1, j, d, Direction.SOUTH);
-            if (pathNode9 != null && !pathNode9.visited && pathNode9.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode9;
-            }
-        }
-
-        if (bl2 && bl3) {
-            PathNode pathNode10 = this.getValidNode(pathNode.x + 1, pathNode.y, pathNode.z + 1, j, d, Direction.SOUTH);
-            if (pathNode10 != null && !pathNode10.visited && pathNode10.distanceTo(pathNode2) < f) {
-                pathNodes[i++] = pathNode10;
-            }
+        PathNode pathNode9 = this.m_4127572(pathNode.x + 1, pathNode.y, pathNode.z + 1, j, d, Direction.SOUTH);
+        if (this.m_0523372(pathNode, pathNode4, pathNode2, pathNode9)) {
+            pathNodes[i++] = pathNode9;
         }
 
         return i;
+    }
+
+    private boolean m_0523372(PathNode pathNode, @Nullable PathNode pathNode2, @Nullable PathNode pathNode3, @Nullable PathNode pathNode4) {
+        return pathNode4 != null && !pathNode4.visited && pathNode3 != null && pathNode3.y <= pathNode.y && pathNode2 != null && pathNode2.y <= pathNode.y;
+    }
+
+    @Nullable
+    private PathNode m_4127572(int i, int j, int k, int l, double d, Direction direction) {
+        PathNode pathNode = this.getValidNode(i, j, k, l, d, direction);
+        return this.m_5525641(i, j, k, direction, pathNode) ? pathNode : null;
+    }
+
+    private boolean m_5525641(int i, int j, int k, Direction direction, @Nullable PathNode pathNode) {
+        if (pathNode == null) {
+            return false;
+        }
+
+        int l = i + direction.getOpposite().getOffsetX();
+        int m = k + direction.getOpposite().getOffsetZ();
+        double d = m_9668633(this.world, new BlockPos(l, j + direction.getOpposite().getOffsetY(), m)) + 2.0E-7;
+        double e = m_9668633(this.world, new BlockPos(pathNode.x, pathNode.y, pathNode.z)) + 2.0E-7;
+        double f = Math.max(d, e);
+        double g = f + this.mob.m_1368493();
+        double h = m_3241412(this.world, new BlockPos(pathNode.x, g, pathNode.z));
+        double n = m_3241412(this.world, new BlockPos(l, g, m));
+        double o = Math.min(h, n);
+        if (g > o - 1.0E-7) {
+            return false;
+        }
+
+        for (int p = MathHelper.ceil(f); p < MathHelper.floor(g); p++) {
+            BlockPos blockPos = new BlockPos(l, p, m);
+            BlockPos blockPos2 = new BlockPos(pathNode.x, p, pathNode.z);
+            if (!this.world.getBlockState(blockPos).getCollisionShape(this.world, blockPos).isEmpty()
+                || !this.world.getBlockState(blockPos2).getCollisionShape(this.world, blockPos2).isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static double m_9668633(BlockView blockView, BlockPos blockPos) {
+        BlockPos blockPos2 = blockPos.down();
+        double d = blockView.getBlockState(blockPos).getCollisionShape(blockView, blockPos).max(Direction.Axis.Y) + blockPos.getY();
+        double e = Math.max(
+            blockView.getBlockState(blockPos2).getCollisionShape(blockView, blockPos2).max(Direction.Axis.Y) + blockPos2.getY(), blockPos2.getY()
+        );
+        return MathHelper.clamp(Math.max(d, e), e, blockPos.getY() + 1);
+    }
+
+    public static double m_3241412(BlockView blockView, BlockPos blockPos) {
+        BlockPos blockPos2 = blockPos.up();
+        double d = blockView.getBlockState(blockPos).getCollisionShape(blockView, blockPos).min(Direction.Axis.Y) + blockPos.getY();
+        double e = blockView.getBlockState(blockPos2).getCollisionShape(blockView, blockPos2).min(Direction.Axis.Y) + blockPos2.getY();
+        return MathHelper.clamp(Math.min(d, e), blockPos.getY(), blockPos.getY() + 1);
     }
 
     @Nullable
@@ -181,20 +225,20 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
 
         if (pathNode == null && l > 0 && pathBlockingType != PathBlockingType.FENCE && pathBlockingType != PathBlockingType.TRAPDOOR) {
-            pathNode = this.getValidNode(i, j + 1, k, l - 1, d, direction);
+            pathNode = this.m_4127572(i, j + 1, k, l - 1, d, direction);
             if (pathNode != null && (pathNode.type == PathBlockingType.OPEN || pathNode.type == PathBlockingType.WALKABLE) && this.mob.m_2698934() < 1.0F) {
-                double h = i - direction.getOffsetX() + 0.5;
-                double m = k - direction.getOffsetZ() + 0.5;
-                Box box = new Box(
-                    h - g,
-                    m_9668633(this.world, new BlockPos(h, j + 1, m)) + 0.001,
-                    m - g,
-                    h + g,
-                    this.mob.m_1368493() + m_9668633(this.world, blockPos.up()) - 0.002,
-                    m + g
-                );
-                if (!this.mob.world.hasNoCollisions(this.mob, box)) {
+                double h = this.mob.m_1368493() + m_9668633(this.world, new BlockPos(pathNode.x, pathNode.y, pathNode.z));
+                double m = m_3241412(this.world, new BlockPos(i, h, k));
+                if (h > m - 1.0E-7) {
                     pathNode = null;
+                } else {
+                    for (int n = MathHelper.ceil(d); n < MathHelper.floor(h); n++) {
+                        BlockPos blockPos2 = new BlockPos(i + direction.getOpposite().getOffsetX(), n, k + direction.getOpposite().getOffsetZ());
+                        if (!this.world.getBlockState(blockPos2).getCollisionShape(this.world, blockPos2).isEmpty()) {
+                            pathNode = null;
+                            break;
+                        }
+                    }
                 }
             }
         }
@@ -217,8 +261,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
 
         if (pathBlockingType == PathBlockingType.OPEN) {
-            Box box2 = new Box(i - g + 0.5, j + 0.001, k - g + 0.5, i + g + 0.5, j + this.mob.m_1368493(), k + g + 0.5);
-            if (!this.mob.world.hasNoCollisions(this.mob, box2)) {
+            Box box = new Box(i - g + 0.5, j + 0.001, k - g + 0.5, i + g + 0.5, j + this.mob.m_1368493(), k + g + 0.5);
+            if (!this.world.hasNoCollisions(this.mob, box)) {
                 return null;
             }
 
@@ -232,36 +276,34 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 }
             }
 
-            int n = 0;
+            int o = 0;
 
             while (j > 0 && pathBlockingType == PathBlockingType.OPEN) {
-                j--;
-                if (n++ >= this.mob.getSafeFallDistance()) {
-                    return null;
+                PathNode pathNode2 = this.getNode(i, --j, k);
+                if (o++ >= this.mob.getSafeFallDistance()) {
+                    pathNode2.type = PathBlockingType.BLOCKED;
+                    pathNode2.f_7376914 = -1.0F;
+                    return pathNode2;
                 }
 
                 pathBlockingType = this.getBlockingType(this.mob, i, j, k);
                 f = this.mob.getPathfindingPenalty(pathBlockingType);
                 if (pathBlockingType != PathBlockingType.OPEN && f >= 0.0F) {
-                    pathNode = this.getNode(i, j, k);
+                    pathNode = pathNode2;
                     pathNode.type = pathBlockingType;
                     pathNode.f_7376914 = Math.max(pathNode.f_7376914, f);
                     break;
                 }
 
                 if (f < 0.0F) {
-                    return null;
+                    pathNode2.type = PathBlockingType.BLOCKED;
+                    pathNode2.f_7376914 = -1.0F;
+                    return pathNode2;
                 }
             }
         }
 
         return pathNode;
-    }
-
-    public static double m_9668633(BlockView blockView, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.down();
-        VoxelShape voxelShape = blockView.getBlockState(blockPos2).getCollisionShape(blockView, blockPos2);
-        return blockPos2.getY() + (voxelShape.isEmpty() ? 0.0 : voxelShape.max(Direction.Axis.Y));
     }
 
     @Override

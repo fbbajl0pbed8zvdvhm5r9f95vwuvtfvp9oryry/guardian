@@ -1,8 +1,6 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
-import java.util.Set;
+import com.google.common.collect.ImmutableMap;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -11,7 +9,7 @@ public class C_2813196 extends C_2956943<VillagerEntity> {
     private final float f_5295489;
 
     public C_2813196(float f) {
-        super(Integer.MAX_VALUE);
+        super(ImmutableMap.of(C_9625670.f_4659237, C_6869777.f_5419773, C_9625670.f_9913996, C_6869777.f_5419773), Integer.MAX_VALUE);
         this.f_5295489 = f;
     }
 
@@ -34,7 +32,6 @@ public class C_2813196 extends C_2956943<VillagerEntity> {
     }
 
     protected void m_9888843(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
-        villagerEntity.m_8465635();
         C_9009409<?> c_9009409 = villagerEntity.m_2916169();
         c_9009409.m_7753808(C_9625670.f_4659237);
         c_9009409.m_7753808(C_9625670.f_9913996);
@@ -47,11 +44,6 @@ public class C_2813196 extends C_2956943<VillagerEntity> {
     @Override
     protected boolean m_7346737(long l) {
         return false;
-    }
-
-    @Override
-    protected Set<Pair<C_9625670<?>, C_6869777>> m_7086530() {
-        return ImmutableSet.of(Pair.of(C_9625670.f_4659237, C_6869777.f_5419773), Pair.of(C_9625670.f_9913996, C_6869777.f_5419773));
     }
 
     private void m_8524384(VillagerEntity villagerEntity) {

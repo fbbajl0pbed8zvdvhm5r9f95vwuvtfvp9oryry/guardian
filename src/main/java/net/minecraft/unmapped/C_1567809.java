@@ -15,7 +15,7 @@ public class C_1567809 implements C_6780151 {
 
     @Override
     public BlockPos m_3781350() {
-        return new BlockPos(this.f_5554766.x, this.f_5554766.y, this.f_5554766.z);
+        return new BlockPos(this.f_5554766);
     }
 
     @Override

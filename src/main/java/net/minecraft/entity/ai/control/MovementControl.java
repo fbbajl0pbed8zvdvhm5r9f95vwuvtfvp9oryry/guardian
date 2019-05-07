@@ -100,7 +100,7 @@ public class MovementControl {
             float q = (float)(MathHelper.fastAtan2(e, d) * 180.0F / (float)Math.PI) - 90.0F;
             this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, q, 90.0F);
             this.mob.setSpeed((float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get()));
-            BlockPos blockPos = new BlockPos(this.mob.x, this.mob.y, this.mob.z);
+            BlockPos blockPos = new BlockPos(this.mob);
             BlockState blockState = this.mob.world.getBlockState(blockPos);
             VoxelShape voxelShape = blockState.getCollisionShape(this.mob.world, blockPos);
             if (o > this.mob.stepHeight && d * d + e * e < Math.max(1.0F, this.mob.m_2698934())

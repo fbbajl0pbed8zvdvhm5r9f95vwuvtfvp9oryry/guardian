@@ -1,13 +1,11 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -44,16 +42,18 @@ public class C_7163110 extends C_2956943<VillagerEntity> {
     private long f_3974773;
 
     public C_7163110(int i) {
-        super(i);
-    }
-
-    @Override
-    protected Set<Pair<C_9625670<?>, C_6869777>> m_7086530() {
-        return ImmutableSet.of(
-            Pair.of(C_9625670.f_4659237, C_6869777.f_5419773),
-            Pair.of(C_9625670.f_9913996, C_6869777.f_5419773),
-            Pair.of(C_9625670.f_6235287, C_6869777.f_5419773),
-            Pair.of(C_9625670.f_1632940, C_6869777.f_0436064)
+        super(
+            ImmutableMap.of(
+                C_9625670.f_4659237,
+                C_6869777.f_5419773,
+                C_9625670.f_9913996,
+                C_6869777.f_5419773,
+                C_9625670.f_6235287,
+                C_6869777.f_5419773,
+                C_9625670.f_1632940,
+                C_6869777.f_0436064
+            ),
+            i
         );
     }
 

@@ -4,8 +4,8 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
-final class CubeVoxelShape extends VoxelShape {
-    CubeVoxelShape(VoxelSet voxelSet) {
+public final class CubeVoxelShape extends VoxelShape {
+    protected CubeVoxelShape(VoxelSet voxelSet) {
         super(voxelSet);
     }
 

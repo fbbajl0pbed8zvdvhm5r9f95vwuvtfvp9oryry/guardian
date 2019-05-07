@@ -13,6 +13,7 @@ import net.minecraft.unmapped.C_3994775;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.ModifiableWorld;
+import net.minecraft.world.gen.structure.StructureBox;
 
 public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState DEFAULT_LOG = Blocks.OAK_LOG.defaultState();
@@ -37,7 +38,7 @@ public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos) {
+    public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos, StructureBox structureBox) {
         int i = this.getTreeHeight(random);
         boolean bl = true;
         if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 <= 256) {
@@ -85,7 +86,7 @@ public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                             if (Math.abs(t) != r || Math.abs(v) != r || random.nextInt(2) != 0 && q != 0) {
                                 BlockPos blockPos2 = new BlockPos(s, p, u);
                                 if (m_1598654(c_3994775, blockPos2) || m_4339188(c_3994775, blockPos2)) {
-                                    this.setBlockState(c_3994775, blockPos2, this.leaves);
+                                    this.setBlockState(set, c_3994775, blockPos2, this.leaves, structureBox);
                                 }
                             }
                         }
@@ -94,7 +95,7 @@ public class TreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
 
                 for (int w = 0; w < i; w++) {
                     if (m_1598654(c_3994775, blockPos.up(w)) || m_4339188(c_3994775, blockPos.up(w))) {
-                        this.setBlockState(set, c_3994775, blockPos.up(w), this.log);
+                        this.setBlockState(set, c_3994775, blockPos.up(w), this.log, structureBox);
                         if (this.placeVines && w > 0) {
                             if (random.nextInt(3) > 0 && m_6934384(c_3994775, blockPos.add(-1, w, 0))) {
                                 this.placeVine(c_3994775, blockPos.add(-1, w, 0), VineBlock.EAST);

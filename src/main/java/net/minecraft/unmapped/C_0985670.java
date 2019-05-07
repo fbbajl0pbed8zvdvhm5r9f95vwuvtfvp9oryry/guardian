@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -9,29 +10,23 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 
 public class C_0985670<E extends LivingEntity> extends C_2956943<E> {
-    private final Set<Pair<C_9625670<?>, C_6869777>> f_2017227;
     private final Set<C_9625670<?>> f_5088997;
     private final C_0985670.C_3436528 f_5846719;
     private final C_0985670.C_6528513 f_3701220;
     private final C_1648449<C_2956943<? super E>> f_7496522 = new C_1648449<>();
 
     public C_0985670(
-        Set<Pair<C_9625670<?>, C_6869777>> set,
-        Set<C_9625670<?>> set2,
+        Map<C_9625670<?>, C_6869777> map,
+        Set<C_9625670<?>> set,
         C_0985670.C_3436528 c_3436528,
         C_0985670.C_6528513 c_6528513,
         List<Pair<C_2956943<? super E>, Integer>> list
     ) {
-        this.f_2017227 = set;
-        this.f_5088997 = set2;
+        super(map);
+        this.f_5088997 = set;
         this.f_5846719 = c_3436528;
         this.f_3701220 = c_6528513;
         list.forEach(pair -> this.f_7496522.m_9006100(pair.getFirst(), pair.getSecond()));
-    }
-
-    @Override
-    protected Set<Pair<C_9625670<?>, C_6869777>> m_7086530() {
-        return this.f_2017227;
     }
 
     @Override

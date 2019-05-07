@@ -61,7 +61,7 @@ public class C_9009409<E extends LivingEntity> implements C_1106167 {
         this.m_4814735(c_9625670, c_9625670.m_5081229().orElseThrow(RuntimeException::new).apply(dynamic));
     }
 
-    public void m_7753808(C_9625670<?> c_9625670) {
+    public <U> void m_7753808(C_9625670<U> c_9625670) {
         this.m_5713492(c_9625670, Optional.empty());
     }
 
@@ -182,7 +182,10 @@ public class C_9009409<E extends LivingEntity> implements C_1106167 {
                 .stream()
                 .filter(entry -> entry.getKey().m_5081229().isPresent() && entry.getValue().isPresent())
                 .map(
-                    entry -> Pair.of(dynamicOps.createString(entry.getKey().m_4993580().toString()), ((C_1106167)entry.getValue().get()).m_0868415(dynamicOps))
+                    entry -> Pair.of(
+                        dynamicOps.createString(Registry.f_5665685.getKey(entry.getKey()).toString()),
+                        ((C_1106167)entry.getValue().get()).m_0868415(dynamicOps)
+                    )
                 )
                 .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond))
         );

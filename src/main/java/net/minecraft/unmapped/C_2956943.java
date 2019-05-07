@@ -1,27 +1,28 @@
 package net.minecraft.unmapped;
 
-import com.mojang.datafixers.util.Pair;
-import java.util.Set;
+import java.util.Map;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 
 public abstract class C_2956943<E extends LivingEntity> {
+    private final Map<C_9625670<?>, C_6869777> f_6977816;
     private C_2956943.C_1099498 f_9309232 = C_2956943.C_1099498.f_4099688;
     private long f_2163765;
     private final int f_6248881;
     private final int f_3546487;
 
-    public C_2956943() {
-        this(60);
+    public C_2956943(Map<C_9625670<?>, C_6869777> map) {
+        this(map, 60);
     }
 
-    public C_2956943(int i) {
-        this(i, i);
+    public C_2956943(Map<C_9625670<?>, C_6869777> map, int i) {
+        this(map, i, i);
     }
 
-    public C_2956943(int i, int j) {
+    public C_2956943(Map<C_9625670<?>, C_6869777> map, int i, int j) {
         this.f_6248881 = i;
         this.f_3546487 = j;
+        this.f_6977816 = map;
     }
 
     public C_2956943.C_1099498 m_4485686() {
@@ -74,17 +75,15 @@ public abstract class C_2956943<E extends LivingEntity> {
         return true;
     }
 
-    protected abstract Set<Pair<C_9625670<?>, C_6869777>> m_7086530();
-
     @Override
     public String toString() {
         return this.getClass().getSimpleName();
     }
 
     private boolean m_2095775(E livingEntity) {
-        return this.m_7086530().stream().allMatch(pair -> {
-            C_9625670<?> c_9625670 = pair.getFirst();
-            C_6869777 c_6869777 = pair.getSecond();
+        return this.f_6977816.entrySet().stream().allMatch(entry -> {
+            C_9625670<?> c_9625670 = entry.getKey();
+            C_6869777 c_6869777 = entry.getValue();
             return livingEntity.m_2916169().m_5561431(c_9625670, c_6869777);
         });
     }

@@ -3,16 +3,22 @@ package net.minecraft.world;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.chunk.EmptyChunk;
+import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.dimension.Dimension;
 
-public class WorldRegion implements BlockBiomeView {
+public class WorldRegion implements WorldView {
     protected final int chunkX;
     protected final int chunkZ;
     protected final ChunkAccess[][] chunks;
@@ -45,18 +51,71 @@ public class WorldRegion implements BlockBiomeView {
         }
     }
 
+    @Override
+    public int getLight(BlockPos blockPos, int i) {
+        return this.world.getLight(blockPos, i);
+    }
+
     @Nullable
-    private ChunkAccess m_9963812(BlockPos blockPos) {
-        int i = (blockPos.getX() >> 4) - this.chunkX;
-        int j = (blockPos.getZ() >> 4) - this.chunkZ;
-        return i >= 0 && i < this.chunks.length && j >= 0 && j < this.chunks[i].length ? this.chunks[i][j] : null;
+    @Override
+    public ChunkAccess m_4529093(int i, int j, ChunkStatus chunkStatus, boolean bl) {
+        int k = i - this.chunkX;
+        int l = j - this.chunkZ;
+        return k >= 0 && k < this.chunks.length && l >= 0 && l < this.chunks[k].length ? this.chunks[k][l] : new EmptyChunk(this.world, new ChunkPos(i, j));
+    }
+
+    @Override
+    public boolean isChunkLoaded(int i, int j) {
+        int k = i - this.chunkX;
+        int l = j - this.chunkZ;
+        return k >= 0 && k < this.chunks.length && l >= 0 && l < this.chunks[k].length;
+    }
+
+    @Override
+    public BlockPos getHeight(HeightMap.Type type, BlockPos blockPos) {
+        return this.world.getHeight(type, blockPos);
+    }
+
+    @Override
+    public int getHeight(HeightMap.Type type, int i, int j) {
+        return this.world.getHeight(type, i, j);
+    }
+
+    @Override
+    public int getAmbientDarkness() {
+        return this.world.getAmbientDarkness();
+    }
+
+    @Override
+    public WorldBorder getWorldBorder() {
+        return this.world.getWorldBorder();
+    }
+
+    @Override
+    public boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape) {
+        return true;
+    }
+
+    @Override
+    public boolean isClient() {
+        return false;
+    }
+
+    @Override
+    public int getSeaLevel() {
+        return this.world.getSeaLevel();
+    }
+
+    @Override
+    public Dimension getDimension() {
+        return this.world.getDimension();
     }
 
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos) {
-        ChunkAccess chunkAccess = this.m_9963812(blockPos);
-        return chunkAccess == null ? null : chunkAccess.getBlockEntity(blockPos);
+        ChunkAccess chunkAccess = this.m_4254468(blockPos);
+        return chunkAccess.getBlockEntity(blockPos);
     }
 
     @Override
@@ -65,8 +124,8 @@ public class WorldRegion implements BlockBiomeView {
             return Blocks.AIR.defaultState();
         }
 
-        ChunkAccess chunkAccess = this.m_9963812(blockPos);
-        return chunkAccess != null ? chunkAccess.getBlockState(blockPos) : Blocks.BEDROCK.defaultState();
+        ChunkAccess chunkAccess = this.m_4254468(blockPos);
+        return chunkAccess.getBlockState(blockPos);
     }
 
     @Override
@@ -75,14 +134,14 @@ public class WorldRegion implements BlockBiomeView {
             return Fluids.EMPTY.defaultState();
         }
 
-        ChunkAccess chunkAccess = this.m_9963812(blockPos);
-        return chunkAccess != null ? chunkAccess.getFluidState(blockPos) : Fluids.EMPTY.defaultState();
+        ChunkAccess chunkAccess = this.m_4254468(blockPos);
+        return chunkAccess.getFluidState(blockPos);
     }
 
     @Override
     public Biome getBiome(BlockPos blockPos) {
-        ChunkAccess chunkAccess = this.m_9963812(blockPos);
-        return chunkAccess == null ? Biomes.PLAINS : chunkAccess.m_8916721(blockPos);
+        ChunkAccess chunkAccess = this.m_4254468(blockPos);
+        return chunkAccess.m_8916721(blockPos);
     }
 
     @Override

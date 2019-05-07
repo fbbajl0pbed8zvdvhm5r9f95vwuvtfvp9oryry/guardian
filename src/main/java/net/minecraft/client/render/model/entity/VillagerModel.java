@@ -79,7 +79,7 @@ public class VillagerModel<T extends Entity> extends Model<T> implements C_33772
     public void setup(T entity, float f, float g, float h, float i, float j, float k) {
         boolean bl = false;
         if (entity instanceof C_3178861) {
-            bl = ((C_3178861)entity).m_0078440() > 0;
+            bl = ((C_3178861)entity).m_9097907() > 0;
         }
 
         this.head.rotationY = i * (float) (Math.PI / 180.0);

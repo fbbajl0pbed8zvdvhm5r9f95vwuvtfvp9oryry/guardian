@@ -456,7 +456,7 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
     public void reload() {
         if (this.world != null) {
             if (this.chunkRenderDispatcher == null) {
-                this.chunkRenderDispatcher = new ChunkRenderDispatcher();
+                this.chunkRenderDispatcher = new ChunkRenderDispatcher(this.minecraft.is64Bit());
             }
 
             this.viewChanged = true;

@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.unmapped.C_0920929;
 import net.minecraft.unmapped.C_5886288;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.Configuration;
@@ -44,7 +45,7 @@ public final class DarkForestHillsBiome extends Biome {
                 Feature.RANDOM_SELECTOR,
                 new RandomSelectorConfiguration(
                     new Feature[]{Feature.HUGE_RED_MUSHROOM, Feature.HUGE_BROWN_MUSHROOM, Feature.DARK_OAK_TREE, Feature.LARGE_OAK_TREE},
-                    new Configuration[]{Configuration.NONE, Configuration.NONE, Configuration.NONE, Configuration.NONE},
+                    new Configuration[]{new C_0920929(false), new C_0920929(false), Configuration.NONE, Configuration.NONE},
                     new float[]{0.025F, 0.05F, 0.6666667F, 0.1F},
                     Feature.OAK_TREE,
                     Configuration.NONE

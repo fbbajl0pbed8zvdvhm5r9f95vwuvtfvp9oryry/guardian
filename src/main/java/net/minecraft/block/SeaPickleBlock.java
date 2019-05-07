@@ -58,7 +58,7 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, C_143523
 
     @Override
     protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return !blockState.getCollisionShape(blockView, blockPos).getFaceShape(Direction.UP).isEmpty();
+        return !blockState.getCollisionShape(blockView, blockPos).m_8383472(Direction.UP).isEmpty();
     }
 
     @Override

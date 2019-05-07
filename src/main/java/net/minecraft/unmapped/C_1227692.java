@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
@@ -10,6 +11,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
@@ -40,6 +42,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
@@ -59,7 +62,7 @@ public class C_1227692 {
     private final Map<Integer, Set<C_3095931>> f_5060835 = Maps.newHashMap();
     private final Set<UUID> f_6167339 = Sets.newHashSet();
     private long f_2452206;
-    private final BlockPos f_9301119;
+    private BlockPos f_9301119;
     private final ServerWorld f_9827613;
     private boolean f_6487868;
     private final int f_6458465;
@@ -150,7 +153,12 @@ public class C_1227692 {
     }
 
     private Predicate<ServerPlayerEntity> m_7003970() {
-        return serverPlayerEntity -> serverPlayerEntity.isAlive() && serverPlayerEntity.getServerWorld().m_5492750(new BlockPos(serverPlayerEntity), 2);
+        return serverPlayerEntity -> {
+            BlockPos blockPos = new BlockPos(serverPlayerEntity);
+            return serverPlayerEntity.isAlive()
+                && serverPlayerEntity.getServerWorld().m_9130187(blockPos)
+                && this.m_7023110().squaredDistanceTo(blockPos) <= 9216.0;
+        };
     }
 
     private void m_9090857() {
@@ -211,13 +219,15 @@ public class C_1227692 {
                 }
 
                 if (!this.f_9827613.m_9130187(this.f_9301119)) {
+                    this.m_2231739();
+                }
+
+                if (!this.f_9827613.m_9130187(this.f_9301119)) {
                     if (this.f_2369822 > 0) {
                         this.f_3249678 = C_1227692.C_1530811.f_6164222;
                     } else {
                         this.m_4718313();
                     }
-
-                    return;
                 }
 
                 this.f_2452206++;
@@ -332,6 +342,14 @@ public class C_1227692 {
         }
     }
 
+    private void m_2231739() {
+        Stream<SectionPos> stream = SectionPos.m_9629277(SectionPos.of(this.f_9301119), 2);
+        stream.filter(this.f_9827613::m_1818343)
+            .map(SectionPos::center)
+            .min(Comparator.comparingDouble(blockPos -> blockPos.squaredDistanceTo(this.f_9301119)))
+            .ifPresent(this::m_4224439);
+    }
+
     private Optional<BlockPos> m_7503649(int i) {
         for (int j = 0; j < 3; j++) {
             BlockPos blockPos = this.m_0911180(i, 1);
@@ -371,20 +389,19 @@ public class C_1227692 {
             Set<C_3095931> set2 = iterator.next();
 
             for (C_3095931 c_3095931 : set2) {
-                if (!c_3095931.removed && c_3095931.dimension == this.f_9827613.getDimension().getType()) {
-                    if (c_3095931.ticks <= 600) {
-                        continue;
-                    }
-                } else {
-                    c_3095931.m_4520098(30);
-                }
-
-                if (!C_9200083.m_8367946(c_3095931, this.f_9301119, 32) && c_3095931.getDespawnTimer() > 2400) {
-                    c_3095931.m_4520098(c_3095931.m_7494501() + 1);
-                }
-
-                if (c_3095931.m_7494501() >= 30) {
+                BlockPos blockPos = new BlockPos(c_3095931);
+                if (c_3095931.removed
+                    || c_3095931.dimension != this.f_9827613.getDimension().getType()
+                    || this.f_9301119.squaredDistanceTo(blockPos) >= 12544.0) {
                     set.add(c_3095931);
+                } else if (c_3095931.ticks > 600) {
+                    if (!this.f_9827613.m_9130187(blockPos) && c_3095931.getDespawnTimer() > 2400) {
+                        c_3095931.m_4520098(c_3095931.m_7494501() + 1);
+                    }
+
+                    if (c_3095931.m_7494501() >= 30) {
+                        set.add(c_3095931);
+                    }
                 }
             }
         }
@@ -404,7 +421,7 @@ public class C_1227692 {
             float g = MathHelper.sqrt((vec3d2.x - vec3d.x) * (vec3d2.x - vec3d.x) + (vec3d2.z - vec3d.z) * (vec3d2.z - vec3d.z));
             double d = vec3d.x + 13.0F / g * (vec3d2.x - vec3d.x);
             double e = vec3d.z + 13.0F / g * (vec3d2.z - vec3d.z);
-            if (g <= 64.0F || C_9200083.m_8367946(playerEntity, this.f_9301119, 32)) {
+            if (g <= 64.0F || this.f_9827613.m_9130187(new BlockPos(playerEntity))) {
                 ((ServerPlayerEntity)playerEntity)
                     .networkHandler
                     .sendPacket(new SoundEventS2CPacket(SoundEvents.f_3886059, SoundCategory.ANIMALS, d, playerEntity.y, e, 64.0F, 1.0F));
@@ -551,8 +568,8 @@ public class C_1227692 {
 
         for (int l = 0; l < j; l++) {
             float f = this.f_9827613.random.nextFloat() * (float) (Math.PI * 2);
-            int m = this.f_9301119.getX() + (int)(MathHelper.cos(f) * 32.0F * k) + this.f_9827613.random.nextInt(5);
-            int n = this.f_9301119.getZ() + (int)(MathHelper.sin(f) * 32.0F * k) + this.f_9827613.random.nextInt(5);
+            int m = this.f_9301119.getX() + MathHelper.floor(MathHelper.cos(f) * 32.0F * k) + this.f_9827613.random.nextInt(5);
+            int n = this.f_9301119.getZ() + MathHelper.floor(MathHelper.sin(f) * 32.0F * k) + this.f_9827613.random.nextInt(5);
             int o = this.f_9827613.getHeight(HeightMap.Type.WORLD_SURFACE, m, n);
             mutable.set(m, o, n);
             if ((!this.f_9827613.m_9130187(mutable) || i >= 2)
@@ -612,6 +629,10 @@ public class C_1227692 {
 
     public BlockPos m_7023110() {
         return this.f_9301119;
+    }
+
+    private void m_4224439(BlockPos blockPos) {
+        this.f_9301119 = blockPos;
     }
 
     public int m_5212719() {

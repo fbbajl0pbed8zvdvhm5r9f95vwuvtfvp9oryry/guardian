@@ -1,10 +1,8 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
+import com.google.common.collect.ImmutableMap;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.LivingEntity;
@@ -14,6 +12,10 @@ import net.minecraft.util.math.BlockPos;
 
 public class C_0904511 extends C_2956943<LivingEntity> {
     private long f_9793475;
+
+    public C_0904511() {
+        super(ImmutableMap.of(C_9625670.f_7187062, C_6869777.f_0436064));
+    }
 
     @Override
     protected boolean m_0488171(ServerWorld serverWorld, LivingEntity livingEntity) {
@@ -30,11 +32,6 @@ public class C_0904511 extends C_2956943<LivingEntity> {
         return c_9000156.m_3536034().m_6350174(livingEntity.m_1784731(), 2.0)
             && blockState.getBlock().is(BlockTags.f_9902330)
             && !blockState.get(BedBlock.OCCUPIED);
-    }
-
-    @Override
-    protected Set<Pair<C_9625670<?>, C_6869777>> m_7086530() {
-        return ImmutableSet.of(Pair.of(C_9625670.f_7187062, C_6869777.f_0436064));
     }
 
     @Override

@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 
 public class PathNode {
     public final int x;
@@ -18,7 +17,6 @@ public class PathNode {
     public PathNode prev;
     public boolean visited;
     public float f_4782562;
-    public float f_4756572;
     public float f_7376914;
     public PathBlockingType type = PathBlockingType.BLOCKED;
 
@@ -38,7 +36,6 @@ public class PathNode {
         pathNode.prev = this.prev;
         pathNode.visited = this.visited;
         pathNode.f_4782562 = this.f_4782562;
-        pathNode.f_4756572 = this.f_4756572;
         pathNode.f_7376914 = this.f_7376914;
         pathNode.type = this.type;
         return pathNode;
@@ -60,17 +57,6 @@ public class PathNode {
         float g = pathNode.y - this.y;
         float h = pathNode.z - this.z;
         return f * f + g * g + h * h;
-    }
-
-    public float manhattanDistanceTo(PathNode pathNode) {
-        float f = Math.abs(pathNode.x - this.x);
-        float g = Math.abs(pathNode.y - this.y);
-        float h = Math.abs(pathNode.z - this.z);
-        return f + g + h;
-    }
-
-    public Vec3d m_0779551() {
-        return new Vec3d(this.x, this.y, this.z);
     }
 
     @Override
@@ -101,7 +87,6 @@ public class PathNode {
     public static PathNode fromPacket(PacketByteBuf packetByteBuf) {
         PathNode pathNode = new PathNode(packetByteBuf.readInt(), packetByteBuf.readInt(), packetByteBuf.readInt());
         pathNode.f_4782562 = packetByteBuf.readFloat();
-        pathNode.f_4756572 = packetByteBuf.readFloat();
         pathNode.f_7376914 = packetByteBuf.readFloat();
         pathNode.visited = packetByteBuf.readBoolean();
         pathNode.type = PathBlockingType.values()[packetByteBuf.readInt()];

@@ -14,6 +14,7 @@ import net.minecraft.unmapped.C_3994775;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.gen.structure.StructureBox;
 
 public class LargeOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.OAK_LOG.defaultState();
@@ -23,7 +24,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration
         super(function, bl);
     }
 
-    private void placeCluster(C_3994775 c_3994775, BlockPos blockPos, float f) {
+    private void placeCluster(C_3994775 c_3994775, BlockPos blockPos, float f, StructureBox structureBox, Set<BlockPos> set) {
         int i = (int)(f + 0.618);
 
         for (int j = -i; j <= i; j++) {
@@ -31,7 +32,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration
                 if (Math.pow(Math.abs(j) + 0.5, 2.0) + Math.pow(Math.abs(k) + 0.5, 2.0) <= f * f) {
                     BlockPos blockPos2 = blockPos.add(j, 0, k);
                     if (m_1598654(c_3994775, blockPos2)) {
-                        this.setBlockState(c_3994775, blockPos2, LEAVES);
+                        this.setBlockState(set, c_3994775, blockPos2, LEAVES, structureBox);
                     }
                 }
             }
@@ -63,13 +64,13 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration
         }
     }
 
-    private void placeFoliageCluster(C_3994775 c_3994775, BlockPos blockPos) {
+    private void placeFoliageCluster(C_3994775 c_3994775, BlockPos blockPos, StructureBox structureBox, Set<BlockPos> set) {
         for (int i = 0; i < 5; i++) {
-            this.placeCluster(c_3994775, blockPos.up(i), this.getClusterShape(i));
+            this.placeCluster(c_3994775, blockPos.up(i), this.getClusterShape(i), structureBox, set);
         }
     }
 
-    private int tryBranch(Set<BlockPos> set, C_3994775 c_3994775, BlockPos blockPos, BlockPos blockPos2, boolean bl) {
+    private int tryBranch(Set<BlockPos> set, C_3994775 c_3994775, BlockPos blockPos, BlockPos blockPos2, boolean bl, StructureBox structureBox) {
         if (!bl && Objects.equals(blockPos, blockPos2)) {
             return -1;
         }
@@ -83,7 +84,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration
         for (int j = 0; j <= i; j++) {
             BlockPos blockPos4 = blockPos.add(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
             if (bl) {
-                this.setBlockState(set, c_3994775, blockPos4, LOG.set(AbstractLogBlock.AXIS, this.getLogAxis(blockPos, blockPos4)));
+                this.setBlockState(set, c_3994775, blockPos4, LOG.set(AbstractLogBlock.AXIS, this.getLogAxis(blockPos, blockPos4)), structureBox);
             } else if (!m_6738868(c_3994775, blockPos4)) {
                 return j;
             }
@@ -119,10 +120,12 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration
         return axis;
     }
 
-    private void placeFoliage(C_3994775 c_3994775, int i, BlockPos blockPos, List<LargeOakTreeFeature.BranchPos> list) {
+    private void placeFoliage(
+        C_3994775 c_3994775, int i, BlockPos blockPos, List<LargeOakTreeFeature.BranchPos> list, StructureBox structureBox, Set<BlockPos> set
+    ) {
         for (LargeOakTreeFeature.BranchPos branchPos : list) {
             if (this.shouldPlaceBranch(i, branchPos.getBaseY() - blockPos.getY())) {
-                this.placeFoliageCluster(c_3994775, branchPos);
+                this.placeFoliageCluster(c_3994775, branchPos, structureBox, set);
             }
         }
     }
@@ -131,24 +134,26 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration
         return j >= i * 0.2;
     }
 
-    private void placeTrunk(Set<BlockPos> set, C_3994775 c_3994775, BlockPos blockPos, int i) {
-        this.tryBranch(set, c_3994775, blockPos, blockPos.up(i), true);
+    private void placeTrunk(Set<BlockPos> set, C_3994775 c_3994775, BlockPos blockPos, int i, StructureBox structureBox) {
+        this.tryBranch(set, c_3994775, blockPos, blockPos.up(i), true, structureBox);
     }
 
-    private void placeBranches(Set<BlockPos> set, C_3994775 c_3994775, int i, BlockPos blockPos, List<LargeOakTreeFeature.BranchPos> list) {
+    private void placeBranches(
+        Set<BlockPos> set, C_3994775 c_3994775, int i, BlockPos blockPos, List<LargeOakTreeFeature.BranchPos> list, StructureBox structureBox
+    ) {
         for (LargeOakTreeFeature.BranchPos branchPos : list) {
             int j = branchPos.getBaseY();
             BlockPos blockPos2 = new BlockPos(blockPos.getX(), j, blockPos.getZ());
             if (!blockPos2.equals(branchPos) && this.shouldPlaceBranch(i, j - blockPos.getY())) {
-                this.tryBranch(set, c_3994775, blockPos2, branchPos, true);
+                this.tryBranch(set, c_3994775, blockPos2, branchPos, true, structureBox);
             }
         }
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos) {
+    public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos, StructureBox structureBox) {
         Random random2 = new Random(random.nextLong());
-        int i = this.canPlace(set, c_3994775, blockPos, 5 + random2.nextInt(12));
+        int i = this.canPlace(set, c_3994775, blockPos, 5 + random2.nextInt(12), structureBox);
         if (i == -1) {
             return false;
         }
@@ -181,13 +186,13 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration
                     double p = g * Math.cos(h) + 0.5;
                     BlockPos blockPos2 = blockPos.add(o, m - 1, p);
                     BlockPos blockPos3 = blockPos2.up(5);
-                    if (this.tryBranch(set, c_3994775, blockPos2, blockPos3, false) == -1) {
+                    if (this.tryBranch(set, c_3994775, blockPos2, blockPos3, false, structureBox) == -1) {
                         int q = blockPos.getX() - blockPos2.getX();
                         int r = blockPos.getZ() - blockPos2.getZ();
                         double s = blockPos2.getY() - Math.sqrt(q * q + r * r) * 0.381;
                         int t = s > l ? l : (int)s;
                         BlockPos blockPos4 = new BlockPos(blockPos.getX(), t, blockPos.getZ());
-                        if (this.tryBranch(set, c_3994775, blockPos4, blockPos2, false) == -1) {
+                        if (this.tryBranch(set, c_3994775, blockPos4, blockPos2, false, structureBox) == -1) {
                             list.add(new LargeOakTreeFeature.BranchPos(blockPos2, blockPos4.getY()));
                         }
                     }
@@ -195,17 +200,17 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FlowerConfiguration
             }
         }
 
-        this.placeFoliage(c_3994775, i, blockPos, list);
-        this.placeTrunk(set, c_3994775, blockPos, j);
-        this.placeBranches(set, c_3994775, i, blockPos, list);
+        this.placeFoliage(c_3994775, i, blockPos, list, structureBox, set);
+        this.placeTrunk(set, c_3994775, blockPos, j, structureBox);
+        this.placeBranches(set, c_3994775, i, blockPos, list, structureBox);
         return true;
     }
 
-    private int canPlace(Set<BlockPos> set, C_3994775 c_3994775, BlockPos blockPos, int i) {
+    private int canPlace(Set<BlockPos> set, C_3994775 c_3994775, BlockPos blockPos, int i, StructureBox structureBox) {
         if (!m_5322954(c_3994775, blockPos.down())) {
             return -1;
         } else {
-            int j = this.tryBranch(set, c_3994775, blockPos, blockPos.up(i - 1), false);
+            int j = this.tryBranch(set, c_3994775, blockPos, blockPos.up(i - 1), false, structureBox);
             if (j == -1) {
                 return i;
             } else {

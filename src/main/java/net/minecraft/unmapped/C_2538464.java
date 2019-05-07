@@ -11,7 +11,7 @@ import net.minecraft.util.math.BlockPos;
 
 public class C_2538464 extends C_0209968<MobEntity> {
     public C_2538464() {
-        super(100);
+        super(200);
     }
 
     @Override
@@ -20,7 +20,9 @@ public class C_2538464 extends C_0209968<MobEntity> {
     }
 
     protected void m_6918443(ServerWorld serverWorld, MobEntity mobEntity) {
-        mobEntity.m_2916169().m_5713492(C_9625670.f_5681584, this.m_2374292(serverWorld, mobEntity));
+        if (mobEntity.isBaby()) {
+            mobEntity.m_2916169().m_5713492(C_9625670.f_5681584, this.m_2374292(serverWorld, mobEntity));
+        }
     }
 
     private Optional<BlockPos> m_2374292(ServerWorld serverWorld, MobEntity mobEntity) {
@@ -31,7 +33,7 @@ public class C_2538464 extends C_0209968<MobEntity> {
             }
 
             Path path = mobEntity.getNavigation().findPath(blockPos);
-            return path != null && path.m_8076467();
+            return path != null && path.m_7154564(blockPos);
         };
         return c_6863048.m_1575682(C_4402181.f_5473632.m_8988515(), predicate, new BlockPos(mobEntity), 16, C_6863048.C_8566788.f_1782613);
     }

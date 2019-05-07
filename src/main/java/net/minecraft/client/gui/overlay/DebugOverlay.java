@@ -45,6 +45,7 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
@@ -353,7 +354,9 @@ public class DebugOverlay extends GuiElement {
             if (integratedServer != null) {
                 ServerWorld serverWorld = integratedServer.getWorld(this.minecraft.world.dimension.getType());
                 if (serverWorld != null) {
-                    this.f_3011599 = serverWorld.m_3179829(this.f_9289883.x, this.f_9289883.z, false);
+                    this.f_3011599 = serverWorld.getChunkSource()
+                        .m_5536108(this.f_9289883.x, this.f_9289883.z, ChunkStatus.FULL_CHUNK, false)
+                        .thenApply(either -> either.map(chunkAccess -> (WorldChunk)chunkAccess, c_7867660 -> null));
                 }
             }
 

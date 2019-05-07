@@ -441,11 +441,11 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
         serverChunkCache.m_2807050(C_0971125.f_6381679, new ChunkPos(blockPos), 11, C_8987975.f_8720562);
 
         while (serverChunkCache.m_6205293() != 441) {
-            this.nextTickTime += 100L;
+            this.nextTickTime = Utils.getTimeMillis() + 10L;
             this.m_4603922();
         }
 
-        this.nextTickTime += 100L;
+        this.nextTickTime = Utils.getTimeMillis() + 10L;
         this.m_4603922();
 
         for (DimensionType dimensionType : DimensionType.getAll()) {
@@ -462,7 +462,7 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
             }
         }
 
-        this.nextTickTime += 100L;
+        this.nextTickTime = Utils.getTimeMillis() + 10L;
         this.m_4603922();
         c_9126287.m_1844557();
         serverChunkCache.m_4366730().m_7166481(5);

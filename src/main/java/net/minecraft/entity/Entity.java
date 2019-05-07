@@ -1037,7 +1037,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public float getBrightness() {
-        BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
+        BlockPos.Mutable mutable = new BlockPos.Mutable(this.x, 0.0, this.z);
         if (this.world.isChunkLoaded(mutable)) {
             mutable.setY(MathHelper.floor(this.y + this.getEyeHeight()));
             return this.world.getBrightness(mutable);

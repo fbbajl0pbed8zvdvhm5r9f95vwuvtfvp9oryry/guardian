@@ -17,6 +17,8 @@ import net.minecraft.world.BlockHitResult;
 
 public abstract class VoxelShape {
     protected final VoxelSet voxels;
+    @Nullable
+    private VoxelShape[] f_8772129;
 
     VoxelShape(VoxelSet voxelSet) {
         this.voxels = voxelSet;
@@ -163,22 +165,37 @@ public abstract class VoxelShape {
             : Box.clip(this.getBoundingBoxes(), vec3d, vec3d2, blockPos);
     }
 
-    public VoxelShape getFaceShape(Direction direction) {
+    public VoxelShape m_8383472(Direction direction) {
         if (!this.isEmpty() && this != VoxelShapes.block()) {
-            Direction.Axis axis = direction.getAxis();
-            Direction.AxisDirection axisDirection = direction.getAxisDirection();
-            DoubleList doubleList = this.getCoordinates(axis);
-            if (doubleList.size() == 2
-                && DoubleMath.fuzzyEquals(doubleList.getDouble(0), 0.0, 1.0E-7)
-                && DoubleMath.fuzzyEquals(doubleList.getDouble(1), 1.0, 1.0E-7)) {
-                return this;
+            if (this.f_8772129 != null) {
+                VoxelShape voxelShape = this.f_8772129[direction.ordinal()];
+                if (voxelShape != null) {
+                    return voxelShape;
+                }
+            } else {
+                this.f_8772129 = new VoxelShape[6];
             }
 
-            int i = this.getCoordIndex(axis, axisDirection == Direction.AxisDirection.POSITIVE ? 0.9999999 : 1.0E-7);
-            return new SliceShape(this, axis, i);
+            VoxelShape voxelShape2 = this.getFaceShape(direction);
+            this.f_8772129[direction.ordinal()] = voxelShape2;
+            return voxelShape2;
         } else {
             return this;
         }
+    }
+
+    private VoxelShape getFaceShape(Direction direction) {
+        Direction.Axis axis = direction.getAxis();
+        Direction.AxisDirection axisDirection = direction.getAxisDirection();
+        DoubleList doubleList = this.getCoordinates(axis);
+        if (doubleList.size() == 2
+            && DoubleMath.fuzzyEquals(doubleList.getDouble(0), 0.0, 1.0E-7)
+            && DoubleMath.fuzzyEquals(doubleList.getDouble(1), 1.0, 1.0E-7)) {
+            return this;
+        }
+
+        int i = this.getCoordIndex(axis, axisDirection == Direction.AxisDirection.POSITIVE ? 0.9999999 : 1.0E-7);
+        return new SliceShape(this, axis, i);
     }
 
     public double calculateMaxDistance(Direction.Axis axis, Box box, double d) {

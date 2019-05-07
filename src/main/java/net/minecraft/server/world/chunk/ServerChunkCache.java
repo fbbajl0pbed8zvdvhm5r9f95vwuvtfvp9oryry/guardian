@@ -7,12 +7,14 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.ObjectBidirectionalIterator;
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -26,6 +28,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_0971125;
 import net.minecraft.unmapped.C_1166271;
+import net.minecraft.unmapped.C_5142493;
 import net.minecraft.unmapped.C_6792903;
 import net.minecraft.unmapped.C_6863048;
 import net.minecraft.unmapped.C_9126287;
@@ -63,6 +66,9 @@ public class ServerChunkCache extends ChunkSource {
     private long f_8151254;
     private boolean f_1416803 = true;
     private boolean f_3340189 = true;
+    private final long[] f_4751044 = new long[4];
+    private final ChunkStatus[] f_8971636 = new ChunkStatus[4];
+    private final ChunkAccess[] f_7043100 = new ChunkAccess[4];
 
     public ServerChunkCache(
         ServerWorld serverWorld,
@@ -89,6 +95,7 @@ public class ServerChunkCache extends ChunkSource {
         );
         this.f_4570328 = this.f_0774654.m_1796994();
         this.f_4870492 = this.f_0774654.m_5233415();
+        this.m_6922636();
     }
 
     public ChunkMap m_4366730() {
@@ -107,16 +114,50 @@ public class ServerChunkCache extends ChunkSource {
     @Nullable
     @Override
     public ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
-        CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> completableFuture = this.m_5536108(i, j, chunkStatus, bl);
-        return completableFuture.join().map(chunkAccess -> (ChunkAccess)chunkAccess, c_7867660 -> {
+        if (Thread.currentThread() != this.f_4151025) {
+            return CompletableFuture.<ChunkAccess>supplyAsync(() -> this.getChunk(i, j, chunkStatus, bl), this.f_3062548).join();
+        }
+
+        long l = ChunkPos.toLong(i, j);
+
+        for (int k = 0; k < 4; k++) {
+            if (l == this.f_4751044[k] && chunkStatus == this.f_8971636[k]) {
+                ChunkAccess chunkAccess = this.f_7043100[k];
+                if (chunkAccess != null || !bl) {
+                    return chunkAccess;
+                }
+            }
+        }
+
+        CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> completableFuture = this.m_4133705(i, j, chunkStatus, bl);
+        this.f_3062548.managedBlock(completableFuture::isDone);
+        ChunkAccess chunkAccess2 = completableFuture.join().map(chunkAccess -> (ChunkAccess)chunkAccess, c_7867660 -> {
             if (bl) {
                 throw new IllegalStateException("Chunk not there when requested: " + c_7867660);
             } else {
                 return null;
             }
         });
+
+        for (int m = 3; m > 0; m--) {
+            this.f_4751044[m] = this.f_4751044[m - 1];
+            this.f_8971636[m] = this.f_8971636[m - 1];
+            this.f_7043100[m] = this.f_7043100[m - 1];
+        }
+
+        this.f_4751044[0] = l;
+        this.f_8971636[0] = chunkStatus;
+        this.f_7043100[0] = chunkAccess2;
+        return chunkAccess2;
     }
 
+    private void m_6922636() {
+        Arrays.fill(this.f_4751044, ChunkPos.INVALID);
+        Arrays.fill(this.f_8971636, null);
+        Arrays.fill(this.f_7043100, null);
+    }
+
+    @Environment(EnvType.CLIENT)
     public CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> m_5536108(int i, int j, ChunkStatus chunkStatus, boolean bl) {
         boolean bl2 = Thread.currentThread() == this.f_4151025;
         CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> completableFuture;
@@ -141,8 +182,11 @@ public class ServerChunkCache extends ChunkSource {
         if (bl) {
             this.f_4870492.m_9417472(C_0971125.f_4243322, chunkPos, k, chunkPos);
             if (this.m_2430761(chunkHolder, k)) {
+                C_5142493 c_5142493 = this.world.m_6826177();
+                c_5142493.push("chunkLoad");
                 this.m_2201764();
                 chunkHolder = this.m_3511768(l);
+                c_5142493.pop();
                 if (this.m_2430761(chunkHolder, k)) {
                     throw new IllegalStateException("No chunk holder after ticket has been added");
                 }
@@ -201,6 +245,7 @@ public class ServerChunkCache extends ChunkSource {
     private boolean m_2201764() {
         if (this.f_4870492.m_4302175(this.f_0774654)) {
             this.f_0774654.m_7724926();
+            this.m_6922636();
             return true;
         } else {
             return false;
@@ -209,12 +254,23 @@ public class ServerChunkCache extends ChunkSource {
 
     @Override
     public boolean m_9814056(Entity entity) {
-        ChunkHolder chunkHolder = this.m_3511768(ChunkPos.toLong(MathHelper.floor(entity.x) >> 4, MathHelper.floor(entity.z) >> 4));
+        long l = ChunkPos.toLong(MathHelper.floor(entity.x) >> 4, MathHelper.floor(entity.z) >> 4);
+        return this.m_5112921(l, ChunkHolder::m_6544019);
+    }
+
+    @Override
+    public boolean m_1740465(BlockPos blockPos) {
+        long l = ChunkPos.toLong(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+        return this.m_5112921(l, ChunkHolder::m_5038132);
+    }
+
+    private boolean m_5112921(long l, Function<ChunkHolder, CompletableFuture<Either<WorldChunk, ChunkHolder.C_7867660>>> function) {
+        ChunkHolder chunkHolder = this.m_3511768(l);
         if (chunkHolder == null) {
             return false;
         }
 
-        Either<WorldChunk, ChunkHolder.C_7867660> either = chunkHolder.m_6544019().getNow(ChunkHolder.f_2456820);
+        Either<WorldChunk, ChunkHolder.C_7867660> either = function.apply(chunkHolder).getNow(ChunkHolder.f_2456820);
         return either.left().isPresent();
     }
 
@@ -238,6 +294,7 @@ public class ServerChunkCache extends ChunkSource {
         this.world.m_6826177().swap("unload");
         this.f_0774654.m_1986821(booleanSupplier);
         this.world.m_6826177().pop();
+        this.m_6922636();
     }
 
     private void m_6552410() {
@@ -249,12 +306,14 @@ public class ServerChunkCache extends ChunkSource {
         boolean bl2 = this.world.getGameRules().getBoolean("doMobSpawning");
         if (!bl) {
             this.world.m_6826177().push("pollingChunks");
-            int i = this.f_4870492.m_7778878();
-            int j = this.world.getGameRules().getInt("randomTickSpeed");
+            int i = this.world.getGameRules().getInt("randomTickSpeed");
             BlockPos blockPos = this.world.getSpawnPoint();
             boolean bl3 = worldData.getTime() % 400L == 0L;
+            this.world.m_6826177().push("naturalSpawnCount");
+            int j = this.f_4870492.m_7778878();
             MobCategory[] mobCategorys = MobCategory.values();
             Object2IntMap<MobCategory> object2IntMap = this.world.m_4786041();
+            this.world.m_6826177().pop();
             ObjectBidirectionalIterator<Entry<ChunkHolder>> objectBidirectionalIterator = this.f_0774654.m_1784332();
 
             while (objectBidirectionalIterator.hasNext()) {
@@ -263,7 +322,9 @@ public class ServerChunkCache extends ChunkSource {
                 Optional<WorldChunk> optional = chunkHolder.m_6544019().getNow(ChunkHolder.f_2456820).left();
                 if (optional.isPresent()) {
                     WorldChunk worldChunk = optional.get();
+                    this.world.m_6826177().push("broadcast");
                     chunkHolder.sendChanges(worldChunk);
+                    this.world.m_6826177().pop();
                     ChunkPos chunkPos = chunkHolder.getPos();
                     if (!this.f_0774654.m_5449505(chunkPos)) {
                         worldChunk.setInhabitedTime(worldChunk.getInhabitedTime() + m);
@@ -275,7 +336,7 @@ public class ServerChunkCache extends ChunkSource {
                                     && (!mobCategory.isPeaceful() || this.f_3340189)
                                     && (mobCategory.isPeaceful() || this.f_1416803)
                                     && (!mobCategory.isRare() || bl3)) {
-                                    int k = mobCategory.getCap() * i / f_1100845;
+                                    int k = mobCategory.getCap() * j / f_1100845;
                                     if (object2IntMap.getInt(mobCategory) <= k) {
                                         NaturalSpawner.tick(mobCategory, this.world, worldChunk, blockPos);
                                     }
@@ -285,15 +346,18 @@ public class ServerChunkCache extends ChunkSource {
                             this.world.m_6826177().pop();
                         }
 
-                        this.world.m_0004286(worldChunk, j);
+                        this.world.m_0004286(worldChunk, i);
                     }
                 }
             }
 
-            this.world.m_6826177().pop();
+            this.world.m_6826177().push("customSpawners");
             if (bl2) {
                 this.generator.m_2645757(this.world, this.f_1416803, this.f_3340189);
             }
+
+            this.world.m_6826177().pop();
+            this.world.m_6826177().pop();
         }
 
         this.f_0774654.m_0387035();
@@ -375,13 +439,13 @@ public class ServerChunkCache extends ChunkSource {
         this.f_3340189 = bl2;
     }
 
+    public SavedDataStorage m_8121453() {
+        return this.f_8923098;
+    }
+
     @Environment(EnvType.CLIENT)
     public String m_6143938(ChunkPos chunkPos) {
         return this.f_0774654.m_3448141(chunkPos);
-    }
-
-    public SavedDataStorage m_8121453() {
-        return this.f_8923098;
     }
 
     public C_6863048 m_9273838() {

@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Map;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -28,6 +30,7 @@ public class PaneBlock extends Block implements C_1435238 {
         .collect(Utils.mapCollector());
     protected final VoxelShape[] shapes;
     protected final VoxelShape[] collisionShapes;
+    private final Object2IntMap<BlockState> f_1189967 = new Object2IntOpenHashMap<>();
 
     protected PaneBlock(float f, float g, float h, float i, float j, Block.Properties properties) {
         super(properties);
@@ -93,24 +96,26 @@ public class PaneBlock extends Block implements C_1435238 {
     }
 
     protected int getShapeIndex(BlockState blockState) {
-        int i = 0;
-        if (blockState.get(NORTH)) {
-            i |= getShapeIndex(Direction.NORTH);
-        }
+        return this.f_1189967.computeIntIfAbsent(blockState, blockStatex -> {
+            int i = 0;
+            if (blockStatex.get(NORTH)) {
+                i |= getShapeIndex(Direction.NORTH);
+            }
 
-        if (blockState.get(EAST)) {
-            i |= getShapeIndex(Direction.EAST);
-        }
+            if (blockStatex.get(EAST)) {
+                i |= getShapeIndex(Direction.EAST);
+            }
 
-        if (blockState.get(SOUTH)) {
-            i |= getShapeIndex(Direction.SOUTH);
-        }
+            if (blockStatex.get(SOUTH)) {
+                i |= getShapeIndex(Direction.SOUTH);
+            }
 
-        if (blockState.get(WEST)) {
-            i |= getShapeIndex(Direction.WEST);
-        }
+            if (blockStatex.get(WEST)) {
+                i |= getShapeIndex(Direction.WEST);
+            }
 
-        return i;
+            return i;
+        });
     }
 
     @Override

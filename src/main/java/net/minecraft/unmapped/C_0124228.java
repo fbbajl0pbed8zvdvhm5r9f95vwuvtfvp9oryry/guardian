@@ -215,8 +215,14 @@ public class C_0124228 extends C_3178861 {
     }
 
     @Override
-    public void tick() {
-        super.tick();
+    public void mobTick() {
+        super.mobTick();
+        if (!this.world.isClient) {
+            this.m_7159122();
+        }
+    }
+
+    private void m_7159122() {
         if (this.f_3507589 > 0 && !this.m_5865958() && --this.f_3507589 == 0) {
             this.remove();
         }

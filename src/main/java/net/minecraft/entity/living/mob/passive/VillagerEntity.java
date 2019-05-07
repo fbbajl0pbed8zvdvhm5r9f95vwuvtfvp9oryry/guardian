@@ -126,7 +126,8 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         C_9625670.f_1679933,
         C_9625670.f_9317649,
         C_9625670.f_8702981,
-        C_9625670.f_6517305
+        C_9625670.f_6517305,
+        C_9625670.f_2674530
     );
     private static final ImmutableList<C_5523643<? extends C_0209968<? super VillagerEntity>>> f_8613746 = ImmutableList.of(
         C_5523643.f_4395468,
@@ -260,8 +261,8 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     @Override
     public void tick() {
         super.tick();
-        if (this.m_0078440() > 0) {
-            this.m_0759979(this.m_0078440() - 1);
+        if (this.m_9097907() > 0) {
+            this.m_8842365(this.m_9097907() - 1);
         }
     }
 
@@ -285,7 +286,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
 
         boolean bl2 = this.getOffers().isEmpty();
         if (interactionHand == InteractionHand.MAIN_HAND) {
-            if (bl2) {
+            if (bl2 && !this.world.isClient) {
                 this.m_5835317();
             }
 
@@ -304,7 +305,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     }
 
     private void m_5835317() {
-        this.m_0759979(40);
+        this.m_8842365(40);
         if (!this.world.isClient()) {
             this.playSound(SoundEvents.ENTITY_VILLAGER_NO, this.getSoundVolume(), this.getSoundPitch());
         }
@@ -314,6 +315,15 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         this.m_2513949(playerEntity);
         this.setCustomer(playerEntity);
         this.m_2251918(playerEntity, this.getDisplayName(), this.m_4252004().m_2418892());
+    }
+
+    @Override
+    public void setCustomer(@Nullable PlayerEntity playerEntity) {
+        boolean bl = this.getCustomer() != null && playerEntity == null;
+        super.setCustomer(playerEntity);
+        if (bl) {
+            this.m_8465635();
+        }
     }
 
     public void m_6377127() {
@@ -389,11 +399,6 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         this.f_9811297.m_7944082(new Dynamic<>(NbtOps.INSTANCE, nbtList));
         if (nbtCompound.contains("Xp", 3)) {
             this.f_5691135 = nbtCompound.getInt("Xp");
-        } else {
-            int i = this.m_4252004().m_2418892();
-            if (C_8673367.m_3986103(i)) {
-                this.f_5691135 = C_8673367.m_0421968(i);
-            }
         }
 
         this.f_2179112 = nbtCompound.getLong("LastRestock");

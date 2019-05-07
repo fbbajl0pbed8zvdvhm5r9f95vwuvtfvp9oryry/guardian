@@ -42,6 +42,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
@@ -366,8 +367,8 @@ public class DragonFight {
     private void placeNextGateway() {
         if (!this.gateways.isEmpty()) {
             int i = this.gateways.remove(this.gateways.size() - 1);
-            int j = (int)(96.0 * Math.cos(2.0 * (-Math.PI + (Math.PI / 20) * i)));
-            int k = (int)(96.0 * Math.sin(2.0 * (-Math.PI + (Math.PI / 20) * i)));
+            int j = MathHelper.floor(96.0 * Math.cos(2.0 * (-Math.PI + (Math.PI / 20) * i)));
+            int k = MathHelper.floor(96.0 * Math.sin(2.0 * (-Math.PI + (Math.PI / 20) * i)));
             this.placeGateway(new BlockPos(j, 75, k));
         }
     }

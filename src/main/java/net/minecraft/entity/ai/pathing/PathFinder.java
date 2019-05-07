@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldView;
 
 public class PathFinder {
     private final BinaryHeap heap = new BinaryHeap();
@@ -21,9 +21,9 @@ public class PathFinder {
     }
 
     @Nullable
-    public Path findPath(BlockView blockView, MobEntity mobEntity, double d, double e, double f, float g) {
+    public Path findPath(WorldView worldView, MobEntity mobEntity, double d, double e, double f, float g) {
         this.heap.clear();
-        this.nodeEvaluator.prepare(blockView, mobEntity);
+        this.nodeEvaluator.prepare(worldView, mobEntity);
         PathNode pathNode = this.nodeEvaluator.getStart();
         PathNode pathNode2 = this.nodeEvaluator.getTarget(d, e, f);
         Path path = this.buildPath(pathNode, pathNode2, g);
@@ -34,7 +34,7 @@ public class PathFinder {
     @Nullable
     private Path buildPath(PathNode pathNode, PathNode pathNode2, float f) {
         pathNode.distanceFromStart = 0.0F;
-        pathNode.distanceToTarget = pathNode.manhattanDistanceTo(pathNode2);
+        pathNode.distanceToTarget = pathNode.distanceTo(pathNode2);
         pathNode.weight = pathNode.distanceToTarget;
         this.heap.clear();
         this.nodes.clear();
@@ -44,39 +44,40 @@ public class PathFinder {
 
         while (!this.heap.isEmpty() && ++i < this.f_7413577) {
             PathNode pathNode4 = this.heap.pop();
+            pathNode4.visited = true;
             if (pathNode4.equals(pathNode2)) {
                 pathNode3 = pathNode2;
                 break;
             }
 
-            if (pathNode4.manhattanDistanceTo(pathNode2) < pathNode3.manhattanDistanceTo(pathNode2)) {
+            if (pathNode4.distanceTo(pathNode2) < pathNode3.distanceTo(pathNode2)) {
                 pathNode3 = pathNode4;
             }
 
-            pathNode4.visited = true;
-            int j = this.nodeEvaluator.getNeighbors(this.neighbors, pathNode4, pathNode2, f);
+            if (!(pathNode4.distanceTo(pathNode2) >= f)) {
+                int j = this.nodeEvaluator.getNeighbors(this.neighbors, pathNode4);
 
-            for (int k = 0; k < j; k++) {
-                PathNode pathNode5 = this.neighbors[k];
-                float g = pathNode4.manhattanDistanceTo(pathNode5);
-                pathNode5.f_4782562 = pathNode4.f_4782562 + g;
-                pathNode5.f_4756572 = g + pathNode5.f_7376914;
-                float h = pathNode4.distanceFromStart + pathNode5.f_4756572;
-                if (pathNode5.f_4782562 < f && (!pathNode5.isInHeap() || h < pathNode5.distanceFromStart)) {
-                    pathNode5.prev = pathNode4;
-                    pathNode5.distanceFromStart = h;
-                    pathNode5.distanceToTarget = pathNode5.manhattanDistanceTo(pathNode2) + pathNode5.f_7376914;
-                    if (pathNode5.isInHeap()) {
-                        this.heap.setWeight(pathNode5, pathNode5.distanceFromStart + pathNode5.distanceToTarget);
-                    } else {
-                        pathNode5.weight = pathNode5.distanceFromStart + pathNode5.distanceToTarget;
-                        this.heap.insert(pathNode5);
+                for (int k = 0; k < j; k++) {
+                    PathNode pathNode5 = this.neighbors[k];
+                    float g = pathNode4.distanceTo(pathNode5);
+                    pathNode5.f_4782562 = pathNode4.f_4782562 + g;
+                    float h = pathNode4.distanceFromStart + g + pathNode5.f_7376914;
+                    if (pathNode5.f_4782562 < f && (!pathNode5.isInHeap() || h < pathNode5.distanceFromStart)) {
+                        pathNode5.prev = pathNode4;
+                        pathNode5.distanceFromStart = h;
+                        pathNode5.distanceToTarget = pathNode5.distanceTo(pathNode2) * 1.5F + pathNode5.f_7376914;
+                        if (pathNode5.isInHeap()) {
+                            this.heap.setWeight(pathNode5, pathNode5.distanceFromStart + pathNode5.distanceToTarget);
+                        } else {
+                            pathNode5.weight = pathNode5.distanceFromStart + pathNode5.distanceToTarget;
+                            this.heap.insert(pathNode5);
+                        }
                     }
                 }
             }
         }
 
-        return pathNode3 == pathNode ? null : this.buildPath(pathNode3);
+        return pathNode3.equals(pathNode) ? null : this.buildPath(pathNode3);
     }
 
     private Path buildPath(PathNode pathNode) {

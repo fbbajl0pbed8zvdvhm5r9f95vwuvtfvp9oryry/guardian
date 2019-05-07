@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import java.util.Collection;
 import javax.annotation.Nullable;
 import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.ai.pathing.Path;
@@ -39,6 +40,9 @@ public class C_2992739 {
     }
 
     public static void m_4377402(World world, MobEntity mobEntity, GoalSelector goalSelector) {
+    }
+
+    public static void m_0649599(ServerWorld serverWorld, Collection<C_1227692> collection) {
     }
 
     public static void m_0821730(LivingEntity livingEntity) {

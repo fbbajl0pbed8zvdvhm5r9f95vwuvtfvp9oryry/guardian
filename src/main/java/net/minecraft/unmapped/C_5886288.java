@@ -766,7 +766,7 @@ public class C_5886288 {
             GenerationStep.Decoration.VEGETAL_DECORATION,
             Biome.configureFeature(
                 Feature.RANDOM_BOOLEAN_SELECTOR,
-                new RandomBooleanSelectorConfiguration(Feature.HUGE_RED_MUSHROOM, Configuration.NONE, Feature.HUGE_BROWN_MUSHROOM, Configuration.NONE),
+                new RandomBooleanSelectorConfiguration(Feature.HUGE_RED_MUSHROOM, new C_0920929(false), Feature.HUGE_BROWN_MUSHROOM, new C_0920929(false)),
                 FeatureDecorator.f_0340796,
                 new CountDecoratorConfiguration(1)
             )

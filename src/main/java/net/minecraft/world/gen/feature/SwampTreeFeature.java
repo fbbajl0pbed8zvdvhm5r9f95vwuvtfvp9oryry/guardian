@@ -11,6 +11,7 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.unmapped.C_3994775;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.gen.structure.StructureBox;
 
 public class SwampTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private static final BlockState LOG = Blocks.OAK_LOG.defaultState();
@@ -21,7 +22,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos) {
+    public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos, StructureBox structureBox) {
         int i = random.nextInt(4) + 5;
         blockPos = c_3994775.getHeight(HeightMap.Type.OCEAN_FLOOR, blockPos);
         boolean bl = true;
@@ -77,7 +78,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                             if (Math.abs(r) != p || Math.abs(t) != p || random.nextInt(2) != 0 && o != 0) {
                                 BlockPos blockPos2 = new BlockPos(q, n, s);
                                 if (m_1598654(c_3994775, blockPos2) || m_4339188(c_3994775, blockPos2)) {
-                                    this.setBlockState(c_3994775, blockPos2, LEAVES);
+                                    this.setBlockState(set, c_3994775, blockPos2, LEAVES, structureBox);
                                 }
                             }
                         }
@@ -87,7 +88,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<FlowerConfiguration> {
                 for (int u = 0; u < i; u++) {
                     BlockPos blockPos3 = blockPos.up(u);
                     if (m_1598654(c_3994775, blockPos3) || m_2933732(c_3994775, blockPos3)) {
-                        this.setBlockState(set, c_3994775, blockPos3, LOG);
+                        this.setBlockState(set, c_3994775, blockPos3, LOG, structureBox);
                     }
                 }
 

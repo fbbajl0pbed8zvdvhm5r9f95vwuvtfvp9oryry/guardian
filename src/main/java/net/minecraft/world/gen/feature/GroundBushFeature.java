@@ -8,6 +8,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.unmapped.C_3994775;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.gen.structure.StructureBox;
 
 public class GroundBushFeature extends AbstractTreeFeature<FlowerConfiguration> {
     private final BlockState leaves;
@@ -20,11 +21,11 @@ public class GroundBushFeature extends AbstractTreeFeature<FlowerConfiguration> 
     }
 
     @Override
-    public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos) {
+    public boolean doPlace(Set<BlockPos> set, C_3994775 c_3994775, Random random, BlockPos blockPos, StructureBox structureBox) {
         blockPos = c_3994775.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos).down();
         if (m_1939281(c_3994775, blockPos)) {
             blockPos = blockPos.up();
-            this.setBlockState(set, c_3994775, blockPos, this.log);
+            this.setBlockState(set, c_3994775, blockPos, this.log, structureBox);
 
             for (int i = blockPos.getY(); i <= blockPos.getY() + 2; i++) {
                 int j = i - blockPos.getY();
@@ -38,7 +39,7 @@ public class GroundBushFeature extends AbstractTreeFeature<FlowerConfiguration> 
                         if (Math.abs(m) != k || Math.abs(o) != k || random.nextInt(2) != 0) {
                             BlockPos blockPos2 = new BlockPos(l, i, n);
                             if (m_1598654(c_3994775, blockPos2)) {
-                                this.setBlockState(c_3994775, blockPos2, this.leaves);
+                                this.setBlockState(set, c_3994775, blockPos2, this.leaves, structureBox);
                             }
                         }
                     }

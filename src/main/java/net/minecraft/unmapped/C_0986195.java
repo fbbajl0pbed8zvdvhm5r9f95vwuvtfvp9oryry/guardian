@@ -1,15 +1,30 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
+import com.google.common.collect.ImmutableMap;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 
 public class C_0986195 extends C_2956943<LivingEntity> {
+    public C_0986195() {
+        super(
+            ImmutableMap.of(
+                C_9625670.f_4659237,
+                C_6869777.f_5419773,
+                C_9625670.f_9913996,
+                C_6869777.f_5419773,
+                C_9625670.f_0223361,
+                C_6869777.f_0436064,
+                C_9625670.f_7030087,
+                C_6869777.f_0436064,
+                C_9625670.f_6235287,
+                C_6869777.f_9124570
+            )
+        );
+    }
+
     @Override
     protected boolean m_0488171(ServerWorld serverWorld, LivingEntity livingEntity) {
         C_9009409<?> c_9009409 = livingEntity.m_2916169();
@@ -19,17 +34,6 @@ public class C_0986195 extends C_2956943<LivingEntity> {
             && Objects.equals(serverWorld.getDimension().getType(), optional.get().m_2762688())
             && optional.get().m_3536034().m_6350174(livingEntity.m_1784731(), 4.0)
             && c_9009409.m_4635818(C_9625670.f_7030087).get().stream().anyMatch(livingEntityx -> EntityType.VILLAGER.equals(livingEntityx.getType()));
-    }
-
-    @Override
-    protected Set<Pair<C_9625670<?>, C_6869777>> m_7086530() {
-        return ImmutableSet.of(
-            Pair.of(C_9625670.f_4659237, C_6869777.f_5419773),
-            Pair.of(C_9625670.f_9913996, C_6869777.f_5419773),
-            Pair.of(C_9625670.f_0223361, C_6869777.f_0436064),
-            Pair.of(C_9625670.f_7030087, C_6869777.f_0436064),
-            Pair.of(C_9625670.f_6235287, C_6869777.f_9124570)
-        );
     }
 
     @Override
