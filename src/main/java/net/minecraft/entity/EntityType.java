@@ -342,7 +342,7 @@ public class EntityType<T extends Entity> {
         "small_fireball", EntityType.Builder.<SmallFireballEntity>of(SmallFireballEntity::new, MobCategory.MISC).m_68160660(0.3125F, 0.3125F)
     );
     public static final EntityType<SnowGolemEntity> SNOWMAN = register(
-        "snow_golem", EntityType.Builder.<SnowGolemEntity>of(SnowGolemEntity::new, MobCategory.CREATURE).m_68160660(0.7F, 1.9F)
+        "snow_golem", EntityType.Builder.<SnowGolemEntity>of(SnowGolemEntity::new, MobCategory.MISC).m_68160660(0.7F, 1.9F)
     );
     public static final EntityType<SnowballEntity> SNOWBALL = register(
         "snowball", EntityType.Builder.<SnowballEntity>of(SnowballEntity::new, MobCategory.MISC).m_68160660(0.25F, 0.25F)
@@ -385,10 +385,10 @@ public class EntityType<T extends Entity> {
         "vex", EntityType.Builder.<VexEntity>of(VexEntity::new, MobCategory.MONSTER).m_41929949().m_68160660(0.4F, 0.8F)
     );
     public static final EntityType<VillagerEntity> VILLAGER = register(
-        "villager", EntityType.Builder.<VillagerEntity>of(VillagerEntity::new, MobCategory.CREATURE).m_68160660(0.6F, 1.95F)
+        "villager", EntityType.Builder.<VillagerEntity>of(VillagerEntity::new, MobCategory.MISC).m_68160660(0.6F, 1.95F)
     );
     public static final EntityType<IronGolemEntity> IRON_GOLEM = register(
-        "iron_golem", EntityType.Builder.<IronGolemEntity>of(IronGolemEntity::new, MobCategory.CREATURE).m_68160660(1.4F, 2.7F)
+        "iron_golem", EntityType.Builder.<IronGolemEntity>of(IronGolemEntity::new, MobCategory.MISC).m_68160660(1.4F, 2.7F)
     );
     public static final EntityType<VindicatorEntity> VINDICATION_ILLAGER = register(
         "vindicator", EntityType.Builder.<VindicatorEntity>of(VindicatorEntity::new, MobCategory.MONSTER).m_68160660(0.6F, 1.95F)

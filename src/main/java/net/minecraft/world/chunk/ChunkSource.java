@@ -54,6 +54,10 @@ public abstract class ChunkSource implements C_23010493, AutoCloseable {
         return true;
     }
 
+    public boolean m_15297547(ChunkPos chunkPos) {
+        return true;
+    }
+
     public boolean m_08795432(BlockPos blockPos) {
         return true;
     }

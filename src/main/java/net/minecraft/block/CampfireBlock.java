@@ -20,6 +20,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.particle.SimpleParticleType;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.inventory.InventoryUtils;
@@ -205,6 +206,17 @@ public class CampfireBlock extends BlockWithBlockEntity implements C_95330409 {
             return true;
         } else {
             return false;
+        }
+    }
+
+    @Override
+    public void m_58009607(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
+        if (!world.isClient && entity instanceof AbstractArrowEntity) {
+            AbstractArrowEntity abstractArrowEntity = (AbstractArrowEntity)entity;
+            if (abstractArrowEntity.isOnFire() && !blockState.get(LIT)) {
+                BlockPos blockPos = blockHitResult.getPos();
+                world.setBlockState(blockPos, blockState.set(net.minecraft.state.property.Properties.LIT, true), 11);
+            }
         }
     }
 

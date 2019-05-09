@@ -107,8 +107,7 @@ public class C_83676245 extends C_61943377 {
     public void stopUsing(ItemStack itemStack, World world, LivingEntity livingEntity, int i) {
         int j = this.getUseDuration(itemStack) - i;
         float f = m_87361407(j, itemStack);
-        if (f >= 1.0F && !m_02860178(itemStack)) {
-            m_75061360(livingEntity, itemStack);
+        if (f >= 1.0F && !m_02860178(itemStack) && m_75061360(livingEntity, itemStack)) {
             m_88175886(itemStack, true);
             SoundCategory soundCategory = livingEntity instanceof PlayerEntity ? SoundCategory.PLAYERS : SoundCategory.MOBS;
             world.playSound(
@@ -124,7 +123,7 @@ public class C_83676245 extends C_61943377 {
         }
     }
 
-    private static void m_75061360(LivingEntity livingEntity, ItemStack itemStack) {
+    private static boolean m_75061360(LivingEntity livingEntity, ItemStack itemStack) {
         int i = EnchantmentHelper.getLevel(Enchantments.MULTISHOT, itemStack);
         int j = i == 0 ? 1 : 3;
         boolean bl = livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).abilities.creativeMode;
@@ -141,11 +140,19 @@ public class C_83676245 extends C_61943377 {
                 itemStack3 = itemStack2.copy();
             }
 
-            m_17020753(livingEntity, itemStack, itemStack2, k > 0, bl);
+            if (!m_17020753(livingEntity, itemStack, itemStack2, k > 0, bl)) {
+                return false;
+            }
         }
+
+        return true;
     }
 
-    private static void m_17020753(LivingEntity livingEntity, ItemStack itemStack, ItemStack itemStack2, boolean bl, boolean bl2) {
+    private static boolean m_17020753(LivingEntity livingEntity, ItemStack itemStack, ItemStack itemStack2, boolean bl, boolean bl2) {
+        if (itemStack2.isEmpty()) {
+            return false;
+        }
+
         boolean bl3 = bl2 && itemStack2.getItem() instanceof ArrowItem;
         ItemStack itemStack3;
         if (!bl3 && !bl2 && !bl) {
@@ -158,6 +165,7 @@ public class C_83676245 extends C_61943377 {
         }
 
         m_49348226(itemStack, itemStack3);
+        return true;
     }
 
     public static boolean m_02860178(ItemStack itemStack) {

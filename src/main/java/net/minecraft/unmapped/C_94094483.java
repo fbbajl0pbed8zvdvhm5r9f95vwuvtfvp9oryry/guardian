@@ -26,10 +26,10 @@ public class C_94094483 implements GameVersion {
 
     public C_94094483() {
         this.f_74722073 = UUID.randomUUID().toString().replaceAll("-", "");
-        this.f_16998363 = "1.14.1 Pre-Release 1";
+        this.f_16998363 = "1.14.1 Pre-Release 2";
         this.f_40811605 = false;
-        this.f_90589729 = 1955;
-        this.f_72830526 = 478;
+        this.f_90589729 = 1956;
+        this.f_72830526 = 479;
         this.f_77893702 = 4;
         this.f_77082574 = new Date();
         this.f_84778784 = "1.14.1";

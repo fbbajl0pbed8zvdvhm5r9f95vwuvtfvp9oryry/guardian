@@ -100,6 +100,10 @@ public abstract class PathNavigation {
 
     @Nullable
     protected Path m_58670179(BlockPos blockPos, double d, double e, double f, int i, boolean bl) {
+        if (this.mob.y < 0.0) {
+            return null;
+        }
+
         if (!this.canUpdatePath()) {
             return null;
         }

@@ -58,8 +58,8 @@ public final class NaturalSpawner {
                     int s = 0;
 
                     while (true) {
-                        label119: {
-                            label94:
+                        label108: {
+                            label107:
                             if (s < q) {
                                 n += world.random.nextInt(6) - world.random.nextInt(6);
                                 o += world.random.nextInt(6) - world.random.nextInt(6);
@@ -68,37 +68,37 @@ public final class NaturalSpawner {
                                 float g = o + 0.5F;
                                 PlayerEntity playerEntity = world.m_19765104(f, g, -1.0);
                                 if (playerEntity == null || playerEntity.squaredDistanceTo(f, k, g) <= 576.0 || blockPos.m_69706092(new Vec3d(f, k, g), 24.0)) {
-                                    break label119;
+                                    break label108;
                                 }
 
                                 ChunkPos chunkPos = new ChunkPos(mutable);
-                                if (!Objects.equals(chunkPos, worldChunk.getPos())) {
-                                    break label119;
+                                if (!Objects.equals(chunkPos, worldChunk.getPos()) && !world.getChunkSource().m_15297547(chunkPos)) {
+                                    break label108;
                                 }
 
                                 if (spawnEntry == null) {
                                     spawnEntry = m_74958676(abstractChunkGenerator, mobCategory, world.random, mutable);
                                     if (spawnEntry == null) {
-                                        break label94;
+                                        break label107;
                                     }
 
                                     q = spawnEntry.minGroupSize + world.random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
                                 }
 
                                 if (spawnEntry.type.getType() == MobCategory.MISC) {
-                                    break label119;
+                                    break label108;
                                 }
 
                                 EntityType<?> entityType = spawnEntry.type;
                                 if (!entityType.isSummonable() || !m_07221808(abstractChunkGenerator, mobCategory, spawnEntry, mutable)) {
-                                    break label119;
+                                    break label108;
                                 }
 
                                 SpawnPlacement.SpawnEnvironment spawnEnvironment = SpawnPlacement.getEnvironment(entityType);
                                 if (spawnEnvironment == null
                                     || !isValidSpawnPos(spawnEnvironment, world, mutable, entityType)
                                     || !world.m_66858147(entityType.m_03147621(f, k, g))) {
-                                    break label119;
+                                    break label108;
                                 }
 
                                 MobEntity mobEntity;
@@ -118,7 +118,7 @@ public final class NaturalSpawner {
                                 if (playerEntity.squaredDistanceTo(f, k, g) > 16384.0 && mobEntity.canDespawn(playerEntity.squaredDistanceTo(f, k, g))
                                     || !mobEntity.canSpawn(world, C_31453009.NATURAL)
                                     || !mobEntity.isUnobstructed(world)) {
-                                    break label119;
+                                    break label108;
                                 }
 
                                 entityData = mobEntity.initialize(
@@ -132,7 +132,7 @@ public final class NaturalSpawner {
                                 }
 
                                 if (!mobEntity.m_47978575(r)) {
-                                    break label119;
+                                    break label108;
                                 }
                             }
 

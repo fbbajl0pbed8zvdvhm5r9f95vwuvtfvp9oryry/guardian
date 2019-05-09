@@ -30,6 +30,7 @@ public class ServerTickList<T> implements TickList<T> {
     private final Set<ScheduledTick<T>> ticks = Sets.newHashSet();
     private final Set<ScheduledTick<T>> f_98987081 = Sets.newTreeSet();
     private final List<ScheduledTick<T>> f_38103568 = Lists.newArrayList();
+    private final List<ScheduledTick<T>> f_50537175 = Lists.newArrayList();
     private final ServerWorld world;
     private final List<ScheduledTick<T>> ticksThisTick = Lists.newArrayList();
     private final Consumer<ScheduledTick<T>> ticker;
@@ -78,6 +79,9 @@ public class ServerTickList<T> implements TickList<T> {
         while (iterator.hasNext()) {
             ScheduledTick<T> scheduledTick2 = iterator.next();
             if (this.world.getChunkSource().m_08795432(scheduledTick2.pos)) {
+                iterator.remove();
+                this.f_50537175.add(scheduledTick2);
+
                 try {
                     this.ticker.accept(scheduledTick2);
                 } catch (Throwable throwable) {
@@ -86,15 +90,14 @@ public class ServerTickList<T> implements TickList<T> {
                     CrashReportCategory.addBlockDetails(crashReportCategory, scheduledTick2.pos, null);
                     throw new CrashException(crashReport);
                 }
-            } else {
-                iterator.remove();
             }
         }
 
         this.world.m_29372137().swap("cleaning");
-        this.f_98987081.removeAll(this.ticksThisTick);
-        this.ticks.removeAll(this.ticksThisTick);
+        this.f_98987081.removeAll(this.f_50537175);
+        this.ticks.removeAll(this.f_50537175);
         this.ticksThisTick.clear();
+        this.f_50537175.clear();
         this.world.m_29372137().pop();
     }
 
