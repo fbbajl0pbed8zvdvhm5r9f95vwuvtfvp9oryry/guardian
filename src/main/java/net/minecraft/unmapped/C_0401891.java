@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.Map;
@@ -38,6 +39,9 @@ import net.minecraft.world.gen.loot.functions.SetNbtFunction;
 public class C_0401891 implements Consumer<BiConsumer<Identifier, LootTable.C_7790605>> {
     private static final EntityPredicate.Builder f_7301031 = EntityPredicate.Builder.create()
         .m_9888040(C_6168363.C_1845864.m_1507369().m_0727589(true).m_0125530());
+    private static final Set<EntityType<?>> f_1398919 = ImmutableSet.of(
+        EntityType.PLAYER, EntityType.ARMOR_STAND, EntityType.IRON_GOLEM, EntityType.SNOWMAN, EntityType.VILLAGER
+    );
     private final Map<Identifier, LootTable.C_7790605> f_6675703 = Maps.newHashMap();
 
     private static LootTable.C_7790605 m_6687201(ItemLike itemLike) {
@@ -1038,7 +1042,7 @@ public class C_0401891 implements Consumer<BiConsumer<Identifier, LootTable.C_77
 
         for (EntityType<?> entityType : Registry.ENTITY_TYPE) {
             Identifier identifier = entityType.m_5784345();
-            if (entityType != EntityType.PLAYER && entityType != EntityType.ARMOR_STAND && entityType.getType() == MobCategory.f_4501862) {
+            if (!f_1398919.contains(entityType) && entityType.getType() == MobCategory.f_4501862) {
                 if (identifier != BuiltInLootTables.EMPTY && this.f_6675703.remove(identifier) != null) {
                     throw new IllegalStateException(
                         String.format(

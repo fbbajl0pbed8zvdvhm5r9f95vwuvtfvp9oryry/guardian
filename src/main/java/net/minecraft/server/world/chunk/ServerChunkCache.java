@@ -259,6 +259,11 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     @Override
+    public boolean m_2278037(ChunkPos chunkPos) {
+        return this.m_5112921(chunkPos.toLong(), ChunkHolder::m_6544019);
+    }
+
+    @Override
     public boolean m_1740465(BlockPos blockPos) {
         long l = ChunkPos.toLong(blockPos.getX() >> 4, blockPos.getZ() >> 4);
         return this.m_5112921(l, ChunkHolder::m_5038132);
@@ -439,13 +444,13 @@ public class ServerChunkCache extends ChunkSource {
         this.f_3340189 = bl2;
     }
 
-    public SavedDataStorage m_8121453() {
-        return this.f_8923098;
-    }
-
     @Environment(EnvType.CLIENT)
     public String m_6143938(ChunkPos chunkPos) {
         return this.f_0774654.m_3448141(chunkPos);
+    }
+
+    public SavedDataStorage m_8121453() {
+        return this.f_8923098;
     }
 
     public C_6863048 m_9273838() {

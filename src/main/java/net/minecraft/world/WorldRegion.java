@@ -61,7 +61,12 @@ public class WorldRegion implements WorldView {
     public ChunkAccess m_4529093(int i, int j, ChunkStatus chunkStatus, boolean bl) {
         int k = i - this.chunkX;
         int l = j - this.chunkZ;
-        return k >= 0 && k < this.chunks.length && l >= 0 && l < this.chunks[k].length ? this.chunks[k][l] : new EmptyChunk(this.world, new ChunkPos(i, j));
+        if (k >= 0 && k < this.chunks.length && l >= 0 && l < this.chunks[k].length) {
+            ChunkAccess chunkAccess = this.chunks[k][l];
+            return chunkAccess != null ? chunkAccess : new EmptyChunk(this.world, new ChunkPos(i, j));
+        } else {
+            return new EmptyChunk(this.world, new ChunkPos(i, j));
+        }
     }
 
     @Override
