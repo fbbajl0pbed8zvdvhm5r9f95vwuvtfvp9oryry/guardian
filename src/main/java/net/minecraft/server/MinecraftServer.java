@@ -451,11 +451,11 @@ public abstract class MinecraftServer extends NonBlockingThreadExecutor<ServerTa
         serverChunkManager.addTicket(ChunkTicketType.field_14030, new ChunkPos(blockPos), 11, Unit.field_17274);
 
         while (serverChunkManager.getTotalChunksLoadedCount() != 441) {
-            this.timeReference += 100L;
+            this.timeReference = SystemUtil.getMeasuringTimeMs() + 10L;
             this.method_16208();
         }
 
-        this.timeReference += 100L;
+        this.timeReference = SystemUtil.getMeasuringTimeMs() + 10L;
         this.method_16208();
 
         for (DimensionType dimensionType : DimensionType.getAll()) {
@@ -472,7 +472,7 @@ public abstract class MinecraftServer extends NonBlockingThreadExecutor<ServerTa
             }
         }
 
-        this.timeReference += 100L;
+        this.timeReference = SystemUtil.getMeasuringTimeMs() + 10L;
         this.method_16208();
         worldGenerationProgressListener.stop();
         serverChunkManager.method_17293().setTaskBatchSize(5);

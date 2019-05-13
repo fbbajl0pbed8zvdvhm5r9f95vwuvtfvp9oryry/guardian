@@ -504,7 +504,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             && this.client.options.pauseOnLostFocus
             && (!this.client.options.touchscreen || !this.client.mouse.wasRightButtonClicked())) {
             if (SystemUtil.getMeasuringTimeMs() - this.lastWindowFocusedTime > 500L) {
-                this.client.openPauseMenu();
+                this.client.openPauseMenu(false);
             }
         } else {
             this.lastWindowFocusedTime = SystemUtil.getMeasuringTimeMs();
@@ -542,7 +542,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
                 }
 
                 this.client.getProfiler().swap("gui");
-                if (!this.client.options.hudHidden || this.client.currentScreen != null) {
+                if (!this.client.options.hudHidden || this.client.field_1755 != null) {
                     GlStateManager.alphaFunc(516, 0.1F);
                     this.client.window.method_4493(MinecraftClient.IS_SYSTEM_MAC);
                     this.renderFloatingItem(this.client.window.getScaledWidth(), this.client.window.getScaledHeight(), f);
@@ -559,26 +559,26 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
                 this.client.window.method_4493(MinecraftClient.IS_SYSTEM_MAC);
             }
 
-            if (this.client.overlay != null) {
+            if (this.client.field_18175 != null) {
                 GlStateManager.clear(256, MinecraftClient.IS_SYSTEM_MAC);
 
                 try {
-                    this.client.overlay.render(i, j, this.client.getLastFrameDuration());
+                    this.client.field_18175.render(i, j, this.client.getLastFrameDuration());
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.create(throwable, "Rendering overlay");
                     CrashReportSection crashReportSection = crashReport.addElement("Overlay render details");
-                    crashReportSection.add("Overlay name", () -> this.client.overlay.getClass().getCanonicalName());
+                    crashReportSection.add("Overlay name", () -> this.client.field_18175.getClass().getCanonicalName());
                     throw new CrashException(crashReport);
                 }
-            } else if (this.client.currentScreen != null) {
+            } else if (this.client.field_1755 != null) {
                 GlStateManager.clear(256, MinecraftClient.IS_SYSTEM_MAC);
 
                 try {
-                    this.client.currentScreen.render(i, j, this.client.getLastFrameDuration());
+                    this.client.field_1755.render(i, j, this.client.getLastFrameDuration());
                 } catch (Throwable throwable2) {
                     CrashReport crashReport2 = CrashReport.create(throwable2, "Rendering screen");
                     CrashReportSection crashReportSection2 = crashReport2.addElement("Screen render details");
-                    crashReportSection2.add("Screen name", () -> this.client.currentScreen.getClass().getCanonicalName());
+                    crashReportSection2.add("Screen name", () -> this.client.field_1755.getClass().getCanonicalName());
                     crashReportSection2.add(
                         "Mouse location",
                         () -> String.format(Locale.ROOT, "Scaled: (%d, %d). Absolute: (%f, %f)", i, j, this.client.mouse.getX(), this.client.mouse.getY())

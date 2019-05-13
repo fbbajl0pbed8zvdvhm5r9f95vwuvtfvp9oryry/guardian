@@ -578,10 +578,15 @@ public abstract class World implements ExtendedBlockView, IWorld, AutoCloseable 
             BlockEntity blockEntity = iterator.next();
             if (!blockEntity.isInvalid() && blockEntity.hasWorld()) {
                 BlockPos blockPos = blockEntity.getPos();
-                if (this.isBlockLoaded(blockPos) && this.getWorldBorder().contains(blockPos)) {
+                if (this.chunkManager.method_20529(blockPos) && this.getWorldBorder().contains(blockPos)) {
                     try {
                         profiler.push(() -> String.valueOf(BlockEntityType.getId(blockEntity.getType())));
-                        ((Tickable)blockEntity).tick();
+                        if (blockEntity.getType().supports(this.getBlockState(blockPos).getBlock())) {
+                            ((Tickable)blockEntity).tick();
+                        } else {
+                            blockEntity.method_20525();
+                        }
+
                         profiler.pop();
                     } catch (Throwable throwable) {
                         CrashReport crashReport = CrashReport.create(throwable, "Ticking block entity");
@@ -968,11 +973,6 @@ public abstract class World implements ExtendedBlockView, IWorld, AutoCloseable 
         return this;
     }
 
-    @Override
-    public int getEmittedStrongRedstonePower(BlockPos blockPos, Direction direction) {
-        return this.getBlockState(blockPos).getStrongRedstonePower(this, blockPos, direction);
-    }
-
     public LevelGeneratorType getGeneratorType() {
         return this.properties.getGeneratorType();
     }
@@ -1052,12 +1052,12 @@ public abstract class World implements ExtendedBlockView, IWorld, AutoCloseable 
         return i;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
-    }
-
     public void setTime(long l) {
         this.properties.setTime(l);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
     }
 
     @Override
@@ -1129,24 +1129,24 @@ public abstract class World implements ExtendedBlockView, IWorld, AutoCloseable 
         return MathHelper.lerp(f, this.thunderGradientPrev, this.thunderGradient) * this.getRainGradient(f);
     }
 
-    public float getRainGradient(float f) {
-        return MathHelper.lerp(f, this.rainGradientPrev, this.rainGradient);
-    }
-
     @Environment(EnvType.CLIENT)
     public void setThunderGradient(float f) {
         this.thunderGradientPrev = f;
         this.thunderGradient = f;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRainGradient(float f) {
-        this.rainGradientPrev = f;
-        this.rainGradient = f;
+    public float getRainGradient(float f) {
+        return MathHelper.lerp(f, this.rainGradientPrev, this.rainGradient);
     }
 
     public boolean isThundering() {
         return this.dimension.hasSkyLight() && !this.dimension.isNether() ? this.getThunderGradient(1.0F) > 0.9 : false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRainGradient(float f) {
+        this.rainGradientPrev = f;
+        this.rainGradient = f;
     }
 
     public boolean isRaining() {
@@ -1184,6 +1184,11 @@ public abstract class World implements ExtendedBlockView, IWorld, AutoCloseable 
         return this.dimension.isNether() ? 128 : 256;
     }
 
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.properties.getGeneratorType() == LevelGeneratorType.FLAT ? 0.0 : 63.0;
+    }
+
     public CrashReportSection addDetailsToCrashReport(CrashReport crashReport) {
         CrashReportSection crashReportSection = crashReport.addElement("Affected level", 1);
         crashReportSection.add("Level name", this.properties == null ? "????" : this.properties.getLevelName());
@@ -1199,18 +1204,13 @@ public abstract class World implements ExtendedBlockView, IWorld, AutoCloseable 
         return crashReportSection;
     }
 
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.properties.getGeneratorType() == LevelGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public abstract void setBlockBreakingProgress(int i, BlockPos blockPos, int j);
-
-    public abstract Scoreboard getScoreboard();
 
     @Environment(EnvType.CLIENT)
     public void addFireworkParticle(double d, double e, double f, double g, double h, double i, @Nullable CompoundTag compoundTag) {
     }
+
+    public abstract Scoreboard getScoreboard();
 
     public void updateHorizontalAdjacent(BlockPos blockPos, Block block) {
         for (Direction direction : Direction.Type.field_11062) {
@@ -1247,13 +1247,13 @@ public abstract class World implements ExtendedBlockView, IWorld, AutoCloseable 
         return this.ambientDarkness;
     }
 
-    public void setTicksSinceLightning(int i) {
-        this.ticksSinceLightning = i;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getTicksSinceLightning() {
         return this.ticksSinceLightning;
+    }
+
+    public void setTicksSinceLightning(int i) {
+        this.ticksSinceLightning = i;
     }
 
     @Override

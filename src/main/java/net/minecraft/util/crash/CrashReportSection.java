@@ -78,9 +78,9 @@ public class CrashReportSection {
         return stringBuilder.toString();
     }
 
-    public void add(String string, ICrashCallable<String> iCrashCallable) {
+    public void add(String string, CrashCallable<String> crashCallable) {
         try {
-            this.add(string, iCrashCallable.call());
+            this.add(string, crashCallable.call());
         } catch (Throwable throwable) {
             this.add(string, throwable);
         }

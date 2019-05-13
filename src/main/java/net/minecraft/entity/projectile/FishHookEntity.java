@@ -349,7 +349,7 @@ public class FishHookEntity extends Entity {
                 double q = this.x + MathHelper.sin(o) * p * 0.1F;
                 double r = MathHelper.floor(this.getBoundingBox().minY) + 1.0F;
                 double s = this.z + MathHelper.cos(o) * p * 0.1F;
-                Block block2 = serverWorld.getBlockState(new BlockPos((int)q, (int)r - 1, (int)s)).getBlock();
+                Block block2 = serverWorld.getBlockState(new BlockPos(q, r - 1.0, s)).getBlock();
                 if (block2 == Blocks.field_10382) {
                     serverWorld.spawnParticles(ParticleTypes.field_11202, q, r, s, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);
                 }

@@ -13,13 +13,14 @@ import net.minecraft.entity.EntityContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.DefaultParticleType;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.recipe.cooking.CampfireCookingRecipe;
+import net.minecraft.recipe.CampfireCookingRecipe;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -203,6 +204,17 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
             return true;
         } else {
             return false;
+        }
+    }
+
+    @Override
+    public void onProjectileHit(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
+        if (!world.isClient && entity instanceof ProjectileEntity) {
+            ProjectileEntity projectileEntity = (ProjectileEntity)entity;
+            if (projectileEntity.isOnFire() && !blockState.get(LIT)) {
+                BlockPos blockPos = blockHitResult.getBlockPos();
+                world.setBlockState(blockPos, blockState.with(Properties.LIT, true), 11);
+            }
         }
     }
 

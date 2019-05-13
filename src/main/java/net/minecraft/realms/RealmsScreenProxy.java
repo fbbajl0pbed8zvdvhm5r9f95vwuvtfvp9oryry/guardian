@@ -11,7 +11,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.Element;
-import net.minecraft.client.gui.Screen;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.AbstractButtonWidget;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.item.ItemStack;
@@ -24,7 +24,7 @@ public class RealmsScreenProxy extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
 
     public RealmsScreenProxy(RealmsScreen realmsScreen) {
-        super(NarratorManager.field_18967);
+        super(NarratorManager.EMPTY);
         this.screen = realmsScreen;
     }
 

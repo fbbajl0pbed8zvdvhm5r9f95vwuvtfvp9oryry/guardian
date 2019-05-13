@@ -20,7 +20,7 @@ public class ItemWrittenBookPagesStrictJsonFix extends DataFix {
         super(schema, bl);
     }
 
-    public Dynamic<?> method_5085(Dynamic<?> dynamic) {
+    public Dynamic<?> fixBookPages(Dynamic<?> dynamic) {
         return dynamic.update(
             "pages",
             dynamic2 -> DataFixUtils.orElse(
@@ -86,7 +86,7 @@ public class ItemWrittenBookPagesStrictJsonFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "ItemWrittenBookPagesStrictJsonFix",
             type,
-            typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), this::method_5085))
+            typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), this::fixBookPages))
         );
     }
 }

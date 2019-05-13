@@ -3,6 +3,8 @@ package net.minecraft.village;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.Registry;
 
@@ -20,8 +22,8 @@ public class VillagerData {
 
     public VillagerData(Dynamic<?> dynamic) {
         this(
-            Registry.VILLAGER_TYPE.get(Identifier.create(dynamic.get("type").asString(""))),
-            Registry.VILLAGER_PROFESSION.get(Identifier.create(dynamic.get("profession").asString(""))),
+            Registry.VILLAGER_TYPE.get(Identifier.ofNullable(dynamic.get("type").asString(""))),
+            Registry.VILLAGER_PROFESSION.get(Identifier.ofNullable(dynamic.get("profession").asString(""))),
             dynamic.get("level").asInt(1)
         );
     }
@@ -63,6 +65,7 @@ public class VillagerData {
         );
     }
 
+    @Environment(EnvType.CLIENT)
     public static int getLowerLevelExperience(int i) {
         return canLevelUp(i) ? LEVEL_BASE_EXPERIENCE[i - 1] : 0;
     }

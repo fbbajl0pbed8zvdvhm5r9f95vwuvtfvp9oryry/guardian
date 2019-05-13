@@ -11,11 +11,13 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.util.DebugNameGenerator;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -88,35 +90,40 @@ public class PointOfInterestDebugRenderer implements DebugRenderer.Renderer {
         GlStateManager.enableTexture();
         GlStateManager.disableBlend();
         GlStateManager.popMatrix();
-        this.method_19710();
+        if (!this.field_18786.player.isSpectator()) {
+            this.method_19710();
+        }
     }
 
     private void method_19699() {
         BlockPos blockPos = this.getCamera().getBlockPos();
+        this.field_18788.forEach(chunkSectionPos -> {
+            if (blockPos.isWithinDistance(chunkSectionPos.getCenterPos(), 60.0)) {
+                method_19714(chunkSectionPos);
+            }
+        });
+        this.field_18921.values().forEach(lvt1 -> {
+            if (this.method_19715(lvt1)) {
+                this.method_20571(lvt1);
+            }
+        });
 
         for (BlockPos blockPos2 : this.pointsOfInterest.keySet()) {
-            if (blockPos.isWithinDistance(blockPos2, 160.0)) {
+            if (blockPos.isWithinDistance(blockPos2, 30.0)) {
                 method_19709(blockPos2);
             }
         }
 
-        for (ChunkSectionPos chunkSectionPos : this.field_18788) {
-            if (blockPos.isWithinDistance(chunkSectionPos.getCenterPos(), 160.0)) {
-                method_19714(chunkSectionPos);
+        this.pointsOfInterest.values().forEach(lvt2 -> {
+            if (blockPos.isWithinDistance(lvt2.field_18931, 30.0)) {
+                this.method_19708(lvt2);
             }
-        }
-
-        for (PointOfInterestDebugRenderer.class_4232 lvt3 : this.field_18921.values()) {
-            if (this.method_19715(lvt3)) {
-                this.method_19707(lvt3);
+        });
+        this.method_20572().forEach((blockPos2x, list) -> {
+            if (blockPos.isWithinDistance(blockPos2x, 30.0)) {
+                this.method_20567(blockPos2x, (List<String>)list);
             }
-        }
-
-        for (PointOfInterestDebugRenderer.class_4233 lvt3 : this.pointsOfInterest.values()) {
-            if (blockPos.isWithinDistance(lvt3.field_18931, 160.0)) {
-                this.method_19708(lvt3);
-            }
-        }
+        });
     }
 
     private static void method_19714(ChunkSectionPos chunkSectionPos) {
@@ -132,42 +139,74 @@ public class PointOfInterestDebugRenderer implements DebugRenderer.Renderer {
         DebugRenderer.method_19696(blockPos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
     }
 
-    private void method_19708(PointOfInterestDebugRenderer.class_4233 lvt1) {
-        int i = 0;
-        method_19705("Ticket holders: " + this.method_19712(lvt1), lvt1, i, -256);
-        method_19705("Free tickets: " + lvt1.field_18933, lvt1, ++i, -256);
-        method_19705(lvt1.field_18932, lvt1, ++i, -1);
+    private void method_20567(BlockPos blockPos, List<String> list) {
+        float f = 0.05F;
+        DebugRenderer.method_19696(blockPos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
+        method_20569("" + list, blockPos, 0, -256);
+        method_20569("Ghost POI", blockPos, 1, -65536);
     }
 
-    private void method_19707(PointOfInterestDebugRenderer.class_4232 lvt1) {
+    private void method_19708(PointOfInterestDebugRenderer.class_4233 lvt1) {
         int i = 0;
-        method_19704(lvt1.field_18926, i, lvt1.field_18925, -1, 0.03F);
+        if (this.method_19712(lvt1).size() < 4) {
+            method_20568("" + this.method_19712(lvt1), lvt1, i, -256);
+        } else {
+            method_20568("" + this.method_19712(lvt1).size() + " ticket holders", lvt1, i, -256);
+        }
+
+        method_20568("Free tickets: " + lvt1.field_18933, lvt1, ++i, -256);
+        method_20568(lvt1.field_18932, lvt1, ++i, -1);
+    }
+
+    private void method_20570(PointOfInterestDebugRenderer.class_4232 lvt1) {
+        if (lvt1.field_19330 != null) {
+            PathfindingDebugRenderer.method_20556(this.getCamera(), lvt1.field_19330, 0.5F, false, false);
+        }
+    }
+
+    private void method_20571(PointOfInterestDebugRenderer.class_4232 lvt1) {
+        boolean bl = this.method_19711(lvt1);
+        int i = 0;
+        method_19704(lvt1.field_18926, i, lvt1.field_19328, -1, 0.03F);
+        method_19704(lvt1.field_18926, ++i, lvt1.field_18925 + " " + lvt1.field_19329 + "xp", -1, 0.02F);
         i++;
-
-        for (String string : lvt1.field_18928) {
-            method_19704(lvt1.field_18926, i, string, -16711681, 0.02F);
-            i++;
+        if (bl) {
+            for (String string : lvt1.field_18928) {
+                method_19704(lvt1.field_18926, i, string, -16711681, 0.02F);
+                i++;
+            }
         }
 
-        for (String string2 : lvt1.field_18927) {
-            method_19704(lvt1.field_18926, i, string2, -16711936, 0.02F);
-            i++;
+        if (bl) {
+            for (String string2 : lvt1.field_18927) {
+                method_19704(lvt1.field_18926, i, string2, -16711936, 0.02F);
+                i++;
+            }
         }
 
-        if (this.method_19711(lvt1)) {
+        if (bl) {
             for (String string3 : Lists.reverse(lvt1.field_18929)) {
                 method_19704(lvt1.field_18926, i, string3, -3355444, 0.02F);
                 i++;
             }
         }
+
+        if (bl) {
+            this.method_20570(lvt1);
+        }
     }
 
-    private static void method_19705(String string, PointOfInterestDebugRenderer.class_4233 lvt1, int i, int j) {
+    private static void method_20568(String string, PointOfInterestDebugRenderer.class_4233 lvt1, int i, int j) {
+        BlockPos blockPos = lvt1.field_18931;
+        method_20569(string, blockPos, i, j);
+    }
+
+    private static void method_20569(String string, BlockPos blockPos, int i, int j) {
         double d = 1.3;
         double e = 0.2;
-        double f = lvt1.field_18931.getX() + 0.5;
-        double g = lvt1.field_18931.getY() + 1.3 + i * 0.2;
-        double h = lvt1.field_18931.getZ() + 0.5;
+        double f = blockPos.getX() + 0.5;
+        double g = blockPos.getY() + 1.3 + i * 0.2;
+        double h = blockPos.getZ() + 0.5;
         DebugRenderer.method_3712(string, f, g, h, j, 0.02F, true, 0.0F, true);
     }
 
@@ -196,9 +235,9 @@ public class PointOfInterestDebugRenderer implements DebugRenderer.Renderer {
 
     private boolean method_19715(PointOfInterestDebugRenderer.class_4232 lvt1) {
         PlayerEntity playerEntity = this.field_18786.player;
-        BlockPos blockPos = new BlockPos(playerEntity.x, 0.0, playerEntity.z);
+        BlockPos blockPos = new BlockPos(playerEntity.x, lvt1.field_18926.getY(), playerEntity.z);
         BlockPos blockPos2 = new BlockPos(lvt1.field_18926);
-        return blockPos.isWithinDistance(blockPos2, 160.0);
+        return blockPos.isWithinDistance(blockPos2, 30.0);
     }
 
     private Collection<UUID> method_19713(BlockPos blockPos) {
@@ -210,26 +249,52 @@ public class PointOfInterestDebugRenderer implements DebugRenderer.Renderer {
             .collect(Collectors.toSet());
     }
 
+    private Map<BlockPos, List<String>> method_20572() {
+        Map<BlockPos, List<String>> map = Maps.newHashMap();
+
+        for (PointOfInterestDebugRenderer.class_4232 lvt3 : this.field_18921.values()) {
+            for (BlockPos blockPos : lvt3.field_18930) {
+                if (!this.pointsOfInterest.containsKey(blockPos)) {
+                    List<String> list = map.get(blockPos);
+                    if (list == null) {
+                        list = Lists.newArrayList();
+                        map.put(blockPos, list);
+                    }
+
+                    list.add(lvt3.field_19328);
+                }
+            }
+        }
+
+        return map;
+    }
+
     private void method_19710() {
-        DebugRenderer.method_19694(this.field_18786.getCameraEntity(), 16).ifPresent(entity -> this.field_18922 = entity.getUuid());
+        DebugRenderer.method_19694(this.field_18786.getCameraEntity(), 8).ifPresent(entity -> this.field_18922 = entity.getUuid());
     }
 
     @Environment(EnvType.CLIENT)
     public static class class_4232 {
         public final UUID field_18923;
         public final int field_18924;
+        public final String field_19328;
         public final String field_18925;
+        public final int field_19329;
         public final Position field_18926;
+        public final Path field_19330;
         public final List<String> field_18927 = Lists.newArrayList();
         public final List<String> field_18928 = Lists.newArrayList();
         public final List<String> field_18929 = Lists.newArrayList();
         public final Set<BlockPos> field_18930 = Sets.newHashSet();
 
-        public class_4232(UUID uUID, int i, String string, Position position) {
+        public class_4232(UUID uUID, int i, String string, String string2, int j, Position position, @Nullable Path path) {
             this.field_18923 = uUID;
             this.field_18924 = i;
-            this.field_18925 = string;
+            this.field_19328 = string;
+            this.field_18925 = string2;
+            this.field_19329 = j;
             this.field_18926 = position;
+            this.field_19330 = path;
         }
 
         private boolean method_19718(BlockPos blockPos) {

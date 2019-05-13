@@ -22,6 +22,7 @@ import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
+import net.minecraft.util.SystemUtil;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -108,9 +109,10 @@ public class TagContainer<T> {
                                         resource.getResourcePackName()
                                     );
                                 } else {
-                                    Tag.Builder<T> builder = map.getOrDefault(identifier2, Tag.Builder.create());
-                                    builder.fromJson(this.getter, jsonObject);
-                                    map.put(identifier2, builder);
+                                    map.computeIfAbsent(
+                                            identifier2, identifierx -> SystemUtil.consume(Tag.Builder.create(), builder -> builder.ordered(this.ordered))
+                                        )
+                                        .fromJson(this.getter, jsonObject);
                                 }
                             } catch (IOException | RuntimeException exception) {
                                 LOGGER.error(
@@ -163,7 +165,7 @@ public class TagContainer<T> {
         }
 
         for (Entry<Identifier, Tag.Builder<T>> entry3 : map.entrySet()) {
-            this.add(entry3.getValue().ordered(this.ordered).build(entry3.getKey()));
+            this.add(entry3.getValue().build(entry3.getKey()));
         }
     }
 

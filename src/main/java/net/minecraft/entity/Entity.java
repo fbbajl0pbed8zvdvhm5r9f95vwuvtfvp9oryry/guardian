@@ -1041,7 +1041,7 @@ public abstract class Entity implements Nameable, CommandOutput {
     }
 
     public float getBrightnessAtEyes() {
-        BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
+        BlockPos.Mutable mutable = new BlockPos.Mutable(this.x, 0.0, this.z);
         if (this.world.isBlockLoaded(mutable)) {
             mutable.setY(MathHelper.floor(this.y + this.getStandingEyeHeight()));
             return this.world.getBrightness(mutable);
@@ -1736,7 +1736,7 @@ public abstract class Entity implements Nameable, CommandOutput {
     }
 
     @Environment(EnvType.CLIENT)
-    public void method_5879() {
+    public void animateDamage() {
     }
 
     public Iterable<ItemStack> getItemsHand() {

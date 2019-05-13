@@ -65,7 +65,7 @@ public class Brain<E extends LivingEntity> implements DynamicSerializable {
         this.putMemory(memoryModuleType, memoryModuleType.getFactory().orElseThrow(RuntimeException::new).apply(dynamic));
     }
 
-    public void forget(MemoryModuleType<?> memoryModuleType) {
+    public <U> void forget(MemoryModuleType<U> memoryModuleType) {
         this.setMemory(memoryModuleType, Optional.empty());
     }
 
@@ -187,7 +187,8 @@ public class Brain<E extends LivingEntity> implements DynamicSerializable {
                 .filter(entry -> entry.getKey().getFactory().isPresent() && entry.getValue().isPresent())
                 .map(
                     entry -> Pair.of(
-                        dynamicOps.createString(entry.getKey().getId().toString()), ((DynamicSerializable)entry.getValue().get()).serialize(dynamicOps)
+                        dynamicOps.createString(Registry.MEMORY_MODULE_TYPE.getId(entry.getKey()).toString()),
+                        ((DynamicSerializable)entry.getValue().get()).serialize(dynamicOps)
                     )
                 )
                 .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond))

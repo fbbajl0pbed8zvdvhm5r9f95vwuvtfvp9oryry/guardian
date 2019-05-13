@@ -23,13 +23,14 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.ViewableWorld;
 
 public class LandPathNodeMaker extends PathNodeMaker {
     protected float waterPathNodeTypeWeight;
 
     @Override
-    public void init(BlockView blockView, MobEntity mobEntity) {
-        super.init(blockView, mobEntity);
+    public void init(ViewableWorld viewableWorld, MobEntity mobEntity) {
+        super.init(viewableWorld, mobEntity);
         this.waterPathNodeTypeWeight = mobEntity.getPathNodeTypeWeight(PathNodeType.field_18);
     }
 
@@ -43,14 +44,14 @@ public class LandPathNodeMaker extends PathNodeMaker {
     public PathNode getStart() {
         int i;
         if (this.canSwim() && this.entity.isInsideWater()) {
-            i = (int)this.entity.getBoundingBox().minY;
-            BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(this.entity.x), i, MathHelper.floor(this.entity.z));
+            i = MathHelper.floor(this.entity.getBoundingBox().minY);
+            BlockPos.Mutable mutable = new BlockPos.Mutable(this.entity.x, i, this.entity.z);
 
             for (Block block = this.blockView.getBlockState(mutable).getBlock();
                 block == Blocks.field_10382;
                 block = this.blockView.getBlockState(mutable).getBlock()
             ) {
-                mutable.set(MathHelper.floor(this.entity.x), ++i, MathHelper.floor(this.entity.z));
+                mutable.set(this.entity.x, ++i, this.entity.z);
             }
 
             i--;
@@ -98,7 +99,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
     }
 
     @Override
-    public int getPathNodes(PathNode[] pathNodes, PathNode pathNode, PathNode pathNode2, float f) {
+    public int getPathNodes(PathNode[] pathNodes, PathNode pathNode) {
         int i = 0;
         int j = 0;
         PathNodeType pathNodeType = this.getPathNodeType(this.entity, pathNode.x, pathNode.y + 1, pathNode.z);
@@ -107,59 +108,64 @@ public class LandPathNodeMaker extends PathNodeMaker {
         }
 
         double d = method_60(this.blockView, new BlockPos(pathNode.x, pathNode.y, pathNode.z));
-        PathNode pathNode3 = this.getPathNode(pathNode.x, pathNode.y, pathNode.z + 1, j, d, Direction.field_11035);
-        PathNode pathNode4 = this.getPathNode(pathNode.x - 1, pathNode.y, pathNode.z, j, d, Direction.field_11039);
-        PathNode pathNode5 = this.getPathNode(pathNode.x + 1, pathNode.y, pathNode.z, j, d, Direction.field_11034);
-        PathNode pathNode6 = this.getPathNode(pathNode.x, pathNode.y, pathNode.z - 1, j, d, Direction.field_11043);
-        if (pathNode3 != null && !pathNode3.field_42 && pathNode3.distance(pathNode2) < f) {
+        PathNode pathNode2 = this.getPathNode(pathNode.x, pathNode.y, pathNode.z + 1, j, d, Direction.field_11035);
+        if (pathNode2 != null && !pathNode2.field_42 && pathNode2.field_43 >= 0.0F) {
+            pathNodes[i++] = pathNode2;
+        }
+
+        PathNode pathNode3 = this.getPathNode(pathNode.x - 1, pathNode.y, pathNode.z, j, d, Direction.field_11039);
+        if (pathNode3 != null && !pathNode3.field_42 && pathNode3.field_43 >= 0.0F) {
             pathNodes[i++] = pathNode3;
         }
 
-        if (pathNode4 != null && !pathNode4.field_42 && pathNode4.distance(pathNode2) < f) {
+        PathNode pathNode4 = this.getPathNode(pathNode.x + 1, pathNode.y, pathNode.z, j, d, Direction.field_11034);
+        if (pathNode4 != null && !pathNode4.field_42 && pathNode4.field_43 >= 0.0F) {
             pathNodes[i++] = pathNode4;
         }
 
-        if (pathNode5 != null && !pathNode5.field_42 && pathNode5.distance(pathNode2) < f) {
+        PathNode pathNode5 = this.getPathNode(pathNode.x, pathNode.y, pathNode.z - 1, j, d, Direction.field_11043);
+        if (pathNode5 != null && !pathNode5.field_42 && pathNode5.field_43 >= 0.0F) {
             pathNodes[i++] = pathNode5;
         }
 
-        if (pathNode6 != null && !pathNode6.field_42 && pathNode6.distance(pathNode2) < f) {
+        PathNode pathNode6 = this.getPathNode(pathNode.x - 1, pathNode.y, pathNode.z - 1, j, d, Direction.field_11043);
+        if (this.method_20536(pathNode, pathNode3, pathNode5, pathNode6)) {
             pathNodes[i++] = pathNode6;
         }
 
-        boolean bl = pathNode6 == null || pathNode6.type == PathNodeType.field_7 || pathNode6.field_43 != 0.0F;
-        boolean bl2 = pathNode3 == null || pathNode3.type == PathNodeType.field_7 || pathNode3.field_43 != 0.0F;
-        boolean bl3 = pathNode5 == null || pathNode5.type == PathNodeType.field_7 || pathNode5.field_43 != 0.0F;
-        boolean bl4 = pathNode4 == null || pathNode4.type == PathNodeType.field_7 || pathNode4.field_43 != 0.0F;
-        if (bl && bl4) {
-            PathNode pathNode7 = this.getPathNode(pathNode.x - 1, pathNode.y, pathNode.z - 1, j, d, Direction.field_11043);
-            if (pathNode7 != null && !pathNode7.field_42 && pathNode7.distance(pathNode2) < f) {
-                pathNodes[i++] = pathNode7;
-            }
+        PathNode pathNode7 = this.getPathNode(pathNode.x + 1, pathNode.y, pathNode.z - 1, j, d, Direction.field_11043);
+        if (this.method_20536(pathNode, pathNode4, pathNode5, pathNode7)) {
+            pathNodes[i++] = pathNode7;
         }
 
-        if (bl && bl3) {
-            PathNode pathNode8 = this.getPathNode(pathNode.x + 1, pathNode.y, pathNode.z - 1, j, d, Direction.field_11043);
-            if (pathNode8 != null && !pathNode8.field_42 && pathNode8.distance(pathNode2) < f) {
-                pathNodes[i++] = pathNode8;
-            }
+        PathNode pathNode8 = this.getPathNode(pathNode.x - 1, pathNode.y, pathNode.z + 1, j, d, Direction.field_11035);
+        if (this.method_20536(pathNode, pathNode3, pathNode2, pathNode8)) {
+            pathNodes[i++] = pathNode8;
         }
 
-        if (bl2 && bl4) {
-            PathNode pathNode9 = this.getPathNode(pathNode.x - 1, pathNode.y, pathNode.z + 1, j, d, Direction.field_11035);
-            if (pathNode9 != null && !pathNode9.field_42 && pathNode9.distance(pathNode2) < f) {
-                pathNodes[i++] = pathNode9;
-            }
-        }
-
-        if (bl2 && bl3) {
-            PathNode pathNode10 = this.getPathNode(pathNode.x + 1, pathNode.y, pathNode.z + 1, j, d, Direction.field_11035);
-            if (pathNode10 != null && !pathNode10.field_42 && pathNode10.distance(pathNode2) < f) {
-                pathNodes[i++] = pathNode10;
-            }
+        PathNode pathNode9 = this.getPathNode(pathNode.x + 1, pathNode.y, pathNode.z + 1, j, d, Direction.field_11035);
+        if (this.method_20536(pathNode, pathNode4, pathNode2, pathNode9)) {
+            pathNodes[i++] = pathNode9;
         }
 
         return i;
+    }
+
+    private boolean method_20536(PathNode pathNode, @Nullable PathNode pathNode2, @Nullable PathNode pathNode3, @Nullable PathNode pathNode4) {
+        return pathNode4 != null
+            && !pathNode4.field_42
+            && pathNode3 != null
+            && pathNode3.field_43 >= 0.0F
+            && pathNode3.y <= pathNode.y
+            && pathNode2 != null
+            && pathNode2.field_43 >= 0.0F
+            && pathNode2.y <= pathNode.y;
+    }
+
+    public static double method_60(BlockView blockView, BlockPos blockPos) {
+        BlockPos blockPos2 = blockPos.down();
+        VoxelShape voxelShape = blockView.getBlockState(blockPos2).getCollisionShape(blockView, blockPos2);
+        return blockPos2.getY() + (voxelShape.isEmpty() ? 0.0 : voxelShape.getMaximum(Direction.Axis.Y));
     }
 
     @Nullable
@@ -184,7 +190,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
             return pathNode;
         }
 
-        if (pathNode == null && l > 0 && pathNodeType != PathNodeType.field_10 && pathNodeType != PathNodeType.field_19) {
+        if ((pathNode == null || pathNode.field_43 < 0.0F) && l > 0 && pathNodeType != PathNodeType.field_10 && pathNodeType != PathNodeType.field_19) {
             pathNode = this.getPathNode(i, j + 1, k, l - 1, d, direction);
             if (pathNode != null && (pathNode.type == PathNodeType.field_7 || pathNode.type == PathNodeType.field_12) && this.entity.getWidth() < 1.0F) {
                 double h = i - direction.getOffsetX() + 0.5;
@@ -194,10 +200,10 @@ public class LandPathNodeMaker extends PathNodeMaker {
                     method_60(this.blockView, new BlockPos(h, j + 1, m)) + 0.001,
                     m - g,
                     h + g,
-                    this.entity.getHeight() + method_60(this.blockView, blockPos.up()) - 0.002,
+                    this.entity.getHeight() + method_60(this.blockView, new BlockPos(pathNode.x, pathNode.y, pathNode.z)) - 0.002,
                     m + g
                 );
-                if (!this.entity.world.doesNotCollide(this.entity, boundingBox)) {
+                if (!this.blockView.doesNotCollide(this.entity, boundingBox)) {
                     pathNode = null;
                 }
             }
@@ -222,7 +228,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
 
         if (pathNodeType == PathNodeType.field_7) {
             BoundingBox boundingBox2 = new BoundingBox(i - g + 0.5, j + 0.001, k - g + 0.5, i + g + 0.5, j + this.entity.getHeight(), k + g + 0.5);
-            if (!this.entity.world.doesNotCollide(this.entity, boundingBox2)) {
+            if (!this.blockView.doesNotCollide(this.entity, boundingBox2)) {
                 return null;
             }
 
@@ -237,35 +243,41 @@ public class LandPathNodeMaker extends PathNodeMaker {
             }
 
             int n = 0;
+            int o = j;
 
-            while (j > 0 && pathNodeType == PathNodeType.field_7) {
-                j--;
+            while (pathNodeType == PathNodeType.field_7) {
+                if (--j < 0) {
+                    PathNode pathNode2 = this.getPathNode(i, o, k);
+                    pathNode2.type = PathNodeType.field_22;
+                    pathNode2.field_43 = -1.0F;
+                    return pathNode2;
+                }
+
+                PathNode pathNode3 = this.getPathNode(i, j, k);
                 if (n++ >= this.entity.getSafeFallDistance()) {
-                    return null;
+                    pathNode3.type = PathNodeType.field_22;
+                    pathNode3.field_43 = -1.0F;
+                    return pathNode3;
                 }
 
                 pathNodeType = this.getPathNodeType(this.entity, i, j, k);
                 f = this.entity.getPathNodeTypeWeight(pathNodeType);
                 if (pathNodeType != PathNodeType.field_7 && f >= 0.0F) {
-                    pathNode = this.getPathNode(i, j, k);
+                    pathNode = pathNode3;
                     pathNode.type = pathNodeType;
                     pathNode.field_43 = Math.max(pathNode.field_43, f);
                     break;
                 }
 
                 if (f < 0.0F) {
-                    return null;
+                    pathNode3.type = PathNodeType.field_22;
+                    pathNode3.field_43 = -1.0F;
+                    return pathNode3;
                 }
             }
         }
 
         return pathNode;
-    }
-
-    public static double method_60(BlockView blockView, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.down();
-        VoxelShape voxelShape = blockView.getBlockState(blockPos2).getCollisionShape(blockView, blockPos2);
-        return blockPos2.getY() + (voxelShape.isEmpty() ? 0.0 : voxelShape.getMaximum(Direction.Axis.Y));
     }
 
     @Override

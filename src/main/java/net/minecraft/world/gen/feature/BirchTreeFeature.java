@@ -7,6 +7,7 @@ import java.util.function.Function;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.world.ModifiableTestableWorld;
 
 public class BirchTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
@@ -20,7 +21,9 @@ public class BirchTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
     }
 
     @Override
-    public boolean generate(Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, Random random, BlockPos blockPos) {
+    public boolean generate(
+        Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, Random random, BlockPos blockPos, MutableIntBoundingBox mutableIntBoundingBox
+    ) {
         int i = random.nextInt(3) + 5;
         if (this.alwaysTall) {
             i += random.nextInt(7);
@@ -70,7 +73,7 @@ public class BirchTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
                             if (Math.abs(r) != p || Math.abs(t) != p || random.nextInt(2) != 0 && o != 0) {
                                 BlockPos blockPos2 = new BlockPos(q, n, s);
                                 if (isAirOrLeaves(modifiableTestableWorld, blockPos2)) {
-                                    this.setBlockState(modifiableTestableWorld, blockPos2, LEAVES);
+                                    this.setBlockState(set, modifiableTestableWorld, blockPos2, LEAVES, mutableIntBoundingBox);
                                 }
                             }
                         }
@@ -79,7 +82,7 @@ public class BirchTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
 
                 for (int u = 0; u < i; u++) {
                     if (isAirOrLeaves(modifiableTestableWorld, blockPos.up(u))) {
-                        this.setBlockState(set, modifiableTestableWorld, blockPos.up(u), LOG);
+                        this.setBlockState(set, modifiableTestableWorld, blockPos.up(u), LOG, mutableIntBoundingBox);
                     }
                 }
 

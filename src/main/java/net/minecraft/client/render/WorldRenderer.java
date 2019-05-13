@@ -453,7 +453,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
     public void reload() {
         if (this.world != null) {
             if (this.chunkBatcher == null) {
-                this.chunkBatcher = new ChunkBatcher();
+                this.chunkBatcher = new ChunkBatcher(this.client.is64Bit());
             }
 
             this.terrainUpdateNecessary = true;
