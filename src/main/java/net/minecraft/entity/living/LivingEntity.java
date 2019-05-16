@@ -273,6 +273,10 @@ public abstract class LivingEntity extends Entity {
     @Override
     public void baseTick() {
         this.lastAttackAnimationProgress = this.attackAnimationProgress;
+        if (this.firstTick) {
+            this.getSleepingPos().ifPresent(this::m_57357409);
+        }
+
         super.baseTick();
         this.world.m_29372137().push("livingEntityBaseTick");
         boolean bl = this instanceof PlayerEntity;
@@ -593,8 +597,10 @@ public abstract class LivingEntity extends Entity {
         if (nbtCompound.contains("SleepingX", 99) && nbtCompound.contains("SleepingY", 99) && nbtCompound.contains("SleepingZ", 99)) {
             BlockPos blockPos = new BlockPos(nbtCompound.getInt("SleepingX"), nbtCompound.getInt("SleepingY"), nbtCompound.getInt("SleepingZ"));
             this.m_29785174(blockPos);
-            this.m_57357409(blockPos);
             this.syncedData.set(f_34878948, C_76709098.SLEEPING);
+            if (!this.firstTick) {
+                this.m_57357409(blockPos);
+            }
         }
 
         if (nbtCompound.contains("Brain", 10)) {

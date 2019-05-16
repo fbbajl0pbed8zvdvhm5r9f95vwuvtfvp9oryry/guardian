@@ -6,7 +6,6 @@ import com.google.common.cache.LoadingCache;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.Random;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -954,7 +953,9 @@ public class Block implements ItemLike {
 
         @Override
         public int hashCode() {
-            return Objects.hash(this.from, this.to, this.dir);
+            int i = this.from.hashCode();
+            i = 31 * i + this.to.hashCode();
+            return 31 * i + this.dir.hashCode();
         }
     }
 }

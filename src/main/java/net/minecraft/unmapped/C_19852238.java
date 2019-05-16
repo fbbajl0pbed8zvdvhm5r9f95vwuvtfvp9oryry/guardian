@@ -208,7 +208,7 @@ public class C_19852238 extends C_35862624 {
     }
 
     @Override
-    protected SoundEvent m_77066963() {
+    public SoundEvent m_77066963() {
         return SoundEvents.ENTITY_WANDERING_TRADER_YES;
     }
 

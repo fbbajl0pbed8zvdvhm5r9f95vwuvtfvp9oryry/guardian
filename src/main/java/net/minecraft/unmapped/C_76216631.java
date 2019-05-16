@@ -55,8 +55,9 @@ public abstract class C_76216631<M extends C_76216631<M>> {
         return chunkNibbleStorage;
     }
 
-    public void m_11145470(long l) {
-        this.f_12996179.remove(l);
+    @Nullable
+    public ChunkNibbleStorage m_11145470(long l) {
+        return this.f_12996179.remove(l);
     }
 
     public void m_75817580(long l, ChunkNibbleStorage chunkNibbleStorage) {

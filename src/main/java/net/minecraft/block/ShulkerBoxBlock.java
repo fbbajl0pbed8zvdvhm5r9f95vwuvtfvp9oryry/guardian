@@ -129,11 +129,15 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof ShulkerBoxBlockEntity) {
             ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
-            if (!world.isClient && playerEntity.isCreative()) {
+            if (!world.isClient && playerEntity.isCreative() && !shulkerBoxBlockEntity.isEmpty()) {
                 ItemStack itemStack = getItemForColor(this.getColor());
                 NbtCompound nbtCompound = shulkerBoxBlockEntity.saveNbt(new NbtCompound());
                 if (!nbtCompound.isEmpty()) {
                     itemStack.addToNbt("BlockEntityTag", nbtCompound);
+                }
+
+                if (shulkerBoxBlockEntity.m_60429993()) {
+                    itemStack.setHoverName(shulkerBoxBlockEntity.getCustomName());
                 }
 
                 ItemEntity itemEntity = new ItemEntity(world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack);

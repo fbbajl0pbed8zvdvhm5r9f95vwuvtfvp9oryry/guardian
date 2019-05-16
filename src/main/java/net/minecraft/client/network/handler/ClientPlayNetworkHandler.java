@@ -755,7 +755,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 worldChunkS2CPacket.getSections(),
                 worldChunkS2CPacket.isFull()
             );
-        if (worldChunk != null) {
+        if (worldChunk != null && worldChunkS2CPacket.isFull()) {
             this.world.m_11330387(worldChunk);
         }
 

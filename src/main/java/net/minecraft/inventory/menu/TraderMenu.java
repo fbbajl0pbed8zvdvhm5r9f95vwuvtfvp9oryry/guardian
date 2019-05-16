@@ -3,6 +3,7 @@ package net.minecraft.inventory.menu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.villager.trade.ClientTrader;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -10,6 +11,7 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.inventory.slot.TradeResultSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.unmapped.C_43668050;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
@@ -109,6 +111,7 @@ public class TraderMenu extends InventoryMenu {
                 }
 
                 inventorySlot.onQuickMoved(itemStack2, itemStack);
+                this.m_63660038();
             } else if (i != 0 && i != 1) {
                 if (i >= 3 && i < 30) {
                     if (!this.moveItem(itemStack2, 30, 39, false)) {
@@ -135,6 +138,13 @@ public class TraderMenu extends InventoryMenu {
         }
 
         return itemStack;
+    }
+
+    private void m_63660038() {
+        if (!this.trader.getTradeWorld().isClient) {
+            Entity entity = (Entity)this.trader;
+            this.trader.getTradeWorld().playSound(entity.x, entity.y, entity.z, this.trader.m_77066963(), SoundCategory.ANIMALS, 1.0F, 1.0F, false);
+        }
     }
 
     @Override
@@ -195,13 +205,13 @@ public class TraderMenu extends InventoryMenu {
                 if (!itemStack2.isEmpty() && this.m_68402380(itemStack, itemStack2)) {
                     ItemStack itemStack3 = this.inventory.getItem(i);
                     int k = itemStack3.isEmpty() ? 0 : itemStack3.getSize();
-                    int l = Math.min(64 - k, itemStack2.getSize());
+                    int l = Math.min(itemStack.getMaxSize() - k, itemStack2.getSize());
                     ItemStack itemStack4 = itemStack2.copy();
                     int m = k + l;
                     itemStack2.decrease(l);
                     itemStack4.setSize(m);
                     this.inventory.setItem(i, itemStack4);
-                    if (m >= 64) {
+                    if (m >= itemStack.getMaxSize()) {
                         break;
                     }
                 }
@@ -213,13 +223,13 @@ public class TraderMenu extends InventoryMenu {
         return itemStack.getItem() == itemStack2.getItem() && ItemStack.matchesNbt(itemStack, itemStack2);
     }
 
-    public TradeOffers m_90245263() {
-        return this.trader.getOffers();
-    }
-
     @Environment(EnvType.CLIENT)
     public void m_75479114(TradeOffers tradeOffers) {
         this.trader.setOffers(tradeOffers);
+    }
+
+    public TradeOffers m_90245263() {
+        return this.trader.getOffers();
     }
 
     @Environment(EnvType.CLIENT)

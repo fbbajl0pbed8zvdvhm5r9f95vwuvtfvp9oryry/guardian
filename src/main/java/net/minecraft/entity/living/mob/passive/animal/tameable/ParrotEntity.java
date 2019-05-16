@@ -293,7 +293,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         BlockPos blockPos = new BlockPos(i, j, k);
         Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
         return block.is(BlockTags.LEAVES)
-            || block == Blocks.GRASS
+            || block == Blocks.GRASS_BLOCK
             || block instanceof AbstractLogBlock
             || block == Blocks.AIR && super.canSpawn(worldAccess, c_31453009);
     }

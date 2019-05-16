@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntSupplier;
+import javax.annotation.Nullable;
 import net.minecraft.unmapped.C_04050123;
 import net.minecraft.unmapped.C_23010493;
 import net.minecraft.unmapped.C_27540468;
@@ -69,8 +70,15 @@ public class ChunkMap extends C_04050123 implements AutoCloseable {
 
     protected void m_99564577(ChunkPos chunkPos) {
         this.m_63433597(chunkPos.x, chunkPos.z, () -> 0, ChunkMap.C_12911519.PRE_UPDATE, Utils.m_33086432(() -> {
-            for (int i = 0; i < 16; i++) {
-                super.m_45169760(SectionPos.of(chunkPos, i), true);
+            super.m_78827258(chunkPos, false);
+
+            for (int i = -1; i < 17; i++) {
+                super.m_99490266(LightType.BLOCK, SectionPos.of(chunkPos, i), null);
+                super.m_99490266(LightType.SKY, SectionPos.of(chunkPos, i), null);
+            }
+
+            for (int j = 0; j < 16; j++) {
+                super.m_45169760(SectionPos.of(chunkPos, j), true);
             }
         }, () -> "updateChunkStatus " + chunkPos + " " + true));
     }
@@ -97,10 +105,11 @@ public class ChunkMap extends C_04050123 implements AutoCloseable {
     }
 
     @Override
-    public void m_99490266(LightType lightType, SectionPos sectionPos, ChunkNibbleStorage chunkNibbleStorage) {
-        this.m_27827291(
+    public void m_99490266(LightType lightType, SectionPos sectionPos, @Nullable ChunkNibbleStorage chunkNibbleStorage) {
+        this.m_63433597(
             sectionPos.x(),
             sectionPos.z(),
+            () -> 0,
             ChunkMap.C_12911519.PRE_UPDATE,
             Utils.m_33086432(() -> super.m_99490266(lightType, sectionPos, chunkNibbleStorage), () -> "queueData " + sectionPos)
         );
@@ -141,6 +150,7 @@ public class ChunkMap extends C_04050123 implements AutoCloseable {
         }, () -> "lightChunk " + chunkPos + " " + bl));
         return CompletableFuture.supplyAsync(() -> {
             chunkAccess.setUpdateHeightMaps(true);
+            super.m_78827258(chunkPos, false);
             return chunkAccess;
         }, runnable -> this.m_27827291(chunkPos.x, chunkPos.z, ChunkMap.C_12911519.POST_UPDATE, runnable));
     }

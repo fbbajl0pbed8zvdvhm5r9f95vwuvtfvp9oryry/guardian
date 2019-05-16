@@ -125,6 +125,10 @@ public class AnvilChunkStorage {
             }
         }
 
+        if (bl) {
+            c_04050123.m_78827258(chunkPos, true);
+        }
+
         long n = nbtCompound2.getLong("InhabitedTime");
         ChunkStatus.ChunkType chunkType = getChunkType(nbtCompound);
         ChunkAccess chunkAccess;
@@ -308,24 +312,9 @@ public class AnvilChunkStorage {
         NbtList nbtList2 = new NbtList();
 
         for (BlockPos blockPos : chunkAccess.getBlockEntityPositions()) {
-            BlockEntity blockEntity = chunkAccess.getBlockEntity(blockPos);
-            if (blockEntity != null) {
-                NbtCompound nbtCompound4 = new NbtCompound();
-                blockEntity.writeNbt(nbtCompound4);
-                if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.WORLD_CHUNK) {
-                    nbtCompound4.putBoolean("keepPacked", false);
-                }
-
+            NbtCompound nbtCompound4 = chunkAccess.m_78857524(blockPos);
+            if (nbtCompound4 != null) {
                 nbtList2.add(nbtCompound4);
-            } else {
-                NbtCompound nbtCompound5 = chunkAccess.getPendingBlockEntity(blockPos);
-                if (nbtCompound5 != null) {
-                    if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.WORLD_CHUNK) {
-                        nbtCompound5.putBoolean("keepPacked", true);
-                    }
-
-                    nbtList2.add(nbtCompound5);
-                }
             }
         }
 
@@ -337,36 +326,24 @@ public class AnvilChunkStorage {
 
             for (int l = 0; l < worldChunk.getEntities().length; l++) {
                 for (Entity entity : worldChunk.getEntities()[l]) {
-                    NbtCompound nbtCompound6 = new NbtCompound();
-                    if (entity.writeNbtIfNotMount(nbtCompound6)) {
+                    NbtCompound nbtCompound5 = new NbtCompound();
+                    if (entity.writeNbtIfNotMount(nbtCompound5)) {
                         worldChunk.setHasEntities(true);
-                        nbtList3.add(nbtCompound6);
+                        nbtList3.add(nbtCompound5);
                     }
                 }
             }
         } else {
             ProtoChunk protoChunk = (ProtoChunk)chunkAccess;
             nbtList3.addAll(protoChunk.getEntities());
-
-            for (BlockPos blockPos2 : chunkAccess.getBlockEntityPositions()) {
-                BlockEntity blockEntity2 = chunkAccess.getBlockEntity(blockPos2);
-                if (blockEntity2 != null) {
-                    NbtCompound nbtCompound7 = new NbtCompound();
-                    blockEntity2.writeNbt(nbtCompound7);
-                    nbtList2.add(nbtCompound7);
-                } else {
-                    nbtList2.add(chunkAccess.getPendingBlockEntity(blockPos2));
-                }
-            }
-
             nbtCompound2.put("Lights", writeShortListToNbt(protoChunk.getPackedLights()));
-            NbtCompound nbtCompound8 = new NbtCompound();
+            NbtCompound nbtCompound6 = new NbtCompound();
 
             for (GenerationStep.Carving carving : GenerationStep.Carving.values()) {
-                nbtCompound8.putByteArray(carving.toString(), chunkAccess.getCarvingMask(carving).toByteArray());
+                nbtCompound6.putByteArray(carving.toString(), chunkAccess.getCarvingMask(carving).toByteArray());
             }
 
-            nbtCompound2.put("CarvingMasks", nbtCompound8);
+            nbtCompound2.put("CarvingMasks", nbtCompound6);
         }
 
         nbtCompound2.put("Entities", nbtList3);
@@ -389,15 +366,15 @@ public class AnvilChunkStorage {
         }
 
         nbtCompound2.put("PostProcessing", writeShortListToNbt(chunkAccess.getPostProcessing()));
-        NbtCompound nbtCompound9 = new NbtCompound();
+        NbtCompound nbtCompound7 = new NbtCompound();
 
         for (Entry<HeightMap.Type, HeightMap> entry : chunkAccess.getHeightMapTypes()) {
             if (chunkAccess.getStatus().updateHeightMaps().contains(entry.getKey())) {
-                nbtCompound9.put(entry.getKey().getId(), new NbtLongArray(entry.getValue().getRawData()));
+                nbtCompound7.put(entry.getKey().getId(), new NbtLongArray(entry.getValue().getRawData()));
             }
         }
 
-        nbtCompound2.put("Heightmaps", nbtCompound9);
+        nbtCompound2.put("Heightmaps", nbtCompound7);
         nbtCompound2.put("Structures", writeStructuresToNbt(chunkPos, chunkAccess.getStructureStarts(), chunkAccess.getStructureReferences()));
         return nbtCompound;
     }

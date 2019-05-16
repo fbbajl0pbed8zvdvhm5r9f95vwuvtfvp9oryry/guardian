@@ -5,6 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
@@ -70,6 +72,11 @@ public class ClientTrader implements Trader {
     @Override
     public boolean m_90346234() {
         return true;
+    }
+
+    @Override
+    public SoundEvent m_77066963() {
+        return SoundEvents.ENTITY_VILLAGER_YES;
     }
 }
 

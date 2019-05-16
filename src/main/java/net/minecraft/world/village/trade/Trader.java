@@ -8,6 +8,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.EmptyMenuProvider;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.world.World;
 
@@ -33,6 +34,8 @@ public interface Trader {
     void m_02960218(int i);
 
     boolean m_90346234();
+
+    SoundEvent m_77066963();
 
     default void m_52922416(PlayerEntity playerEntity, Text text, int i) {
         OptionalInt optionalInt = playerEntity.m_82890790(

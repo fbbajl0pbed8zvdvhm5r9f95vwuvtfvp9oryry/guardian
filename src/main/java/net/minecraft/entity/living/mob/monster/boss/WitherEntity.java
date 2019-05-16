@@ -57,7 +57,6 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     private static final DataAttribute<Integer> TRACKED_ENTITY_ID_3 = SyncedData.registerSerializer(WitherEntity.class, DataSerializers.INTEGER);
     private static final List<DataAttribute<Integer>> TRACKED_ENTITY_IDS = ImmutableList.of(TRACKED_ENTITY_ID_1, TRACKED_ENTITY_ID_2, TRACKED_ENTITY_ID_3);
     private static final DataAttribute<Integer> INVUL_TIMER = SyncedData.registerSerializer(WitherEntity.class, DataSerializers.INTEGER);
-    private static final C_33411697 f_28057034 = new C_33411697().m_19840068(20.0);
     private final float[] sideHeadPitches = new float[2];
     private final float[] sideHeadYaws = new float[2];
     private final float[] prevSideHeadPitches = new float[2];
@@ -70,6 +69,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         )
         .setHasScreenEffects(true);
     private static final Predicate<LivingEntity> UNDEAD_FILTER = livingEntity -> livingEntity.getMobType() != MobType.UNDEAD && livingEntity.canAttack();
+    private static final C_33411697 f_28057034 = new C_33411697().m_19840068(20.0).m_83486930(UNDEAD_FILTER);
 
     public WitherEntity(EntityType<? extends WitherEntity> entityType, World world) {
         super(entityType, world);

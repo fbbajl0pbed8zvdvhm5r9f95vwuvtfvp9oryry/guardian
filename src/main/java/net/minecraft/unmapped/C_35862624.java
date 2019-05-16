@@ -100,7 +100,6 @@ public abstract class C_35862624 extends PassiveEntity implements Npc, Trader {
     public void trade(TradeOffer tradeOffer) {
         tradeOffer.use();
         this.ambientSoundDelay = -this.getAmbientSoundInterval();
-        this.playSound(this.m_77066963(), this.getSoundVolume(), this.getSoundPitch());
         this.m_62013224(tradeOffer);
         if (this.f_06809631 instanceof ServerPlayerEntity) {
             CriterionTriggers.VILLAGER_TRADE.run((ServerPlayerEntity)this.f_06809631, this, tradeOffer.getResult());
@@ -122,7 +121,8 @@ public abstract class C_35862624 extends PassiveEntity implements Npc, Trader {
         }
     }
 
-    protected SoundEvent m_77066963() {
+    @Override
+    public SoundEvent m_77066963() {
         return SoundEvents.ENTITY_VILLAGER_YES;
     }
 

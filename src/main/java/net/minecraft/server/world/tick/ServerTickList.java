@@ -1,19 +1,25 @@
 package net.minecraft.server.world.tick;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Queue;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.world.chunk.ServerChunkCache;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -28,11 +34,10 @@ public class ServerTickList<T> implements TickList<T> {
     private final Function<T, Identifier> typeToKey;
     private final Function<Identifier, T> f_74178739;
     private final Set<ScheduledTick<T>> ticks = Sets.newHashSet();
-    private final Set<ScheduledTick<T>> f_98987081 = Sets.newTreeSet();
-    private final List<ScheduledTick<T>> f_38103568 = Lists.newArrayList();
-    private final List<ScheduledTick<T>> f_50537175 = Lists.newArrayList();
+    private final TreeSet<ScheduledTick<T>> f_51078044 = Sets.newTreeSet(ScheduledTick.m_63267474());
     private final ServerWorld world;
-    private final List<ScheduledTick<T>> ticksThisTick = Lists.newArrayList();
+    private final Queue<ScheduledTick<T>> ticksThisTick = Queues.newArrayDeque();
+    private final List<ScheduledTick<T>> f_50537175 = Lists.newArrayList();
     private final Consumer<ScheduledTick<T>> ticker;
 
     public ServerTickList(
@@ -50,8 +55,7 @@ public class ServerTickList<T> implements TickList<T> {
     }
 
     public void tick() {
-        this.m_94908456();
-        int i = this.f_98987081.size();
+        int i = this.f_51078044.size();
         if (i != this.ticks.size()) {
             throw new IllegalStateException("TickNextTick list out of synch");
         }
@@ -60,29 +64,31 @@ public class ServerTickList<T> implements TickList<T> {
             i = 65536;
         }
 
-        this.world.m_29372137().push("selecting");
+        ServerChunkCache serverChunkCache = this.world.getChunkSource();
+        Iterator<ScheduledTick<T>> iterator = this.f_51078044.iterator();
+        this.world.m_29372137().push("cleaning");
 
-        for (ScheduledTick<T> scheduledTick : this.f_98987081) {
-            if (i < 0 || scheduledTick.time > this.world.getTime()) {
+        while (i > 0 && iterator.hasNext()) {
+            ScheduledTick<T> scheduledTick = iterator.next();
+            if (scheduledTick.time > this.world.getTime()) {
                 break;
             }
 
-            if (this.world.getChunkSource().m_08795432(scheduledTick.pos)) {
+            if (serverChunkCache.m_08795432(scheduledTick.pos)) {
+                iterator.remove();
+                this.ticks.remove(scheduledTick);
                 this.ticksThisTick.add(scheduledTick);
                 i--;
             }
         }
 
         this.world.m_29372137().swap("ticking");
-        Iterator<ScheduledTick<T>> iterator = this.ticksThisTick.iterator();
 
-        while (iterator.hasNext()) {
-            ScheduledTick<T> scheduledTick2 = iterator.next();
-            if (this.world.getChunkSource().m_08795432(scheduledTick2.pos)) {
-                iterator.remove();
-                this.f_50537175.add(scheduledTick2);
-
+        ScheduledTick<T> scheduledTick2;
+        while ((scheduledTick2 = this.ticksThisTick.poll()) != null) {
+            if (serverChunkCache.m_08795432(scheduledTick2.pos)) {
                 try {
+                    this.f_50537175.add(scheduledTick2);
                     this.ticker.accept(scheduledTick2);
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.of(throwable, "Exception while ticking");
@@ -90,15 +96,14 @@ public class ServerTickList<T> implements TickList<T> {
                     CrashReportCategory.addBlockDetails(crashReportCategory, scheduledTick2.pos, null);
                     throw new CrashException(crashReport);
                 }
+            } else {
+                this.scheduleTick(scheduledTick2.pos, scheduledTick2.getType(), 0);
             }
         }
 
-        this.world.m_29372137().swap("cleaning");
-        this.f_98987081.removeAll(this.f_50537175);
-        this.ticks.removeAll(this.f_50537175);
-        this.ticksThisTick.clear();
-        this.f_50537175.clear();
         this.world.m_29372137().pop();
+        this.f_50537175.clear();
+        this.ticksThisTick.clear();
     }
 
     @Override
@@ -108,21 +113,36 @@ public class ServerTickList<T> implements TickList<T> {
 
     @Override
     public void m_27960277(Stream<ScheduledTick<T>> stream) {
-        stream.forEach(this::m_89804072);
+        stream.forEach(this::m_94908456);
     }
 
-    public List<ScheduledTick<T>> getScheduledTicks(boolean bl, ChunkPos chunkPos) {
+    public List<ScheduledTick<T>> getScheduledTicks(ChunkPos chunkPos, boolean bl, boolean bl2) {
         int i = (chunkPos.x << 4) - 2;
         int j = i + 16 + 2;
         int k = (chunkPos.z << 4) - 2;
         int l = k + 16 + 2;
-        return this.getScheduledTicks(new StructureBox(i, 0, k, j, 256, l), bl);
+        return this.getScheduledTicks(new StructureBox(i, 0, k, j, 256, l), bl, bl2);
     }
 
-    public List<ScheduledTick<T>> getScheduledTicks(StructureBox structureBox, boolean bl) {
-        this.m_94908456();
-        List<ScheduledTick<T>> list = null;
-        Iterator<ScheduledTick<T>> iterator = this.f_98987081.iterator();
+    public List<ScheduledTick<T>> getScheduledTicks(StructureBox structureBox, boolean bl, boolean bl2) {
+        List<ScheduledTick<T>> list = this.m_79664726(null, this.f_51078044, structureBox, bl);
+        if (bl && list != null) {
+            this.ticks.removeAll(list);
+        }
+
+        list = this.m_79664726(list, this.ticksThisTick, structureBox, bl);
+        if (!bl2) {
+            list = this.m_79664726(list, this.f_50537175, structureBox, bl);
+        }
+
+        return list == null ? Collections.emptyList() : list;
+    }
+
+    @Nullable
+    private List<ScheduledTick<T>> m_79664726(
+        @Nullable List<ScheduledTick<T>> list, Collection<ScheduledTick<T>> collection, StructureBox structureBox, boolean bl
+    ) {
+        Iterator<ScheduledTick<T>> iterator = collection.iterator();
 
         while (iterator.hasNext()) {
             ScheduledTick<T> scheduledTick = iterator.next();
@@ -132,7 +152,6 @@ public class ServerTickList<T> implements TickList<T> {
                 && blockPos.getZ() >= structureBox.minZ
                 && blockPos.getZ() < structureBox.maxZ) {
                 if (bl) {
-                    this.ticks.remove(scheduledTick);
                     iterator.remove();
                 }
 
@@ -144,20 +163,21 @@ public class ServerTickList<T> implements TickList<T> {
             }
         }
 
-        return list == null ? Collections.emptyList() : list;
+        return list;
     }
 
     public void copy(StructureBox structureBox, BlockPos blockPos) {
-        for (ScheduledTick<T> scheduledTick : this.getScheduledTicks(structureBox, false)) {
+        for (ScheduledTick<T> scheduledTick : this.getScheduledTicks(structureBox, false, false)) {
             if (structureBox.contains(scheduledTick.pos)) {
                 BlockPos blockPos2 = scheduledTick.pos.add(blockPos);
-                this.scheduleTick(blockPos2, scheduledTick.getType(), (int)(scheduledTick.time - this.world.getData().getTime()), scheduledTick.priority);
+                T object = scheduledTick.getType();
+                this.m_94908456(new ScheduledTick<>(blockPos2, object, scheduledTick.time, scheduledTick.priority));
             }
         }
     }
 
     public NbtList toNbt(ChunkPos chunkPos) {
-        List<ScheduledTick<T>> list = this.getScheduledTicks(false, chunkPos);
+        List<ScheduledTick<T>> list = this.getScheduledTicks(chunkPos, false, true);
         return m_72900200(this.typeToKey, list, this.world.getTime());
     }
 
@@ -186,22 +206,15 @@ public class ServerTickList<T> implements TickList<T> {
     @Override
     public void scheduleTick(BlockPos blockPos, T object, int i, TickPriority tickPriority) {
         if (!this.filter.test(object)) {
-            this.m_89804072(new ScheduledTick<>(blockPos, object, i + this.world.getTime(), tickPriority));
+            this.m_94908456(new ScheduledTick<>(blockPos, object, i + this.world.getTime(), tickPriority));
         }
     }
 
-    private void m_89804072(ScheduledTick<T> scheduledTick) {
-        this.f_38103568.add(scheduledTick);
-    }
-
-    private void m_94908456() {
-        this.f_38103568.forEach(scheduledTick -> {
-            if (!this.ticks.contains(scheduledTick)) {
-                this.ticks.add((ScheduledTick<T>)scheduledTick);
-                this.f_98987081.add((ScheduledTick<T>)scheduledTick);
-            }
-        });
-        this.f_38103568.clear();
+    private void m_94908456(ScheduledTick<T> scheduledTick) {
+        if (!this.ticks.contains(scheduledTick)) {
+            this.ticks.add(scheduledTick);
+            this.f_51078044.add(scheduledTick);
+        }
     }
 }
 

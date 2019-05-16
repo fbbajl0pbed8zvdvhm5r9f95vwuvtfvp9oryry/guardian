@@ -68,21 +68,16 @@ public class RenderChunk {
     }
 
     public boolean m_61485612() {
-        BlockPos blockPos = new BlockPos(Minecraft.getInstance().player);
-        BlockPos blockPos2 = this.getOrigin();
-        int i = 16;
-        int j = 8;
-        int k = 24;
-        if (!(blockPos2.add(8, 8, 8).squaredDistanceTo(blockPos) > 576.0)) {
+        int i = 24;
+        if (!(this.squaredDistanceToPlayer() > 576.0)) {
             return true;
         }
 
         World world = this.getWorld();
-        BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos2);
-        return m_98957093(mutable.set(blockPos2).move(Direction.WEST, 16), world)
-            && m_98957093(mutable.set(blockPos2).move(Direction.NORTH, 16), world)
-            && m_98957093(mutable.set(blockPos2).move(Direction.EAST, 16), world)
-            && m_98957093(mutable.set(blockPos2).move(Direction.SOUTH, 16), world);
+        return m_98957093(this.relativeOrigins[Direction.WEST.ordinal()], world)
+            && m_98957093(this.relativeOrigins[Direction.NORTH.ordinal()], world)
+            && m_98957093(this.relativeOrigins[Direction.EAST.ordinal()], world)
+            && m_98957093(this.relativeOrigins[Direction.SOUTH.ordinal()], world);
     }
 
     public boolean setFrame(int i) {

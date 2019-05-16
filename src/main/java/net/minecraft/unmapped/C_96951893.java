@@ -101,7 +101,6 @@ public class C_96951893 {
             C_02116967 c_02116967 = EntityType.TRADER_LLAMA.m_27747205(this.f_87752097, null, null, null, blockPos, C_31453009.EVENT, false, false);
             if (c_02116967 != null) {
                 c_02116967.attachLeash(c_19852238, true);
-                c_02116967.m_64067809(47999);
             }
         }
     }

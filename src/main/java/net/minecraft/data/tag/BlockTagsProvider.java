@@ -263,7 +263,9 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.ANDESITE_SLAB,
                 Blocks.RED_NETHER_BRICK_SLAB,
                 Blocks.POLISHED_ANDESITE_SLAB,
-                Blocks.DIORITE_SLAB
+                Blocks.DIORITE_SLAB,
+                Blocks.CUT_SANDSTONE_SLAB,
+                Blocks.CUT_RED_SANDSTONE_SLAB
             );
         this.getBuilder(BlockTags.WALLS)
             .add(

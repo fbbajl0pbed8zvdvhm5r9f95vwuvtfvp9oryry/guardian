@@ -88,7 +88,7 @@ public class ChunkRenderDispatcher {
     public String getChunkDebugInfo() {
         return this.threads.isEmpty()
             ? String.format("pC: %03d, single-threaded", this.pendingTasks.size())
-            : String.format("pC: %03d, pU: %1d, aB: %1d", this.pendingTasks.size(), this.pendingUploads.size(), this.availableBuffers.size());
+            : String.format("pC: %03d, pU: %02d, aB: %02d", this.pendingTasks.size(), this.pendingUploads.size(), this.availableBuffers.size());
     }
 
     public void m_68973051(Vec3d vec3d) {

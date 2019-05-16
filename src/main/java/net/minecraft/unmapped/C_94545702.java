@@ -121,7 +121,10 @@ public class C_94545702 extends C_20669541<C_82261543> {
     }
 
     private boolean m_72017940(long l) {
-        return this.m_52778957(C_99937716.f_83270137, l, C_94545702.C_69834923.IS_OCCUPIED).count() > 0L;
+        Optional<C_82261543> optional = this.m_76353228(l);
+        return optional == null
+            ? false
+            : optional.<Boolean>map(c_82261543 -> c_82261543.m_58575556(C_99937716.f_83270137, C_94545702.C_69834923.IS_OCCUPIED).count() > 0L).orElse(false);
     }
 
     @Override

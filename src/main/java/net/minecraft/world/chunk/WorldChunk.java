@@ -441,6 +441,25 @@ public class WorldChunk implements ChunkAccess {
         this.pendingBlockEntities.put(new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z")), nbtCompound);
     }
 
+    @Nullable
+    @Override
+    public NbtCompound m_78857524(BlockPos blockPos) {
+        BlockEntity blockEntity = this.getBlockEntity(blockPos);
+        if (blockEntity != null && !blockEntity.isRemoved()) {
+            NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
+            nbtCompound.putBoolean("keepPacked", false);
+            return nbtCompound;
+        }
+
+        NbtCompound nbtCompound2 = this.pendingBlockEntities.get(blockPos);
+        if (nbtCompound2 != null) {
+            nbtCompound2 = nbtCompound2.copy();
+            nbtCompound2.putBoolean("keepPacked", true);
+        }
+
+        return nbtCompound2;
+    }
+
     @Override
     public void removeBlockEntity(BlockPos blockPos) {
         if (this.loaded || this.world.isClient()) {
@@ -773,12 +792,12 @@ public class WorldChunk implements ChunkAccess {
 
     public void m_02165610(ServerWorld serverWorld) {
         if (this.blockTicks == EmptyTickList.getInstance()) {
-            this.blockTicks = new C_42543738<>(Registry.BLOCK::getKey, serverWorld.getBlockTicks().getScheduledTicks(true, this.pos));
+            this.blockTicks = new C_42543738<>(Registry.BLOCK::getKey, serverWorld.getBlockTicks().getScheduledTicks(this.pos, true, false));
             this.setDirty(true);
         }
 
         if (this.fluidTicks == EmptyTickList.getInstance()) {
-            this.fluidTicks = new C_42543738<>(Registry.FLUID::getKey, serverWorld.getFluidTicks().getScheduledTicks(true, this.pos));
+            this.fluidTicks = new C_42543738<>(Registry.FLUID::getKey, serverWorld.getFluidTicks().getScheduledTicks(this.pos, true, false));
             this.setDirty(true);
         }
     }

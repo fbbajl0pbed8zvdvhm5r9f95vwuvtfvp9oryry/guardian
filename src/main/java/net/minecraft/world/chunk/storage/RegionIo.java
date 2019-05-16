@@ -26,7 +26,7 @@ public abstract class RegionIo implements AutoCloseable {
         }
 
         if (this.f_62782856.size() >= 256) {
-            this.f_62782856.removeLast();
+            this.f_62782856.removeLast().close();
         }
 
         if (!this.f_96563635.exists()) {
