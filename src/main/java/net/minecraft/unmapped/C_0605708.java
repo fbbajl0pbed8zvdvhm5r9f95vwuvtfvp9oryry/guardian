@@ -57,10 +57,6 @@ public class C_0605708 extends LlamaEntity {
         this.targetSelector.addGoal(1, new C_0605708.C_6323214(this));
     }
 
-    public void m_9168258(int i) {
-        this.f_7677543 = i;
-    }
-
     @Override
     protected void putPlayerOnBack(PlayerEntity playerEntity) {
         Entity entity = this.getLeashHolder();
@@ -109,6 +105,7 @@ public class C_0605708 extends LlamaEntity {
             this.setBreedingAge(0);
         }
 
+        this.f_7677543 = 47999;
         return entityData2;
     }
 

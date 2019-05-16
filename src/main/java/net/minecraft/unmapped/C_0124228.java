@@ -202,7 +202,7 @@ public class C_0124228 extends C_3178861 {
     }
 
     @Override
-    protected SoundEvent m_7267719() {
+    public SoundEvent m_7267719() {
         return SoundEvents.f_1867307;
     }
 

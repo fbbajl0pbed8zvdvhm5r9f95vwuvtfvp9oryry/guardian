@@ -219,13 +219,22 @@ public class DebugOverlay extends GuiElement {
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.m_8651043(),
-            this.minecraft.world.getChunkSourceDebugInfo(),
-            DimensionType.getKey(this.minecraft.world.dimension.getType()).toString() + " FC: " + Integer.toString(longSet.size()),
-            "",
+            this.minecraft.world.getChunkSourceDebugInfo()
+        );
+        String string8 = this.m_3981076();
+        if (string8 != null) {
+            list.add(string8);
+        }
+
+        list.add(DimensionType.getKey(this.minecraft.world.dimension.getType()).toString() + " FC: " + Integer.toString(longSet.size()));
+        list.add("");
+        list.add(
             String.format(
                 Locale.ROOT, "XYZ: %.3f / %.5f / %.3f", this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z
-            ),
-            String.format("Block: %d %d %d", blockPos.getX(), blockPos.getY(), blockPos.getZ()),
+            )
+        );
+        list.add(String.format("Block: %d %d %d", blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+        list.add(
             String.format(
                 "Chunk: %d %d %d in %d %d %d",
                 blockPos.getX() & 15,
@@ -234,7 +243,9 @@ public class DebugOverlay extends GuiElement {
                 blockPos.getX() >> 4,
                 blockPos.getY() >> 4,
                 blockPos.getZ() >> 4
-            ),
+            )
+        );
+        list.add(
             String.format(
                 Locale.ROOT, "Facing: %s (%s) (%.1f / %.1f)", direction, string3, MathHelper.wrapDegrees(entity.yaw), MathHelper.wrapDegrees(entity.pitch)
             )
@@ -338,6 +349,19 @@ public class DebugOverlay extends GuiElement {
 
         list.add(this.minecraft.getSoundManager().m_4550218());
         return list;
+    }
+
+    @Nullable
+    private String m_3981076() {
+        IntegratedServer integratedServer = this.minecraft.getServer();
+        if (integratedServer != null) {
+            ServerWorld serverWorld = integratedServer.getWorld(this.minecraft.world.getDimension().getType());
+            if (serverWorld != null) {
+                return serverWorld.getChunkSourceDebugInfo();
+            }
+        }
+
+        return null;
     }
 
     private World m_4326044() {

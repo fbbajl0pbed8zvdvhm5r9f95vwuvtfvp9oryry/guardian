@@ -24,7 +24,7 @@ public class NarratorChatListener implements ChatListener {
 
     @Override
     public void handle(MessageType messageType, Text text) {
-        NarratorMode narratorMode = Minecraft.getInstance().options.narrator;
+        NarratorMode narratorMode = m_9925222();
         if (narratorMode != NarratorMode.OFF && this.narrator.active()) {
             if (narratorMode == NarratorMode.ALL
                 || narratorMode == NarratorMode.CHAT && messageType == MessageType.CHAT
@@ -42,11 +42,15 @@ public class NarratorChatListener implements ChatListener {
     }
 
     public void m_5113231(String string) {
-        NarratorMode narratorMode = Minecraft.getInstance().options.narrator;
+        NarratorMode narratorMode = m_9925222();
         if (this.narrator.active() && narratorMode != NarratorMode.OFF && narratorMode != NarratorMode.CHAT && !string.isEmpty()) {
             this.narrator.clear();
             this.m_7462268(true, string);
         }
+    }
+
+    private static NarratorMode m_9925222() {
+        return Minecraft.getInstance().options.narrator;
     }
 
     private void m_7462268(boolean bl, String string) {
@@ -58,7 +62,7 @@ public class NarratorChatListener implements ChatListener {
     }
 
     public void updateStatus(NarratorMode narratorMode) {
-        this.narrator.clear();
+        this.clear();
         this.narrator.say(new TranslatableText("options.narrator").getString() + " : " + new TranslatableText(narratorMode.getKey()).getString(), true);
         ToastGui toastGui = Minecraft.getInstance().getToasts();
         if (this.narrator.active()) {
@@ -84,7 +88,9 @@ public class NarratorChatListener implements ChatListener {
     }
 
     public void clear() {
-        this.narrator.clear();
+        if (m_9925222() != NarratorMode.OFF && this.narrator.active()) {
+            this.narrator.clear();
+        }
     }
 
     public void m_6408555() {

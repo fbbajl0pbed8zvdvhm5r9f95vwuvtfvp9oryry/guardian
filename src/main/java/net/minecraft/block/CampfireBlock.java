@@ -213,7 +213,7 @@ public class CampfireBlock extends BlockWithBlockEntity implements C_1435238 {
     public void m_0997328(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
         if (!world.isClient && entity instanceof AbstractArrowEntity) {
             AbstractArrowEntity abstractArrowEntity = (AbstractArrowEntity)entity;
-            if (abstractArrowEntity.isOnFire() && !blockState.get(LIT)) {
+            if (abstractArrowEntity.isOnFire() && !blockState.get(LIT) && !blockState.get(WATERLOGGED)) {
                 BlockPos blockPos = blockHitResult.getPos();
                 world.setBlockState(blockPos, blockState.set(net.minecraft.state.property.Properties.LIT, true), 11);
             }

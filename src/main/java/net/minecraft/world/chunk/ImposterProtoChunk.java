@@ -180,6 +180,12 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.delegate.getPendingBlockEntity(blockPos);
     }
 
+    @Nullable
+    @Override
+    public NbtCompound m_3809133(BlockPos blockPos) {
+        return this.delegate.m_3809133(blockPos);
+    }
+
     @Override
     public void setBiomes(Biome[] biomes) {
     }

@@ -52,7 +52,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_BAT_TAKEOFF = m_5166394("entity.bat.takeoff");
     public static final SoundEvent BLOCK_BEACON_ACTIVATE = m_5166394("block.beacon.activate");
     public static final SoundEvent BLOCK_BEACON_AMBIENT = m_5166394("block.beacon.ambient");
-    public static final SoundEvent BLOCK_BEACON_DEACTIVATE = m_5166394("block.beacon.deactivate");
+    public static final SoundEvent f_7534772 = m_5166394("block.beacon.deactivate");
     public static final SoundEvent BLOCK_BEACON_POWER_SELECT = m_5166394("block.beacon.power_select");
     public static final SoundEvent f_1829754 = m_5166394("block.bell.use");
     public static final SoundEvent f_2446715 = m_5166394("block.bell.resonate");

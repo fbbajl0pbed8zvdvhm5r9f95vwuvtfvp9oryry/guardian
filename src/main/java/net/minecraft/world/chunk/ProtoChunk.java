@@ -436,6 +436,13 @@ public class ProtoChunk implements ChunkAccess {
         return this.pendingBlockEntities.get(blockPos);
     }
 
+    @Nullable
+    @Override
+    public NbtCompound m_3809133(BlockPos blockPos) {
+        BlockEntity blockEntity = this.getBlockEntity(blockPos);
+        return blockEntity != null ? blockEntity.writeNbt(new NbtCompound()) : this.pendingBlockEntities.get(blockPos);
+    }
+
     @Override
     public void removeBlockEntity(BlockPos blockPos) {
         this.blockEntities.remove(blockPos);

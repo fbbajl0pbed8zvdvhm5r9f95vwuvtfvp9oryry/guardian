@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Either;
@@ -18,6 +19,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -98,6 +100,7 @@ public class C_6792903 extends C_5798871 implements ChunkHolder.C_0417715 {
     private final File f_7413554;
     private final C_3480970 f_8241918 = new C_3480970();
     private final Int2ObjectMap<C_6792903.C_4463853> f_8953379 = new Int2ObjectOpenHashMap<>();
+    private final Queue<Runnable> f_5149913 = Queues.newConcurrentLinkedQueue();
     private int f_9969436;
     private int f_8865580;
 
@@ -327,6 +330,7 @@ public class C_6792903 extends C_5798871 implements ChunkHolder.C_0417715 {
                     .forEach(chunkAccess -> mutableBoolean.setTrue());
             } while (mutableBoolean.isTrue());
 
+            this.m_0713750(() -> true);
             f_4911577.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", this.f_7413554.getName());
         } else {
             this.f_0460946.values().stream().filter(ChunkHolder::m_1507625).forEach(chunkHolder -> {
@@ -345,21 +349,30 @@ public class C_6792903 extends C_5798871 implements ChunkHolder.C_0417715 {
         this.f_2115660.m_1340669(booleanSupplier);
         c_5142493.swap("chunk_unload");
         if (!this.f_6996610.m_4213525()) {
-            LongIterator longIterator = this.f_6797124.iterator();
-
-            for (int i = 0; longIterator.hasNext() && (booleanSupplier.getAsBoolean() || i < 200 || this.f_6797124.size() > 2000); longIterator.remove()) {
-                long l = longIterator.nextLong();
-                ChunkHolder chunkHolder = this.f_4799935.remove(l);
-                if (chunkHolder != null) {
-                    this.f_8199783.put(l, chunkHolder);
-                    this.f_1616625 = true;
-                    i++;
-                    this.m_4104347(l, chunkHolder);
-                }
-            }
+            this.m_0713750(booleanSupplier);
         }
 
         c_5142493.pop();
+    }
+
+    private void m_0713750(BooleanSupplier booleanSupplier) {
+        LongIterator longIterator = this.f_6797124.iterator();
+
+        for (int i = 0; longIterator.hasNext() && (booleanSupplier.getAsBoolean() || i < 200 || this.f_6797124.size() > 2000); longIterator.remove()) {
+            long l = longIterator.nextLong();
+            ChunkHolder chunkHolder = this.f_4799935.remove(l);
+            if (chunkHolder != null) {
+                this.f_8199783.put(l, chunkHolder);
+                this.f_1616625 = true;
+                i++;
+                this.m_4104347(l, chunkHolder);
+            }
+        }
+
+        Runnable runnable;
+        while (booleanSupplier.getAsBoolean() && (runnable = this.f_5149913.poll()) != null) {
+            runnable.run();
+        }
     }
 
     private void m_4104347(long l, ChunkHolder chunkHolder) {
@@ -370,10 +383,13 @@ public class C_6792903 extends C_5798871 implements ChunkHolder.C_0417715 {
                 this.m_4104347(l, chunkHolder);
             } else {
                 if (this.f_8199783.remove(l, chunkHolder) && chunkAccess != null) {
+                    if (chunkAccess instanceof WorldChunk) {
+                        ((WorldChunk)chunkAccess).setLoaded(false);
+                    }
+
                     this.m_0639104(chunkAccess);
                     if (this.f_4971428.remove(l) && chunkAccess instanceof WorldChunk) {
                         WorldChunk worldChunk = (WorldChunk)chunkAccess;
-                        worldChunk.setLoaded(false);
                         this.f_6996610.m_8023272(worldChunk);
                     }
 
@@ -382,7 +398,11 @@ public class C_6792903 extends C_5798871 implements ChunkHolder.C_0417715 {
                     this.f_0604880.m_1692224(chunkAccess.getPos(), null);
                 }
             }
-        }, this.f_5905684);
+        }, this.f_5149913::add).whenComplete((void_, throwable) -> {
+            if (throwable != null) {
+                f_4911577.error("Failed to save chunk " + chunkHolder.getPos(), throwable);
+            }
+        });
     }
 
     protected void m_7724926() {

@@ -122,16 +122,18 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
             Block block = blockState.getBlock();
             if (block instanceof C_5322126) {
                 float[] fs = ((C_5322126)block).m_6402304().getTextureDiffuseColors();
-                if (blockPos.getY() <= j + 1) {
+                if (this.f_6718533.size() <= 1) {
                     beamSection = new BeaconBlockEntity.BeamSection(fs);
                     this.f_6718533.add(beamSection);
-                } else if (Arrays.equals(fs, beamSection.color)) {
-                    beamSection.incrementHeight();
-                } else {
-                    beamSection = new BeaconBlockEntity.BeamSection(
-                        new float[]{(beamSection.color[0] + fs[0]) / 2.0F, (beamSection.color[1] + fs[1]) / 2.0F, (beamSection.color[2] + fs[2]) / 2.0F}
-                    );
-                    this.f_6718533.add(beamSection);
+                } else if (beamSection != null) {
+                    if (Arrays.equals(fs, beamSection.color)) {
+                        beamSection.incrementHeight();
+                    } else {
+                        beamSection = new BeaconBlockEntity.BeamSection(
+                            new float[]{(beamSection.color[0] + fs[0]) / 2.0F, (beamSection.color[1] + fs[1]) / 2.0F, (beamSection.color[2] + fs[2]) / 2.0F}
+                        );
+                        this.f_6718533.add(beamSection);
+                    }
                 }
             } else {
                 if (beamSection == null || blockState.getOpacity(this.world, blockPos) >= 15 && block != Blocks.BEDROCK) {
@@ -147,26 +149,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
             this.f_4732721++;
         }
 
-        if (this.f_4732721 >= l) {
-            this.f_4732721 = -1;
-            int n = this.levels;
-            boolean bl = this.levels > 0 && !this.f_3398209.isEmpty();
-            this.f_3398209 = this.f_6718533;
-            if (!this.world.isClient) {
-                if (n < this.levels) {
-                    for (ServerPlayerEntity serverPlayerEntity : this.world
-                        .m_8025410(ServerPlayerEntity.class, new Box(i, j, k, i, j - 4, k).grown(10.0, 5.0, 10.0))) {
-                        CriterionTriggers.CONSTRUCT_BEACON.run(serverPlayerEntity, this);
-                    }
-                }
-
-                boolean bl2 = this.levels > 0 && !this.f_3398209.isEmpty();
-                if (bl != bl2) {
-                    this.playSound(bl2 ? SoundEvents.BLOCK_BEACON_ACTIVATE : SoundEvents.BLOCK_BEACON_DEACTIVATE);
-                }
-            }
-        }
-
+        int n = this.levels;
         if (this.world.getTime() % 80L == 0L) {
             if (!this.f_3398209.isEmpty()) {
                 this.m_8146048(i, j, k);
@@ -175,6 +158,23 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
             if (this.levels > 0 && !this.f_3398209.isEmpty()) {
                 this.spreadEffects();
                 this.playSound(SoundEvents.BLOCK_BEACON_AMBIENT);
+            }
+        }
+
+        if (this.f_4732721 >= l) {
+            this.f_4732721 = -1;
+            boolean bl = n > 0;
+            this.f_3398209 = this.f_6718533;
+            if (!this.world.isClient) {
+                boolean bl2 = this.levels > 0;
+                if (!bl && bl2) {
+                    this.playSound(SoundEvents.BLOCK_BEACON_ACTIVATE);
+
+                    for (ServerPlayerEntity serverPlayerEntity : this.world
+                        .m_8025410(ServerPlayerEntity.class, new Box(i, j, k, i, j - 4, k).grown(10.0, 5.0, 10.0))) {
+                        CriterionTriggers.CONSTRUCT_BEACON.run(serverPlayerEntity, this);
+                    }
+                }
             }
         }
     }
@@ -204,6 +204,12 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
                 break;
             }
         }
+    }
+
+    @Override
+    public void markRemoved() {
+        this.playSound(SoundEvents.f_7534772);
+        super.markRemoved();
     }
 
     private void spreadEffects() {

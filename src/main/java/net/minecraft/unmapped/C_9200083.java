@@ -80,7 +80,7 @@ public class C_9200083 extends SavedData {
         BlockPos blockPos = new BlockPos(serverPlayerEntity);
         Optional<BlockPos> optional = this.f_0533156
             .m_4612032()
-            .m_1575682(c_4402181 -> c_4402181 == C_4402181.f_3899472, Objects::nonNull, blockPos, 48, C_6863048.C_8566788.f_1782613);
+            .m_1575682(c_4402181 -> c_4402181 == C_4402181.f_3899472, Objects::nonNull, blockPos, 64, C_6863048.C_8566788.f_1782613);
         if (!optional.isPresent()) {
             optional = Optional.of(blockPos);
         }

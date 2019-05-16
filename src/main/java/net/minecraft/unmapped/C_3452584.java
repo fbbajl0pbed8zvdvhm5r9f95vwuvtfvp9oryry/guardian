@@ -101,7 +101,6 @@ public class C_3452584 {
             C_0605708 c_0605708 = EntityType.f_2060672.m_6566248(this.f_7561990, null, null, null, blockPos, C_6558498.f_4367401, false, false);
             if (c_0605708 != null) {
                 c_0605708.attachLeash(c_0124228, true);
-                c_0605708.m_9168258(47999);
             }
         }
     }

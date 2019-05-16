@@ -41,6 +41,7 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.math.Vec3d;
@@ -238,8 +239,20 @@ public class C_1227692 {
 
                 int i = this.m_3540717();
                 if (i == 0 && this.m_4570508()) {
-                    if (this.f_3661625 > 0) {
-                        if (!this.f_6685106.isPresent() && this.f_3661625 % 5 == 0) {
+                    if (this.f_3661625 <= 0) {
+                        if (this.f_3661625 == 0 && this.f_2369822 > 0) {
+                            this.f_3661625 = 300;
+                            this.f_5371194.setName(f_9794628);
+                            return;
+                        }
+                    } else {
+                        boolean bl2 = this.f_6685106.isPresent();
+                        boolean bl3 = !bl2 && this.f_3661625 % 5 == 0;
+                        if (bl2 && !this.f_9827613.getChunkSource().m_2278037(new ChunkPos(this.f_6685106.get()))) {
+                            bl3 = true;
+                        }
+
+                        if (bl3) {
                             int j = 0;
                             if (this.f_3661625 < 100) {
                                 j = 1;
@@ -256,10 +269,6 @@ public class C_1227692 {
 
                         this.f_3661625--;
                         this.f_5371194.setProgress(MathHelper.clamp((300 - this.f_3661625) / 300.0F, 0.0F, 1.0F));
-                    } else if (this.f_3661625 == 0 && this.f_2369822 > 0) {
-                        this.f_3661625 = 300;
-                        this.f_5371194.setName(f_9794628);
-                        return;
                     }
                 }
 
@@ -277,7 +286,7 @@ public class C_1227692 {
                     }
                 }
 
-                boolean bl2 = false;
+                boolean bl4 = false;
                 int k = 0;
 
                 while (this.m_2900072()) {
@@ -285,9 +294,9 @@ public class C_1227692 {
                     if (blockPos != null) {
                         this.f_6487868 = true;
                         this.m_2541677(blockPos);
-                        if (!bl2) {
+                        if (!bl4) {
                             this.m_5901076(blockPos);
-                            bl2 = true;
+                            bl4 = true;
                         }
                     } else {
                         k++;
@@ -395,6 +404,10 @@ public class C_1227692 {
                     || this.f_9301119.squaredDistanceTo(blockPos) >= 12544.0) {
                     set.add(c_3095931);
                 } else if (c_3095931.ticks > 600) {
+                    if (this.f_9827613.getEntity(c_3095931.getUuid()) == null) {
+                        set.add(c_3095931);
+                    }
+
                     if (!this.f_9827613.m_9130187(blockPos) && c_3095931.getDespawnTimer() > 2400) {
                         c_3095931.m_4520098(c_3095931.m_7494501() + 1);
                     }
@@ -575,6 +588,7 @@ public class C_1227692 {
             if ((!this.f_9827613.m_9130187(mutable) || i >= 2)
                 && this.f_9827613
                     .isAreaLoaded(mutable.getX() - 10, mutable.getY() - 10, mutable.getZ() - 10, mutable.getX() + 10, mutable.getY() + 10, mutable.getZ() + 10)
+                && this.f_9827613.getChunkSource().m_2278037(new ChunkPos(mutable))
                 && (
                     NaturalSpawner.isValidSpawnPos(SpawnPlacement.SpawnEnvironment.ON_GROUND, this.f_9827613, mutable, EntityType.f_1709052)
                         || this.f_9827613.getBlockState(mutable.down()).getBlock() == Blocks.SNOW_LAYER && this.f_9827613.getBlockState(mutable).isAir()

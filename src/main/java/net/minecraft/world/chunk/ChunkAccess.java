@@ -138,9 +138,10 @@ public interface ChunkAccess extends C_0983367 {
     }
 
     @Nullable
-    default NbtCompound getPendingBlockEntity(BlockPos blockPos) {
-        throw new UnsupportedOperationException();
-    }
+    NbtCompound getPendingBlockEntity(BlockPos blockPos);
+
+    @Nullable
+    NbtCompound m_3809133(BlockPos blockPos);
 
     default void setBiomes(Biome[] biomes) {
         throw new UnsupportedOperationException();

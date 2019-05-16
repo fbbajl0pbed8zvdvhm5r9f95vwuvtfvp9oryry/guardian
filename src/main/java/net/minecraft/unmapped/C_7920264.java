@@ -15,6 +15,8 @@ import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 
 public class C_7920264 extends C_2956943<VillagerEntity> {
@@ -104,6 +106,16 @@ public class C_7920264 extends C_2956943<VillagerEntity> {
                     }
 
                     if (bl) {
+                        serverWorld.playSound(
+                            null,
+                            this.f_4338408.getX(),
+                            this.f_4338408.getY(),
+                            this.f_4338408.getZ(),
+                            SoundEvents.ITEM_CROP_PLANT,
+                            SoundCategory.BLOCKS,
+                            1.0F,
+                            1.0F
+                        );
                         itemStack.decrease(1);
                         if (itemStack.isEmpty()) {
                             simpleInventory.setItem(i, ItemStack.EMPTY);

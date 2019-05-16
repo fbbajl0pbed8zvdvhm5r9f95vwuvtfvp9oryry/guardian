@@ -177,7 +177,7 @@ public abstract class C_9800569<M extends C_3403949<M>, S extends C_3449060<M>> 
         return i;
     }
 
-    protected void m_8968193(long l, ChunkNibbleStorage chunkNibbleStorage) {
+    protected void m_8968193(long l, @Nullable ChunkNibbleStorage chunkNibbleStorage) {
         this.f_5839032.m_1693006(l, chunkNibbleStorage);
     }
 
@@ -218,6 +218,11 @@ public abstract class C_9800569<M extends C_3403949<M>, S extends C_3449060<M>> 
         long l = SectionPos.m_9461445(SectionPos.toLong(chunkPos.x, 0, chunkPos.z));
         this.f_5839032.m_7860037();
         this.f_5839032.m_0459065(l, bl);
+    }
+
+    public void m_1726608(ChunkPos chunkPos, boolean bl) {
+        long l = SectionPos.m_9461445(SectionPos.toLong(chunkPos.x, 0, chunkPos.z));
+        this.f_5839032.m_7088226(l, bl);
     }
 }
 

@@ -53,22 +53,24 @@ public class TakeoffPhase extends AbstractEnderDragonPhaseInstance {
         }
 
         this.path = this.dragon.findPath(i, j, null);
-        if (this.path != null) {
-            this.path.advance();
-            this.followPath();
-        }
+        this.followPath();
     }
 
     private void followPath() {
-        Vec3d vec3d = this.path.getCurrentPos();
-        this.path.advance();
+        if (this.path != null) {
+            this.path.advance();
+            if (!this.path.isDone()) {
+                Vec3d vec3d = this.path.getCurrentPos();
+                this.path.advance();
 
-        double d;
-        do {
-            d = vec3d.y + this.dragon.getRandom().nextFloat() * 20.0F;
-        } while (d < vec3d.y);
+                double d;
+                do {
+                    d = vec3d.y + this.dragon.getRandom().nextFloat() * 20.0F;
+                } while (d < vec3d.y);
 
-        this.target = new Vec3d(vec3d.x, d, vec3d.z);
+                this.target = new Vec3d(vec3d.x, d, vec3d.z);
+            }
+        }
     }
 
     @Nullable

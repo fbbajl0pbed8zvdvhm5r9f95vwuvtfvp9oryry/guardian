@@ -130,9 +130,8 @@ public class SoundEngine {
 
     public void m_1234093(SoundInstance soundInstance) {
         if (this.started) {
-            C_2195997.C_9411054 c_9411054 = this.f_3804964.remove(soundInstance);
+            C_2195997.C_9411054 c_9411054 = this.f_3804964.get(soundInstance);
             if (c_9411054 != null) {
-                this.f_9894451.remove(soundInstance);
                 c_9411054.m_1331993(C_8913799::m_0973982);
             }
         }
@@ -212,7 +211,7 @@ public class SoundEngine {
                     this.f_9894451.remove(soundInstance);
 
                     try {
-                        this.f_6713792.remove(soundInstance.getCategory(), c_94110542);
+                        this.f_6713792.remove(soundInstance.getCategory(), soundInstance);
                     } catch (RuntimeException var9) {
                     }
 

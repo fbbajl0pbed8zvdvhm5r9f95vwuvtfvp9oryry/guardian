@@ -115,7 +115,10 @@ public class C_6863048 extends C_6222595<C_3782396> {
     }
 
     private boolean m_1106875(long l) {
-        return this.m_5869573(C_4402181.f_0193851, l, C_6863048.C_8566788.f_9018643).count() > 0L;
+        Optional<C_3782396> optional = this.m_1647069(l);
+        return optional == null
+            ? false
+            : optional.<Boolean>map(c_3782396 -> c_3782396.m_3823240(C_4402181.f_0193851, C_6863048.C_8566788.f_9018643).count() > 0L).orElse(false);
     }
 
     @Override

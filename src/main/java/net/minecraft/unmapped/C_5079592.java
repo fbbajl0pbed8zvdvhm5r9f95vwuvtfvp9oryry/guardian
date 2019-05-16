@@ -96,13 +96,23 @@ public class C_5079592 implements C_1531917 {
         return "n/a";
     }
 
-    public void m_2414596(LightType lightType, SectionPos sectionPos, ChunkNibbleStorage chunkNibbleStorage) {
+    public void m_2414596(LightType lightType, SectionPos sectionPos, @Nullable ChunkNibbleStorage chunkNibbleStorage) {
         if (lightType == LightType.BLOCK) {
             if (this.f_4723522 != null) {
                 this.f_4723522.m_8968193(sectionPos.toLong(), chunkNibbleStorage);
             }
         } else if (this.f_0282087 != null) {
             this.f_0282087.m_8968193(sectionPos.toLong(), chunkNibbleStorage);
+        }
+    }
+
+    public void m_1948259(ChunkPos chunkPos, boolean bl) {
+        if (this.f_4723522 != null) {
+            this.f_4723522.m_1726608(chunkPos, bl);
+        }
+
+        if (this.f_0282087 != null) {
+            this.f_0282087.m_1726608(chunkPos, bl);
         }
     }
 }

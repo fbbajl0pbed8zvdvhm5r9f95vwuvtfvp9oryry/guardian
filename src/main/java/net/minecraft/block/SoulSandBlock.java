@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
@@ -56,6 +57,11 @@ public class SoulSandBlock extends Block {
     @Override
     public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         return false;
+    }
+
+    @Override
+    public boolean canSpawn(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityType<?> entityType) {
+        return true;
     }
 }
 

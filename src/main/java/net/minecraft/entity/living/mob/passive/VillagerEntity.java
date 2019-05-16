@@ -534,6 +534,10 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         }
     }
 
+    public int m_0580909(PlayerEntity playerEntity) {
+        return this.f_9811297.m_1620421(playerEntity.getUuid(), c_1098427 -> c_1098427 != C_1098427.f_0744050);
+    }
+
     public void m_6737320(int i) {
         this.f_4498778 = (byte)(this.f_4498778 - i);
     }
@@ -651,6 +655,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
                 }
             }
 
+            this.sendPickup(itemEntity, itemStack.getSize());
             ItemStack itemStack3 = this.m_7778622().addItem(itemStack);
             if (itemStack3.isEmpty()) {
                 itemEntity.remove();
