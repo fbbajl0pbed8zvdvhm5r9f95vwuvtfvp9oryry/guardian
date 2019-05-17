@@ -61,7 +61,7 @@ public class SignBlockEntity extends BlockEntity {
             Text text = Text.Serializer.fromJson(string.isEmpty() ? "\"\"" : string);
             if (this.world instanceof ServerWorld) {
                 try {
-                    this.lines[i] = TextUtils.m_2905418(this.createCommandSourceStack(null), text, null);
+                    this.lines[i] = TextUtils.m_2905418(this.createCommandSourceStack(null), text, null, 0);
                 } catch (CommandSyntaxException commandSyntaxException) {
                     this.lines[i] = text;
                 }

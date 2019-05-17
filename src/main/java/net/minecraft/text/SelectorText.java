@@ -36,7 +36,7 @@ public class SelectorText extends BaseText implements C_4273591 {
     }
 
     @Override
-    public Text m_9861597(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity) throws CommandSyntaxException {
+    public Text m_9861597(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
         return commandSourceStack != null && this.selector != null
             ? EntitySelector.joinNames(this.selector.findEntities(commandSourceStack))
             : new LiteralText("");

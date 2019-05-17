@@ -75,10 +75,6 @@ public class ChunkHolder {
         return completableFuture == null ? f_8524750 : completableFuture;
     }
 
-    public CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> m_7793487(ChunkStatus chunkStatus) {
-        return m_6605507(this.f_6764509).isAtLeast(chunkStatus) ? this.m_3248288(chunkStatus) : f_8524750;
-    }
-
     public CompletableFuture<Either<WorldChunk, ChunkHolder.C_7867660>> m_5038132() {
         return this.f_9142248;
     }
@@ -280,12 +276,6 @@ public class ChunkHolder {
         boolean bl2 = this.f_6764509 <= C_6792903.f_6981430;
         ChunkHolder.C_7318955 c_7318955 = m_8368201(this.f_0662022);
         ChunkHolder.C_7318955 c_73189552 = m_8368201(this.f_6764509);
-        if (bl2) {
-            for (int i = bl ? chunkStatus.m_0881561() + 1 : 0; i <= chunkStatus2.m_0881561(); i++) {
-                this.m_0883002(f_3457449.get(i), c_6792903);
-            }
-        }
-
         if (bl) {
             Either<ChunkAccess, ChunkHolder.C_7867660> either = Either.right(new ChunkHolder.C_7867660() {
                 @Override
@@ -294,12 +284,12 @@ public class ChunkHolder {
                 }
             });
 
-            for (int j = bl2 ? chunkStatus2.m_0881561() + 1 : 0; j <= chunkStatus.m_0881561(); j++) {
-                CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> completableFuture = this.f_2323887.get(j);
+            for (int i = bl2 ? chunkStatus2.m_0881561() + 1 : 0; i <= chunkStatus.m_0881561(); i++) {
+                CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> completableFuture = this.f_2323887.get(i);
                 if (completableFuture != null) {
                     completableFuture.complete(either);
                 } else {
-                    this.f_2323887.set(j, CompletableFuture.completedFuture(either));
+                    this.f_2323887.set(i, CompletableFuture.completedFuture(either));
                 }
             }
         }

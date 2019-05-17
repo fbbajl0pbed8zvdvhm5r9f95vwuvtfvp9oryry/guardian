@@ -7,6 +7,6 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.Text;
 
 public interface C_4273591 {
-    Text m_9861597(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity) throws CommandSyntaxException;
+    Text m_9861597(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException;
 }
 

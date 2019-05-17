@@ -21,11 +21,16 @@ public class TextUtils {
         }
     }
 
-    public static Text m_2905418(@Nullable CommandSourceStack commandSourceStack, Text text, @Nullable Entity entity) throws CommandSyntaxException {
-        Text text2 = text instanceof C_4273591 ? ((C_4273591)text).m_9861597(commandSourceStack, entity) : text.copy();
+    public static Text m_2905418(@Nullable CommandSourceStack commandSourceStack, Text text, @Nullable Entity entity, int i) throws CommandSyntaxException {
+        if (i > 100) {
+            return text;
+        }
+
+        i++;
+        Text text2 = text instanceof C_4273591 ? ((C_4273591)text).m_9861597(commandSourceStack, entity, i) : text.copy();
 
         for (Text text3 : text.getSiblings()) {
-            text2.append(m_2905418(commandSourceStack, text3, entity));
+            text2.append(m_2905418(commandSourceStack, text3, entity, i));
         }
 
         return mergeStyles(text2, text.getStyle());

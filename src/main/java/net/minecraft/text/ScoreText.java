@@ -74,7 +74,7 @@ public class ScoreText extends BaseText implements C_4273591 {
     }
 
     @Override
-    public Text m_9861597(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity) throws CommandSyntaxException {
+    public Text m_9861597(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
         if (commandSourceStack == null) {
             return this.copy();
         }

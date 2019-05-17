@@ -193,7 +193,7 @@ public class ServerChunkCache extends ChunkSource {
             }
         }
 
-        return this.m_2430761(chunkHolder, k) ? ChunkHolder.f_8524750 : chunkHolder.m_7793487(chunkStatus);
+        return this.m_2430761(chunkHolder, k) ? ChunkHolder.f_8524750 : chunkHolder.m_0883002(chunkStatus, this.f_0774654);
     }
 
     private boolean m_2430761(@Nullable ChunkHolder chunkHolder, int i) {
@@ -204,9 +204,7 @@ public class ServerChunkCache extends ChunkSource {
     public boolean m_1631706(int i, int j) {
         ChunkHolder chunkHolder = this.m_3511768(new ChunkPos(i, j).toLong());
         int k = 33 + ChunkStatus.m_0650033(ChunkStatus.FULL_CHUNK);
-        return chunkHolder != null && chunkHolder.m_1169452() <= k
-            ? chunkHolder.m_7793487(ChunkStatus.FULL_CHUNK).getNow(ChunkHolder.f_3066090).left().isPresent()
-            : false;
+        return !this.m_2430761(chunkHolder, k);
     }
 
     @Override

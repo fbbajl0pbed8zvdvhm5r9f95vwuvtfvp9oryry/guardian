@@ -597,7 +597,9 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public boolean m_0355163() {
-        return !this.abilities.flying && this.m_9352417(C_7147563.f_9456940) ? this.m_9888331() || !this.m_9352417(C_7147563.f_1911355) : false;
+        return !this.abilities.flying && !this.isSwimming() && this.m_9352417(C_7147563.f_9456940)
+            ? this.m_9888331() || !this.m_9352417(C_7147563.f_1911355)
+            : false;
     }
 
     @Override

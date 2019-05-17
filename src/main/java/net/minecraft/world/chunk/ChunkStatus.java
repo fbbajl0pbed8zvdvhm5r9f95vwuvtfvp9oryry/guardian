@@ -26,6 +26,13 @@ public class ChunkStatus {
     private static final EnumSet<HeightMap.Type> f_6328015 = EnumSet.of(
         HeightMap.Type.OCEAN_FLOOR, HeightMap.Type.WORLD_SURFACE, HeightMap.Type.MOTION_BLOCKING, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES
     );
+    private static final ChunkStatus.C_9774073 f_7085685 = (chunkStatus, serverWorld, structureManager, chunkMap, function, chunkAccess) -> {
+        if (chunkAccess instanceof ProtoChunk && !chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+            ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
+        }
+
+        return CompletableFuture.completedFuture(Either.left(chunkAccess));
+    };
     public static final ChunkStatus EMPTY = m_4232696(
         "empty", null, -1, f_2258218, ChunkStatus.ChunkType.PROTO_CHUNK, (serverWorld, abstractChunkGenerator, list, chunkAccess) -> {}
     );
@@ -121,20 +128,16 @@ public class ChunkStatus {
             return CompletableFuture.completedFuture(Either.left(chunkAccess));
         }
     );
-    public static final ChunkStatus LIGHTED = m_0735529(
+    public static final ChunkStatus LIGHTED = m_4933046(
         "light",
         DECORATED,
         1,
         f_6328015,
         ChunkStatus.ChunkType.PROTO_CHUNK,
-        (chunkStatus, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> {
-            boolean bl = chunkAccess.getStatus().isAtLeast(chunkStatus) && chunkAccess.updatesHeightMaps();
-            if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
-                ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
-            }
-
-            return chunkMap.m_9701677(chunkAccess, bl).thenApply(Either::left);
-        }
+        (chunkStatus, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> m_2467279(
+            chunkStatus, chunkMap, chunkAccess
+        ),
+        (chunkStatus, serverWorld, structureManager, chunkMap, function, chunkAccess) -> m_2467279(chunkStatus, chunkMap, chunkAccess)
     );
     public static final ChunkStatus MOBS_SPAWNED = m_4232696(
         "spawn",
@@ -147,13 +150,14 @@ public class ChunkStatus {
     public static final ChunkStatus FINALIZED = m_4232696(
         "heightmaps", MOBS_SPAWNED, 0, f_6328015, ChunkStatus.ChunkType.PROTO_CHUNK, (serverWorld, abstractChunkGenerator, list, chunkAccess) -> {}
     );
-    public static final ChunkStatus FULL_CHUNK = m_0735529(
+    public static final ChunkStatus FULL_CHUNK = m_4933046(
         "full",
         FINALIZED,
         0,
         f_6328015,
         ChunkStatus.ChunkType.WORLD_CHUNK,
-        (chunkStatus, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> function.apply(chunkAccess)
+        (chunkStatus, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, chunkAccess) -> function.apply(chunkAccess),
+        (chunkStatus, serverWorld, structureManager, chunkMap, function, chunkAccess) -> function.apply(chunkAccess)
     );
     private static final List<ChunkStatus> f_6445757 = ImmutableList.of(
         FULL_CHUNK, DECORATED, LIQUID_CARVED, f_0220240, f_0220240, f_0220240, f_0220240, f_0220240, f_0220240, f_0220240, f_0220240
@@ -173,9 +177,19 @@ public class ChunkStatus {
     private final int f_7966881;
     private final ChunkStatus f_4420016;
     private final ChunkStatus.C_6638778 task;
+    private final ChunkStatus.C_9774073 f_3685245;
     private final int range;
     private final ChunkStatus.ChunkType chunkType;
     private final EnumSet<HeightMap.Type> updateHeightMaps;
+
+    private static CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> m_2467279(ChunkStatus chunkStatus, ChunkMap chunkMap, ChunkAccess chunkAccess) {
+        boolean bl = m_2192189(chunkStatus, chunkAccess);
+        if (!chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+            ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
+        }
+
+        return chunkMap.m_9701677(chunkAccess, bl).thenApply(Either::left);
+    }
 
     private static ChunkStatus m_4232696(
         String string,
@@ -196,7 +210,19 @@ public class ChunkStatus {
         ChunkStatus.ChunkType chunkType,
         ChunkStatus.C_6638778 c_6638778
     ) {
-        return Registry.register(Registry.f_3397741, string, new ChunkStatus(string, chunkStatus, i, enumSet, chunkType, c_6638778));
+        return m_4933046(string, chunkStatus, i, enumSet, chunkType, c_6638778, f_7085685);
+    }
+
+    private static ChunkStatus m_4933046(
+        String string,
+        @Nullable ChunkStatus chunkStatus,
+        int i,
+        EnumSet<HeightMap.Type> enumSet,
+        ChunkStatus.ChunkType chunkType,
+        ChunkStatus.C_6638778 c_6638778,
+        ChunkStatus.C_9774073 c_9774073
+    ) {
+        return Registry.register(Registry.f_3397741, string, new ChunkStatus(string, chunkStatus, i, enumSet, chunkType, c_6638778, c_9774073));
     }
 
     public static List<ChunkStatus> m_3027297() {
@@ -210,6 +236,10 @@ public class ChunkStatus {
         list.add(chunkStatus);
         Collections.reverse(list);
         return list;
+    }
+
+    private static boolean m_2192189(ChunkStatus chunkStatus, ChunkAccess chunkAccess) {
+        return chunkAccess.getStatus().isAtLeast(chunkStatus) && chunkAccess.updatesHeightMaps();
     }
 
     public static ChunkStatus m_8278601(int i) {
@@ -234,11 +264,13 @@ public class ChunkStatus {
         int i,
         EnumSet<HeightMap.Type> enumSet,
         ChunkStatus.ChunkType chunkType,
-        ChunkStatus.C_6638778 c_6638778
+        ChunkStatus.C_6638778 c_6638778,
+        ChunkStatus.C_9774073 c_9774073
     ) {
         this.key = string;
         this.f_4420016 = chunkStatus == null ? this : chunkStatus;
         this.task = c_6638778;
+        this.f_3685245 = c_9774073;
         this.range = i;
         this.chunkType = chunkType;
         this.updateHeightMaps = enumSet;
@@ -266,6 +298,16 @@ public class ChunkStatus {
         List<ChunkAccess> list
     ) {
         return this.task.doWork(this, serverWorld, abstractChunkGenerator, structureManager, chunkMap, function, list, list.get(list.size() / 2));
+    }
+
+    public CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> m_4749519(
+        ServerWorld serverWorld,
+        StructureManager structureManager,
+        ChunkMap chunkMap,
+        Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>>> function,
+        ChunkAccess chunkAccess
+    ) {
+        return this.f_3685245.doWork(this, serverWorld, structureManager, chunkMap, function, chunkAccess);
     }
 
     public int getRange() {
@@ -327,6 +369,17 @@ public class ChunkStatus {
             ChunkMap chunkMap,
             Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>>> function,
             List<ChunkAccess> list,
+            ChunkAccess chunkAccess
+        );
+    }
+
+    interface C_9774073 {
+        CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> doWork(
+            ChunkStatus chunkStatus,
+            ServerWorld serverWorld,
+            StructureManager structureManager,
+            ChunkMap chunkMap,
+            Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>>> function,
             ChunkAccess chunkAccess
         );
     }

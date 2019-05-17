@@ -69,7 +69,7 @@ public abstract class C_3674834 extends BaseText implements C_4273591 {
     }
 
     @Override
-    public Text m_9861597(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity) throws CommandSyntaxException {
+    public Text m_9861597(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
         if (commandSourceStack != null && this.f_3414719 != null) {
             Stream<String> stream = this.m_9605504(commandSourceStack).flatMap(nbtCompound -> {
                 try {
@@ -81,7 +81,7 @@ public abstract class C_3674834 extends BaseText implements C_4273591 {
             return this.f_4272984 ? stream.flatMap(string -> {
                 try {
                     Text text = Text.Serializer.fromJson(string);
-                    return Stream.of(TextUtils.m_2905418(commandSourceStack, text, entity));
+                    return Stream.of(TextUtils.m_2905418(commandSourceStack, text, entity, i));
                 } catch (Exception exception) {
                     f_4685650.warn("Failed to parse component: " + string, exception);
                     return Stream.of();
