@@ -422,43 +422,77 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     public CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> m_08661669(ChunkHolder chunkHolder, ChunkStatus chunkStatus) {
         ChunkPos chunkPos = chunkHolder.getPos();
         if (chunkStatus == ChunkStatus.EMPTY) {
-            return CompletableFuture.supplyAsync(
-                () -> {
-                    try {
-                        NbtCompound nbtCompound = this.m_12768904(chunkPos);
-                        if (nbtCompound != null) {
-                            boolean bl = nbtCompound.contains("Level", 10) && nbtCompound.getCompound("Level").contains("Status", 8);
-                            if (bl) {
-                                ChunkAccess chunkAccess = AnvilChunkStorage.writeSectionsToNbt(
-                                    this.f_90630102, this.f_47017268, this.f_63310451, chunkPos, nbtCompound
-                                );
-                                chunkAccess.setLastSaveTime(this.f_90630102.getTime());
-                                return Either.left(chunkAccess);
-                            }
+            return this.m_23859648(chunkPos);
+        }
 
-                            f_13317690.error("Chunk file at {} is missing level data, skipping", chunkPos);
-                        }
-                    } catch (CrashException crashException) {
-                        Throwable throwable = crashException.getCause();
-                        if (!(throwable instanceof IOException)) {
-                            throw crashException;
-                        }
+        CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> completableFuture = chunkHolder.m_76831749(chunkStatus.m_49204464(), this);
+        return completableFuture.thenCompose(
+            either -> {
+                Optional<ChunkAccess> optional = either.left();
+                if (!optional.isPresent()) {
+                    return CompletableFuture.completedFuture((Either<ChunkAccess, ChunkHolder.C_79647026>)either);
+                }
 
-                        f_13317690.error("Couldn't load chunk {}", chunkPos, throwable);
-                    } catch (Exception exception) {
-                        f_13317690.error("Couldn't load chunk {}", chunkPos, exception);
+                if (chunkStatus == ChunkStatus.LIGHTED) {
+                    this.f_35264413.m_02368225(C_61669465.LIGHT, chunkPos, 33 + ChunkStatus.m_18089344(ChunkStatus.DECORATED), chunkPos);
+                }
+
+                ChunkAccess chunkAccess = optional.get();
+                if (chunkAccess.getStatus().isAtLeast(chunkStatus)) {
+                    CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> completableFuturex;
+                    if (chunkStatus == ChunkStatus.LIGHTED) {
+                        completableFuturex = this.m_71039311(chunkHolder, chunkStatus);
+                    } else {
+                        completableFuturex = chunkStatus.m_35710555(
+                            this.f_90630102, this.f_47017268, this.f_63590765, chunkAccessx -> this.m_19681106(chunkHolder), chunkAccess
+                        );
                     }
 
-                    return Either.left(new ProtoChunk(chunkPos, UpgradeData.EMPTY));
-                },
-                this.f_21090113
-            );
-        }
+                    this.f_62339408.m_26959197(chunkPos, chunkStatus);
+                    return completableFuturex;
+                } else {
+                    return this.m_71039311(chunkHolder, chunkStatus);
+                }
+            }
+        );
+    }
 
-        if (chunkStatus == ChunkStatus.LIGHTED) {
-            this.f_35264413.m_02368225(C_61669465.LIGHT, chunkPos, 33 + ChunkStatus.m_18089344(ChunkStatus.DECORATED), chunkPos);
-        }
+    private CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> m_23859648(ChunkPos chunkPos) {
+        return CompletableFuture.supplyAsync(
+            () -> {
+                try {
+                    NbtCompound nbtCompound = this.m_12768904(chunkPos);
+                    if (nbtCompound != null) {
+                        boolean bl = nbtCompound.contains("Level", 10) && nbtCompound.getCompound("Level").contains("Status", 8);
+                        if (bl) {
+                            ChunkAccess chunkAccess = AnvilChunkStorage.writeSectionsToNbt(
+                                this.f_90630102, this.f_47017268, this.f_63310451, chunkPos, nbtCompound
+                            );
+                            chunkAccess.setLastSaveTime(this.f_90630102.getTime());
+                            return Either.left(chunkAccess);
+                        }
 
+                        f_13317690.error("Chunk file at {} is missing level data, skipping", chunkPos);
+                    }
+                } catch (CrashException crashException) {
+                    Throwable throwable = crashException.getCause();
+                    if (!(throwable instanceof IOException)) {
+                        throw crashException;
+                    }
+
+                    f_13317690.error("Couldn't load chunk {}", chunkPos, throwable);
+                } catch (Exception exception) {
+                    f_13317690.error("Couldn't load chunk {}", chunkPos, exception);
+                }
+
+                return Either.left(new ProtoChunk(chunkPos, UpgradeData.EMPTY));
+            },
+            this.f_21090113
+        );
+    }
+
+    private CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> m_71039311(ChunkHolder chunkHolder, ChunkStatus chunkStatus) {
+        ChunkPos chunkPos = chunkHolder.getPos();
         CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.C_79647026>> completableFuture = this.m_01343159(
             chunkPos, chunkStatus.getRange(), i -> this.m_94280115(chunkStatus, i)
         );

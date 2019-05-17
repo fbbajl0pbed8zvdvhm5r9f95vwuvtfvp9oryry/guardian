@@ -46,7 +46,7 @@ public class C_56494039 extends LootItemFunction {
                 CommandSourceStack commandSourceStack = entity.createCommandSourceStack().withPermissions(2);
                 return text -> {
                     try {
-                        return TextUtils.m_58513138(commandSourceStack, text, entity);
+                        return TextUtils.m_58513138(commandSourceStack, text, entity, 0);
                     } catch (CommandSyntaxException commandSyntaxException) {
                         f_86081526.warn("Failed to resolve text component", commandSyntaxException);
                         return text;

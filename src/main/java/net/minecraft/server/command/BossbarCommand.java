@@ -383,7 +383,7 @@ public class BossbarCommand {
     }
 
     private static int setName(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent, Text text) throws CommandSyntaxException {
-        Text text2 = TextUtils.m_58513138(commandSourceStack, text, null);
+        Text text2 = TextUtils.m_58513138(commandSourceStack, text, null, 0);
         if (customBossEvent.getName().equals(text2)) {
             throw NAME_UNCHANGED_EXCEPTION.create();
         }
@@ -435,7 +435,7 @@ public class BossbarCommand {
             throw CANNOT_CREATE_BOSSBAR_EXCEPTION.create(identifier.toString());
         }
 
-        CustomBossEvent customBossEvent = customBossEvents.create(identifier, TextUtils.m_58513138(commandSourceStack, text, null));
+        CustomBossEvent customBossEvent = customBossEvents.create(identifier, TextUtils.m_58513138(commandSourceStack, text, null, 0));
         commandSourceStack.sendSuccess(new TranslatableText("commands.bossbar.create.success", customBossEvent.getDisplayName()), true);
         return customBossEvents.getEvents().size();
     }

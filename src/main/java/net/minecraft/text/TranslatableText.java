@@ -183,15 +183,15 @@ public class TranslatableText extends BaseText implements C_38850284 {
     }
 
     @Override
-    public Text m_26995187(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity) throws CommandSyntaxException {
+    public Text m_26995187(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
         Object[] objects = new Object[this.args.length];
 
-        for (int i = 0; i < objects.length; i++) {
-            Object object = this.args[i];
+        for (int j = 0; j < objects.length; j++) {
+            Object object = this.args[j];
             if (object instanceof Text) {
-                objects[i] = TextUtils.m_58513138(commandSourceStack, (Text)object, entity);
+                objects[j] = TextUtils.m_58513138(commandSourceStack, (Text)object, entity, i);
             } else {
-                objects[i] = object;
+                objects[j] = object;
             }
         }
 
