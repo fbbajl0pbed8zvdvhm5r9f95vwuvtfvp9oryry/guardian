@@ -189,7 +189,7 @@ public class SpreadPlayersCommand {
                 pile = piles[i++];
             }
 
-            entity.teleport(MathHelper.floor(pile.x) + 0.5F, pile.getAboveHighestNonAir(serverWorld), MathHelper.floor(pile.z) + 0.5);
+            entity.m_9581170(MathHelper.floor(pile.x) + 0.5F, pile.getAboveHighestNonAir(serverWorld), MathHelper.floor(pile.z) + 0.5);
             double e = Double.MAX_VALUE;
 
             for (SpreadPlayersCommand.Pile pile3 : piles) {

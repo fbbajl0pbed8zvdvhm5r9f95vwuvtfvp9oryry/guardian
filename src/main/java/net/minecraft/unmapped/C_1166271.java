@@ -77,7 +77,7 @@ public abstract class C_1166271 {
 
         while (objectIterator.hasNext()) {
             Entry<ObjectSortedSet<C_1583565<?>>> entry = objectIterator.next();
-            if (entry.getValue().removeIf(c_1583565 -> c_1583565.m_4867989() == C_0971125.f_4243322 && c_1583565.m_3622139() != this.f_2661612)) {
+            if (entry.getValue().removeIf(c_1583565 -> c_1583565.m_9103209(this.f_2661612))) {
                 this.f_4361942.m_6041496(entry.getLongKey(), this.m_9750437(entry.getValue()), false);
             }
 

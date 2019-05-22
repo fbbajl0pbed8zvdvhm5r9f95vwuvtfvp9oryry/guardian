@@ -93,11 +93,16 @@ public class C_6222595<R extends C_1106167> extends RegionIo {
     }
 
     private void m_9901912(ChunkPos chunkPos) {
+        this.m_4984216(chunkPos, NbtOps.INSTANCE, this.m_7137901(chunkPos));
+    }
+
+    @Nullable
+    private NbtCompound m_7137901(ChunkPos chunkPos) {
         try {
-            NbtCompound nbtCompound = this.m_3127405(chunkPos);
-            this.m_4984216(chunkPos, NbtOps.INSTANCE, nbtCompound);
+            return this.m_3127405(chunkPos);
         } catch (IOException iOException) {
-            f_0245073.error("Error reading data from disk", iOException);
+            f_0245073.error("Error reading chunk {} data from disk", chunkPos, iOException);
+            return null;
         }
     }
 

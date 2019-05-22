@@ -99,6 +99,9 @@ public class AnvilChunkStorage {
         boolean bl2 = serverWorld.getDimension().hasSkyLight();
         ChunkSource chunkSource = serverWorld.getChunkSource();
         C_5079592 c_5079592 = chunkSource.m_4366730();
+        if (bl) {
+            c_5079592.m_1948259(chunkPos, true);
+        }
 
         for (int l = 0; l < nbtList.size(); l++) {
             NbtCompound nbtCompound3 = nbtList.getCompound(l);
@@ -123,10 +126,6 @@ public class AnvilChunkStorage {
                     c_5079592.m_2414596(LightType.SKY, SectionPos.of(chunkPos, m), new ChunkNibbleStorage(nbtCompound3.getByteArray("SkyLight")));
                 }
             }
-        }
-
-        if (bl) {
-            c_5079592.m_1948259(chunkPos, true);
         }
 
         long n = nbtCompound2.getLong("InhabitedTime");

@@ -126,6 +126,13 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
         }, ChunkPos.toLong(i, j), intSupplier));
     }
 
+    @Override
+    public void m_1948259(ChunkPos chunkPos, boolean bl) {
+        this.m_7301876(
+            chunkPos.x, chunkPos.z, () -> 0, ChunkMap.C_3698642.f_2723406, Utils.m_5481761(() -> super.m_1948259(chunkPos, bl), () -> "retainData " + chunkPos)
+        );
+    }
+
     public CompletableFuture<ChunkAccess> m_9701677(ChunkAccess chunkAccess, boolean bl) {
         ChunkPos chunkPos = chunkAccess.getPos();
         chunkAccess.setUpdateHeightMaps(false);

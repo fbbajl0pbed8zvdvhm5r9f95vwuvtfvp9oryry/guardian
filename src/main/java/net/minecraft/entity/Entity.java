@@ -74,6 +74,7 @@ import net.minecraft.tag.Tag;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_0971125;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.unmapped.C_5953599;
 import net.minecraft.unmapped.C_7147563;
@@ -84,6 +85,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
@@ -2194,6 +2196,14 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.syncedData.get(CUSTOM_NAME_VISIBLE);
     }
 
+    public final void m_9581170(double d, double e, double f) {
+        if (this.world instanceof ServerWorld) {
+            ChunkPos chunkPos = new ChunkPos(new BlockPos(d, e, f));
+            ((ServerWorld)this.world).getChunkSource().m_2807050(C_0971125.f_9539933, chunkPos, 0, this.getNetworkId());
+            this.teleport(d, e, f);
+        }
+    }
+
     public void teleport(double d, double e, double f) {
         if (this.world instanceof ServerWorld) {
             this.teleported = true;
@@ -2202,15 +2212,15 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldShowNameTag() {
-        return this.isCustomNameVisible();
-    }
-
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         if (f_4390582.equals(dataAttribute)) {
             this.m_3885781();
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldShowNameTag() {
+        return this.isCustomNameVisible();
     }
 
     public void m_3885781() {
@@ -2262,17 +2272,17 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.shape;
     }
 
+    @Environment(EnvType.CLIENT)
+    public Box getCullingShape() {
+        return this.getShape();
+    }
+
     protected Box m_5131798(C_7147563 c_7147563) {
         C_9864909 c_9864909 = this.m_7463743(c_7147563);
         float f = c_9864909.f_1239645 / 2.0F;
         Vec3d vec3d = new Vec3d(this.x - f, this.y, this.z - f);
         Vec3d vec3d2 = new Vec3d(this.x + f, this.y + c_9864909.f_2243091, this.z + f);
         return new Box(vec3d, vec3d2);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Box getCullingShape() {
-        return this.getShape();
     }
 
     public void setShape(Box box) {
@@ -2283,13 +2293,13 @@ public abstract class Entity implements Nameable, CommandSource {
         return c_9864909.f_2243091 * 0.85F;
     }
 
+    public final float getEyeHeight() {
+        return this.f_3220851;
+    }
+
     @Environment(EnvType.CLIENT)
     public float m_9614935(C_7147563 c_7147563) {
         return this.m_8288492(c_7147563, this.m_7463743(c_7147563));
-    }
-
-    public final float getEyeHeight() {
-        return this.f_3220851;
     }
 
     public boolean replaceItem(int i, ItemStack itemStack) {
