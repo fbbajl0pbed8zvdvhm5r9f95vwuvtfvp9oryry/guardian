@@ -630,8 +630,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.m_00955112();
         boolean bl = this.input.jumping;
         boolean bl2 = this.input.sneaking;
-        float f = 0.8F;
-        boolean bl3 = this.input.movementForward >= 0.8F;
+        boolean bl3 = this.m_03985577();
         boolean bl4 = this.m_63723874() || this.m_99544176();
         this.input.tick(bl4, this.isSpectator());
         this.minecraft.getTutorial().onPlayerInput(this.input);
@@ -660,7 +659,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         if ((this.onGround || this.isSubmergedInWater())
             && !bl2
             && !bl3
-            && this.input.movementForward >= 0.8F
+            && this.m_03985577()
             && !this.isSprinting()
             && bl6
             && !this.isUsingItem()
@@ -674,7 +673,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
         if (!this.isSprinting()
             && (!this.isInWater() || this.isSubmergedInWater())
-            && this.input.movementForward >= 0.8F
+            && this.m_03985577()
             && bl6
             && !this.isUsingItem()
             && !this.hasStatusEffect(StatusEffects.BLINDNESS)
@@ -683,7 +682,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
 
         if (this.isSprinting()) {
-            boolean bl7 = this.input.movementForward < 0.8F || !bl6;
+            boolean bl7 = !this.input.m_49149051() || !bl6;
             boolean bl8 = bl7 || this.collidingHorizontally || this.isInWater() && !this.isSubmergedInWater();
             if (this.isSwimming()) {
                 if (!this.onGround && !this.input.sneaking && bl7 || !this.isInWater()) {
@@ -962,6 +961,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                 }
             }
         }
+    }
+
+    private boolean m_03985577() {
+        double d = 0.8;
+        return this.isSubmergedInWater() ? this.input.m_49149051() : this.input.movementForward >= 0.8;
     }
 
     public float getUnderwaterVisibility() {

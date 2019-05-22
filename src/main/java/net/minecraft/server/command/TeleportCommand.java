@@ -22,6 +22,9 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_61669465;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
@@ -247,6 +250,8 @@ public class TeleportCommand {
         @Nullable TeleportCommand.LookAt lookAt
     ) {
         if (entity instanceof ServerPlayerEntity) {
+            ChunkPos chunkPos = new ChunkPos(new BlockPos(d, e, f));
+            serverWorld.getChunkSource().m_94955033(C_61669465.POST_TELEPORT, chunkPos, 1, entity.getNetworkId());
             entity.stopRiding();
             if (((ServerPlayerEntity)entity).isSleeping()) {
                 ((ServerPlayerEntity)entity).wakeUp(true, true, false);

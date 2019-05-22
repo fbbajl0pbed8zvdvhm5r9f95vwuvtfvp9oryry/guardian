@@ -115,49 +115,50 @@ public class AnvilWorldStorageSource {
     }
 
     private static void convertRegionToAnvil(File file, File file2, BiomeSource biomeSource, int i, int j, ProgressListener progressListener) {
-        try {
-            String string = file2.getName();
+        String string = file2.getName();
 
-            try (
-                RegionFile regionFile = new RegionFile(file2);
-                RegionFile regionFile2 = new RegionFile(new File(file, string.substring(0, string.length() - ".mcr".length()) + ".mca"));
-            ) {
-                for (int k = 0; k < 32; k++) {
-                    for (int l = 0; l < 32; l++) {
-                        ChunkPos chunkPos = new ChunkPos(k, l);
-                        if (regionFile.hasChunkData(chunkPos) && !regionFile2.hasChunkData(chunkPos)) {
-                            NbtCompound nbtCompound;
-                            try (DataInputStream dataInputStream = regionFile.getChunkInputStream(chunkPos)) {
-                                if (dataInputStream == null) {
-                                    LOGGER.warn("Failed to fetch input stream");
-                                    continue;
-                                }
-
-                                nbtCompound = NbtIo.read(dataInputStream);
+        try (
+            RegionFile regionFile = new RegionFile(file2);
+            RegionFile regionFile2 = new RegionFile(new File(file, string.substring(0, string.length() - ".mcr".length()) + ".mca"));
+        ) {
+            for (int k = 0; k < 32; k++) {
+                for (int l = 0; l < 32; l++) {
+                    ChunkPos chunkPos = new ChunkPos(k, l);
+                    if (regionFile.hasChunkData(chunkPos) && !regionFile2.hasChunkData(chunkPos)) {
+                        NbtCompound nbtCompound;
+                        try (DataInputStream dataInputStream = regionFile.getChunkInputStream(chunkPos)) {
+                            if (dataInputStream == null) {
+                                LOGGER.warn("Failed to fetch input stream for chunk {}", chunkPos);
+                                continue;
                             }
 
-                            NbtCompound nbtCompound3 = nbtCompound.getCompound("Level");
-                            RegionChunkConverter.RegionChunk regionChunk = RegionChunkConverter.loadChunk(nbtCompound3);
-                            NbtCompound nbtCompound4 = new NbtCompound();
-                            NbtCompound nbtCompound5 = new NbtCompound();
-                            nbtCompound4.put("Level", nbtCompound5);
-                            RegionChunkConverter.convertChunkToAnvil(regionChunk, nbtCompound5, biomeSource);
+                            nbtCompound = NbtIo.read(dataInputStream);
+                        } catch (IOException iOException) {
+                            LOGGER.warn("Failed to read data for chunk {}", chunkPos, iOException);
+                            continue;
+                        }
 
-                            try (DataOutputStream dataOutputStream = regionFile2.getChunkOutputStream(chunkPos)) {
-                                NbtIo.write(nbtCompound4, dataOutputStream);
-                            }
+                        NbtCompound nbtCompound4 = nbtCompound.getCompound("Level");
+                        RegionChunkConverter.RegionChunk regionChunk = RegionChunkConverter.loadChunk(nbtCompound4);
+                        NbtCompound nbtCompound5 = new NbtCompound();
+                        NbtCompound nbtCompound6 = new NbtCompound();
+                        nbtCompound5.put("Level", nbtCompound6);
+                        RegionChunkConverter.convertChunkToAnvil(regionChunk, nbtCompound6, biomeSource);
+
+                        try (DataOutputStream dataOutputStream = regionFile2.getChunkOutputStream(chunkPos)) {
+                            NbtIo.write(nbtCompound5, dataOutputStream);
                         }
                     }
+                }
 
-                    int m = (int)Math.round(100.0 * (i * 1024) / (j * 1024));
-                    int n = (int)Math.round(100.0 * ((k + 1) * 32 + i * 1024) / (j * 1024));
-                    if (n > m) {
-                        progressListener.progressStagePercentage(n);
-                    }
+                int m = (int)Math.round(100.0 * (i * 1024) / (j * 1024));
+                int n = (int)Math.round(100.0 * ((k + 1) * 32 + i * 1024) / (j * 1024));
+                if (n > m) {
+                    progressListener.progressStagePercentage(n);
                 }
             }
-        } catch (IOException iOException) {
-            iOException.printStackTrace();
+        } catch (IOException iOException2) {
+            LOGGER.error("Failed to upgrade region file {}", file2, iOException2);
         }
     }
 

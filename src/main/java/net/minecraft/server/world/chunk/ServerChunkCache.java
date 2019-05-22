@@ -241,13 +241,14 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     private boolean m_42307027() {
-        if (this.f_68956462.m_97279282(this.f_66201429)) {
-            this.f_66201429.m_51303436();
-            this.m_06150295();
-            return true;
-        } else {
+        boolean bl = this.f_68956462.m_97279282(this.f_66201429);
+        boolean bl2 = this.f_66201429.m_51303436();
+        if (!bl && !bl2) {
             return false;
         }
+
+        this.m_06150295();
+        return true;
     }
 
     @Override
@@ -278,11 +279,13 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     public void m_64303010(boolean bl) {
+        this.m_42307027();
         this.f_66201429.m_31625480(bl);
     }
 
     @Override
     public void close() throws IOException {
+        this.m_64303010(true);
         this.f_30559579.close();
         this.f_66201429.close();
     }

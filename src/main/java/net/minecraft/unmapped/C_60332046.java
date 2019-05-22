@@ -304,7 +304,6 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
 
     @Override
     public void close() throws IOException {
-        this.m_31625480(true);
         this.f_97153118.close();
         this.f_63310451.close();
         super.close();
@@ -412,11 +411,14 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         });
     }
 
-    protected void m_51303436() {
-        if (this.f_86418286) {
-            this.f_65841868 = this.f_81853488.clone();
-            this.f_86418286 = false;
+    protected boolean m_51303436() {
+        if (!this.f_86418286) {
+            return false;
         }
+
+        this.f_65841868 = this.f_81853488.clone();
+        this.f_86418286 = false;
+        return true;
     }
 
     public CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> m_08661669(ChunkHolder chunkHolder, ChunkStatus chunkStatus) {
@@ -426,7 +428,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         }
 
         CompletableFuture<Either<ChunkAccess, ChunkHolder.C_79647026>> completableFuture = chunkHolder.m_76831749(chunkStatus.m_49204464(), this);
-        return completableFuture.thenCompose(
+        return completableFuture.thenComposeAsync(
             either -> {
                 Optional<ChunkAccess> optional = either.left();
                 if (!optional.isPresent()) {
@@ -453,7 +455,8 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                 } else {
                     return this.m_71039311(chunkHolder, chunkStatus);
                 }
-            }
+            },
+            this.f_21090113
         );
     }
 

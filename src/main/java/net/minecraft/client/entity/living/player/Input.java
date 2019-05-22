@@ -21,5 +21,9 @@ public class Input {
     public Vec2f getMovement() {
         return new Vec2f(this.movementSideways, this.movementForward);
     }
+
+    public boolean m_49149051() {
+        return this.movementForward > 1.0E-5F;
+    }
 }
 

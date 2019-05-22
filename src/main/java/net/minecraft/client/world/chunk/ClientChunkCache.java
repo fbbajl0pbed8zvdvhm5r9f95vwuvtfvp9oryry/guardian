@@ -7,10 +7,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.unmapped.C_04050123;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.SectionPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
@@ -167,6 +170,21 @@ public class ClientChunkCache extends ChunkSource {
     @Override
     public void m_52243058(LightType lightType, SectionPos sectionPos) {
         Minecraft.getInstance().worldRenderer.m_83721126(sectionPos.x(), sectionPos.y(), sectionPos.z());
+    }
+
+    @Override
+    public boolean m_08795432(BlockPos blockPos) {
+        return this.m_78010890(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+    }
+
+    @Override
+    public boolean m_15297547(ChunkPos chunkPos) {
+        return this.m_78010890(chunkPos.x, chunkPos.z);
+    }
+
+    @Override
+    public boolean m_58065033(Entity entity) {
+        return this.m_78010890(MathHelper.floor(entity.x) >> 4, MathHelper.floor(entity.z) >> 4);
     }
 
     @Environment(EnvType.CLIENT)

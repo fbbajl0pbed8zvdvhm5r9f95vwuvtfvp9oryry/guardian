@@ -59,8 +59,9 @@ public final class C_75699279<T> implements Comparable<C_75699279<?>> {
         return this.f_52832669;
     }
 
-    public long m_38072331() {
-        return this.f_26080083;
+    public boolean m_21120384(long l) {
+        long m = this.f_59471998.m_35910872();
+        return m != 0L && l - this.f_26080083 > m;
     }
 }
 
