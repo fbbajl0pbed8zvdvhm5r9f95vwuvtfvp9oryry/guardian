@@ -813,7 +813,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                             this.player.updatePositionAndAngles(h, i, j, k, l);
                             this.player.tickNonRidingMovementRelatedStats(this.player.x - d, this.player.y - e, this.player.z - f);
                             if (!this.player.noClip && !this.player.isSleeping()) {
-                                boolean bl3 = serverWorld.hasNoCollisions(this.player, this.player.getShape().contract(0.0625));
+                                boolean bl3 = serverWorld.hasNoCollisions(this.player, this.player.getShape().contract(1.0E-5F));
                                 if (bl && (bl2 || !bl3)) {
                                     this.teleport(d, e, f, k, l);
                                     return;
