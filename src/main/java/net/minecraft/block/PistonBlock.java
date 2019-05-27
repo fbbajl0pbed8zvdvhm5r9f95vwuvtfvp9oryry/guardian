@@ -102,7 +102,7 @@ public class PistonBlock extends FacingBlock {
 
     @Override
     public BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
-        return this.getDefaultState().with(FACING, itemPlacementContext.getPlayerFacing().getOpposite()).with(EXTENDED, false);
+        return this.getDefaultState().with(FACING, itemPlacementContext.getPlayerLookDirection().getOpposite()).with(EXTENDED, false);
     }
 
     private void tryMove(World world, BlockPos blockPos, BlockState blockState) {

@@ -77,7 +77,7 @@ public class BlockModels {
     }
 
     private static <T extends Comparable<T>> String propertyValueToString(Property<T> property, Comparable<?> comparable) {
-        return property.getValueAsString((T)comparable);
+        return property.getName((T)comparable);
     }
 }
 

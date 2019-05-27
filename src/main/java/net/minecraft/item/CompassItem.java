@@ -15,65 +15,65 @@ import net.minecraft.world.World;
 public class CompassItem extends Item {
     public CompassItem(Item.Settings settings) {
         super(settings);
-        this.addProperty(new Identifier("angle"), new ItemPropertyGetter() {
+        this.addPropertyGetter(new Identifier("angle"), new ItemPropertyGetter() {
             @Environment(EnvType.CLIENT)
-            private double field_7907;
+            private double angle;
             @Environment(EnvType.CLIENT)
-            private double field_7906;
+            private double step;
             @Environment(EnvType.CLIENT)
-            private long field_7908;
+            private long lastTick;
 
             @Environment(EnvType.CLIENT)
             @Override
             public float call(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
-                if (livingEntity == null && !itemStack.isHeldInItemFrame()) {
+                if (livingEntity == null && !itemStack.isInFrame()) {
                     return 0.0F;
                 }
 
                 boolean bl = livingEntity != null;
-                Entity entity = bl ? livingEntity : itemStack.getHoldingItemFrame();
+                Entity entity = bl ? livingEntity : itemStack.getFrame();
                 if (world == null) {
                     world = entity.world;
                 }
 
                 double f;
                 if (world.dimension.hasVisibleSky()) {
-                    double d = bl ? entity.yaw : this.method_7733((ItemFrameEntity)entity);
+                    double d = bl ? entity.yaw : this.getYaw((ItemFrameEntity)entity);
                     d = MathHelper.floorMod(d / 360.0, 1.0);
-                    double e = this.method_7734(world, entity) / (float) (Math.PI * 2);
+                    double e = this.getAngleToSpawn(world, entity) / (float) (Math.PI * 2);
                     f = 0.5 - (d - 0.25 - e);
                 } else {
                     f = Math.random();
                 }
 
                 if (bl) {
-                    f = this.method_7735(world, f);
+                    f = this.getAngle(world, f);
                 }
 
                 return MathHelper.floorMod((float)f, 1.0F);
             }
 
             @Environment(EnvType.CLIENT)
-            private double method_7735(World world, double d) {
-                if (world.getTime() != this.field_7908) {
-                    this.field_7908 = world.getTime();
-                    double e = d - this.field_7907;
+            private double getAngle(World world, double d) {
+                if (world.getTime() != this.lastTick) {
+                    this.lastTick = world.getTime();
+                    double e = d - this.angle;
                     e = MathHelper.floorMod(e + 0.5, 1.0) - 0.5;
-                    this.field_7906 += e * 0.1;
-                    this.field_7906 *= 0.8;
-                    this.field_7907 = MathHelper.floorMod(this.field_7907 + this.field_7906, 1.0);
+                    this.step += e * 0.1;
+                    this.step *= 0.8;
+                    this.angle = MathHelper.floorMod(this.angle + this.step, 1.0);
                 }
 
-                return this.field_7907;
+                return this.angle;
             }
 
             @Environment(EnvType.CLIENT)
-            private double method_7733(ItemFrameEntity itemFrameEntity) {
+            private double getYaw(ItemFrameEntity itemFrameEntity) {
                 return MathHelper.wrapDegrees(180 + itemFrameEntity.facing.getHorizontal() * 90);
             }
 
             @Environment(EnvType.CLIENT)
-            private double method_7734(IWorld iWorld, Entity entity) {
+            private double getAngleToSpawn(IWorld iWorld, Entity entity) {
                 BlockPos blockPos = iWorld.getSpawnPos();
                 return Math.atan2(blockPos.getZ() - entity.z, blockPos.getX() - entity.x);
             }

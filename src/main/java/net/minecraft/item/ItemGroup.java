@@ -106,7 +106,7 @@ public abstract class ItemGroup {
 
         @Environment(EnvType.CLIENT)
         @Override
-        public void appendItems(DefaultedList<ItemStack> defaultedList) {
+        public void appendStacks(DefaultedList<ItemStack> defaultedList) {
             throw new RuntimeException("Implement exception client-side.");
         }
 
@@ -242,9 +242,9 @@ public abstract class ItemGroup {
     }
 
     @Environment(EnvType.CLIENT)
-    public void appendItems(DefaultedList<ItemStack> defaultedList) {
+    public void appendStacks(DefaultedList<ItemStack> defaultedList) {
         for (Item item : Registry.ITEM) {
-            item.appendItemsForGroup(this, defaultedList);
+            item.appendStacks(this, defaultedList);
         }
     }
 }

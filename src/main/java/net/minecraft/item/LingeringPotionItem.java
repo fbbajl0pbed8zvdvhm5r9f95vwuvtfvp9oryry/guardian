@@ -24,7 +24,7 @@ public class LingeringPotionItem extends PotionItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void buildTooltip(ItemStack itemStack, @Nullable World world, List<Component> list, TooltipContext tooltipContext) {
+    public void appendTooltip(ItemStack itemStack, @Nullable World world, List<Component> list, TooltipContext tooltipContext) {
         PotionUtil.buildTooltip(itemStack, list, 0.25F);
     }
 
@@ -40,7 +40,7 @@ public class LingeringPotionItem extends PotionItem {
             SoundEvents.field_14767,
             SoundCategory.field_15254,
             0.5F,
-            0.4F / (random.nextFloat() * 0.4F + 0.8F)
+            0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F)
         );
         if (!world.isClient) {
             ThrownPotionEntity thrownPotionEntity = new ThrownPotionEntity(world, playerEntity);

@@ -114,7 +114,7 @@ public abstract class Container {
         for (int i = 0; i < this.slotList.size(); i++) {
             ItemStack itemStack = this.slotList.get(i).getStack();
             ItemStack itemStack2 = this.stackList.get(i);
-            if (!ItemStack.areEqual(itemStack2, itemStack)) {
+            if (!ItemStack.areEqualIgnoreDamage(itemStack2, itemStack)) {
                 itemStack2 = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
                 this.stackList.set(i, itemStack2);
 
@@ -171,36 +171,36 @@ public abstract class Container {
                 if (slot != null
                     && canInsertItemIntoSlot(slot, itemStack2, true)
                     && slot.canInsert(itemStack2)
-                    && (this.quickCraftStage == 2 || itemStack2.getAmount() > this.quickCraftSlots.size())
+                    && (this.quickCraftStage == 2 || itemStack2.getCount() > this.quickCraftSlots.size())
                     && this.canInsertIntoSlot(slot)) {
                     this.quickCraftSlots.add(slot);
                 }
             } else if (this.quickCraftButton == 2) {
                 if (!this.quickCraftSlots.isEmpty()) {
                     ItemStack itemStack3 = playerInventory.getCursorStack().copy();
-                    int l = playerInventory.getCursorStack().getAmount();
+                    int l = playerInventory.getCursorStack().getCount();
 
                     for (Slot slot2 : this.quickCraftSlots) {
                         ItemStack itemStack4 = playerInventory.getCursorStack();
                         if (slot2 != null
                             && canInsertItemIntoSlot(slot2, itemStack4, true)
                             && slot2.canInsert(itemStack4)
-                            && (this.quickCraftStage == 2 || itemStack4.getAmount() >= this.quickCraftSlots.size())
+                            && (this.quickCraftStage == 2 || itemStack4.getCount() >= this.quickCraftSlots.size())
                             && this.canInsertIntoSlot(slot2)) {
                             ItemStack itemStack5 = itemStack3.copy();
-                            int m = slot2.hasStack() ? slot2.getStack().getAmount() : 0;
+                            int m = slot2.hasStack() ? slot2.getStack().getCount() : 0;
                             calculateStackSize(this.quickCraftSlots, this.quickCraftStage, itemStack5, m);
-                            int n = Math.min(itemStack5.getMaxAmount(), slot2.getMaxStackAmount(itemStack5));
-                            if (itemStack5.getAmount() > n) {
-                                itemStack5.setAmount(n);
+                            int n = Math.min(itemStack5.getMaxCount(), slot2.getMaxStackAmount(itemStack5));
+                            if (itemStack5.getCount() > n) {
+                                itemStack5.setCount(n);
                             }
 
-                            l -= itemStack5.getAmount() - m;
+                            l -= itemStack5.getCount() - m;
                             slot2.setStack(itemStack5);
                         }
                     }
 
-                    itemStack3.setAmount(l);
+                    itemStack3.setCount(l);
                     playerInventory.setCursorStack(itemStack3);
                 }
 
@@ -233,7 +233,7 @@ public abstract class Container {
                 }
 
                 for (ItemStack itemStack6 = this.transferSlot(playerEntity, i);
-                    !itemStack6.isEmpty() && ItemStack.areEqualIgnoreTags(slot3.getStack(), itemStack6);
+                    !itemStack6.isEmpty() && ItemStack.areItemsEqualIgnoreDamage(slot3.getStack(), itemStack6);
                     itemStack6 = this.transferSlot(playerEntity, i)
                 ) {
                     itemStack = itemStack6.copy();
@@ -253,7 +253,7 @@ public abstract class Container {
 
                     if (itemStack7.isEmpty()) {
                         if (!itemStack8.isEmpty() && slot4.canInsert(itemStack8)) {
-                            int o = j == 0 ? itemStack8.getAmount() : 1;
+                            int o = j == 0 ? itemStack8.getCount() : 1;
                             if (o > slot4.getMaxStackAmount(itemStack8)) {
                                 o = slot4.getMaxStackAmount(itemStack8);
                             }
@@ -266,7 +266,7 @@ public abstract class Container {
                                 slot4.setStack(ItemStack.EMPTY);
                                 playerInventory.setCursorStack(ItemStack.EMPTY);
                             } else {
-                                int p = j == 0 ? itemStack7.getAmount() : (itemStack7.getAmount() + 1) / 2;
+                                int p = j == 0 ? itemStack7.getCount() : (itemStack7.getCount() + 1) / 2;
                                 playerInventory.setCursorStack(slot4.takeStack(p));
                                 if (itemStack7.isEmpty()) {
                                     slot4.setStack(ItemStack.EMPTY);
@@ -276,25 +276,25 @@ public abstract class Container {
                             }
                         } else if (slot4.canInsert(itemStack8)) {
                             if (canStacksCombine(itemStack7, itemStack8)) {
-                                int q = j == 0 ? itemStack8.getAmount() : 1;
-                                if (q > slot4.getMaxStackAmount(itemStack8) - itemStack7.getAmount()) {
-                                    q = slot4.getMaxStackAmount(itemStack8) - itemStack7.getAmount();
+                                int q = j == 0 ? itemStack8.getCount() : 1;
+                                if (q > slot4.getMaxStackAmount(itemStack8) - itemStack7.getCount()) {
+                                    q = slot4.getMaxStackAmount(itemStack8) - itemStack7.getCount();
                                 }
 
-                                if (q > itemStack8.getMaxAmount() - itemStack7.getAmount()) {
-                                    q = itemStack8.getMaxAmount() - itemStack7.getAmount();
+                                if (q > itemStack8.getMaxCount() - itemStack7.getCount()) {
+                                    q = itemStack8.getMaxCount() - itemStack7.getCount();
                                 }
 
-                                itemStack8.subtractAmount(q);
-                                itemStack7.addAmount(q);
-                            } else if (itemStack8.getAmount() <= slot4.getMaxStackAmount(itemStack8)) {
+                                itemStack8.decrement(q);
+                                itemStack7.increment(q);
+                            } else if (itemStack8.getCount() <= slot4.getMaxStackAmount(itemStack8)) {
                                 slot4.setStack(itemStack8);
                                 playerInventory.setCursorStack(itemStack7);
                             }
-                        } else if (itemStack8.getMaxAmount() > 1 && canStacksCombine(itemStack7, itemStack8) && !itemStack7.isEmpty()) {
-                            int r = itemStack7.getAmount();
-                            if (r + itemStack8.getAmount() <= itemStack8.getMaxAmount()) {
-                                itemStack8.addAmount(r);
+                        } else if (itemStack8.getMaxCount() > 1 && canStacksCombine(itemStack7, itemStack8) && !itemStack7.isEmpty()) {
+                            int r = itemStack7.getCount();
+                            if (r + itemStack8.getCount() <= itemStack8.getMaxCount()) {
+                                itemStack8.increment(r);
                                 itemStack7 = slot4.takeStack(r);
                                 if (itemStack7.isEmpty()) {
                                     slot4.setStack(ItemStack.EMPTY);
@@ -316,14 +316,14 @@ public abstract class Container {
                 if (itemStack9.isEmpty()) {
                     if (slot5.canTakeItems(playerEntity)) {
                         playerInventory.setInvStack(j, itemStack10);
-                        slot5.onTake(itemStack10.getAmount());
+                        slot5.onTake(itemStack10.getCount());
                         slot5.setStack(ItemStack.EMPTY);
                         slot5.onTakeItem(playerEntity, itemStack10);
                     }
                 } else if (itemStack10.isEmpty()) {
                     if (slot5.canInsert(itemStack9)) {
                         int s = slot5.getMaxStackAmount(itemStack9);
-                        if (itemStack9.getAmount() > s) {
+                        if (itemStack9.getCount() > s) {
                             slot5.setStack(itemStack9.split(s));
                         } else {
                             slot5.setStack(itemStack9);
@@ -332,7 +332,7 @@ public abstract class Container {
                     }
                 } else if (slot5.canTakeItems(playerEntity) && slot5.canInsert(itemStack9)) {
                     int t = slot5.getMaxStackAmount(itemStack9);
-                    if (itemStack9.getAmount() > t) {
+                    if (itemStack9.getCount() > t) {
                         slot5.setStack(itemStack9.split(t));
                         slot5.onTakeItem(playerEntity, itemStack10);
                         if (!playerInventory.insertStack(itemStack10)) {
@@ -349,13 +349,13 @@ public abstract class Container {
             Slot slot6 = this.slotList.get(i);
             if (slot6 != null && slot6.hasStack()) {
                 ItemStack itemStack11 = slot6.getStack().copy();
-                itemStack11.setAmount(itemStack11.getMaxAmount());
+                itemStack11.setCount(itemStack11.getMaxCount());
                 playerInventory.setCursorStack(itemStack11);
             }
         } else if (slotActionType == SlotActionType.field_7795 && playerInventory.getCursorStack().isEmpty() && i >= 0) {
             Slot slot7 = this.slotList.get(i);
             if (slot7 != null && slot7.hasStack() && slot7.canTakeItems(playerEntity)) {
-                ItemStack itemStack12 = slot7.takeStack(j == 0 ? 1 : slot7.getStack().getAmount());
+                ItemStack itemStack12 = slot7.takeStack(j == 0 ? 1 : slot7.getStack().getCount());
                 slot7.onTakeItem(playerEntity, itemStack12);
                 playerEntity.dropItem(itemStack12, true);
             }
@@ -367,17 +367,17 @@ public abstract class Container {
                 int v = j == 0 ? 1 : -1;
 
                 for (int w = 0; w < 2; w++) {
-                    for (int x = u; x >= 0 && x < this.slotList.size() && itemStack13.getAmount() < itemStack13.getMaxAmount(); x += v) {
+                    for (int x = u; x >= 0 && x < this.slotList.size() && itemStack13.getCount() < itemStack13.getMaxCount(); x += v) {
                         Slot slot9 = this.slotList.get(x);
                         if (slot9.hasStack()
                             && canInsertItemIntoSlot(slot9, itemStack13, true)
                             && slot9.canTakeItems(playerEntity)
                             && this.canInsertIntoSlot(itemStack13, slot9)) {
                             ItemStack itemStack14 = slot9.getStack();
-                            if (w != 0 || itemStack14.getAmount() != itemStack14.getMaxAmount()) {
-                                int y = Math.min(itemStack13.getMaxAmount() - itemStack13.getAmount(), itemStack14.getAmount());
+                            if (w != 0 || itemStack14.getCount() != itemStack14.getMaxCount()) {
+                                int y = Math.min(itemStack13.getMaxCount() - itemStack13.getCount(), itemStack14.getCount());
                                 ItemStack itemStack15 = slot9.takeStack(y);
-                                itemStack13.addAmount(y);
+                                itemStack13.increment(y);
                                 if (itemStack15.isEmpty()) {
                                     slot9.setStack(ItemStack.EMPTY);
                                 }
@@ -469,20 +469,20 @@ public abstract class Container {
             k = j - 1;
         }
 
-        if (itemStack.canStack()) {
+        if (itemStack.isStackable()) {
             while (!itemStack.isEmpty() && (bl ? k >= i : k < j)) {
                 Slot slot = this.slotList.get(k);
                 ItemStack itemStack2 = slot.getStack();
                 if (!itemStack2.isEmpty() && canStacksCombine(itemStack, itemStack2)) {
-                    int l = itemStack2.getAmount() + itemStack.getAmount();
-                    if (l <= itemStack.getMaxAmount()) {
-                        itemStack.setAmount(0);
-                        itemStack2.setAmount(l);
+                    int l = itemStack2.getCount() + itemStack.getCount();
+                    if (l <= itemStack.getMaxCount()) {
+                        itemStack.setCount(0);
+                        itemStack2.setCount(l);
                         slot.markDirty();
                         bl2 = true;
-                    } else if (itemStack2.getAmount() < itemStack.getMaxAmount()) {
-                        itemStack.subtractAmount(itemStack.getMaxAmount() - itemStack2.getAmount());
-                        itemStack2.setAmount(itemStack.getMaxAmount());
+                    } else if (itemStack2.getCount() < itemStack.getMaxCount()) {
+                        itemStack.decrement(itemStack.getMaxCount() - itemStack2.getCount());
+                        itemStack2.setCount(itemStack.getMaxCount());
                         slot.markDirty();
                         bl2 = true;
                     }
@@ -507,10 +507,10 @@ public abstract class Container {
                 Slot slot2 = this.slotList.get(k);
                 ItemStack itemStack3 = slot2.getStack();
                 if (itemStack3.isEmpty() && slot2.canInsert(itemStack)) {
-                    if (itemStack.getAmount() > slot2.getMaxStackAmount()) {
+                    if (itemStack.getCount() > slot2.getMaxStackAmount()) {
                         slot2.setStack(itemStack.split(slot2.getMaxStackAmount()));
                     } else {
-                        slot2.setStack(itemStack.split(itemStack.getAmount()));
+                        slot2.setStack(itemStack.split(itemStack.getCount()));
                     }
 
                     slot2.markDirty();
@@ -557,24 +557,24 @@ public abstract class Container {
 
     public static boolean canInsertItemIntoSlot(@Nullable Slot slot, ItemStack itemStack, boolean bl) {
         boolean bl2 = slot == null || !slot.hasStack();
-        return !bl2 && itemStack.isEqualIgnoreTags(slot.getStack()) && ItemStack.areTagsEqual(slot.getStack(), itemStack)
-            ? slot.getStack().getAmount() + (bl ? 0 : itemStack.getAmount()) <= itemStack.getMaxAmount()
+        return !bl2 && itemStack.isItemEqualIgnoreDamage(slot.getStack()) && ItemStack.areTagsEqual(slot.getStack(), itemStack)
+            ? slot.getStack().getCount() + (bl ? 0 : itemStack.getCount()) <= itemStack.getMaxCount()
             : bl2;
     }
 
     public static void calculateStackSize(Set<Slot> set, int i, ItemStack itemStack, int j) {
         switch (i) {
             case 0:
-                itemStack.setAmount(MathHelper.floor((float)itemStack.getAmount() / set.size()));
+                itemStack.setCount(MathHelper.floor((float)itemStack.getCount() / set.size()));
                 break;
             case 1:
-                itemStack.setAmount(1);
+                itemStack.setCount(1);
                 break;
             case 2:
-                itemStack.setAmount(itemStack.getItem().getMaxAmount());
+                itemStack.setCount(itemStack.getItem().getMaxCount());
         }
 
-        itemStack.addAmount(j);
+        itemStack.increment(j);
     }
 
     public boolean canInsertIntoSlot(Slot slot) {
@@ -596,7 +596,7 @@ public abstract class Container {
         for (int j = 0; j < inventory.getInvSize(); j++) {
             ItemStack itemStack = inventory.getInvStack(j);
             if (!itemStack.isEmpty()) {
-                f += (float)itemStack.getAmount() / Math.min(inventory.getInvMaxStackAmount(), itemStack.getMaxAmount());
+                f += (float)itemStack.getCount() / Math.min(inventory.getInvMaxStackAmount(), itemStack.getMaxCount());
                 i++;
             }
         }

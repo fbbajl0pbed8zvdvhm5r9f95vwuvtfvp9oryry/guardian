@@ -27,13 +27,13 @@ public class ChatOptionsScreen extends Screen {
         Option.AUTO_SUGGESTIONS,
         Option.NARRATOR
     };
-    private final Screen field_2354;
+    private final Screen parent;
     private final GameOptions options;
     private AbstractButtonWidget narratorOptionButton;
 
     public ChatOptionsScreen(Screen screen, GameOptions gameOptions) {
         super(new TranslatableComponent("options.chat.title"));
-        this.field_2354 = screen;
+        this.parent = screen;
         this.options = gameOptions;
     }
 
@@ -60,7 +60,7 @@ public class ChatOptionsScreen extends Screen {
                 200,
                 20,
                 I18n.translate("gui.done"),
-                buttonWidget -> this.minecraft.method_1507(this.field_2354)
+                buttonWidget -> this.minecraft.openScreen(this.parent)
             )
         );
     }

@@ -26,7 +26,7 @@ public abstract class RegionBasedStorage implements AutoCloseable {
         }
 
         if (this.cachedRegionFiles.size() >= 256) {
-            this.cachedRegionFiles.removeLast();
+            this.cachedRegionFiles.removeLast().close();
         }
 
         if (!this.directory.exists()) {

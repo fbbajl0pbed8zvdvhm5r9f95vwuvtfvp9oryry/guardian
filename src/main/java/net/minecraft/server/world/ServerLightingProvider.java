@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntSupplier;
+import javax.annotation.Nullable;
 import net.minecraft.util.Actor;
 import net.minecraft.util.MailboxProcessor;
 import net.minecraft.util.SystemUtil;
@@ -71,8 +72,15 @@ public class ServerLightingProvider extends LightingProvider implements AutoClos
 
     protected void method_20386(ChunkPos chunkPos) {
         this.enqueue(chunkPos.x, chunkPos.z, () -> 0, ServerLightingProvider.class_3901.field_17261, SystemUtil.debugRunnable(() -> {
-            for (int i = 0; i < 16; i++) {
-                super.updateSectionStatus(ChunkSectionPos.from(chunkPos, i), true);
+            super.method_20601(chunkPos, false);
+
+            for (int i = -1; i < 17; i++) {
+                super.queueData(LightType.field_9282, ChunkSectionPos.from(chunkPos, i), null);
+                super.queueData(LightType.field_9284, ChunkSectionPos.from(chunkPos, i), null);
+            }
+
+            for (int j = 0; j < 16; j++) {
+                super.updateSectionStatus(ChunkSectionPos.from(chunkPos, j), true);
             }
         }, () -> "updateChunkStatus " + chunkPos + " " + true));
     }
@@ -99,10 +107,11 @@ public class ServerLightingProvider extends LightingProvider implements AutoClos
     }
 
     @Override
-    public void queueData(LightType lightType, ChunkSectionPos chunkSectionPos, ChunkNibbleArray chunkNibbleArray) {
+    public void queueData(LightType lightType, ChunkSectionPos chunkSectionPos, @Nullable ChunkNibbleArray chunkNibbleArray) {
         this.enqueue(
             chunkSectionPos.getChunkX(),
             chunkSectionPos.getChunkZ(),
+            () -> 0,
             ServerLightingProvider.class_3901.field_17261,
             SystemUtil.debugRunnable(() -> super.queueData(lightType, chunkSectionPos, chunkNibbleArray), () -> "queueData " + chunkSectionPos)
         );
@@ -119,6 +128,17 @@ public class ServerLightingProvider extends LightingProvider implements AutoClos
                 this.runTasks();
             }
         }, ChunkPos.toLong(i, j), intSupplier));
+    }
+
+    @Override
+    public void method_20601(ChunkPos chunkPos, boolean bl) {
+        this.enqueue(
+            chunkPos.x,
+            chunkPos.z,
+            () -> 0,
+            ServerLightingProvider.class_3901.field_17261,
+            SystemUtil.debugRunnable(() -> super.method_20601(chunkPos, bl), () -> "retainData " + chunkPos)
+        );
     }
 
     public CompletableFuture<Chunk> light(Chunk chunk, boolean bl) {
@@ -143,6 +163,7 @@ public class ServerLightingProvider extends LightingProvider implements AutoClos
         }, () -> "lightChunk " + chunkPos + " " + bl));
         return CompletableFuture.supplyAsync(() -> {
             chunk.setLightOn(true);
+            super.method_20601(chunkPos, false);
             return chunk;
         }, runnable -> this.enqueue(chunkPos.x, chunkPos.z, ServerLightingProvider.class_3901.field_17262, runnable));
     }

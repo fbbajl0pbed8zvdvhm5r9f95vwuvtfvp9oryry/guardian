@@ -229,7 +229,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Bird {
         ItemStack itemStack = playerEntity.getStackInHand(hand);
         if (!this.isTamed() && TAMING_INGREDIENTS.contains(itemStack.getItem())) {
             if (!playerEntity.abilities.creativeMode) {
-                itemStack.subtractAmount(1);
+                itemStack.decrement(1);
             }
 
             if (!this.isSilent()) {
@@ -260,7 +260,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Bird {
             return true;
         } else if (itemStack.getItem() == COOKIE) {
             if (!playerEntity.abilities.creativeMode) {
-                itemStack.subtractAmount(1);
+                itemStack.decrement(1);
             }
 
             this.addPotionEffect(new StatusEffectInstance(StatusEffects.field_5899, 900));
@@ -291,7 +291,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Bird {
         BlockPos blockPos = new BlockPos(i, j, k);
         Block block = iWorld.getBlockState(blockPos.down()).getBlock();
         return block.matches(BlockTags.field_15503)
-            || block == Blocks.field_10479
+            || block == Blocks.field_10219
             || block instanceof LogBlock
             || block == Blocks.field_10124 && super.canSpawn(iWorld, spawnType);
     }

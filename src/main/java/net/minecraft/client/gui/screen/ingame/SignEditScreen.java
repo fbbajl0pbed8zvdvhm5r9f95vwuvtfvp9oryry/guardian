@@ -67,7 +67,7 @@ public class SignEditScreen extends Screen {
 
     private void finishEditing() {
         this.sign.markDirty();
-        this.minecraft.method_1507(null);
+        this.minecraft.openScreen(null);
     }
 
     @Override
@@ -109,7 +109,7 @@ public class SignEditScreen extends Screen {
         BlockState blockState = this.sign.getCachedState();
         float h;
         if (blockState.getBlock() instanceof SignBlock) {
-            h = blockState.get(SignBlock.ROTATION) * 360 / 16.0F;
+            h = blockState.get(SignBlock.field_11559) * 360 / 16.0F;
         } else {
             h = blockState.get(WallSignBlock.FACING).asRotation();
         }

@@ -1,9 +1,10 @@
 package net.minecraft.world;
 
+import java.util.Comparator;
 import net.minecraft.util.TaskPriority;
 import net.minecraft.util.math.BlockPos;
 
-public class ScheduledTick<T> implements Comparable<ScheduledTick<?>> {
+public class ScheduledTick<T> {
     private static long idCounter;
     private final T object;
     public final BlockPos pos;
@@ -38,14 +39,16 @@ public class ScheduledTick<T> implements Comparable<ScheduledTick<?>> {
         return this.pos.hashCode();
     }
 
-    public int method_8682(ScheduledTick<?> scheduledTick) {
-        int i = Long.compare(this.time, scheduledTick.time);
-        if (i != 0) {
-            return i;
-        }
+    public static <T> Comparator<ScheduledTick<T>> method_20597() {
+        return (scheduledTick, scheduledTick2) -> {
+            int i = Long.compare(scheduledTick.time, scheduledTick2.time);
+            if (i != 0) {
+                return i;
+            }
 
-        i = Integer.compare(this.priority.ordinal(), scheduledTick.priority.ordinal());
-        return i != 0 ? i : Long.compare(this.id, scheduledTick.id);
+            i = scheduledTick.priority.compareTo(scheduledTick2.priority);
+            return i != 0 ? i : Long.compare(scheduledTick.id, scheduledTick2.id);
+        };
     }
 
     @Override

@@ -43,6 +43,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -239,8 +240,20 @@ public class Raid {
 
                 int i = this.getRaiderCount();
                 if (i == 0 && this.shouldSpawnMoreGroups()) {
-                    if (this.preRaidTicks > 0) {
-                        if (!this.preCalculatedRavagerSpawnLocation.isPresent() && this.preRaidTicks % 5 == 0) {
+                    if (this.preRaidTicks <= 0) {
+                        if (this.preRaidTicks == 0 && this.wavesSpawned > 0) {
+                            this.preRaidTicks = 300;
+                            this.bar.setName(EVENT_TEXT);
+                            return;
+                        }
+                    } else {
+                        boolean bl2 = this.preCalculatedRavagerSpawnLocation.isPresent();
+                        boolean bl3 = !bl2 && this.preRaidTicks % 5 == 0;
+                        if (bl2 && !this.world.method_14178().shouldTickChunk(new ChunkPos(this.preCalculatedRavagerSpawnLocation.get()))) {
+                            bl3 = true;
+                        }
+
+                        if (bl3) {
                             int j = 0;
                             if (this.preRaidTicks < 100) {
                                 j = 1;
@@ -257,10 +270,6 @@ public class Raid {
 
                         this.preRaidTicks--;
                         this.bar.setPercent(MathHelper.clamp((300 - this.preRaidTicks) / 300.0F, 0.0F, 1.0F));
-                    } else if (this.preRaidTicks == 0 && this.wavesSpawned > 0) {
-                        this.preRaidTicks = 300;
-                        this.bar.setName(EVENT_TEXT);
-                        return;
                     }
                 }
 
@@ -279,7 +288,7 @@ public class Raid {
                     }
                 }
 
-                boolean bl2 = false;
+                boolean bl4 = false;
                 int k = 0;
 
                 while (this.canSpawnRaiders()) {
@@ -289,9 +298,9 @@ public class Raid {
                     if (blockPos != null) {
                         this.started = true;
                         this.spawnNextWave(blockPos);
-                        if (!bl2) {
+                        if (!bl4) {
                             this.playRaidHorn(blockPos);
-                            bl2 = true;
+                            bl4 = true;
                         }
                     } else {
                         k++;
@@ -350,7 +359,7 @@ public class Raid {
 
     private void method_20511() {
         Stream<ChunkSectionPos> stream = ChunkSectionPos.stream(ChunkSectionPos.from(this.center), 2);
-        stream.filter(this.world::method_20588)
+        stream.filter(this.world::isNearOccupiedPointOfInterest)
             .map(ChunkSectionPos::getCenterPos)
             .min(Comparator.comparingDouble(blockPos -> blockPos.getSquaredDistance(this.center)))
             .ifPresent(this::method_20509);
@@ -401,6 +410,10 @@ public class Raid {
                     || this.center.getSquaredDistance(blockPos) >= 12544.0) {
                     set.add(raiderEntity);
                 } else if (raiderEntity.age > 600) {
+                    if (this.world.getEntity(raiderEntity.getUuid()) == null) {
+                        set.add(raiderEntity);
+                    }
+
                     if (!this.world.isNearOccupiedPointOfInterest(blockPos) && raiderEntity.getDespawnCounter() > 2400) {
                         raiderEntity.setOutOfRaidCounter(raiderEntity.getOutOfRaidCounter() + 1);
                     }
@@ -546,7 +559,7 @@ public class Raid {
 
     private static ItemStack getIllagerBanner() {
         ItemStack itemStack = new ItemStack(Items.field_8539);
-        CompoundTag compoundTag = itemStack.getOrCreateSubCompoundTag("BlockEntityTag");
+        CompoundTag compoundTag = itemStack.getOrCreateSubTag("BlockEntityTag");
         ListTag listTag = new BannerPattern.Builder()
             .with(BannerPattern.RHOMBUS_MIDDLE, DyeColor.field_7955)
             .with(BannerPattern.STRIPE_BOTTOM, DyeColor.field_7967)
@@ -558,7 +571,7 @@ public class Raid {
             .with(BannerPattern.BORDER, DyeColor.field_7963)
             .build();
         compoundTag.put("Patterns", listTag);
-        itemStack.setDisplayName(new TranslatableComponent("block.minecraft.ominous_banner").applyFormat(ChatFormat.field_1065));
+        itemStack.setCustomName(new TranslatableComponent("block.minecraft.ominous_banner").applyFormat(ChatFormat.field_1065));
         return itemStack;
     }
 
@@ -581,6 +594,7 @@ public class Raid {
             if ((!this.world.isNearOccupiedPointOfInterest(mutable) || i >= 2)
                 && this.world
                     .isAreaLoaded(mutable.getX() - 10, mutable.getY() - 10, mutable.getZ() - 10, mutable.getX() + 10, mutable.getY() + 10, mutable.getZ() + 10)
+                && this.world.method_14178().shouldTickChunk(new ChunkPos(mutable))
                 && (
                     SpawnHelper.canSpawn(SpawnRestriction.Location.field_6317, this.world, mutable, EntityType.field_6134)
                         || this.world.getBlockState(mutable.down()).getBlock() == Blocks.field_10477 && this.world.getBlockState(mutable).isAir()

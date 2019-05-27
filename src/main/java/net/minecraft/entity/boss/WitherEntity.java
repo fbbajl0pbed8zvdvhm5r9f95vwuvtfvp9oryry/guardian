@@ -32,8 +32,8 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ExplodingWitherSkullEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -55,7 +55,6 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
     private static final TrackedData<Integer> TRACKED_ENTITY_ID_3 = DataTracker.registerData(WitherEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final List<TrackedData<Integer>> TRACKED_ENTITY_IDS = ImmutableList.of(TRACKED_ENTITY_ID_1, TRACKED_ENTITY_ID_2, TRACKED_ENTITY_ID_3);
     private static final TrackedData<Integer> INVUL_TIMER = DataTracker.registerData(WitherEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TargetPredicate HEAD_TARGET_PREDICATE = new TargetPredicate().setBaseMaxDistance(20.0);
     private final float[] sideHeadPitches = new float[2];
     private final float[] sideHeadYaws = new float[2];
     private final float[] prevSideHeadPitches = new float[2];
@@ -67,6 +66,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
         .setDarkenSky(true);
     private static final Predicate<LivingEntity> CAN_ATTACK_PREDICATE = livingEntity -> livingEntity.getGroup() != EntityGroup.UNDEAD
         && livingEntity.method_6102();
+    private static final TargetPredicate HEAD_TARGET_PREDICATE = new TargetPredicate().setBaseMaxDistance(20.0).setPredicate(CAN_ATTACK_PREDICATE);
 
     public WitherEntity(EntityType<? extends WitherEntity> entityType, World world) {
         super(entityType, world);
@@ -421,15 +421,15 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
         double k = d - g;
         double l = e - h;
         double m = f - j;
-        ExplodingWitherSkullEntity explodingWitherSkullEntity = new ExplodingWitherSkullEntity(this.world, this, k, l, m);
+        WitherSkullEntity witherSkullEntity = new WitherSkullEntity(this.world, this, k, l, m);
         if (bl) {
-            explodingWitherSkullEntity.setCharged(true);
+            witherSkullEntity.setCharged(true);
         }
 
-        explodingWitherSkullEntity.y = h;
-        explodingWitherSkullEntity.x = g;
-        explodingWitherSkullEntity.z = j;
-        this.world.spawnEntity(explodingWitherSkullEntity);
+        witherSkullEntity.y = h;
+        witherSkullEntity.x = g;
+        witherSkullEntity.z = j;
+        this.world.spawnEntity(witherSkullEntity);
     }
 
     @Override

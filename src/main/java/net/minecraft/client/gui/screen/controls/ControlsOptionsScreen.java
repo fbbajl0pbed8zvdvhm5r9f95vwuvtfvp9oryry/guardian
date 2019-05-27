@@ -38,7 +38,7 @@ public class ControlsOptionsScreen extends Screen {
                 150,
                 20,
                 I18n.translate("options.mouse_settings"),
-                buttonWidget -> this.minecraft.method_1507(new MouseOptionsScreen(this))
+                buttonWidget -> this.minecraft.openScreen(new MouseOptionsScreen(this))
             )
         );
         this.addButton(Option.AUTO_JUMP.createButton(this.minecraft.options, this.width / 2 - 155 + 160, 18, 150));
@@ -55,7 +55,7 @@ public class ControlsOptionsScreen extends Screen {
         );
         this.addButton(
             new ButtonWidget(
-                this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("gui.done"), buttonWidget -> this.minecraft.method_1507(this.parent)
+                this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("gui.done"), buttonWidget -> this.minecraft.openScreen(this.parent)
             )
         );
     }

@@ -22,7 +22,7 @@ public class ArmorStandItem extends Item {
 
     @Override
     public ActionResult useOnBlock(ItemUsageContext itemUsageContext) {
-        Direction direction = itemUsageContext.getFacing();
+        Direction direction = itemUsageContext.getSide();
         if (direction == Direction.field_11033) {
             return ActionResult.field_5814;
         }
@@ -40,7 +40,7 @@ public class ArmorStandItem extends Item {
                 return ActionResult.field_5814;
             }
 
-            ItemStack itemStack = itemUsageContext.getItemStack();
+            ItemStack itemStack = itemUsageContext.getStack();
             if (!world.isClient) {
                 world.clearBlockState(blockPos, false);
                 world.clearBlockState(blockPos2, false);
@@ -55,7 +55,7 @@ public class ArmorStandItem extends Item {
                 );
             }
 
-            itemStack.subtractAmount(1);
+            itemStack.decrement(1);
             return ActionResult.field_5812;
         } else {
             return ActionResult.field_5814;

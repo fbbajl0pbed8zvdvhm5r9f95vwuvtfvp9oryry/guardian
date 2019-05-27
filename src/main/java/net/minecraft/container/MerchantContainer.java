@@ -2,11 +2,13 @@ package net.minecraft.container;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.village.SimpleTrader;
 import net.minecraft.village.Trader;
 import net.minecraft.village.TraderInventory;
@@ -106,6 +108,7 @@ public class MerchantContainer extends Container {
                 }
 
                 slot.onStackChanged(itemStack2, itemStack);
+                this.method_20595();
             } else if (i != 0 && i != 1) {
                 if (i >= 3 && i < 30) {
                     if (!this.insertItem(itemStack2, 30, 39, false)) {
@@ -124,7 +127,7 @@ public class MerchantContainer extends Container {
                 slot.markDirty();
             }
 
-            if (itemStack2.getAmount() == itemStack.getAmount()) {
+            if (itemStack2.getCount() == itemStack.getCount()) {
                 return ItemStack.EMPTY;
             }
 
@@ -132,6 +135,13 @@ public class MerchantContainer extends Container {
         }
 
         return itemStack;
+    }
+
+    private void method_20595() {
+        if (!this.trader.getTraderWorld().isClient) {
+            Entity entity = (Entity)this.trader;
+            this.trader.getTraderWorld().playSound(entity.x, entity.y, entity.z, this.trader.method_18010(), SoundCategory.field_15254, 1.0F, 1.0F, false);
+        }
     }
 
     @Override
@@ -191,14 +201,14 @@ public class MerchantContainer extends Container {
                 ItemStack itemStack2 = this.slotList.get(j).getStack();
                 if (!itemStack2.isEmpty() && this.equals(itemStack, itemStack2)) {
                     ItemStack itemStack3 = this.traderInventory.getInvStack(i);
-                    int k = itemStack3.isEmpty() ? 0 : itemStack3.getAmount();
-                    int l = Math.min(64 - k, itemStack2.getAmount());
+                    int k = itemStack3.isEmpty() ? 0 : itemStack3.getCount();
+                    int l = Math.min(itemStack.getMaxCount() - k, itemStack2.getCount());
                     ItemStack itemStack4 = itemStack2.copy();
                     int m = k + l;
-                    itemStack2.subtractAmount(l);
-                    itemStack4.setAmount(m);
+                    itemStack2.decrement(l);
+                    itemStack4.setCount(m);
                     this.traderInventory.setInvStack(i, itemStack4);
-                    if (m >= 64) {
+                    if (m >= itemStack.getMaxCount()) {
                         break;
                     }
                 }
@@ -210,13 +220,13 @@ public class MerchantContainer extends Container {
         return itemStack.getItem() == itemStack2.getItem() && ItemStack.areTagsEqual(itemStack, itemStack2);
     }
 
-    public TraderOfferList getRecipes() {
-        return this.trader.getOffers();
-    }
-
     @Environment(EnvType.CLIENT)
     public void setOffers(TraderOfferList traderOfferList) {
         this.trader.setOffersFromServer(traderOfferList);
+    }
+
+    public TraderOfferList getRecipes() {
+        return this.trader.getOffers();
     }
 
     @Environment(EnvType.CLIENT)

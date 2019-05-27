@@ -162,7 +162,8 @@ public abstract class Feature<FC extends FeatureConfig> {
         "decorated_flower", new DecoratedFlowerFeature(DecoratedFeatureConfig::deserialize)
     );
     public static final Feature<DefaultFeatureConfig> field_17004 = register(
-        "sweet_berry_bush", new WildCropFeature(DefaultFeatureConfig::deserialize, Blocks.field_16999.getDefaultState().with(SweetBerryBushBlock.AGE, 3))
+        "sweet_berry_bush",
+        new WildCropFeature(DefaultFeatureConfig::deserialize, Blocks.field_16999.getDefaultState().with(SweetBerryBushBlock.field_17000, 3))
     );
     public static final Feature<FillLayerFeatureConfig> field_19201 = register("fill_layer", new FillLayerFeature(FillLayerFeatureConfig::deserialize));
     public static final BonusChestFeature BONUS_CHEST = register("bonus_chest", new BonusChestFeature(DefaultFeatureConfig::deserialize));

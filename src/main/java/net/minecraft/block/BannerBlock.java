@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityContext;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.state.StateFactory;
-import net.minecraft.state.property.IntegerProperty;
+import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
@@ -21,13 +21,13 @@ import net.minecraft.world.IWorld;
 import net.minecraft.world.ViewableWorld;
 
 public class BannerBlock extends AbstractBannerBlock {
-    public static final IntegerProperty ROTATION = Properties.ROTATION_16;
+    public static final IntProperty field_9924 = Properties.field_12532;
     private static final Map<DyeColor, Block> COLORED_BANNERS = Maps.newHashMap();
     private static final VoxelShape SHAPE = Block.createCuboidShape(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);
 
     public BannerBlock(DyeColor dyeColor, Block.Settings settings) {
         super(dyeColor, settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(ROTATION, 0));
+        this.setDefaultState(this.stateFactory.getDefaultState().with(field_9924, 0));
         COLORED_BANNERS.put(dyeColor, this);
     }
 
@@ -43,7 +43,7 @@ public class BannerBlock extends AbstractBannerBlock {
 
     @Override
     public BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
-        return this.getDefaultState().with(ROTATION, MathHelper.floor((180.0F + itemPlacementContext.getPlayerYaw()) * 16.0F / 360.0F + 0.5) & 15);
+        return this.getDefaultState().with(field_9924, MathHelper.floor((180.0F + itemPlacementContext.getPlayerYaw()) * 16.0F / 360.0F + 0.5) & 15);
     }
 
     @Override
@@ -57,17 +57,17 @@ public class BannerBlock extends AbstractBannerBlock {
 
     @Override
     public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
-        return blockState.with(ROTATION, blockRotation.rotate(blockState.get(ROTATION), 16));
+        return blockState.with(field_9924, blockRotation.rotate(blockState.get(field_9924), 16));
     }
 
     @Override
     public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
-        return blockState.with(ROTATION, blockMirror.mirror(blockState.get(ROTATION), 16));
+        return blockState.with(field_9924, blockMirror.mirror(blockState.get(field_9924), 16));
     }
 
     @Override
     protected void appendProperties(StateFactory.Builder<Block, BlockState> builder) {
-        builder.add(ROTATION);
+        builder.add(field_9924);
     }
 
     @Environment(EnvType.CLIENT)

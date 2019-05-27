@@ -8,7 +8,7 @@ import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.state.StateFactory;
 import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.IntegerProperty;
+import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
@@ -20,11 +20,13 @@ import net.minecraft.world.World;
 
 public class RepeaterBlock extends AbstractRedstoneGateBlock {
     public static final BooleanProperty LOCKED = Properties.LOCKED;
-    public static final IntegerProperty DELAY = Properties.DELAY;
+    public static final IntProperty field_11451 = Properties.field_12494;
 
     protected RepeaterBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(FACING, Direction.field_11043).with(DELAY, 1).with(LOCKED, false).with(POWERED, false));
+        this.setDefaultState(
+            this.stateFactory.getDefaultState().with(FACING, Direction.field_11043).with(field_11451, 1).with(LOCKED, false).with(POWERED, false)
+        );
     }
 
     @Override
@@ -33,13 +35,13 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
             return false;
         }
 
-        world.setBlockState(blockPos, blockState.cycle(DELAY), 3);
+        world.setBlockState(blockPos, blockState.cycle(field_11451), 3);
         return true;
     }
 
     @Override
     protected int getUpdateDelayInternal(BlockState blockState) {
-        return blockState.get(DELAY) * 2;
+        return blockState.get(field_11451) * 2;
     }
 
     @Override
@@ -77,7 +79,7 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
             double f = blockPos.getZ() + 0.5F + (random.nextFloat() - 0.5F) * 0.2;
             float g = -5.0F;
             if (random.nextBoolean()) {
-                g = blockState.get(DELAY) * 2 - 1;
+                g = blockState.get(field_11451) * 2 - 1;
             }
 
             g /= 16.0F;
@@ -89,7 +91,7 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
 
     @Override
     protected void appendProperties(StateFactory.Builder<Block, BlockState> builder) {
-        builder.add(FACING, DELAY, LOCKED, POWERED);
+        builder.add(FACING, field_11451, LOCKED, POWERED);
     }
 }
 

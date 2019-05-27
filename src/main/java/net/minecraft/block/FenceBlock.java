@@ -49,7 +49,7 @@ public class FenceBlock extends HorizontalConnectedBlock {
     @Override
     public boolean activate(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, Hand hand, BlockHitResult blockHitResult) {
         if (!world.isClient) {
-            return LeadItem.attachNearbyEntities(playerEntity, world, blockPos);
+            return LeadItem.attachHeldMobsToBlock(playerEntity, world, blockPos);
         }
 
         ItemStack itemStack = playerEntity.getStackInHand(hand);

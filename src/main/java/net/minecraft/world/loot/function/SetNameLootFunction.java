@@ -45,7 +45,7 @@ public class SetNameLootFunction extends ConditionalLootFunction {
                 ServerCommandSource serverCommandSource = entity.getCommandSource().withLevel(2);
                 return component -> {
                     try {
-                        return Components.resolveAndStyle(serverCommandSource, component, entity);
+                        return Components.resolveAndStyle(serverCommandSource, component, entity, 0);
                     } catch (CommandSyntaxException commandSyntaxException) {
                         LOGGER.warn("Failed to resolve text component", commandSyntaxException);
                         return component;
@@ -60,7 +60,7 @@ public class SetNameLootFunction extends ConditionalLootFunction {
     @Override
     public ItemStack process(ItemStack itemStack, LootContext lootContext) {
         if (this.name != null) {
-            itemStack.setDisplayName(applySourceEntity(lootContext, this.entity).apply(this.name));
+            itemStack.setCustomName(applySourceEntity(lootContext, this.entity).apply(this.name));
         }
 
         return itemStack;

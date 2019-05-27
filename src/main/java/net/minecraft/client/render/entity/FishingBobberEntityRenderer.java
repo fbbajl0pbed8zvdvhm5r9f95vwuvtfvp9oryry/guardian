@@ -8,7 +8,7 @@ import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.FishHookEntity;
+import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.AbsoluteHand;
@@ -17,21 +17,21 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class FishHookEntityRenderer extends EntityRenderer<FishHookEntity> {
+public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEntity> {
     private static final Identifier SKIN = new Identifier("textures/entity/fishing_hook.png");
 
-    public FishHookEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+    public FishingBobberEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);
     }
 
-    public void method_3974(FishHookEntity fishHookEntity, double d, double e, double f, float g, float h) {
-        PlayerEntity playerEntity = fishHookEntity.getOwner();
+    public void method_3974(FishingBobberEntity fishingBobberEntity, double d, double e, double f, float g, float h) {
+        PlayerEntity playerEntity = fishingBobberEntity.getOwner();
         if (playerEntity != null && !this.renderOutlines) {
             GlStateManager.pushMatrix();
             GlStateManager.translatef((float)d, (float)e, (float)f);
             GlStateManager.enableRescaleNormal();
             GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-            this.bindEntityTexture(fishHookEntity);
+            this.bindEntityTexture(fishingBobberEntity);
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
             float i = 1.0F;
@@ -41,7 +41,7 @@ public class FishHookEntityRenderer extends EntityRenderer<FishHookEntity> {
             GlStateManager.rotatef((this.renderManager.gameOptions.perspective == 2 ? -1 : 1) * -this.renderManager.cameraPitch, 1.0F, 0.0F, 0.0F);
             if (this.renderOutlines) {
                 GlStateManager.enableColorMaterial();
-                GlStateManager.setupSolidRenderingTextureCombine(this.getOutlineColor(fishHookEntity));
+                GlStateManager.setupSolidRenderingTextureCombine(this.getOutlineColor(fishingBobberEntity));
             }
 
             bufferBuilder.begin(7, VertexFormats.POSITION_UV_NORMAL);
@@ -94,9 +94,9 @@ public class FishHookEntityRenderer extends EntityRenderer<FishHookEntity> {
                 bb = playerEntity.isInSneakingPose() ? -0.1875 : 0.0;
             }
 
-            double cb = MathHelper.lerp(h, fishHookEntity.prevX, fishHookEntity.x);
-            double db = MathHelper.lerp(h, fishHookEntity.prevY, fishHookEntity.y) + 0.25;
-            double eb = MathHelper.lerp(h, fishHookEntity.prevZ, fishHookEntity.z);
+            double cb = MathHelper.lerp(h, fishingBobberEntity.prevX, fishingBobberEntity.x);
+            double db = MathHelper.lerp(h, fishingBobberEntity.prevY, fishingBobberEntity.y) + 0.25;
+            double eb = MathHelper.lerp(h, fishingBobberEntity.prevZ, fishingBobberEntity.z);
             double fb = (float)(y - cb);
             double gb = (float)(z - db) + bb;
             double hb = (float)(ab - eb);
@@ -113,11 +113,11 @@ public class FishHookEntityRenderer extends EntityRenderer<FishHookEntity> {
             tessellator.draw();
             GlStateManager.enableLighting();
             GlStateManager.enableTexture();
-            super.render(fishHookEntity, d, e, f, g, h);
+            super.render(fishingBobberEntity, d, e, f, g, h);
         }
     }
 
-    protected Identifier method_3975(FishHookEntity fishHookEntity) {
+    protected Identifier method_3975(FishingBobberEntity fishingBobberEntity) {
         return SKIN;
     }
 }

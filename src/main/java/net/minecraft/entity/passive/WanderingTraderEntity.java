@@ -107,7 +107,7 @@ public class WanderingTraderEntity extends AbstractTraderEntity {
         ItemStack itemStack = playerEntity.getStackInHand(hand);
         boolean bl = itemStack.getItem() == Items.field_8448;
         if (bl) {
-            itemStack.interactWithEntity(playerEntity, this, hand);
+            itemStack.useOnEntity(playerEntity, this, hand);
             return true;
         }
 
@@ -210,7 +210,7 @@ public class WanderingTraderEntity extends AbstractTraderEntity {
     }
 
     @Override
-    protected SoundEvent getYesSound() {
+    public SoundEvent method_18010() {
         return SoundEvents.field_17752;
     }
 

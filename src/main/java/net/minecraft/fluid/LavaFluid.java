@@ -148,7 +148,7 @@ public abstract class LavaFluid extends BaseFluid {
 
     @Override
     public BlockState toBlockState(FluidState fluidState) {
-        return Blocks.field_10164.getDefaultState().with(FluidBlock.LEVEL, method_15741(fluidState));
+        return Blocks.field_10164.getDefaultState().with(FluidBlock.field_11278, method_15741(fluidState));
     }
 
     @Override

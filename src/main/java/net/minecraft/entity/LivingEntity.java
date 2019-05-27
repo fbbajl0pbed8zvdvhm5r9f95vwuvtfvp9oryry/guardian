@@ -265,6 +265,10 @@ public abstract class LivingEntity extends Entity {
     @Override
     public void baseTick() {
         this.lastHandSwingProgress = this.handSwingProgress;
+        if (this.field_5953) {
+            this.getSleepingPosition().ifPresent(this::setPositionInBed);
+        }
+
         super.baseTick();
         this.world.getProfiler().push("livingEntityBaseTick");
         boolean bl = this instanceof PlayerEntity;
@@ -585,8 +589,10 @@ public abstract class LivingEntity extends Entity {
         if (compoundTag.containsKey("SleepingX", 99) && compoundTag.containsKey("SleepingY", 99) && compoundTag.containsKey("SleepingZ", 99)) {
             BlockPos blockPos = new BlockPos(compoundTag.getInt("SleepingX"), compoundTag.getInt("SleepingY"), compoundTag.getInt("SleepingZ"));
             this.setSleepingPosition(blockPos);
-            this.setPositionInBed(blockPos);
             this.dataTracker.set(POSE, EntityPose.field_18078);
+            if (!this.field_5953) {
+                this.setPositionInBed(blockPos);
+            }
         }
 
         if (compoundTag.containsKey("Brain", 10)) {
@@ -862,7 +868,7 @@ public abstract class LivingEntity extends Entity {
         float g = f;
         if ((damageSource == DamageSource.ANVIL || damageSource == DamageSource.FALLING_BLOCK) && !this.getEquippedStack(EquipmentSlot.field_6169).isEmpty()) {
             this.getEquippedStack(EquipmentSlot.field_6169)
-                .applyDamage(
+                .damage(
                     (int)(f * 4.0F + this.random.nextFloat() * f * 2.0F),
                     this,
                     livingEntityx -> livingEntityx.sendEquipmentBreakStatus(EquipmentSlot.field_6169)
@@ -1019,7 +1025,7 @@ public abstract class LivingEntity extends Entity {
             ItemStack itemStack2 = this.getStackInHand(hand);
             if (itemStack2.getItem() == Items.field_8288) {
                 itemStack = itemStack2.copy();
-                itemStack2.subtractAmount(1);
+                itemStack2.decrement(1);
                 break;
             }
         }
@@ -2000,7 +2006,7 @@ public abstract class LivingEntity extends Entity {
                 }
 
                 ItemStack itemStack4 = this.getEquippedStack(equipmentSlot);
-                if (!ItemStack.areEqual(itemStack4, itemStack)) {
+                if (!ItemStack.areEqualIgnoreDamage(itemStack4, itemStack)) {
                     ((ServerWorld)this.world)
                         .method_14178()
                         .sendToOtherNearbyPlayers(this, new EntityEquipmentUpdateS2CPacket(this.getEntityId(), equipmentSlot, itemStack4));
@@ -2238,7 +2244,7 @@ public abstract class LivingEntity extends Entity {
             if (itemStack.getItem() == Items.field_8833 && ElytraItem.isUsable(itemStack)) {
                 bl = true;
                 if (!this.world.isClient && (this.field_6239 + 1) % 20 == 0) {
-                    itemStack.applyDamage(1, this, livingEntity -> livingEntity.sendEquipmentBreakStatus(EquipmentSlot.field_6174));
+                    itemStack.damage(1, this, livingEntity -> livingEntity.sendEquipmentBreakStatus(EquipmentSlot.field_6174));
                 }
             } else {
                 bl = false;
@@ -2462,12 +2468,12 @@ public abstract class LivingEntity extends Entity {
     protected void method_6076() {
         if (this.isUsingItem()) {
             if (this.getStackInHand(this.getActiveHand()) == this.activeItemStack) {
-                this.activeItemStack.method_7949(this.world, this, this.getItemUseTimeLeft());
+                this.activeItemStack.usageTick(this.world, this, this.getItemUseTimeLeft());
                 if (this.getItemUseTimeLeft() <= 25 && this.getItemUseTimeLeft() % 4 == 0) {
                     this.spawnConsumptionEffects(this.activeItemStack, 5);
                 }
 
-                if (--this.itemUseTimeLeft == 0 && !this.world.isClient && !this.activeItemStack.method_7967()) {
+                if (--this.itemUseTimeLeft == 0 && !this.world.isClient && !this.activeItemStack.isUsedOnRelease()) {
                     this.method_6040();
                 }
             } else {
@@ -2569,7 +2575,7 @@ public abstract class LivingEntity extends Entity {
     protected void method_6040() {
         if (!this.activeItemStack.isEmpty() && this.isUsingItem()) {
             this.spawnConsumptionEffects(this.activeItemStack, 16);
-            this.setStackInHand(this.getActiveHand(), this.activeItemStack.onItemFinishedUsing(this.world, this));
+            this.setStackInHand(this.getActiveHand(), this.activeItemStack.finishUsing(this.world, this));
             this.clearActiveItem();
         }
     }
@@ -2588,8 +2594,8 @@ public abstract class LivingEntity extends Entity {
 
     public void stopUsingItem() {
         if (!this.activeItemStack.isEmpty()) {
-            this.activeItemStack.onItemStopUsing(this.world, this, this.getItemUseTimeLeft());
-            if (this.activeItemStack.method_7967()) {
+            this.activeItemStack.onStoppedUsing(this.world, this, this.getItemUseTimeLeft());
+            if (this.activeItemStack.isUsedOnRelease()) {
                 this.method_6076();
             }
         }
@@ -2800,7 +2806,7 @@ public abstract class LivingEntity extends Entity {
                 1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.4F
             );
             this.applyFoodEffects(itemStack, world, this);
-            itemStack.subtractAmount(1);
+            itemStack.decrement(1);
         }
 
         return itemStack;
@@ -2809,7 +2815,7 @@ public abstract class LivingEntity extends Entity {
     private void applyFoodEffects(ItemStack itemStack, World world, LivingEntity livingEntity) {
         Item item = itemStack.getItem();
         if (item.isFood()) {
-            for (Pair<StatusEffectInstance, Float> pair : item.getFoodSetting().getStatusEffectChances()) {
+            for (Pair<StatusEffectInstance, Float> pair : item.getFoodComponent().getStatusEffects()) {
                 if (!world.isClient && pair.getLeft() != null && world.random.nextFloat() < pair.getRight()) {
                     livingEntity.addPotionEffect(new StatusEffectInstance(pair.getLeft()));
                 }

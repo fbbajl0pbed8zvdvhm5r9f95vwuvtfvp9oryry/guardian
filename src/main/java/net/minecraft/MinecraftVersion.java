@@ -26,13 +26,13 @@ public class MinecraftVersion implements GameVersion {
 
     public MinecraftVersion() {
         this.id = UUID.randomUUID().toString().replaceAll("-", "");
-        this.name = "1.14.1";
+        this.name = "1.14.2";
         this.stable = true;
-        this.worldVersion = 1957;
-        this.protocolVersion = 480;
+        this.worldVersion = 1963;
+        this.protocolVersion = 485;
         this.packVersion = 4;
         this.buildTime = new Date();
-        this.releaseTarget = "1.14.1";
+        this.releaseTarget = "1.14.2";
     }
 
     protected MinecraftVersion(JsonObject jsonObject) {

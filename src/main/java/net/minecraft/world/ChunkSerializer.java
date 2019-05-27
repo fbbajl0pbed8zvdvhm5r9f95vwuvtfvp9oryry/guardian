@@ -96,6 +96,9 @@ public class ChunkSerializer {
         boolean bl2 = serverWorld.getDimension().hasSkyLight();
         ChunkManager chunkManager = serverWorld.method_14178();
         LightingProvider lightingProvider = chunkManager.getLightingProvider();
+        if (bl) {
+            lightingProvider.method_20601(chunkPos, true);
+        }
 
         for (int l = 0; l < listTag.size(); l++) {
             CompoundTag compoundTag3 = listTag.getCompoundTag(l);
@@ -307,24 +310,9 @@ public class ChunkSerializer {
         ListTag listTag2 = new ListTag();
 
         for (BlockPos blockPos : chunk.getBlockEntityPositions()) {
-            BlockEntity blockEntity = chunk.getBlockEntity(blockPos);
-            if (blockEntity != null) {
-                CompoundTag compoundTag4 = new CompoundTag();
-                blockEntity.toTag(compoundTag4);
-                if (chunk.getStatus().getChunkType() == ChunkStatus.ChunkType.field_12807) {
-                    compoundTag4.putBoolean("keepPacked", false);
-                }
-
+            CompoundTag compoundTag4 = chunk.method_20598(blockPos);
+            if (compoundTag4 != null) {
                 listTag2.add(compoundTag4);
-            } else {
-                CompoundTag compoundTag5 = chunk.getBlockEntityTagAt(blockPos);
-                if (compoundTag5 != null) {
-                    if (chunk.getStatus().getChunkType() == ChunkStatus.ChunkType.field_12807) {
-                        compoundTag5.putBoolean("keepPacked", true);
-                    }
-
-                    listTag2.add(compoundTag5);
-                }
             }
         }
 
@@ -336,36 +324,24 @@ public class ChunkSerializer {
 
             for (int l = 0; l < worldChunk.getEntitySectionArray().length; l++) {
                 for (Entity entity : worldChunk.getEntitySectionArray()[l]) {
-                    CompoundTag compoundTag6 = new CompoundTag();
-                    if (entity.saveToTag(compoundTag6)) {
+                    CompoundTag compoundTag5 = new CompoundTag();
+                    if (entity.saveToTag(compoundTag5)) {
                         worldChunk.method_12232(true);
-                        listTag3.add(compoundTag6);
+                        listTag3.add(compoundTag5);
                     }
                 }
             }
         } else {
             ProtoChunk protoChunk = (ProtoChunk)chunk;
             listTag3.addAll(protoChunk.getEntities());
-
-            for (BlockPos blockPos2 : chunk.getBlockEntityPositions()) {
-                BlockEntity blockEntity2 = chunk.getBlockEntity(blockPos2);
-                if (blockEntity2 != null) {
-                    CompoundTag compoundTag7 = new CompoundTag();
-                    blockEntity2.toTag(compoundTag7);
-                    listTag2.add(compoundTag7);
-                } else {
-                    listTag2.add(chunk.getBlockEntityTagAt(blockPos2));
-                }
-            }
-
             compoundTag2.put("Lights", toNbt(protoChunk.getLightSourcesBySection()));
-            CompoundTag compoundTag8 = new CompoundTag();
+            CompoundTag compoundTag6 = new CompoundTag();
 
             for (GenerationStep.Carver carver : GenerationStep.Carver.values()) {
-                compoundTag8.putByteArray(carver.toString(), chunk.getCarvingMask(carver).toByteArray());
+                compoundTag6.putByteArray(carver.toString(), chunk.getCarvingMask(carver).toByteArray());
             }
 
-            compoundTag2.put("CarvingMasks", compoundTag8);
+            compoundTag2.put("CarvingMasks", compoundTag6);
         }
 
         compoundTag2.put("Entities", listTag3);
@@ -388,15 +364,15 @@ public class ChunkSerializer {
         }
 
         compoundTag2.put("PostProcessing", toNbt(chunk.getPostProcessingLists()));
-        CompoundTag compoundTag9 = new CompoundTag();
+        CompoundTag compoundTag7 = new CompoundTag();
 
         for (Entry<Heightmap.Type, Heightmap> entry : chunk.getHeightmaps()) {
             if (chunk.getStatus().isSurfaceGenerated().contains(entry.getKey())) {
-                compoundTag9.put(entry.getKey().getName(), new LongArrayTag(entry.getValue().asLongArray()));
+                compoundTag7.put(entry.getKey().getName(), new LongArrayTag(entry.getValue().asLongArray()));
             }
         }
 
-        compoundTag2.put("Heightmaps", compoundTag9);
+        compoundTag2.put("Heightmaps", compoundTag7);
         compoundTag2.put("Structures", writeStructures(chunkPos, chunk.getStructureStarts(), chunk.getStructureReferences()));
         return compoundTag;
     }

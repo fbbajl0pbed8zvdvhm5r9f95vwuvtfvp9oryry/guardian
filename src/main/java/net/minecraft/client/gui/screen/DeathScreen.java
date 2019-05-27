@@ -18,12 +18,12 @@ import net.minecraft.network.chat.TranslatableComponent;
 public class DeathScreen extends Screen {
     private int ticksSinceDeath;
     private final Component message;
-    private final boolean field_18974;
+    private final boolean isHardcore;
 
     public DeathScreen(@Nullable Component component, boolean bl) {
         super(new TranslatableComponent(bl ? "deathScreen.title.hardcore" : "deathScreen.title"));
         this.message = component;
-        this.field_18974 = bl;
+        this.isHardcore = bl;
     }
 
     @Override
@@ -31,7 +31,7 @@ public class DeathScreen extends Screen {
         this.ticksSinceDeath = 0;
         String string;
         String string2;
-        if (this.field_18974) {
+        if (this.isHardcore) {
             string = I18n.translate("deathScreen.spectate");
             string2 = I18n.translate("deathScreen." + (this.minecraft.isInSingleplayer() ? "deleteWorld" : "leaveServer"));
         } else {
@@ -41,7 +41,7 @@ public class DeathScreen extends Screen {
 
         this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 72, 200, 20, string, buttonWidgetx -> {
             this.minecraft.player.requestRespawn();
-            this.minecraft.method_1507(null);
+            this.minecraft.openScreen(null);
         }));
         ButtonWidget buttonWidget = this.addButton(
             new ButtonWidget(
@@ -51,8 +51,8 @@ public class DeathScreen extends Screen {
                 20,
                 string2,
                 buttonWidgetx -> {
-                    if (this.field_18974) {
-                        this.minecraft.method_1507(new TitleScreen());
+                    if (this.isHardcore) {
+                        this.minecraft.openScreen(new TitleScreen());
                     } else {
                         ConfirmScreen confirmScreen = new ConfirmScreen(
                             this::method_20373,
@@ -61,13 +61,13 @@ public class DeathScreen extends Screen {
                             I18n.translate("deathScreen.titleScreen"),
                             I18n.translate("deathScreen.respawn")
                         );
-                        this.minecraft.method_1507(confirmScreen);
+                        this.minecraft.openScreen(confirmScreen);
                         confirmScreen.disableButtons(20);
                     }
                 }
             )
         );
-        if (!this.field_18974 && this.minecraft.getSession() == null) {
+        if (!this.isHardcore && this.minecraft.getSession() == null) {
             buttonWidget.active = false;
         }
 
@@ -87,11 +87,11 @@ public class DeathScreen extends Screen {
                 this.minecraft.world.disconnect();
             }
 
-            this.minecraft.method_18096(new SaveLevelScreen(new TranslatableComponent("menu.savingLevel")));
-            this.minecraft.method_1507(new TitleScreen());
+            this.minecraft.disconnect(new SaveLevelScreen(new TranslatableComponent("menu.savingLevel")));
+            this.minecraft.openScreen(new TitleScreen());
         } else {
             this.minecraft.player.requestRespawn();
-            this.minecraft.method_1507(null);
+            this.minecraft.openScreen(null);
         }
     }
 

@@ -73,7 +73,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
     @Override
     public void tick() {
         if (!this.minecraft.interactionManager.hasCreativeInventory()) {
-            this.minecraft.method_1507(new InventoryScreen(this.minecraft.player));
+            this.minecraft.openScreen(new InventoryScreen(this.minecraft.player));
         } else if (this.searchBox != null) {
             this.searchBox.tick();
         }
@@ -116,7 +116,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                 if (slot == this.deleteItemSlot) {
                     this.minecraft.player.inventory.setCursorStack(ItemStack.EMPTY);
                 } else if (slotActionType == SlotActionType.field_7795 && slot != null && slot.hasStack()) {
-                    ItemStack itemStack = slot.takeStack(j == 0 ? 1 : slot.getStack().getMaxAmount());
+                    ItemStack itemStack = slot.takeStack(j == 0 ? 1 : slot.getStack().getMaxCount());
                     ItemStack itemStack2 = slot.getStack();
                     this.minecraft.player.dropItem(itemStack, true);
                     this.minecraft.interactionManager.dropCreativeStack(itemStack);
@@ -139,7 +139,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                 if (slotActionType == SlotActionType.field_7791) {
                     if (!itemStack4.isEmpty() && j >= 0 && j < 9) {
                         ItemStack itemStack5 = itemStack4.copy();
-                        itemStack5.setAmount(itemStack5.getMaxAmount());
+                        itemStack5.setCount(itemStack5.getMaxCount());
                         this.minecraft.player.inventory.setInvStack(j, itemStack5);
                         this.minecraft.player.playerContainer.sendContentUpdates();
                     }
@@ -150,7 +150,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                 if (slotActionType == SlotActionType.field_7796) {
                     if (playerInventory.getCursorStack().isEmpty() && slot.hasStack()) {
                         ItemStack itemStack6 = slot.getStack().copy();
-                        itemStack6.setAmount(itemStack6.getMaxAmount());
+                        itemStack6.setCount(itemStack6.getMaxCount());
                         playerInventory.setCursorStack(itemStack6);
                     }
 
@@ -160,7 +160,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                 if (slotActionType == SlotActionType.field_7795) {
                     if (!itemStack4.isEmpty()) {
                         ItemStack itemStack7 = itemStack4.copy();
-                        itemStack7.setAmount(j == 0 ? 1 : itemStack7.getMaxAmount());
+                        itemStack7.setCount(j == 0 ? 1 : itemStack7.getMaxCount());
                         this.minecraft.player.dropItem(itemStack7, true);
                         this.minecraft.interactionManager.dropCreativeStack(itemStack7);
                     }
@@ -170,27 +170,27 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
 
                 if (!itemStack3.isEmpty()
                     && !itemStack4.isEmpty()
-                    && itemStack3.isEqualIgnoreTags(itemStack4)
+                    && itemStack3.isItemEqualIgnoreDamage(itemStack4)
                     && ItemStack.areTagsEqual(itemStack3, itemStack4)) {
                     if (j == 0) {
                         if (bl) {
-                            itemStack3.setAmount(itemStack3.getMaxAmount());
-                        } else if (itemStack3.getAmount() < itemStack3.getMaxAmount()) {
-                            itemStack3.addAmount(1);
+                            itemStack3.setCount(itemStack3.getMaxCount());
+                        } else if (itemStack3.getCount() < itemStack3.getMaxCount()) {
+                            itemStack3.increment(1);
                         }
                     } else {
-                        itemStack3.subtractAmount(1);
+                        itemStack3.decrement(1);
                     }
                 } else if (!itemStack4.isEmpty() && itemStack3.isEmpty()) {
                     playerInventory.setCursorStack(itemStack4.copy());
                     itemStack3 = playerInventory.getCursorStack();
                     if (bl) {
-                        itemStack3.setAmount(itemStack3.getMaxAmount());
+                        itemStack3.setCount(itemStack3.getMaxCount());
                     }
                 } else if (j == 0) {
                     playerInventory.setCursorStack(ItemStack.EMPTY);
                 } else {
-                    playerInventory.getCursorStack().subtractAmount(1);
+                    playerInventory.getCursorStack().decrement(1);
                 }
             } else if (this.container != null) {
                 ItemStack itemStack8 = slot == null ? ItemStack.EMPTY : this.container.getSlot(slot.id).getStack();
@@ -207,7 +207,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                         this.minecraft.interactionManager.clickCreativeStack(itemStack8, m - this.container.slotList.size() + 9 + 36);
                     } else if (slotActionType == SlotActionType.field_7795 && !itemStack8.isEmpty()) {
                         ItemStack itemStack10 = itemStack8.copy();
-                        itemStack10.setAmount(j == 0 ? 1 : itemStack10.getMaxAmount());
+                        itemStack10.setCount(j == 0 ? 1 : itemStack10.getMaxCount());
                         this.minecraft.player.dropItem(itemStack10, true);
                         this.minecraft.interactionManager.dropCreativeStack(itemStack10);
                     }
@@ -249,7 +249,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
             this.field_2891 = new CreativeInventoryListener(this.minecraft);
             this.minecraft.player.playerContainer.addListener(this.field_2891);
         } else {
-            this.minecraft.method_1507(new InventoryScreen(this.minecraft.player));
+            this.minecraft.openScreen(new InventoryScreen(this.minecraft.player));
         }
     }
 
@@ -338,7 +338,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
         String string = this.searchBox.getText();
         if (string.isEmpty()) {
             for (Item item : Registry.ITEM) {
-                item.appendItemsForGroup(ItemGroup.SEARCH, this.container.itemList);
+                item.appendStacks(ItemGroup.SEARCH, this.container.itemList);
             }
         } else {
             Searchable<ItemStack> searchable;
@@ -440,10 +440,10 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                     for (int k = 0; k < 9; k++) {
                         if (k == j) {
                             ItemStack itemStack = new ItemStack(Items.field_8407);
-                            itemStack.getOrCreateSubCompoundTag("CustomCreativeLock");
+                            itemStack.getOrCreateSubTag("CustomCreativeLock");
                             String string = this.minecraft.options.keysHotbar[j].getLocalizedName();
                             String string2 = this.minecraft.options.keySaveToolbarActivator.getLocalizedName();
-                            itemStack.setDisplayName(new TranslatableComponent("inventory.hotbarInfo", string2, string));
+                            itemStack.setCustomName(new TranslatableComponent("inventory.hotbarInfo", string2, string));
                             this.container.itemList.add(itemStack);
                         } else {
                             this.container.itemList.add(ItemStack.EMPTY);
@@ -454,7 +454,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                 }
             }
         } else if (itemGroup != ItemGroup.SEARCH) {
-            itemGroup.appendItems(this.container.itemList);
+            itemGroup.appendStacks(this.container.itemList);
         }
 
         if (itemGroup == ItemGroup.INVENTORY) {
@@ -592,7 +592,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
     @Override
     protected void renderTooltip(ItemStack itemStack, int i, int j) {
         if (selectedTab == ItemGroup.SEARCH.getIndex()) {
-            List<Component> list = itemStack.getTooltipText(
+            List<Component> list = itemStack.getTooltip(
                 this.minecraft.player, this.minecraft.options.advancedItemTooltips ? TooltipContext.Default.field_8935 : TooltipContext.Default.field_8934
             );
             List<String> list2 = Lists.newArrayListWithCapacity(list.size());
@@ -602,7 +602,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
             }
 
             Item item = itemStack.getItem();
-            ItemGroup itemGroup = item.getItemGroup();
+            ItemGroup itemGroup = item.getGroup();
             if (itemGroup == null && item == Items.field_8598) {
                 Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack);
                 if (map.size() == 1) {
@@ -936,7 +936,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
 
         @Override
         public boolean canTakeItems(PlayerEntity playerEntity) {
-            return super.canTakeItems(playerEntity) && this.hasStack() ? this.getStack().getSubCompoundTag("CustomCreativeLock") == null : !this.hasStack();
+            return super.canTakeItems(playerEntity) && this.hasStack() ? this.getStack().getSubTag("CustomCreativeLock") == null : !this.hasStack();
         }
     }
 }

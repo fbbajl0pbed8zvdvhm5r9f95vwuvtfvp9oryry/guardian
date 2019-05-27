@@ -189,7 +189,7 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
                 return true;
             }
 
-            if (itemStack.interactWithEntity(playerEntity, this, hand)) {
+            if (itemStack.useOnEntity(playerEntity, this, hand)) {
                 return true;
             }
         }

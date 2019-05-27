@@ -52,12 +52,12 @@ public class GiveCommand {
             int j = i;
 
             while (j > 0) {
-                int k = Math.min(itemStackArgument.getItem().getMaxAmount(), j);
+                int k = Math.min(itemStackArgument.getItem().getMaxCount(), j);
                 j -= k;
                 ItemStack itemStack = itemStackArgument.createStack(k, false);
                 boolean bl = serverPlayerEntity.inventory.insertStack(itemStack);
                 if (bl && itemStack.isEmpty()) {
-                    itemStack.setAmount(1);
+                    itemStack.setCount(1);
                     ItemEntity itemEntity2 = serverPlayerEntity.dropItem(itemStack, false);
                     if (itemEntity2 != null) {
                         itemEntity2.method_6987();
@@ -88,13 +88,13 @@ public class GiveCommand {
         if (collection.size() == 1) {
             serverCommandSource.sendFeedback(
                 new TranslatableComponent(
-                    "commands.give.success.single", i, itemStackArgument.createStack(i, false).toTextComponent(), collection.iterator().next().getDisplayName()
+                    "commands.give.success.single", i, itemStackArgument.createStack(i, false).toHoverableText(), collection.iterator().next().getDisplayName()
                 ),
                 true
             );
         } else {
             serverCommandSource.sendFeedback(
-                new TranslatableComponent("commands.give.success.single", i, itemStackArgument.createStack(i, false).toTextComponent(), collection.size()),
+                new TranslatableComponent("commands.give.success.single", i, itemStackArgument.createStack(i, false).toHoverableText(), collection.size()),
                 true
             );
         }

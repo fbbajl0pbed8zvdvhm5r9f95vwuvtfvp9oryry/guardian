@@ -30,6 +30,7 @@ public abstract class LightStorage<M extends WorldNibbleStorage<M>> extends Sect
     protected final LongSet field_15802 = new LongOpenHashSet();
     protected final LongSet toNotify = new LongOpenHashSet();
     protected final Long2ObjectMap<ChunkNibbleArray> toUpdate = new Long2ObjectOpenHashMap<>();
+    private final LongSet field_19342 = new LongOpenHashSet();
     private final LongSet toRemove = new LongOpenHashSet();
     protected volatile boolean hasLightUpdates;
 
@@ -182,9 +183,16 @@ public abstract class LightStorage<M extends WorldNibbleStorage<M>> extends Sect
     protected void processUpdates(ChunkLightProvider<M, ?> chunkLightProvider, boolean bl, boolean bl2) {
         if (this.hasLightUpdates() || !this.toUpdate.isEmpty()) {
             for (long l : this.toRemove) {
-                this.toUpdate.remove(l);
                 this.removeChunkData(chunkLightProvider, l);
-                this.dataStorage.removeChunk(l);
+                ChunkNibbleArray chunkNibbleArray = this.toUpdate.remove(l);
+                ChunkNibbleArray chunkNibbleArray2 = this.dataStorage.removeChunk(l);
+                if (this.field_19342.contains(ChunkSectionPos.toLightStorageIndex(l))) {
+                    if (chunkNibbleArray != null) {
+                        this.toUpdate.put(l, chunkNibbleArray);
+                    } else if (chunkNibbleArray2 != null) {
+                        this.toUpdate.put(l, chunkNibbleArray2);
+                    }
+                }
             }
 
             this.dataStorage.clearCache();
@@ -199,10 +207,10 @@ public abstract class LightStorage<M extends WorldNibbleStorage<M>> extends Sect
             for (Entry<ChunkNibbleArray> entry : this.toUpdate.long2ObjectEntrySet()) {
                 long n = entry.getLongKey();
                 if (this.hasChunk(n)) {
-                    ChunkNibbleArray chunkNibbleArray = entry.getValue();
-                    if (this.dataStorage.getDataForChunk(n) != chunkNibbleArray) {
+                    ChunkNibbleArray chunkNibbleArray3 = entry.getValue();
+                    if (this.dataStorage.getDataForChunk(n) != chunkNibbleArray3) {
                         this.removeChunkData(chunkLightProvider, n);
-                        this.dataStorage.addForChunk(n, chunkNibbleArray);
+                        this.dataStorage.addForChunk(n, chunkNibbleArray3);
                         this.field_15802.add(n);
                     }
                 }
@@ -280,8 +288,20 @@ public abstract class LightStorage<M extends WorldNibbleStorage<M>> extends Sect
     protected void method_15535(long l, boolean bl) {
     }
 
-    protected void scheduleToUpdate(long l, ChunkNibbleArray chunkNibbleArray) {
-        this.toUpdate.put(l, chunkNibbleArray);
+    public void method_20600(long l, boolean bl) {
+        if (bl) {
+            this.field_19342.add(l);
+        } else {
+            this.field_19342.remove(l);
+        }
+    }
+
+    protected void scheduleToUpdate(long l, @Nullable ChunkNibbleArray chunkNibbleArray) {
+        if (chunkNibbleArray != null) {
+            this.toUpdate.put(l, chunkNibbleArray);
+        } else {
+            this.toUpdate.remove(l);
+        }
     }
 
     protected void scheduleChunkLightUpdate(long l, boolean bl) {

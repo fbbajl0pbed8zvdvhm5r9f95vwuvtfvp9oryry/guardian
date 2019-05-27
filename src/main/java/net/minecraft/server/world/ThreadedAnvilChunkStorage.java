@@ -2,6 +2,7 @@ package net.minecraft.server.world;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Either;
@@ -18,6 +19,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -104,6 +106,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
     private final File saveDir;
     private final PlayerChunkWatchingManager playerChunkWatchingManager = new PlayerChunkWatchingManager();
     private final Int2ObjectMap<ThreadedAnvilChunkStorage.EntityTracker> entityTrackers = new Int2ObjectOpenHashMap<>();
+    private final Queue<Runnable> field_19343 = Queues.newConcurrentLinkedQueue();
     private int watchDistance;
     private int viewDistance;
 
@@ -315,7 +318,6 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
 
     @Override
     public void close() throws IOException {
-        this.save(true);
         this.chunkTaskPrioritySystem.close();
         this.pointOfInterestStorage.close();
         super.close();
@@ -344,6 +346,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
                 }).filter(chunk -> chunk instanceof ReadOnlyChunk || chunk instanceof WorldChunk).filter(this::save).forEach(chunk -> mutableBoolean.setTrue());
             } while (mutableBoolean.isTrue());
 
+            this.method_20605(() -> true);
             LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", this.saveDir.getName());
         } else {
             this.chunkHolders.values().stream().filter(ChunkHolder::method_20384).forEach(chunkHolder -> {
@@ -362,21 +365,30 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         this.pointOfInterestStorage.tick(booleanSupplier);
         profiler.swap("chunk_unload");
         if (!this.world.isSavingDisabled()) {
-            LongIterator longIterator = this.unloadedChunks.iterator();
-
-            for (int i = 0; longIterator.hasNext() && (booleanSupplier.getAsBoolean() || i < 200 || this.unloadedChunks.size() > 2000); longIterator.remove()) {
-                long l = longIterator.nextLong();
-                ChunkHolder chunkHolder = this.currentChunkHolders.remove(l);
-                if (chunkHolder != null) {
-                    this.field_18807.put(l, chunkHolder);
-                    this.chunkHolderListDirty = true;
-                    i++;
-                    this.method_20458(l, chunkHolder);
-                }
-            }
+            this.method_20605(booleanSupplier);
         }
 
         profiler.pop();
+    }
+
+    private void method_20605(BooleanSupplier booleanSupplier) {
+        LongIterator longIterator = this.unloadedChunks.iterator();
+
+        for (int i = 0; longIterator.hasNext() && (booleanSupplier.getAsBoolean() || i < 200 || this.unloadedChunks.size() > 2000); longIterator.remove()) {
+            long l = longIterator.nextLong();
+            ChunkHolder chunkHolder = this.currentChunkHolders.remove(l);
+            if (chunkHolder != null) {
+                this.field_18807.put(l, chunkHolder);
+                this.chunkHolderListDirty = true;
+                i++;
+                this.method_20458(l, chunkHolder);
+            }
+        }
+
+        Runnable runnable;
+        while (booleanSupplier.getAsBoolean() && (runnable = this.field_19343.poll()) != null) {
+            runnable.run();
+        }
     }
 
     private void method_20458(long l, ChunkHolder chunkHolder) {
@@ -387,10 +399,13 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
                 this.method_20458(l, chunkHolder);
             } else {
                 if (this.field_18807.remove(l, chunkHolder) && chunk != null) {
+                    if (chunk instanceof WorldChunk) {
+                        ((WorldChunk)chunk).setLoadedToWorld(false);
+                    }
+
                     this.save(chunk);
                     if (this.field_18307.remove(l) && chunk instanceof WorldChunk) {
                         WorldChunk worldChunk = (WorldChunk)chunk;
-                        worldChunk.setLoadedToWorld(false);
                         this.world.unloadEntities(worldChunk);
                     }
 
@@ -399,52 +414,96 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
                     this.worldGenerationProgressListener.setChunkStatus(chunk.getPos(), null);
                 }
             }
-        }, this.mainThreadExecutor);
+        }, this.field_19343::add).whenComplete((void_, throwable) -> {
+            if (throwable != null) {
+                LOGGER.error("Failed to save chunk " + chunkHolder.getPos(), throwable);
+            }
+        });
     }
 
-    protected void updateHolderMap() {
-        if (this.chunkHolderListDirty) {
-            this.chunkHolders = this.currentChunkHolders.clone();
-            this.chunkHolderListDirty = false;
+    protected boolean updateHolderMap() {
+        if (!this.chunkHolderListDirty) {
+            return false;
         }
+
+        this.chunkHolders = this.currentChunkHolders.clone();
+        this.chunkHolderListDirty = false;
+        return true;
     }
 
     public CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> createChunkFuture(ChunkHolder chunkHolder, ChunkStatus chunkStatus) {
         ChunkPos chunkPos = chunkHolder.getPos();
         if (chunkStatus == ChunkStatus.field_12798) {
-            return CompletableFuture.supplyAsync(() -> {
-                try {
-                    CompoundTag compoundTag = this.getUpdatedChunkTag(chunkPos);
-                    if (compoundTag != null) {
-                        boolean bl = compoundTag.containsKey("Level", 10) && compoundTag.getCompound("Level").containsKey("Status", 8);
-                        if (bl) {
-                            Chunk chunk = ChunkSerializer.deserialize(this.world, this.structureManager, this.pointOfInterestStorage, chunkPos, compoundTag);
-                            chunk.setLastSaveTime(this.world.getTime());
-                            return Either.left(chunk);
-                        }
+            return this.method_20619(chunkPos);
+        }
 
-                        LOGGER.error("Chunk file at {} is missing level data, skipping", chunkPos);
-                    }
-                } catch (CrashException crashException) {
-                    Throwable throwable = crashException.getCause();
-                    if (!(throwable instanceof IOException)) {
-                        throw crashException;
-                    }
-
-                    LOGGER.error("Couldn't load chunk {}", chunkPos, throwable);
-                } catch (Exception exception) {
-                    LOGGER.error("Couldn't load chunk {}", chunkPos, exception);
+        CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture = chunkHolder.createFuture(chunkStatus.getPrevious(), this);
+        return completableFuture.thenComposeAsync(
+            either -> {
+                Optional<Chunk> optional = either.left();
+                if (!optional.isPresent()) {
+                    return CompletableFuture.completedFuture((Either<Chunk, ChunkHolder.Unloaded>)either);
                 }
 
-                return Either.left(new ProtoChunk(chunkPos, UpgradeData.NO_UPGRADE_DATA));
-            }, this.mainThreadExecutor);
-        }
+                if (chunkStatus == ChunkStatus.field_12805) {
+                    this.ticketManager
+                        .addTicketWithLevel(
+                            ChunkTicketType.field_19270, chunkPos, 33 + ChunkStatus.getTargetGenerationRadius(ChunkStatus.field_12795), chunkPos
+                        );
+                }
 
-        if (chunkStatus == ChunkStatus.field_12805) {
-            this.ticketManager
-                .addTicketWithLevel(ChunkTicketType.field_19270, chunkPos, 33 + ChunkStatus.getTargetGenerationRadius(ChunkStatus.field_12795), chunkPos);
-        }
+                Chunk chunk = optional.get();
+                if (chunk.getStatus().isAtLeast(chunkStatus)) {
+                    CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuturex;
+                    if (chunkStatus == ChunkStatus.field_12805) {
+                        completableFuturex = this.method_20617(chunkHolder, chunkStatus);
+                    } else {
+                        completableFuturex = chunkStatus.method_20612(
+                            this.world, this.structureManager, this.serverLightingProvider, chunkx -> this.convertToFullChunk(chunkHolder), chunk
+                        );
+                    }
 
+                    this.worldGenerationProgressListener.setChunkStatus(chunkPos, chunkStatus);
+                    return completableFuturex;
+                } else {
+                    return this.method_20617(chunkHolder, chunkStatus);
+                }
+            },
+            this.mainThreadExecutor
+        );
+    }
+
+    private CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> method_20619(ChunkPos chunkPos) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                CompoundTag compoundTag = this.getUpdatedChunkTag(chunkPos);
+                if (compoundTag != null) {
+                    boolean bl = compoundTag.containsKey("Level", 10) && compoundTag.getCompound("Level").containsKey("Status", 8);
+                    if (bl) {
+                        Chunk chunk = ChunkSerializer.deserialize(this.world, this.structureManager, this.pointOfInterestStorage, chunkPos, compoundTag);
+                        chunk.setLastSaveTime(this.world.getTime());
+                        return Either.left(chunk);
+                    }
+
+                    LOGGER.error("Chunk file at {} is missing level data, skipping", chunkPos);
+                }
+            } catch (CrashException crashException) {
+                Throwable throwable = crashException.getCause();
+                if (!(throwable instanceof IOException)) {
+                    throw crashException;
+                }
+
+                LOGGER.error("Couldn't load chunk {}", chunkPos, throwable);
+            } catch (Exception exception) {
+                LOGGER.error("Couldn't load chunk {}", chunkPos, exception);
+            }
+
+            return Either.left(new ProtoChunk(chunkPos, UpgradeData.NO_UPGRADE_DATA));
+        }, this.mainThreadExecutor);
+    }
+
+    private CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> method_20617(ChunkHolder chunkHolder, ChunkStatus chunkStatus) {
+        ChunkPos chunkPos = chunkHolder.getPos();
         CompletableFuture<Either<List<Chunk>, ChunkHolder.Unloaded>> completableFuture = this.createChunkRegionFuture(
             chunkPos, chunkStatus.getTaskMargin(), i -> this.getRequiredStatusForGeneration(chunkStatus, i)
         );
@@ -485,7 +544,9 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
             .method_18858(
                 SystemUtil.debugRunnable(
                     () -> this.ticketManager
-                        .method_20444(ChunkTicketType.field_19270, chunkPos, 33 + ChunkStatus.getTargetGenerationRadius(ChunkStatus.field_12795), chunkPos),
+                        .removeTicketWithLevel(
+                            ChunkTicketType.field_19270, chunkPos, 33 + ChunkStatus.getTargetGenerationRadius(ChunkStatus.field_12795), chunkPos
+                        ),
                     () -> "release light ticket " + chunkPos
                 )
             );
@@ -564,7 +625,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         return completableFuture2;
     }
 
-    public CompletableFuture<Either<WorldChunk, ChunkHolder.Unloaded>> method_20580(ChunkHolder chunkHolder) {
+    public CompletableFuture<Either<WorldChunk, ChunkHolder.Unloaded>> createBorderFuture(ChunkHolder chunkHolder) {
         return chunkHolder.createFuture(ChunkStatus.field_12803, this).thenApplyAsync(either -> either.mapLeft(chunk -> {
             WorldChunk worldChunk = (WorldChunk)chunk;
             worldChunk.method_20530();

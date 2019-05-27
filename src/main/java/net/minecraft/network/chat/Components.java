@@ -21,13 +21,18 @@ public class Components {
         }
     }
 
-    public static Component resolveAndStyle(@Nullable ServerCommandSource serverCommandSource, Component component, @Nullable Entity entity) throws CommandSyntaxException {
+    public static Component resolveAndStyle(@Nullable ServerCommandSource serverCommandSource, Component component, @Nullable Entity entity, int i) throws CommandSyntaxException {
+        if (i > 100) {
+            return component;
+        }
+
+        i++;
         Component component2 = component instanceof ComponentWithSelectors
-            ? ((ComponentWithSelectors)component).resolve(serverCommandSource, entity)
+            ? ((ComponentWithSelectors)component).resolve(serverCommandSource, entity, i)
             : component.copyShallow();
 
         for (Component component3 : component.getSiblings()) {
-            component2.append(resolveAndStyle(serverCommandSource, component3, entity));
+            component2.append(resolveAndStyle(serverCommandSource, component3, entity, i));
         }
 
         return style(component2, component.getStyle());

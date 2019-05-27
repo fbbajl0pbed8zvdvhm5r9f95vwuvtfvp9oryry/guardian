@@ -19,7 +19,7 @@ public class MinecartItem extends Item {
         private final ItemDispenserBehavior field_8898 = new ItemDispenserBehavior();
 
         @Override
-        public ItemStack dispenseStack(BlockPointer blockPointer, ItemStack itemStack) {
+        public ItemStack dispenseSilently(BlockPointer blockPointer, ItemStack itemStack) {
             Direction direction = blockPointer.getBlockState().get(DispenserBlock.FACING);
             World world = blockPointer.getWorld();
             double d = blockPointer.getX() + direction.getOffsetX() * 1.125;
@@ -54,12 +54,12 @@ public class MinecartItem extends Item {
             }
 
             AbstractMinecartEntity abstractMinecartEntity = AbstractMinecartEntity.create(world, d, e + g, f, ((MinecartItem)itemStack.getItem()).type);
-            if (itemStack.hasDisplayName()) {
-                abstractMinecartEntity.setCustomName(itemStack.getDisplayName());
+            if (itemStack.hasCustomName()) {
+                abstractMinecartEntity.setCustomName(itemStack.getCustomName());
             }
 
             world.spawnEntity(abstractMinecartEntity);
-            itemStack.subtractAmount(1);
+            itemStack.decrement(1);
             return itemStack;
         }
 
@@ -85,7 +85,7 @@ public class MinecartItem extends Item {
             return ActionResult.field_5814;
         }
 
-        ItemStack itemStack = itemUsageContext.getItemStack();
+        ItemStack itemStack = itemUsageContext.getStack();
         if (!world.isClient) {
             RailShape railShape = blockState.getBlock() instanceof AbstractRailBlock
                 ? blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty())
@@ -98,14 +98,14 @@ public class MinecartItem extends Item {
             AbstractMinecartEntity abstractMinecartEntity = AbstractMinecartEntity.create(
                 world, blockPos.getX() + 0.5, blockPos.getY() + 0.0625 + d, blockPos.getZ() + 0.5, this.type
             );
-            if (itemStack.hasDisplayName()) {
-                abstractMinecartEntity.setCustomName(itemStack.getDisplayName());
+            if (itemStack.hasCustomName()) {
+                abstractMinecartEntity.setCustomName(itemStack.getCustomName());
             }
 
             world.spawnEntity(abstractMinecartEntity);
         }
 
-        itemStack.subtractAmount(1);
+        itemStack.decrement(1);
         return ActionResult.field_5812;
     }
 }

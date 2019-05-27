@@ -65,7 +65,7 @@ public abstract class NbtComponent extends BaseComponent implements ComponentWit
     }
 
     @Override
-    public Component resolve(@Nullable ServerCommandSource serverCommandSource, @Nullable Entity entity) throws CommandSyntaxException {
+    public Component resolve(@Nullable ServerCommandSource serverCommandSource, @Nullable Entity entity, int i) throws CommandSyntaxException {
         if (serverCommandSource != null && this.parsedPath != null) {
             Stream<String> stream = this.resolve(serverCommandSource).flatMap(compoundTag -> {
                 try {
@@ -78,7 +78,7 @@ public abstract class NbtComponent extends BaseComponent implements ComponentWit
                 ? stream.flatMap(string -> {
                     try {
                         Component component = Component.Serializer.fromJsonString(string);
-                        return Stream.of(Components.resolveAndStyle(serverCommandSource, component, entity));
+                        return Stream.of(Components.resolveAndStyle(serverCommandSource, component, entity, i));
                     } catch (Exception exception) {
                         LOGGER.warn("Failed to parse component: " + string, exception);
                         return Stream.of();

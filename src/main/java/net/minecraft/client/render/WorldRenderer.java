@@ -2316,7 +2316,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                 }
                 break;
             case 2005:
-                BoneMealItem.playEffects(this.world, blockPos, j);
+                BoneMealItem.createParticles(this.world, blockPos, j);
                 break;
             case 2006:
                 for (int cc = 0; cc < 200; cc++) {

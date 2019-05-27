@@ -6,7 +6,6 @@ import com.google.common.cache.LoadingCache;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.Random;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -304,8 +303,7 @@ public class Block implements ItemConvertible {
 
     @Deprecated
     public boolean canReplace(BlockState blockState, ItemPlacementContext itemPlacementContext) {
-        return this.material.isReplaceable()
-            && (itemPlacementContext.getItemStack().isEmpty() || itemPlacementContext.getItemStack().getItem() != this.asItem());
+        return this.material.isReplaceable() && (itemPlacementContext.getStack().isEmpty() || itemPlacementContext.getStack().getItem() != this.asItem());
     }
 
     @Deprecated
@@ -327,7 +325,7 @@ public class Block implements ItemConvertible {
     }
 
     @Deprecated
-    public boolean isFullBoundsCubeForCulling(BlockState blockState) {
+    public boolean isOpaque(BlockState blockState) {
         return this.collidable && this.getRenderLayer() == BlockRenderLayer.field_9178;
     }
 
@@ -345,7 +343,7 @@ public class Block implements ItemConvertible {
             return false;
         }
 
-        if (blockState2.isFullBoundsCubeForCulling()) {
+        if (blockState2.isOpaque()) {
             Block.NeighborGroup neighborGroup = new Block.NeighborGroup(blockState, blockState2, direction);
             Object2ByteLinkedOpenHashMap<Block.NeighborGroup> object2ByteLinkedOpenHashMap = FACE_CULL_MAP.get();
             byte b = object2ByteLinkedOpenHashMap.getAndMoveToFirst(neighborGroup);
@@ -424,7 +422,7 @@ public class Block implements ItemConvertible {
 
     @Deprecated
     public final boolean isFullOpaque(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.isFullBoundsCubeForCulling() ? isShapeFullCube(blockState.method_11615(blockView, blockPos)) : false;
+        return blockState.isOpaque() ? isShapeFullCube(blockState.method_11615(blockView, blockPos)) : false;
     }
 
     public boolean isTranslucent(BlockState blockState, BlockView blockView, BlockPos blockPos) {
@@ -792,7 +790,7 @@ public class Block implements ItemConvertible {
     @Override
     public Item asItem() {
         if (this.cachedItem == null) {
-            this.cachedItem = Item.getItemFromBlock(this);
+            this.cachedItem = Item.fromBlock(this);
         }
 
         return this.cachedItem;
@@ -846,7 +844,9 @@ public class Block implements ItemConvertible {
 
         @Override
         public int hashCode() {
-            return Objects.hash(this.self, this.other, this.facing);
+            int i = this.self.hashCode();
+            i = 31 * i + this.other.hashCode();
+            return 31 * i + this.facing.hashCode();
         }
     }
 

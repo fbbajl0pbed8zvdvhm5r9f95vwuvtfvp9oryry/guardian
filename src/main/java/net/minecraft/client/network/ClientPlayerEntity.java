@@ -260,7 +260,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         PlayerActionC2SPacket.Action action = bl ? PlayerActionC2SPacket.Action.field_12970 : PlayerActionC2SPacket.Action.field_12975;
         this.networkHandler.sendPacket(new PlayerActionC2SPacket(action, BlockPos.ORIGIN, Direction.field_11033));
         this.inventory
-            .takeInvStack(this.inventory.selectedSlot, bl && !this.inventory.getMainHandStack().isEmpty() ? this.inventory.getMainHandStack().getAmount() : 1);
+            .takeInvStack(this.inventory.selectedSlot, bl && !this.inventory.getMainHandStack().isEmpty() ? this.inventory.getMainHandStack().getCount() : 1);
         return null;
     }
 
@@ -295,7 +295,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     public void closeScreen() {
         this.inventory.setCursorStack(ItemStack.EMPTY);
         super.closeContainer();
-        this.client.method_1507(null);
+        this.client.openScreen(null);
     }
 
     public void updateHealth(float f) {
@@ -537,34 +537,34 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     @Override
     public void openEditSignScreen(SignBlockEntity signBlockEntity) {
-        this.client.method_1507(new SignEditScreen(signBlockEntity));
+        this.client.openScreen(new SignEditScreen(signBlockEntity));
     }
 
     @Override
     public void openCommandBlockMinecartScreen(CommandBlockExecutor commandBlockExecutor) {
-        this.client.method_1507(new MinecartCommandBlockScreen(commandBlockExecutor));
+        this.client.openScreen(new MinecartCommandBlockScreen(commandBlockExecutor));
     }
 
     @Override
     public void openCommandBlockScreen(CommandBlockBlockEntity commandBlockBlockEntity) {
-        this.client.method_1507(new CommandBlockScreen(commandBlockBlockEntity));
+        this.client.openScreen(new CommandBlockScreen(commandBlockBlockEntity));
     }
 
     @Override
     public void openStructureBlockScreen(StructureBlockBlockEntity structureBlockBlockEntity) {
-        this.client.method_1507(new StructureBlockScreen(structureBlockBlockEntity));
+        this.client.openScreen(new StructureBlockScreen(structureBlockBlockEntity));
     }
 
     @Override
     public void openJigsawScreen(JigsawBlockEntity jigsawBlockEntity) {
-        this.client.method_1507(new JigsawBlockScreen(jigsawBlockEntity));
+        this.client.openScreen(new JigsawBlockScreen(jigsawBlockEntity));
     }
 
     @Override
     public void openEditBookScreen(ItemStack itemStack, Hand hand) {
         Item item = itemStack.getItem();
         if (item == Items.field_8674) {
-            this.client.method_1507(new BookEditScreen(this, itemStack, hand));
+            this.client.openScreen(new BookEditScreen(this, itemStack, hand));
         }
     }
 
@@ -589,7 +589,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     @Override
     public boolean isInSneakingPose() {
-        return !this.abilities.flying && this.wouldPoseNotCollide(EntityPose.field_18081)
+        return !this.abilities.flying && !this.isSwimming() && this.wouldPoseNotCollide(EntityPose.field_18081)
             ? this.isHoldingSneakKey() || !this.wouldPoseNotCollide(EntityPose.field_18076)
             : false;
     }
@@ -622,8 +622,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         this.updateNausea();
         boolean bl = this.input.jumping;
         boolean bl2 = this.input.sneaking;
-        float f = 0.8F;
-        boolean bl3 = this.input.movementForward >= 0.8F;
+        boolean bl3 = this.method_20623();
         boolean bl4 = this.isInSneakingPose() || this.shouldLeaveSwimmingPose();
         this.input.tick(bl4, this.isSpectator());
         this.client.getTutorialManager().onMovement(this.input);
@@ -652,7 +651,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         if ((this.onGround || this.isInWater())
             && !bl2
             && !bl3
-            && this.input.movementForward >= 0.8F
+            && this.method_20623()
             && !this.isSprinting()
             && bl6
             && !this.isUsingItem()
@@ -666,7 +665,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
         if (!this.isSprinting()
             && (!this.isInsideWater() || this.isInWater())
-            && this.input.movementForward >= 0.8F
+            && this.method_20623()
             && bl6
             && !this.isUsingItem()
             && !this.hasStatusEffect(StatusEffects.field_5919)
@@ -675,7 +674,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         }
 
         if (this.isSprinting()) {
-            boolean bl7 = this.input.movementForward < 0.8F || !bl6;
+            boolean bl7 = !this.input.method_20622() || !bl6;
             boolean bl8 = bl7 || this.horizontalCollision || this.isInsideWater() && !this.isInWater();
             if (this.isSwimming()) {
                 if (!this.onGround && !this.input.sneaking && bl7 || !this.isInsideWater()) {
@@ -778,12 +777,12 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     private void updateNausea() {
         this.lastNauseaStrength = this.nextNauseaStrength;
         if (this.inPortal) {
-            if (this.client.field_1755 != null && !this.client.field_1755.isPauseScreen()) {
-                if (this.client.field_1755 instanceof AbstractContainerScreen) {
+            if (this.client.currentScreen != null && !this.client.currentScreen.isPauseScreen()) {
+                if (this.client.currentScreen instanceof AbstractContainerScreen) {
                     this.closeContainer();
                 }
 
-                this.client.method_1507(null);
+                this.client.openScreen(null);
             }
 
             if (this.nextNauseaStrength == 0.0F) {
@@ -954,6 +953,11 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
                 }
             }
         }
+    }
+
+    private boolean method_20623() {
+        double d = 0.8;
+        return this.isInWater() ? this.input.method_20622() : this.input.movementForward >= 0.8;
     }
 
     public float method_3140() {

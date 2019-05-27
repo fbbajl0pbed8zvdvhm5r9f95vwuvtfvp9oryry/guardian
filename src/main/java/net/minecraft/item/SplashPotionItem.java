@@ -27,7 +27,7 @@ public class SplashPotionItem extends PotionItem {
             SoundEvents.field_14910,
             SoundCategory.PLAYERS,
             0.5F,
-            0.4F / (random.nextFloat() * 0.4F + 0.8F)
+            0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F)
         );
         if (!world.isClient) {
             ThrownPotionEntity thrownPotionEntity = new ThrownPotionEntity(world, playerEntity);

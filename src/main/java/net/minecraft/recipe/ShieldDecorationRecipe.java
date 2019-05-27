@@ -37,7 +37,7 @@ public class ShieldDecorationRecipe extends SpecialCraftingRecipe {
                         return false;
                     }
 
-                    if (itemStack3.getSubCompoundTag("BlockEntityTag") != null) {
+                    if (itemStack3.getSubTag("BlockEntityTag") != null) {
                         return false;
                     }
 
@@ -68,10 +68,10 @@ public class ShieldDecorationRecipe extends SpecialCraftingRecipe {
             return itemStack2;
         }
 
-        CompoundTag compoundTag = itemStack.getSubCompoundTag("BlockEntityTag");
+        CompoundTag compoundTag = itemStack.getSubTag("BlockEntityTag");
         CompoundTag compoundTag2 = compoundTag == null ? new CompoundTag() : compoundTag.method_10553();
         compoundTag2.putInt("Base", ((BannerItem)itemStack.getItem()).getColor().getId());
-        itemStack2.setChildTag("BlockEntityTag", compoundTag2);
+        itemStack2.putSubTag("BlockEntityTag", compoundTag2);
         return itemStack2;
     }
 

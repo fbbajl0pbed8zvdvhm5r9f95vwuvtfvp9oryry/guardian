@@ -58,6 +58,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandOutput;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ChunkTicketType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
@@ -80,6 +81,7 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BoundingBox;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
@@ -2210,6 +2212,15 @@ public abstract class Entity implements Nameable, CommandOutput {
         return this.dataTracker.get(NAME_VISIBLE);
     }
 
+    public final void method_20620(double d, double e, double f) {
+        if (this.world instanceof ServerWorld) {
+            ChunkPos chunkPos = new ChunkPos(new BlockPos(d, e, f));
+            ((ServerWorld)this.world).method_14178().addTicket(ChunkTicketType.field_19347, chunkPos, 0, this.getEntityId());
+            this.world.method_8497(chunkPos.x, chunkPos.z);
+            this.requestTeleport(d, e, f);
+        }
+    }
+
     public void requestTeleport(double d, double e, double f) {
         if (this.world instanceof ServerWorld) {
             this.field_5966 = true;
@@ -2218,15 +2229,15 @@ public abstract class Entity implements Nameable, CommandOutput {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldRenderName() {
-        return this.isCustomNameVisible();
-    }
-
     public void onTrackedDataSet(TrackedData<?> trackedData) {
         if (POSE.equals(trackedData)) {
             this.refreshSize();
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldRenderName() {
+        return this.isCustomNameVisible();
     }
 
     public void refreshSize() {
@@ -2285,17 +2296,17 @@ public abstract class Entity implements Nameable, CommandOutput {
         return this.boundingBox;
     }
 
+    @Environment(EnvType.CLIENT)
+    public BoundingBox getVisibilityBoundingBox() {
+        return this.getBoundingBox();
+    }
+
     protected BoundingBox method_20343(EntityPose entityPose) {
         EntitySize entitySize = this.getSize(entityPose);
         float f = entitySize.width / 2.0F;
         Vec3d vec3d = new Vec3d(this.x - f, this.y, this.z - f);
         Vec3d vec3d2 = new Vec3d(this.x + f, this.y + entitySize.height, this.z + f);
         return new BoundingBox(vec3d, vec3d2);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public BoundingBox getVisibilityBoundingBox() {
-        return this.getBoundingBox();
     }
 
     public void setBoundingBox(BoundingBox boundingBox) {
@@ -2306,13 +2317,13 @@ public abstract class Entity implements Nameable, CommandOutput {
         return entitySize.height * 0.85F;
     }
 
+    public final float getStandingEyeHeight() {
+        return this.standingEyeHeight;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getEyeHeight(EntityPose entityPose) {
         return this.getEyeHeight(entityPose, this.getSize(entityPose));
-    }
-
-    public final float getStandingEyeHeight() {
-        return this.standingEyeHeight;
     }
 
     public boolean equip(int i, ItemStack itemStack) {

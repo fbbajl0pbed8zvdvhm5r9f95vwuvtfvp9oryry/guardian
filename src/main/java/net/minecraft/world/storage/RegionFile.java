@@ -66,41 +66,37 @@ public class RegionFile implements AutoCloseable {
     }
 
     @Nullable
-    public synchronized DataInputStream getChunkDataInputStream(ChunkPos chunkPos) {
-        try {
-            int i = this.getOffset(chunkPos);
-            if (i == 0) {
+    public synchronized DataInputStream getChunkDataInputStream(ChunkPos chunkPos) throws IOException {
+        int i = this.getOffset(chunkPos);
+        if (i == 0) {
+            return null;
+        } else {
+            int j = i >> 8;
+            int k = i & 0xFF;
+            if (j + k > this.sectorFree.size()) {
                 return null;
             } else {
-                int j = i >> 8;
-                int k = i & 0xFF;
-                if (j + k > this.sectorFree.size()) {
+                this.file.seek(j * 4096);
+                int l = this.file.readInt();
+                if (l > 4096 * k) {
+                    return null;
+                } else if (l <= 0) {
                     return null;
                 } else {
-                    this.file.seek(j * 4096);
-                    int l = this.file.readInt();
-                    if (l > 4096 * k) {
-                        return null;
-                    } else if (l <= 0) {
-                        return null;
+                    byte b = this.file.readByte();
+                    if (b == 1) {
+                        byte[] bs = new byte[l - 1];
+                        this.file.read(bs);
+                        return new DataInputStream(new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(bs))));
+                    } else if (b == 2) {
+                        byte[] cs = new byte[l - 1];
+                        this.file.read(cs);
+                        return new DataInputStream(new BufferedInputStream(new InflaterInputStream(new ByteArrayInputStream(cs))));
                     } else {
-                        byte b = this.file.readByte();
-                        if (b == 1) {
-                            byte[] bs = new byte[l - 1];
-                            this.file.read(bs);
-                            return new DataInputStream(new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(bs))));
-                        } else if (b == 2) {
-                            byte[] cs = new byte[l - 1];
-                            this.file.read(cs);
-                            return new DataInputStream(new BufferedInputStream(new InflaterInputStream(new ByteArrayInputStream(cs))));
-                        } else {
-                            return null;
-                        }
+                        return null;
                     }
                 }
             }
-        } catch (IOException iOException) {
-            return null;
         }
     }
 
@@ -129,71 +125,67 @@ public class RegionFile implements AutoCloseable {
         return new DataOutputStream(new BufferedOutputStream(new DeflaterOutputStream(new RegionFile.ChunkBuffer(chunkPos))));
     }
 
-    protected synchronized void write(ChunkPos chunkPos, byte[] bs, int i) {
-        try {
-            int j = this.getOffset(chunkPos);
-            int k = j >> 8;
-            int l = j & 0xFF;
-            int m = (i + 5) / 4096 + 1;
-            if (m >= 256) {
-                throw new RuntimeException(String.format("Too big to save, %d > 1048576", i));
+    protected synchronized void write(ChunkPos chunkPos, byte[] bs, int i) throws IOException {
+        int j = this.getOffset(chunkPos);
+        int k = j >> 8;
+        int l = j & 0xFF;
+        int m = (i + 5) / 4096 + 1;
+        if (m >= 256) {
+            throw new RuntimeException(String.format("Too big to save, %d > 1048576", i));
+        }
+
+        if (k != 0 && l == m) {
+            this.write(k, bs, i);
+        } else {
+            for (int n = 0; n < l; n++) {
+                this.sectorFree.set(k + n, true);
             }
 
-            if (k != 0 && l == m) {
+            int o = this.sectorFree.indexOf(true);
+            int p = 0;
+            if (o != -1) {
+                for (int q = o; q < this.sectorFree.size(); q++) {
+                    if (p != 0) {
+                        if (this.sectorFree.get(q)) {
+                            p++;
+                        } else {
+                            p = 0;
+                        }
+                    } else if (this.sectorFree.get(q)) {
+                        o = q;
+                        p = 1;
+                    }
+
+                    if (p >= m) {
+                        break;
+                    }
+                }
+            }
+
+            if (p >= m) {
+                k = o;
+                this.setOffset(chunkPos, k << 8 | m);
+
+                for (int r = 0; r < m; r++) {
+                    this.sectorFree.set(k + r, false);
+                }
+
                 this.write(k, bs, i);
             } else {
-                for (int n = 0; n < l; n++) {
-                    this.sectorFree.set(k + n, true);
+                this.file.seek(this.file.length());
+                k = this.sectorFree.size();
+
+                for (int s = 0; s < m; s++) {
+                    this.file.write(EMPTY_SECTOR);
+                    this.sectorFree.add(false);
                 }
 
-                int o = this.sectorFree.indexOf(true);
-                int p = 0;
-                if (o != -1) {
-                    for (int q = o; q < this.sectorFree.size(); q++) {
-                        if (p != 0) {
-                            if (this.sectorFree.get(q)) {
-                                p++;
-                            } else {
-                                p = 0;
-                            }
-                        } else if (this.sectorFree.get(q)) {
-                            o = q;
-                            p = 1;
-                        }
-
-                        if (p >= m) {
-                            break;
-                        }
-                    }
-                }
-
-                if (p >= m) {
-                    k = o;
-                    this.setOffset(chunkPos, k << 8 | m);
-
-                    for (int r = 0; r < m; r++) {
-                        this.sectorFree.set(k + r, false);
-                    }
-
-                    this.write(k, bs, i);
-                } else {
-                    this.file.seek(this.file.length());
-                    k = this.sectorFree.size();
-
-                    for (int s = 0; s < m; s++) {
-                        this.file.write(EMPTY_SECTOR);
-                        this.sectorFree.add(false);
-                    }
-
-                    this.write(k, bs, i);
-                    this.setOffset(chunkPos, k << 8 | m);
-                }
+                this.write(k, bs, i);
+                this.setOffset(chunkPos, k << 8 | m);
             }
-
-            this.setTimestamp(chunkPos, (int)(SystemUtil.getEpochTimeMs() / 1000L));
-        } catch (IOException iOException) {
-            iOException.printStackTrace();
         }
+
+        this.setTimestamp(chunkPos, (int)(SystemUtil.getEpochTimeMs() / 1000L));
     }
 
     private void write(int i, byte[] bs, int j) throws IOException {
@@ -243,7 +235,7 @@ public class RegionFile implements AutoCloseable {
         }
 
         @Override
-        public void close() {
+        public void close() throws IOException {
             RegionFile.this.write(this.pos, this.buf, this.count);
         }
     }

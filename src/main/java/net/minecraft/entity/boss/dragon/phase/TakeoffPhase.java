@@ -18,7 +18,7 @@ public class TakeoffPhase extends AbstractPhase {
     }
 
     @Override
-    public void method_6855() {
+    public void serverTick() {
         if (!this.field_7056 && this.field_7054 != null) {
             BlockPos blockPos = this.dragon.world.getTopPosition(Heightmap.Type.field_13203, EndPortalFeature.ORIGIN);
             if (!blockPos.isWithinDistance(this.dragon.getPos(), 10.0)) {
@@ -53,22 +53,24 @@ public class TakeoffPhase extends AbstractPhase {
         }
 
         this.field_7054 = this.dragon.method_6833(i, j, null);
-        if (this.field_7054 != null) {
-            this.field_7054.next();
-            this.method_6859();
-        }
+        this.method_6859();
     }
 
     private void method_6859() {
-        Vec3d vec3d = this.field_7054.getCurrentPosition();
-        this.field_7054.next();
+        if (this.field_7054 != null) {
+            this.field_7054.next();
+            if (!this.field_7054.isFinished()) {
+                Vec3d vec3d = this.field_7054.getCurrentPosition();
+                this.field_7054.next();
 
-        double d;
-        do {
-            d = vec3d.y + this.dragon.getRand().nextFloat() * 20.0F;
-        } while (d < vec3d.y);
+                double d;
+                do {
+                    d = vec3d.y + this.dragon.getRand().nextFloat() * 20.0F;
+                } while (d < vec3d.y);
 
-        this.field_7055 = new Vec3d(vec3d.x, d, vec3d.z);
+                this.field_7055 = new Vec3d(vec3d.x, d, vec3d.z);
+            }
+        }
     }
 
     @Nullable

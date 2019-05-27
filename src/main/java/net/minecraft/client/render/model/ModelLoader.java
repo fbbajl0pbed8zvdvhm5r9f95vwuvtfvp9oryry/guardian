@@ -108,7 +108,7 @@ public class ModelLoader {
         JsonUnbakedModel.deserialize("{}"), jsonUnbakedModel -> jsonUnbakedModel.id = "block entity marker"
     );
     private static final StateFactory<Block, BlockState> ITEM_FRAME_STATE_FACTORY = new StateFactory.Builder<Block, BlockState>(Blocks.field_10124)
-        .add(BooleanProperty.create("map"))
+        .add(BooleanProperty.of("map"))
         .build(BlockState::new);
     private static final ItemModelGenerator ITEM_MODEL_GENERATOR = new ItemModelGenerator();
     private static final Map<Identifier, StateFactory<Block, BlockState>> STATIC_DEFINITIONS = ImmutableMap.of(
@@ -326,7 +326,7 @@ public class ModelLoader {
                         Map<BlockState, UnbakedModel> map3 = Maps.newIdentityHashMap();
                         UnbakedModel unbakedModel2;
                         if (modelVariantMap.hasMultipartModel()) {
-                            unbakedModel2 = modelVariantMap.getMultipartMdoel();
+                            unbakedModel2 = modelVariantMap.getMultipartModel();
                             immutableList.forEach(blockState -> {
                                 UnbakedModel var10000 = map3.put(blockState, unbakedModel2);
                             });

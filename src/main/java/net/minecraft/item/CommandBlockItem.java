@@ -12,9 +12,9 @@ public class CommandBlockItem extends BlockItem {
 
     @Nullable
     @Override
-    protected BlockState getBlockState(ItemPlacementContext itemPlacementContext) {
+    protected BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
         PlayerEntity playerEntity = itemPlacementContext.getPlayer();
-        return playerEntity != null && !playerEntity.isCreativeLevelTwoOp() ? null : super.getBlockState(itemPlacementContext);
+        return playerEntity != null && !playerEntity.isCreativeLevelTwoOp() ? null : super.getPlacementState(itemPlacementContext);
     }
 }
 

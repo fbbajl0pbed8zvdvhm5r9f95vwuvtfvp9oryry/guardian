@@ -114,7 +114,7 @@ public class ShulkerBoxBlock extends BlockWithEntity {
 
     @Override
     public BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
-        return this.getDefaultState().with(FACING, itemPlacementContext.getFacing());
+        return this.getDefaultState().with(FACING, itemPlacementContext.getSide());
     }
 
     @Override
@@ -127,11 +127,15 @@ public class ShulkerBoxBlock extends BlockWithEntity {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof ShulkerBoxBlockEntity) {
             ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
-            if (!world.isClient && playerEntity.isCreative()) {
+            if (!world.isClient && playerEntity.isCreative() && !shulkerBoxBlockEntity.isInvEmpty()) {
                 ItemStack itemStack = getItemStack(this.getColor());
                 CompoundTag compoundTag = shulkerBoxBlockEntity.serializeInventory(new CompoundTag());
                 if (!compoundTag.isEmpty()) {
-                    itemStack.setChildTag("BlockEntityTag", compoundTag);
+                    itemStack.putSubTag("BlockEntityTag", compoundTag);
+                }
+
+                if (shulkerBoxBlockEntity.hasCustomName()) {
+                    itemStack.setCustomName(shulkerBoxBlockEntity.getCustomName());
                 }
 
                 ItemEntity itemEntity = new ItemEntity(world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack);
@@ -162,10 +166,10 @@ public class ShulkerBoxBlock extends BlockWithEntity {
 
     @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        if (itemStack.hasDisplayName()) {
+        if (itemStack.hasCustomName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof ShulkerBoxBlockEntity) {
-                ((ShulkerBoxBlockEntity)blockEntity).setCustomName(itemStack.getDisplayName());
+                ((ShulkerBoxBlockEntity)blockEntity).setCustomName(itemStack.getCustomName());
             }
         }
     }
@@ -186,7 +190,7 @@ public class ShulkerBoxBlock extends BlockWithEntity {
     @Override
     public void buildTooltip(ItemStack itemStack, @Nullable BlockView blockView, List<Component> list, TooltipContext tooltipContext) {
         super.buildTooltip(itemStack, blockView, list, tooltipContext);
-        CompoundTag compoundTag = itemStack.getSubCompoundTag("BlockEntityTag");
+        CompoundTag compoundTag = itemStack.getSubTag("BlockEntityTag");
         if (compoundTag != null) {
             if (compoundTag.containsKey("LootTable", 8)) {
                 list.add(new TextComponent("???????"));
@@ -203,8 +207,8 @@ public class ShulkerBoxBlock extends BlockWithEntity {
                         j++;
                         if (i <= 4) {
                             i++;
-                            Component component = itemStack2.getDisplayName().copy();
-                            component.append(" x").append(String.valueOf(itemStack2.getAmount()));
+                            Component component = itemStack2.getCustomName().copy();
+                            component.append(" x").append(String.valueOf(itemStack2.getCount()));
                             list.add(component);
                         }
                     }
@@ -231,7 +235,7 @@ public class ShulkerBoxBlock extends BlockWithEntity {
     }
 
     @Override
-    public boolean isFullBoundsCubeForCulling(BlockState blockState) {
+    public boolean isOpaque(BlockState blockState) {
         return false;
     }
 
@@ -294,7 +298,7 @@ public class ShulkerBoxBlock extends BlockWithEntity {
         ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockView.getBlockEntity(blockPos);
         CompoundTag compoundTag = shulkerBoxBlockEntity.serializeInventory(new CompoundTag());
         if (!compoundTag.isEmpty()) {
-            itemStack.setChildTag("BlockEntityTag", compoundTag);
+            itemStack.putSubTag("BlockEntityTag", compoundTag);
         }
 
         return itemStack;

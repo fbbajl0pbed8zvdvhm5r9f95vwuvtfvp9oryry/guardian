@@ -80,15 +80,15 @@ public class ItemPredicate {
             return false;
         }
 
-        if (!this.count.test(itemStack.getAmount())) {
+        if (!this.count.test(itemStack.getCount())) {
             return false;
         }
 
-        if (!this.durability.isDummy() && !itemStack.hasDurability()) {
+        if (!this.durability.isDummy() && !itemStack.isDamageable()) {
             return false;
         }
 
-        if (!this.durability.test(itemStack.getDurability() - itemStack.getDamage())) {
+        if (!this.durability.test(itemStack.getMaxDamage() - itemStack.getDamage())) {
             return false;
         }
 

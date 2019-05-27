@@ -24,7 +24,8 @@ public class TellRawCommand {
                                                 Components.resolveAndStyle(
                                                     commandContext.getSource(),
                                                     ComponentArgumentType.getComponent(commandContext, "message"),
-                                                    serverPlayerEntity
+                                                    serverPlayerEntity,
+                                                    0
                                                 )
                                             );
                                             i++;

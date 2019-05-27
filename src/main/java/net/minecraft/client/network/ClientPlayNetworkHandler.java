@@ -56,7 +56,7 @@ import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.HorseScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.recipebook.RecipeBookProvider;
-import net.minecraft.client.gui.screen.recipebook.RecipeBookScreen;
+import net.minecraft.client.gui.screen.recipebook.RecipeBookWidget;
 import net.minecraft.client.gui.screen.recipebook.RecipeResultCollection;
 import net.minecraft.client.input.KeyboardInput;
 import net.minecraft.client.network.packet.AdvancementUpdateS2CPacket;
@@ -179,7 +179,7 @@ import net.minecraft.entity.FireworkEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.PrimedTntEntity;
+import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.attribute.AbstractEntityAttributeContainer;
 import net.minecraft.entity.attribute.ClampedEntityAttribute;
@@ -203,15 +203,15 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.DragonFireballEntity;
-import net.minecraft.entity.projectile.ExplodingWitherSkullEntity;
 import net.minecraft.entity.projectile.FireballEntity;
-import net.minecraft.entity.projectile.FishHookEntity;
+import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.entity.projectile.LlamaSpitEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.SpectralArrowEntity;
 import net.minecraft.entity.projectile.TridentEntity;
+import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.thrown.SnowballEntity;
 import net.minecraft.entity.thrown.ThrownEggEntity;
 import net.minecraft.entity.thrown.ThrownEnderpearlEntity;
@@ -224,8 +224,8 @@ import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
 import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
 import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
-import net.minecraft.entity.vehicle.MobSpawnerMinecartEntity;
-import net.minecraft.entity.vehicle.TNTMinecartEntity;
+import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
+import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.inventory.BasicInventory;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemGroup;
@@ -364,7 +364,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         this.client.interactionManager.copyAbilities(this.client.player);
         this.client.cameraEntity = this.client.player;
         this.client.player.dimension = gameJoinS2CPacket.getDimension();
-        this.client.method_1507(new DownloadingTerrainScreen());
+        this.client.openScreen(new DownloadingTerrainScreen());
         this.client.player.setEntityId(i);
         this.client.player.setReducedDebugInfo(gameJoinS2CPacket.hasReducedDebugInfo());
         this.client.interactionManager.setGameMode(gameJoinS2CPacket.getGameMode());
@@ -391,9 +391,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         } else if (entityType == EntityType.field_6080) {
             entity = new FurnaceMinecartEntity(this.world, d, e, f);
         } else if (entityType == EntityType.field_6053) {
-            entity = new TNTMinecartEntity(this.world, d, e, f);
+            entity = new TntMinecartEntity(this.world, d, e, f);
         } else if (entityType == EntityType.field_6142) {
-            entity = new MobSpawnerMinecartEntity(this.world, d, e, f);
+            entity = new SpawnerMinecartEntity(this.world, d, e, f);
         } else if (entityType == EntityType.field_6058) {
             entity = new HopperMinecartEntity(this.world, d, e, f);
         } else if (entityType == EntityType.field_6136) {
@@ -403,7 +403,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         } else if (entityType == EntityType.field_6103) {
             Entity entity8 = this.world.getEntityById(entitySpawnS2CPacket.getEntityData());
             if (entity8 instanceof PlayerEntity) {
-                entity = new FishHookEntity(this.world, (PlayerEntity)entity8, d, e, f);
+                entity = new FishingBobberEntity(this.world, (PlayerEntity)entity8, d, e, f);
             } else {
                 entity = null;
             }
@@ -454,7 +454,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 this.world, d, e, f, entitySpawnS2CPacket.getVelocityX(), entitySpawnS2CPacket.getVelocityY(), entitySpawnS2CPacket.getVelocityz()
             );
         } else if (entityType == EntityType.field_6130) {
-            entity = new ExplodingWitherSkullEntity(
+            entity = new WitherSkullEntity(
                 this.world, d, e, f, entitySpawnS2CPacket.getVelocityX(), entitySpawnS2CPacket.getVelocityY(), entitySpawnS2CPacket.getVelocityz()
             );
         } else if (entityType == EntityType.field_6100) {
@@ -472,7 +472,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         } else if (entityType == EntityType.field_6121) {
             entity = new BoatEntity(this.world, d, e, f);
         } else if (entityType == EntityType.field_6063) {
-            entity = new PrimedTntEntity(this.world, d, e, f, null);
+            entity = new TntEntity(this.world, d, e, f, null);
         } else if (entityType == EntityType.field_6131) {
             entity = new ArmorStandEntity(this.world, d, e, f);
         } else if (entityType == EntityType.field_6110) {
@@ -716,7 +716,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
             this.client.player.prevY = this.client.player.y;
             this.client.player.prevZ = this.client.player.z;
             this.field_3698 = true;
-            this.client.method_1507(null);
+            this.client.openScreen(null);
         }
     }
 
@@ -745,7 +745,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 chunkDataS2CPacket.getVerticalStripBitmask(),
                 chunkDataS2CPacket.isFullChunk()
             );
-        if (worldChunk != null) {
+        if (worldChunk != null && chunkDataS2CPacket.isFullChunk()) {
             this.world.addEntitiesToChunk(worldChunk);
         }
 
@@ -791,12 +791,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         if (this.loginScreen != null) {
             if (this.loginScreen instanceof RealmsScreenProxy) {
                 this.client
-                    .method_1507(new DisconnectedRealmsScreen(((RealmsScreenProxy)this.loginScreen).getScreen(), "disconnect.lost", component).getProxy());
+                    .openScreen(new DisconnectedRealmsScreen(((RealmsScreenProxy)this.loginScreen).getScreen(), "disconnect.lost", component).getProxy());
             } else {
-                this.client.method_1507(new DisconnectedScreen(this.loginScreen, "disconnect.lost", component));
+                this.client.openScreen(new DisconnectedScreen(this.loginScreen, "disconnect.lost", component));
             }
         } else {
-            this.client.method_1507(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.lost", component));
+            this.client.openScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.lost", component));
         }
     }
 
@@ -841,7 +841,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
             }
 
             if (entity instanceof ItemEntity) {
-                ((ItemEntity)entity).getStack().setAmount(itemPickupAnimationS2CPacket.getStackAmount());
+                ((ItemEntity)entity).getStack().setCount(itemPickupAnimationS2CPacket.getStackAmount());
             }
 
             this.client.particleManager.addParticle(new ItemPickupParticle(this.world, entity, livingEntity, 0.5F));
@@ -1033,7 +1033,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
             );
             this.world.setScoreboard(scoreboard);
             this.client.joinWorld(this.world);
-            this.client.method_1507(new DownloadingTerrainScreen());
+            this.client.openScreen(new DownloadingTerrainScreen());
         }
 
         this.world.setDefaultSpawnClient();
@@ -1055,8 +1055,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         clientPlayerEntity2.input = new KeyboardInput(this.client.options);
         this.client.interactionManager.copyAbilities(clientPlayerEntity2);
         clientPlayerEntity2.setReducedDebugInfo(clientPlayerEntity.getReducedDebugInfo());
-        if (this.client.field_1755 instanceof DeathScreen) {
-            this.client.method_1507(null);
+        if (this.client.currentScreen instanceof DeathScreen) {
+            this.client.openScreen(null);
         }
 
         this.client.interactionManager.setGameMode(playerRespawnS2CPacket.getGameMode());
@@ -1095,7 +1095,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
             BasicInventory basicInventory = new BasicInventory(guiOpenS2CPacket.getSlotCount());
             HorseContainer horseContainer = new HorseContainer(guiOpenS2CPacket.getId(), clientPlayerEntity.inventory, basicInventory, horseBaseEntity);
             clientPlayerEntity.container = horseContainer;
-            this.client.method_1507(new HorseScreen(horseContainer, clientPlayerEntity.inventory, horseBaseEntity));
+            this.client.openScreen(new HorseScreen(horseContainer, clientPlayerEntity.inventory, horseBaseEntity));
         }
     }
 
@@ -1113,23 +1113,23 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         int i = guiSlotUpdateS2CPacket.getSlot();
         this.client.getTutorialManager().onSlotUpdate(itemStack);
         if (guiSlotUpdateS2CPacket.getId() == -1) {
-            if (!(this.client.field_1755 instanceof CreativeInventoryScreen)) {
+            if (!(this.client.currentScreen instanceof CreativeInventoryScreen)) {
                 playerEntity.inventory.setCursorStack(itemStack);
             }
         } else if (guiSlotUpdateS2CPacket.getId() == -2) {
             playerEntity.inventory.setInvStack(i, itemStack);
         } else {
             boolean bl = false;
-            if (this.client.field_1755 instanceof CreativeInventoryScreen) {
-                CreativeInventoryScreen creativeInventoryScreen = (CreativeInventoryScreen)this.client.field_1755;
+            if (this.client.currentScreen instanceof CreativeInventoryScreen) {
+                CreativeInventoryScreen creativeInventoryScreen = (CreativeInventoryScreen)this.client.currentScreen;
                 bl = creativeInventoryScreen.method_2469() != ItemGroup.INVENTORY.getIndex();
             }
 
             if (guiSlotUpdateS2CPacket.getId() == 0 && guiSlotUpdateS2CPacket.getSlot() >= 36 && i < 45) {
                 if (!itemStack.isEmpty()) {
                     ItemStack itemStack2 = playerEntity.playerContainer.getSlot(i).getStack();
-                    if (itemStack2.isEmpty() || itemStack2.getAmount() < itemStack.getAmount()) {
-                        itemStack.setUpdateCooldown(5);
+                    if (itemStack2.isEmpty() || itemStack2.getCount() < itemStack.getCount()) {
+                        itemStack.setCooldown(5);
                     }
                 }
 
@@ -1202,8 +1202,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 blockEntity.fromTag(blockEntityUpdateS2CPacket.getCompoundTag());
             }
 
-            if (bl && this.client.field_1755 instanceof CommandBlockScreen) {
-                ((CommandBlockScreen)this.client.field_1755).method_2457();
+            if (bl && this.client.currentScreen instanceof CommandBlockScreen) {
+                ((CommandBlockScreen)this.client.currentScreen).method_2457();
             }
         }
     }
@@ -1272,10 +1272,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         } else if (i == 4) {
             if (j == 0) {
                 this.client.player.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Mode.field_12774));
-                this.client.method_1507(new DownloadingTerrainScreen());
+                this.client.openScreen(new DownloadingTerrainScreen());
             } else if (j == 1) {
                 this.client
-                    .method_1507(
+                    .openScreen(
                         new EndCreditsScreen(
                             true, () -> this.client.player.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Mode.field_12774))
                         )
@@ -1284,7 +1284,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         } else if (i == 5) {
             GameOptions gameOptions = this.client.options;
             if (f == 0.0F) {
-                this.client.method_1507(new DemoScreen());
+                this.client.openScreen(new DemoScreen());
             } else if (f == 101.0F) {
                 this.client
                     .inGameHud
@@ -1333,7 +1333,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     public void onMapUpdate(MapUpdateS2CPacket mapUpdateS2CPacket) {
         NetworkThreadUtils.forceMainThread(mapUpdateS2CPacket, this, this.client);
         MapRenderer mapRenderer = this.client.gameRenderer.getMapRenderer();
-        String string = FilledMapItem.getMapStorageName(mapUpdateS2CPacket.getId());
+        String string = FilledMapItem.getMapName(mapUpdateS2CPacket.getId());
         MapState mapState = this.client.world.getMapState(string);
         if (mapState == null) {
             mapState = new MapState(string);
@@ -1441,8 +1441,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
             this.client.player.getStats().setStat(this.client.player, stat, i);
         }
 
-        if (this.client.field_1755 instanceof StatsListener) {
-            ((StatsListener)this.client.field_1755).onStatsReady();
+        if (this.client.currentScreen instanceof StatsListener) {
+            ((StatsListener)this.client.currentScreen).onStatsReady();
         }
     }
 
@@ -1481,8 +1481,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         }
 
         clientRecipeBook.getOrderedResults().forEach(recipeResultCollection -> recipeResultCollection.initialize(clientRecipeBook));
-        if (this.client.field_1755 instanceof RecipeBookProvider) {
-            ((RecipeBookProvider)this.client.field_1755).refreshRecipeBook();
+        if (this.client.currentScreen instanceof RecipeBookProvider) {
+            ((RecipeBookProvider)this.client.currentScreen).refreshRecipeBook();
         }
     }
 
@@ -1527,7 +1527,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         if (combatEventS2CPacket.type == CombatEventS2CPacket.Type.field_12350) {
             Entity entity = this.world.getEntityById(combatEventS2CPacket.entityId);
             if (entity == this.client.player) {
-                this.client.method_1507(new DeathScreen(combatEventS2CPacket.deathMessage, this.world.getLevelProperties().isHardcore()));
+                this.client.openScreen(new DeathScreen(combatEventS2CPacket.deathMessage, this.world.getLevelProperties().isHardcore()));
             }
         }
     }
@@ -1738,7 +1738,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 } else if (serverEntry != null && serverEntry.getResourcePack() != ServerEntry.ResourcePackState.field_3767) {
                     this.sendResourcePackStatus(ResourcePackStatusC2SPacket.Status.field_13018);
                 } else {
-                    this.client.execute(() -> this.client.method_1507(new ConfirmScreen(bl -> {
+                    this.client.execute(() -> this.client.openScreen(new ConfirmScreen(bl -> {
                         this.client = MinecraftClient.getInstance();
                         ServerEntry serverEntryx = this.client.getCurrentServerEntry();
                         if (bl) {
@@ -1757,7 +1757,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                         }
 
                         ServerList.updateServerListEntry(serverEntryx);
-                        this.client.method_1507(null);
+                        this.client.openScreen(null);
                     }, new TranslatableComponent("multiplayer.texturePrompt.line1"), new TranslatableComponent("multiplayer.texturePrompt.line2"))));
                 }
             }
@@ -1830,7 +1830,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         NetworkThreadUtils.forceMainThread(openWrittenBookS2CPacket, this, this.client);
         ItemStack itemStack = this.client.player.getStackInHand(openWrittenBookS2CPacket.getHand());
         if (itemStack.getItem() == Items.field_8360) {
-            this.client.method_1507(new BookScreen(new BookScreen.WrittenBookContents(itemStack)));
+            this.client.openScreen(new BookScreen(new BookScreen.WrittenBookContents(itemStack)));
         }
     }
 
@@ -2189,9 +2189,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         Container container = this.client.player.container;
         if (container.syncId == craftResponseS2CPacket.getSyncId() && container.isRestricted(this.client.player)) {
             this.recipeManager.get(craftResponseS2CPacket.getRecipeId()).ifPresent(recipe -> {
-                if (this.client.field_1755 instanceof RecipeBookProvider) {
-                    RecipeBookScreen recipeBookScreen = ((RecipeBookProvider)this.client.field_1755).getRecipeBookGui();
-                    recipeBookScreen.showGhostRecipe((Recipe<?>)recipe, container.slotList);
+                if (this.client.currentScreen instanceof RecipeBookProvider) {
+                    RecipeBookWidget recipeBookWidget = ((RecipeBookProvider)this.client.currentScreen).getRecipeBookGui();
+                    recipeBookWidget.showGhostRecipe((Recipe<?>)recipe, container.slotList);
                 }
             });
         }

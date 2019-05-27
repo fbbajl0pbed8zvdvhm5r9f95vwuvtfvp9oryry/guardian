@@ -66,7 +66,7 @@ public class SkinOptionsScreen extends Screen {
                 200,
                 20,
                 I18n.translate("gui.done"),
-                buttonWidget -> this.minecraft.method_1507(this.parent)
+                buttonWidget -> this.minecraft.openScreen(this.parent)
             )
         );
     }

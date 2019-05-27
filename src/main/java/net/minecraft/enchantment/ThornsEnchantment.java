@@ -39,10 +39,10 @@ public class ThornsEnchantment extends Enchantment {
             }
 
             if (entry != null) {
-                entry.getValue().applyDamage(3, livingEntity, livingEntityx -> livingEntityx.sendEquipmentBreakStatus(entry.getKey()));
+                entry.getValue().damage(3, livingEntity, livingEntityx -> livingEntityx.sendEquipmentBreakStatus(entry.getKey()));
             }
         } else if (entry != null) {
-            entry.getValue().applyDamage(1, livingEntity, livingEntityx -> livingEntityx.sendEquipmentBreakStatus(entry.getKey()));
+            entry.getValue().damage(1, livingEntity, livingEntityx -> livingEntityx.sendEquipmentBreakStatus(entry.getKey()));
         }
     }
 

@@ -21,7 +21,7 @@ public class OutOfMemoryScreen extends Screen {
                 150,
                 20,
                 I18n.translate("gui.toTitle"),
-                buttonWidget -> this.minecraft.method_1507(new TitleScreen())
+                buttonWidget -> this.minecraft.openScreen(new TitleScreen())
             )
         );
         this.addButton(

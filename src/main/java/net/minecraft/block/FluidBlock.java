@@ -14,7 +14,7 @@ import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
 import net.minecraft.state.StateFactory;
-import net.minecraft.state.property.IntegerProperty;
+import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
@@ -28,7 +28,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.loot.context.LootContext;
 
 public class FluidBlock extends Block implements FluidDrainable {
-    public static final IntegerProperty LEVEL = Properties.FLUID_BLOCK_LEVEL;
+    public static final IntProperty field_11278 = Properties.field_12538;
     protected final BaseFluid fluid;
     private final List<FluidState> statesByLevel;
 
@@ -43,7 +43,7 @@ public class FluidBlock extends Block implements FluidDrainable {
         }
 
         this.statesByLevel.add(baseFluid.getFlowing(8, true));
-        this.setDefaultState(this.stateFactory.getDefaultState().with(LEVEL, 0));
+        this.setDefaultState(this.stateFactory.getDefaultState().with(field_11278, 0));
     }
 
     @Override
@@ -63,14 +63,14 @@ public class FluidBlock extends Block implements FluidDrainable {
 
     @Override
     public FluidState getFluidState(BlockState blockState) {
-        int i = blockState.get(LEVEL);
+        int i = blockState.get(field_11278);
         return this.statesByLevel.get(Math.min(i, 8));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isSideInvisible(BlockState blockState, BlockState blockState2, Direction direction) {
-        return blockState2.getFluidState().getFluid().matchesType(this.fluid) ? true : super.isFullBoundsCubeForCulling(blockState);
+        return blockState2.getFluidState().getFluid().matchesType(this.fluid) ? true : super.isOpaque(blockState);
     }
 
     @Override
@@ -154,12 +154,12 @@ public class FluidBlock extends Block implements FluidDrainable {
 
     @Override
     protected void appendProperties(StateFactory.Builder<Block, BlockState> builder) {
-        builder.add(LEVEL);
+        builder.add(field_11278);
     }
 
     @Override
     public Fluid tryDrainFluid(IWorld iWorld, BlockPos blockPos, BlockState blockState) {
-        if (blockState.get(LEVEL) == 0) {
+        if (blockState.get(field_11278) == 0) {
             iWorld.setBlockState(blockPos, Blocks.field_10124.getDefaultState(), 11);
             return this.fluid;
         } else {

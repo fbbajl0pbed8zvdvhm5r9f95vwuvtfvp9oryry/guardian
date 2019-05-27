@@ -17,7 +17,7 @@ import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.AbstractButtonWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.RecipeBookButtonWidget;
+import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -123,7 +123,7 @@ public class TitleScreen extends Screen {
         }
 
         this.addButton(
-            new RecipeBookButtonWidget(
+            new TexturedButtonWidget(
                 this.width / 2 - 124,
                 j + 72 + 12,
                 20,
@@ -134,7 +134,7 @@ public class TitleScreen extends Screen {
                 ButtonWidget.WIDGETS_LOCATION,
                 256,
                 256,
-                buttonWidget -> this.minecraft.method_1507(new LanguageOptionsScreen(this, this.minecraft.options, this.minecraft.getLanguageManager())),
+                buttonWidget -> this.minecraft.openScreen(new LanguageOptionsScreen(this, this.minecraft.options, this.minecraft.getLanguageManager())),
                 I18n.translate("narrator.button.language")
             )
         );
@@ -145,12 +145,12 @@ public class TitleScreen extends Screen {
                 98,
                 20,
                 I18n.translate("menu.options"),
-                buttonWidget -> this.minecraft.method_1507(new SettingsScreen(this, this.minecraft.options))
+                buttonWidget -> this.minecraft.openScreen(new SettingsScreen(this, this.minecraft.options))
             )
         );
         this.addButton(new ButtonWidget(this.width / 2 + 2, j + 72 + 12, 98, 20, I18n.translate("menu.quit"), buttonWidget -> this.minecraft.scheduleStop()));
         this.addButton(
-            new RecipeBookButtonWidget(
+            new TexturedButtonWidget(
                 this.width / 2 + 104,
                 j + 72 + 12,
                 20,
@@ -161,7 +161,7 @@ public class TitleScreen extends Screen {
                 field_19102,
                 32,
                 64,
-                buttonWidget -> this.minecraft.method_1507(new AccessibilityScreen(this, this.minecraft.options)),
+                buttonWidget -> this.minecraft.openScreen(new AccessibilityScreen(this, this.minecraft.options)),
                 I18n.translate("narrator.button.accessibility")
             )
         );
@@ -190,7 +190,7 @@ public class TitleScreen extends Screen {
     private void initWidgetsNormal(int i, int j) {
         this.addButton(
             new ButtonWidget(
-                this.width / 2 - 100, i, 200, 20, I18n.translate("menu.singleplayer"), buttonWidget -> this.minecraft.method_1507(new SelectWorldScreen(this))
+                this.width / 2 - 100, i, 200, 20, I18n.translate("menu.singleplayer"), buttonWidget -> this.minecraft.openScreen(new SelectWorldScreen(this))
             )
         );
         this.addButton(
@@ -200,7 +200,7 @@ public class TitleScreen extends Screen {
                 200,
                 20,
                 I18n.translate("menu.multiplayer"),
-                buttonWidget -> this.minecraft.method_1507(new MultiplayerScreen(this))
+                buttonWidget -> this.minecraft.openScreen(new MultiplayerScreen(this))
             )
         );
         this.addButton(new ButtonWidget(this.width / 2 - 100, i + j * 2, 200, 20, I18n.translate("menu.online"), buttonWidget -> this.switchToRealms()));
@@ -229,7 +229,7 @@ public class TitleScreen extends Screen {
                     LevelProperties levelPropertiesx = levelStoragex.getLevelProperties("Demo_World");
                     if (levelPropertiesx != null) {
                         this.minecraft
-                            .method_1507(
+                            .openScreen(
                                 new ConfirmScreen(
                                     this::method_20375,
                                     new TranslatableComponent("selectWorld.deleteQuestion"),
@@ -348,9 +348,9 @@ public class TitleScreen extends Screen {
                         SystemUtil.getOperatingSystem().open(this.warningLink);
                     }
 
-                    this.minecraft.method_1507(this);
+                    this.minecraft.openScreen(this);
                 }, this.warningLink, true);
-                this.minecraft.method_1507(confirmChatLinkScreen);
+                this.minecraft.openScreen(confirmChatLinkScreen);
                 return true;
             }
         }
@@ -360,7 +360,7 @@ public class TitleScreen extends Screen {
         }
 
         if (d > this.copyrightTextX && d < this.copyrightTextX + this.copyrightTextWidth && e > this.height - 10 && e < this.height) {
-            this.minecraft.method_1507(new EndCreditsScreen(false, Runnables.doNothing()));
+            this.minecraft.openScreen(new EndCreditsScreen(false, Runnables.doNothing()));
         }
 
         return false;
@@ -379,7 +379,7 @@ public class TitleScreen extends Screen {
             levelStorage.deleteLevel("Demo_World");
         }
 
-        this.minecraft.method_1507(this);
+        this.minecraft.openScreen(this);
     }
 }
 

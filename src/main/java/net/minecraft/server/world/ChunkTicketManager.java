@@ -83,7 +83,7 @@ public abstract class ChunkTicketManager {
 
         while (objectIterator.hasNext()) {
             Entry<ObjectSortedSet<ChunkTicket<?>>> entry = objectIterator.next();
-            if (entry.getValue().removeIf(chunkTicket -> chunkTicket.getType() == ChunkTicketType.field_14032 && chunkTicket.getLocation() != this.location)) {
+            if (entry.getValue().removeIf(chunkTicket -> chunkTicket.method_20627(this.location))) {
                 this.distanceFromTicketTracker.update(entry.getLongKey(), this.getLevel(entry.getValue()), false);
             }
 
@@ -180,7 +180,7 @@ public abstract class ChunkTicketManager {
         this.addTicket(chunkPos.toLong(), new ChunkTicket<>(chunkTicketType, i, object, this.location));
     }
 
-    public <T> void method_20444(ChunkTicketType<T> chunkTicketType, ChunkPos chunkPos, int i, T object) {
+    public <T> void removeTicketWithLevel(ChunkTicketType<T> chunkTicketType, ChunkPos chunkPos, int i, T object) {
         ChunkTicket<T> chunkTicket = new ChunkTicket<>(chunkTicketType, i, object, this.location);
         this.removeTicket(chunkPos.toLong(), chunkTicket);
     }

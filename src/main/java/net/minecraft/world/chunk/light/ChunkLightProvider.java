@@ -92,7 +92,7 @@ public abstract class ChunkLightProvider<M extends WorldNibbleStorage<M>, S exte
             } else {
                 this.field_19284.setFromLong(l);
                 BlockState blockState = blockView.getBlockState(this.field_19284);
-                boolean bl = blockState.isFullBoundsCubeForCulling() && blockState.hasSidedTransparency();
+                boolean bl = blockState.isOpaque() && blockState.hasSidedTransparency();
                 if (atomicInteger != null) {
                     atomicInteger.set(blockState.getLightSubtracted(this.chunkProvider.getWorld(), this.field_19284));
                 }
@@ -105,8 +105,8 @@ public abstract class ChunkLightProvider<M extends WorldNibbleStorage<M>, S exte
     public static int method_20049(
         BlockView blockView, BlockState blockState, BlockPos blockPos, BlockState blockState2, BlockPos blockPos2, Direction direction, int i
     ) {
-        boolean bl = blockState.isFullBoundsCubeForCulling() && blockState.hasSidedTransparency();
-        boolean bl2 = blockState2.isFullBoundsCubeForCulling() && blockState2.hasSidedTransparency();
+        boolean bl = blockState.isOpaque() && blockState.hasSidedTransparency();
+        boolean bl2 = blockState2.isOpaque() && blockState2.hasSidedTransparency();
         if (!bl && !bl2) {
             return i;
         }
@@ -180,7 +180,7 @@ public abstract class ChunkLightProvider<M extends WorldNibbleStorage<M>, S exte
         return i;
     }
 
-    protected void setSection(long l, ChunkNibbleArray chunkNibbleArray) {
+    protected void setSection(long l, @Nullable ChunkNibbleArray chunkNibbleArray) {
         this.lightStorage.scheduleToUpdate(l, chunkNibbleArray);
     }
 
@@ -221,6 +221,11 @@ public abstract class ChunkLightProvider<M extends WorldNibbleStorage<M>, S exte
         long l = ChunkSectionPos.toLightStorageIndex(ChunkSectionPos.asLong(chunkPos.x, 0, chunkPos.z));
         this.lightStorage.updateAll();
         this.lightStorage.method_15535(l, bl);
+    }
+
+    public void method_20599(ChunkPos chunkPos, boolean bl) {
+        long l = ChunkSectionPos.toLightStorageIndex(ChunkSectionPos.asLong(chunkPos.x, 0, chunkPos.z));
+        this.lightStorage.method_20600(l, bl);
     }
 }
 
