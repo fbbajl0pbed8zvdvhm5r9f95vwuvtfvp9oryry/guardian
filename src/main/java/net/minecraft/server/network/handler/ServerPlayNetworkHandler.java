@@ -127,6 +127,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.dimension.DimensionType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -781,7 +782,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                                 }
                             }
 
-                            boolean bl = serverWorld.hasNoCollisions(this.player, this.player.getShape().contract(0.0625));
+                            boolean bl = this.m_55886090(serverWorld);
                             m = h - this.lastGoodX;
                             n = i - this.lastGoodY;
                             o = j - this.lastGoodZ;
@@ -813,7 +814,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                             this.player.updatePositionAndAngles(h, i, j, k, l);
                             this.player.tickNonRidingMovementRelatedStats(this.player.x - d, this.player.y - e, this.player.z - f);
                             if (!this.player.noClip && !this.player.isSleeping()) {
-                                boolean bl3 = serverWorld.hasNoCollisions(this.player, this.player.getShape().contract(1.0E-5F));
+                                boolean bl3 = this.m_55886090(serverWorld);
                                 if (bl && (bl2 || !bl3)) {
                                     this.teleport(d, e, f, k, l);
                                     return;
@@ -838,6 +839,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 }
             }
         }
+    }
+
+    private boolean m_55886090(WorldView worldView) {
+        return worldView.hasNoCollisions(this.player, this.player.getShape().contract(1.0E-5F));
     }
 
     public void teleport(double d, double e, double f, float g, float h) {
