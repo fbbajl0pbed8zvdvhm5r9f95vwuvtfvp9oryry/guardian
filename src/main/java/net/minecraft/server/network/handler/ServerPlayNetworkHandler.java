@@ -782,7 +782,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                                 }
                             }
 
-                            boolean bl = this.m_9337135(serverWorld);
+                            boolean bl = this.m_4911483(serverWorld);
                             m = h - this.lastGoodX;
                             n = i - this.lastGoodY;
                             o = j - this.lastGoodZ;
@@ -814,7 +814,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                             this.player.updatePositionAndAngles(h, i, j, k, l);
                             this.player.tickNonRidingMovementRelatedStats(this.player.x - d, this.player.y - e, this.player.z - f);
                             if (!this.player.noClip && !this.player.isSleeping()) {
-                                boolean bl3 = this.m_9337135(serverWorld);
+                                boolean bl3 = this.m_4911483(serverWorld);
                                 if (bl && (bl2 || !bl3)) {
                                     this.teleport(d, e, f, k, l);
                                     return;
@@ -841,7 +841,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         }
     }
 
-    private boolean m_9337135(WorldView worldView) {
+    private boolean m_4911483(WorldView worldView) {
         return worldView.hasNoCollisions(this.player, this.player.getShape().contract(1.0E-5F));
     }
 
