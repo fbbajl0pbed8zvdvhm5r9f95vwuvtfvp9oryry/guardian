@@ -2200,6 +2200,7 @@ public abstract class Entity implements Nameable, CommandSource {
         if (this.world instanceof ServerWorld) {
             ChunkPos chunkPos = new ChunkPos(new BlockPos(d, e, f));
             ((ServerWorld)this.world).getChunkSource().m_2807050(C_0971125.f_9539933, chunkPos, 0, this.getNetworkId());
+            this.world.m_0668165(chunkPos.x, chunkPos.z);
             this.teleport(d, e, f);
         }
     }
