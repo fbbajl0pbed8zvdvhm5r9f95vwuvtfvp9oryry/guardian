@@ -57,8 +57,8 @@ public final class SpawnHelper {
                     int s = 0;
 
                     while (true) {
-                        label108: {
-                            label107:
+                        label109: {
+                            label108:
                             if (s < q) {
                                 n += world.random.nextInt(6) - world.random.nextInt(6);
                                 o += world.random.nextInt(6) - world.random.nextInt(6);
@@ -69,37 +69,37 @@ public final class SpawnHelper {
                                 if (playerEntity == null
                                     || playerEntity.squaredDistanceTo(f, k, g) <= 576.0
                                     || blockPos.isWithinDistance(new Vec3d(f, k, g), 24.0)) {
-                                    break label108;
+                                    break label109;
                                 }
 
                                 ChunkPos chunkPos = new ChunkPos(mutable);
                                 if (!Objects.equals(chunkPos, worldChunk.getPos()) && !world.getChunkManager().shouldTickChunk(chunkPos)) {
-                                    break label108;
+                                    break label109;
                                 }
 
                                 if (spawnEntry == null) {
                                     spawnEntry = method_8664(chunkGenerator, entityCategory, world.random, mutable);
                                     if (spawnEntry == null) {
-                                        break label107;
+                                        break label108;
                                     }
 
                                     q = spawnEntry.minGroupSize + world.random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
                                 }
 
                                 if (spawnEntry.type.getCategory() == EntityCategory.field_17715) {
-                                    break label108;
+                                    break label109;
                                 }
 
                                 EntityType<?> entityType = spawnEntry.type;
                                 if (!entityType.isSummonable() || !method_8659(chunkGenerator, entityCategory, spawnEntry, mutable)) {
-                                    break label108;
+                                    break label109;
                                 }
 
                                 SpawnRestriction.Location location = SpawnRestriction.getLocation(entityType);
-                                if (location == null
-                                    || !canSpawn(location, world, mutable, entityType)
+                                if (!canSpawn(location, world, mutable, entityType)
+                                    || !SpawnRestriction.method_20638(entityType, world, SpawnType.field_16459, mutable, world.random)
                                     || !world.doesNotCollide(entityType.createSimpleBoundingBox(f, k, g))) {
-                                    break label108;
+                                    break label109;
                                 }
 
                                 MobEntity mobEntity;
@@ -120,7 +120,7 @@ public final class SpawnHelper {
                                         && mobEntity.canImmediatelyDespawn(playerEntity.squaredDistanceTo(f, k, g))
                                     || !mobEntity.canSpawn(world, SpawnType.field_16459)
                                     || !mobEntity.canSpawn(world)) {
-                                    break label108;
+                                    break label109;
                                 }
 
                                 entityData = mobEntity.initialize(
@@ -134,7 +134,7 @@ public final class SpawnHelper {
                                 }
 
                                 if (!mobEntity.spawnsTooManyForEachTry(r)) {
-                                    break label108;
+                                    break label109;
                                 }
                             }
 
@@ -180,6 +180,10 @@ public final class SpawnHelper {
     }
 
     public static boolean canSpawn(SpawnRestriction.Location location, ViewableWorld viewableWorld, BlockPos blockPos, @Nullable EntityType<?> entityType) {
+        if (location == SpawnRestriction.Location.field_19350) {
+            return true;
+        }
+
         if (entityType != null && viewableWorld.getWorldBorder().contains(blockPos)) {
             BlockState blockState = viewableWorld.getBlockState(blockPos);
             FluidState fluidState = viewableWorld.getFluidState(blockPos);
@@ -227,7 +231,10 @@ public final class SpawnHelper {
                             float f = spawnEntry.type.getWidth();
                             double d = MathHelper.clamp(n, (double)k + f, k + 16.0 - f);
                             double e = MathHelper.clamp(o, (double)l + f, l + 16.0 - f);
-                            if (!iWorld.doesNotCollide(spawnEntry.type.createSimpleBoundingBox(d, blockPos.getY(), e))) {
+                            if (!iWorld.doesNotCollide(spawnEntry.type.createSimpleBoundingBox(d, blockPos.getY(), e))
+                                || !SpawnRestriction.method_20638(
+                                    spawnEntry.type, iWorld, SpawnType.field_16472, new BlockPos(d, blockPos.getY(), e), iWorld.getRandom()
+                                )) {
                                 continue;
                             }
 

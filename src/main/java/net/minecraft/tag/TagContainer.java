@@ -1,10 +1,15 @@
 package net.minecraft.tag;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Iterator;
@@ -31,7 +36,7 @@ public class TagContainer<T> {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new Gson();
     private static final int JSON_EXTENSION_LENGTH = ".json".length();
-    private final Map<Identifier, Tag<T>> idMap = Maps.newHashMap();
+    private Map<Identifier, Tag<T>> idMap = ImmutableMap.of();
     private final Function<Identifier, Optional<T>> getter;
     private final String dataType;
     private final boolean ordered;
@@ -42,14 +47,6 @@ public class TagContainer<T> {
         this.dataType = string;
         this.ordered = bl;
         this.entryType = string2;
-    }
-
-    public void add(Tag<T> tag) {
-        if (this.idMap.containsKey(tag.getId())) {
-            throw new IllegalArgumentException("Duplicate " + this.entryType + " tag '" + tag.getId() + "'");
-        }
-
-        this.idMap.put(tag.getId(), tag);
     }
 
     @Nullable
@@ -79,10 +76,6 @@ public class TagContainer<T> {
         return list;
     }
 
-    public void clear() {
-        this.idMap.clear();
-    }
-
     public CompletableFuture<Map<Identifier, Tag.Builder<T>>> prepareReload(ResourceManager resourceManager, Executor executor) {
         return CompletableFuture.supplyAsync(
             () -> {
@@ -96,10 +89,11 @@ public class TagContainer<T> {
 
                     try {
                         for (Resource resource : resourceManager.getAllResources(identifier)) {
-                            try {
-                                JsonObject jsonObject = JsonHelper.deserialize(
-                                    GSON, IOUtils.toString(resource.getInputStream(), StandardCharsets.UTF_8), JsonObject.class
-                                );
+                            try (
+                                InputStream inputStream = resource.getInputStream();
+                                Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+                            ) {
+                                JsonObject jsonObject = JsonHelper.deserialize(GSON, reader, JsonObject.class);
                                 if (jsonObject == null) {
                                     LOGGER.error(
                                         "Couldn't load {} tag list {} from {} in data pack {} as it's empty or null",
@@ -139,34 +133,43 @@ public class TagContainer<T> {
     }
 
     public void applyReload(Map<Identifier, Tag.Builder<T>> map) {
+        Map<Identifier, Tag<T>> map2 = Maps.newHashMap();
+
         while (!map.isEmpty()) {
             boolean bl = false;
             Iterator<Entry<Identifier, Tag.Builder<T>>> iterator = map.entrySet().iterator();
 
             while (iterator.hasNext()) {
                 Entry<Identifier, Tag.Builder<T>> entry = iterator.next();
-                if (entry.getValue().applyTagGetter(this::get)) {
+                Tag.Builder<T> builder = entry.getValue();
+                if (builder.applyTagGetter(map2::get)) {
                     bl = true;
-                    this.add(entry.getValue().build(entry.getKey()));
+                    Identifier identifier = entry.getKey();
+                    map2.put(identifier, builder.build(identifier));
                     iterator.remove();
                 }
             }
 
             if (!bl) {
-                for (Entry<Identifier, Tag.Builder<T>> entry2 : map.entrySet()) {
-                    LOGGER.error(
+                map.forEach(
+                    (identifierx, builderx) -> LOGGER.error(
                         "Couldn't load {} tag {} as it either references another tag that doesn't exist, or ultimately references itself",
                         this.entryType,
-                        entry2.getKey()
-                    );
-                }
+                        identifierx
+                    )
+                );
                 break;
             }
         }
 
-        for (Entry<Identifier, Tag.Builder<T>> entry3 : map.entrySet()) {
-            this.add(entry3.getValue().build(entry3.getKey()));
-        }
+        map.forEach((identifierx, builderx) -> {
+            Tag var10000 = map2.put(identifierx, builderx.build(identifierx));
+        });
+        this.method_20735(map2);
+    }
+
+    protected void method_20735(Map<Identifier, Tag<T>> map) {
+        this.idMap = ImmutableMap.copyOf(map);
     }
 
     public Map<Identifier, Tag<T>> getEntries() {

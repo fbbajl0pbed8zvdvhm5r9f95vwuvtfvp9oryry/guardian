@@ -1,4 +1,4 @@
-package net.minecraft;
+package net.minecraft.util;
 
 import com.google.common.collect.Lists;
 import java.util.Arrays;
@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-public enum ChatFormat {
+public enum Formatting {
     field_1074("BLACK", '0', 0, 0),
     field_1058("DARK_BLUE", '1', 1, 170),
     field_1077("DARK_GREEN", '2', 2, 43520),
@@ -36,36 +36,36 @@ public enum ChatFormat {
     field_1056("ITALIC", 'o', true),
     field_1070("RESET", 'r', -1, null);
 
-    private static final Map<String, ChatFormat> field_1052 = Arrays.stream(values())
-        .collect(Collectors.toMap(chatFormat -> sanitizeName(chatFormat.field_1057), chatFormat -> (ChatFormat)chatFormat));
-    private static final Pattern FORMAT_PATTERN = Pattern.compile("(?i)§[0-9A-FK-OR]");
-    private final String field_1057;
-    private final char sectionSignCode;
+    private static final Map<String, Formatting> BY_NAME = Arrays.stream(values())
+        .collect(Collectors.toMap(formatting -> sanitize(formatting.name), formatting -> (Formatting)formatting));
+    private static final Pattern FORMATTING_CODE_PATTERN = Pattern.compile("(?i)§[0-9A-FK-OR]");
+    private final String name;
+    private final char code;
     private final boolean modifier;
-    private final String code;
-    private final int id;
+    private final String stringValue;
+    private final int colorIndex;
     @Nullable
-    private final Integer color;
+    private final Integer colorValue;
 
-    private static String sanitizeName(String string) {
+    private static String sanitize(String string) {
         return string.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
     }
 
-    ChatFormat(String string, char c, int i, Integer integer) {
+    Formatting(String string, char c, int i, Integer integer) {
         this(string, c, false, i, integer);
     }
 
-    ChatFormat(String string, char c, boolean bl) {
+    Formatting(String string, char c, boolean bl) {
         this(string, c, bl, -1, null);
     }
 
-    ChatFormat(String string, char c, boolean bl, int i, Integer integer) {
-        this.field_1057 = string;
-        this.sectionSignCode = c;
+    Formatting(String string, char c, boolean bl, int i, Integer integer) {
+        this.name = string;
+        this.code = c;
         this.modifier = bl;
-        this.id = i;
-        this.color = integer;
-        this.code = "§" + c;
+        this.colorIndex = i;
+        this.colorValue = integer;
+        this.stringValue = "§" + c;
     }
 
     @Environment(EnvType.CLIENT)
@@ -76,14 +76,14 @@ public enum ChatFormat {
 
         while ((i = string.indexOf(167, i + 1)) != -1) {
             if (i < j - 1) {
-                ChatFormat chatFormat = bySectionSignCode(string.charAt(i + 1));
-                if (chatFormat != null) {
-                    if (chatFormat.affectsGlyphWidth()) {
+                Formatting formatting = byCode(string.charAt(i + 1));
+                if (formatting != null) {
+                    if (formatting.affectsGlyphWidth()) {
                         stringBuilder.setLength(0);
                     }
 
-                    if (chatFormat != field_1070) {
-                        stringBuilder.append(chatFormat);
+                    if (formatting != field_1070) {
+                        stringBuilder.append(formatting);
                     }
                 }
             }
@@ -92,8 +92,8 @@ public enum ChatFormat {
         return stringBuilder.toString();
     }
 
-    public int getId() {
-        return this.id;
+    public int getColorIndex() {
+        return this.colorIndex;
     }
 
     public boolean isModifier() {
@@ -110,8 +110,8 @@ public enum ChatFormat {
 
     @Nullable
     @Environment(EnvType.CLIENT)
-    public Integer getColor() {
-        return this.color;
+    public Integer getColorValue() {
+        return this.colorValue;
     }
 
     @Environment(EnvType.CLIENT)
@@ -121,28 +121,28 @@ public enum ChatFormat {
 
     @Override
     public String toString() {
-        return this.code;
+        return this.stringValue;
     }
 
     @Nullable
-    public static String stripFormatting(@Nullable String string) {
-        return string == null ? null : FORMAT_PATTERN.matcher(string).replaceAll("");
+    public static String strip(@Nullable String string) {
+        return string == null ? null : FORMATTING_CODE_PATTERN.matcher(string).replaceAll("");
     }
 
     @Nullable
-    public static ChatFormat getFormatByName(@Nullable String string) {
-        return string == null ? null : field_1052.get(sanitizeName(string));
+    public static Formatting byName(@Nullable String string) {
+        return string == null ? null : BY_NAME.get(sanitize(string));
     }
 
     @Nullable
-    public static ChatFormat byId(int i) {
+    public static Formatting byColorIndex(int i) {
         if (i < 0) {
             return field_1070;
         }
 
-        for (ChatFormat chatFormat : values()) {
-            if (chatFormat.getId() == i) {
-                return chatFormat;
+        for (Formatting formatting : values()) {
+            if (formatting.getColorIndex() == i) {
+                return formatting;
             }
         }
 
@@ -151,12 +151,12 @@ public enum ChatFormat {
 
     @Nullable
     @Environment(EnvType.CLIENT)
-    public static ChatFormat bySectionSignCode(char c) {
+    public static Formatting byCode(char c) {
         char d = Character.toString(c).toLowerCase(Locale.ROOT).charAt(0);
 
-        for (ChatFormat chatFormat : values()) {
-            if (chatFormat.sectionSignCode == d) {
-                return chatFormat;
+        for (Formatting formatting : values()) {
+            if (formatting.code == d) {
+                return formatting;
             }
         }
 
@@ -166,9 +166,9 @@ public enum ChatFormat {
     public static Collection<String> getNames(boolean bl, boolean bl2) {
         List<String> list = Lists.newArrayList();
 
-        for (ChatFormat chatFormat : values()) {
-            if ((!chatFormat.isColor() || bl) && (!chatFormat.isModifier() || bl2)) {
-                list.add(chatFormat.getName());
+        for (Formatting formatting : values()) {
+            if ((!formatting.isColor() || bl) && (!formatting.isModifier() || bl2)) {
+                list.add(formatting.getName());
             }
         }
 

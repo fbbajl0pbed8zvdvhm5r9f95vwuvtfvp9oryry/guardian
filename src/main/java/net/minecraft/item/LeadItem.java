@@ -7,7 +7,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BoundingBox;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class LeadItem extends Item {
@@ -40,7 +40,7 @@ public class LeadItem extends Item {
         int j = blockPos.getY();
         int k = blockPos.getZ();
 
-        for (MobEntity mobEntity : world.getEntities(MobEntity.class, new BoundingBox(i - 7.0, j - 7.0, k - 7.0, i + 7.0, j + 7.0, k + 7.0))) {
+        for (MobEntity mobEntity : world.getEntities(MobEntity.class, new Box(i - 7.0, j - 7.0, k - 7.0, i + 7.0, j + 7.0, k + 7.0))) {
             if (mobEntity.getHoldingEntity() == playerEntity) {
                 if (leadKnotEntity == null) {
                     leadKnotEntity = LeadKnotEntity.getOrCreate(world, blockPos);

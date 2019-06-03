@@ -7,17 +7,16 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 
 public enum VillageGossipType {
-    field_18424("major_negative", -5, 100, 1, 10),
-    field_18425("minor_negative", -1, 200, 2, 20),
-    field_18426("minor_positive", 1, 200, 2, 20),
-    field_18427("major_positive", 5, 100, 1, 10),
-    field_18428("trading", 1, 25, 2, 20),
-    field_18429("golem", 1, 100, 1, 1);
+    field_18424("major_negative", -5, 100, 10, 10),
+    field_18425("minor_negative", -1, 200, 20, 20),
+    field_18426("minor_positive", 1, 200, 10, 20),
+    field_18427("major_positive", 5, 100, 5, 10),
+    field_18428("trading", 1, 25, 2, 20);
 
     public final String key;
     public final int multiplier;
     public final int maxReputation;
-    public final int field_18433;
+    public final int field_19354;
     public final int value;
     private static final Map<String, VillageGossipType> BY_KEY = Stream.of(values())
         .collect(ImmutableMap.toImmutableMap(villageGossipType -> villageGossipType.key, Function.identity()));
@@ -26,7 +25,7 @@ public enum VillageGossipType {
         this.key = string;
         this.multiplier = i;
         this.maxReputation = j;
-        this.field_18433 = k;
+        this.field_19354 = k;
         this.value = l;
     }
 

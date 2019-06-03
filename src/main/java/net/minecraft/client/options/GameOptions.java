@@ -349,7 +349,7 @@ public class GameOptions {
                     }
 
                     if ("difficulty".equals(string2)) {
-                        this.difficulty = Difficulty.getDifficulty(Integer.parseInt(string3));
+                        this.difficulty = Difficulty.byOrdinal(Integer.parseInt(string3));
                     }
 
                     if ("fancyGraphics".equals(string2)) {

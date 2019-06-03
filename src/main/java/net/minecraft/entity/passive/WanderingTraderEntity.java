@@ -122,7 +122,7 @@ public class WanderingTraderEntity extends AbstractTraderEntity {
 
             if (!this.world.isClient) {
                 this.setCurrentCustomer(playerEntity);
-                this.sendOffers(playerEntity, this.getDisplayName(), 1);
+                this.method_17449(playerEntity, this.method_5476(), 1);
             }
 
             return true;

@@ -9,6 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.SpawnType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.CompoundTag;
@@ -19,7 +20,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.InvalidIdentifierException;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BoundingBox;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.registry.Registry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -115,7 +116,8 @@ public abstract class MobSpawnerLogic {
                     double k = j >= 3
                         ? listTag.getDouble(2)
                         : blockPos.getZ() + (world.random.nextDouble() - world.random.nextDouble()) * this.spawnRange + 0.5;
-                    if (world.doesNotCollide(optional.get().createSimpleBoundingBox(g, h, k))) {
+                    if (world.doesNotCollide(optional.get().createSimpleBoundingBox(g, h, k))
+                        && SpawnRestriction.method_20638(optional.get(), world.getWorld(), SpawnType.field_16469, new BlockPos(g, h, k), world.getRandom())) {
                         Entity entity = EntityType.loadEntityWithPassengers(compoundTag, world, entityx -> {
                             entityx.setPositionAndAngles(g, h, k, entityx.yaw, entityx.pitch);
                             return entityx;
@@ -127,9 +129,7 @@ public abstract class MobSpawnerLogic {
 
                         int l = world.getEntities(
                                 entity.getClass(),
-                                new BoundingBox(
-                                        blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1
-                                    )
+                                new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
                                     .expand(this.spawnRange)
                             )
                             .size();

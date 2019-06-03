@@ -16,7 +16,7 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.util.BooleanBiFunction;
 import net.minecraft.util.CuboidBlockIterator;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BoundingBox;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.shape.VoxelShape;
@@ -106,28 +106,28 @@ public interface ViewableWorld extends ExtendedBlockView {
         return this.intersectsEntities(entity, VoxelShapes.cuboid(entity.getBoundingBox()));
     }
 
-    default boolean doesNotCollide(BoundingBox boundingBox) {
-        return this.doesNotCollide(null, boundingBox, Collections.emptySet());
+    default boolean doesNotCollide(Box box) {
+        return this.doesNotCollide(null, box, Collections.emptySet());
     }
 
     default boolean doesNotCollide(Entity entity) {
         return this.doesNotCollide(entity, entity.getBoundingBox(), Collections.emptySet());
     }
 
-    default boolean doesNotCollide(Entity entity, BoundingBox boundingBox) {
-        return this.doesNotCollide(entity, boundingBox, Collections.emptySet());
+    default boolean doesNotCollide(Entity entity, Box box) {
+        return this.doesNotCollide(entity, box, Collections.emptySet());
     }
 
-    default boolean doesNotCollide(@Nullable Entity entity, BoundingBox boundingBox, Set<Entity> set) {
-        return this.getCollisionShapes(entity, boundingBox, set).allMatch(VoxelShape::isEmpty);
+    default boolean doesNotCollide(@Nullable Entity entity, Box box, Set<Entity> set) {
+        return this.getCollisionShapes(entity, box, set).allMatch(VoxelShape::isEmpty);
     }
 
     default Stream<VoxelShape> getCollisionShapes(@Nullable Entity entity, VoxelShape voxelShape, Set<Entity> set) {
         return Stream.empty();
     }
 
-    default Stream<VoxelShape> getCollisionShapes(@Nullable final Entity entity, BoundingBox boundingBox, Set<Entity> set) {
-        final VoxelShape voxelShape = VoxelShapes.cuboid(boundingBox);
+    default Stream<VoxelShape> getCollisionShapes(@Nullable final Entity entity, Box box, Set<Entity> set) {
+        final VoxelShape voxelShape = VoxelShapes.cuboid(box);
         final int i = MathHelper.floor(voxelShape.getMinimum(Direction.Axis.X) - 1.0E-7) - 1;
         final int j = MathHelper.floor(voxelShape.getMaximum(Direction.Axis.X) + 1.0E-7) + 1;
         final int k = MathHelper.floor(voxelShape.getMinimum(Direction.Axis.Y) - 1.0E-7) - 1;
@@ -137,85 +137,74 @@ public interface ViewableWorld extends ExtendedBlockView {
         final EntityContext entityContext = entity == null ? EntityContext.absent() : EntityContext.of(entity);
         final CuboidBlockIterator cuboidBlockIterator = new CuboidBlockIterator(i, k, m, j, l, n);
         final BlockPos.Mutable mutable = new BlockPos.Mutable();
-        return Streams.concat(
-            StreamSupport.stream(
-                new AbstractSpliterator<VoxelShape>(Long.MAX_VALUE, 0) {
-                    boolean field_19296 = entity == null;
+        return Streams.concat(StreamSupport.stream(new AbstractSpliterator<VoxelShape>(Long.MAX_VALUE, 0) {
+            boolean field_19296 = entity == null;
 
-                    @Override
-                    public boolean tryAdvance(Consumer<? super VoxelShape> consumer) {
-                        if (!this.field_19296) {
-                            this.field_19296 = true;
-                            VoxelShape voxelShapex = ViewableWorld.this.getWorldBorder().asVoxelShape();
-                            boolean bl = VoxelShapes.matchesAnywhere(
-                                voxelShapex, VoxelShapes.cuboid(entity.getBoundingBox().contract(1.0E-7)), BooleanBiFunction.AND
-                            );
-                            boolean bl2 = VoxelShapes.matchesAnywhere(
-                                voxelShapex, VoxelShapes.cuboid(entity.getBoundingBox().expand(1.0E-7)), BooleanBiFunction.AND
-                            );
-                            if (!bl && bl2) {
-                                consumer.accept(voxelShapex);
-                                return true;
-                            }
-                        }
+            @Override
+            public boolean tryAdvance(Consumer<? super VoxelShape> consumer) {
+                if (!this.field_19296) {
+                    this.field_19296 = true;
+                    VoxelShape voxelShapex = ViewableWorld.this.getWorldBorder().asVoxelShape();
+                    boolean bl = VoxelShapes.matchesAnywhere(voxelShapex, VoxelShapes.cuboid(entity.getBoundingBox().contract(1.0E-7)), BooleanBiFunction.AND);
+                    boolean bl2 = VoxelShapes.matchesAnywhere(voxelShapex, VoxelShapes.cuboid(entity.getBoundingBox().expand(1.0E-7)), BooleanBiFunction.AND);
+                    if (!bl && bl2) {
+                        consumer.accept(voxelShapex);
+                        return true;
+                    }
+                }
 
-                        while (cuboidBlockIterator.step()) {
-                            int ix = cuboidBlockIterator.getX();
-                            int jx = cuboidBlockIterator.getY();
-                            int kx = cuboidBlockIterator.getZ();
-                            int lx = 0;
-                            if (ix == i || ix == j) {
-                                lx++;
-                            }
+                while (cuboidBlockIterator.step()) {
+                    int ix = cuboidBlockIterator.getX();
+                    int jx = cuboidBlockIterator.getY();
+                    int kx = cuboidBlockIterator.getZ();
+                    int lx = 0;
+                    if (ix == i || ix == j) {
+                        lx++;
+                    }
 
-                            if (jx == k || jx == l) {
-                                lx++;
-                            }
+                    if (jx == k || jx == l) {
+                        lx++;
+                    }
 
-                            if (kx == m || kx == n) {
-                                lx++;
-                            }
+                    if (kx == m || kx == n) {
+                        lx++;
+                    }
 
-                            if (lx < 3) {
-                                int mx = ix >> 4;
-                                int nx = kx >> 4;
-                                Chunk chunk = ViewableWorld.this.getChunk(mx, nx, ViewableWorld.this.getLeastChunkStatusForCollisionCalculation(), false);
-                                if (chunk != null) {
-                                    mutable.set(ix, jx, kx);
-                                    BlockState blockState = chunk.getBlockState(mutable);
-                                    if ((lx != 1 || blockState.method_17900()) && (lx != 2 || blockState.getBlock() == Blocks.field_10008)) {
-                                        VoxelShape voxelShape2 = ViewableWorld.this.getBlockState(mutable)
-                                            .getCollisionShape(ViewableWorld.this, mutable, entityContext);
-                                        VoxelShape voxelShape3 = voxelShape2.offset(ix, jx, kx);
-                                        if (VoxelShapes.matchesAnywhere(voxelShape, voxelShape3, BooleanBiFunction.AND)) {
-                                            consumer.accept(voxelShape3);
-                                            return true;
-                                        }
-                                    }
+                    if (lx < 3) {
+                        int mx = ix >> 4;
+                        int nx = kx >> 4;
+                        Chunk chunk = ViewableWorld.this.getChunk(mx, nx, ViewableWorld.this.getLeastChunkStatusForCollisionCalculation(), false);
+                        if (chunk != null) {
+                            mutable.set(ix, jx, kx);
+                            BlockState blockState = chunk.getBlockState(mutable);
+                            if ((lx != 1 || blockState.method_17900()) && (lx != 2 || blockState.getBlock() == Blocks.field_10008)) {
+                                VoxelShape voxelShape2 = blockState.getCollisionShape(ViewableWorld.this, mutable, entityContext);
+                                VoxelShape voxelShape3 = voxelShape2.offset(ix, jx, kx);
+                                if (VoxelShapes.matchesAnywhere(voxelShape, voxelShape3, BooleanBiFunction.AND)) {
+                                    consumer.accept(voxelShape3);
+                                    return true;
                                 }
                             }
                         }
-
-                        return false;
                     }
-                },
-                false
-            ),
-            this.getCollisionShapes(entity, voxelShape, set)
-        );
+                }
+
+                return false;
+            }
+        }, false), this.getCollisionShapes(entity, voxelShape, set));
     }
 
     default boolean isWaterAt(BlockPos blockPos) {
         return this.getFluidState(blockPos).matches(FluidTags.field_15517);
     }
 
-    default boolean intersectsFluid(BoundingBox boundingBox) {
-        int i = MathHelper.floor(boundingBox.minX);
-        int j = MathHelper.ceil(boundingBox.maxX);
-        int k = MathHelper.floor(boundingBox.minY);
-        int l = MathHelper.ceil(boundingBox.maxY);
-        int m = MathHelper.floor(boundingBox.minZ);
-        int n = MathHelper.ceil(boundingBox.maxZ);
+    default boolean intersectsFluid(Box box) {
+        int i = MathHelper.floor(box.minX);
+        int j = MathHelper.ceil(box.maxX);
+        int k = MathHelper.floor(box.minY);
+        int l = MathHelper.ceil(box.maxY);
+        int m = MathHelper.floor(box.minZ);
+        int n = MathHelper.ceil(box.maxZ);
 
         try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.get()) {
             for (int o = i; o < j; o++) {

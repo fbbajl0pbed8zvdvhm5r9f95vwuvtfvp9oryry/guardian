@@ -36,7 +36,7 @@ public class RedstoneWireBlock extends Block {
     public static final EnumProperty<WireConnection> WIRE_CONNECTION_EAST = Properties.EAST_WIRE_CONNECTION;
     public static final EnumProperty<WireConnection> WIRE_CONNECTION_SOUTH = Properties.SOUTH_WIRE_CONNECTION;
     public static final EnumProperty<WireConnection> WIRE_CONNECTION_WEST = Properties.WEST_WIRE_CONNECTION;
-    public static final IntProperty field_11432 = Properties.field_12511;
+    public static final IntProperty POWER = Properties.POWER;
     public static final Map<Direction, EnumProperty<WireConnection>> DIRECTION_TO_WIRE_CONNECTION_PROPERTY = Maps.newEnumMap(
         ImmutableMap.of(
             Direction.field_11043,
@@ -79,7 +79,7 @@ public class RedstoneWireBlock extends Block {
                 .with(WIRE_CONNECTION_EAST, WireConnection.field_12687)
                 .with(WIRE_CONNECTION_SOUTH, WireConnection.field_12687)
                 .with(WIRE_CONNECTION_WEST, WireConnection.field_12687)
-                .with(field_11432, 0)
+                .with(POWER, 0)
         );
     }
 
@@ -214,7 +214,7 @@ public class RedstoneWireBlock extends Block {
 
     private BlockState updateLogic(World world, BlockPos blockPos, BlockState blockState) {
         BlockState blockState2 = blockState;
-        int i = blockState2.get(field_11432);
+        int i = blockState2.get(POWER);
         this.wiresGivePower = false;
         int j = world.getReceivedRedstonePower(blockPos);
         this.wiresGivePower = true;
@@ -239,7 +239,7 @@ public class RedstoneWireBlock extends Block {
         }
 
         if (i != l) {
-            blockState = blockState.with(field_11432, l);
+            blockState = blockState.with(POWER, l);
             if (world.getBlockState(blockPos) == blockState2) {
                 world.setBlockState(blockPos, blockState, 2);
             }
@@ -320,7 +320,7 @@ public class RedstoneWireBlock extends Block {
             return i;
         }
 
-        int j = blockState.get(field_11432);
+        int j = blockState.get(POWER);
         return j > i ? j : i;
     }
 
@@ -347,7 +347,7 @@ public class RedstoneWireBlock extends Block {
             return 0;
         }
 
-        int i = blockState.get(field_11432);
+        int i = blockState.get(POWER);
         if (i == 0) {
             return 0;
         }
@@ -446,7 +446,7 @@ public class RedstoneWireBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        int i = blockState.get(field_11432);
+        int i = blockState.get(POWER);
         if (i != 0) {
             double d = blockPos.getX() + 0.5 + (random.nextFloat() - 0.5) * 0.2;
             double e = blockPos.getY() + 0.0625F;
@@ -503,7 +503,7 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     protected void appendProperties(StateFactory.Builder<Block, BlockState> builder) {
-        builder.add(WIRE_CONNECTION_NORTH, WIRE_CONNECTION_EAST, WIRE_CONNECTION_SOUTH, WIRE_CONNECTION_WEST, field_11432);
+        builder.add(WIRE_CONNECTION_NORTH, WIRE_CONNECTION_EAST, WIRE_CONNECTION_SOUTH, WIRE_CONNECTION_WEST, POWER);
     }
 }
 

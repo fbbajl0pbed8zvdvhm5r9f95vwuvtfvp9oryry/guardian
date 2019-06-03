@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.ListIterator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.ChatFormat;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
@@ -22,6 +21,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.server.network.packet.BookUpdateC2SPacket;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.SystemUtil;
 import net.minecraft.util.math.MathHelper;
@@ -49,7 +49,7 @@ public class BookEditScreen extends Screen {
     private final Hand hand;
 
     public BookEditScreen(PlayerEntity playerEntity, ItemStack itemStack, Hand hand) {
-        super(NarratorManager.EMPTY);
+        super(NarratorManager.field_18967);
         this.player = playerEntity;
         this.itemStack = itemStack;
         this.hand = hand;
@@ -242,7 +242,7 @@ public class BookEditScreen extends Screen {
         }
 
         if (Screen.isPaste(i)) {
-            this.writeString(this.stripFromatting(ChatFormat.stripFormatting(this.minecraft.keyboard.getClipboard().replaceAll("\\r", ""))));
+            this.writeString(this.stripFromatting(Formatting.strip(this.minecraft.keyboard.getClipboard().replaceAll("\\r", ""))));
             this.highlightTo = this.cursorIndex;
             return true;
         }
@@ -368,7 +368,7 @@ public class BookEditScreen extends Screen {
     private void applyDownArrowKey(String string) {
         if (!string.isEmpty()) {
             BookEditScreen.Position position = this.getCursorPositionForIndex(string, this.cursorIndex);
-            int i = this.font.getStringBoundedHeight(string + "" + ChatFormat.field_1074 + "_", 114);
+            int i = this.font.getStringBoundedHeight(string + "" + Formatting.field_1074 + "_", 114);
             if (position.y + 9 == i) {
                 this.cursorIndex = string.length();
                 if (!Screen.hasShiftDown()) {
@@ -463,7 +463,7 @@ public class BookEditScreen extends Screen {
         String string2 = this.getCurrentPageContent();
         this.cursorIndex = MathHelper.clamp(this.cursorIndex, 0, string2.length());
         String string3 = new StringBuilder(string2).insert(this.cursorIndex, string).toString();
-        int i = this.font.getStringBoundedHeight(string3 + "" + ChatFormat.field_1074 + "_", 114);
+        int i = this.font.getStringBoundedHeight(string3 + "" + Formatting.field_1074 + "_", 114);
         if (i <= 128 && string3.length() < 1024) {
             this.setPageContent(string3);
             this.highlightTo = this.cursorIndex = Math.min(this.getCurrentPageContent().length(), this.cursorIndex + string.length());
@@ -482,9 +482,9 @@ public class BookEditScreen extends Screen {
         if (this.signing) {
             String string = this.title;
             if (this.tickCounter / 6 % 2 == 0) {
-                string = string + "" + ChatFormat.field_1074 + "_";
+                string = string + "" + Formatting.field_1074 + "_";
             } else {
-                string = string + "" + ChatFormat.field_1080 + "_";
+                string = string + "" + Formatting.field_1080 + "_";
             }
 
             String string2 = I18n.translate("book.editTitle");
@@ -492,9 +492,9 @@ public class BookEditScreen extends Screen {
             this.font.draw(string2, k + 36 + (114 - m) / 2, 34.0F, 0);
             int n = this.getStringWidth(string);
             this.font.draw(string, k + 36 + (114 - n) / 2, 50.0F, 0);
-            String string3 = I18n.translate("book.byAuthor", this.player.getName().getString());
+            String string3 = I18n.translate("book.byAuthor", this.player.method_5477().getString());
             int o = this.getStringWidth(string3);
-            this.font.draw(ChatFormat.field_1063 + string3, k + 36 + (114 - o) / 2, 60.0F, 0);
+            this.font.draw(Formatting.field_1063 + string3, k + 36 + (114 - o) / 2, 60.0F, 0);
             String string4 = I18n.translate("book.finalizeWarning");
             this.font.drawStringBounded(string4, k + 36, 82, 114, 0);
         } else {
@@ -560,8 +560,8 @@ public class BookEditScreen extends Screen {
                 String string4 = string2.substring(0, l);
                 char c = string2.charAt(l);
                 boolean bl = c == ' ' || c == '\n';
-                string2 = ChatFormat.getFormatAtEnd(string4) + string2.substring(l + (bl ? 1 : 0));
-                string3 = ChatFormat.getFormatAtEnd(string4) + string3.substring(l + (bl ? 1 : 0));
+                string2 = Formatting.getFormatAtEnd(string4) + string2.substring(l + (bl ? 1 : 0));
+                string3 = Formatting.getFormatAtEnd(string4) + string3.substring(l + (bl ? 1 : 0));
                 position2.x = position.x + this.getStringWidth(string4 + " ");
                 this.drawHighlightRect(position, position2);
                 position.x = 0;
@@ -616,7 +616,7 @@ public class BookEditScreen extends Screen {
             String string4 = string2.substring(0, l);
             char c = string2.charAt(l);
             boolean bl = c == ' ' || c == '\n';
-            string2 = ChatFormat.getFormatAtEnd(string4) + string2.substring(l + (bl ? 1 : 0));
+            string2 = Formatting.getFormatAtEnd(string4) + string2.substring(l + (bl ? 1 : 0));
             j += string4.length() + (bl ? 1 : 0);
             if (j - 1 >= i) {
                 String string5 = string4.substring(0, Math.min(Math.max(i - k, 0), string4.length()));
@@ -704,7 +704,7 @@ public class BookEditScreen extends Screen {
 
                 char c = string2.charAt(m);
                 boolean bl = c == ' ' || c == '\n';
-                string2 = ChatFormat.getFormatAtEnd(string3) + string2.substring(m + (bl ? 1 : 0));
+                string2 = Formatting.getFormatAtEnd(string3) + string2.substring(m + (bl ? 1 : 0));
                 l += string3.length() + (bl ? 1 : 0);
             } else if (position.y >= j && position.y < k) {
                 int o = this.getCharacterCountForStringWidth(string2, position.x);

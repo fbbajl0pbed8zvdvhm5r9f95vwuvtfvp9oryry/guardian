@@ -183,7 +183,7 @@ public class OakTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
     }
 
     private void makeCocoa(ModifiableWorld modifiableWorld, int i, BlockPos blockPos, Direction direction) {
-        this.setBlockState(modifiableWorld, blockPos, Blocks.field_10302.getDefaultState().with(CocoaBlock.field_10779, i).with(CocoaBlock.FACING, direction));
+        this.setBlockState(modifiableWorld, blockPos, Blocks.field_10302.getDefaultState().with(CocoaBlock.AGE, i).with(CocoaBlock.FACING, direction));
     }
 
     private void makeVine(ModifiableWorld modifiableWorld, BlockPos blockPos, BooleanProperty booleanProperty) {

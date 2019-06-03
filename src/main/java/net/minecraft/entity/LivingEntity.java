@@ -87,7 +87,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BoundingBox;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -1675,7 +1675,7 @@ public abstract class LivingEntity extends Entity {
                 double p = Math.floor(this.z) + 0.5;
                 double q = this.getBoundingBox().maxX - this.getBoundingBox().minX;
                 double r = this.getBoundingBox().maxZ - this.getBoundingBox().minZ;
-                BoundingBox boundingBox = new BoundingBox(
+                Box box = new Box(
                     o - q / 2.0,
                     entity.getBoundingBox().minY,
                     p - r / 2.0,
@@ -1689,8 +1689,8 @@ public abstract class LivingEntity extends Entity {
                     double t = direction.getOffsetZ() * js[0] + direction2.getOffsetZ() * js[1];
                     double u = o + s;
                     double v = p + t;
-                    BoundingBox boundingBox2 = boundingBox.offset(s, 0.0, t);
-                    if (this.world.doesNotCollide(this, boundingBox2)) {
+                    Box box2 = box.offset(s, 0.0, t);
+                    if (this.world.doesNotCollide(this, box2)) {
                         BlockPos blockPos = new BlockPos(u, this.y, v);
                         if (this.world.getBlockState(blockPos).hasSolidTopSurface(this.world, blockPos, this)) {
                             this.requestTeleport(u, this.y + 1.0, v);
@@ -1706,7 +1706,7 @@ public abstract class LivingEntity extends Entity {
                         }
                     } else {
                         BlockPos blockPos3 = new BlockPos(u, this.y + 1.0, v);
-                        if (this.world.doesNotCollide(this, boundingBox2.offset(0.0, 1.0, 0.0))
+                        if (this.world.doesNotCollide(this, box2.offset(0.0, 1.0, 0.0))
                             && this.world.getBlockState(blockPos3).hasSolidTopSurface(this.world, blockPos3, this)) {
                             l = u;
                             m = this.y + 2.0;
@@ -2224,13 +2224,13 @@ public abstract class LivingEntity extends Entity {
         this.forwardSpeed *= 0.98F;
         this.field_6267 *= 0.9F;
         this.initAi();
-        BoundingBox boundingBox = this.getBoundingBox();
+        Box box = this.getBoundingBox();
         this.travel(new Vec3d(this.sidewaysSpeed, this.upwardSpeed, this.forwardSpeed));
         this.world.getProfiler().pop();
         this.world.getProfiler().push("push");
         if (this.field_6261 > 0) {
             this.field_6261--;
-            this.method_6035(boundingBox, this.getBoundingBox());
+            this.method_6035(box, this.getBoundingBox());
         }
 
         this.tickPushing();
@@ -2286,9 +2286,9 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    protected void method_6035(BoundingBox boundingBox, BoundingBox boundingBox2) {
-        BoundingBox boundingBox3 = boundingBox.union(boundingBox2);
-        List<Entity> list = this.world.getEntities(this, boundingBox3);
+    protected void method_6035(Box box, Box box2) {
+        Box box3 = box.union(box2);
+        List<Entity> list = this.world.getEntities(this, box3);
         if (!list.isEmpty()) {
             for (int i = 0; i < list.size(); i++) {
                 Entity entity = list.get(i);

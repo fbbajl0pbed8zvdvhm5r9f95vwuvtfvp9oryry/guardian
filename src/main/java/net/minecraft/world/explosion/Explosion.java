@@ -28,7 +28,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BoundingBox;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RayTraceContext;
@@ -76,10 +76,10 @@ public class Explosion {
     }
 
     public static float getExposure(Vec3d vec3d, Entity entity) {
-        BoundingBox boundingBox = entity.getBoundingBox();
-        double d = 1.0 / ((boundingBox.maxX - boundingBox.minX) * 2.0 + 1.0);
-        double e = 1.0 / ((boundingBox.maxY - boundingBox.minY) * 2.0 + 1.0);
-        double f = 1.0 / ((boundingBox.maxZ - boundingBox.minZ) * 2.0 + 1.0);
+        Box box = entity.getBoundingBox();
+        double d = 1.0 / ((box.maxX - box.minX) * 2.0 + 1.0);
+        double e = 1.0 / ((box.maxY - box.minY) * 2.0 + 1.0);
+        double f = 1.0 / ((box.maxZ - box.minZ) * 2.0 + 1.0);
         double g = (1.0 - Math.floor(1.0 / d) * d) / 2.0;
         double h = (1.0 - Math.floor(1.0 / f) * f) / 2.0;
         if (!(d < 0.0) && !(e < 0.0) && !(f < 0.0)) {
@@ -89,9 +89,9 @@ public class Explosion {
             for (float k = 0.0F; k <= 1.0F; k = (float)(k + d)) {
                 for (float l = 0.0F; l <= 1.0F; l = (float)(l + e)) {
                     for (float m = 0.0F; m <= 1.0F; m = (float)(m + f)) {
-                        double n = MathHelper.lerp(k, boundingBox.minX, boundingBox.maxX);
-                        double o = MathHelper.lerp(l, boundingBox.minY, boundingBox.maxY);
-                        double p = MathHelper.lerp(m, boundingBox.minZ, boundingBox.maxZ);
+                        double n = MathHelper.lerp(k, box.minX, box.maxX);
+                        double o = MathHelper.lerp(l, box.minY, box.maxY);
+                        double p = MathHelper.lerp(m, box.minZ, box.maxZ);
                         Vec3d vec3d2 = new Vec3d(n + g, o, p + h);
                         if (entity.world
                                 .rayTrace(
@@ -169,7 +169,7 @@ public class Explosion {
         int v = MathHelper.floor(this.y + r + 1.0);
         int w = MathHelper.floor(this.z - r - 1.0);
         int x = MathHelper.floor(this.z + r + 1.0);
-        List<Entity> list = this.world.getEntities(this.entity, new BoundingBox(s, u, w, t, v, x));
+        List<Entity> list = this.world.getEntities(this.entity, new Box(s, u, w, t, v, x));
         Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
 
         for (int y = 0; y < list.size(); y++) {

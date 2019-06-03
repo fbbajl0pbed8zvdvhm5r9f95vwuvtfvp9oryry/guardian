@@ -4,8 +4,8 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
 public class RootSpectatorCommandGroup implements SpectatorMenuCommandGroup {
@@ -22,8 +22,8 @@ public class RootSpectatorCommandGroup implements SpectatorMenuCommandGroup {
     }
 
     @Override
-    public Component getPrompt() {
-        return new TranslatableComponent("spectatorMenu.root.prompt");
+    public Text method_2781() {
+        return new TranslatableText("spectatorMenu.root.prompt");
     }
 }
 

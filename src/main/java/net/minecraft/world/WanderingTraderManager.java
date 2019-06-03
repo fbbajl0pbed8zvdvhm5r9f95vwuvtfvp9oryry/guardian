@@ -84,7 +84,7 @@ public class WanderingTraderManager {
             }
 
             WanderingTraderEntity wanderingTraderEntity = EntityType.field_17713
-                .spawn(this.world, null, null, null, blockPos3, SpawnType.field_16467, false, false);
+                .method_5899(this.world, null, null, null, blockPos3, SpawnType.field_16467, false, false);
             if (wanderingTraderEntity != null) {
                 for (int j = 0; j < 2; j++) {
                     this.method_18016(wanderingTraderEntity, 4);
@@ -104,7 +104,8 @@ public class WanderingTraderManager {
     private void method_18016(WanderingTraderEntity wanderingTraderEntity, int i) {
         BlockPos blockPos = this.method_18017(new BlockPos(wanderingTraderEntity), i);
         if (blockPos != null) {
-            TraderLlamaEntity traderLlamaEntity = EntityType.field_17714.spawn(this.world, null, null, null, blockPos, SpawnType.field_16467, false, false);
+            TraderLlamaEntity traderLlamaEntity = EntityType.field_17714
+                .method_5899(this.world, null, null, null, blockPos, SpawnType.field_16467, false, false);
             if (traderLlamaEntity != null) {
                 traderLlamaEntity.attachLeash(wanderingTraderEntity, true);
             }

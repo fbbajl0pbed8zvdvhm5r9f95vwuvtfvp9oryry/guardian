@@ -8,7 +8,7 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BoundingBox;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.ViewableWorld;
 
 @Environment(EnvType.CLIENT)
@@ -43,9 +43,7 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
             if (fluidState.matches(FluidTags.field_15517)) {
                 double g = blockPos2.getY() + fluidState.getHeight(viewableWorld, blockPos2);
                 DebugRenderer.method_19695(
-                    new BoundingBox(
-                            blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, g, blockPos2.getZ() + 0.99F
-                        )
+                    new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, g, blockPos2.getZ() + 0.99F)
                         .offset(-d, -e, -f),
                     1.0F,
                     1.0F,

@@ -25,7 +25,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.TagHelper;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BoundingBox;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
@@ -155,8 +155,8 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
         int k = this.pos.getX();
         int l = this.pos.getY();
         int m = this.pos.getZ();
-        BoundingBox boundingBox = new BoundingBox(k, l, m, k + 1, l + 1, m + 1).expand(j).stretch(0.0, this.world.getHeight(), 0.0);
-        List<PlayerEntity> list = this.world.getEntities(PlayerEntity.class, boundingBox);
+        Box box = new Box(k, l, m, k + 1, l + 1, m + 1).expand(j).stretch(0.0, this.world.getHeight(), 0.0);
+        List<PlayerEntity> list = this.world.getEntities(PlayerEntity.class, box);
         if (!list.isEmpty()) {
             for (PlayerEntity playerEntity : list) {
                 if (this.pos.isWithinDistance(new BlockPos(playerEntity), j) && playerEntity.isInsideWaterOrRain()) {
@@ -207,11 +207,11 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
         }
     }
 
-    private BoundingBox getAttackZone() {
+    private Box getAttackZone() {
         int i = this.pos.getX();
         int j = this.pos.getY();
         int k = this.pos.getZ();
-        return new BoundingBox(i, j, k, i + 1, j + 1, k + 1).expand(8.0);
+        return new Box(i, j, k, i + 1, j + 1, k + 1).expand(8.0);
     }
 
     @Nullable

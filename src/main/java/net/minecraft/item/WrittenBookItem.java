@@ -4,7 +4,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.ChatFormat;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LecternBlock;
@@ -13,14 +12,15 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Components;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.Texts;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.ChatUtil;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
@@ -54,29 +54,29 @@ public class WrittenBookItem extends Item {
     }
 
     @Override
-    public Component getName(ItemStack itemStack) {
+    public Text method_7864(ItemStack itemStack) {
         if (itemStack.hasTag()) {
             CompoundTag compoundTag = itemStack.getTag();
             String string = compoundTag.getString("title");
             if (!ChatUtil.isEmpty(string)) {
-                return new TextComponent(string);
+                return new LiteralText(string);
             }
         }
 
-        return super.getName(itemStack);
+        return super.method_7864(itemStack);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendTooltip(ItemStack itemStack, @Nullable World world, List<Component> list, TooltipContext tooltipContext) {
+    public void appendTooltip(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipContext tooltipContext) {
         if (itemStack.hasTag()) {
             CompoundTag compoundTag = itemStack.getTag();
             String string = compoundTag.getString("author");
             if (!ChatUtil.isEmpty(string)) {
-                list.add(new TranslatableComponent("book.byAuthor", string).applyFormat(ChatFormat.field_1080));
+                list.add(new TranslatableText("book.byAuthor", string).formatted(Formatting.field_1080));
             }
 
-            list.add(new TranslatableComponent("book.generation." + compoundTag.getInt("generation")).applyFormat(ChatFormat.field_1080));
+            list.add(new TranslatableText("book.generation." + compoundTag.getInt("generation")).formatted(Formatting.field_1080));
         }
     }
 
@@ -113,15 +113,15 @@ public class WrittenBookItem extends Item {
             for (int i = 0; i < listTag.size(); i++) {
                 String string = listTag.getString(i);
 
-                Component component2;
+                Text text2;
                 try {
-                    component2 = Component.Serializer.fromLenientJsonString(string);
-                    component2 = Components.resolveAndStyle(serverCommandSource, component2, playerEntity, 0);
+                    text2 = Text.Serializer.fromLenientJson(string);
+                    text2 = Texts.parse(serverCommandSource, text2, playerEntity, 0);
                 } catch (Exception exception) {
-                    component2 = new TextComponent(string);
+                    text2 = new LiteralText(string);
                 }
 
-                listTag.method_10606(i, new StringTag(Component.Serializer.toJsonString(component2)));
+                listTag.method_10606(i, new StringTag(Text.Serializer.toJson(text2)));
             }
 
             compoundTag.put("pages", listTag);

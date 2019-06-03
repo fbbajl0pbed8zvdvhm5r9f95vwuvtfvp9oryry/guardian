@@ -19,9 +19,9 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.tag.Tag;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.AbsoluteHand;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.DefaultedList;
@@ -183,17 +183,22 @@ public class Item implements ItemConvertible {
         return false;
     }
 
+    @Override
+    public String toString() {
+        return Registry.ITEM.getId(this).getPath();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Text method_7848() {
+        return new TranslatableText(this.getTranslationKey());
+    }
+
     protected String getOrCreateTranslationKey() {
         if (this.translationKey == null) {
             this.translationKey = SystemUtil.createTranslationKey("item", Registry.ITEM.getId(this));
         }
 
         return this.translationKey;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Component getName() {
-        return new TranslatableComponent(this.getTranslationKey());
     }
 
     public String getTranslationKey() {
@@ -242,17 +247,12 @@ public class Item implements ItemConvertible {
     public void onStoppedUsing(ItemStack itemStack, World world, LivingEntity livingEntity, int i) {
     }
 
-    public Component getName(ItemStack itemStack) {
-        return new TranslatableComponent(this.getTranslationKey(itemStack));
+    @Environment(EnvType.CLIENT)
+    public void appendTooltip(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipContext tooltipContext) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void appendTooltip(ItemStack itemStack, @Nullable World world, List<Component> list, TooltipContext tooltipContext) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hasEnchantmentGlint(ItemStack itemStack) {
-        return itemStack.hasEnchantments();
+    public Text method_7864(ItemStack itemStack) {
+        return new TranslatableText(this.getTranslationKey(itemStack));
     }
 
     public Rarity getRarity(ItemStack itemStack) {
@@ -270,6 +270,11 @@ public class Item implements ItemConvertible {
             default:
                 return this.rarity;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasEnchantmentGlint(ItemStack itemStack) {
+        return itemStack.hasEnchantments();
     }
 
     public boolean isEnchantable(ItemStack itemStack) {
@@ -324,13 +329,13 @@ public class Item implements ItemConvertible {
         return itemStack.getItem() == Items.field_8399;
     }
 
+    public boolean isIn(Tag<Item> tag) {
+        return tag.contains(this);
+    }
+
     @Environment(EnvType.CLIENT)
     public ItemStack getStackForRender() {
         return new ItemStack(this);
-    }
-
-    public boolean isIn(Tag<Item> tag) {
-        return tag.contains(this);
     }
 
     public boolean isFood() {

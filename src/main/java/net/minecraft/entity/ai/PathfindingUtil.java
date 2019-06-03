@@ -39,6 +39,12 @@ public class PathfindingUtil {
     }
 
     @Nullable
+    public static Vec3d method_20658(MobEntityWithAi mobEntityWithAi, int i, int j, Vec3d vec3d) {
+        Vec3d vec3d2 = new Vec3d(mobEntityWithAi.x, mobEntityWithAi.y, mobEntityWithAi.z).subtract(vec3d);
+        return findTarget(mobEntityWithAi, i, j, vec3d2, false, (float) (Math.PI / 2), mobEntityWithAi::getPathfindingFavor);
+    }
+
+    @Nullable
     public static Vec3d method_6379(MobEntityWithAi mobEntityWithAi, int i, int j, Vec3d vec3d) {
         Vec3d vec3d2 = new Vec3d(mobEntityWithAi.x, mobEntityWithAi.y, mobEntityWithAi.z).subtract(vec3d);
         return findTarget(mobEntityWithAi, i, j, vec3d2);
@@ -64,53 +70,49 @@ public class PathfindingUtil {
 
         boolean bl4 = false;
         double e = Double.NEGATIVE_INFINITY;
-        int k = 0;
-        int l = 0;
-        int m = 0;
+        BlockPos blockPos = new BlockPos(mobEntityWithAi);
 
-        for (int n = 0; n < 10; n++) {
-            BlockPos blockPos = method_6374(random, i, j, vec3d, d);
-            if (blockPos != null) {
-                int o = blockPos.getX();
-                int p = blockPos.getY();
-                int q = blockPos.getZ();
+        for (int k = 0; k < 10; k++) {
+            BlockPos blockPos2 = method_6374(random, i, j, vec3d, d);
+            if (blockPos2 != null) {
+                int l = blockPos2.getX();
+                int m = blockPos2.getY();
+                int n = blockPos2.getZ();
                 if (mobEntityWithAi.hasWalkTargetRange() && i > 1) {
-                    BlockPos blockPos2 = mobEntityWithAi.getWalkTarget();
-                    if (mobEntityWithAi.x > blockPos2.getX()) {
-                        o -= random.nextInt(i / 2);
+                    BlockPos blockPos3 = mobEntityWithAi.getWalkTarget();
+                    if (mobEntityWithAi.x > blockPos3.getX()) {
+                        l -= random.nextInt(i / 2);
                     } else {
-                        o += random.nextInt(i / 2);
+                        l += random.nextInt(i / 2);
                     }
 
-                    if (mobEntityWithAi.z > blockPos2.getZ()) {
-                        q -= random.nextInt(i / 2);
+                    if (mobEntityWithAi.z > blockPos3.getZ()) {
+                        n -= random.nextInt(i / 2);
                     } else {
-                        q += random.nextInt(i / 2);
+                        n += random.nextInt(i / 2);
                     }
                 }
 
-                BlockPos blockPos3 = new BlockPos(o + mobEntityWithAi.x, p + mobEntityWithAi.y, q + mobEntityWithAi.z);
-                if ((!bl2 || mobEntityWithAi.isInWalkTargetRange(blockPos3)) && entityNavigation.isValidPosition(blockPos3)) {
+                BlockPos blockPos4 = new BlockPos(l + mobEntityWithAi.x, m + mobEntityWithAi.y, n + mobEntityWithAi.z);
+                if ((!bl2 || mobEntityWithAi.isInWalkTargetRange(blockPos4)) && entityNavigation.isValidPosition(blockPos4)) {
                     if (!bl) {
-                        blockPos3 = method_6372(blockPos3, mobEntityWithAi);
-                        if (isWater(blockPos3, mobEntityWithAi)) {
+                        blockPos4 = method_6372(blockPos4, mobEntityWithAi);
+                        if (isWater(blockPos4, mobEntityWithAi)) {
                             continue;
                         }
                     }
 
-                    double f = toDoubleFunction.applyAsDouble(blockPos3);
+                    double f = toDoubleFunction.applyAsDouble(blockPos4);
                     if (f > e) {
                         e = f;
-                        k = o;
-                        l = p;
-                        m = q;
+                        blockPos = blockPos4;
                         bl4 = true;
                     }
                 }
             }
         }
 
-        return bl4 ? new Vec3d(k + mobEntityWithAi.x, l + mobEntityWithAi.y, m + mobEntityWithAi.z) : null;
+        return bl4 ? new Vec3d(blockPos) : null;
     }
 
     @Nullable

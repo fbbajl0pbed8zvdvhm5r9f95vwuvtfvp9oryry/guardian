@@ -85,7 +85,6 @@ public class BlockState extends AbstractPropertyContainer<Block, BlockState> imp
         return this.shapeCache != null ? this.shapeCache.lightSubtracted : this.getBlock().getLightSubtracted(this, blockView, blockPos);
     }
 
-    @Environment(EnvType.CLIENT)
     public VoxelShape getCullShape(BlockView blockView, BlockPos blockPos, Direction direction) {
         return this.shapeCache != null && this.shapeCache.shapes != null
             ? this.shapeCache.shapes[direction.ordinal()]
@@ -120,13 +119,17 @@ public class BlockState extends AbstractPropertyContainer<Block, BlockState> imp
         return this.getBlock().mirror(this, blockMirror);
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean hasBlockEntityBreakingRender() {
+        return this.getBlock().hasBlockEntityBreakingRender(this);
+    }
+
     public BlockRenderType getRenderType() {
         return this.getBlock().getRenderType(this);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasBlockEntityBreakingRender() {
-        return this.getBlock().hasBlockEntityBreakingRender(this);
+    public boolean isSimpleFullBlock(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().isSimpleFullBlock(this, blockView, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
@@ -137,10 +140,6 @@ public class BlockState extends AbstractPropertyContainer<Block, BlockState> imp
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getAmbientOcclusionLightLevel(this, blockView, blockPos);
-    }
-
-    public boolean isSimpleFullBlock(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().isSimpleFullBlock(this, blockView, blockPos);
     }
 
     public boolean emitsRedstonePower() {
@@ -183,13 +182,13 @@ public class BlockState extends AbstractPropertyContainer<Block, BlockState> imp
         return this.shapeCache != null ? this.shapeCache.opaque : this.getBlock().isOpaque(this);
     }
 
-    public VoxelShape getOutlineShape(BlockView blockView, BlockPos blockPos) {
-        return this.getOutlineShape(blockView, blockPos, EntityContext.absent());
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isSideInvisible(BlockState blockState, Direction direction) {
         return this.getBlock().isSideInvisible(this, blockState, direction);
+    }
+
+    public VoxelShape getOutlineShape(BlockView blockView, BlockPos blockPos) {
+        return this.getOutlineShape(blockView, blockPos, EntityContext.absent());
     }
 
     public VoxelShape getOutlineShape(BlockView blockView, BlockPos blockPos, EntityContext entityContext) {
@@ -197,7 +196,7 @@ public class BlockState extends AbstractPropertyContainer<Block, BlockState> imp
     }
 
     public VoxelShape getCollisionShape(BlockView blockView, BlockPos blockPos) {
-        return this.getCollisionShape(blockView, blockPos, EntityContext.absent());
+        return this.shapeCache != null ? this.shapeCache.field_19360 : this.getCollisionShape(blockView, blockPos, EntityContext.absent());
     }
 
     public VoxelShape getCollisionShape(BlockView blockView, BlockPos blockPos, EntityContext entityContext) {
@@ -313,13 +312,13 @@ public class BlockState extends AbstractPropertyContainer<Block, BlockState> imp
         return this.getBlock().hasRandomTicks(this);
     }
 
+    public BlockSoundGroup getSoundGroup() {
+        return this.getBlock().getSoundGroup(this);
+    }
+
     @Environment(EnvType.CLIENT)
     public long getRenderingSeed(BlockPos blockPos) {
         return this.getBlock().getRenderingSeed(this, blockPos);
-    }
-
-    public BlockSoundGroup getSoundGroup() {
-        return this.getBlock().getSoundGroup(this);
     }
 
     public void onProjectileHit(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
@@ -381,6 +380,7 @@ public class BlockState extends AbstractPropertyContainer<Block, BlockState> imp
         private final boolean translucent;
         private final int lightSubtracted;
         private final VoxelShape[] shapes;
+        private final VoxelShape field_19360;
         private final boolean field_17651;
 
         private ShapeCache(BlockState blockState) {
@@ -400,9 +400,9 @@ public class BlockState extends AbstractPropertyContainer<Block, BlockState> imp
                 }
             }
 
-            VoxelShape voxelShape2 = block.getCollisionShape(blockState, EmptyBlockView.field_12294, BlockPos.ORIGIN, EntityContext.absent());
+            this.field_19360 = block.getCollisionShape(blockState, EmptyBlockView.field_12294, BlockPos.ORIGIN, EntityContext.absent());
             this.field_17651 = Arrays.stream(Direction.Axis.values())
-                .anyMatch(axis -> voxelShape2.getMinimum(axis) < 0.0 || voxelShape2.getMaximum(axis) > 1.0);
+                .anyMatch(axis -> this.field_19360.getMinimum(axis) < 0.0 || this.field_19360.getMaximum(axis) > 1.0);
         }
     }
 }

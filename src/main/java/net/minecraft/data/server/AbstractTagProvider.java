@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
+import java.util.stream.Collectors;
 import net.minecraft.data.DataCache;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
@@ -37,22 +38,15 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
     protected abstract void configure();
 
     @Override
-    public void run(DataCache dataCache) throws IOException {
+    public void run(DataCache dataCache) {
         this.field_11481.clear();
         this.configure();
-        TagContainer<T> tagContainer = new TagContainer<>(identifierx -> Optional.empty(), "", false, "generated");
-
-        for (Entry<Tag<T>, Tag.Builder<T>> entry : this.field_11481.entrySet()) {
-            Identifier identifier = entry.getKey().getId();
-            if (!entry.getValue().applyTagGetter(tagContainer::get)) {
-                throw new UnsupportedOperationException("Unsupported referencing of tags!");
-            }
-
-            Tag<T> tag = entry.getValue().build(identifier);
+        TagContainer<T> tagContainer = new TagContainer<>(identifier -> Optional.empty(), "", false, "generated");
+        Map<Identifier, Tag.Builder<T>> map = this.field_11481.entrySet().stream().collect(Collectors.toMap(entry -> entry.getKey().getId(), Entry::getValue));
+        tagContainer.applyReload(map);
+        tagContainer.getEntries().forEach((identifier, tag) -> {
             JsonObject jsonObject = tag.toJson(this.registry::getId);
             Path path = this.getOutput(identifier);
-            tagContainer.add(tag);
-            this.method_10511(tagContainer);
 
             try {
                 String string = GSON.toJson(jsonObject);
@@ -69,7 +63,8 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
             } catch (IOException iOException) {
                 LOGGER.error("Couldn't save tags to {}", path, iOException);
             }
-        }
+        });
+        this.method_10511(tagContainer);
     }
 
     protected abstract void method_10511(TagContainer<T> tagContainer);

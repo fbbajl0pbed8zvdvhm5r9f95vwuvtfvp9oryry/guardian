@@ -15,11 +15,11 @@ import net.minecraft.world.IWorld;
 import net.minecraft.world.ViewableWorld;
 
 public class SignBlock extends AbstractSignBlock {
-    public static final IntProperty field_11559 = Properties.field_12532;
+    public static final IntProperty ROTATION = Properties.ROTATION;
 
     public SignBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(field_11559, 0).with(WATERLOGGED, false));
+        this.setDefaultState(this.stateFactory.getDefaultState().with(ROTATION, 0).with(WATERLOGGED, false));
     }
 
     @Override
@@ -31,7 +31,7 @@ public class SignBlock extends AbstractSignBlock {
     public BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
         FluidState fluidState = itemPlacementContext.getWorld().getFluidState(itemPlacementContext.getBlockPos());
         return this.getDefaultState()
-            .with(field_11559, MathHelper.floor((180.0F + itemPlacementContext.getPlayerYaw()) * 16.0F / 360.0F + 0.5) & 15)
+            .with(ROTATION, MathHelper.floor((180.0F + itemPlacementContext.getPlayerYaw()) * 16.0F / 360.0F + 0.5) & 15)
             .with(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
 
@@ -46,17 +46,17 @@ public class SignBlock extends AbstractSignBlock {
 
     @Override
     public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
-        return blockState.with(field_11559, blockRotation.rotate(blockState.get(field_11559), 16));
+        return blockState.with(ROTATION, blockRotation.rotate(blockState.get(ROTATION), 16));
     }
 
     @Override
     public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
-        return blockState.with(field_11559, blockMirror.mirror(blockState.get(field_11559), 16));
+        return blockState.with(ROTATION, blockMirror.mirror(blockState.get(ROTATION), 16));
     }
 
     @Override
     protected void appendProperties(StateFactory.Builder<Block, BlockState> builder) {
-        builder.add(field_11559, WATERLOGGED);
+        builder.add(ROTATION, WATERLOGGED);
     }
 }
 

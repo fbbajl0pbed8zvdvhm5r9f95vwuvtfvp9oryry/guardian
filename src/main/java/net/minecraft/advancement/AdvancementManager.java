@@ -97,6 +97,11 @@ public class AdvancementManager {
         LOGGER.info("Loaded {} advancements", this.advancements.size());
     }
 
+    public Iterable<Advancement> getRoots() {
+        return this.roots;
+    }
+
+    @Environment(EnvType.CLIENT)
     public void clear() {
         this.advancements.clear();
         this.roots.clear();
@@ -104,10 +109,6 @@ public class AdvancementManager {
         if (this.listener != null) {
             this.listener.onClear();
         }
-    }
-
-    public Iterable<Advancement> getRoots() {
-        return this.roots;
     }
 
     public Collection<Advancement> getAdvancements() {
@@ -141,10 +142,11 @@ public class AdvancementManager {
 
         void onDependentAdded(Advancement advancement);
 
-        void onClear();
-
         @Environment(EnvType.CLIENT)
         void onDependentRemoved(Advancement advancement);
+
+        @Environment(EnvType.CLIENT)
+        void onClear();
     }
 }
 

@@ -4,41 +4,41 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.ChatFormat;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 
 @Environment(EnvType.CLIENT)
 public class TextComponentUtil {
     public static String method_1849(String string, boolean bl) {
-        return !bl && !MinecraftClient.getInstance().options.chatColors ? ChatFormat.stripFormatting(string) : string;
+        return !bl && !MinecraftClient.getInstance().options.chatColors ? Formatting.strip(string) : string;
     }
 
-    public static List<Component> wrapLines(Component component, int i, TextRenderer textRenderer, boolean bl, boolean bl2) {
+    public static List<Text> method_1850(Text text, int i, TextRenderer textRenderer, boolean bl, boolean bl2) {
         int j = 0;
-        Component component2 = new TextComponent("");
-        List<Component> list = Lists.newArrayList();
-        List<Component> list2 = Lists.newArrayList(component);
+        Text text2 = new LiteralText("");
+        List<Text> list = Lists.newArrayList();
+        List<Text> list2 = Lists.newArrayList(text);
 
         for (int k = 0; k < list2.size(); k++) {
-            Component component3 = list2.get(k);
-            String string = component3.getText();
+            Text text3 = list2.get(k);
+            String string = text3.asString();
             boolean bl3 = false;
             if (string.contains("\n")) {
                 int l = string.indexOf(10);
                 String string2 = string.substring(l + 1);
                 string = string.substring(0, l + 1);
-                Component component4 = new TextComponent(string2).setStyle(component3.getStyle().clone());
-                list2.add(k + 1, component4);
+                Text text4 = new LiteralText(string2).method_10862(text3.method_10866().deepCopy());
+                list2.add(k + 1, text4);
                 bl3 = true;
             }
 
-            String string3 = method_1849(component3.getStyle().getFormatString() + string, bl2);
+            String string3 = method_1849(text3.method_10866().asString() + string, bl2);
             String string4 = string3.endsWith("\n") ? string3.substring(0, string3.length() - 1) : string3;
             int m = textRenderer.getStringWidth(string4);
-            Component component5 = new TextComponent(string4).setStyle(component3.getStyle().clone());
+            Text text5 = new LiteralText(string4).method_10862(text3.method_10866().deepCopy());
             if (j + m > i) {
                 String string5 = textRenderer.trimToWidth(string3, i - j, false);
                 String string6 = string5.length() < string3.length() ? string3.substring(string5.length()) : null;
@@ -56,32 +56,32 @@ public class TextComponentUtil {
                         string6 = string3;
                     }
 
-                    Component component6 = new TextComponent(string6).setStyle(component3.getStyle().clone());
-                    list2.add(k + 1, component6);
+                    Text text6 = new LiteralText(string6).method_10862(text3.method_10866().deepCopy());
+                    list2.add(k + 1, text6);
                 }
 
                 string3 = string5;
                 m = textRenderer.getStringWidth(string3);
-                component5 = new TextComponent(string3);
-                component5.setStyle(component3.getStyle().clone());
+                text5 = new LiteralText(string3);
+                text5.method_10862(text3.method_10866().deepCopy());
                 bl3 = true;
             }
 
             if (j + m <= i) {
                 j += m;
-                component2.append(component5);
+                text2.append(text5);
             } else {
                 bl3 = true;
             }
 
             if (bl3) {
-                list.add(component2);
+                list.add(text2);
                 j = 0;
-                component2 = new TextComponent("");
+                text2 = new LiteralText("");
             }
         }
 
-        list.add(component2);
+        list.add(text2);
         return list;
     }
 }

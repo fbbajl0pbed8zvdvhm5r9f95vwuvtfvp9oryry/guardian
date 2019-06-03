@@ -47,7 +47,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BoundingBox;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
@@ -107,7 +107,7 @@ public class ParticleManager implements ResourceReloadListener {
         this.registerFactory(ParticleTypes.field_11245, SpellParticle.DefaultFactory::new);
         this.registerFactory(ParticleTypes.field_11250, new ElderGuardianAppearanceParticle.Factory());
         this.registerFactory(ParticleTypes.field_11208, DamageParticle.EnchantedHitFactory::new);
-        this.registerFactory(ParticleTypes.field_11215, EnchantGlyphParticle.NautilusFactory::new);
+        this.registerFactory(ParticleTypes.field_11215, EnchantGlyphParticle.EnchantFactory::new);
         this.registerFactory(ParticleTypes.field_11207, EndRodParticle.Factory::new);
         this.registerFactory(ParticleTypes.field_11226, SpellParticle.EntityFactory::new);
         this.registerFactory(ParticleTypes.field_11221, new ExplosionEmitterParticle.Factory());
@@ -126,7 +126,7 @@ public class ParticleManager implements ResourceReloadListener {
         this.registerFactory(ParticleTypes.field_11237, FireSmokeLargeParticle.Factory::new);
         this.registerFactory(ParticleTypes.field_11239, LavaEmberParticle.Factory::new);
         this.registerFactory(ParticleTypes.field_11219, SuspendParticle.MyceliumFactory::new);
-        this.registerFactory(ParticleTypes.field_11229, EnchantGlyphParticle.EnchantFactory::new);
+        this.registerFactory(ParticleTypes.field_11229, EnchantGlyphParticle.NautilusFactory::new);
         this.registerFactory(ParticleTypes.field_11224, NoteParticle.Factory::new);
         this.registerFactory(ParticleTypes.field_11203, ExplosionSmokeParticle.Factory::new);
         this.registerFactory(ParticleTypes.field_11214, PortalParticle.Factory::new);
@@ -401,32 +401,32 @@ public class ParticleManager implements ResourceReloadListener {
             int j = blockPos.getY();
             int k = blockPos.getZ();
             float f = 0.1F;
-            BoundingBox boundingBox = blockState.getOutlineShape(this.world, blockPos).getBoundingBox();
-            double d = i + this.random.nextDouble() * (boundingBox.maxX - boundingBox.minX - 0.2F) + 0.1F + boundingBox.minX;
-            double e = j + this.random.nextDouble() * (boundingBox.maxY - boundingBox.minY - 0.2F) + 0.1F + boundingBox.minY;
-            double g = k + this.random.nextDouble() * (boundingBox.maxZ - boundingBox.minZ - 0.2F) + 0.1F + boundingBox.minZ;
+            Box box = blockState.getOutlineShape(this.world, blockPos).getBoundingBox();
+            double d = i + this.random.nextDouble() * (box.maxX - box.minX - 0.2F) + 0.1F + box.minX;
+            double e = j + this.random.nextDouble() * (box.maxY - box.minY - 0.2F) + 0.1F + box.minY;
+            double g = k + this.random.nextDouble() * (box.maxZ - box.minZ - 0.2F) + 0.1F + box.minZ;
             if (direction == Direction.field_11033) {
-                e = j + boundingBox.minY - 0.1F;
+                e = j + box.minY - 0.1F;
             }
 
             if (direction == Direction.field_11036) {
-                e = j + boundingBox.maxY + 0.1F;
+                e = j + box.maxY + 0.1F;
             }
 
             if (direction == Direction.field_11043) {
-                g = k + boundingBox.minZ - 0.1F;
+                g = k + box.minZ - 0.1F;
             }
 
             if (direction == Direction.field_11035) {
-                g = k + boundingBox.maxZ + 0.1F;
+                g = k + box.maxZ + 0.1F;
             }
 
             if (direction == Direction.field_11039) {
-                d = i + boundingBox.minX - 0.1F;
+                d = i + box.minX - 0.1F;
             }
 
             if (direction == Direction.field_11034) {
-                d = i + boundingBox.maxX + 0.1F;
+                d = i + box.maxX + 0.1F;
             }
 
             this.addParticle(new BlockCrackParticle(this.world, d, e, g, 0.0, 0.0, 0.0, blockState).setBlockPos(blockPos).move(0.2F).method_3087(0.6F));
