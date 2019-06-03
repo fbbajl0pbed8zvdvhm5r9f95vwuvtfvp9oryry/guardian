@@ -7,16 +7,18 @@ import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -24,6 +26,18 @@ import net.minecraft.util.Utils;
 
 public class C_6595028 {
     private final Map<UUID, C_6595028.C_9909401> f_5428567 = Maps.newHashMap();
+
+    public void m_7189136() {
+        Iterator<C_6595028.C_9909401> iterator = this.f_5428567.values().iterator();
+
+        while (iterator.hasNext()) {
+            C_6595028.C_9909401 c_9909401 = iterator.next();
+            c_9909401.m_7366941();
+            if (c_9909401.m_5574233()) {
+                iterator.remove();
+            }
+        }
+    }
 
     private Stream<C_6595028.C_8542861> m_5614485() {
         return this.f_5428567.entrySet().stream().flatMap(entry -> entry.getValue().m_3933431(entry.getKey()));
@@ -63,7 +77,7 @@ public class C_6595028 {
         Collection<C_6595028.C_8542861> collection = c_6595028.m_2463387(random, i);
         collection.forEach(c_8542861 -> {
             int ix = c_8542861.f_5290368 - c_8542861.f_6799135.f_1330545;
-            if (ix > 2) {
+            if (ix >= 2) {
                 this.m_4283723(c_8542861.f_1337235).f_7905395.mergeInt(c_8542861.f_6799135, ix, C_6595028::m_6589334);
             }
         });
@@ -74,16 +88,13 @@ public class C_6595028 {
         return c_9909401 != null ? c_9909401.m_2375902(predicate) : 0;
     }
 
-    public long m_4675832(C_1098427 c_1098427, DoublePredicate doublePredicate) {
-        return this.f_5428567
-            .values()
-            .stream()
-            .filter(c_9909401 -> doublePredicate.test(c_9909401.f_7905395.getOrDefault(c_1098427, 0) * c_1098427.f_8910424))
-            .count();
-    }
-
     public void m_4385597(UUID uUID, C_1098427 c_1098427, int i) {
-        this.m_4283723(uUID).f_7905395.mergeInt(c_1098427, i, (integer, integer2) -> this.m_8991589(c_1098427, integer, integer2));
+        C_6595028.C_9909401 c_9909401 = this.m_4283723(uUID);
+        c_9909401.f_7905395.mergeInt(c_1098427, i, (integer, integer2) -> this.m_8991589(c_1098427, integer, integer2));
+        c_9909401.m_1253844(c_1098427);
+        if (c_9909401.m_5574233()) {
+            this.f_5428567.remove(uUID);
+        }
     }
 
     public <T> Dynamic<T> m_8128284(DynamicOps<T> dynamicOps) {
@@ -172,6 +183,39 @@ public class C_6595028 {
 
         public Stream<C_6595028.C_8542861> m_3933431(UUID uUID) {
             return this.f_7905395.object2IntEntrySet().stream().map(entry -> new C_6595028.C_8542861(uUID, entry.getKey(), entry.getIntValue()));
+        }
+
+        public void m_7366941() {
+            ObjectIterator<Entry<C_1098427>> objectIterator = this.f_7905395.object2IntEntrySet().iterator();
+
+            while (objectIterator.hasNext()) {
+                Entry<C_1098427> entry = objectIterator.next();
+                int i = entry.getIntValue() - entry.getKey().f_5526324;
+                if (i < 2) {
+                    objectIterator.remove();
+                } else {
+                    entry.setValue(i);
+                }
+            }
+        }
+
+        public boolean m_5574233() {
+            return this.f_7905395.isEmpty();
+        }
+
+        public void m_1253844(C_1098427 c_1098427) {
+            int i = this.f_7905395.getInt(c_1098427);
+            if (i > c_1098427.f_9222896) {
+                this.f_7905395.put(c_1098427, c_1098427.f_9222896);
+            }
+
+            if (i < 2) {
+                this.m_0619174(c_1098427);
+            }
+        }
+
+        public void m_0619174(C_1098427 c_1098427) {
+            this.f_7905395.removeInt(c_1098427);
         }
     }
 }

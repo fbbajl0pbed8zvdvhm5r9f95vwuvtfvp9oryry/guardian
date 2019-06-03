@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
@@ -150,15 +151,9 @@ public class EndermiteEntity extends MonsterEntity {
         }
     }
 
-    @Override
-    protected boolean canSpawnAtLightLevel() {
-        return true;
-    }
-
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        if (super.canSpawn(worldAccess, c_6558498)) {
-            PlayerEntity playerEntity = this.world.m_2756170(f_2273231, this);
+    public static boolean m_1422592(EntityType<EndermiteEntity> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random) {
+        if (m_9077110(entityType, worldAccess, c_6558498, blockPos, random)) {
+            PlayerEntity playerEntity = worldAccess.m_7177919(f_2273231, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
             return playerEntity == null;
         } else {
             return false;

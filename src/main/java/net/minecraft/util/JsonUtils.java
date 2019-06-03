@@ -320,7 +320,6 @@ public class JsonUtils {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public static <T> T fromJson(Gson gson, Reader reader, Class<T> class_) {
         return fromJson(gson, reader, class_, false);
     }

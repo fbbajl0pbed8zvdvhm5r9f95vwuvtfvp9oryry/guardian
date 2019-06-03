@@ -38,6 +38,7 @@ public class C_9625670<U> {
     public static final C_9625670<C_9000156> f_8702981 = m_4280668("hiding_place", Optional.empty());
     public static final C_9625670<Long> f_6517305 = m_4280668("heard_bell_time", Optional.empty());
     public static final C_9625670<Long> f_2674530 = m_4280668("cant_reach_walk_target_since", Optional.empty());
+    public static final C_9625670<Long> f_2786363 = m_4280668("golem_last_seen_time", Optional.empty());
     private final Optional<Function<Dynamic<?>, U>> f_2445960;
 
     private C_9625670(Optional<Function<Dynamic<?>, U>> optional) {

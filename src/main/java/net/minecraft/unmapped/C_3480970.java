@@ -1,6 +1,7 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Sets;
+import com.google.common.collect.Streams;
 import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -10,7 +11,7 @@ public final class C_3480970 {
     private final Set<ServerPlayerEntity> f_8066889 = Sets.newHashSet();
 
     public Stream<ServerPlayerEntity> m_7910441(long l) {
-        return this.f_0707160.stream();
+        return Streams.concat(this.f_0707160.stream(), this.f_8066889.stream());
     }
 
     public void m_2728050(long l, ServerPlayerEntity serverPlayerEntity, boolean bl) {

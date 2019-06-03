@@ -19,7 +19,7 @@ public class C_7768310 extends C_2956943<PathFinderMobEntity> {
 
     protected boolean m_0488171(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity) {
         Entity entity = pathFinderMobEntity.m_2916169().m_4635818(this.f_3118238).get();
-        return pathFinderMobEntity.squaredDistanceTo(entity) < 16.0;
+        return pathFinderMobEntity.squaredDistanceTo(entity) < 36.0;
     }
 
     protected void m_2832564(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity, long l) {
@@ -29,12 +29,10 @@ public class C_7768310 extends C_2956943<PathFinderMobEntity> {
 
     public static void m_5329549(PathFinderMobEntity pathFinderMobEntity, Entity entity, float f) {
         for (int i = 0; i < 10; i++) {
-            Vec3d vec3d = new Vec3d(pathFinderMobEntity.x, pathFinderMobEntity.y, pathFinderMobEntity.z);
-            Vec3d vec3d2 = new Vec3d(entity.x, entity.y, entity.z);
-            Vec3d vec3d3 = vec3d.subtract(vec3d2).normalize();
-            Vec3d vec3d4 = TargetFinder.getTarget(pathFinderMobEntity, 16, 7, vec3d3, (float) (Math.PI / 10));
-            if (vec3d4 != null) {
-                pathFinderMobEntity.m_2916169().m_4814735(C_9625670.f_4659237, new C_8555533(vec3d4, f, 0));
+            Vec3d vec3d = new Vec3d(entity.x, entity.y, entity.z);
+            Vec3d vec3d2 = TargetFinder.m_2275075(pathFinderMobEntity, 16, 7, vec3d);
+            if (vec3d2 != null) {
+                pathFinderMobEntity.m_2916169().m_4814735(C_9625670.f_4659237, new C_8555533(vec3d2, f, 0));
                 return;
             }
         }

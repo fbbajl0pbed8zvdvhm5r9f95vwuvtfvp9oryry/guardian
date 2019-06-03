@@ -2,8 +2,10 @@ package net.minecraft.inventory;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.minecraft.crafting.recipe.RecipeInputProvider;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
 import net.minecraft.util.DefaultedList;
@@ -50,36 +52,37 @@ public class SimpleInventory implements Inventory, RecipeInputProvider {
         return itemStack;
     }
 
-    public ItemStack addItem(ItemStack itemStack) {
-        ItemStack itemStack2 = itemStack.copy();
+    public ItemStack m_5623488(Item item, int i) {
+        ItemStack itemStack = new ItemStack(item, 0);
 
-        for (int i = 0; i < this.size; i++) {
-            ItemStack itemStack3 = this.getItem(i);
-            if (itemStack3.isEmpty()) {
-                this.setItem(i, itemStack2);
-                this.markDirty();
-                return ItemStack.EMPTY;
-            }
-
-            if (ItemStack.matchesItem(itemStack3, itemStack2)) {
-                int j = Math.min(this.getMaxStackSize(), itemStack3.getMaxSize());
-                int k = Math.min(itemStack2.getSize(), j - itemStack3.getSize());
-                if (k > 0) {
-                    itemStack3.increase(k);
-                    itemStack2.decrease(k);
-                    if (itemStack2.isEmpty()) {
-                        this.markDirty();
-                        return ItemStack.EMPTY;
-                    }
+        for (int j = this.size - 1; j >= 0; j--) {
+            ItemStack itemStack2 = this.getItem(j);
+            if (itemStack2.getItem().equals(item)) {
+                int k = i - itemStack.getSize();
+                ItemStack itemStack3 = itemStack2.split(k);
+                itemStack.increase(itemStack3.getSize());
+                if (itemStack.getSize() == i) {
+                    break;
                 }
             }
         }
 
-        if (itemStack2.getSize() != itemStack.getSize()) {
+        if (!itemStack.isEmpty()) {
             this.markDirty();
         }
 
-        return itemStack2;
+        return itemStack;
+    }
+
+    public ItemStack addItem(ItemStack itemStack) {
+        ItemStack itemStack2 = itemStack.copy();
+        this.m_5049614(itemStack2);
+        if (itemStack2.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+
+        this.m_5881866(itemStack2);
+        return itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2;
     }
 
     @Override
@@ -136,12 +139,51 @@ public class SimpleInventory implements Inventory, RecipeInputProvider {
     @Override
     public void clear() {
         this.items.clear();
+        this.markDirty();
     }
 
     @Override
     public void fill(StackedContents stackedContents) {
         for (ItemStack itemStack : this.items) {
             stackedContents.addInput(itemStack);
+        }
+    }
+
+    @Override
+    public String toString() {
+        return this.items.stream().filter(itemStack -> !itemStack.isEmpty()).collect(Collectors.toList()).toString();
+    }
+
+    private void m_5881866(ItemStack itemStack) {
+        for (int i = 0; i < this.size; i++) {
+            ItemStack itemStack2 = this.getItem(i);
+            if (itemStack2.isEmpty()) {
+                this.setItem(i, itemStack.copy());
+                itemStack.setSize(0);
+                return;
+            }
+        }
+    }
+
+    private void m_5049614(ItemStack itemStack) {
+        for (int i = 0; i < this.size; i++) {
+            ItemStack itemStack2 = this.getItem(i);
+            if (ItemStack.matchesItem(itemStack2, itemStack)) {
+                this.m_6989615(itemStack, itemStack2);
+                if (itemStack.isEmpty()) {
+                    return;
+                }
+            }
+        }
+    }
+
+    private void m_6989615(ItemStack itemStack, ItemStack itemStack2) {
+        int i = Math.min(this.getMaxStackSize(), itemStack2.getMaxSize());
+        int j = Math.min(itemStack.getSize(), i - itemStack2.getSize());
+        if (j > 0) {
+            itemStack2.increase(j);
+            itemStack.decrease(j);
+            this.markDirty();
         }
     }
 }

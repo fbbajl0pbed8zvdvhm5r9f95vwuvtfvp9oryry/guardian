@@ -37,11 +37,8 @@ public abstract class C_1166271 {
     private static final Logger f_1855725 = LogManager.getLogger();
     private static final int f_5318875 = 33 + ChunkStatus.m_0650033(ChunkStatus.FULL_CHUNK) - 2;
     private final Long2ObjectMap<ObjectSet<ServerPlayerEntity>> f_1214733 = new Long2ObjectOpenHashMap<>();
-    private final Long2ObjectMap<ObjectSet<ServerPlayerEntity>> f_9338628 = new Long2ObjectOpenHashMap<>();
     private final Long2ObjectOpenHashMap<ObjectSortedSet<C_1583565<?>>> f_1746220 = new Long2ObjectOpenHashMap<>();
     private final C_1166271.C_6384796 f_4361942 = new C_1166271.C_6384796();
-    private final C_1166271.C_6578587 f_3474491 = new C_1166271.C_6578587();
-    private int f_2612803;
     private final C_1166271.C_0165189 f_5745511 = new C_1166271.C_0165189(8);
     private final C_1166271.C_9932653 f_1108611 = new C_1166271.C_9932653(33);
     private final Set<ChunkHolder> f_9480356 = Sets.newHashSet();
@@ -59,16 +56,6 @@ public abstract class C_1166271 {
         this.f_3105043 = c_5409725.m_0163845(c_7154685, true);
         this.f_3293377 = c_5409725.m_4668090(c_7154685);
         this.f_3302485 = executor2;
-    }
-
-    protected void m_0273535(int i) {
-        int j = this.m_7107081();
-        this.f_2612803 = i;
-        int k = this.m_7107081();
-
-        for (Entry<ObjectSet<ServerPlayerEntity>> entry : this.f_9338628.long2ObjectEntrySet()) {
-            this.f_3474491.m_8042407(entry.getLongKey(), k, k < j);
-        }
     }
 
     protected void m_2549008() {
@@ -103,7 +90,6 @@ public abstract class C_1166271 {
     public boolean m_4302175(C_6792903 c_6792903) {
         this.f_5745511.m_5835611();
         this.f_1108611.m_5835611();
-        this.f_3474491.m_9728986();
         int i = Integer.MAX_VALUE - this.f_4361942.m_4988806(Integer.MAX_VALUE);
         boolean bl = i != 0;
         if (bl) {
@@ -198,38 +184,21 @@ public abstract class C_1166271 {
         }
     }
 
-    private int m_7107081() {
-        return 16 - this.f_2612803;
-    }
-
     public void m_9883721(SectionPos sectionPos, ServerPlayerEntity serverPlayerEntity) {
         long l = sectionPos.toChunkPos().toLong();
-        serverPlayerEntity.m_3712357(sectionPos);
-        serverPlayerEntity.networkHandler.sendPacket(new C_5891488(sectionPos.x(), sectionPos.z()));
-        this.f_9338628.computeIfAbsent(sectionPos.toLong(), lx -> new ObjectOpenHashSet<>()).add(serverPlayerEntity);
         this.f_1214733.computeIfAbsent(l, lx -> new ObjectOpenHashSet<>()).add(serverPlayerEntity);
         this.f_5745511.m_6041496(l, 0, true);
         this.f_1108611.m_6041496(l, 0, true);
-        this.f_3474491.m_8042407(sectionPos.toLong(), this.m_7107081(), true);
     }
 
     public void m_2005702(SectionPos sectionPos, ServerPlayerEntity serverPlayerEntity) {
         long l = sectionPos.toChunkPos().toLong();
-        ObjectSet<ServerPlayerEntity> objectSet = this.f_9338628.get(sectionPos.toLong());
-        if (objectSet != null) {
-            objectSet.remove(serverPlayerEntity);
-            if (objectSet.isEmpty()) {
-                this.f_9338628.remove(sectionPos.toLong());
-                this.f_3474491.m_8042407(sectionPos.toLong(), Integer.MAX_VALUE, false);
-            }
-
-            ObjectSet<ServerPlayerEntity> objectSet2 = this.f_1214733.get(l);
-            objectSet2.remove(serverPlayerEntity);
-            if (objectSet2.isEmpty()) {
-                this.f_1214733.remove(l);
-                this.f_5745511.m_6041496(l, Integer.MAX_VALUE, false);
-                this.f_1108611.m_6041496(l, Integer.MAX_VALUE, false);
-            }
+        ObjectSet<ServerPlayerEntity> objectSet = this.f_1214733.get(l);
+        objectSet.remove(serverPlayerEntity);
+        if (objectSet.isEmpty()) {
+            this.f_1214733.remove(l);
+            this.f_5745511.m_6041496(l, Integer.MAX_VALUE, false);
+            this.f_1108611.m_6041496(l, Integer.MAX_VALUE, false);
         }
     }
 
@@ -329,43 +298,6 @@ public abstract class C_1166271 {
 
         public int m_4988806(int i) {
             return this.m_1026112(i);
-        }
-    }
-
-    class C_6578587 extends C_0956697 {
-        protected final Long2ByteMap f_5852738 = new Long2ByteOpenHashMap();
-
-        protected C_6578587() {
-            super(18, 16, 256);
-            this.f_5852738.defaultReturnValue((byte)18);
-        }
-
-        @Override
-        protected int m_3448744(long l) {
-            return this.f_5852738.get(l);
-        }
-
-        @Override
-        protected void m_5647383(long l, int i) {
-            if (i > 16) {
-                this.f_5852738.remove(l);
-            } else {
-                this.f_5852738.put(l, (byte)i);
-            }
-        }
-
-        @Override
-        protected int m_3348420(long l) {
-            return this.m_7422389(l) ? C_1166271.this.m_7107081() : Integer.MAX_VALUE;
-        }
-
-        private boolean m_7422389(long l) {
-            ObjectSet<ServerPlayerEntity> objectSet = C_1166271.this.f_9338628.get(l);
-            return objectSet != null && !objectSet.isEmpty();
-        }
-
-        public void m_9728986() {
-            this.m_1026112(Integer.MAX_VALUE);
         }
     }
 

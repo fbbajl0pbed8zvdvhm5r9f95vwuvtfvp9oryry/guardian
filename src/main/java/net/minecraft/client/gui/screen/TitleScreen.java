@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
 import net.minecraft.client.gui.screen.options.OptionsScreen;
@@ -23,6 +24,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.StringUtils;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_0818095;
 import net.minecraft.unmapped.C_7960165;
@@ -42,17 +44,8 @@ public class TitleScreen extends Screen {
     @Nullable
     private String splashText;
     private C_0818095 buttonResetDemo;
-    private final Object threadedLock = new Object();
-    public static final String MORE_INFO = "Please click " + Formatting.UNDERLINE + "here" + Formatting.RESET + " for more information.";
-    private int warningTextWidth;
-    private int outdatedGpuTextWidth;
-    private int x1;
-    private int y1;
-    private int x2;
-    private int y2;
-    private String outdatedGpuWarning;
-    private String warningInfo = MORE_INFO;
-    private String warningInfoLink;
+    @Nullable
+    private TitleScreen.C_7113161 f_1527794;
     private static final Identifier TITLE_LOCATION = new Identifier("textures/gui/title/minecraft.png");
     private static final Identifier EDITION_LOCATION = new Identifier("textures/gui/title/edition.png");
     private boolean realmsNotificationScreenCreated;
@@ -71,11 +64,18 @@ public class TitleScreen extends Screen {
         super(new TranslatableText("narrator.screen.title"));
         this.f_5187789 = bl;
         this.f_0755202 = new Random().nextFloat() < 1.0E-4;
-        this.outdatedGpuWarning = "";
         if (!GLX.supportsOpenGL2() && !GLX.isNextGen()) {
-            this.outdatedGpuWarning = I18n.translate("title.oldgl1");
-            this.warningInfo = I18n.translate("title.oldgl2");
-            this.warningInfoLink = "https://help.mojang.com/customer/portal/articles/325948?ref=game";
+            this.f_1527794 = new TitleScreen.C_7113161(
+                new TranslatableText("title.oldgl.eol.line1").setFormatting(Formatting.RED).setFormatting(Formatting.BOLD),
+                new TranslatableText("title.oldgl.eol.line2").setFormatting(Formatting.RED).setFormatting(Formatting.BOLD),
+                "https://help.mojang.com/customer/portal/articles/325948?ref=game"
+            );
+        } else if (!GLX.supportsOpenGL32()) {
+            this.f_1527794 = new TitleScreen.C_7113161(
+                new TranslatableText("title.oldgl.deprecation.line1"),
+                new TranslatableText("title.oldgl.deprecation.line2"),
+                "https://help.mojang.com/customer/portal/articles/325948?ref=game"
+            );
         }
     }
 
@@ -168,14 +168,8 @@ public class TitleScreen extends Screen {
                 I18n.translate("narrator.button.accessibility")
             )
         );
-        synchronized (this.threadedLock) {
-            this.outdatedGpuTextWidth = this.font.getWidth(this.outdatedGpuWarning);
-            this.warningTextWidth = this.font.getWidth(this.warningInfo);
-            int k = Math.max(this.outdatedGpuTextWidth, this.warningTextWidth);
-            this.x1 = (this.width - k) / 2;
-            this.y1 = j - 24;
-            this.x2 = this.x1 + k;
-            this.y2 = this.y1 + 24;
+        if (this.f_1527794 != null) {
+            this.f_1527794.m_5246958(j);
         }
 
         this.minecraft.setConnectedToRealms(false);
@@ -316,10 +310,8 @@ public class TitleScreen extends Screen {
                 fill(this.copyrightTextX, this.height - 1, this.copyrightTextX + this.copyrightTextWidth, this.height, 16777215 | n);
             }
 
-            if (this.outdatedGpuWarning != null && !this.outdatedGpuWarning.isEmpty()) {
-                fill(this.x1 - 2, this.y1 - 2, this.x2 + 2, this.y2 - 1, 1428160512);
-                this.drawString(this.font, this.outdatedGpuWarning, this.x1, this.y1, 16777215 | n);
-                this.drawString(this.font, this.warningInfo, (this.width - this.warningTextWidth) / 2, this.y1 + 12, 16777215 | n);
+            if (this.f_1527794 != null) {
+                this.f_1527794.m_0123349(n);
             }
 
             for (ButtonWidget buttonWidget : this.buttons) {
@@ -339,23 +331,8 @@ public class TitleScreen extends Screen {
             return true;
         }
 
-        synchronized (this.threadedLock) {
-            if (!this.outdatedGpuWarning.isEmpty()
-                && !StringUtils.isStringEmpty(this.warningInfoLink)
-                && d >= this.x1
-                && d <= this.x2
-                && e >= this.y1
-                && e <= this.y2) {
-                ConfirmChatLinkScreen confirmChatLinkScreen = new ConfirmChatLinkScreen(bl -> {
-                    if (bl) {
-                        Utils.getOS().openUri(this.warningInfoLink);
-                    }
-
-                    this.minecraft.openScreen(this);
-                }, this.warningInfoLink, true);
-                this.minecraft.openScreen(confirmChatLinkScreen);
-                return true;
-            }
+        if (this.f_1527794 != null && this.f_1527794.m_4781421(d, e)) {
+            return true;
         }
 
         if (this.areRealmsNotificationsEnabled() && this.realmsNotifScreen.mouseClicked(d, e, i)) {
@@ -383,6 +360,57 @@ public class TitleScreen extends Screen {
         }
 
         this.minecraft.openScreen(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    class C_7113161 {
+        private int f_9930014;
+        private int f_7140024;
+        private int f_1275459;
+        private int f_3103344;
+        private int f_9459196;
+        private final Text f_0599123;
+        private final Text f_1243900;
+        private final String f_5128453;
+
+        public C_7113161(Text text, Text text2, String string) {
+            this.f_0599123 = text;
+            this.f_1243900 = text2;
+            this.f_5128453 = string;
+        }
+
+        public void m_5246958(int i) {
+            int j = TitleScreen.this.font.getWidth(this.f_0599123.getString());
+            this.f_9930014 = TitleScreen.this.font.getWidth(this.f_1243900.getString());
+            int k = Math.max(j, this.f_9930014);
+            this.f_7140024 = (TitleScreen.this.width - k) / 2;
+            this.f_1275459 = i - 24;
+            this.f_3103344 = this.f_7140024 + k;
+            this.f_9459196 = this.f_1275459 + 24;
+        }
+
+        public void m_0123349(int i) {
+            GuiElement.fill(this.f_7140024 - 2, this.f_1275459 - 2, this.f_3103344 + 2, this.f_9459196 - 1, 1428160512);
+            TitleScreen.this.drawString(TitleScreen.this.font, this.f_0599123.getFormattedString(), this.f_7140024, this.f_1275459, 16777215 | i);
+            TitleScreen.this.drawString(
+                TitleScreen.this.font, this.f_1243900.getFormattedString(), (TitleScreen.this.width - this.f_9930014) / 2, this.f_1275459 + 12, 16777215 | i
+            );
+        }
+
+        public boolean m_4781421(double d, double e) {
+            if (!StringUtils.isStringEmpty(this.f_5128453) && d >= this.f_7140024 && d <= this.f_3103344 && e >= this.f_1275459 && e <= this.f_9459196) {
+                TitleScreen.this.minecraft.openScreen(new ConfirmChatLinkScreen(bl -> {
+                    if (bl) {
+                        Utils.getOS().openUri(this.f_5128453);
+                    }
+
+                    TitleScreen.this.minecraft.openScreen(TitleScreen.this);
+                }, this.f_5128453, true));
+                return true;
+            } else {
+                return false;
+            }
+        }
     }
 }
 

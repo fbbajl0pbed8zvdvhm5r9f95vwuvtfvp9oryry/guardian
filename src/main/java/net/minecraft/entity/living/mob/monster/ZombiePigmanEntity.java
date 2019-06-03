@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
@@ -22,6 +23,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_6558498;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
@@ -102,8 +104,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
         super.mobAiTick();
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
+    public static boolean m_4714342(EntityType<ZombiePigmanEntity> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random) {
         return worldAccess.getDifficulty() != Difficulty.PEACEFUL;
     }
 

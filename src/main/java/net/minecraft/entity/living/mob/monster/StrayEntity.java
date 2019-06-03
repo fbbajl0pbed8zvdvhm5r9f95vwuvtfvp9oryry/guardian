@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.Random;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -19,9 +20,8 @@ public class StrayEntity extends AbstractSkeletonEntity {
         super(entityType, world);
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        return super.canSpawn(worldAccess, c_6558498) && (c_6558498 == C_6558498.f_3372839 || worldAccess.hasSkyAccess(new BlockPos(this)));
+    public static boolean m_2045391(EntityType<StrayEntity> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random) {
+        return m_0041776(entityType, worldAccess, c_6558498, blockPos, random) && (c_6558498 == C_6558498.f_3372839 || worldAccess.hasSkyAccess(blockPos));
     }
 
     @Override

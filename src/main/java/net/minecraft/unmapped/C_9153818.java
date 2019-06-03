@@ -28,6 +28,7 @@ public class C_9153818 extends C_2956943<VillagerEntity> {
             if (this.m_3669810(serverWorld, villagerEntity, c_9000156) || this.m_7461939(serverWorld, villagerEntity)) {
                 villagerEntity.m_6232024(this.f_9777660);
                 c_9009409.m_7753808(this.f_9777660);
+                c_9009409.m_4814735(C_9625670.f_2674530, l);
             } else if (!this.m_0012412(serverWorld, villagerEntity, c_9000156)) {
                 c_9009409.m_4814735(C_9625670.f_4659237, new C_8555533(c_9000156.m_3536034(), this.f_6125066, this.f_4308653));
             }

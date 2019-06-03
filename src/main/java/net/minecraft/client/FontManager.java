@@ -8,8 +8,11 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.font.GlyphProvider;
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
@@ -34,7 +37,6 @@ import net.minecraft.unmapped.C_5142493;
 import net.minecraft.unmapped.C_5752173;
 import net.minecraft.unmapped.C_9641655;
 import net.minecraft.util.JsonUtils;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -61,11 +63,12 @@ public class FontManager implements AutoCloseable {
                     for (Resource resource : resourceManager.getResources(identifier)) {
                         c_5142493.push(resource::getSourceName);
 
-                        try (InputStream inputStream = resource.asStream()) {
+                        try (
+                            InputStream inputStream = resource.asStream();
+                            Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+                        ) {
                             c_5142493.push("reading");
-                            JsonArray jsonArray = JsonUtils.getJsonArray(
-                                JsonUtils.fromJson(gson, IOUtils.toString(inputStream, StandardCharsets.UTF_8), JsonObject.class), "providers"
-                            );
+                            JsonArray jsonArray = JsonUtils.getJsonArray(JsonUtils.fromJson(gson, reader, JsonObject.class), "providers");
                             c_5142493.swap("parsing");
 
                             for (int i = jsonArray.size() - 1; i >= 0; i--) {

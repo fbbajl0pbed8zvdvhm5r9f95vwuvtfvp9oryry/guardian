@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.ambient;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoField;
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -200,25 +201,23 @@ public class BatEntity extends AmbientMobEntity {
         nbtCompound.putByte("BatFlags", this.syncedData.get(SHARED_FLAGS));
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
+    public static boolean m_6046092(EntityType<BatEntity> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random) {
         if (blockPos.getY() >= worldAccess.getSeaLevel()) {
             return false;
         }
 
         int i = worldAccess.getRawBrightness(blockPos);
         int j = 4;
-        if (this.isTodayAroundHalloween()) {
+        if (isTodayAroundHalloween()) {
             j = 7;
-        } else if (this.random.nextBoolean()) {
+        } else if (random.nextBoolean()) {
             return false;
         }
 
-        return i > this.random.nextInt(j) ? false : super.canSpawn(worldAccess, c_6558498);
+        return i > random.nextInt(j) ? false : m_2372403(entityType, worldAccess, c_6558498, blockPos, random);
     }
 
-    private boolean isTodayAroundHalloween() {
+    private static boolean isTodayAroundHalloween() {
         LocalDate localDate = LocalDate.now();
         int i = localDate.get(ChronoField.DAY_OF_MONTH);
         int j = localDate.get(ChronoField.MONTH_OF_YEAR);

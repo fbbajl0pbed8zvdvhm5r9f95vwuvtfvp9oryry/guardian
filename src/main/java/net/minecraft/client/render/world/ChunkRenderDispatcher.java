@@ -51,7 +51,7 @@ public class ChunkRenderDispatcher {
         int i = Math.max(1, (int)(Runtime.getRuntime().maxMemory() * 0.3) / 10485760 - 1);
         int j = Runtime.getRuntime().availableProcessors();
         int k = bl ? j : Math.min(j, 4);
-        int l = Math.max(1, Math.min(k * 3, i));
+        int l = Math.max(1, Math.min(k * 2, i));
         this.localWorker = new ChunkRenderWorker(this, new ChunkBufferBuilders());
         List<ChunkBufferBuilders> list = Lists.newArrayListWithExpectedSize(l);
 
@@ -117,11 +117,20 @@ public class ChunkRenderDispatcher {
                 }
             }
 
+            int i = 0;
             synchronized (this.pendingUploads) {
-                if (!this.pendingUploads.isEmpty()) {
-                    this.pendingUploads.poll().future.run();
-                    bl2 = true;
-                    bl = true;
+                while (i < 10) {
+                    ChunkRenderDispatcher.PendingUpload pendingUpload = this.pendingUploads.poll();
+                    if (pendingUpload == null) {
+                        break;
+                    }
+
+                    if (!pendingUpload.future.isDone()) {
+                        pendingUpload.future.run();
+                        bl2 = true;
+                        bl = true;
+                        i++;
+                    }
                 }
             }
         } while (l != 0L && bl2 && l >= Utils.getTimeNanos());
@@ -207,7 +216,7 @@ public class ChunkRenderDispatcher {
         }
     }
 
-    public ListenableFuture<Object> upload(BlockLayer blockLayer, BufferBuilder bufferBuilder, RenderChunk renderChunk, CompiledChunk compiledChunk, double d) {
+    public ListenableFuture<Void> upload(BlockLayer blockLayer, BufferBuilder bufferBuilder, RenderChunk renderChunk, CompiledChunk compiledChunk, double d) {
         if (Minecraft.getInstance().isOnSameThread()) {
             if (GLX.useVbo()) {
                 this.uploadBuffer(bufferBuilder, renderChunk.getBuffer(blockLayer.ordinal()));
@@ -218,7 +227,7 @@ public class ChunkRenderDispatcher {
             bufferBuilder.offset(0.0, 0.0, 0.0);
             return Futures.immediateFuture(null);
         } else {
-            ListenableFutureTask<Object> listenableFutureTask = ListenableFutureTask.create(
+            ListenableFutureTask<Void> listenableFutureTask = ListenableFutureTask.create(
                 () -> this.upload(blockLayer, bufferBuilder, renderChunk, compiledChunk, d), null
             );
             synchronized (this.pendingUploads) {
@@ -273,10 +282,10 @@ public class ChunkRenderDispatcher {
 
     @Environment(EnvType.CLIENT)
     class PendingUpload implements Comparable<ChunkRenderDispatcher.PendingUpload> {
-        private final ListenableFutureTask<Object> future;
+        private final ListenableFutureTask<Void> future;
         private final double distance;
 
-        public PendingUpload(ListenableFutureTask<Object> listenableFutureTask, double d) {
+        public PendingUpload(ListenableFutureTask<Void> listenableFutureTask, double d) {
             this.future = listenableFutureTask;
             this.distance = d;
         }

@@ -1410,12 +1410,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleRecipes(RecipesS2CPacket recipesS2CPacket) {
         PacketUtils.ensureOnSameThread(recipesS2CPacket, this, this.minecraft);
-        this.craftingManager.clear();
-
-        for (Recipe<?> recipe : recipesS2CPacket.getRecipes()) {
-            this.craftingManager.register(recipe);
-        }
-
+        this.craftingManager.m_4878090(recipesS2CPacket.getRecipes());
         C_9202718<RecipeCollection> c_9202718 = this.minecraft.getSearchTree(SearchRegistry.RECIPE_COLLECTIONS);
         c_9202718.clear();
         ClientRecipeBook clientRecipeBook = this.minecraft.player.getRecipeBook();
@@ -1960,6 +1955,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 String string3 = packetByteBuf.readString();
                 String string4 = packetByteBuf.readString();
                 int db = packetByteBuf.readInt();
+                String string5 = packetByteBuf.readString();
                 boolean bl2 = packetByteBuf.readBoolean();
                 Path path2;
                 if (bl2) {
@@ -1968,26 +1964,27 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     path2 = null;
                 }
 
-                C_4764327.C_0764660 c_0764660 = new C_4764327.C_0764660(uUID, cb, string3, string4, db, iPosition, path2);
+                boolean bl3 = packetByteBuf.readBoolean();
+                C_4764327.C_0764660 c_0764660 = new C_4764327.C_0764660(uUID, cb, string3, string4, db, iPosition, string5, path2, bl3);
                 int eb = packetByteBuf.readInt();
 
                 for (int fb = 0; fb < eb; fb++) {
-                    String string5 = packetByteBuf.readString();
-                    c_0764660.f_8103466.add(string5);
+                    String string6 = packetByteBuf.readString();
+                    c_0764660.f_8103466.add(string6);
                 }
 
                 int gb = packetByteBuf.readInt();
 
                 for (int hb = 0; hb < gb; hb++) {
-                    String string6 = packetByteBuf.readString();
-                    c_0764660.f_9398794.add(string6);
+                    String string7 = packetByteBuf.readString();
+                    c_0764660.f_9398794.add(string7);
                 }
 
                 int ib = packetByteBuf.readInt();
 
                 for (int jb = 0; jb < ib; jb++) {
-                    String string7 = packetByteBuf.readString();
-                    c_0764660.f_8804460.add(string7);
+                    String string8 = packetByteBuf.readString();
+                    c_0764660.f_4715834.add(string8);
                 }
 
                 int kb = packetByteBuf.readInt();
@@ -1995,6 +1992,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 for (int lb = 0; lb < kb; lb++) {
                     BlockPos blockPos7 = packetByteBuf.readBlockPos();
                     c_0764660.f_0081682.add(blockPos7);
+                }
+
+                int mb = packetByteBuf.readInt();
+
+                for (int nb = 0; nb < mb; nb++) {
+                    String string9 = packetByteBuf.readString();
+                    c_0764660.f_5028874.add(string9);
                 }
 
                 this.minecraft.debugRenderer.f_8271246.m_1900962(c_0764660);
@@ -2219,6 +2223,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             ((TraderMenu)inventoryMenu).m_0147364(c_3905218.m_4532018());
             ((TraderMenu)inventoryMenu).m_9441418(c_3905218.m_7392492());
             ((TraderMenu)inventoryMenu).m_8351045(c_3905218.m_0353444());
+            ((TraderMenu)inventoryMenu).m_0819059(c_3905218.m_7139221());
         }
     }
 

@@ -14,6 +14,7 @@ public class C_5523643<U extends C_0209968<?>> {
     public static final C_5523643<C_9183792> f_8015079 = m_0084195("villager_hostiles", C_9183792::new);
     public static final C_5523643<C_0144413> f_5857451 = m_0084195("villager_babies", C_0144413::new);
     public static final C_5523643<C_0421487> f_1081183 = m_0084195("secondary_pois", C_0421487::new);
+    public static final C_5523643<C_1268679> f_4995554 = m_0084195("golem_last_seen", C_1268679::new);
     private final Supplier<U> f_8917721;
 
     private C_5523643(Supplier<U> supplier) {

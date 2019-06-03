@@ -750,13 +750,13 @@ public abstract class PlayerManager {
         return playerAdvancements;
     }
 
-    public void updateViewDistance(int i, int j) {
+    public void updateViewDistance(int i) {
         this.viewDistance = i;
         this.sendPacket(new C_2088086(i));
 
         for (ServerWorld serverWorld : this.server.getWorlds()) {
             if (serverWorld != null) {
-                serverWorld.getChunkSource().m_5351683(i, j);
+                serverWorld.getChunkSource().m_5351683(i);
             }
         }
     }

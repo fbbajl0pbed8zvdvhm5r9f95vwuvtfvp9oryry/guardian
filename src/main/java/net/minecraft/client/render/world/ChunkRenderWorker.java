@@ -48,15 +48,11 @@ public class ChunkRenderWorker implements Runnable {
         }
     }
 
-    protected void runTask(final ChunkCompileTask chunkCompileTask) throws InterruptedException {
+    void runTask(final ChunkCompileTask chunkCompileTask) throws InterruptedException {
         chunkCompileTask.getLock().lock();
 
         try {
-            if (chunkCompileTask.getStatus() != ChunkCompileTask.Status.PENDING) {
-                if (!chunkCompileTask.isCancelled()) {
-                    LOGGER.warn("Chunk render task was {} when I expected it to be pending; ignoring task", chunkCompileTask.getStatus());
-                }
-
+            if (!m_3608875(chunkCompileTask, ChunkCompileTask.Status.PENDING)) {
                 return;
             }
 
@@ -70,7 +66,19 @@ public class ChunkRenderWorker implements Runnable {
             chunkCompileTask.getLock().unlock();
         }
 
-        chunkCompileTask.setBuffers(this.takeBuffers());
+        final ChunkBufferBuilders chunkBufferBuilders = this.takeBuffers();
+        chunkCompileTask.getLock().lock();
+
+        try {
+            if (!m_3608875(chunkCompileTask, ChunkCompileTask.Status.COMPILING)) {
+                this.releaseBuffer(chunkBufferBuilders);
+                return;
+            }
+        } finally {
+            chunkCompileTask.getLock().unlock();
+        }
+
+        chunkCompileTask.setBuffers(chunkBufferBuilders);
         Vec3d vec3d = this.dispatcher.m_7189116();
         float f = (float)vec3d.x;
         float g = (float)vec3d.y;
@@ -85,12 +93,8 @@ public class ChunkRenderWorker implements Runnable {
         chunkCompileTask.getLock().lock();
 
         try {
-            if (chunkCompileTask.getStatus() != ChunkCompileTask.Status.COMPILING) {
-                if (!chunkCompileTask.isCancelled()) {
-                    LOGGER.warn("Chunk render task was {} when I expected it to be compiling; aborting task", chunkCompileTask.getStatus());
-                }
-
-                this.releaseBuffer(chunkCompileTask);
+            if (!m_3608875(chunkCompileTask, ChunkCompileTask.Status.COMPILING)) {
+                this.releaseBuffer(chunkBufferBuilders);
                 return;
             }
 
@@ -100,7 +104,7 @@ public class ChunkRenderWorker implements Runnable {
         }
 
         final CompiledChunk compiledChunk = chunkCompileTask.getCompiledChunk();
-        List<ListenableFuture<Object>> list = Lists.newArrayList();
+        List<ListenableFuture<Void>> list = Lists.newArrayList();
         if (type == ChunkCompileTask.Type.REBUILD_CHUNK) {
             for (BlockLayer blockLayer : BlockLayer.values()) {
                 if (compiledChunk.hasLayer(blockLayer)) {
@@ -129,54 +133,58 @@ public class ChunkRenderWorker implements Runnable {
             );
         }
 
-        ListenableFuture<List<Object>> listenableFuture = Futures.allAsList(list);
+        ListenableFuture<List<Void>> listenableFuture = Futures.allAsList(list);
         chunkCompileTask.registerCancelListener(() -> listenableFuture.cancel(false));
-        Futures.addCallback(
-            listenableFuture,
-            new FutureCallback<List<Object>>() {
-                public void onSuccess(@Nullable List<Object> list) {
-                    ChunkRenderWorker.this.releaseBuffer(chunkCompileTask);
-                    chunkCompileTask.getLock().lock();
+        Futures.addCallback(listenableFuture, new FutureCallback<List<Void>>() {
+            public void onSuccess(@Nullable List<Void> list) {
+                ChunkRenderWorker.this.releaseBuffer(chunkBufferBuilders);
+                chunkCompileTask.getLock().lock();
 
-                    label43: {
-                        try {
-                            if (chunkCompileTask.getStatus() == ChunkCompileTask.Status.UPLOADING) {
-                                chunkCompileTask.setStatus(ChunkCompileTask.Status.DONE);
-                                break label43;
-                            }
-
-                            if (!chunkCompileTask.isCancelled()) {
-                                ChunkRenderWorker.LOGGER
-                                    .warn("Chunk render task was {} when I expected it to be uploading; aborting task", chunkCompileTask.getStatus());
-                            }
-                        } finally {
-                            chunkCompileTask.getLock().unlock();
+                label32: {
+                    try {
+                        if (ChunkRenderWorker.m_3608875(chunkCompileTask, ChunkCompileTask.Status.UPLOADING)) {
+                            chunkCompileTask.setStatus(ChunkCompileTask.Status.DONE);
+                            break label32;
                         }
-
-                        return;
+                    } finally {
+                        chunkCompileTask.getLock().unlock();
                     }
 
-                    chunkCompileTask.getChunk().setCompiledChunk(compiledChunk);
+                    return;
                 }
 
-                @Override
-                public void onFailure(Throwable throwable) {
-                    ChunkRenderWorker.this.releaseBuffer(chunkCompileTask);
-                    if (!(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
-                        Minecraft.getInstance().integratedServerCrashed(CrashReport.of(throwable, "Rendering chunk"));
-                    }
+                chunkCompileTask.getChunk().setCompiledChunk(compiledChunk);
+            }
+
+            @Override
+            public void onFailure(Throwable throwable) {
+                ChunkRenderWorker.this.releaseBuffer(chunkBufferBuilders);
+                if (!(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
+                    Minecraft.getInstance().integratedServerCrashed(CrashReport.of(throwable, "Rendering chunk"));
                 }
             }
-        );
+        });
+    }
+
+    private static boolean m_3608875(ChunkCompileTask chunkCompileTask, ChunkCompileTask.Status status) {
+        if (chunkCompileTask.getStatus() != status) {
+            if (!chunkCompileTask.isCancelled()) {
+                LOGGER.warn("Chunk render task was {} when I expected it to be {}; ignoring task", chunkCompileTask.getStatus(), status);
+            }
+
+            return false;
+        } else {
+            return true;
+        }
     }
 
     private ChunkBufferBuilders takeBuffers() throws InterruptedException {
         return this.fixedBuffers != null ? this.fixedBuffers : this.dispatcher.takeBuffer();
     }
 
-    private void releaseBuffer(ChunkCompileTask chunkCompileTask) {
-        if (this.fixedBuffers == null) {
-            this.dispatcher.releaseBuffer(chunkCompileTask.getBuffers());
+    private void releaseBuffer(ChunkBufferBuilders chunkBufferBuilders) {
+        if (chunkBufferBuilders != this.fixedBuffers) {
+            this.dispatcher.releaseBuffer(chunkBufferBuilders);
         }
     }
 

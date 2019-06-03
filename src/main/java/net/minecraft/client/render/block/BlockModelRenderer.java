@@ -864,7 +864,7 @@ public class BlockModelRenderer {
     static class C_2488861 {
         private boolean f_5912696;
         private final Object2IntLinkedOpenHashMap<BlockPos> f_6989666 = Utils.make(() -> {
-            Object2IntLinkedOpenHashMap<BlockPos> object2IntLinkedOpenHashMap = new Object2IntLinkedOpenHashMap<BlockPos>(50, 0.25F) {
+            Object2IntLinkedOpenHashMap<BlockPos> object2IntLinkedOpenHashMap = new Object2IntLinkedOpenHashMap<BlockPos>(100, 0.25F) {
                 @Override
                 protected void rehash(int i) {
                 }
@@ -873,7 +873,7 @@ public class BlockModelRenderer {
             return object2IntLinkedOpenHashMap;
         });
         private final Object2FloatLinkedOpenHashMap<BlockPos> f_5813945 = Utils.make(() -> {
-            Object2FloatLinkedOpenHashMap<BlockPos> object2FloatLinkedOpenHashMap = new Object2FloatLinkedOpenHashMap<BlockPos>(50, 0.25F) {
+            Object2FloatLinkedOpenHashMap<BlockPos> object2FloatLinkedOpenHashMap = new Object2FloatLinkedOpenHashMap<BlockPos>(100, 0.25F) {
                 @Override
                 protected void rehash(int i) {
                 }
@@ -905,7 +905,7 @@ public class BlockModelRenderer {
 
             int j = blockState.getLightColor(blockBiomeView, blockPos);
             if (this.f_5912696) {
-                if (this.f_6989666.size() == 50) {
+                if (this.f_6989666.size() == 100) {
                     this.f_6989666.removeFirstInt();
                 }
 
@@ -925,7 +925,7 @@ public class BlockModelRenderer {
 
             float g = blockState.getAmbientOcclusionLightLevel(blockBiomeView, blockPos);
             if (this.f_5912696) {
-                if (this.f_5813945.size() == 50) {
+                if (this.f_5813945.size() == 100) {
                     this.f_5813945.removeFirstFloat();
                 }
 

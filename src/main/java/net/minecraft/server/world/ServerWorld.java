@@ -176,7 +176,6 @@ public class ServerWorld extends World {
                 executor,
                 dimension.createChunkGenerator(),
                 minecraftServer.getPlayerManager().getChunkViewDistance(),
-                minecraftServer.getPlayerManager().getChunkViewDistance() - 2,
                 c_9126287,
                 () -> minecraftServer.getWorld(DimensionType.OVERWORLD).m_3847014()
             ),
@@ -780,8 +779,8 @@ public class ServerWorld extends World {
         for (Entity entity : this.f_0274293.values()) {
             if (!(entity instanceof MobEntity) || !((MobEntity)entity).isPersistent()) {
                 MobCategory mobCategory = entity.getType().getType();
-                if (mobCategory != MobCategory.f_4501862 && this.getChunkSource().m_9814056(entity)) {
-                    object2IntMap.computeInt(mobCategory, (mobCategoryx, integer) -> 1 + (integer == null ? 0 : integer));
+                if (mobCategory != MobCategory.f_4501862 && this.getChunkSource().m_1245526(entity)) {
+                    object2IntMap.mergeInt(mobCategory, 1, Integer::sum);
                 }
             }
         }
@@ -1322,8 +1321,7 @@ public class ServerWorld extends World {
 
     @Nullable
     public C_1227692 m_9692470(BlockPos blockPos) {
-        C_1227692 c_1227692 = this.f_4890990.m_9556041(blockPos, 9216);
-        return this.m_9130187(blockPos) ? c_1227692 : null;
+        return this.f_4890990.m_9556041(blockPos, 9216);
     }
 
     public boolean m_7571392(BlockPos blockPos) {

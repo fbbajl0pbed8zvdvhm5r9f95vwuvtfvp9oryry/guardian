@@ -2,9 +2,9 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.living.effect.StatusEffects;
@@ -15,6 +15,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.saveddata.SavedData;
@@ -78,14 +79,28 @@ public class C_9200083 extends SavedData {
         }
 
         BlockPos blockPos = new BlockPos(serverPlayerEntity);
-        Optional<BlockPos> optional = this.f_0533156
+        List<C_7624804> list = this.f_0533156
             .m_4612032()
-            .m_1575682(c_4402181 -> c_4402181 == C_4402181.f_3899472, Objects::nonNull, blockPos, 64, C_6863048.C_8566788.f_1782613);
-        if (!optional.isPresent()) {
-            optional = Optional.of(blockPos);
+            .m_7848075(C_4402181.f_0193851, blockPos, 64, C_6863048.C_8566788.f_9018643)
+            .collect(Collectors.toList());
+        int i = 0;
+        Vec3d vec3d = new Vec3d(0.0, 0.0, 0.0);
+
+        for (C_7624804 c_7624804 : list) {
+            BlockPos blockPos2 = c_7624804.m_9336560();
+            vec3d = vec3d.add(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
+            i++;
         }
 
-        C_1227692 c_1227692 = this.m_5201620(serverPlayerEntity.getServerWorld(), optional.get());
+        BlockPos blockPos3;
+        if (i > 0) {
+            vec3d = vec3d.scale(1.0 / i);
+            blockPos3 = new BlockPos(vec3d);
+        } else {
+            blockPos3 = blockPos;
+        }
+
+        C_1227692 c_1227692 = this.m_5201620(serverPlayerEntity.getServerWorld(), blockPos3);
         boolean bl = false;
         if (!c_1227692.m_1706018()) {
             if (!this.f_7932687.containsKey(c_1227692.m_5212719())) {

@@ -6,6 +6,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.StairHalf;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluids;
@@ -166,6 +167,11 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements C_1435238 {
         }
 
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+    }
+
+    @Override
+    public boolean canSpawn(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityType<?> entityType) {
+        return false;
     }
 }
 

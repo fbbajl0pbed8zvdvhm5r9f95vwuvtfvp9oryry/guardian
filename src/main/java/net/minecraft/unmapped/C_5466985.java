@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
 import java.util.Map;
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -152,14 +153,8 @@ public class C_5466985 extends IllagerEntity implements C_6206303, RangedAttackM
         return block != Blocks.GRASS_BLOCK && block != Blocks.SAND ? 0.5F - worldView.getBrightness(blockPos) : 10.0F;
     }
 
-    @Override
-    protected boolean canSpawnAtLightLevel() {
-        return true;
-    }
-
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        return worldAccess.getLight(LightType.BLOCK, new BlockPos(this.x, this.y, this.z)) > 8 ? false : super.canSpawn(worldAccess, c_6558498);
+    public static boolean m_5032088(EntityType<C_5466985> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random) {
+        return worldAccess.getLight(LightType.BLOCK, blockPos) > 8 ? false : m_9077110(entityType, worldAccess, c_6558498, blockPos, random);
     }
 
     @Override

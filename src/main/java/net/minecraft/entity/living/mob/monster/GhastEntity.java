@@ -121,9 +121,8 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
         return 10.0F;
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        return this.random.nextInt(20) == 0 && super.canSpawn(worldAccess, c_6558498) && worldAccess.getDifficulty() != Difficulty.PEACEFUL;
+    public static boolean m_7990073(EntityType<GhastEntity> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random) {
+        return worldAccess.getDifficulty() != Difficulty.PEACEFUL && random.nextInt(20) == 0 && m_2372403(entityType, worldAccess, c_6558498, blockPos, random);
     }
 
     @Override

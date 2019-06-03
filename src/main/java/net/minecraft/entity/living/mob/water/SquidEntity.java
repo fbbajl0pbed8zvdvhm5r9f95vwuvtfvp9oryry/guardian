@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.water;
 
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -184,9 +185,8 @@ public class SquidEntity extends WaterMobEntity {
         this.move(MoverType.SELF, this.m_9899189());
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        return this.y > 45.0 && this.y < worldAccess.getSeaLevel();
+    public static boolean m_2750675(EntityType<SquidEntity> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random) {
+        return blockPos.getY() > 45 && blockPos.getY() < worldAccess.getSeaLevel();
     }
 
     @Environment(EnvType.CLIENT)

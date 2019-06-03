@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.Random;
 import java.util.function.Predicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
@@ -88,19 +89,27 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
         return 0.5F - worldView.getBrightness(blockPos);
     }
 
-    protected boolean canSpawnAtLightLevel() {
-        BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
-        if (this.world.getLight(LightType.SKY, blockPos) > this.random.nextInt(32)) {
+    public static boolean m_3828117(WorldAccess worldAccess, BlockPos blockPos, Random random) {
+        if (worldAccess.getLight(LightType.SKY, blockPos) > random.nextInt(32)) {
             return false;
         }
 
-        int i = this.world.isThundering() ? this.world.getBrightness(blockPos, 10) : this.world.getRawBrightness(blockPos);
-        return i <= this.random.nextInt(8);
+        int i = worldAccess.getWorld().isThundering() ? worldAccess.getBrightness(blockPos, 10) : worldAccess.getRawBrightness(blockPos);
+        return i <= random.nextInt(8);
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        return worldAccess.getDifficulty() != Difficulty.PEACEFUL && this.canSpawnAtLightLevel() && super.canSpawn(worldAccess, c_6558498);
+    public static boolean m_0041776(
+        EntityType<? extends MonsterEntity> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random
+    ) {
+        return worldAccess.getDifficulty() != Difficulty.PEACEFUL
+            && m_3828117(worldAccess, blockPos, random)
+            && m_2372403(entityType, worldAccess, c_6558498, blockPos, random);
+    }
+
+    public static boolean m_9077110(
+        EntityType<? extends MonsterEntity> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random
+    ) {
+        return worldAccess.getDifficulty() != Difficulty.PEACEFUL && m_2372403(entityType, worldAccess, c_6558498, blockPos, random);
     }
 
     @Override

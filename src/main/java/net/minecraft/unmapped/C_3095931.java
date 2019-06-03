@@ -41,7 +41,7 @@ public abstract class C_3095931 extends C_4118253 {
     protected static final DataAttribute<Boolean> f_8869717 = SyncedData.registerSerializer(C_3095931.class, DataSerializers.BOOLEAN);
     private static final Predicate<ItemEntity> f_0834915 = itemEntity -> !itemEntity.hasPickUpDelay()
         && itemEntity.isAlive()
-        && ItemStack.matches(itemEntity.getItem(), C_1227692.f_8524986);
+        && ItemStack.matches(itemEntity.getItem(), C_1227692.m_6291517());
     @Nullable
     protected C_1227692 f_6951718;
     private int f_8435476;
@@ -110,19 +110,20 @@ public abstract class C_3095931 extends C_4118253 {
     public void die(DamageSource damageSource) {
         if (this.world instanceof ServerWorld) {
             Entity entity = damageSource.getAttacker();
-            if (this.m_8653670() != null) {
+            C_1227692 c_1227692 = this.m_8653670();
+            if (c_1227692 != null) {
                 if (this.m_5702226()) {
-                    this.m_8653670().m_5604017(this.m_0438403());
+                    c_1227692.m_5604017(this.m_0438403());
                 }
 
                 if (entity != null && entity.getType() == EntityType.PLAYER) {
-                    this.m_8653670().m_5849706(entity);
+                    c_1227692.m_5849706(entity);
                 }
 
-                this.m_8653670().m_6157037(this, false);
+                c_1227692.m_6157037(this, false);
             }
 
-            if (this.m_5702226() && this.m_8653670() == null && ((ServerWorld)this.world).m_9692470(new BlockPos(this)) == null) {
+            if (this.m_5702226() && c_1227692 == null && ((ServerWorld)this.world).m_9692470(new BlockPos(this)) == null) {
                 ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
                 PlayerEntity playerEntity = null;
                 Entity entity2 = entity;
@@ -136,7 +137,7 @@ public abstract class C_3095931 extends C_4118253 {
                     }
                 }
 
-                if (!itemStack.isEmpty() && ItemStack.matches(itemStack, C_1227692.f_8524986) && playerEntity != null) {
+                if (!itemStack.isEmpty() && ItemStack.matches(itemStack, C_1227692.m_6291517()) && playerEntity != null) {
                     StatusEffectInstance statusEffectInstance = playerEntity.getEffectInstance(StatusEffects.f_3965771);
                     int i = 1;
                     if (statusEffectInstance != null) {
@@ -224,7 +225,7 @@ public abstract class C_3095931 extends C_4118253 {
     protected void updateInventory(ItemEntity itemEntity) {
         ItemStack itemStack = itemEntity.getItem();
         boolean bl = this.m_7319228() && this.m_8653670().m_5038015(this.m_0438403()) != null;
-        if (this.m_7319228() && !bl && ItemStack.matches(itemStack, C_1227692.f_8524986)) {
+        if (this.m_7319228() && !bl && ItemStack.matches(itemStack, C_1227692.m_6291517())) {
             EquipmentSlot equipmentSlot = EquipmentSlot.HEAD;
             ItemStack itemStack2 = this.getEquipment(equipmentSlot);
             double d = this.m_9627415(equipmentSlot);
@@ -500,7 +501,7 @@ public abstract class C_3095931 extends C_4118253 {
             if (this.f_0361325.m_7319228()
                 && !this.f_0361325.m_8653670().m_2915035()
                 && this.f_0361325.m_2709692()
-                && !ItemStack.matches(this.f_0361325.getEquipment(EquipmentSlot.HEAD), C_1227692.f_8524986)) {
+                && !ItemStack.matches(this.f_0361325.getEquipment(EquipmentSlot.HEAD), C_1227692.m_6291517())) {
                 C_3095931 c_3095931 = c_1227692.m_5038015(this.f_0361325.m_0438403());
                 if (c_3095931 == null || !c_3095931.isAlive()) {
                     List<ItemEntity> list = this.f_0361325

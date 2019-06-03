@@ -191,7 +191,7 @@ public class StructureTemplate {
                     if (structureBlock.nbt != null) {
                         BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos2);
                         Clearable.clearObject(blockEntity);
-                        worldAccess.setBlockState(blockPos2, Blocks.BARRIER.defaultState(), 4);
+                        worldAccess.setBlockState(blockPos2, Blocks.BARRIER.defaultState(), 20);
                     }
 
                     if (worldAccess.setBlockState(blockPos2, blockState, i)) {

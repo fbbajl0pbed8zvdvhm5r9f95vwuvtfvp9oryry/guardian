@@ -12,14 +12,16 @@ import net.minecraft.util.math.MathHelper;
 
 public class C_9183792 extends C_0209968<LivingEntity> {
     private static final ImmutableMap<EntityType<?>, Float> f_7763797 = ImmutableMap.<EntityType<?>, Float>builder()
-        .put(EntityType.ZOMBIE, 8.0F)
+        .put(EntityType.DROWNED, 8.0F)
         .put(EntityType.EVOCATION_ILLAGER, 12.0F)
-        .put(EntityType.VINDICATION_ILLAGER, 10.0F)
-        .put(EntityType.VEX, 8.0F)
-        .put(EntityType.f_8352723, 15.0F)
-        .put(EntityType.ILLUSION_ILLAGER, 12.0F)
-        .put(EntityType.f_1709052, 12.0F)
         .put(EntityType.HUSK, 8.0F)
+        .put(EntityType.ILLUSION_ILLAGER, 12.0F)
+        .put(EntityType.f_8352723, 15.0F)
+        .put(EntityType.f_1709052, 12.0F)
+        .put(EntityType.VEX, 8.0F)
+        .put(EntityType.VINDICATION_ILLAGER, 10.0F)
+        .put(EntityType.ZOMBIE, 8.0F)
+        .put(EntityType.ZOMBIE_VILLAGER, 8.0F)
         .build();
 
     @Override

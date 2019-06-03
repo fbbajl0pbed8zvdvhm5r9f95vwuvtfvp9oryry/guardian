@@ -41,7 +41,7 @@ public class C_6863048 extends C_6222595<C_3782396> {
         return this.m_7848075(predicate, blockPos, i, c_8566788).count();
     }
 
-    private Stream<C_7624804> m_7848075(Predicate<C_4402181> predicate, BlockPos blockPos, int i, C_6863048.C_8566788 c_8566788) {
+    public Stream<C_7624804> m_7848075(Predicate<C_4402181> predicate, BlockPos blockPos, int i, C_6863048.C_8566788 c_8566788) {
         int j = i * i;
         return ChunkPos.m_7911728(new ChunkPos(blockPos), Math.floorDiv(i, 16))
             .flatMap(chunkPos -> this.m_9213127(predicate, chunkPos, c_8566788).filter(c_7624804 -> c_7624804.m_9336560().squaredDistanceTo(blockPos) <= j));

@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.EnumSet;
+import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -311,23 +312,16 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     @Override
-    protected boolean canSpawnAtLightLevel() {
-        return true;
-    }
-
-    @Override
     public boolean isUnobstructed(WorldView worldView) {
         return worldView.isUnobstructed(this);
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        return (this.random.nextInt(20) == 0 || !worldAccess.hasSkyAccessIgnoreLiquids(new BlockPos(this))) && super.canSpawn(worldAccess, c_6558498);
-    }
-
-    @Override
-    protected boolean m_3191264(WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos) {
-        return worldAccess.getFluidState(blockPos).is(FluidTags.WATER);
+    public static boolean m_4420983(
+        EntityType<? extends GuardianEntity> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random
+    ) {
+        return (random.nextInt(20) == 0 || !worldAccess.hasSkyAccessIgnoreLiquids(blockPos))
+            && worldAccess.getDifficulty() != Difficulty.PEACEFUL
+            && (c_6558498 == C_6558498.f_3372839 || worldAccess.getFluidState(blockPos).is(FluidTags.WATER));
     }
 
     @Override

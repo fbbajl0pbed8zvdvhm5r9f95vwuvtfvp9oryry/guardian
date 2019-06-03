@@ -24,6 +24,8 @@ public class TraderMenu extends InventoryMenu {
     private int f_6504279;
     @Environment(EnvType.CLIENT)
     private boolean f_1966744;
+    @Environment(EnvType.CLIENT)
+    private boolean f_0176043;
 
     public TraderMenu(int i, PlayerInventory playerInventory) {
         this(i, playerInventory, new ClientTrader(playerInventory.player));
@@ -96,6 +98,16 @@ public class TraderMenu extends InventoryMenu {
     @Environment(EnvType.CLIENT)
     public void m_9441418(int i) {
         this.f_6504279 = i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void m_0819059(boolean bl) {
+        this.f_0176043 = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean m_2134084() {
+        return this.f_0176043;
     }
 
     @Override

@@ -2,12 +2,9 @@ package net.minecraft.unmapped;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 
-@Environment(EnvType.CLIENT)
 public abstract class C_0318732<T> implements ResourceReloadListener {
     @Override
     public final CompletableFuture<Void> m_2814469(

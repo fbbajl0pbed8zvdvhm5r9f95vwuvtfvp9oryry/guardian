@@ -910,7 +910,7 @@ public abstract class PlayerEntity extends LivingEntity {
         return OptionalInt.empty();
     }
 
-    public void m_8924991(int i, TradeOffers tradeOffers, int j, int k, boolean bl) {
+    public void m_8924991(int i, TradeOffers tradeOffers, int j, int k, boolean bl, boolean bl2) {
     }
 
     public void openEditBookScreen(ItemStack itemStack, InteractionHand interactionHand) {

@@ -186,15 +186,17 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 i = 1;
             }
 
-            int k = (i * 2 + 1) * (i * 2 + 1);
-            int l = this.calculateSpawnOffsetMultiplier(k);
-            int m = new Random().nextInt(k);
+            long l = i * 2 + 1;
+            long m = l * l;
+            int k = m > 2147483647L ? Integer.MAX_VALUE : (int)m;
+            int n = this.calculateSpawnOffsetMultiplier(k);
+            int o = new Random().nextInt(k);
 
-            for (int n = 0; n < k; n++) {
-                int o = (m + l * n) % k;
-                int p = o % (i * 2 + 1);
-                int q = o / (i * 2 + 1);
-                BlockPos blockPos2 = serverWorld.getDimension().findValidSpawnPos(blockPos.getX() + p - i, blockPos.getZ() + q - i, false);
+            for (int p = 0; p < k; p++) {
+                int q = (o + n * p) % k;
+                int r = q % (i * 2 + 1);
+                int s = q / (i * 2 + 1);
+                BlockPos blockPos2 = serverWorld.getDimension().findValidSpawnPos(blockPos.getX() + r - i, blockPos.getZ() + s - i, false);
                 if (blockPos2 != null) {
                     this.refreshPositionAndAngles(blockPos2, 0.0F, 0.0F);
                     if (serverWorld.m_2450148(this)) {
@@ -843,8 +845,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void m_8924991(int i, TradeOffers tradeOffers, int j, int k, boolean bl) {
-        this.networkHandler.sendPacket(new C_3905218(i, tradeOffers, j, k, bl));
+    public void m_8924991(int i, TradeOffers tradeOffers, int j, int k, boolean bl, boolean bl2) {
+        this.networkHandler.sendPacket(new C_3905218(i, tradeOffers, j, k, bl, bl2));
     }
 
     @Override

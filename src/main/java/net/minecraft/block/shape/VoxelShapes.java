@@ -318,6 +318,10 @@ public final class VoxelShapes {
     }
 
     public static VoxelShape m_9908529(VoxelShape voxelShape, Direction direction) {
+        if (voxelShape == block()) {
+            return block();
+        }
+
         Direction.Axis axis = direction.getAxis();
         boolean bl;
         int i;
@@ -353,6 +357,16 @@ public final class VoxelShapes {
             );
         } else {
             return true;
+        }
+    }
+
+    public static boolean m_0958666(VoxelShape voxelShape, VoxelShape voxelShape2) {
+        if (voxelShape == block() || voxelShape2 == block()) {
+            return true;
+        } else {
+            return voxelShape.isEmpty() && voxelShape2.isEmpty()
+                ? false
+                : !overlap(block(), joinUnoptimized(voxelShape, voxelShape2, BooleanOp.OR), BooleanOp.ONLY_FIRST);
         }
     }
 

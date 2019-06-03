@@ -156,7 +156,7 @@ public class ClientWorld extends World {
             entity.prevZ = entity.z;
             entity.lastYaw = entity.yaw;
             entity.lastPitch = entity.pitch;
-            if (entity.inChunk) {
+            if (entity.inChunk || entity.isSpectator()) {
                 entity.ticks++;
                 this.m_6826177().push(() -> Registry.ENTITY_TYPE.getKey(entity.getType()).toString());
                 entity.tick();

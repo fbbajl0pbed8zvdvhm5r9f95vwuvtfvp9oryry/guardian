@@ -78,7 +78,6 @@ public class ServerChunkCache extends ChunkSource {
         Executor executor,
         AbstractChunkGenerator<?> abstractChunkGenerator,
         int i,
-        int j,
         C_9126287 c_9126287,
         Supplier<SavedDataStorage> supplier
     ) {
@@ -91,7 +90,7 @@ public class ServerChunkCache extends ChunkSource {
         file3.mkdirs();
         this.f_8923098 = new SavedDataStorage(file3, dataFixer);
         this.f_0774654 = new C_6792903(
-            serverWorld, file, dataFixer, structureManager, executor, this.f_3062548, this, this.getGenerator(), c_9126287, supplier, i, j
+            serverWorld, file, dataFixer, structureManager, executor, this.f_3062548, this, this.getGenerator(), c_9126287, supplier, i
         );
         this.f_4570328 = this.f_0774654.m_1796994();
         this.f_4870492 = this.f_0774654.m_5233415();
@@ -268,6 +267,11 @@ public class ServerChunkCache extends ChunkSource {
         return this.m_5112921(l, ChunkHolder::m_5038132);
     }
 
+    public boolean m_1245526(Entity entity) {
+        long l = ChunkPos.toLong(MathHelper.floor(entity.x) >> 4, MathHelper.floor(entity.z) >> 4);
+        return this.m_5112921(l, ChunkHolder::m_2075996);
+    }
+
     private boolean m_5112921(long l, Function<ChunkHolder, CompletableFuture<Either<WorldChunk, ChunkHolder.C_7867660>>> function) {
         ChunkHolder chunkHolder = this.m_3511768(l);
         if (chunkHolder == null) {
@@ -435,8 +439,8 @@ public class ServerChunkCache extends ChunkSource {
         this.f_0774654.m_0359543(entity, packet);
     }
 
-    public void m_5351683(int i, int j) {
-        this.f_0774654.m_0588788(i, j);
+    public void m_5351683(int i) {
+        this.f_0774654.m_0588788(i);
     }
 
     @Override
@@ -445,13 +449,13 @@ public class ServerChunkCache extends ChunkSource {
         this.f_3340189 = bl2;
     }
 
+    public SavedDataStorage m_8121453() {
+        return this.f_8923098;
+    }
+
     @Environment(EnvType.CLIENT)
     public String m_6143938(ChunkPos chunkPos) {
         return this.f_0774654.m_3448141(chunkPos);
-    }
-
-    public SavedDataStorage m_8121453() {
-        return this.f_8923098;
     }
 
     public C_6863048 m_9273838() {

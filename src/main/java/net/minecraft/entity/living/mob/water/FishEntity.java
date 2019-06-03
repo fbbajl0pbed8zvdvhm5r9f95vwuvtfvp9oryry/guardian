@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.water;
 
+import java.util.Random;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityFilter;
@@ -57,12 +58,8 @@ public abstract class FishEntity extends WaterMobEntity {
         return this.getFromBucket();
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        BlockPos blockPos = new BlockPos(this);
-        return worldAccess.getBlockState(blockPos).getBlock() == Blocks.WATER && worldAccess.getBlockState(blockPos.up()).getBlock() == Blocks.WATER
-            ? super.canSpawn(worldAccess, c_6558498)
-            : false;
+    public static boolean m_6386079(EntityType<? extends FishEntity> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random) {
+        return worldAccess.getBlockState(blockPos).getBlock() == Blocks.WATER && worldAccess.getBlockState(blockPos.up()).getBlock() == Blocks.WATER;
     }
 
     @Override

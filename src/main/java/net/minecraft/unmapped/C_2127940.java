@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.SectionPos;
@@ -38,7 +39,7 @@ public final class C_2127940 extends C_9800569<C_8521533.C_4131327, C_8521533> {
         }
 
         AtomicInteger atomicInteger = new AtomicInteger();
-        VoxelShape voxelShape = this.m_5777066(m, atomicInteger);
+        BlockState blockState = this.m_5777066(m, atomicInteger);
         if (atomicInteger.get() >= 15) {
             return 15;
         }
@@ -60,13 +61,16 @@ public final class C_2127940 extends C_9800569<C_8521533.C_4131327, C_8521533> {
             direction = Direction.m_1440102(r, s, t);
         }
 
-        VoxelShape voxelShape2 = this.m_5777066(l, null);
+        BlockState blockState2 = this.m_5777066(l, null);
         if (direction != null) {
-            if (VoxelShapes.adjacentSidesCoverSquare(voxelShape2, voxelShape, direction)) {
+            VoxelShape voxelShape = this.m_1284750(blockState2, l, direction);
+            VoxelShape voxelShape2 = this.m_1284750(blockState, m, direction.getOpposite());
+            if (VoxelShapes.m_0958666(voxelShape, voxelShape2)) {
                 return 15;
             }
         } else {
-            if (VoxelShapes.adjacentSidesCoverSquare(voxelShape2, VoxelShapes.empty(), Direction.DOWN)) {
+            VoxelShape voxelShape3 = this.m_1284750(blockState2, l, Direction.DOWN);
+            if (VoxelShapes.m_0958666(voxelShape3, VoxelShapes.empty())) {
                 return 15;
             }
 
@@ -76,7 +80,8 @@ public final class C_2127940 extends C_9800569<C_8521533.C_4131327, C_8521533> {
                 return 15;
             }
 
-            if (VoxelShapes.adjacentSidesCoverSquare(VoxelShapes.empty(), voxelShape, direction3)) {
+            VoxelShape voxelShape4 = this.m_1284750(blockState, m, direction3.getOpposite());
+            if (VoxelShapes.m_0958666(VoxelShapes.empty(), voxelShape4)) {
                 return 15;
             }
         }

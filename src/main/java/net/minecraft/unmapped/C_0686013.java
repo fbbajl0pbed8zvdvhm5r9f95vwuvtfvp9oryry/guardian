@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.SectionPos;
@@ -49,13 +50,15 @@ public final class C_0686013 extends C_9800569<C_7132957.C_0119819, C_7132957> {
         }
 
         AtomicInteger atomicInteger = new AtomicInteger();
-        VoxelShape voxelShape = this.m_5777066(m, atomicInteger);
+        BlockState blockState = this.m_5777066(m, atomicInteger);
         if (atomicInteger.get() >= 15) {
             return 15;
         }
 
-        VoxelShape voxelShape2 = this.m_5777066(l, null);
-        return VoxelShapes.adjacentSidesCoverSquare(voxelShape2, voxelShape, direction) ? 15 : i + Math.max(1, atomicInteger.get());
+        BlockState blockState2 = this.m_5777066(l, null);
+        VoxelShape voxelShape = this.m_1284750(blockState2, l, direction);
+        VoxelShape voxelShape2 = this.m_1284750(blockState, m, direction.getOpposite());
+        return VoxelShapes.m_0958666(voxelShape, voxelShape2) ? 15 : i + Math.max(1, atomicInteger.get());
     }
 
     @Override

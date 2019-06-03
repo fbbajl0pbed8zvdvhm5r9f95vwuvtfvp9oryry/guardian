@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -245,9 +246,8 @@ public class C_3981729 extends AnimalEntity {
         return f_7126962.test(itemStack);
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        return this.random.nextInt(3) != 0;
+    public static boolean m_7081038(EntityType<C_3981729> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random) {
+        return random.nextInt(3) != 0;
     }
 
     @Override

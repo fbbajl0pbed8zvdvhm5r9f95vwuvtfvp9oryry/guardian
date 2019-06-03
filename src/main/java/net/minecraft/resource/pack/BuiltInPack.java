@@ -30,7 +30,6 @@ import javax.annotation.Nullable;
 import net.minecraft.client.resource.metadata.serializer.ResourceMetadataSerializer;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -168,7 +167,7 @@ public class BuiltInPack implements Pack {
 
     @Nullable
     protected InputStream openResource(PackType packType, Identifier identifier) {
-        String string = "/" + packType.getDirectory() + "/" + identifier.getNamespace() + "/" + identifier.getPath();
+        String string = m_4715521(packType, identifier);
         if (generatedDir != null) {
             Path path = generatedDir.resolve(packType.getDirectory() + "/" + identifier.getNamespace() + "/" + identifier.getPath());
             if (Files.exists(path)) {
@@ -181,10 +180,18 @@ public class BuiltInPack implements Pack {
 
         try {
             URL uRL = BuiltInPack.class.getResource(string);
-            return uRL != null && DirectoryPack.isValidPath(new File(uRL.getFile()), string) ? BuiltInPack.class.getResourceAsStream(string) : null;
+            return m_2460398(string, uRL) ? uRL.openStream() : null;
         } catch (IOException iOException) {
             return BuiltInPack.class.getResourceAsStream(string);
         }
+    }
+
+    private static String m_4715521(PackType packType, Identifier identifier) {
+        return "/" + packType.getDirectory() + "/" + identifier.getNamespace() + "/" + identifier.getPath();
+    }
+
+    private static boolean m_2460398(String string, @Nullable URL uRL) throws IOException {
+        return uRL != null && (uRL.getProtocol().equals("jar") || DirectoryPack.isValidPath(new File(uRL.getFile()), string));
     }
 
     @Nullable
@@ -194,10 +201,20 @@ public class BuiltInPack implements Pack {
 
     @Override
     public boolean hasResource(PackType packType, Identifier identifier) {
-        InputStream inputStream = this.openResource(packType, identifier);
-        boolean bl = inputStream != null;
-        IOUtils.closeQuietly(inputStream);
-        return bl;
+        String string = m_4715521(packType, identifier);
+        if (generatedDir != null) {
+            Path path = generatedDir.resolve(packType.getDirectory() + "/" + identifier.getNamespace() + "/" + identifier.getPath());
+            if (Files.exists(path)) {
+                return true;
+            }
+        }
+
+        try {
+            URL uRL = BuiltInPack.class.getResource(string);
+            return m_2460398(string, uRL);
+        } catch (IOException var5) {
+            return false;
+        }
     }
 
     @Override

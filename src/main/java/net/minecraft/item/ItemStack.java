@@ -356,7 +356,7 @@ public final class ItemStack {
 
     @Override
     public String toString() {
-        return this.size + "x" + this.getItem().getTranslationKey();
+        return this.size + " " + this.getItem();
     }
 
     public void tick(World world, Entity entity, int i, boolean bl) {

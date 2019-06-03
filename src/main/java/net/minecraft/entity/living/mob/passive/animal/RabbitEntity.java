@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -373,14 +374,9 @@ public class RabbitEntity extends AnimalEntity {
         }
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_6558498 c_6558498) {
-        int i = MathHelper.floor(this.x);
-        int j = MathHelper.floor(this.getShape().minY);
-        int k = MathHelper.floor(this.z);
-        BlockPos blockPos = new BlockPos(i, j, k);
+    public static boolean m_5482014(EntityType<RabbitEntity> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random) {
         Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
-        return block != Blocks.GRASS && block != Blocks.SNOW_LAYER && block != Blocks.SAND ? super.canSpawn(worldAccess, c_6558498) : true;
+        return block != Blocks.GRASS_BLOCK && block != Blocks.SNOW_LAYER && block != Blocks.SAND ? worldAccess.getLight(blockPos, 0) > 8 : true;
     }
 
     private boolean isHungry() {

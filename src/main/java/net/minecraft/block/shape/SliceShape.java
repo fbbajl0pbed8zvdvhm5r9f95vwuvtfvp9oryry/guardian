@@ -6,7 +6,7 @@ import net.minecraft.util.math.Direction;
 public class SliceShape extends VoxelShape {
     private final VoxelShape delegate;
     private final Direction.Axis axis;
-    private final DoubleList sliceCoords = new CubePointRange(1);
+    private static final DoubleList sliceCoords = new CubePointRange(1);
 
     public SliceShape(VoxelShape voxelShape, Direction.Axis axis, int i) {
         super(makeSlice(voxelShape.voxels, axis, i));
@@ -28,7 +28,7 @@ public class SliceShape extends VoxelShape {
 
     @Override
     protected DoubleList getCoordinates(Direction.Axis axis) {
-        return axis == this.axis ? this.sliceCoords : this.delegate.getCoordinates(axis);
+        return axis == this.axis ? sliceCoords : this.delegate.getCoordinates(axis);
     }
 }
 
