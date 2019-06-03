@@ -11,6 +11,7 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 
 public class C_49584911 extends C_87953623<LivingEntity> {
     private final C_99937716 f_58511599;
@@ -56,6 +57,10 @@ public class C_49584911 extends C_87953623<LivingEntity> {
                 blockPos2 = mutable;
             } else {
                 blockPos2 = blockPosx;
+            }
+
+            if (pathFinderMobEntity.getShape().expand(2.0).contains(new Vec3d(blockPos2))) {
+                return true;
             }
 
             Path path = pathFinderMobEntity.getNavigation().findPath(blockPos2);

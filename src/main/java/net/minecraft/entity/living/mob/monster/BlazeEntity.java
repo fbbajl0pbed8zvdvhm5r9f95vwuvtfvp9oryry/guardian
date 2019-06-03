@@ -178,11 +178,6 @@ public class BlazeEntity extends MonsterEntity {
         this.syncedData.set(BLAZE_FLAGS, b);
     }
 
-    @Override
-    protected boolean canSpawnAtLightLevel() {
-        return true;
-    }
-
     static class AttackGoal extends Goal {
         private final BlazeEntity blaze;
         private int step;

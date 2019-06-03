@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -87,15 +88,10 @@ public class PolarBearEntity extends AnimalEntity {
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(6.0);
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
-        int i = MathHelper.floor(this.x);
-        int j = MathHelper.floor(this.getShape().minY);
-        int k = MathHelper.floor(this.z);
-        BlockPos blockPos = new BlockPos(i, j, k);
+    public static boolean m_26746345(EntityType<PolarBearEntity> entityType, WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos, Random random) {
         Biome biome = worldAccess.getBiome(blockPos);
         return biome != Biomes.FROZEN_OCEAN && biome != Biomes.DEEP_FROZEN_OCEAN
-            ? super.canSpawn(worldAccess, c_31453009)
+            ? m_45727004(entityType, worldAccess, c_31453009, blockPos, random)
             : worldAccess.getLight(blockPos, 0) > 8 && worldAccess.getBlockState(blockPos.down()).getBlock() == Blocks.ICE;
     }
 

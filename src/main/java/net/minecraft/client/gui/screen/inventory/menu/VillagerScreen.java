@@ -195,7 +195,7 @@ public class VillagerScreen extends InventoryMenuScreen<TraderMenu> {
                 this.m_74129951(k, l, tradeOffer2);
             }
 
-            if (tradeOffer2.isDisabled() && this.isMouseInRegion(186, 35, 22, 21, i, j)) {
+            if (tradeOffer2.isDisabled() && this.isMouseInRegion(186, 35, 22, 21, i, j) && this.menu.m_24269552()) {
                 this.renderTooltip(I18n.translate("merchant.deprecated"), i, j);
             }
 

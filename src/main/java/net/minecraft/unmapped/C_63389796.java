@@ -7,17 +7,16 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 
 public enum C_63389796 {
-    MAJOR_NEGATIVE("major_negative", -5, 100, 1, 10),
-    MINOR_NEGATIVE("minor_negative", -1, 200, 2, 20),
-    MINOR_POSITIVE("minor_positive", 1, 200, 2, 20),
-    MAJOR_POSITIVE("major_positive", 5, 100, 1, 10),
-    TRADING("trading", 1, 25, 2, 20),
-    GOLEM("golem", 1, 100, 1, 1);
+    MAJOR_NEGATIVE("major_negative", -5, 100, 10, 10),
+    MINOR_NEGATIVE("minor_negative", -1, 200, 20, 20),
+    MINOR_POSITIVE("minor_positive", 1, 200, 10, 20),
+    MAJOR_POSITIVE("major_positive", 5, 100, 5, 10),
+    TRADING("trading", 1, 25, 2, 20);
 
     public final String f_55982137;
     public final int f_78447467;
     public final int f_47537913;
-    public final int f_28098490;
+    public final int f_95257687;
     public final int f_93311734;
     private static final Map<String, C_63389796> f_59431970 = Stream.of(values())
         .collect(ImmutableMap.toImmutableMap(c_63389796 -> c_63389796.f_55982137, Function.identity()));
@@ -26,7 +25,7 @@ public enum C_63389796 {
         this.f_55982137 = string;
         this.f_78447467 = i;
         this.f_47537913 = j;
-        this.f_28098490 = k;
+        this.f_95257687 = k;
         this.f_93311734 = l;
     }
 

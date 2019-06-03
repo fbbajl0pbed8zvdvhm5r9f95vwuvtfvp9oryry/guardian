@@ -41,6 +41,7 @@ import net.minecraft.unmapped.C_35862624;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -91,21 +92,18 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         return entityData;
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
-        Biome biome = worldAccess.getBiome(new BlockPos(this.x, this.y, this.z));
+    public static boolean m_99600859(EntityType<DrownedEntity> entityType, WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos, Random random) {
+        Biome biome = worldAccess.getBiome(blockPos);
+        boolean bl = worldAccess.getDifficulty() != Difficulty.PEACEFUL
+            && m_12278283(worldAccess, blockPos, random)
+            && (c_31453009 == C_31453009.SPAWNER || worldAccess.getFluidState(blockPos).is(FluidTags.WATER));
         return biome != Biomes.RIVER && biome != Biomes.FROZEN_RIVER
-            ? this.random.nextInt(40) == 0 && this.isValidSpawnDepth() && super.canSpawn(worldAccess, c_31453009)
-            : this.random.nextInt(15) == 0 && super.canSpawn(worldAccess, c_31453009);
+            ? random.nextInt(40) == 0 && m_89962851(worldAccess, blockPos) && bl
+            : random.nextInt(15) == 0 && bl;
     }
 
-    @Override
-    protected boolean m_43670345(WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos) {
-        return worldAccess.getFluidState(blockPos).is(FluidTags.WATER);
-    }
-
-    private boolean isValidSpawnDepth() {
-        return this.getShape().minY < this.world.getSeaLevel() - 5;
+    private static boolean m_89962851(WorldAccess worldAccess, BlockPos blockPos) {
+        return blockPos.getY() < worldAccess.getSeaLevel() - 5;
     }
 
     @Override

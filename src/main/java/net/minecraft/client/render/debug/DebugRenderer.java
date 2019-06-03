@@ -43,18 +43,6 @@ public class DebugRenderer {
     public final C_91001916 f_85059798;
     public final C_75775536 f_76302569;
     private boolean renderChunkBorders;
-    private boolean renderPathfinding;
-    private boolean renderWater;
-    private boolean renderHeightMap;
-    private boolean renderCollisions;
-    private boolean renderBlockUpdates;
-    private boolean renderCaves;
-    private boolean renderStructures;
-    private boolean renderSkyLight;
-    private boolean renderWorldGenAttempts;
-    private boolean renderSolidFaces;
-    private boolean f_85013030;
-    private boolean f_30391511;
 
     public DebugRenderer(Minecraft minecraft) {
         this.pathfindingRenderer = new PathfindingRenderer(minecraft);
@@ -93,17 +81,7 @@ public class DebugRenderer {
     }
 
     public boolean shouldRender() {
-        return this.renderChunkBorders
-            || this.renderPathfinding
-            || this.renderWater
-            || this.renderHeightMap
-            || this.renderCollisions
-            || this.renderBlockUpdates
-            || this.renderSkyLight
-            || this.renderWorldGenAttempts
-            || this.renderSolidFaces
-            || this.f_85013030
-            || this.f_30391511;
+        return this.renderChunkBorders;
     }
 
     public boolean toggleRenderChunkBorders() {
@@ -112,52 +90,8 @@ public class DebugRenderer {
     }
 
     public void render(long l) {
-        if (this.renderPathfinding) {
-            this.pathfindingRenderer.render(l);
-        }
-
         if (this.renderChunkBorders && !Minecraft.getInstance().hasReducedDebugInfo()) {
             this.chunkBorderRenderer.render(l);
-        }
-
-        if (this.renderWater) {
-            this.waterRenderer.render(l);
-        }
-
-        if (this.renderHeightMap) {
-            this.heightMapRenderer.render(l);
-        }
-
-        if (this.renderCollisions) {
-            this.collisionRenderer.render(l);
-        }
-
-        if (this.renderBlockUpdates) {
-            this.blockUpdateRenderer.render(l);
-        }
-
-        if (this.renderCaves) {
-            this.caveRenderer.render(l);
-        }
-
-        if (this.renderStructures) {
-            this.structureRenderer.render(l);
-        }
-
-        if (this.renderSkyLight) {
-            this.skyLightRenderer.render(l);
-        }
-
-        if (this.renderWorldGenAttempts) {
-            this.worldGenAttemptRenderer.render(l);
-        }
-
-        if (this.renderSolidFaces) {
-            this.solidFaceRenderer.render(l);
-        }
-
-        if (this.f_30391511) {
-            this.f_76302569.render(l);
         }
     }
 

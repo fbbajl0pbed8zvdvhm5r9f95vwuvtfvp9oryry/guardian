@@ -147,7 +147,7 @@ public class ParticleManager implements ResourceReloadListener {
         this.m_59052582(ParticleTypes.EFFECT, SpellParticle.Factory::new);
         this.register(ParticleTypes.ELDER_GUARDIAN, new MobAppearanceParticle.Factory());
         this.m_59052582(ParticleTypes.ENCHANTED_HIT, CriticalHitParticle.MagicFactory::new);
-        this.m_59052582(ParticleTypes.ENCHANT, EnchantingParticle.NautilusFactory::new);
+        this.m_59052582(ParticleTypes.ENCHANT, EnchantingParticle.Factory::new);
         this.m_59052582(ParticleTypes.END_ROD, EndRodParticle.Factory::new);
         this.m_59052582(ParticleTypes.ENTITY_EFFECT, SpellParticle.EffectFactory::new);
         this.register(ParticleTypes.EXPLOSION_EMITTER, new HugeExplosionParticle.Factory());
@@ -166,7 +166,7 @@ public class ParticleManager implements ResourceReloadListener {
         this.m_59052582(ParticleTypes.LARGE_SMOKE, LargeSmokeParticle.Factory::new);
         this.m_59052582(ParticleTypes.LAVA, LavaParticle.Factory::new);
         this.m_59052582(ParticleTypes.MYCELIUM, DepthSuspendParticle.Factory::new);
-        this.m_59052582(ParticleTypes.NAUTILUS, EnchantingParticle.Factory::new);
+        this.m_59052582(ParticleTypes.NAUTILUS, EnchantingParticle.NautilusFactory::new);
         this.m_59052582(ParticleTypes.NOTE, NoteParticle.Factory::new);
         this.m_59052582(ParticleTypes.POOF, ExplosionParticle.Factory::new);
         this.m_59052582(ParticleTypes.PORTAL, PortalParticle.Factory::new);

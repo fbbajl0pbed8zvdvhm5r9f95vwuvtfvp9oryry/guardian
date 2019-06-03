@@ -40,13 +40,6 @@ public class TagManager implements ResourceReloadListener {
         return this.f_49744485;
     }
 
-    public void clear() {
-        this.blockTags.clear();
-        this.itemTags.clear();
-        this.fluidTags.clear();
-        this.f_49744485.clear();
-    }
-
     public void serialize(PacketByteBuf packetByteBuf) {
         this.blockTags.serialize(packetByteBuf);
         this.itemTags.serialize(packetByteBuf);
@@ -88,7 +81,6 @@ public class TagManager implements ResourceReloadListener {
             )
             .thenCompose(c_61012229::m_66684198)
             .thenAcceptAsync(c_54933457 -> {
-                this.clear();
                 this.blockTags.m_13503122(c_54933457.f_94216360);
                 this.itemTags.m_13503122(c_54933457.f_88280583);
                 this.fluidTags.m_13503122(c_54933457.f_71690049);

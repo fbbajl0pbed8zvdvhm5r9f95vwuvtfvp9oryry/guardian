@@ -2,6 +2,7 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.Locale;
@@ -53,7 +54,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.HeightMap;
 
 public class C_08779115 {
-    public static final ItemStack f_23281850 = m_78536799();
     private static final TranslatableText f_67463092 = new TranslatableText("event.minecraft.raid");
     private static final TranslatableText f_12679364 = new TranslatableText("event.minecraft.raid.victory");
     private static final TranslatableText f_69321139 = new TranslatableText("event.minecraft.raid.defeat");
@@ -156,25 +156,33 @@ public class C_08779115 {
     private Predicate<ServerPlayerEntity> m_51109064() {
         return serverPlayerEntity -> {
             BlockPos blockPos = new BlockPos(serverPlayerEntity);
-            return serverPlayerEntity.isAlive()
-                && serverPlayerEntity.getServerWorld().m_26091050(blockPos)
-                && this.m_31539408().squaredDistanceTo(blockPos) <= 9216.0;
+            return serverPlayerEntity.isAlive() && this.f_13838785.m_94621343(blockPos) == this;
         };
     }
 
     private void m_69762735() {
-        Set<ServerPlayerEntity> set = Sets.newHashSet();
+        Collection<ServerPlayerEntity> collection = this.f_77558025.getPlayers();
+        Set<ServerPlayerEntity> set = Sets.newHashSet(collection);
 
-        for (ServerPlayerEntity serverPlayerEntity : this.f_13838785.m_18156285(this.m_51109064())) {
-            this.f_77558025.addPlayer(serverPlayerEntity);
-            set.add(serverPlayerEntity);
+        for (ServerPlayerEntity serverPlayerEntity : collection) {
+            BlockPos blockPos = new BlockPos(serverPlayerEntity);
+            if (this.f_13838785.m_94621343(blockPos) != this) {
+                set.remove(serverPlayerEntity);
+                this.f_77558025.removePlayer(serverPlayerEntity);
+            }
         }
 
-        Set<ServerPlayerEntity> set2 = Sets.newHashSet(this.f_77558025.getPlayers());
-        set2.removeAll(set);
+        Set<ServerPlayerEntity> set2 = Sets.newHashSet();
 
-        for (ServerPlayerEntity serverPlayerEntity2 : set2) {
-            this.f_77558025.removePlayer(serverPlayerEntity2);
+        for (ServerPlayerEntity serverPlayerEntity2 : this.f_13838785.m_18156285(this.m_51109064())) {
+            this.f_77558025.addPlayer(serverPlayerEntity2);
+            set2.add(serverPlayerEntity2);
+        }
+
+        set.removeAll(set2);
+
+        for (ServerPlayerEntity serverPlayerEntity3 : set) {
+            this.f_77558025.removePlayer(serverPlayerEntity3);
         }
     }
 
@@ -457,13 +465,13 @@ public class C_08779115 {
 
             for (int l = 0; l < j; l++) {
                 C_53420757 c_53420757 = c_55819438.f_14505093.create(this.f_13838785);
-                this.m_87564583(i, c_53420757, blockPos, false);
                 if (!bl && c_53420757.m_86542243()) {
                     c_53420757.m_03458285(true);
                     this.m_63955572(i, c_53420757);
                     bl = true;
                 }
 
+                this.m_87564583(i, c_53420757, blockPos, false);
                 if (c_55819438.f_14505093 == EntityType.RAVAGER) {
                     C_53420757 c_534207572 = null;
                     if (i == this.m_15843373(Difficulty.NORMAL)) {
@@ -553,7 +561,7 @@ public class C_08779115 {
         this.f_13838785.m_19812646().markDirty();
     }
 
-    private static ItemStack m_78536799() {
+    public static ItemStack m_78536799() {
         ItemStack itemStack = new ItemStack(Items.WHITE_BANNER);
         NbtCompound nbtCompound = itemStack.getOrCreateNbt("BlockEntityTag");
         NbtList nbtList = new BannerPattern.C_20358413()
@@ -635,7 +643,7 @@ public class C_08779115 {
 
     public void m_63955572(int i, C_53420757 c_53420757) {
         this.f_09094019.put(i, c_53420757);
-        c_53420757.setEquipment(EquipmentSlot.HEAD, f_23281850);
+        c_53420757.setEquipment(EquipmentSlot.HEAD, m_78536799());
         c_53420757.setInventoryDropChances(EquipmentSlot.HEAD, 2.0F);
     }
 

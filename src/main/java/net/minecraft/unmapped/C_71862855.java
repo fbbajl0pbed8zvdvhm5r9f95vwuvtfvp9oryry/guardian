@@ -5,6 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -22,7 +23,7 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
     protected final LightType f_01431849;
     protected final S f_09061425;
     private boolean f_92668869;
-    private final BlockPos.Mutable f_50254597 = new BlockPos.Mutable();
+    protected final BlockPos.Mutable f_50254597 = new BlockPos.Mutable();
     private final long[] f_70934607 = new long[2];
     private final BlockView[] f_10799812 = new BlockView[2];
 
@@ -69,13 +70,13 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
         Arrays.fill(this.f_10799812, null);
     }
 
-    protected VoxelShape m_91262735(long l, @Nullable AtomicInteger atomicInteger) {
+    protected BlockState m_91262735(long l, @Nullable AtomicInteger atomicInteger) {
         if (l == Long.MAX_VALUE) {
             if (atomicInteger != null) {
                 atomicInteger.set(0);
             }
 
-            return VoxelShapes.empty();
+            return Blocks.AIR.defaultState();
         } else {
             int i = SectionPos.blockToSectionCoord(BlockPos.parseX(l));
             int j = SectionPos.blockToSectionCoord(BlockPos.parseZ(l));
@@ -85,7 +86,7 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
                     atomicInteger.set(16);
                 }
 
-                return VoxelShapes.block();
+                return Blocks.BEDROCK.defaultState();
             } else {
                 this.f_50254597.set(l);
                 BlockState blockState = blockView.getBlockState(this.f_50254597);
@@ -94,9 +95,13 @@ public abstract class C_71862855<M extends C_76216631<M>, S extends C_60041178<M
                     atomicInteger.set(blockState.getOpacity(this.f_44876715.m_18984568(), this.f_50254597));
                 }
 
-                return bl ? blockState.getOcclusionShape(this.f_44876715.m_18984568(), this.f_50254597) : VoxelShapes.empty();
+                return bl ? blockState : Blocks.AIR.defaultState();
             }
         }
+    }
+
+    protected VoxelShape m_62763706(BlockState blockState, long l, Direction direction) {
+        return blockState.hasAmbientOcclusion() ? blockState.m_54568982(this.f_44876715.m_18984568(), this.f_50254597.set(l), direction) : VoxelShapes.empty();
     }
 
     public static int m_15283789(

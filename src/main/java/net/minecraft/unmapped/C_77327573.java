@@ -1,13 +1,12 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FarmlandBlock;
 import net.minecraft.block.WheatBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -26,6 +25,7 @@ public class C_77327573 extends C_87953623<VillagerEntity> {
     private boolean f_50566119;
     private long f_86425335;
     private int f_58281560;
+    private List<BlockPos> f_94382018 = Lists.newArrayList();
 
     public C_77327573() {
         super(
@@ -43,38 +43,53 @@ public class C_77327573 extends C_87953623<VillagerEntity> {
     protected boolean m_78001225(ServerWorld serverWorld, VillagerEntity villagerEntity) {
         if (!serverWorld.getGameRules().getBoolean("mobGriefing")) {
             return false;
-        } else if (villagerEntity.m_18826860().m_90064816() != C_12106340.FARMER) {
+        }
+
+        if (villagerEntity.m_18826860().m_90064816() != C_12106340.FARMER) {
             return false;
-        } else {
-            Set<BlockPos> set = villagerEntity.m_14073201()
-                .m_82945195(C_72847347.SECONDARY_JOB_SITE)
-                .get()
-                .stream()
-                .map(C_64984079::m_98408279)
-                .collect(Collectors.toSet());
-            BlockPos blockPos = new BlockPos(villagerEntity);
-            List<BlockPos> list = ImmutableList.of(blockPos.down(), blockPos.south(), blockPos.north(), blockPos.east(), blockPos.west())
-                .stream()
-                .filter(set::contains)
-                .collect(Collectors.toList());
-            this.f_10055023 = villagerEntity.m_48383655();
-            this.f_50566119 = villagerEntity.hasRoomForHarvest();
-            List<BlockPos> list2 = list.stream()
-                .map(BlockPos::up)
-                .filter(blockPosx -> this.m_79901587(serverWorld.getBlockState(blockPosx)))
-                .collect(Collectors.toList());
-            if (!list2.isEmpty()) {
-                this.f_95021905 = list2.get(serverWorld.getRandom().nextInt(list2.size()));
-                return true;
-            } else {
-                return false;
+        }
+
+        this.f_10055023 = villagerEntity.m_48383655();
+        this.f_50566119 = false;
+        SimpleInventory simpleInventory = villagerEntity.m_64947042();
+        int i = simpleInventory.getSize();
+
+        for (int j = 0; j < i; j++) {
+            if (simpleInventory.getItem(j).isEmpty()) {
+                this.f_50566119 = true;
+                break;
             }
         }
+
+        BlockPos.Mutable mutable = new BlockPos.Mutable(villagerEntity.x, villagerEntity.y, villagerEntity.z);
+        this.f_94382018.clear();
+
+        for (int k = -1; k <= 1; k++) {
+            for (int l = -1; l <= 1; l++) {
+                for (int m = -1; m <= 1; m++) {
+                    mutable.set(villagerEntity.x + k, villagerEntity.y + l, villagerEntity.z + m);
+                    if (this.m_60119219(mutable, serverWorld)) {
+                        this.f_94382018.add(new BlockPos(mutable));
+                    }
+                }
+            }
+        }
+
+        this.f_95021905 = this.m_06637183(serverWorld);
+        return (this.f_10055023 || this.f_50566119) && this.f_95021905 != null;
     }
 
-    private boolean m_79901587(BlockState blockState) {
+    @Nullable
+    private BlockPos m_06637183(ServerWorld serverWorld) {
+        return this.f_94382018.isEmpty() ? null : this.f_94382018.get(serverWorld.getRandom().nextInt(this.f_94382018.size()));
+    }
+
+    private boolean m_60119219(BlockPos blockPos, ServerWorld serverWorld) {
+        BlockState blockState = serverWorld.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        return block instanceof WheatBlock && ((WheatBlock)block).isMaxAge(blockState) && this.f_50566119 || blockState.isAir() && this.f_10055023;
+        Block block2 = serverWorld.getBlockState(blockPos.down()).getBlock();
+        return block instanceof WheatBlock && ((WheatBlock)block).isMaxAge(blockState) && this.f_50566119
+            || blockState.isAir() && block2 instanceof FarmlandBlock && this.f_10055023;
     }
 
     protected void m_50172486(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
@@ -92,12 +107,15 @@ public class C_77327573 extends C_87953623<VillagerEntity> {
     }
 
     protected void m_79892301(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
-        if (this.f_58281560 > 15 && this.f_95021905 != null && l > this.f_86425335) {
+        if (this.f_95021905 != null && l > this.f_86425335) {
             BlockState blockState = serverWorld.getBlockState(this.f_95021905);
             Block block = blockState.getBlock();
+            Block block2 = serverWorld.getBlockState(this.f_95021905.down()).getBlock();
             if (block instanceof WheatBlock && ((WheatBlock)block).isMaxAge(blockState) && this.f_50566119) {
                 serverWorld.breakBlock(this.f_95021905, true);
-            } else if (blockState.isAir() && this.f_10055023) {
+            }
+
+            if (blockState.isAir() && block2 instanceof FarmlandBlock && this.f_10055023) {
                 SimpleInventory simpleInventory = villagerEntity.m_64947042();
 
                 for (int i = 0; i < simpleInventory.getSize(); i++) {
@@ -138,13 +156,23 @@ public class C_77327573 extends C_87953623<VillagerEntity> {
                     }
                 }
             }
+
+            if (block instanceof WheatBlock && !((WheatBlock)block).isMaxAge(blockState)) {
+                this.f_94382018.remove(this.f_95021905);
+                this.f_95021905 = this.m_06637183(serverWorld);
+                if (this.f_95021905 != null) {
+                    this.f_86425335 = l + 20L;
+                    villagerEntity.m_14073201().m_67864849(C_72847347.WALK_TARGET, new C_13556111(new C_86404415(this.f_95021905), 0.5F, 1));
+                    villagerEntity.m_14073201().m_67864849(C_72847347.LOOK_TARGET, new C_86404415(this.f_95021905));
+                }
+            }
         }
 
         this.f_58281560++;
     }
 
     protected boolean m_28900864(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
-        return this.f_58281560 < 30;
+        return this.f_58281560 < 200;
     }
 }
 

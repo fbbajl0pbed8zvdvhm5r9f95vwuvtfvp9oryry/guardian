@@ -45,10 +45,10 @@ public class OcelotModel<T extends Entity> extends Model<T> {
         this.backRightLeg.setPos(-1.1F, 18.0F, 5.0F);
         this.frontLeftLeg = new ModelPart(this, 40, 0);
         this.frontLeftLeg.addBox(-1.0F, 0.0F, 0.0F, 2, 10, 2, f);
-        this.frontLeftLeg.setPos(1.2F, 13.8F, -5.0F);
+        this.frontLeftLeg.setPos(1.2F, 14.1F, -5.0F);
         this.frontrightLeg = new ModelPart(this, 40, 0);
         this.frontrightLeg.addBox(-1.0F, 0.0F, 0.0F, 2, 10, 2, f);
-        this.frontrightLeg.setPos(-1.2F, 13.8F, -5.0F);
+        this.frontrightLeg.setPos(-1.2F, 14.1F, -5.0F);
     }
 
     @Override
@@ -120,9 +120,9 @@ public class OcelotModel<T extends Entity> extends Model<T> {
         this.upperTail.z = 8.0F;
         this.lowerTail.y = 20.0F;
         this.lowerTail.z = 14.0F;
-        this.frontLeftLeg.y = 13.8F;
+        this.frontLeftLeg.y = 14.1F;
         this.frontLeftLeg.z = -5.0F;
-        this.frontrightLeg.y = 13.8F;
+        this.frontrightLeg.y = 14.1F;
         this.frontrightLeg.z = -5.0F;
         this.backLeftLeg.y = 18.0F;
         this.backLeftLeg.z = 5.0F;

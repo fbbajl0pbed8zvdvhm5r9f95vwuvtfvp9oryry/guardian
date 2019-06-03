@@ -291,6 +291,10 @@ public class GLX {
         return GL.getCapabilities().OpenGL20;
     }
 
+    public static boolean m_08150427() {
+        return GL.getCapabilities().OpenGL32;
+    }
+
     public static void m_46206767(Runnable runnable) {
         GL11.glPushAttrib(270336);
 

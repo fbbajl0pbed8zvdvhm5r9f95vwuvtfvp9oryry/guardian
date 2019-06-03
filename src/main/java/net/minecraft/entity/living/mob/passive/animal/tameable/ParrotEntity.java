@@ -285,17 +285,10 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         return false;
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
-        int i = MathHelper.floor(this.x);
-        int j = MathHelper.floor(this.getShape().minY);
-        int k = MathHelper.floor(this.z);
-        BlockPos blockPos = new BlockPos(i, j, k);
+    public static boolean m_69474640(EntityType<ParrotEntity> entityType, WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos, Random random) {
         Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
-        return block.is(BlockTags.LEAVES)
-            || block == Blocks.GRASS_BLOCK
-            || block instanceof AbstractLogBlock
-            || block == Blocks.AIR && super.canSpawn(worldAccess, c_31453009);
+        return (block.is(BlockTags.LEAVES) || block == Blocks.GRASS_BLOCK || block instanceof AbstractLogBlock || block == Blocks.AIR)
+            && worldAccess.getLight(blockPos, 0) > 8;
     }
 
     @Override

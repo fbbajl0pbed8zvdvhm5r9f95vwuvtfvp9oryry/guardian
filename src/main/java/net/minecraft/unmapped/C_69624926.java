@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -36,28 +37,27 @@ public class C_69624926 extends C_87953623<VillagerEntity> {
         if (!(villagerEntity.squaredDistanceTo(villagerEntity2) > 5.0)) {
             C_79291064.m_44178858(villagerEntity, villagerEntity2);
             if (l >= this.f_66050413) {
-                Optional<BlockPos> optional = this.m_71209078(serverWorld, villagerEntity);
-                if (!optional.isPresent()) {
-                    serverWorld.doEntityEvent(villagerEntity2, (byte)13);
-                    serverWorld.doEntityEvent(villagerEntity, (byte)13);
-                    return;
-                }
-
-                villagerEntity.m_37421382();
-                villagerEntity2.m_37421382();
-                Optional<VillagerEntity> optional2 = this.m_95904346(villagerEntity, villagerEntity2);
-                if (optional2.isPresent()) {
-                    villagerEntity.m_13271937(12);
-                    villagerEntity2.m_13271937(12);
-                    this.m_26439256(serverWorld, optional2.get(), optional.get());
-                } else {
-                    serverWorld.m_57890485().m_06617955(optional.get());
-                }
-            }
-
-            if (villagerEntity.getRandom().nextInt(35) == 0) {
+                villagerEntity.m_24933337();
+                villagerEntity2.m_24933337();
+                this.m_77681970(serverWorld, villagerEntity, villagerEntity2);
+            } else if (villagerEntity.getRandom().nextInt(35) == 0) {
                 serverWorld.doEntityEvent(villagerEntity2, (byte)12);
                 serverWorld.doEntityEvent(villagerEntity, (byte)12);
+            }
+        }
+    }
+
+    private void m_77681970(ServerWorld serverWorld, VillagerEntity villagerEntity, VillagerEntity villagerEntity2) {
+        Optional<BlockPos> optional = this.m_71209078(serverWorld, villagerEntity);
+        if (!optional.isPresent()) {
+            serverWorld.doEntityEvent(villagerEntity2, (byte)13);
+            serverWorld.doEntityEvent(villagerEntity, (byte)13);
+        } else {
+            Optional<VillagerEntity> optional2 = this.m_95904346(villagerEntity, villagerEntity2);
+            if (optional2.isPresent()) {
+                this.m_26439256(serverWorld, optional2.get(), optional.get());
+            } else {
+                serverWorld.m_57890485().m_06617955(optional.get());
             }
         }
     }
@@ -81,7 +81,13 @@ public class C_69624926 extends C_87953623<VillagerEntity> {
     }
 
     private Optional<BlockPos> m_71209078(ServerWorld serverWorld, VillagerEntity villagerEntity) {
-        return serverWorld.m_57890485().m_09254502(C_99937716.HOME.m_07288650(), blockPos -> true, new BlockPos(villagerEntity), 48);
+        return serverWorld.m_57890485()
+            .m_09254502(C_99937716.HOME.m_07288650(), blockPos -> this.m_50937490(villagerEntity, blockPos), new BlockPos(villagerEntity), 48);
+    }
+
+    private boolean m_50937490(VillagerEntity villagerEntity, BlockPos blockPos) {
+        Path path = villagerEntity.getNavigation().findPath(blockPos);
+        return path != null && path.m_29569285(blockPos);
     }
 
     private Optional<VillagerEntity> m_95904346(VillagerEntity villagerEntity, VillagerEntity villagerEntity2) {

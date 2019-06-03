@@ -85,6 +85,10 @@ public class ChunkHolder {
         return this.f_01061166;
     }
 
+    public CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> m_76116656() {
+        return this.f_51113260;
+    }
+
     @Nullable
     public WorldChunk m_80853977() {
         CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> completableFuture = this.m_37476313();

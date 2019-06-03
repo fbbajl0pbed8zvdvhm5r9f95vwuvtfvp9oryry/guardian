@@ -78,7 +78,7 @@ public abstract class C_83927892 extends MonsterEntity {
         }
 
         if (this.m_02004831()) {
-            this.setEquipment(EquipmentSlot.HEAD, C_08779115.f_23281850);
+            this.setEquipment(EquipmentSlot.HEAD, C_08779115.m_78536799());
             this.setInventoryDropChances(EquipmentSlot.HEAD, 2.0F);
         }
 

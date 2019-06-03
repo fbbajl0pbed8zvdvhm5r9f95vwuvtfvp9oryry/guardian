@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import it.unimi.dsi.fastutil.longs.Long2ByteFunction;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
+import net.minecraft.util.math.MathHelper;
 
 public abstract class C_33517948 {
     private final int f_81575827;
@@ -89,13 +90,10 @@ public abstract class C_33517948 {
     }
 
     private void m_74609601(long l, int i, int j) {
-        if (i <= this.f_81575827 - 1) {
-            i = Math.min(this.f_81575827 - 1, i);
-            this.f_67453616.put(l, (byte)i);
-            this.f_34952349[j].add(l);
-            if (this.f_28139016 > j) {
-                this.f_28139016 = j;
-            }
+        this.f_67453616.put(l, (byte)i);
+        this.f_34952349[j].add(l);
+        if (this.f_28139016 > j) {
+            this.f_28139016 = j;
         }
     }
 
@@ -110,10 +108,8 @@ public abstract class C_33517948 {
 
     private void m_81282475(long l, long m, int i, int j, int k, boolean bl) {
         if (!this.m_19391488(m)) {
-            if (i >= this.f_81575827) {
-                i = this.f_81575827;
-            }
-
+            i = MathHelper.clamp(i, 0, this.f_81575827 - 1);
+            j = MathHelper.clamp(j, 0, this.f_81575827 - 1);
             boolean bl2;
             if (k == 255) {
                 bl2 = true;
@@ -126,7 +122,7 @@ public abstract class C_33517948 {
             if (bl) {
                 n = Math.min(k, i);
             } else {
-                n = this.m_96527090(m, l, i);
+                n = MathHelper.clamp(this.m_96527090(m, l, i), 0, this.f_81575827 - 1);
             }
 
             int p = this.m_77098917(j, k);
@@ -145,7 +141,7 @@ public abstract class C_33517948 {
 
     protected final void m_50680673(long l, long m, int i, boolean bl) {
         int j = this.f_67453616.get(m) & 255;
-        int k = this.m_16781641(l, m, i);
+        int k = MathHelper.clamp(this.m_16781641(l, m, i), 0, this.f_81575827 - 1);
         if (bl) {
             this.m_81282475(l, m, k, this.m_46092813(m), j, true);
         } else {
@@ -153,7 +149,7 @@ public abstract class C_33517948 {
             boolean bl2;
             if (j == 255) {
                 bl2 = true;
-                n = this.m_46092813(m);
+                n = MathHelper.clamp(this.m_46092813(m), 0, this.f_81575827 - 1);
             } else {
                 n = j;
                 bl2 = false;
@@ -178,7 +174,7 @@ public abstract class C_33517948 {
             i--;
             LongLinkedOpenHashSet longLinkedOpenHashSet = this.f_34952349[this.f_28139016];
             long l = longLinkedOpenHashSet.removeFirstLong();
-            int j = this.m_46092813(l);
+            int j = MathHelper.clamp(this.m_46092813(l), 0, this.f_81575827 - 1);
             if (longLinkedOpenHashSet.isEmpty()) {
                 this.m_78310792(this.f_81575827);
             }

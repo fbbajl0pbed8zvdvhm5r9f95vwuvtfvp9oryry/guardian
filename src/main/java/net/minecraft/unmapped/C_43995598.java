@@ -169,8 +169,17 @@ public class C_43995598 implements DebugRenderer.SimpleDebugRenderer {
         boolean bl = this.m_10612030(c_57732524);
         int i = 0;
         m_42995189(c_57732524.f_34269952, i, c_57732524.f_65953106, -1, 0.03F);
-        m_42995189(c_57732524.f_34269952, ++i, c_57732524.f_60272616 + " " + c_57732524.f_08055325 + "xp", -1, 0.02F);
         i++;
+        if (bl) {
+            m_42995189(c_57732524.f_34269952, i, c_57732524.f_60272616 + " " + c_57732524.f_08055325 + "xp", -1, 0.02F);
+            i++;
+        }
+
+        if (bl && !c_57732524.f_89886901.equals("")) {
+            m_42995189(c_57732524.f_34269952, i, c_57732524.f_89886901, -98404, 0.02F);
+            i++;
+        }
+
         if (bl) {
             for (String string : c_57732524.f_54626335) {
                 m_42995189(c_57732524.f_34269952, i, string, -16711681, 0.02F);
@@ -185,9 +194,26 @@ public class C_43995598 implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
+        if (c_57732524.f_23445792) {
+            m_42995189(c_57732524.f_34269952, i, "Wants Golem", -23296, 0.02F);
+            i++;
+        }
+
         if (bl) {
-            for (String string3 : Lists.reverse(c_57732524.f_02033445)) {
-                m_42995189(c_57732524.f_34269952, i, string3, -3355444, 0.02F);
+            for (String string3 : c_57732524.f_84151360) {
+                if (string3.startsWith(c_57732524.f_65953106)) {
+                    m_42995189(c_57732524.f_34269952, i, string3, -1, 0.02F);
+                } else {
+                    m_42995189(c_57732524.f_34269952, i, string3, -23296, 0.02F);
+                }
+
+                i++;
+            }
+        }
+
+        if (bl) {
+            for (String string4 : Lists.reverse(c_57732524.f_36221417)) {
+                m_42995189(c_57732524.f_34269952, i, string4, -3355444, 0.02F);
                 i++;
             }
         }
@@ -295,20 +321,25 @@ public class C_43995598 implements DebugRenderer.SimpleDebugRenderer {
         public final String f_60272616;
         public final int f_08055325;
         public final IPosition f_34269952;
+        public final String f_89886901;
         public final Path f_31227606;
+        public final boolean f_23445792;
         public final List<String> f_04368260 = Lists.newArrayList();
         public final List<String> f_54626335 = Lists.newArrayList();
-        public final List<String> f_02033445 = Lists.newArrayList();
+        public final List<String> f_36221417 = Lists.newArrayList();
+        public final List<String> f_84151360 = Lists.newArrayList();
         public final Set<BlockPos> f_99910678 = Sets.newHashSet();
 
-        public C_57732524(UUID uUID, int i, String string, String string2, int j, IPosition iPosition, @Nullable Path path) {
+        public C_57732524(UUID uUID, int i, String string, String string2, int j, IPosition iPosition, String string3, @Nullable Path path, boolean bl) {
             this.f_22659960 = uUID;
             this.f_74131351 = i;
             this.f_65953106 = string;
             this.f_60272616 = string2;
             this.f_08055325 = j;
             this.f_34269952 = iPosition;
+            this.f_89886901 = string3;
             this.f_31227606 = path;
+            this.f_23445792 = bl;
         }
 
         private boolean m_75825969(BlockPos blockPos) {

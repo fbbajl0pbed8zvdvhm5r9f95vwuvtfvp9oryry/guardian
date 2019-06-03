@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob;
 import com.google.common.collect.Maps;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -671,13 +672,15 @@ public abstract class MobEntity extends LivingEntity {
         return f + i;
     }
 
-    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
-        return this.m_43670345(worldAccess, c_31453009, new BlockPos(this));
+    public static boolean m_06938210(
+        EntityType<? extends MobEntity> entityType, WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos, Random random
+    ) {
+        BlockPos blockPos2 = blockPos.down();
+        return c_31453009 == C_31453009.SPAWNER || worldAccess.getBlockState(blockPos2).canSpawn(worldAccess, blockPos2, entityType);
     }
 
-    protected boolean m_43670345(WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.down();
-        return c_31453009 == C_31453009.SPAWNER || worldAccess.getBlockState(blockPos2).canSpawn(worldAccess, blockPos2, this.getType());
+    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
+        return true;
     }
 
     public boolean isUnobstructed(WorldView worldView) {

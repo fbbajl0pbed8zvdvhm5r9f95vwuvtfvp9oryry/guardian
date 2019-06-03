@@ -15,6 +15,7 @@ import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.PistonType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.util.math.BlockPos;
@@ -41,6 +42,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
                 GlStateManager.shadeModel(7424);
             }
 
+            BlockModelRenderer.m_17600867();
             bufferBuilder.begin(7, DefaultVertexFormat.BLOCK);
             bufferBuilder.offset(
                 d - blockPos.getX() + movingBlockEntity.getRenderOffsetX(g),
@@ -69,6 +71,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
 
             bufferBuilder.offset(0.0, 0.0, 0.0);
             tessellator.end();
+            BlockModelRenderer.m_91452343();
             Lighting.turnOn();
         }
     }

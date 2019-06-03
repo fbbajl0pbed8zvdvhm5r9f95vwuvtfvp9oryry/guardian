@@ -1,19 +1,21 @@
 package net.minecraft.crafting;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+import com.google.common.collect.ImmutableMap.Builder;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
@@ -23,61 +25,44 @@ import net.minecraft.crafting.recipe.RecipeType;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
-import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
-import net.minecraft.unmapped.C_75610005;
+import net.minecraft.unmapped.C_74621486;
+import net.minecraft.unmapped.C_79338360;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.Utils;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class CraftingManager implements C_75610005 {
+public class CraftingManager extends C_79338360 {
+    private static final Gson f_81314305 = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final int PATH_PREFIX_LENGTH = "recipes/".length();
-    public static final int PATH_SUFFIX_LENGTH = ".json".length();
-    private final Map<RecipeType<?>, Map<Identifier, Recipe<?>>> recipes = Utils.make(Maps.newHashMap(), CraftingManager::m_76800808);
+    private Map<RecipeType<?>, Map<Identifier, Recipe<?>>> recipes = ImmutableMap.of();
     private boolean loaded;
 
-    @Override
-    public void m_94505059(ResourceManager resourceManager) {
-        Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    public CraftingManager() {
+        super(f_81314305, "recipes");
+    }
+
+    protected void m_44072894(Map<Identifier, JsonObject> map, ResourceManager resourceManager, C_74621486 c_74621486) {
         this.loaded = false;
-        m_76800808(this.recipes);
+        Map<RecipeType<?>, Builder<Identifier, Recipe<?>>> map2 = Maps.newHashMap();
 
-        for (Identifier identifier : resourceManager.listResources("recipes", stringx -> stringx.endsWith(".json"))) {
-            String string = identifier.getPath();
-            Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(PATH_PREFIX_LENGTH, string.length() - PATH_SUFFIX_LENGTH));
+        for (Entry<Identifier, JsonObject> entry : map.entrySet()) {
+            Identifier identifier = entry.getKey();
 
-            try (Resource resource = resourceManager.getResource(identifier)) {
-                JsonObject jsonObject = JsonUtils.fromJson(gson, IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8), JsonObject.class);
-                if (jsonObject == null) {
-                    LOGGER.error("Couldn't load recipe {} as it's null or empty", identifier2);
-                } else {
-                    this.register(m_18715979(identifier2, jsonObject));
-                }
+            try {
+                Recipe<?> recipe = m_18715979(identifier, entry.getValue());
+                map2.computeIfAbsent(recipe.getRecipeType(), recipeType -> ImmutableMap.builder()).put(identifier, recipe);
             } catch (JsonParseException | IllegalArgumentException runtimeException) {
-                LOGGER.error("Parsing error loading recipe {}", identifier2, runtimeException);
-                this.loaded = true;
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't read custom advancement {} from {}", identifier2, identifier, iOException);
-                this.loaded = true;
+                LOGGER.error("Parsing error loading recipe {}", identifier, runtimeException);
             }
         }
 
-        LOGGER.info("Loaded {} recipes", this.recipes.size());
-    }
-
-    public void register(Recipe<?> recipe) {
-        Map<Identifier, Recipe<?>> map = this.recipes.get(recipe.getRecipeType());
-        if (map.containsKey(recipe.getId())) {
-            throw new IllegalStateException("Duplicate recipe ignored with ID " + recipe.getId());
-        }
-
-        map.put(recipe.getId(), recipe);
+        this.recipes = map2.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entryx -> ((Builder)entryx.getValue()).build()));
+        LOGGER.info("Loaded {} recipes", map2.size());
     }
 
     public <C extends Inventory, T extends Recipe<C>> Optional<T> findRecipe(RecipeType<T> recipeType, C inventory, World world) {
@@ -98,7 +83,7 @@ public class CraftingManager implements C_75610005 {
     }
 
     private <C extends Inventory, T extends Recipe<C>> Map<Identifier, Recipe<C>> m_02707392(RecipeType<T> recipeType) {
-        return (Map<Identifier, Recipe<C>>)this.recipes.getOrDefault(recipeType, Maps.newHashMap());
+        return (Map<Identifier, Recipe<C>>)this.recipes.getOrDefault(recipeType, Collections.emptyMap());
     }
 
     public <C extends Inventory, T extends Recipe<C>> DefaultedList<ItemStack> getRemainder(RecipeType<T> recipeType, C inventory, World world) {
@@ -128,11 +113,6 @@ public class CraftingManager implements C_75610005 {
         return this.recipes.values().stream().flatMap(map -> map.keySet().stream());
     }
 
-    @Environment(EnvType.CLIENT)
-    public void clear() {
-        m_76800808(this.recipes);
-    }
-
     public static Recipe<?> m_18715979(Identifier identifier, JsonObject jsonObject) {
         String string = JsonUtils.getString(jsonObject, "type");
         return Registry.RECIPE_SERIALIZER
@@ -141,12 +121,18 @@ public class CraftingManager implements C_75610005 {
             .m_25437233(identifier, jsonObject);
     }
 
-    private static void m_76800808(Map<RecipeType<?>, Map<Identifier, Recipe<?>>> map) {
-        map.clear();
-
-        for (RecipeType<?> recipeType : Registry.RECIPE_TYPE) {
-            map.put(recipeType, Maps.newHashMap());
-        }
+    @Environment(EnvType.CLIENT)
+    public void m_12041444(Iterable<Recipe<?>> iterable) {
+        this.loaded = false;
+        Map<RecipeType<?>, Map<Identifier, Recipe<?>>> map = Maps.newHashMap();
+        iterable.forEach(recipe -> {
+            Map<Identifier, Recipe<?>> map2 = map.computeIfAbsent(recipe.getRecipeType(), recipeType -> Maps.newHashMap());
+            Recipe<?> recipe2 = map2.put(recipe.getId(), (Recipe<?>)recipe);
+            if (recipe2 != null) {
+                throw new IllegalStateException("Duplicate recipe ignored with ID " + recipe.getId());
+            }
+        });
+        this.recipes = ImmutableMap.copyOf(map);
     }
 }
 

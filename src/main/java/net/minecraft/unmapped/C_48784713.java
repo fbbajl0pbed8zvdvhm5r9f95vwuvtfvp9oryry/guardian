@@ -40,7 +40,7 @@ public class C_48784713 {
                         Pair.of(new C_42211010(C_72847347.JOB_SITE, 4), 2),
                         Pair.of(new C_65698714(C_72847347.JOB_SITE, 1, 10), 5),
                         Pair.of(new C_39728912(C_72847347.SECONDARY_JOB_SITE, 0.4F, 1, 6, C_72847347.JOB_SITE), 5),
-                        Pair.of(new C_77327573(), 5)
+                        Pair.of(new C_77327573(), c_12106340 == C_12106340.FARMER ? 2 : 5)
                     )
                 )
             ),
@@ -168,7 +168,7 @@ public class C_48784713 {
             Pair.of(0, new C_37975174()),
             Pair.of(1, new C_98302246(C_72847347.NEAREST_HOSTILE, g)),
             Pair.of(1, new C_98302246(C_72847347.HURT_BY_ENTITY, g)),
-            Pair.of(3, new C_73431503(g)),
+            Pair.of(3, new C_73431503(g, 2, 2)),
             m_80297405()
         );
     }

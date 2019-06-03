@@ -155,7 +155,7 @@ public class ClientChunkCache extends ChunkSource {
 
     @Override
     public String getDebugInfo() {
-        return "MultiplayerChunkCache: " + this.f_04399089.f_92851324.length() + ", " + this.m_32725872();
+        return "Client Chunk Cache: " + this.f_04399089.f_92851324.length() + ", " + this.m_32725872();
     }
 
     @Override

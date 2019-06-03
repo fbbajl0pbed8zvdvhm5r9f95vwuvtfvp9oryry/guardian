@@ -178,17 +178,22 @@ public class Item implements ItemLike {
         return false;
     }
 
+    @Override
+    public String toString() {
+        return Registry.ITEM.getKey(this).getPath();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Text getName() {
+        return new TranslatableText(this.getTranslationKey());
+    }
+
     protected String makeTranslationKey() {
         if (this.key == null) {
             this.key = Utils.makeTranslationKey("item", Registry.ITEM.getKey(this));
         }
 
         return this.key;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Text getName() {
-        return new TranslatableText(this.getTranslationKey());
     }
 
     public String getTranslationKey() {
@@ -237,17 +242,12 @@ public class Item implements ItemLike {
     public void stopUsing(ItemStack itemStack, World world, LivingEntity livingEntity, int i) {
     }
 
-    public Text getName(ItemStack itemStack) {
-        return new TranslatableText(this.getTranslationKey(itemStack));
-    }
-
     @Environment(EnvType.CLIENT)
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasEnchantmentGlint(ItemStack itemStack) {
-        return itemStack.hasEnchantments();
+    public Text getName(ItemStack itemStack) {
+        return new TranslatableText(this.getTranslationKey(itemStack));
     }
 
     public Rarity getRarity(ItemStack itemStack) {
@@ -265,6 +265,11 @@ public class Item implements ItemLike {
             default:
                 return this.rarity;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasEnchantmentGlint(ItemStack itemStack) {
+        return itemStack.hasEnchantments();
     }
 
     public boolean isEnchantable(ItemStack itemStack) {
@@ -319,13 +324,13 @@ public class Item implements ItemLike {
         return itemStack.getItem() == Items.CROSSBOW;
     }
 
+    public boolean is(Tag<Item> tag) {
+        return tag.contains(this);
+    }
+
     @Environment(EnvType.CLIENT)
     public ItemStack defaultItem() {
         return new ItemStack(this);
-    }
-
-    public boolean is(Tag<Item> tag) {
-        return tag.contains(this);
     }
 
     public boolean m_12968870() {

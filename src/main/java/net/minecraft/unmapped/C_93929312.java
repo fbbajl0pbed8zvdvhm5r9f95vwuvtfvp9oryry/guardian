@@ -38,7 +38,7 @@ public class C_93929312 extends C_87953623<VillagerEntity> {
         if (!(villagerEntity.squaredDistanceTo(villagerEntity2) > 5.0)) {
             C_79291064.m_44178858(villagerEntity, villagerEntity2);
             villagerEntity.m_67795120(villagerEntity2, l);
-            if (villagerEntity.wantsMoreFood() && villagerEntity2.hasRoomForHarvest()) {
+            if (villagerEntity.wantsMoreFood() && (villagerEntity.m_18826860().m_90064816() == C_12106340.FARMER || villagerEntity2.hasRoomForHarvest())) {
                 m_92974828(villagerEntity, VillagerEntity.f_58917746.keySet(), villagerEntity2);
             }
 
@@ -67,7 +67,13 @@ public class C_93929312 extends C_87953623<VillagerEntity> {
             if (!itemStack2.isEmpty()) {
                 Item item = itemStack2.getItem();
                 if (set.contains(item)) {
-                    int j = itemStack2.getSize() / 2;
+                    int j;
+                    if (itemStack2.getSize() > itemStack2.getMaxSize() / 2) {
+                        j = itemStack2.getSize() / 2;
+                    } else {
+                        j = itemStack2.getSize();
+                    }
+
                     itemStack2.decrease(j);
                     itemStack = new ItemStack(item, j);
                     break;

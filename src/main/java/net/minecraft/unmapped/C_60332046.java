@@ -102,7 +102,6 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     private final Int2ObjectMap<C_60332046.C_42042215> f_64987676 = new Int2ObjectOpenHashMap<>();
     private final Queue<Runnable> f_47127543 = Queues.newConcurrentLinkedQueue();
     private int f_14209815;
-    private int f_12649590;
 
     public C_60332046(
         ServerWorld serverWorld,
@@ -115,8 +114,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         AbstractChunkGenerator<?> abstractChunkGenerator,
         C_27121018 c_27121018,
         Supplier<SavedDataStorage> supplier,
-        int i,
-        int j
+        int i
     ) {
         super(new File(serverWorld.getDimension().getType().getDir(file), "region"), dataFixer);
         this.f_47017268 = structureManager;
@@ -137,7 +135,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         this.f_35264413 = new C_60332046.C_58751600(executor, blockableEventLoop);
         this.f_33846313 = supplier;
         this.f_63310451 = new C_94545702(new File(this.f_67384067, "poi"), dataFixer);
-        this.m_77213616(i, j);
+        this.m_77213616(i);
     }
 
     private static double m_51507429(ChunkPos chunkPos, Entity entity) {
@@ -665,11 +663,11 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         }
     }
 
-    protected void m_77213616(int i, int j) {
-        int k = MathHelper.clamp(i + 1, 3, 33);
-        if (k != this.f_14209815) {
-            int l = this.f_14209815;
-            this.f_14209815 = k;
+    protected void m_77213616(int i) {
+        int j = MathHelper.clamp(i + 1, 3, 33);
+        if (j != this.f_14209815) {
+            int k = this.f_14209815;
+            this.f_14209815 = j;
             this.f_35264413.m_01466700(this.f_14209815);
 
             for (ChunkHolder chunkHolder : this.f_81853488.values()) {
@@ -677,17 +675,11 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                 Packet<?>[] packets = new Packet[2];
                 this.m_99964897(chunkPos, false).forEach(serverPlayerEntity -> {
                     int jx = m_28658599(chunkPos, serverPlayerEntity, true);
-                    boolean bl = jx <= l;
+                    boolean bl = jx <= k;
                     boolean bl2 = jx <= this.f_14209815;
                     this.m_55480450(serverPlayerEntity, chunkPos, packets, bl, bl2);
                 });
             }
-        }
-
-        int m = MathHelper.clamp(j + 1, 1, 16);
-        if (m != this.f_12649590) {
-            this.f_12649590 = m;
-            this.f_35264413.m_06777993(this.f_12649590);
         }
     }
 
@@ -746,13 +738,14 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         int j = MathHelper.floor(serverPlayerEntity.z) >> 4;
         if (bl) {
             this.f_42345225.m_58247788(ChunkPos.toLong(i, j), serverPlayerEntity, bl2);
+            this.m_17274075(serverPlayerEntity);
             if (!bl2) {
                 this.f_35264413.m_94138486(SectionPos.of(serverPlayerEntity), serverPlayerEntity);
             }
         } else {
             SectionPos sectionPos = serverPlayerEntity.m_36445792();
             this.f_42345225.m_30949504(sectionPos.toChunkPos().toLong(), serverPlayerEntity);
-            if (!bl2) {
+            if (!bl3) {
                 this.f_35264413.m_29194452(sectionPos, serverPlayerEntity);
             }
         }
@@ -760,9 +753,16 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         for (int k = i - this.f_14209815; k <= i + this.f_14209815; k++) {
             for (int l = j - this.f_14209815; l <= j + this.f_14209815; l++) {
                 ChunkPos chunkPos = new ChunkPos(k, l);
-                this.m_55480450(serverPlayerEntity, chunkPos, new Packet[2], !bl && !bl3, bl && !bl2);
+                this.m_55480450(serverPlayerEntity, chunkPos, new Packet[2], !bl, bl);
             }
         }
+    }
+
+    private SectionPos m_17274075(ServerPlayerEntity serverPlayerEntity) {
+        SectionPos sectionPos = SectionPos.of(serverPlayerEntity);
+        serverPlayerEntity.m_68165893(sectionPos);
+        serverPlayerEntity.networkHandler.sendPacket(new C_20420733(sectionPos.x(), sectionPos.z()));
+        return sectionPos;
     }
 
     public void m_06365436(ServerPlayerEntity serverPlayerEntity) {
@@ -784,11 +784,12 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         boolean bl2 = this.m_53230987(serverPlayerEntity);
         boolean bl3 = sectionPos.toLong() != sectionPos2.toLong();
         if (bl3 || bl != bl2) {
-            if (!bl && bl2 || bl3) {
+            this.m_17274075(serverPlayerEntity);
+            if (!bl) {
                 this.f_35264413.m_29194452(sectionPos, serverPlayerEntity);
             }
 
-            if (bl && !bl2 || bl3) {
+            if (!bl2) {
                 this.f_35264413.m_94138486(sectionPos2, serverPlayerEntity);
             }
 
@@ -803,40 +804,40 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
             if (l != m) {
                 this.f_42345225.m_45034854(l, m, serverPlayerEntity);
             }
+        }
 
-            int k = sectionPos.x();
-            int n = sectionPos.z();
-            if (Math.abs(k - i) <= this.f_14209815 * 2 && Math.abs(n - j) <= this.f_14209815 * 2) {
-                int o = Math.min(i, k) - this.f_14209815;
-                int p = Math.min(j, n) - this.f_14209815;
-                int q = Math.max(i, k) + this.f_14209815;
-                int r = Math.max(j, n) + this.f_14209815;
+        int k = sectionPos.x();
+        int n = sectionPos.z();
+        if (Math.abs(k - i) <= this.f_14209815 * 2 && Math.abs(n - j) <= this.f_14209815 * 2) {
+            int o = Math.min(i, k) - this.f_14209815;
+            int p = Math.min(j, n) - this.f_14209815;
+            int q = Math.max(i, k) + this.f_14209815;
+            int r = Math.max(j, n) + this.f_14209815;
 
-                for (int s = o; s <= q; s++) {
-                    for (int t = p; t <= r; t++) {
-                        ChunkPos chunkPos = new ChunkPos(s, t);
-                        boolean bl4 = !bl && m_65259769(chunkPos, k, n) <= this.f_14209815;
-                        boolean bl5 = !bl2 && m_65259769(chunkPos, i, j) <= this.f_14209815;
-                        this.m_55480450(serverPlayerEntity, chunkPos, new Packet[2], bl4, bl5);
-                    }
+            for (int s = o; s <= q; s++) {
+                for (int t = p; t <= r; t++) {
+                    ChunkPos chunkPos = new ChunkPos(s, t);
+                    boolean bl4 = m_65259769(chunkPos, k, n) <= this.f_14209815;
+                    boolean bl5 = m_65259769(chunkPos, i, j) <= this.f_14209815;
+                    this.m_55480450(serverPlayerEntity, chunkPos, new Packet[2], bl4, bl5);
                 }
-            } else {
-                for (int u = k - this.f_14209815; u <= k + this.f_14209815; u++) {
-                    for (int v = n - this.f_14209815; v <= n + this.f_14209815; v++) {
-                        ChunkPos chunkPos2 = new ChunkPos(u, v);
-                        boolean bl6 = !bl;
-                        boolean bl7 = false;
-                        this.m_55480450(serverPlayerEntity, chunkPos2, new Packet[2], bl6, false);
-                    }
+            }
+        } else {
+            for (int u = k - this.f_14209815; u <= k + this.f_14209815; u++) {
+                for (int v = n - this.f_14209815; v <= n + this.f_14209815; v++) {
+                    ChunkPos chunkPos2 = new ChunkPos(u, v);
+                    boolean bl6 = true;
+                    boolean bl7 = false;
+                    this.m_55480450(serverPlayerEntity, chunkPos2, new Packet[2], true, false);
                 }
+            }
 
-                for (int w = i - this.f_14209815; w <= i + this.f_14209815; w++) {
-                    for (int x = j - this.f_14209815; x <= j + this.f_14209815; x++) {
-                        ChunkPos chunkPos3 = new ChunkPos(w, x);
-                        boolean bl8 = false;
-                        boolean bl9 = !bl2;
-                        this.m_55480450(serverPlayerEntity, chunkPos3, new Packet[2], false, bl9);
-                    }
+            for (int w = i - this.f_14209815; w <= i + this.f_14209815; w++) {
+                for (int x = j - this.f_14209815; x <= j + this.f_14209815; x++) {
+                    ChunkPos chunkPos3 = new ChunkPos(w, x);
+                    boolean bl8 = false;
+                    boolean bl9 = true;
+                    this.m_55480450(serverPlayerEntity, chunkPos3, new Packet[2], false, true);
                 }
             }
         }

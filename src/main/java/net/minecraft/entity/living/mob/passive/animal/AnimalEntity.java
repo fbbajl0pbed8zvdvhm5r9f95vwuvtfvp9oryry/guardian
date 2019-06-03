@@ -1,10 +1,10 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
@@ -17,14 +17,12 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public abstract class AnimalEntity extends PassiveEntity {
-    protected Block spawnableBlock = Blocks.GRASS_BLOCK;
     private int inLoveTimer;
     private UUID loveCausingPlayer;
 
@@ -80,7 +78,7 @@ public abstract class AnimalEntity extends PassiveEntity {
 
     @Override
     public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
-        return worldView.getBlockState(blockPos.down()).getBlock() == this.spawnableBlock ? 10.0F : worldView.getBrightness(blockPos) - 0.5F;
+        return worldView.getBlockState(blockPos.down()).getBlock() == Blocks.GRASS_BLOCK ? 10.0F : worldView.getBrightness(blockPos) - 0.5F;
     }
 
     @Override
@@ -104,15 +102,10 @@ public abstract class AnimalEntity extends PassiveEntity {
         this.loveCausingPlayer = nbtCompound.hasUuid("LoveCause") ? nbtCompound.getUuid("LoveCause") : null;
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
-        int i = MathHelper.floor(this.x);
-        int j = MathHelper.floor(this.getShape().minY);
-        int k = MathHelper.floor(this.z);
-        BlockPos blockPos = new BlockPos(i, j, k);
-        return worldAccess.getBlockState(blockPos.down()).getBlock() == this.spawnableBlock
-            && worldAccess.getLight(blockPos, 0) > 8
-            && super.canSpawn(worldAccess, c_31453009);
+    public static boolean m_45727004(
+        EntityType<? extends AnimalEntity> entityType, WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos, Random random
+    ) {
+        return worldAccess.getBlockState(blockPos.down()).getBlock() == Blocks.GRASS_BLOCK && worldAccess.getLight(blockPos, 0) > 8;
     }
 
     @Override

@@ -121,15 +121,9 @@ public class SilverfishEntity extends MonsterEntity {
         return InfestedBlock.canBeInfested(worldView.getBlockState(blockPos.down())) ? 10.0F : super.getPathfindingFavor(blockPos, worldView);
     }
 
-    @Override
-    protected boolean canSpawnAtLightLevel() {
-        return true;
-    }
-
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
-        if (super.canSpawn(worldAccess, c_31453009)) {
-            PlayerEntity playerEntity = this.world.m_92979777(f_92259942, this);
+    public static boolean m_53691164(EntityType<SilverfishEntity> entityType, WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos, Random random) {
+        if (m_57917779(entityType, worldAccess, c_31453009, blockPos, random)) {
+            PlayerEntity playerEntity = worldAccess.m_74058616(f_92259942, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
             return playerEntity == null;
         } else {
             return false;

@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.EnumSet;
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -260,28 +261,26 @@ public class SlimeEntity extends MobEntity implements Monster {
         return this.getSize() == 1 ? this.getType().m_97928943() : BuiltInLootTables.EMPTY;
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
-        BlockPos blockPos = new BlockPos(this.x, 0.0, this.z);
-        if (worldAccess.getData().getGeneratorType() == WorldGeneratorType.FLAT && this.random.nextInt(4) != 1) {
+    public static boolean m_75613397(EntityType<SlimeEntity> entityType, WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos, Random random) {
+        if (worldAccess.getData().getGeneratorType() == WorldGeneratorType.FLAT && random.nextInt(4) != 1) {
             return false;
         }
 
         if (worldAccess.getDifficulty() != Difficulty.PEACEFUL) {
             Biome biome = worldAccess.getBiome(blockPos);
             if (biome == Biomes.SWAMPLAND
-                && this.y > 50.0
-                && this.y < 70.0
-                && this.random.nextFloat() < 0.5F
-                && this.random.nextFloat() < worldAccess.getMoonSize()
-                && worldAccess.getRawBrightness(new BlockPos(this)) <= this.random.nextInt(8)) {
-                return super.canSpawn(worldAccess, c_31453009);
+                && blockPos.getY() > 50
+                && blockPos.getY() < 70
+                && random.nextFloat() < 0.5F
+                && random.nextFloat() < worldAccess.getMoonSize()
+                && worldAccess.getRawBrightness(blockPos) <= random.nextInt(8)) {
+                return m_06938210(entityType, worldAccess, c_31453009, blockPos, random);
             }
 
             ChunkPos chunkPos = new ChunkPos(blockPos);
             boolean bl = WorldGenRandom.seedSlimeChunk(chunkPos.x, chunkPos.z, worldAccess.getSeed(), 987234911L).nextInt(10) == 0;
-            if (this.random.nextInt(10) == 0 && bl && this.y < 40.0) {
-                return super.canSpawn(worldAccess, c_31453009);
+            if (random.nextInt(10) == 0 && bl && blockPos.getY() < 40) {
+                return m_06938210(entityType, worldAccess, c_31453009, blockPos, random);
             }
         }
 

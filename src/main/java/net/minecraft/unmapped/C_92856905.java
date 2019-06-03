@@ -48,10 +48,10 @@ public class C_92856905<T extends OcelotEntity> extends OcelotModel<T> {
             this.upperTail.rotationX = 1.7278761F;
             this.lowerTail.rotationX = 2.670354F;
             this.frontLeftLeg.rotationX = (float) (-Math.PI / 20);
-            this.frontLeftLeg.y = 15.8F;
+            this.frontLeftLeg.y = 16.1F;
             this.frontLeftLeg.z = -7.0F;
             this.frontrightLeg.rotationX = (float) (-Math.PI / 20);
-            this.frontrightLeg.y = 15.8F;
+            this.frontrightLeg.y = 16.1F;
             this.frontrightLeg.z = -7.0F;
             this.backLeftLeg.rotationX = (float) (-Math.PI / 2);
             this.backLeftLeg.y = 21.0F;

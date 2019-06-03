@@ -55,7 +55,7 @@ public class C_82261543 implements C_32694969 {
 
     public void m_03079272(BlockPos blockPos, C_99937716 c_99937716) {
         if (this.m_52493729(new C_86523096(blockPos, c_99937716, this.f_29580988))) {
-            f_97236962.debug(String.format("Added POI of type %s @ %s", c_99937716, blockPos));
+            f_97236962.debug("Added POI of type {} @ {}", () -> c_99937716, () -> blockPos);
             this.f_29580988.run();
         }
     }
@@ -84,7 +84,7 @@ public class C_82261543 implements C_32694969 {
             f_97236962.error("POI data mismatch: never registered at " + blockPos);
         } else {
             this.f_42031970.get(c_86523096.m_02431525()).remove(c_86523096);
-            f_97236962.debug(String.format("Removed POI of type %s @ %s", c_86523096.m_02431525(), c_86523096.m_24181449()));
+            f_97236962.debug("Removed POI of type {} @ {}", c_86523096::m_02431525, c_86523096::m_24181449);
             this.f_29580988.run();
         }
     }

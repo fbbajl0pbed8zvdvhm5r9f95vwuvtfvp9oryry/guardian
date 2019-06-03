@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import java.util.Random;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -24,8 +25,12 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.ItemTags;
+import net.minecraft.unmapped.C_31453009;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import org.apache.commons.lang3.tuple.Pair;
 
 public class MooshroomEntity extends CowEntity {
@@ -36,7 +41,15 @@ public class MooshroomEntity extends CowEntity {
 
     public MooshroomEntity(EntityType<? extends MooshroomEntity> entityType, World world) {
         super(entityType, world);
-        this.spawnableBlock = Blocks.MYCELIUM;
+    }
+
+    @Override
+    public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
+        return worldView.getBlockState(blockPos.down()).getBlock() == Blocks.MYCELIUM ? 10.0F : worldView.getBrightness(blockPos) - 0.5F;
+    }
+
+    public static boolean m_91911630(EntityType<MooshroomEntity> entityType, WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos, Random random) {
+        return worldAccess.getBlockState(blockPos.down()).getBlock() == Blocks.MYCELIUM && worldAccess.getLight(blockPos, 0) > 8;
     }
 
     @Override

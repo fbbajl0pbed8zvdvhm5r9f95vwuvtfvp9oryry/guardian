@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.RecipeBook;
@@ -14,6 +15,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.network.packet.s2c.play.RecipeS2CPacket;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.IdentifierException;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -100,26 +102,25 @@ public class ServerRecipeBook extends RecipeBook {
         this.furnaceGuiOpen = nbtCompound.getBoolean("isFurnaceGuiOpen");
         this.furnaceFilteringCraftable = nbtCompound.getBoolean("isFurnaceFilteringCraftable");
         NbtList nbtList = nbtCompound.getList("recipes", 8);
-
-        for (int i = 0; i < nbtList.size(); i++) {
-            Identifier identifier = new Identifier(nbtList.getString(i));
-            Optional<? extends Recipe<?>> optional = this.craftingManager.getRecipe(identifier);
-            if (!optional.isPresent()) {
-                LOGGER.error("Tried to load unrecognized recipe: {} removed now.", identifier);
-            } else {
-                this.add((Recipe<?>)optional.get());
-            }
-        }
-
+        this.m_77491488(nbtList, this::add);
         NbtList nbtList2 = nbtCompound.getList("toBeDisplayed", 8);
+        this.m_77491488(nbtList2, this::addHighlight);
+    }
 
-        for (int j = 0; j < nbtList2.size(); j++) {
-            Identifier identifier2 = new Identifier(nbtList2.getString(j));
-            Optional<? extends Recipe<?>> optional2 = this.craftingManager.getRecipe(identifier2);
-            if (!optional2.isPresent()) {
-                LOGGER.error("Tried to load unrecognized recipe: {} removed now.", identifier2);
-            } else {
-                this.addHighlight((Recipe<?>)optional2.get());
+    private void m_77491488(NbtList nbtList, Consumer<Recipe<?>> consumer) {
+        for (int i = 0; i < nbtList.size(); i++) {
+            String string = nbtList.getString(i);
+
+            try {
+                Identifier identifier = new Identifier(string);
+                Optional<? extends Recipe<?>> optional = this.craftingManager.getRecipe(identifier);
+                if (!optional.isPresent()) {
+                    LOGGER.error("Tried to load unrecognized recipe: {} removed now.", identifier);
+                } else {
+                    consumer.accept((Recipe<?>)optional.get());
+                }
+            } catch (IdentifierException identifierException) {
+                LOGGER.error("Tried to load improperly formatted recipe: {} removed now.", string);
             }
         }
     }

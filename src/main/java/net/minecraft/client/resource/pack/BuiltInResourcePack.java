@@ -40,6 +40,18 @@ public class BuiltInResourcePack extends BuiltInPack {
         return super.openResource(packType, identifier);
     }
 
+    @Override
+    public boolean hasResource(PackType packType, Identifier identifier) {
+        if (packType == PackType.CLIENT_RESOURCES) {
+            File file = this.assets.getFile(identifier);
+            if (file != null && file.exists()) {
+                return true;
+            }
+        }
+
+        return super.hasResource(packType, identifier);
+    }
+
     @Nullable
     @Override
     protected InputStream openResource(String string) {

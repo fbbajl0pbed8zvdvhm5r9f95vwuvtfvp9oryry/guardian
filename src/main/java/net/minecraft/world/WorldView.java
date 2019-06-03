@@ -179,7 +179,7 @@ public interface WorldView extends BlockBiomeView {
                             mutable.set(ix, jx, kx);
                             BlockState blockState = chunkAccess.getBlockState(mutable);
                             if ((lx != 1 || blockState.m_21740404()) && (lx != 2 || blockState.getBlock() == Blocks.MOVING_BLOCK)) {
-                                VoxelShape voxelShape2 = WorldView.this.getBlockState(mutable).m_97764628(WorldView.this, mutable, c_76113457);
+                                VoxelShape voxelShape2 = blockState.m_97764628(WorldView.this, mutable, c_76113457);
                                 VoxelShape voxelShape3 = voxelShape2.move(ix, jx, kx);
                                 if (VoxelShapes.overlap(voxelShape, voxelShape3, BooleanOp.AND)) {
                                     consumer.accept(voxelShape3);

@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.SpawnPlacement;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -116,7 +117,8 @@ public abstract class MobSpawner {
                     double k = j >= 3
                         ? nbtList.getDouble(2)
                         : blockPos.getZ() + (world.random.nextDouble() - world.random.nextDouble()) * this.spawnRange + 0.5;
-                    if (world.m_66858147(optional.get().m_03147621(g, h, k))) {
+                    if (world.m_66858147(optional.get().m_03147621(g, h, k))
+                        && SpawnPlacement.m_09795678(optional.get(), world.getWorld(), C_31453009.SPAWNER, new BlockPos(g, h, k), world.getRandom())) {
                         Entity entity = EntityType.m_55077533(nbtCompound, world, entityx -> {
                             entityx.setPositionAndAngles(g, h, k, entityx.yaw, entityx.pitch);
                             return entityx;

@@ -39,6 +39,12 @@ public class TargetFinder {
     }
 
     @Nullable
+    public static Vec3d m_44138788(PathFinderMobEntity pathFinderMobEntity, int i, int j, Vec3d vec3d) {
+        Vec3d vec3d2 = new Vec3d(pathFinderMobEntity.x, pathFinderMobEntity.y, pathFinderMobEntity.z).subtract(vec3d);
+        return getTarget(pathFinderMobEntity, i, j, vec3d2, false, (float) (Math.PI / 2), pathFinderMobEntity::m_52479375);
+    }
+
+    @Nullable
     public static Vec3d getTargetAwayFromEntity(PathFinderMobEntity pathFinderMobEntity, int i, int j, Vec3d vec3d) {
         Vec3d vec3d2 = new Vec3d(pathFinderMobEntity.x, pathFinderMobEntity.y, pathFinderMobEntity.z).subtract(vec3d);
         return getTarget(pathFinderMobEntity, i, j, vec3d2);
@@ -64,53 +70,49 @@ public class TargetFinder {
 
         boolean bl4 = false;
         double e = Double.NEGATIVE_INFINITY;
-        int k = 0;
-        int l = 0;
-        int m = 0;
+        BlockPos blockPos = new BlockPos(pathFinderMobEntity);
 
-        for (int n = 0; n < 10; n++) {
-            BlockPos blockPos = m_81797969(random, i, j, vec3d, d);
-            if (blockPos != null) {
-                int o = blockPos.getX();
-                int p = blockPos.getY();
-                int q = blockPos.getZ();
+        for (int k = 0; k < 10; k++) {
+            BlockPos blockPos2 = m_81797969(random, i, j, vec3d, d);
+            if (blockPos2 != null) {
+                int l = blockPos2.getX();
+                int m = blockPos2.getY();
+                int n = blockPos2.getZ();
                 if (pathFinderMobEntity.m_75982436() && i > 1) {
-                    BlockPos blockPos2 = pathFinderMobEntity.m_46941397();
-                    if (pathFinderMobEntity.x > blockPos2.getX()) {
-                        o -= random.nextInt(i / 2);
+                    BlockPos blockPos3 = pathFinderMobEntity.m_46941397();
+                    if (pathFinderMobEntity.x > blockPos3.getX()) {
+                        l -= random.nextInt(i / 2);
                     } else {
-                        o += random.nextInt(i / 2);
+                        l += random.nextInt(i / 2);
                     }
 
-                    if (pathFinderMobEntity.z > blockPos2.getZ()) {
-                        q -= random.nextInt(i / 2);
+                    if (pathFinderMobEntity.z > blockPos3.getZ()) {
+                        n -= random.nextInt(i / 2);
                     } else {
-                        q += random.nextInt(i / 2);
+                        n += random.nextInt(i / 2);
                     }
                 }
 
-                BlockPos blockPos3 = new BlockPos(o + pathFinderMobEntity.x, p + pathFinderMobEntity.y, q + pathFinderMobEntity.z);
-                if ((!bl2 || pathFinderMobEntity.m_73145172(blockPos3)) && pathNavigation.isStableDestination(blockPos3)) {
+                BlockPos blockPos4 = new BlockPos(l + pathFinderMobEntity.x, m + pathFinderMobEntity.y, n + pathFinderMobEntity.z);
+                if ((!bl2 || pathFinderMobEntity.m_73145172(blockPos4)) && pathNavigation.isStableDestination(blockPos4)) {
                     if (!bl) {
-                        blockPos3 = moveAboveSolid(blockPos3, pathFinderMobEntity);
-                        if (isWater(blockPos3, pathFinderMobEntity)) {
+                        blockPos4 = moveAboveSolid(blockPos4, pathFinderMobEntity);
+                        if (isWater(blockPos4, pathFinderMobEntity)) {
                             continue;
                         }
                     }
 
-                    double f = toDoubleFunction.applyAsDouble(blockPos3);
+                    double f = toDoubleFunction.applyAsDouble(blockPos4);
                     if (f > e) {
                         e = f;
-                        k = o;
-                        l = p;
-                        m = q;
+                        blockPos = blockPos4;
                         bl4 = true;
                     }
                 }
             }
         }
 
-        return bl4 ? new Vec3d(k + pathFinderMobEntity.x, l + pathFinderMobEntity.y, m + pathFinderMobEntity.z) : null;
+        return bl4 ? new Vec3d(blockPos) : null;
     }
 
     @Nullable

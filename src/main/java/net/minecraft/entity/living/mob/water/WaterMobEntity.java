@@ -5,11 +5,7 @@ import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.tag.FluidTags;
-import net.minecraft.unmapped.C_31453009;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public abstract class WaterMobEntity extends PathFinderMobEntity {
@@ -25,11 +21,6 @@ public abstract class WaterMobEntity extends PathFinderMobEntity {
     @Override
     public MobType getMobType() {
         return MobType.WATER;
-    }
-
-    @Override
-    protected boolean m_43670345(WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos) {
-        return worldAccess.getFluidState(blockPos).is(FluidTags.WATER);
     }
 
     @Override

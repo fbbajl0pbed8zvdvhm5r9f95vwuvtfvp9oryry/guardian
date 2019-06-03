@@ -362,7 +362,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
         Advancement advancement17 = Advancement.Builder.create()
             .parent(advancement)
             .m_18956229(
-                C_08779115.f_23281850,
+                C_08779115.m_78536799(),
                 new TranslatableText("advancements.adventure.voluntary_exile.title"),
                 new TranslatableText("advancements.adventure.voluntary_exile.description"),
                 null,
@@ -379,7 +379,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
         Advancement advancement18 = Advancement.Builder.create()
             .parent(advancement17)
             .m_18956229(
-                C_08779115.f_23281850,
+                C_08779115.m_78536799(),
                 new TranslatableText("advancements.adventure.hero_of_the_village.title"),
                 new TranslatableText("advancements.adventure.hero_of_the_village.description"),
                 null,

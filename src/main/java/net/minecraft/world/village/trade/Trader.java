@@ -37,6 +37,10 @@ public interface Trader {
 
     SoundEvent m_77066963();
 
+    default boolean m_31302445() {
+        return false;
+    }
+
     default void m_52922416(PlayerEntity playerEntity, Text text, int i) {
         OptionalInt optionalInt = playerEntity.m_82890790(
             new EmptyMenuProvider((ix, playerInventory, playerEntityx) -> new TraderMenu(ix, playerInventory, this), text)
@@ -44,7 +48,7 @@ public interface Trader {
         if (optionalInt.isPresent()) {
             TradeOffers tradeOffers = this.getOffers();
             if (!tradeOffers.isEmpty()) {
-                playerEntity.m_71098426(optionalInt.getAsInt(), tradeOffers, i, this.m_34899738(), this.m_90346234());
+                playerEntity.m_71098426(optionalInt.getAsInt(), tradeOffers, i, this.m_34899738(), this.m_90346234(), this.m_31302445());
             }
         }
     }

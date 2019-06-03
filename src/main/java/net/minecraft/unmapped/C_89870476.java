@@ -37,6 +37,7 @@ public class C_89870476 extends C_87953623<VillagerEntity> {
             if (this.m_49081134(serverWorld, villagerEntity, c_64984079) || this.m_79790481(serverWorld, villagerEntity)) {
                 villagerEntity.m_68296443(this.f_51917923);
                 c_51222497.m_23697047(this.f_51917923);
+                c_51222497.m_67864849(C_72847347.CANT_REACH_WALK_TARGET_SINCE, l);
             } else if (!this.m_40189327(serverWorld, villagerEntity, c_64984079)) {
                 c_51222497.m_67864849(C_72847347.WALK_TARGET, new C_13556111(c_64984079.m_98408279(), this.f_90319153, this.f_34077609));
             }

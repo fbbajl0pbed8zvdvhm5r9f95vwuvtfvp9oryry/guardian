@@ -1,7 +1,7 @@
 package net.minecraft.tag;
 
-import com.google.common.collect.Lists;
-import java.util.List;
+import com.google.common.collect.Maps;
+import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
@@ -16,9 +16,10 @@ public class SerializableTagCollection<T> extends TagCollection<T> {
     }
 
     public void serialize(PacketByteBuf packetByteBuf) {
-        packetByteBuf.writeVarInt(this.getAll().size());
+        Map<Identifier, Tag<T>> map = this.getAll();
+        packetByteBuf.writeVarInt(map.size());
 
-        for (Entry<Identifier, Tag<T>> entry : this.getAll().entrySet()) {
+        for (Entry<Identifier, Tag<T>> entry : map.entrySet()) {
             packetByteBuf.writeIdentifier(entry.getKey());
             packetByteBuf.writeVarInt(entry.getValue().values().size());
 
@@ -29,19 +30,22 @@ public class SerializableTagCollection<T> extends TagCollection<T> {
     }
 
     public void deserialize(PacketByteBuf packetByteBuf) {
+        Map<Identifier, Tag<T>> map = Maps.newHashMap();
         int i = packetByteBuf.readVarInt();
 
         for (int j = 0; j < i; j++) {
             Identifier identifier = packetByteBuf.readIdentifier();
             int k = packetByteBuf.readVarInt();
-            List<T> list = Lists.newArrayList();
+            Tag.Builder<T> builder = Tag.Builder.create();
 
             for (int l = 0; l < k; l++) {
-                list.add(this.registry.get(packetByteBuf.readVarInt()));
+                builder.add(this.registry.get(packetByteBuf.readVarInt()));
             }
 
-            this.getAll().put(identifier, Tag.Builder.<T>create().add(list).build(identifier));
+            map.put(identifier, builder.build(identifier));
         }
+
+        this.m_79337830(map);
     }
 }
 

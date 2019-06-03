@@ -1,35 +1,33 @@
 package net.minecraft.world.gen.loot;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Maps;
+import com.google.common.collect.ImmutableMap.Builder;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
-import java.nio.charset.StandardCharsets;
-import java.util.Collections;
+import com.google.gson.JsonObject;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.resource.Identifier;
-import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.unmapped.C_16997094;
 import net.minecraft.unmapped.C_41147915;
 import net.minecraft.unmapped.C_47931295;
-import net.minecraft.unmapped.C_75610005;
+import net.minecraft.unmapped.C_74621486;
 import net.minecraft.unmapped.C_76037924;
-import net.minecraft.util.JsonUtils;
+import net.minecraft.unmapped.C_79338360;
 import net.minecraft.world.gen.loot.conditions.LootItemCondition;
 import net.minecraft.world.gen.loot.conditions.LootItemConditions;
 import net.minecraft.world.gen.loot.entries.LootPoolEntry;
 import net.minecraft.world.gen.loot.functions.LootItemFunctions;
 import net.minecraft.world.gen.loot.properties.LootEntityProperties;
 import net.minecraft.world.gen.loot.properties.LootEntityProperty;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class LootTables implements C_75610005 {
+public class LootTables extends C_79338360 {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new GsonBuilder()
         .registerTypeAdapter(RandomNumberBounds.class, new RandomNumberBounds.Serializer())
@@ -43,37 +41,32 @@ public class LootTables implements C_75610005 {
         .registerTypeHierarchyAdapter(LootEntityProperty.class, new LootItemConditions.Serializer())
         .registerTypeHierarchyAdapter(LootContext.EntityTarget.class, new LootContext.EntityTarget.Serializer())
         .create();
-    private final Map<Identifier, LootTable> tables = Maps.newHashMap();
-    private final Set<Identifier> f_57593554 = Collections.unmodifiableSet(this.tables.keySet());
-    public static final int RESOURCE_PATH = "loot_tables/".length();
-    public static final int EXTENSION = ".json".length();
+    private Map<Identifier, LootTable> tables = ImmutableMap.of();
+
+    public LootTables() {
+        super(GSON, "loot_tables");
+    }
 
     public LootTable get(Identifier identifier) {
         return this.tables.getOrDefault(identifier, LootTable.EMPTY);
     }
 
-    @Override
-    public void m_94505059(ResourceManager resourceManager) {
-        this.tables.clear();
-
-        for (Identifier identifier : resourceManager.listResources("loot_tables", stringx -> stringx.endsWith(".json"))) {
-            String string = identifier.getPath();
-            Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(RESOURCE_PATH, string.length() - EXTENSION));
-
-            try (Resource resource = resourceManager.getResource(identifier)) {
-                LootTable lootTable = JsonUtils.fromJson(GSON, IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8), LootTable.class);
-                if (lootTable != null) {
-                    this.tables.put(identifier2, lootTable);
-                }
-            } catch (Throwable throwable) {
-                LOGGER.error("Couldn't read loot table {} from {}", identifier2, identifier, throwable);
+    protected void m_27269377(Map<Identifier, JsonObject> map, ResourceManager resourceManager, C_74621486 c_74621486) {
+        Builder<Identifier, LootTable> builder = ImmutableMap.builder();
+        map.forEach((identifier, jsonObject) -> {
+            try {
+                LootTable lootTable = GSON.fromJson(jsonObject, LootTable.class);
+                builder.put(identifier, lootTable);
+            } catch (Exception exception) {
+                LOGGER.error("Couldn't parse loot table {}", identifier, exception);
             }
-        }
-
-        this.tables.put(BuiltInLootTables.EMPTY, LootTable.EMPTY);
+        });
+        builder.put(BuiltInLootTables.EMPTY, LootTable.EMPTY);
+        ImmutableMap<Identifier, LootTable> immutableMap = builder.build();
         C_16997094 c_16997094 = new C_16997094();
-        this.tables.forEach((identifierx, lootTablex) -> m_78452510(c_16997094, identifierx, lootTablex, this.tables::get));
-        c_16997094.m_35872246().forEach((stringx, string2) -> LOGGER.warn("Found validation problem in " + stringx + ": " + string2));
+        immutableMap.forEach((identifier, lootTable) -> m_78452510(c_16997094, identifier, lootTable, immutableMap::get));
+        c_16997094.m_35872246().forEach((string, string2) -> LOGGER.warn("Found validation problem in " + string + ": " + string2));
+        this.tables = immutableMap;
     }
 
     public static void m_78452510(C_16997094 c_16997094, Identifier identifier, LootTable lootTable, Function<Identifier, LootTable> function) {
@@ -86,7 +79,7 @@ public class LootTables implements C_75610005 {
     }
 
     public Set<Identifier> m_96091622() {
-        return this.f_57593554;
+        return this.tables.keySet();
     }
 }
 

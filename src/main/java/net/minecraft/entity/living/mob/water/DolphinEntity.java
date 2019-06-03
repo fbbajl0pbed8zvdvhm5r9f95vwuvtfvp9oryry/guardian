@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.water;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -320,10 +321,11 @@ public class DolphinEntity extends WaterMobEntity {
         }
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
-        return this.y > 45.0 && this.y < worldAccess.getSeaLevel() && worldAccess.getBiome(new BlockPos(this)) != Biomes.OCEAN
-            || worldAccess.getBiome(new BlockPos(this)) != Biomes.DEEP_OCEAN && super.canSpawn(worldAccess, c_31453009);
+    public static boolean m_78560968(EntityType<DolphinEntity> entityType, WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos, Random random) {
+        return blockPos.getY() > 45
+            && blockPos.getY() < worldAccess.getSeaLevel()
+            && (worldAccess.getBiome(blockPos) != Biomes.OCEAN || worldAccess.getBiome(blockPos) != Biomes.DEEP_OCEAN)
+            && worldAccess.getFluidState(blockPos).is(FluidTags.WATER);
     }
 
     @Override

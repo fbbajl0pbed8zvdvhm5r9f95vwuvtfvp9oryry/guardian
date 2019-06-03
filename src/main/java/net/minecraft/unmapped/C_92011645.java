@@ -16,7 +16,7 @@ public class C_92011645 {
         ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY
     );
     public static final C_92011645 f_96699644 = new C_92011645(
-        ItemPredicate.Builder.item().of(Items.WHITE_BANNER).m_09833517(C_08779115.f_23281850.getNbt()).build(),
+        ItemPredicate.Builder.item().of(Items.WHITE_BANNER).m_09833517(C_08779115.m_78536799().getNbt()).build(),
         ItemPredicate.ANY,
         ItemPredicate.ANY,
         ItemPredicate.ANY,

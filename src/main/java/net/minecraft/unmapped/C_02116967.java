@@ -19,7 +19,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class C_02116967 extends LlamaEntity {
-    private int f_24214211;
+    private int f_24214211 = 47999;
 
     public C_02116967(EntityType<? extends C_02116967> entityType, World world) {
         super(entityType, world);
@@ -105,7 +105,6 @@ public class C_02116967 extends LlamaEntity {
             this.setBreedingAge(0);
         }
 
-        this.f_24214211 = 47999;
         return entityData2;
     }
 

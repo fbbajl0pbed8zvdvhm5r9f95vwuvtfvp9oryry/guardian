@@ -70,7 +70,6 @@ public class TurtleEntity extends AnimalEntity {
     public TurtleEntity(EntityType<? extends TurtleEntity> entityType, World world) {
         super(entityType, world);
         this.movementControl = new TurtleEntity.TurtleMoveControl(this);
-        this.spawnableBlock = Blocks.SAND;
         this.stepHeight = 1.0F;
     }
 
@@ -170,10 +169,10 @@ public class TurtleEntity extends AnimalEntity {
         return super.initialize(worldAccess, localDifficulty, c_31453009, entityData, nbtCompound);
     }
 
-    @Override
-    public boolean canSpawn(WorldAccess worldAccess, C_31453009 c_31453009) {
-        BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
-        return blockPos.getY() < worldAccess.getSeaLevel() + 4 && super.canSpawn(worldAccess, c_31453009);
+    public static boolean m_57053806(EntityType<TurtleEntity> entityType, WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos, Random random) {
+        return blockPos.getY() < worldAccess.getSeaLevel() + 4
+            && worldAccess.getBlockState(blockPos.down()).getBlock() == Blocks.SAND
+            && worldAccess.getLight(blockPos, 0) > 8;
     }
 
     @Override
@@ -283,7 +282,11 @@ public class TurtleEntity extends AnimalEntity {
 
     @Override
     public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
-        return !this.isLandBound() && worldView.getFluidState(blockPos).is(FluidTags.WATER) ? 10.0F : super.getPathfindingFavor(blockPos, worldView);
+        if (!this.isLandBound() && worldView.getFluidState(blockPos).is(FluidTags.WATER)) {
+            return 10.0F;
+        } else {
+            return worldView.getBlockState(blockPos.down()).getBlock() == Blocks.SAND ? 10.0F : worldView.getBrightness(blockPos) - 0.5F;
+        }
     }
 
     @Override

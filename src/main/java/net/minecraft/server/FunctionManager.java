@@ -134,7 +134,6 @@ public class FunctionManager implements C_75610005 {
     public void m_94505059(ResourceManager resourceManager) {
         this.customFunctions.clear();
         this.functions.clear();
-        this.tags.clear();
         Collection<Identifier> collection = resourceManager.listResources("functions", stringx -> stringx.endsWith(".mcfunction"));
         List<CompletableFuture<CommandFunction>> list = Lists.newArrayList();
 

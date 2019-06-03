@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
+import java.util.stream.Collectors;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
@@ -37,22 +38,15 @@ public abstract class TagsProvider<T> implements DataProvider {
     protected abstract void addTags();
 
     @Override
-    public void run(HashCache hashCache) throws IOException {
+    public void run(HashCache hashCache) {
         this.builders.clear();
         this.addTags();
-        TagCollection<T> tagCollection = new TagCollection<>(identifierx -> Optional.empty(), "", false, "generated");
-
-        for (Entry<Tag<T>, Tag.Builder<T>> entry : this.builders.entrySet()) {
-            Identifier identifier = entry.getKey().getId();
-            if (!entry.getValue().canBuild(tagCollection::get)) {
-                throw new UnsupportedOperationException("Unsupported referencing of tags!");
-            }
-
-            Tag<T> tag = entry.getValue().build(identifier);
+        TagCollection<T> tagCollection = new TagCollection<>(identifier -> Optional.empty(), "", false, "generated");
+        Map<Identifier, Tag.Builder<T>> map = this.builders.entrySet().stream().collect(Collectors.toMap(entry -> entry.getKey().getId(), Entry::getValue));
+        tagCollection.m_13503122(map);
+        tagCollection.getAll().forEach((identifier, tag) -> {
             JsonObject jsonObject = tag.serialize(this.registry::getKey);
             Path path = this.getPath(identifier);
-            tagCollection.add(tag);
-            this.useTags(tagCollection);
 
             try {
                 String string = GSON.toJson(jsonObject);
@@ -69,7 +63,8 @@ public abstract class TagsProvider<T> implements DataProvider {
             } catch (IOException iOException) {
                 LOGGER.error("Couldn't save tags to {}", path, iOException);
             }
-        }
+        });
+        this.useTags(tagCollection);
     }
 
     protected abstract void useTags(TagCollection<T> tagCollection);
