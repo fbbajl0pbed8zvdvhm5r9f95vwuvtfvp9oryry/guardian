@@ -20,6 +20,7 @@ import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -48,7 +49,7 @@ public abstract class LavaFluid extends FlowingFluid {
 
     @Override
     public void randomTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
-        if (world.getGameRules().getBoolean("doFireTick")) {
+        if (world.getGameRules().getBoolean(GameRules.DO_FIRE_TICK)) {
             int i = random.nextInt(3);
             if (i > 0) {
                 BlockPos blockPos2 = blockPos;

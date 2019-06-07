@@ -211,6 +211,11 @@ public abstract class C_1166271 {
         return this.f_5745511.f_9862790.size();
     }
 
+    public boolean m_5397363(long l) {
+        this.f_5745511.m_5835611();
+        return this.f_5745511.f_9862790.containsKey(l);
+    }
+
     class C_0165189 extends C_2806874 {
         protected final Long2ByteMap f_9862790 = new Long2ByteOpenHashMap();
         protected final int f_2141366;

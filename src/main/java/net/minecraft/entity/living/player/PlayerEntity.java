@@ -100,6 +100,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
@@ -481,7 +482,7 @@ public abstract class PlayerEntity extends LivingEntity {
             this.pressedJumpTwiceTimer--;
         }
 
-        if (this.world.getDifficulty() == Difficulty.PEACEFUL && this.world.getGameRules().getBoolean("naturalRegeneration")) {
+        if (this.world.getDifficulty() == Difficulty.PEACEFUL && this.world.getGameRules().getBoolean(GameRules.NATURAL_REGENERATION)) {
             if (this.getHealth() < this.getMaxHealth() && this.ticks % 20 == 0) {
                 this.heal(1.0F);
             }
@@ -592,7 +593,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     protected void m_6848449() {
         super.m_6848449();
-        if (!this.world.getGameRules().getBoolean("keepInventory")) {
+        if (!this.world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY)) {
             this.vanishCursedItems();
             this.inventory.dropAll();
         }
@@ -1621,7 +1622,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     protected int getXpDrop(PlayerEntity playerEntity) {
-        if (!this.world.getGameRules().getBoolean("keepInventory") && !this.isSpectator()) {
+        if (!this.world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY) && !this.isSpectator()) {
             int i = this.xpLevel * 7;
             return i > 100 ? 100 : i;
         } else {

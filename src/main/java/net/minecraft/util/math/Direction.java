@@ -302,7 +302,7 @@ public enum Direction implements StringSerializable {
         return this.normal;
     }
 
-    public enum Axis implements Predicate<Direction>, StringSerializable {
+    public enum Axis implements StringSerializable, Predicate<Direction> {
         X("x") {
             @Override
             public int choose(int i, int j, int k) {

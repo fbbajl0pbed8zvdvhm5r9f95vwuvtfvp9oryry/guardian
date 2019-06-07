@@ -72,6 +72,7 @@ import net.minecraft.unmapped.C_7594746;
 import net.minecraft.unmapped.C_8673367;
 import net.minecraft.unmapped.C_9000156;
 import net.minecraft.unmapped.C_9009409;
+import net.minecraft.unmapped.C_9463392;
 import net.minecraft.unmapped.C_9566064;
 import net.minecraft.unmapped.C_9625670;
 import net.minecraft.util.math.BlockPos;
@@ -82,6 +83,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
 
@@ -121,10 +123,11 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         C_9625670.f_4674264,
         C_9625670.f_8129931,
         C_9625670.f_1679933,
-        C_9625670.f_9317649,
         C_9625670.f_8702981,
         C_9625670.f_6517305,
         C_9625670.f_2674530,
+        C_9625670.f_5186858,
+        C_9625670.f_5773798,
         C_9625670.f_2786363
     );
     private static final ImmutableList<C_5523643<? extends C_0209968<? super VillagerEntity>>> f_8613746 = ImmutableList.of(
@@ -247,6 +250,10 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
             if (c_1227692 != null && c_1227692.m_4055726() && !c_1227692.m_2915035()) {
                 this.world.doEntityEvent(this, (byte)42);
             }
+        }
+
+        if (!this.f_0165905.m_4635818(C_9625670.f_0201124).isPresent() && this.m_5865958()) {
+            this.m_8465635();
         }
 
         super.mobAiTick();
@@ -499,6 +506,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         this.m_6232024(C_9625670.f_7187062);
         this.m_6232024(C_9625670.f_0201124);
         this.m_6232024(C_9625670.f_0223361);
+        this.m_8465635();
         super.die(damageSource);
     }
 
@@ -513,6 +521,13 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
                     .forEach(livingEntity -> serverWorld.m_5683213(C_0999955.f_6707180, entity, (C_6360047)livingEntity));
             }
         }
+    }
+
+    @Nullable
+    @Override
+    public Entity changeDimension(DimensionType dimensionType) {
+        this.m_8465635();
+        return super.changeDimension(dimensionType);
     }
 
     public void m_6232024(C_9625670<C_9000156> c_9625670) {
@@ -747,7 +762,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
             this.f_9811297.m_4502223(villagerEntity.f_9811297, this.random, 10);
             this.f_0249612 = l;
             villagerEntity.f_0249612 = l;
-            this.m_6840446(l, 5, false);
+            this.m_6840446(l, 5);
         }
     }
 
@@ -761,16 +776,11 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         }
     }
 
-    public void m_6840446(long l, int i, boolean bl) {
-        if (!bl || !this.m_1808415(l) || this.m_9205753(l)) {
+    public void m_6840446(long l, int i) {
+        if (this.m_9205753(l)) {
             Box box = this.getShape().grown(10.0, 10.0, 10.0);
             List<VillagerEntity> list = this.world.m_8025410(VillagerEntity.class, box);
-            List<VillagerEntity> list2 = list.stream()
-                .filter(
-                    villagerEntity -> villagerEntity.m_9205753(l) || villagerEntity.m_2916169().m_4998852(C_2900586.f_5347650) && !villagerEntity.m_1808415(l)
-                )
-                .limit(5L)
-                .collect(Collectors.toList());
+            List<VillagerEntity> list2 = list.stream().filter(villagerEntity -> villagerEntity.m_9205753(l)).limit(5L).collect(Collectors.toList());
             if (list2.size() >= i) {
                 IronGolemEntity ironGolemEntity = this.m_2825782();
                 if (ironGolemEntity != null) {
@@ -796,15 +806,10 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
 
     public boolean m_9205753(long l) {
         C_8673367 c_8673367 = this.m_4252004();
-        if (c_8673367.m_9965113() != C_2686800.f_1799754 && c_8673367.m_9965113() != C_2686800.f_8773640) {
-            Optional<VillagerEntity.C_6449768> optional = this.m_2916169().m_4635818(C_9625670.f_9317649);
-            if (!optional.isPresent()) {
-                return false;
-            } else {
-                return !optional.get().m_8356096(l) ? false : !this.m_1808415(l);
-            }
-        } else {
+        if (c_8673367.m_9965113() == C_2686800.f_1799754 || c_8673367.m_9965113() == C_2686800.f_8773640) {
             return false;
+        } else {
+            return !this.m_5608082(this.world.getTime()) ? false : !this.m_1808415(l);
         }
     }
 
@@ -876,31 +881,13 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     @Override
     public void startSleeping(BlockPos blockPos) {
         super.startSleeping(blockPos);
-        VillagerEntity.C_6449768 c_6449768 = this.m_2916169().m_4635818(C_9625670.f_9317649).orElseGet(VillagerEntity.C_6449768::new);
-        c_6449768.m_2030895(this.world.getTime());
-        this.f_0165905.m_4814735(C_9625670.f_9317649, c_6449768);
+        this.f_0165905.m_4814735(C_9625670.f_5186858, C_9463392.m_4013442(this.world.getTime()));
     }
 
-    public static final class C_6449768 {
-        private long f_2803142;
-        private long f_8764181;
-
-        public void m_7682066(long l) {
-            this.f_2803142 = l;
-        }
-
-        public void m_2030895(long l) {
-            this.f_8764181 = l;
-        }
-
-        private boolean m_8356096(long l) {
-            return l - this.f_8764181 < 24000L && l - this.f_2803142 < 36000L;
-        }
-
-        @Override
-        public String toString() {
-            return "lastWorked: " + this.f_2803142 + ", lastSlept: " + this.f_8764181;
-        }
+    private boolean m_5608082(long l) {
+        Optional<C_9463392> optional = this.f_0165905.m_4635818(C_9625670.f_5186858);
+        Optional<C_9463392> optional2 = this.f_0165905.m_4635818(C_9625670.f_5773798);
+        return optional.isPresent() && optional2.isPresent() ? l - optional.get().m_1237344() < 24000L && l - optional2.get().m_1237344() < 36000L : false;
     }
 }
 

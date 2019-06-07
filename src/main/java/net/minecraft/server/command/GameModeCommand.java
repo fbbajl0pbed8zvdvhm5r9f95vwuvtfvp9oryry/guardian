@@ -12,6 +12,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
 
 public class GameModeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
@@ -39,7 +40,7 @@ public class GameModeCommand {
         if (commandSourceStack.getEntity() == serverPlayerEntity) {
             commandSourceStack.sendSuccess(new TranslatableText("commands.gamemode.success.self", text), true);
         } else {
-            if (commandSourceStack.getWorld().getGameRules().getBoolean("sendCommandFeedback")) {
+            if (commandSourceStack.getWorld().getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK)) {
                 serverPlayerEntity.sendMessage(new TranslatableText("gameMode.changed", text));
             }
 

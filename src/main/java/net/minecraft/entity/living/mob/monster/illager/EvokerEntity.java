@@ -32,6 +32,7 @@ import net.minecraft.unmapped.C_8688443;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 public class EvokerEntity extends IllagerSpellcaster {
@@ -314,7 +315,7 @@ public class EvokerEntity extends IllagerSpellcaster {
                 return false;
             }
 
-            if (!EvokerEntity.this.world.getGameRules().getBoolean("mobGriefing")) {
+            if (!EvokerEntity.this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
                 return false;
             }
 

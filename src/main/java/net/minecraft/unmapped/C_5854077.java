@@ -31,7 +31,7 @@ public class C_5854077 extends C_2956943<VillagerEntity> {
 
     protected void m_0616353(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         if (l % 100L == 0L) {
-            villagerEntity.m_6840446(l, 3, true);
+            villagerEntity.m_6840446(l, 3);
         }
     }
 

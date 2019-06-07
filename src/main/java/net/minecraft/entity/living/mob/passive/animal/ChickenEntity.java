@@ -59,7 +59,7 @@ public class ChickenEntity extends AnimalEntity {
 
     @Override
     protected float m_3397386(C_7147563 c_7147563, C_9864909 c_9864909) {
-        return c_9864909.f_2243091 * 0.95F;
+        return this.isBaby() ? c_9864909.f_2243091 * 0.85F : c_9864909.f_2243091 * 0.92F;
     }
 
     @Override

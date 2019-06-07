@@ -16,6 +16,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 public abstract class CommandExecutor implements CommandSource {
@@ -193,7 +194,7 @@ public abstract class CommandExecutor implements CommandSource {
 
     @Override
     public boolean sendCommandSuccess() {
-        return this.getWorld().getGameRules().getBoolean("sendCommandFeedback") && this.trackOutput;
+        return this.getWorld().getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK) && this.trackOutput;
     }
 
     @Override
@@ -203,7 +204,7 @@ public abstract class CommandExecutor implements CommandSource {
 
     @Override
     public boolean sendCommandSuccessToOps() {
-        return this.getWorld().getGameRules().getBoolean("commandBlockOutput");
+        return this.getWorld().getGameRules().getBoolean(GameRules.COMMAND_BLOCK_OUTPUT);
     }
 }
 

@@ -13,6 +13,11 @@ public class MendingEnchantment extends Enchantment {
     }
 
     @Override
+    public int m_8226847(int i) {
+        return this.getMinXpRequirement(i) + 50;
+    }
+
+    @Override
     public boolean isTreasure() {
         return true;
     }

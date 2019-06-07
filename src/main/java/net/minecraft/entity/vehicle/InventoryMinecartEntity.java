@@ -18,6 +18,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_8477337;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
@@ -43,7 +44,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     @Override
     public void dropItems(DamageSource damageSource) {
         super.dropItems(damageSource);
-        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+        if (this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
             InventoryUtils.dropItems(this.world, this, this);
         }
     }

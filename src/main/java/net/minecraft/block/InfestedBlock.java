@@ -9,6 +9,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.monster.SilverfishEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 public class InfestedBlock extends Block {
@@ -32,7 +33,7 @@ public class InfestedBlock extends Block {
     @Override
     public void handleSpecialDrops(BlockState blockState, World world, BlockPos blockPos, ItemStack itemStack) {
         super.handleSpecialDrops(blockState, world, blockPos, itemStack);
-        if (!world.isClient && world.getGameRules().getBoolean("doTileDrops") && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) == 0) {
+        if (!world.isClient && world.getGameRules().getBoolean(GameRules.DO_TILE_DROPS) && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) == 0) {
             SilverfishEntity silverfishEntity = EntityType.SILVERFISH.create(world);
             silverfishEntity.setPositionAndAngles(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
             world.addEntity(silverfishEntity);

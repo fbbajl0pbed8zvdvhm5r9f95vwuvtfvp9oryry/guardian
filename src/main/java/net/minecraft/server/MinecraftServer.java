@@ -152,7 +152,6 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
     private int worldHeight;
     private int playerIdleTimeout;
     public final long[] averageTickTimes = new long[100];
-    protected final Map<DimensionType, long[]> averageWorldTickTimes = Maps.newIdentityHashMap();
     @Nullable
     private KeyPair keyPair;
     @Nullable
@@ -406,7 +405,7 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
         worldData.setHardcore(false);
         worldData.setDifficulty(Difficulty.PEACEFUL);
         worldData.setDifficultyLocked(true);
-        worldData.getGameRules().set("doDaylightCycle", "false", this);
+        worldData.getGameRules().get(GameRules.DO_DAYLIGHT_CYCLE).set(false, this);
     }
 
     protected void loadDataPacks(File file, WorldData worldData) {
@@ -449,7 +448,7 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
         this.m_4603922();
 
         for (DimensionType dimensionType : DimensionType.getAll()) {
-            SavedForcedChunkData savedForcedChunkData = this.getWorld(dimensionType).m_3847014().load(SavedForcedChunkData::new, "chunks");
+            SavedForcedChunkData savedForcedChunkData = this.getWorld(dimensionType).m_3847014().m_6380209(SavedForcedChunkData::new, "chunks");
             if (savedForcedChunkData != null) {
                 ServerWorld serverWorld2 = this.getWorld(dimensionType);
                 LongIterator longIterator = savedForcedChunkData.getForcedChunks().iterator();
@@ -786,14 +785,15 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
         this.profiler.swap("levels");
 
         for (ServerWorld serverWorld : this.getWorlds()) {
-            long l = Utils.getTimeNanos();
             if (serverWorld.dimension.getType() == DimensionType.OVERWORLD || this.isNetherAllowed()) {
                 this.profiler.push(() -> serverWorld.getData().getName() + " " + Registry.DIMENSION_TYPE.getKey(serverWorld.dimension.getType()));
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
                     this.playerManager
                         .sendPacket(
-                            new WorldTimeS2CPacket(serverWorld.getTime(), serverWorld.getTimeOfDay(), serverWorld.getGameRules().getBoolean("doDaylightCycle")),
+                            new WorldTimeS2CPacket(
+                                serverWorld.getTime(), serverWorld.getTimeOfDay(), serverWorld.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)
+                            ),
                             serverWorld.dimension.getType()
                         );
                     this.profiler.pop();
@@ -812,9 +812,6 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
                 this.profiler.pop();
                 this.profiler.pop();
             }
-
-            this.averageWorldTickTimes.computeIfAbsent(serverWorld.dimension.getType(), dimensionType -> new long[100])[this.ticks % 100] = Utils.getTimeNanos()
-                - l;
         }
 
         this.profiler.swap("connection");
@@ -1367,7 +1364,7 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
     }
 
     public int getSpawnRadius(@Nullable ServerWorld serverWorld) {
-        return serverWorld != null ? serverWorld.getGameRules().getInt("spawnRadius") : 10;
+        return serverWorld != null ? serverWorld.getGameRules().getInt(GameRules.SPAWN_RADIUS) : 10;
     }
 
     public AdvancementManager getAdvancements() {
@@ -1405,6 +1402,13 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
         CompletableFuture<C_8987975> completableFuture = this.resourceManager
             .reload(this.f_7353364, this, list2, CompletableFuture.completedFuture(C_8987975.f_8720562));
         this.managedBlock(completableFuture::isDone);
+
+        try {
+            completableFuture.get();
+        } catch (Exception exception) {
+            LOGGER.error("Failed to reload data packs", exception);
+        }
+
         worldData.getEnabledDataPacks().clear();
         worldData.getDisabledDataPacks().clear();
         this.packRepository.getSelected().forEach(unopenedPack -> worldData.getEnabledDataPacks().add(unopenedPack.getId()));

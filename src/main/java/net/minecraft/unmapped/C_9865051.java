@@ -11,7 +11,7 @@ public class C_9865051 extends C_2956943<VillagerEntity> {
     private boolean f_8332777;
 
     public C_9865051() {
-        super(ImmutableMap.of(C_9625670.f_0201124, C_6869777.f_0436064, C_9625670.f_9913996, C_6869777.f_5419773, C_9625670.f_9317649, C_6869777.f_5419773));
+        super(ImmutableMap.of(C_9625670.f_0201124, C_6869777.f_0436064, C_9625670.f_9913996, C_6869777.f_5419773));
     }
 
     protected boolean m_0488171(ServerWorld serverWorld, VillagerEntity villagerEntity) {
@@ -26,9 +26,7 @@ public class C_9865051 extends C_2956943<VillagerEntity> {
 
     protected void m_0616353(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         C_9009409<VillagerEntity> c_9009409 = villagerEntity.m_2916169();
-        VillagerEntity.C_6449768 c_6449768 = c_9009409.m_4635818(C_9625670.f_9317649).orElseGet(VillagerEntity.C_6449768::new);
-        c_6449768.m_7682066(l);
-        c_9009409.m_4814735(C_9625670.f_9317649, c_6449768);
+        c_9009409.m_4814735(C_9625670.f_5773798, C_9463392.m_4013442(l));
         if (!this.f_8332777) {
             villagerEntity.m_6377127();
             this.f_8332777 = true;

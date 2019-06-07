@@ -1064,7 +1064,7 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
 
     protected void tickTime() {
         this.setTime(this.data.getTime() + 1L);
-        if (this.data.getGameRules().getBoolean("doDaylightCycle")) {
+        if (this.data.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)) {
             this.setTimeOfDay(this.data.getTimeOfDay() + 1L);
         }
     }
@@ -1174,9 +1174,9 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
 
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
-        crashReportCategory.add("Level name", this.data == null ? "????" : this.data.getName());
         crashReportCategory.add("All players", () -> this.m_2450655().size() + " total; " + this.m_2450655());
         crashReportCategory.add("Chunk stats", this.chunkSource::getDebugInfo);
+        crashReportCategory.add("Level dimension", () -> this.dimension.getType().toString());
 
         try {
             this.data.populateCrashReport(crashReportCategory);

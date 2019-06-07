@@ -13,6 +13,11 @@ public class PunchEnchantment extends Enchantment {
     }
 
     @Override
+    public int m_8226847(int i) {
+        return this.getMinXpRequirement(i) + 25;
+    }
+
+    @Override
     public int getMaxLevel() {
         return 2;
     }

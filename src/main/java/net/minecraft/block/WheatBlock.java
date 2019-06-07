@@ -16,6 +16,7 @@ import net.minecraft.unmapped.C_9609197;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -146,7 +147,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
-        if (entity instanceof C_9609197 && world.getGameRules().getBoolean("mobGriefing")) {
+        if (entity instanceof C_9609197 && world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
             world.breakBlock(blockPos, true);
         }
 

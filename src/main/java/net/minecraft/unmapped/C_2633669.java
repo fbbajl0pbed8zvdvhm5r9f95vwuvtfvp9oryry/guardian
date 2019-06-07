@@ -9,6 +9,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.Feature;
@@ -17,7 +18,7 @@ public class C_2633669 {
     private int f_6439103;
 
     public int m_1689049(ServerWorld serverWorld, boolean bl, boolean bl2) {
-        if (bl2 && serverWorld.getGameRules().getBoolean("doMobSpawning")) {
+        if (bl2 && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
             this.f_6439103--;
             if (this.f_6439103 > 0) {
                 return 0;

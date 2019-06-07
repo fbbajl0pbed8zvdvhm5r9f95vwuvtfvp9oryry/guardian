@@ -1,5 +1,6 @@
 package net.minecraft.entity;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
@@ -8,7 +9,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -91,6 +91,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -663,33 +664,25 @@ public abstract class Entity implements Nameable, CommandSource {
         Stream<VoxelShape> stream = VoxelShapes.overlap(voxelShape, VoxelShapes.block(box.contract(1.0E-7)), BooleanOp.AND)
             ? Stream.empty()
             : Stream.of(voxelShape);
-        Box box2 = box.m_1908384(vec3d).expand(1.0E-7);
-        Stream<VoxelShape> stream2 = this.world
-            .getEntities(this, box2)
-            .stream()
-            .filter(entity -> !this.hasSameVehicle(entity))
-            .flatMap(entity -> Stream.of(entity.getCollisionShape(), this.getCollisionAgainstShape(entity)))
-            .filter(Objects::nonNull)
-            .filter(box2::intersects)
-            .map(VoxelShapes::block);
+        Stream<VoxelShape> stream2 = this.world.m_8918388(this, box.m_1908384(vec3d), ImmutableSet.of());
         C_5953599<VoxelShape> c_5953599 = new C_5953599<>(Stream.concat(stream2, stream));
-        Vec3d vec3d2 = vec3d.squaredDistanceToOrigin() == 0.0 ? vec3d : m_8958926(vec3d, box, this.world, c_2273071, c_5953599);
+        Vec3d vec3d2 = vec3d.squaredDistanceToOrigin() == 0.0 ? vec3d : m_4427557(this, vec3d, box, this.world, c_2273071, c_5953599);
         boolean bl = vec3d.x != vec3d2.x;
         boolean bl2 = vec3d.y != vec3d2.y;
         boolean bl3 = vec3d.z != vec3d2.z;
         boolean bl4 = this.onGround || bl2 && vec3d.y < 0.0;
         if (this.stepHeight > 0.0F && bl4 && (bl || bl3)) {
-            Vec3d vec3d3 = m_8958926(new Vec3d(vec3d.x, this.stepHeight, vec3d.z), box, this.world, c_2273071, c_5953599);
-            Vec3d vec3d4 = m_8958926(new Vec3d(0.0, this.stepHeight, 0.0), box.expanded(vec3d.x, 0.0, vec3d.z), this.world, c_2273071, c_5953599);
+            Vec3d vec3d3 = m_4427557(this, new Vec3d(vec3d.x, this.stepHeight, vec3d.z), box, this.world, c_2273071, c_5953599);
+            Vec3d vec3d4 = m_4427557(this, new Vec3d(0.0, this.stepHeight, 0.0), box.expanded(vec3d.x, 0.0, vec3d.z), this.world, c_2273071, c_5953599);
             if (vec3d4.y < this.stepHeight) {
-                Vec3d vec3d5 = m_8958926(new Vec3d(vec3d.x, 0.0, vec3d.z), box.move(vec3d4), this.world, c_2273071, c_5953599).add(vec3d4);
+                Vec3d vec3d5 = m_4427557(this, new Vec3d(vec3d.x, 0.0, vec3d.z), box.move(vec3d4), this.world, c_2273071, c_5953599).add(vec3d4);
                 if (m_5371521(vec3d5) > m_5371521(vec3d3)) {
                     vec3d3 = vec3d5;
                 }
             }
 
             if (m_5371521(vec3d3) > m_5371521(vec3d2)) {
-                return vec3d3.add(m_8958926(new Vec3d(0.0, -vec3d3.y + vec3d.y, 0.0), box.move(vec3d3), this.world, c_2273071, c_5953599));
+                return vec3d3.add(m_4427557(this, new Vec3d(0.0, -vec3d3.y + vec3d.y, 0.0), box.move(vec3d3), this.world, c_2273071, c_5953599));
             }
         }
 
@@ -698,6 +691,47 @@ public abstract class Entity implements Nameable, CommandSource {
 
     public static double m_5371521(Vec3d vec3d) {
         return vec3d.x * vec3d.x + vec3d.z * vec3d.z;
+    }
+
+    public static Vec3d m_4427557(@Nullable Entity entity, Vec3d vec3d, Box box, World world, C_2273071 c_2273071, C_5953599<VoxelShape> c_5953599) {
+        boolean bl = vec3d.x == 0.0;
+        boolean bl2 = vec3d.y == 0.0;
+        boolean bl3 = vec3d.z == 0.0;
+        return (!bl || !bl2) && (!bl || !bl3) && (!bl2 || !bl3) ? m_6136147(vec3d, box, world, entity) : m_8958926(vec3d, box, world, c_2273071, c_5953599);
+    }
+
+    public static Vec3d m_6136147(Vec3d vec3d, Box box, WorldView worldView, @Nullable Entity entity) {
+        C_5953599<VoxelShape> c_5953599 = new C_5953599<>(worldView.getCollisions(entity, box.m_1908384(vec3d), Collections.emptySet()));
+        double d = vec3d.x;
+        double e = vec3d.y;
+        double f = vec3d.z;
+        if (e != 0.0) {
+            e = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, box, c_5953599.m_6651471(), e);
+            if (e != 0.0) {
+                box = box.moved(0.0, e, 0.0);
+            }
+        }
+
+        boolean bl = Math.abs(d) < Math.abs(f);
+        if (bl && f != 0.0) {
+            f = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, box, c_5953599.m_6651471(), f);
+            if (f != 0.0) {
+                box = box.moved(0.0, 0.0, f);
+            }
+        }
+
+        if (d != 0.0) {
+            d = VoxelShapes.calculateMaxOffset(Direction.Axis.X, box, c_5953599.m_6651471(), d);
+            if (!bl && d != 0.0) {
+                box = box.moved(d, 0.0, 0.0);
+            }
+        }
+
+        if (!bl && f != 0.0) {
+            f = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, box, c_5953599.m_6651471(), f);
+        }
+
+        return new Vec3d(d, e, f);
     }
 
     public static Vec3d m_8958926(Vec3d vec3d, Box box, WorldView worldView, C_2273071 c_2273071, C_5953599<VoxelShape> c_5953599) {
@@ -2516,7 +2550,7 @@ public abstract class Entity implements Nameable, CommandSource {
 
     @Override
     public boolean sendCommandSuccess() {
-        return this.world.getGameRules().getBoolean("sendCommandFeedback");
+        return this.world.getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK);
     }
 
     @Override

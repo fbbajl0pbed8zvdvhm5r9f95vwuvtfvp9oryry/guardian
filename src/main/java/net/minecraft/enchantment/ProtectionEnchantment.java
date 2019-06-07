@@ -22,6 +22,11 @@ public class ProtectionEnchantment extends Enchantment {
     }
 
     @Override
+    public int m_8226847(int i) {
+        return this.getMinXpRequirement(i) + this.type.getXpRequirementPerLevel();
+    }
+
+    @Override
     public int getMaxLevel() {
         return 4;
     }
@@ -47,7 +52,9 @@ public class ProtectionEnchantment extends Enchantment {
     public boolean isCompatible(Enchantment enchantment) {
         if (enchantment instanceof ProtectionEnchantment) {
             ProtectionEnchantment protectionEnchantment = (ProtectionEnchantment)enchantment;
-            return this.type != protectionEnchantment.type;
+            return this.type == protectionEnchantment.type
+                ? false
+                : this.type == ProtectionEnchantment.Type.FALL || protectionEnchantment.type == ProtectionEnchantment.Type.FALL;
         } else {
             return super.isCompatible(enchantment);
         }

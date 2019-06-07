@@ -126,6 +126,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.dimension.DimensionType;
@@ -773,7 +774,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                             }
 
                             if (!this.player.isInTeleportationState()
-                                && (!this.player.getServerWorld().getGameRules().getBoolean("disableElytraMovementCheck") || !this.player.isFallFlying())) {
+                                && (
+                                    !this.player.getServerWorld().getGameRules().getBoolean(GameRules.DISABLE_ELYTRA_MOVEMENT_CHECK)
+                                        || !this.player.isFallFlying()
+                                )) {
                                 float s = this.player.isFallFlying() ? 300.0F : 100.0F;
                                 if (q - p > s * r && !this.m_4377317()) {
                                     LOGGER.warn("{} moved too quickly! {},{},{}", this.player.getName().getString(), m, n, o);
@@ -1204,7 +1208,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                     this.player = this.server.getPlayerManager().respawn(this.player, DimensionType.OVERWORLD, false);
                     if (this.server.isHardcore()) {
                         this.player.setGameMode(GameMode.SPECTATOR);
-                        this.player.getServerWorld().getGameRules().set("spectatorsGenerateChunks", "false", this.server);
+                        this.player.getServerWorld().getGameRules().get(GameRules.SPECTATORS_GENERATE_CHUNKS).set(false, this.server);
                     }
                 }
                 break;

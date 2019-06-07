@@ -9,6 +9,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.biome.Biomes;
@@ -43,7 +44,7 @@ public class C_3452584 {
             worldData.m_6970369(this.f_7681284);
             if (this.f_7681284 <= 0) {
                 this.f_7681284 = 24000;
-                if (this.f_7561990.getGameRules().getBoolean("doMobSpawning")) {
+                if (this.f_7561990.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
                     int i = this.f_3391700;
                     this.f_3391700 = MathHelper.clamp(this.f_3391700 + 25, 25, 75);
                     worldData.m_7138065(this.f_3391700);

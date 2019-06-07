@@ -53,9 +53,14 @@ public class LootTables extends C_2393756 {
 
     protected void m_0692734(Map<Identifier, JsonObject> map, ResourceManager resourceManager, C_5142493 c_5142493) {
         Builder<Identifier, LootTable> builder = ImmutableMap.builder();
-        map.forEach((identifier, jsonObject) -> {
+        JsonObject jsonObject = map.remove(BuiltInLootTables.EMPTY);
+        if (jsonObject != null) {
+            LOGGER.warn("Datapack tried to redefine {} loot table, ignoring", BuiltInLootTables.EMPTY);
+        }
+
+        map.forEach((identifier, jsonObjectx) -> {
             try {
-                LootTable lootTable = GSON.fromJson(jsonObject, LootTable.class);
+                LootTable lootTable = GSON.fromJson(jsonObjectx, LootTable.class);
                 builder.put(identifier, lootTable);
             } catch (Exception exception) {
                 LOGGER.error("Couldn't parse loot table {}", identifier, exception);

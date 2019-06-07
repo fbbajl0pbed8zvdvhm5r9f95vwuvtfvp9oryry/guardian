@@ -23,6 +23,7 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -101,7 +102,7 @@ public class FireBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (world.getGameRules().getBoolean("doFireTick")) {
+        if (world.getGameRules().getBoolean(GameRules.DO_FIRE_TICK)) {
             if (!blockState.canSurvive(world, blockPos)) {
                 world.removeBlock(blockPos, false);
             }

@@ -42,21 +42,20 @@ public interface EntityView {
         return this.m_1263396(class_, box, EntityFilter.NOT_SPECTATOR);
     }
 
-    default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, VoxelShape voxelShape, Set<Entity> set) {
-        if (voxelShape.isEmpty()) {
+    default Stream<VoxelShape> m_8918388(@Nullable Entity entity, Box box, Set<Entity> set) {
+        if (box.getAverageSideLength() < 1.0E-7) {
             return Stream.empty();
         }
 
-        Box box = voxelShape.bounds();
-        return this.getEntities(entity, box.expand(0.25))
+        Box box2 = box.expand(1.0E-7);
+        return this.getEntities(entity, box2)
             .stream()
-            .filter(entity2 -> !set.contains(entity2) && (entity == null || !entity.hasSameVehicle(entity2)))
-            .flatMap(
-                entity2 -> Stream.of(entity2.getCollisionShape(), entity == null ? null : entity.getCollisionAgainstShape(entity2))
-                    .filter(Objects::nonNull)
-                    .filter(box2 -> box2.intersects(box))
-                    .map(VoxelShapes::block)
-            );
+            .filter(entityx -> !set.contains(entityx))
+            .filter(entity2 -> entity == null || !entity.hasSameVehicle(entity2))
+            .flatMap(entity2 -> Stream.of(entity2.getCollisionShape(), entity == null ? null : entity.getCollisionAgainstShape(entity2)))
+            .filter(Objects::nonNull)
+            .filter(box2::intersects)
+            .map(VoxelShapes::block);
     }
 
     @Nullable

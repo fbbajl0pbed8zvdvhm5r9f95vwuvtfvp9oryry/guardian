@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.unmapped.C_4702610;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
@@ -59,12 +60,6 @@ public class ReadOnlyWorldData extends WorldData {
     @Override
     public NbtCompound getPlayerData() {
         return this.properties.getPlayerData();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getDimension() {
-        return this.properties.getDimension();
     }
 
     @Override
@@ -232,6 +227,12 @@ public class ReadOnlyWorldData extends WorldData {
     @Override
     public NbtCompound getDimensionData(DimensionType dimensionType) {
         return this.properties.getDimensionData(dimensionType);
+    }
+
+    @Override
+    public void populateCrashReport(CrashReportCategory crashReportCategory) {
+        crashReportCategory.add("Derived", true);
+        this.properties.populateCrashReport(crashReportCategory);
     }
 }
 

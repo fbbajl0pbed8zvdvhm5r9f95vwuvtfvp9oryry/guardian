@@ -123,22 +123,22 @@ public interface WorldView extends BlockBiomeView {
         return this.getCollisions(entity, box, set).allMatch(VoxelShape::isEmpty);
     }
 
-    default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, VoxelShape voxelShape, Set<Entity> set) {
+    default Stream<VoxelShape> m_8918388(@Nullable Entity entity, Box box, Set<Entity> set) {
         return Stream.empty();
     }
 
     default Stream<VoxelShape> getCollisions(@Nullable final Entity entity, Box box, Set<Entity> set) {
-        final VoxelShape voxelShape = VoxelShapes.block(box);
-        final int i = MathHelper.floor(voxelShape.min(Direction.Axis.X) - 1.0E-7) - 1;
-        final int j = MathHelper.floor(voxelShape.max(Direction.Axis.X) + 1.0E-7) + 1;
-        final int k = MathHelper.floor(voxelShape.min(Direction.Axis.Y) - 1.0E-7) - 1;
-        final int l = MathHelper.floor(voxelShape.max(Direction.Axis.Y) + 1.0E-7) + 1;
-        final int m = MathHelper.floor(voxelShape.min(Direction.Axis.Z) - 1.0E-7) - 1;
-        final int n = MathHelper.floor(voxelShape.max(Direction.Axis.Z) + 1.0E-7) + 1;
+        int i = MathHelper.floor(box.minX - 1.0E-7) - 1;
+        int j = MathHelper.floor(box.maxX + 1.0E-7) + 1;
+        int k = MathHelper.floor(box.minY - 1.0E-7) - 1;
+        int l = MathHelper.floor(box.maxY + 1.0E-7) + 1;
+        int m = MathHelper.floor(box.minZ - 1.0E-7) - 1;
+        int n = MathHelper.floor(box.maxZ + 1.0E-7) + 1;
         final C_2273071 c_2273071 = entity == null ? C_2273071.m_3265165() : C_2273071.m_5299361(entity);
         final C_4589341 c_4589341 = new C_4589341(i, k, m, j, l, n);
         final BlockPos.Mutable mutable = new BlockPos.Mutable();
-        return Streams.concat(StreamSupport.stream(new AbstractSpliterator<VoxelShape>(Long.MAX_VALUE, 0) {
+        final VoxelShape voxelShape = VoxelShapes.block(box);
+        return Streams.concat(StreamSupport.stream(new AbstractSpliterator<VoxelShape>(Long.MAX_VALUE, 1280) {
             boolean f_1799526 = entity == null;
 
             @Override
@@ -158,20 +158,8 @@ public interface WorldView extends BlockBiomeView {
                     int ix = c_4589341.m_0557017();
                     int jx = c_4589341.m_8887246();
                     int kx = c_4589341.m_9170752();
-                    int lx = 0;
-                    if (ix == i || ix == j) {
-                        lx++;
-                    }
-
-                    if (jx == k || jx == l) {
-                        lx++;
-                    }
-
-                    if (kx == m || kx == n) {
-                        lx++;
-                    }
-
-                    if (lx < 3) {
+                    int lx = c_4589341.m_4502427();
+                    if (lx != 3) {
                         int mx = ix >> 4;
                         int nx = kx >> 4;
                         ChunkAccess chunkAccess = WorldView.this.m_4529093(mx, nx, WorldView.this.m_0699824(), false);
@@ -192,7 +180,7 @@ public interface WorldView extends BlockBiomeView {
 
                 return false;
             }
-        }, false), this.getEntityCollisions(entity, voxelShape, set));
+        }, false), this.m_8918388(entity, box, set));
     }
 
     default boolean isWater(BlockPos blockPos) {

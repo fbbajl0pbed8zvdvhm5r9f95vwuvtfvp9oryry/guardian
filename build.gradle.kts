@@ -58,12 +58,12 @@ dependencies {
     implementation("org.apache.logging.log4j:log4j-api:2.8.1")
     implementation("org.apache.logging.log4j:log4j-core:2.8.1")
     implementation("com.mojang:realms:1.14.16")
-    implementation("org.lwjgl:lwjgl:3.2.1")
-    implementation("org.lwjgl:lwjgl-jemalloc:3.2.1")
-    implementation("org.lwjgl:lwjgl-openal:3.2.1")
-    implementation("org.lwjgl:lwjgl-opengl:3.2.1")
-    implementation("org.lwjgl:lwjgl-glfw:3.2.1")
-    implementation("org.lwjgl:lwjgl-stb:3.2.1")
+    implementation("org.lwjgl:lwjgl:3.2.2")
+    implementation("org.lwjgl:lwjgl-jemalloc:3.2.2")
+    implementation("org.lwjgl:lwjgl-openal:3.2.2")
+    implementation("org.lwjgl:lwjgl-opengl:3.2.2")
+    implementation("org.lwjgl:lwjgl-glfw:3.2.2")
+    implementation("org.lwjgl:lwjgl-stb:3.2.2")
     implementation("com.mojang:text2speech:1.11.3")
 
     if (os_name == "osx") {

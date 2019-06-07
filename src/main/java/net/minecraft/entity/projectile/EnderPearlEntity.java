@@ -20,6 +20,7 @@ import net.minecraft.unmapped.C_8015702;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.EntityHitResult;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
@@ -91,7 +92,7 @@ public class EnderPearlEntity extends C_8015702 {
                 if (serverPlayerEntity.networkHandler.getConnection().isConnected()
                     && serverPlayerEntity.world == this.world
                     && !serverPlayerEntity.isSleeping()) {
-                    if (this.random.nextFloat() < 0.05F && this.world.getGameRules().getBoolean("doMobSpawning")) {
+                    if (this.random.nextFloat() < 0.05F && this.world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
                         EndermiteEntity endermiteEntity = EntityType.ENDERMITE.create(this.world);
                         endermiteEntity.setPlayerSpawned(true);
                         endermiteEntity.setPositionAndAngles(livingEntity.x, livingEntity.y, livingEntity.z, livingEntity.yaw, livingEntity.pitch);

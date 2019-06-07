@@ -28,6 +28,7 @@ import net.minecraft.unmapped.C_7147563;
 import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
@@ -89,7 +90,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
                 this.takeDamage(DamageSource.ON_FIRE, 1.0F);
             }
 
-            if (!this.world.getGameRules().getBoolean("mobGriefing")) {
+            if (!this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
                 return;
             }
 

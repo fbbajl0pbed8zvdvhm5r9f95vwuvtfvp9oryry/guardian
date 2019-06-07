@@ -13,6 +13,11 @@ public class BindingCurseEnchantment extends Enchantment {
     }
 
     @Override
+    public int m_8226847(int i) {
+        return 50;
+    }
+
+    @Override
     public int getMaxLevel() {
         return 1;
     }

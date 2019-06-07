@@ -53,6 +53,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
@@ -479,9 +480,9 @@ public class ClientWorld extends World {
     public void setTimeOfDay(long l) {
         if (l < 0L) {
             l = -l;
-            this.getGameRules().set("doDaylightCycle", "false", null);
+            this.getGameRules().get(GameRules.DO_DAYLIGHT_CYCLE).set(false, null);
         } else {
-            this.getGameRules().set("doDaylightCycle", "true", null);
+            this.getGameRules().get(GameRules.DO_DAYLIGHT_CYCLE).set(true, null);
         }
 
         super.setTimeOfDay(l);

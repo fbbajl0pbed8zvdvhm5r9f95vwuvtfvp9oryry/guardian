@@ -173,8 +173,8 @@ public abstract class Particle {
         double g = d;
         double h = e;
         double i = f;
-        if (this.hasPhysics && d != 0.0 || e != 0.0 || f != 0.0) {
-            Vec3d vec3d = Entity.m_8958926(new Vec3d(d, e, f), this.getShape(), this.world, C_2273071.m_3265165(), new C_5953599<>(Stream.empty()));
+        if (this.hasPhysics && (d != 0.0 || e != 0.0 || f != 0.0)) {
+            Vec3d vec3d = Entity.m_4427557(null, new Vec3d(d, e, f), this.getShape(), this.world, C_2273071.m_3265165(), new C_5953599<>(Stream.empty()));
             d = vec3d.x;
             e = vec3d.y;
             f = vec3d.z;

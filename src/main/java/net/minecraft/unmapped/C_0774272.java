@@ -6,12 +6,14 @@ import net.fabricmc.api.Environment;
 public final class C_0774272 implements Comparable<C_0774272> {
     public final double f_6759627;
     public final double f_2705015;
+    public final long f_2628840;
     public final String f_5852321;
 
-    public C_0774272(String string, double d, double e) {
+    public C_0774272(String string, double d, double e, long l) {
         this.f_5852321 = string;
         this.f_6759627 = d;
         this.f_2705015 = e;
+        this.f_2628840 = l;
     }
 
     public int compareTo(C_0774272 c_0774272) {

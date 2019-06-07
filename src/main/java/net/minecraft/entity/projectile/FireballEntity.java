@@ -9,6 +9,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.unmapped.C_3448969;
 import net.minecraft.world.EntityHitResult;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
@@ -38,7 +39,7 @@ public class FireballEntity extends C_3448969 {
                 this.damageEntity(this.shooter, entity);
             }
 
-            boolean bl = this.world.getGameRules().getBoolean("mobGriefing");
+            boolean bl = this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING);
             this.world.explode(null, this.x, this.y, this.z, this.explosionPower, bl, bl ? Explosion.C_0195050.f_5680471 : Explosion.C_0195050.f_7485344);
             this.remove();
         }

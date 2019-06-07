@@ -18,6 +18,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.EntityHitResult;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
@@ -84,7 +85,9 @@ public class WitherSkullEntity extends ProjectileEntity {
                 }
             }
 
-            Explosion.C_0195050 c_0195050 = this.world.getGameRules().getBoolean("mobGriefing") ? Explosion.C_0195050.f_5680471 : Explosion.C_0195050.f_7485344;
+            Explosion.C_0195050 c_0195050 = this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)
+                ? Explosion.C_0195050.f_5680471
+                : Explosion.C_0195050.f_7485344;
             this.world.explode(this, this.x, this.y, this.z, 1.0F, false, c_0195050);
             this.remove();
         }

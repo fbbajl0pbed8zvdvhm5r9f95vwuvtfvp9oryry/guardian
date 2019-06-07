@@ -2,9 +2,7 @@ package net.minecraft.server.world.chunk;
 
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Either;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.ObjectBidirectionalIterator;
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
@@ -39,6 +37,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.LightType;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
@@ -313,10 +312,10 @@ public class ServerChunkCache extends ChunkSource {
         this.f_8151254 = l;
         WorldData worldData = this.world.getData();
         boolean bl = worldData.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES;
-        boolean bl2 = this.world.getGameRules().getBoolean("doMobSpawning");
+        boolean bl2 = this.world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING);
         if (!bl) {
             this.world.m_6826177().push("pollingChunks");
-            int i = this.world.getGameRules().getInt("randomTickSpeed");
+            int i = this.world.getGameRules().getInt(GameRules.RANDOM_TICK_SPEED);
             BlockPos blockPos = this.world.getSpawnPoint();
             boolean bl3 = worldData.getTime() % 400L == 0L;
             this.world.m_6826177().push("naturalSpawnCount");
@@ -324,43 +323,42 @@ public class ServerChunkCache extends ChunkSource {
             MobCategory[] mobCategorys = MobCategory.values();
             Object2IntMap<MobCategory> object2IntMap = this.world.m_4786041();
             this.world.m_6826177().pop();
-            ObjectBidirectionalIterator<Entry<ChunkHolder>> objectBidirectionalIterator = this.f_0774654.m_1784332();
-
-            while (objectBidirectionalIterator.hasNext()) {
-                Entry<ChunkHolder> entry = objectBidirectionalIterator.next();
-                ChunkHolder chunkHolder = entry.getValue();
-                Optional<WorldChunk> optional = chunkHolder.m_6544019().getNow(ChunkHolder.f_2456820).left();
-                if (optional.isPresent()) {
-                    WorldChunk worldChunk = optional.get();
-                    this.world.m_6826177().push("broadcast");
-                    chunkHolder.sendChanges(worldChunk);
-                    this.world.m_6826177().pop();
-                    ChunkPos chunkPos = chunkHolder.getPos();
-                    if (!this.f_0774654.m_5449505(chunkPos)) {
-                        worldChunk.setInhabitedTime(worldChunk.getInhabitedTime() + m);
-                        if (bl2 && (this.f_1416803 || this.f_3340189) && this.world.getWorldBorder().contains(worldChunk.getPos())) {
-                            this.world.m_6826177().push("spawner");
-
-                            for (MobCategory mobCategory : mobCategorys) {
-                                if (mobCategory != MobCategory.f_4501862
-                                    && (!mobCategory.isPeaceful() || this.f_3340189)
-                                    && (mobCategory.isPeaceful() || this.f_1416803)
-                                    && (!mobCategory.isRare() || bl3)) {
-                                    int k = mobCategory.getCap() * j / f_1100845;
-                                    if (object2IntMap.getInt(mobCategory) <= k) {
-                                        NaturalSpawner.tick(mobCategory, this.world, worldChunk, blockPos);
-                                    }
-                                }
-                            }
-
+            this.f_0774654
+                .m_1784332()
+                .forEach(
+                    chunkHolder -> {
+                        Optional<WorldChunk> optional = chunkHolder.m_6544019().getNow(ChunkHolder.f_2456820).left();
+                        if (optional.isPresent()) {
+                            WorldChunk worldChunk = optional.get();
+                            this.world.m_6826177().push("broadcast");
+                            chunkHolder.sendChanges(worldChunk);
                             this.world.m_6826177().pop();
+                            ChunkPos chunkPos = chunkHolder.getPos();
+                            if (!this.f_0774654.m_5449505(chunkPos)) {
+                                worldChunk.setInhabitedTime(worldChunk.getInhabitedTime() + m);
+                                if (bl2 && (this.f_1416803 || this.f_3340189) && this.world.getWorldBorder().contains(worldChunk.getPos())) {
+                                    this.world.m_6826177().push("spawner");
+
+                                    for (MobCategory mobCategory : mobCategorys) {
+                                        if (mobCategory != MobCategory.f_4501862
+                                            && (!mobCategory.isPeaceful() || this.f_3340189)
+                                            && (mobCategory.isPeaceful() || this.f_1416803)
+                                            && (!mobCategory.isRare() || bl3)) {
+                                            int k = mobCategory.getCap() * j / f_1100845;
+                                            if (object2IntMap.getInt(mobCategory) <= k) {
+                                                NaturalSpawner.tick(mobCategory, this.world, worldChunk, blockPos);
+                                            }
+                                        }
+                                    }
+
+                                    this.world.m_6826177().pop();
+                                }
+
+                                this.world.m_0004286(worldChunk, i);
+                            }
                         }
-
-                        this.world.m_0004286(worldChunk, i);
                     }
-                }
-            }
-
+                );
             this.world.m_6826177().push("customSpawners");
             if (bl2) {
                 this.generator.m_2645757(this.world, this.f_1416803, this.f_3340189);

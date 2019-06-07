@@ -148,14 +148,14 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
         Entity entity = damageSource.getAttacker();
         if (entity instanceof PlayerEntity && !((PlayerEntity)entity).isCreative()) {
-            this.getAngryTo(entity);
+            this.getAngryTo(entity, 400 + this.random.nextInt(400));
         }
 
         return super.takeDamage(damageSource, f);
     }
 
-    private void getAngryTo(Entity entity) {
-        this.angerValue = 400 + this.random.nextInt(400);
+    private void getAngryTo(Entity entity, int i) {
+        this.angerValue = i;
         this.angerSoundDelay = this.random.nextInt(40);
         if (entity instanceof LivingEntity) {
             this.setAttacker((LivingEntity)entity);
@@ -210,8 +210,9 @@ public class ZombiePigmanEntity extends ZombieEntity {
         @Override
         protected void setMobEntityTarget(MobEntity mobEntity, LivingEntity livingEntity) {
             super.setMobEntityTarget(mobEntity, livingEntity);
-            if (mobEntity instanceof ZombiePigmanEntity) {
-                ((ZombiePigmanEntity)mobEntity).getAngryTo(livingEntity);
+            int i = ((ZombiePigmanEntity)this.mob).angerValue;
+            if (mobEntity instanceof ZombiePigmanEntity && i > 0) {
+                ((ZombiePigmanEntity)mobEntity).getAngryTo(livingEntity, i);
             }
         }
     }

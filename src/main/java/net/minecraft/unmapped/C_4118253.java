@@ -13,6 +13,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -87,6 +88,10 @@ public abstract class C_4118253 extends MonsterEntity {
         }
 
         return super.initialize(worldAccess, localDifficulty, c_6558498, entityData, nbtCompound);
+    }
+
+    public static boolean m_5289930(EntityType<? extends C_4118253> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random) {
+        return worldAccess.getLight(LightType.BLOCK, blockPos) > 8 ? false : m_9077110(entityType, worldAccess, c_6558498, blockPos, random);
     }
 
     @Override

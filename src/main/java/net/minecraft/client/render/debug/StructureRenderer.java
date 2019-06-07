@@ -15,14 +15,15 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.structure.StructureBox;
 
 @Environment(EnvType.CLIENT)
 public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final Minecraft minecraft;
-    private final Map<Integer, Map<String, StructureBox>> startPositions = Maps.newHashMap();
-    private final Map<Integer, Map<String, StructureBox>> piecePositions = Maps.newHashMap();
-    private final Map<Integer, Map<String, Boolean>> piecesByStart = Maps.newHashMap();
+    private final Map<DimensionType, Map<String, StructureBox>> startPositions = Maps.newIdentityHashMap();
+    private final Map<DimensionType, Map<String, StructureBox>> piecePositions = Maps.newIdentityHashMap();
+    private final Map<DimensionType, Map<String, Boolean>> piecesByStart = Maps.newIdentityHashMap();
 
     public StructureRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -32,7 +33,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
     public void render(long l) {
         Camera camera = this.minecraft.gameRenderer.m_8594964();
         WorldAccess worldAccess = this.minecraft.world;
-        int i = worldAccess.getData().getDimension();
+        DimensionType dimensionType = worldAccess.getDimension().getType();
         double d = camera.m_0477329().x;
         double e = camera.m_0477329().y;
         double f = camera.m_0477329().z;
@@ -51,8 +52,8 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
         GlStateManager.lineWidth(1.0F);
-        if (this.startPositions.containsKey(i)) {
-            for (StructureBox structureBox : this.startPositions.get(i).values()) {
+        if (this.startPositions.containsKey(dimensionType)) {
+            for (StructureBox structureBox : this.startPositions.get(dimensionType).values()) {
                 if (blockPos.m_1062224(structureBox.m_7679954(), 500.0)) {
                     WorldRenderer.addVerticesForOutlineShape(
                         bufferBuilder,
@@ -71,11 +72,11 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        if (this.piecePositions.containsKey(i)) {
-            for (Entry<String, StructureBox> entry : this.piecePositions.get(i).entrySet()) {
+        if (this.piecePositions.containsKey(dimensionType)) {
+            for (Entry<String, StructureBox> entry : this.piecePositions.get(dimensionType).entrySet()) {
                 String string = entry.getKey();
                 StructureBox structureBox2 = entry.getValue();
-                Boolean boolean_ = this.piecesByStart.get(i).get(string);
+                Boolean boolean_ = this.piecesByStart.get(dimensionType).get(string);
                 if (blockPos.m_1062224(structureBox2.m_7679954(), 500.0)) {
                     if (boolean_) {
                         WorldRenderer.addVerticesForOutlineShape(
@@ -116,24 +117,31 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
         GlStateManager.popMatrix();
     }
 
-    public void add(StructureBox structureBox, List<StructureBox> list, List<Boolean> list2, int i) {
-        if (!this.startPositions.containsKey(i)) {
-            this.startPositions.put(i, Maps.newHashMap());
+    public void add(StructureBox structureBox, List<StructureBox> list, List<Boolean> list2, DimensionType dimensionType) {
+        if (!this.startPositions.containsKey(dimensionType)) {
+            this.startPositions.put(dimensionType, Maps.newHashMap());
         }
 
-        if (!this.piecePositions.containsKey(i)) {
-            this.piecePositions.put(i, Maps.newHashMap());
-            this.piecesByStart.put(i, Maps.newHashMap());
+        if (!this.piecePositions.containsKey(dimensionType)) {
+            this.piecePositions.put(dimensionType, Maps.newHashMap());
+            this.piecesByStart.put(dimensionType, Maps.newHashMap());
         }
 
-        this.startPositions.get(i).put(structureBox.toString(), structureBox);
+        this.startPositions.get(dimensionType).put(structureBox.toString(), structureBox);
 
-        for (int j = 0; j < list.size(); j++) {
-            StructureBox structureBox2 = list.get(j);
-            Boolean boolean_ = list2.get(j);
-            this.piecePositions.get(i).put(structureBox2.toString(), structureBox2);
-            this.piecesByStart.get(i).put(structureBox2.toString(), boolean_);
+        for (int i = 0; i < list.size(); i++) {
+            StructureBox structureBox2 = list.get(i);
+            Boolean boolean_ = list2.get(i);
+            this.piecePositions.get(dimensionType).put(structureBox2.toString(), structureBox2);
+            this.piecesByStart.get(dimensionType).put(structureBox2.toString(), boolean_);
         }
+    }
+
+    @Override
+    public void m_9673565() {
+        this.startPositions.clear();
+        this.piecePositions.clear();
+        this.piecesByStart.clear();
     }
 }
 

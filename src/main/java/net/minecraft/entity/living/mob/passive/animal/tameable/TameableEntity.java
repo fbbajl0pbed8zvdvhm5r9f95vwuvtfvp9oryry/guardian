@@ -22,6 +22,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.UserConverter;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 public abstract class TameableEntity extends AnimalEntity {
@@ -225,7 +226,7 @@ public abstract class TameableEntity extends AnimalEntity {
 
     @Override
     public void die(DamageSource damageSource) {
-        if (!this.world.isClient && this.world.getGameRules().getBoolean("showDeathMessages") && this.getOwner() instanceof ServerPlayerEntity) {
+        if (!this.world.isClient && this.world.getGameRules().getBoolean(GameRules.SHOW_DEATH_MESSAGES) && this.getOwner() instanceof ServerPlayerEntity) {
             this.getOwner().sendMessage(this.getDamageTracker().getDeathMessage());
         }
 

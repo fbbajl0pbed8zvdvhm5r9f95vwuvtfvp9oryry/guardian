@@ -272,7 +272,6 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
                         .and(StatusEffects.SLOW_FALLING)
                         .and(StatusEffects.CONDUIT_POWER)
                         .and(StatusEffects.DOLPHINS_GRACE)
-                        .and(StatusEffects.SATURATION)
                         .and(StatusEffects.BLINDNESS)
                         .and(StatusEffects.f_3965771)
                         .and(StatusEffects.f_2952921)

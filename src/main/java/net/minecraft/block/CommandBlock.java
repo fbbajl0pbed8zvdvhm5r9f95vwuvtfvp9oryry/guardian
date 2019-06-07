@@ -146,7 +146,7 @@ public class CommandBlock extends BlockWithBlockEntity {
 
             if (!world.isClient) {
                 if (itemStack.getNbt("BlockEntityTag") == null) {
-                    commandExecutor.setTrackOutput(world.getGameRules().getBoolean("sendCommandFeedback"));
+                    commandExecutor.setTrackOutput(world.getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK));
                     commandBlockBlockEntity.setAuto(this == Blocks.CHAIN_COMMAND_BLOCK);
                 }
 
@@ -186,7 +186,7 @@ public class CommandBlock extends BlockWithBlockEntity {
     private static void runChain(World world, BlockPos blockPos, Direction direction) {
         BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);
         GameRules gameRules = world.getGameRules();
-        int i = gameRules.getInt("maxCommandChainLength");
+        int i = gameRules.getInt(GameRules.MAX_COMMAND_CHAIN_LENGTH);
 
         while (i-- > 0) {
             mutable.move(direction);
@@ -223,7 +223,7 @@ public class CommandBlock extends BlockWithBlockEntity {
         }
 
         if (i <= 0) {
-            int j = Math.max(gameRules.getInt("maxCommandChainLength"), 0);
+            int j = Math.max(gameRules.getInt(GameRules.MAX_COMMAND_CHAIN_LENGTH), 0);
             LOGGER.warn("Command Block chain tried to execute more than {} steps!", j);
         }
     }

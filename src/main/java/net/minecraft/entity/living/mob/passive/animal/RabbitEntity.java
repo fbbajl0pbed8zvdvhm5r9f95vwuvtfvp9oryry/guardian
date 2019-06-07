@@ -47,6 +47,7 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -519,7 +520,7 @@ public class RabbitEntity extends AnimalEntity {
         @Override
         public boolean canStart() {
             if (this.cooldown <= 0) {
-                if (!this.rabbit.world.getGameRules().getBoolean("mobGriefing")) {
+                if (!this.rabbit.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
                     return false;
                 }
 

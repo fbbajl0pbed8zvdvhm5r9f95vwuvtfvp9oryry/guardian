@@ -1,15 +1,17 @@
 package net.minecraft.world;
 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Maps;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import java.util.TreeMap;
+import java.util.Comparator;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
@@ -18,185 +20,281 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.util.Utils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class GameRules {
-    private static final TreeMap<String, GameRules.GameRule> BY_NAME = Utils.make(new TreeMap<>(), treeMap -> {
-        treeMap.put("doFireTick", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("mobGriefing", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("keepInventory", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("doMobSpawning", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("doMobLoot", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("doTileDrops", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("doEntityDrops", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("commandBlockOutput", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("naturalRegeneration", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("doDaylightCycle", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("logAdminCommands", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("showDeathMessages", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("randomTickSpeed", new GameRules.GameRule("3", GameRules.Type.NUMERICAL_VALUE));
-        treeMap.put("sendCommandFeedback", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("reducedDebugInfo", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE, (minecraftServer, value) -> {
-            byte b = (byte)(value.getBoolean() ? 22 : 23);
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Map<GameRules.Key<?>, GameRules.Type<?>> BY_KEY = Maps.newTreeMap(Comparator.comparing(key -> key.name));
+    public static final GameRules.Key<GameRules.BooleanValue> DO_FIRE_TICK = register("doFireTick", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.BooleanValue> MOB_GRIEFING = register("mobGriefing", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.BooleanValue> KEEP_INVENTORY = register("keepInventory", GameRules.BooleanValue.of(false));
+    public static final GameRules.Key<GameRules.BooleanValue> DO_MOB_SPAWNING = register("doMobSpawning", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.BooleanValue> DO_MOB_LOOT = register("doMobLoot", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.BooleanValue> DO_TILE_DROPS = register("doTileDrops", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.BooleanValue> DO_ENTITY_DROPS = register("doEntityDrops", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.BooleanValue> COMMAND_BLOCK_OUTPUT = register("commandBlockOutput", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.BooleanValue> NATURAL_REGENERATION = register("naturalRegeneration", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.BooleanValue> DO_DAYLIGHT_CYCLE = register("doDaylightCycle", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.BooleanValue> LOG_ADMIN_COMMANDS = register("logAdminCommands", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.BooleanValue> SHOW_DEATH_MESSAGES = register("showDeathMessages", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.IntegerValue> RANDOM_TICK_SPEED = register("randomTickSpeed", GameRules.IntegerValue.of(3));
+    public static final GameRules.Key<GameRules.BooleanValue> SEND_COMMAND_FEEDBACK = register("sendCommandFeedback", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.BooleanValue> REDUCED_DEBUG_INFO = register(
+        "reducedDebugInfo", GameRules.BooleanValue.of(false, (minecraftServer, booleanValue) -> {
+            byte b = (byte)(booleanValue.get() ? 22 : 23);
 
             for (ServerPlayerEntity serverPlayerEntity : minecraftServer.getPlayerManager().getAll()) {
                 serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, b));
             }
-        }));
-        treeMap.put("spectatorsGenerateChunks", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("spawnRadius", new GameRules.GameRule("10", GameRules.Type.NUMERICAL_VALUE));
-        treeMap.put("disableElytraMovementCheck", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("maxEntityCramming", new GameRules.GameRule("24", GameRules.Type.NUMERICAL_VALUE));
-        treeMap.put("doWeatherCycle", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("doLimitedCrafting", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
-        treeMap.put("maxCommandChainLength", new GameRules.GameRule("65536", GameRules.Type.NUMERICAL_VALUE));
-        treeMap.put("announceAdvancements", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-    });
-    private final TreeMap<String, GameRules.Value> values = new TreeMap<>();
+        })
+    );
+    public static final GameRules.Key<GameRules.BooleanValue> SPECTATORS_GENERATE_CHUNKS = register("spectatorsGenerateChunks", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.IntegerValue> SPAWN_RADIUS = register("spawnRadius", GameRules.IntegerValue.of(10));
+    public static final GameRules.Key<GameRules.BooleanValue> DISABLE_ELYTRA_MOVEMENT_CHECK = register(
+        "disableElytraMovementCheck", GameRules.BooleanValue.of(false)
+    );
+    public static final GameRules.Key<GameRules.IntegerValue> MAX_ENTITY_CRAMMING = register("maxEntityCramming", GameRules.IntegerValue.of(24));
+    public static final GameRules.Key<GameRules.BooleanValue> DO_WEATHER_CYCLE = register("doWeatherCycle", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.BooleanValue> DO_LIMITED_CRAFTING = register("doLimitedCrafting", GameRules.BooleanValue.of(false));
+    public static final GameRules.Key<GameRules.IntegerValue> MAX_COMMAND_CHAIN_LENGTH = register("maxCommandChainLength", GameRules.IntegerValue.of(65536));
+    public static final GameRules.Key<GameRules.BooleanValue> ANNOUNCE_ADVANCEMENTS = register("announceAdvancements", GameRules.BooleanValue.of(true));
+    private final Map<GameRules.Key<?>, GameRules.Value<?>> values = BY_KEY.entrySet()
+        .stream()
+        .collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> entry.getValue().create()));
 
-    public GameRules() {
-        for (Entry<String, GameRules.GameRule> entry : BY_NAME.entrySet()) {
-            this.values.put(entry.getKey(), entry.getValue().getValue());
+    private static <T extends GameRules.Value<T>> GameRules.Key<T> register(String string, GameRules.Type<T> type) {
+        GameRules.Key<T> key = new GameRules.Key<>(string);
+        GameRules.Type<?> type2 = BY_KEY.put(key, type);
+        if (type2 != null) {
+            throw new IllegalStateException("Duplicate game rule registration for " + string);
+        } else {
+            return key;
         }
     }
 
-    public void set(String string, String string2, @Nullable MinecraftServer minecraftServer) {
-        GameRules.Value value = this.values.get(string);
-        if (value != null) {
-            value.set(string2, minecraftServer);
-        }
-    }
-
-    public boolean getBoolean(String string) {
-        GameRules.Value value = this.values.get(string);
-        return value != null ? value.getBoolean() : false;
-    }
-
-    public int getInt(String string) {
-        GameRules.Value value = this.values.get(string);
-        return value != null ? value.getInt() : 0;
+    public <T extends GameRules.Value<T>> T get(GameRules.Key<T> key) {
+        return (T)this.values.get(key);
     }
 
     public NbtCompound toNbt() {
         NbtCompound nbtCompound = new NbtCompound();
-
-        for (String string : this.values.keySet()) {
-            GameRules.Value value = this.values.get(string);
-            nbtCompound.putString(string, value.get());
-        }
-
+        this.values.forEach((key, value) -> nbtCompound.putString(key.name, value.serialize()));
         return nbtCompound;
     }
 
     public void readNbt(NbtCompound nbtCompound) {
-        for (String string : nbtCompound.getKeys()) {
-            this.set(string, nbtCompound.getString(string), null);
+        this.values.forEach((key, value) -> value.deserialize(nbtCompound.getString(key.name)));
+    }
+
+    public static void visit(GameRules.Visitor visitor) {
+        BY_KEY.forEach((key, type) -> visit(visitor, (GameRules.Key<?>)key, (GameRules.Type<?>)type));
+    }
+
+    private static <T extends GameRules.Value<T>> void visit(GameRules.Visitor visitor, GameRules.Key<?> key, GameRules.Type<?> type) {
+        GameRules.Key<T> key2 = (GameRules.Key<T>)key;
+        GameRules.Type<T> type2 = (GameRules.Type<T>)type;
+        visitor.visit(key2, type2);
+    }
+
+    public boolean getBoolean(GameRules.Key<GameRules.BooleanValue> key) {
+        return this.get(key).get();
+    }
+
+    public int getInt(GameRules.Key<GameRules.IntegerValue> key) {
+        return this.get(key).get();
+    }
+
+    public static class BooleanValue extends GameRules.Value<GameRules.BooleanValue> {
+        private boolean value;
+
+        private static GameRules.Type<GameRules.BooleanValue> of(boolean bl, BiConsumer<MinecraftServer, GameRules.BooleanValue> biConsumer) {
+            return new GameRules.Type<>(BoolArgumentType::bool, type -> new GameRules.BooleanValue(type, bl), biConsumer);
+        }
+
+        private static GameRules.Type<GameRules.BooleanValue> of(boolean bl) {
+            return of(bl, (minecraftServer, booleanValue) -> {});
+        }
+
+        public BooleanValue(GameRules.Type<GameRules.BooleanValue> type, boolean bl) {
+            super(type);
+            this.value = bl;
+        }
+
+        @Override
+        protected void set(CommandContext<CommandSourceStack> commandContext, String string) {
+            this.value = BoolArgumentType.getBool(commandContext, string);
+        }
+
+        public boolean get() {
+            return this.value;
+        }
+
+        public void set(boolean bl, @Nullable MinecraftServer minecraftServer) {
+            this.value = bl;
+            this.onChanged(minecraftServer);
+        }
+
+        @Override
+        protected String serialize() {
+            return Boolean.toString(this.value);
+        }
+
+        @Override
+        protected void deserialize(String string) {
+            this.value = Boolean.parseBoolean(string);
+        }
+
+        @Override
+        public int getCommandResult() {
+            return this.value ? 1 : 0;
+        }
+
+        protected GameRules.BooleanValue self() {
+            return this;
         }
     }
 
-    public GameRules.Value getValue(String string) {
-        return this.values.get(string);
+    public static class IntegerValue extends GameRules.Value<GameRules.IntegerValue> {
+        private int value;
+
+        private static GameRules.Type<GameRules.IntegerValue> of(int i, BiConsumer<MinecraftServer, GameRules.IntegerValue> biConsumer) {
+            return new GameRules.Type<>(IntegerArgumentType::integer, type -> new GameRules.IntegerValue(type, i), biConsumer);
+        }
+
+        private static GameRules.Type<GameRules.IntegerValue> of(int i) {
+            return of(i, (minecraftServer, integerValue) -> {});
+        }
+
+        public IntegerValue(GameRules.Type<GameRules.IntegerValue> type, int i) {
+            super(type);
+            this.value = i;
+        }
+
+        @Override
+        protected void set(CommandContext<CommandSourceStack> commandContext, String string) {
+            this.value = IntegerArgumentType.getInteger(commandContext, string);
+        }
+
+        public int get() {
+            return this.value;
+        }
+
+        @Override
+        protected String serialize() {
+            return Integer.toString(this.value);
+        }
+
+        @Override
+        protected void deserialize(String string) {
+            this.value = parseInt(string);
+        }
+
+        private static int parseInt(String string) {
+            if (!string.isEmpty()) {
+                try {
+                    return Integer.parseInt(string);
+                } catch (NumberFormatException numberFormatException) {
+                    GameRules.LOGGER.warn("Failed to parse integer {}", string);
+                }
+            }
+
+            return 0;
+        }
+
+        @Override
+        public int getCommandResult() {
+            return this.value;
+        }
+
+        protected GameRules.IntegerValue self() {
+            return this;
+        }
     }
 
-    public static TreeMap<String, GameRules.GameRule> getAll() {
-        return BY_NAME;
-    }
-
-    public static class GameRule {
-        private final GameRules.Type type;
+    public static final class Key<T extends GameRules.Value<T>> {
         private final String name;
-        private final BiConsumer<MinecraftServer, GameRules.Value> callback;
 
-        public GameRule(String string, GameRules.Type type) {
-            this(string, type, (minecraftServer, value) -> {});
-        }
-
-        public GameRule(String string, GameRules.Type type, BiConsumer<MinecraftServer, GameRules.Value> biConsumer) {
-            this.type = type;
+        public Key(String string) {
             this.name = string;
-            this.callback = biConsumer;
         }
 
-        public GameRules.Value getValue() {
-            return new GameRules.Value(this.name, this.type, this.callback);
+        @Override
+        public String toString() {
+            return this.name;
         }
 
-        public GameRules.Type getType() {
-            return this.type;
+        @Override
+        public boolean equals(Object object) {
+            return this == object ? true : object instanceof GameRules.Key && ((GameRules.Key)object).name.equals(this.name);
+        }
+
+        @Override
+        public int hashCode() {
+            return this.name.hashCode();
+        }
+
+        public String getName() {
+            return this.name;
         }
     }
 
-    public enum Type {
-        ANY_VALUE(StringArgumentType::greedyString, (commandContext, string) -> commandContext.getArgument(string, String.class)),
-        BOOLEAN_VALUE(BoolArgumentType::bool, (commandContext, string) -> commandContext.getArgument(string, Boolean.class).toString()),
-        NUMERICAL_VALUE(IntegerArgumentType::integer, (commandContext, string) -> commandContext.getArgument(string, Integer.class).toString());
-
+    public static class Type<T extends GameRules.Value<T>> {
         private final Supplier<ArgumentType<?>> argument;
-        private final BiFunction<CommandContext<CommandSourceStack>, String, String> value;
+        private final Function<GameRules.Type<T>, T> constructor;
+        private final BiConsumer<MinecraftServer, T> callback;
 
-        Type(Supplier<ArgumentType<?>> supplier, BiFunction<CommandContext<CommandSourceStack>, String, String> biFunction) {
+        private Type(Supplier<ArgumentType<?>> supplier, Function<GameRules.Type<T>, T> function, BiConsumer<MinecraftServer, T> biConsumer) {
             this.argument = supplier;
-            this.value = biFunction;
+            this.constructor = function;
+            this.callback = biConsumer;
         }
 
         public RequiredArgumentBuilder<CommandSourceStack, ?> argument(String string) {
             return CommandManager.argument(string, this.argument.get());
         }
 
-        public void set(CommandContext<CommandSourceStack> commandContext, String string, GameRules.Value value) {
-            value.set(this.value.apply(commandContext, string), commandContext.getSource().getServer());
+        public T create() {
+            return this.constructor.apply(this);
         }
     }
 
-    public static class Value {
-        private String value;
-        private boolean booleanValue;
-        private int intValue;
-        private double doubleValue;
-        private final GameRules.Type type;
-        private final BiConsumer<MinecraftServer, GameRules.Value> listener;
+    public abstract static class Value<T extends GameRules.Value<T>> {
+        private final GameRules.Type<T> type;
 
-        public Value(String string, GameRules.Type type, BiConsumer<MinecraftServer, GameRules.Value> biConsumer) {
+        public Value(GameRules.Type<T> type) {
             this.type = type;
-            this.listener = biConsumer;
-            this.set(string, null);
         }
 
-        public void set(String string, @Nullable MinecraftServer minecraftServer) {
-            this.value = string;
-            this.booleanValue = Boolean.parseBoolean(string);
-            this.intValue = this.booleanValue ? 1 : 0;
+        protected abstract void set(CommandContext<CommandSourceStack> commandContext, String string);
 
-            try {
-                this.intValue = Integer.parseInt(string);
-            } catch (NumberFormatException var5) {
-            }
+        public void setAndNotify(CommandContext<CommandSourceStack> commandContext, String string) {
+            this.set(commandContext, string);
+            this.onChanged(commandContext.getSource().getServer());
+        }
 
-            try {
-                this.doubleValue = Double.parseDouble(string);
-            } catch (NumberFormatException var4) {
-            }
-
+        protected void onChanged(@Nullable MinecraftServer minecraftServer) {
             if (minecraftServer != null) {
-                this.listener.accept(minecraftServer, this);
+                this.type.callback.accept(minecraftServer, this.self());
             }
         }
 
-        public String get() {
-            return this.value;
+        protected abstract void deserialize(String string);
+
+        protected abstract String serialize();
+
+        @Override
+        public String toString() {
+            return this.serialize();
         }
 
-        public boolean getBoolean() {
-            return this.booleanValue;
-        }
+        public abstract int getCommandResult();
 
-        public int getInt() {
-            return this.intValue;
-        }
+        protected abstract T self();
+    }
 
-        public GameRules.Type getType() {
-            return this.type;
-        }
+    public interface Visitor {
+        <T extends GameRules.Value<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type);
     }
 }
 

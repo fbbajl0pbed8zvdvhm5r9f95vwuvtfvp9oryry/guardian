@@ -21,6 +21,7 @@ import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.unmapped.C_2273071;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 public class TurtleEggBlock extends Block {
@@ -149,7 +150,7 @@ public class TurtleEggBlock extends Block {
         if (entity instanceof TurtleEntity) {
             return false;
         } else {
-            return entity instanceof LivingEntity && !(entity instanceof PlayerEntity) ? world.getGameRules().getBoolean("mobGriefing") : true;
+            return entity instanceof LivingEntity && !(entity instanceof PlayerEntity) ? world.getGameRules().getBoolean(GameRules.MOB_GRIEFING) : true;
         }
     }
 }
