@@ -28,7 +28,7 @@ public class BrewingStandScreen extends AbstractContainerScreen<BrewingStandCont
     @Override
     protected void drawForeground(int i, int j) {
         this.font.draw(this.title.asFormattedString(), this.containerWidth / 2 - this.font.getStringWidth(this.title.asFormattedString()) / 2, 6.0F, 4210752);
-        this.font.draw(this.playerInventory.method_5476().asFormattedString(), 8.0F, this.containerHeight - 96 + 2, 4210752);
+        this.font.draw(this.playerInventory.getDisplayName().asFormattedString(), 8.0F, this.containerHeight - 96 + 2, 4210752);
     }
 
     @Override

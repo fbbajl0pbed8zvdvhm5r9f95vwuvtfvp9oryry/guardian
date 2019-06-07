@@ -52,7 +52,6 @@ public class LevelProperties {
     private final int playerWorldId;
     private boolean playerDataLoaded;
     private CompoundTag playerData;
-    private int dimension;
     private String levelName;
     private int version;
     private int clearWeatherTime;
@@ -170,7 +169,7 @@ public class LevelProperties {
         }
 
         if (compoundTag.containsKey("GameRules", 10)) {
-            this.gameRules.deserialize(compoundTag.getCompound("GameRules"));
+            this.gameRules.fromNbt(compoundTag.getCompound("GameRules"));
         }
 
         if (compoundTag.containsKey("Difficulty", 99)) {
@@ -342,7 +341,7 @@ public class LevelProperties {
         }
 
         compoundTag.putBoolean("DifficultyLocked", this.difficultyLocked);
-        compoundTag.put("GameRules", this.gameRules.serialize());
+        compoundTag.put("GameRules", this.gameRules.toNbt());
         CompoundTag compoundTag4 = new CompoundTag();
 
         for (Entry<DimensionType, CompoundTag> entry : this.worldData.entrySet()) {
@@ -416,7 +415,6 @@ public class LevelProperties {
                 this.playerData = TagHelper.update(this.dataFixer, DataFixTypes.field_19213, this.playerData, this.playerWorldId);
             }
 
-            this.dimension = this.playerData.getInt("Dimension");
             this.playerDataLoaded = true;
         }
     }
@@ -424,12 +422,6 @@ public class LevelProperties {
     public CompoundTag getPlayerData() {
         this.loadPlayerData();
         return this.playerData;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getDimension() {
-        this.loadPlayerData();
-        return this.dimension;
     }
 
     @Environment(EnvType.CLIENT)
@@ -675,7 +667,8 @@ public class LevelProperties {
     }
 
     public void populateCrashReport(CrashReportSection crashReportSection) {
-        crashReportSection.add("Level seed", () -> String.valueOf(this.getSeed()));
+        crashReportSection.add("Level name", () -> this.levelName);
+        crashReportSection.add("Level seed", () -> String.valueOf(this.randomSeed));
         crashReportSection.add(
             "Level generator",
             () -> String.format(
@@ -689,7 +682,6 @@ public class LevelProperties {
         crashReportSection.add("Level generator options", () -> this.generatorOptions.toString());
         crashReportSection.add("Level spawn location", () -> CrashReportSection.createPositionString(this.spawnX, this.spawnY, this.spawnZ));
         crashReportSection.add("Level time", () -> String.format("%d game time, %d day time", this.time, this.timeOfDay));
-        crashReportSection.add("Level dimension", () -> String.valueOf(this.dimension));
         crashReportSection.add("Level storage version", () -> {
             String string = "Unknown?";
 

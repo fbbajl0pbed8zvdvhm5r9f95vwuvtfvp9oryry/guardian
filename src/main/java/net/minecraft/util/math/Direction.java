@@ -302,7 +302,7 @@ public enum Direction implements StringIdentifiable {
         return this.vector;
     }
 
-    public enum Axis implements Predicate<Direction>, StringIdentifiable {
+    public enum Axis implements StringIdentifiable, Predicate<Direction> {
         X("x") {
             @Override
             public int choose(int i, int j, int k) {

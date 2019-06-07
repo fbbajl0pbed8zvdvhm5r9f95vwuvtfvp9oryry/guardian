@@ -1,23 +1,17 @@
 package net.minecraft.world.gen;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.Random;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnType;
 import net.minecraft.entity.mob.PatrolEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 public class PillagerSpawner {
-    private static final List<PillagerSpawner.SpawnEntry> SPAWN_ENTRIES = Arrays.asList(
-        new PillagerSpawner.SpawnEntry(EntityType.field_6105, 80), new PillagerSpawner.SpawnEntry(EntityType.field_6117, 20)
-    );
     private int ticksUntilNextSpawn;
 
     public int spawn(ServerWorld serverWorld, boolean bl, boolean bl2) {
@@ -31,7 +25,7 @@ public class PillagerSpawner {
             return 0;
         }
 
-        this.ticksUntilNextSpawn = this.ticksUntilNextSpawn + 6000 + random.nextInt(1200);
+        this.ticksUntilNextSpawn = this.ticksUntilNextSpawn + 12000 + random.nextInt(1200);
         long l = serverWorld.getTimeOfDay() / 24000L;
         if (l < 5L || !serverWorld.isDaylight()) {
             return 0;
@@ -57,58 +51,59 @@ public class PillagerSpawner {
 
         int j = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
         int k = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
-        BlockPos blockPos = new BlockPos(playerEntity).add(j, 0, k);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        mutable.set(playerEntity.x, playerEntity.y, playerEntity.z).setOffset(j, 0, k);
         if (!serverWorld.isAreaLoaded(
-            blockPos.getX() - 10, blockPos.getY() - 10, blockPos.getZ() - 10, blockPos.getX() + 10, blockPos.getY() + 10, blockPos.getZ() + 10
+            mutable.getX() - 10, mutable.getY() - 10, mutable.getZ() - 10, mutable.getX() + 10, mutable.getY() + 10, mutable.getZ() + 10
         )) {
             return 0;
         }
 
-        Biome biome = serverWorld.getBiome(blockPos);
+        Biome biome = serverWorld.getBiome(mutable);
         Biome.Category category = biome.getCategory();
-        if (category != Biome.Category.field_9355
-            && category != Biome.Category.field_9361
-            && category != Biome.Category.field_9368
-            && category != Biome.Category.field_9356) {
+        if (category == Biome.Category.field_9365) {
             return 0;
         }
 
-        int m = 1;
-        this.spawnOneEntity(serverWorld, blockPos, random, true);
-        int n = (int)Math.ceil(serverWorld.getLocalDifficulty(blockPos).getLocalDifficulty());
+        int m = 0;
+        int n = (int)Math.ceil(serverWorld.getLocalDifficulty(mutable).getLocalDifficulty()) + 1;
 
         for (int o = 0; o < n; o++) {
             m++;
-            this.spawnOneEntity(serverWorld, blockPos, random, false);
+            mutable.setY(serverWorld.getTopPosition(Heightmap.Type.field_13203, mutable).getY());
+            if (o == 0) {
+                if (!this.spawnOneEntity(serverWorld, mutable, random, true)) {
+                    break;
+                }
+            } else {
+                this.spawnOneEntity(serverWorld, mutable, random, false);
+            }
+
+            mutable.method_20787(mutable.getX() + random.nextInt(5) - random.nextInt(5));
+            mutable.method_20788(mutable.getZ() + random.nextInt(5) - random.nextInt(5));
         }
 
         return m;
     }
 
-    private void spawnOneEntity(World world, BlockPos blockPos, Random random, boolean bl) {
-        PillagerSpawner.SpawnEntry spawnEntry = WeightedPicker.getRandom(random, SPAWN_ENTRIES);
-        PatrolEntity patrolEntity = spawnEntry.entityType.create(world);
+    private boolean spawnOneEntity(World world, BlockPos blockPos, Random random, boolean bl) {
+        if (!PatrolEntity.method_20739(EntityType.field_6105, world, SpawnType.field_16527, blockPos, random)) {
+            return false;
+        }
+
+        PatrolEntity patrolEntity = EntityType.field_6105.create(world);
         if (patrolEntity != null) {
-            double d = blockPos.getX() + random.nextInt(5) - random.nextInt(5);
-            double e = blockPos.getZ() + random.nextInt(5) - random.nextInt(5);
-            BlockPos blockPos2 = patrolEntity.world.getTopPosition(Heightmap.Type.field_13203, new BlockPos(d, blockPos.getY(), e));
             if (bl) {
                 patrolEntity.setPatrolLeader(true);
                 patrolEntity.setRandomPatrolTarget();
             }
 
-            patrolEntity.setPosition(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
-            patrolEntity.initialize(world, world.getLocalDifficulty(blockPos2), SpawnType.field_16527, null, null);
+            patrolEntity.setPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+            patrolEntity.initialize(world, world.getLocalDifficulty(blockPos), SpawnType.field_16527, null, null);
             world.spawnEntity(patrolEntity);
-        }
-    }
-
-    public static class SpawnEntry extends WeightedPicker.Entry {
-        public final EntityType<? extends PatrolEntity> entityType;
-
-        public SpawnEntry(EntityType<? extends PatrolEntity> entityType, int i) {
-            super(i);
-            this.entityType = entityType;
+            return true;
+        } else {
+            return false;
         }
     }
 }

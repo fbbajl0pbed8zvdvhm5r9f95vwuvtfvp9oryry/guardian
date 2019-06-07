@@ -153,7 +153,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
 
             if (this.exitPortalPos != null) {
                 BlockPos blockPos = this.exactTeleport ? this.exitPortalPos : this.findBestPortalExitPos();
-                entity.method_20620(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
+                entity.teleport(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
             }
 
             this.startTeleportCooldown();

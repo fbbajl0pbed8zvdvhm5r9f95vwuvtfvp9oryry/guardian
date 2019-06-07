@@ -18,13 +18,13 @@ public enum PlayerModelPart {
     private final int id;
     private final int bitFlag;
     private final String name;
-    private final Text field_7567;
+    private final Text optionName;
 
     PlayerModelPart(int i, String string) {
         this.id = i;
         this.bitFlag = 1 << i;
         this.name = string;
-        this.field_7567 = new TranslatableText("options.modelPart." + string);
+        this.optionName = new TranslatableText("options.modelPart." + string);
     }
 
     public int getBitFlag() {
@@ -35,8 +35,8 @@ public enum PlayerModelPart {
         return this.name;
     }
 
-    public Text method_7428() {
-        return this.field_7567;
+    public Text getOptionName() {
+        return this.optionName;
     }
 }
 

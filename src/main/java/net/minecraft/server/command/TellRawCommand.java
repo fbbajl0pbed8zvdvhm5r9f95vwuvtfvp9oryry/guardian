@@ -14,15 +14,18 @@ public class TellRawCommand {
                 .then(
                     CommandManager.argument("targets", EntityArgumentType.players())
                         .then(
-                            CommandManager.argument("message", TextArgumentType.create())
+                            CommandManager.argument("message", TextArgumentType.text())
                                 .executes(
                                     commandContext -> {
                                         int i = 0;
 
                                         for (ServerPlayerEntity serverPlayerEntity : EntityArgumentType.getPlayers(commandContext, "targets")) {
-                                            serverPlayerEntity.method_9203(
+                                            serverPlayerEntity.sendMessage(
                                                 Texts.parse(
-                                                    commandContext.getSource(), TextArgumentType.method_9280(commandContext, "message"), serverPlayerEntity, 0
+                                                    commandContext.getSource(),
+                                                    TextArgumentType.getTextArgument(commandContext, "message"),
+                                                    serverPlayerEntity,
+                                                    0
                                                 )
                                             );
                                             i++;

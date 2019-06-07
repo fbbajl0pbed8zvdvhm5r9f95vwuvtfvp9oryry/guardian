@@ -31,7 +31,7 @@ class RepeatedNarrator {
             );
         if (lvt2.field_19211.tryAcquire(1)) {
             NarratorManager narratorManager = NarratorManager.INSTANCE;
-            narratorManager.method_1794(MessageType.field_11735, new LiteralText(string));
+            narratorManager.onChatMessage(MessageType.field_11735, new LiteralText(string));
         }
     }
 

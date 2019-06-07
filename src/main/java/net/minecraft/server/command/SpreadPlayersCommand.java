@@ -39,7 +39,7 @@ public class SpreadPlayersCommand {
             CommandManager.literal("spreadplayers")
                 .requires(serverCommandSource -> serverCommandSource.hasPermissionLevel(2))
                 .then(
-                    CommandManager.argument("center", Vec2ArgumentType.create())
+                    CommandManager.argument("center", Vec2ArgumentType.vec2())
                         .then(
                             CommandManager.argument("spreadDistance", FloatArgumentType.floatArg(0.0F))
                                 .then(
@@ -75,7 +75,7 @@ public class SpreadPlayersCommand {
         SpreadPlayersCommand.Pile[] piles = makePiles(random, bl ? getPileCountRespectingTeams(collection) : collection.size(), d, e, h, i);
         spread(vec2f, f, serverCommandSource.getWorld(), random, d, e, h, i, piles, bl);
         double j = getMinimumDistance(collection, serverCommandSource.getWorld(), piles, bl);
-        serverCommandSource.method_9226(
+        serverCommandSource.sendFeedback(
             new TranslatableText(
                 "commands.spreadplayers.success." + (bl ? "teams" : "entities"), piles.length, vec2f.x, vec2f.y, String.format(Locale.ROOT, "%.2f", j)
             ),
@@ -187,7 +187,7 @@ public class SpreadPlayersCommand {
                 pile = piles[i++];
             }
 
-            entity.method_20620(MathHelper.floor(pile.x) + 0.5F, pile.getY(serverWorld), MathHelper.floor(pile.z) + 0.5);
+            entity.teleport(MathHelper.floor(pile.x) + 0.5F, pile.getY(serverWorld), MathHelper.floor(pile.z) + 0.5);
             double e = Double.MAX_VALUE;
 
             for (SpreadPlayersCommand.Pile pile3 : piles) {

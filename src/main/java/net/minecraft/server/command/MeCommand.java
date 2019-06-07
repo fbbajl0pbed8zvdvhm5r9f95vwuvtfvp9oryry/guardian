@@ -17,7 +17,9 @@ public class MeCommand {
                                     .getPlayerManager()
                                     .sendToAll(
                                         new TranslatableText(
-                                            "chat.type.emote", commandContext.getSource().method_9223(), StringArgumentType.getString(commandContext, "action")
+                                            "chat.type.emote",
+                                            commandContext.getSource().getDisplayName(),
+                                            StringArgumentType.getString(commandContext, "action")
                                         )
                                     );
                                 return 1;

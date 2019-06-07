@@ -326,7 +326,7 @@ public class PlayerInventory implements Inventory, Nameable {
             CrashReportSection crashReportSection = crashReport.addElement("Item being added");
             crashReportSection.add("Item ID", Item.getRawId(itemStack.getItem()));
             crashReportSection.add("Item data", itemStack.getDamage());
-            crashReportSection.add("Item name", () -> itemStack.method_7964().getString());
+            crashReportSection.add("Item name", () -> itemStack.getName().getString());
             throw new CrashException(crashReport);
         }
     }
@@ -520,7 +520,7 @@ public class PlayerInventory implements Inventory, Nameable {
     }
 
     @Override
-    public Text method_5477() {
+    public Text getName() {
         return new TranslatableText("container.inventory");
     }
 

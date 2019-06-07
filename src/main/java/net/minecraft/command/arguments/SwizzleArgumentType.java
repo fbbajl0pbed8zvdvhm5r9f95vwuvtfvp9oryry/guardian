@@ -18,7 +18,7 @@ public class SwizzleArgumentType implements ArgumentType<EnumSet<Direction.Axis>
         new TranslatableText("arguments.swizzle.invalid")
     );
 
-    public static SwizzleArgumentType create() {
+    public static SwizzleArgumentType swizzle() {
         return new SwizzleArgumentType();
     }
 

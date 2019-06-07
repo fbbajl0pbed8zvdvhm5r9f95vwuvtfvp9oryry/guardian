@@ -55,7 +55,7 @@ public class MinecartItem extends Item {
 
             AbstractMinecartEntity abstractMinecartEntity = AbstractMinecartEntity.create(world, d, e + g, f, ((MinecartItem)itemStack.getItem()).type);
             if (itemStack.hasCustomName()) {
-                abstractMinecartEntity.method_5665(itemStack.method_7964());
+                abstractMinecartEntity.setCustomName(itemStack.getName());
             }
 
             world.spawnEntity(abstractMinecartEntity);
@@ -99,7 +99,7 @@ public class MinecartItem extends Item {
                 world, blockPos.getX() + 0.5, blockPos.getY() + 0.0625 + d, blockPos.getZ() + 0.5, this.type
             );
             if (itemStack.hasCustomName()) {
-                abstractMinecartEntity.method_5665(itemStack.method_7964());
+                abstractMinecartEntity.setCustomName(itemStack.getName());
             }
 
             world.spawnEntity(abstractMinecartEntity);

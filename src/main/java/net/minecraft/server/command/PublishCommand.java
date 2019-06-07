@@ -35,7 +35,7 @@ public class PublishCommand {
             throw FAILED_EXCEPTION.create();
         }
 
-        serverCommandSource.method_9226(new TranslatableText("commands.publish.success", i), true);
+        serverCommandSource.sendFeedback(new TranslatableText("commands.publish.success", i), true);
         return i;
     }
 }

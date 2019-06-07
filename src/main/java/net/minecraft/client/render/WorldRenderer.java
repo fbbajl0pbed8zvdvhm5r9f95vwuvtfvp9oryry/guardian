@@ -1868,7 +1868,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         if (soundEvent != null) {
             MusicDiscItem musicDiscItem = MusicDiscItem.bySound(soundEvent);
             if (musicDiscItem != null) {
-                this.client.inGameHud.setRecordPlayingOverlay(musicDiscItem.method_8011().asFormattedString());
+                this.client.inGameHud.setRecordPlayingOverlay(musicDiscItem.getDescription().asFormattedString());
             }
 
             soundInstance = PositionedSoundInstance.record(soundEvent, blockPos.getX(), blockPos.getY(), blockPos.getZ());

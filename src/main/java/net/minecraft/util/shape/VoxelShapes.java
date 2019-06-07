@@ -240,7 +240,7 @@ public final class VoxelShapes {
         return d;
     }
 
-    public static double method_17945(
+    public static double calculateSoftOffset(
         Direction.Axis axis, Box box, ViewableWorld viewableWorld, double d, EntityContext entityContext, Stream<VoxelShape> stream
     ) {
         return method_17944(box, viewableWorld, d, entityContext, AxisCycleDirection.between(axis, Direction.Axis.Z), stream);

@@ -36,8 +36,8 @@ public class SignEditScreen extends Screen {
         this.sign.setEditable(false);
         this.selectionManager = new SelectionManager(
             this.minecraft,
-            () -> this.sign.method_11302(this.currentRow).getString(),
-            string -> this.sign.method_11299(this.currentRow, new LiteralText(string)),
+            () -> this.sign.getTextOnRow(this.currentRow).getString(),
+            string -> this.sign.setTextOnRow(this.currentRow, new LiteralText(string)),
             90
         );
     }
@@ -49,7 +49,7 @@ public class SignEditScreen extends Screen {
         if (clientPlayNetworkHandler != null) {
             clientPlayNetworkHandler.sendPacket(
                 new UpdateSignC2SPacket(
-                    this.sign.getPos(), this.sign.method_11302(0), this.sign.method_11302(1), this.sign.method_11302(2), this.sign.method_11302(3)
+                    this.sign.getPos(), this.sign.getTextOnRow(0), this.sign.getTextOnRow(1), this.sign.getTextOnRow(2), this.sign.getTextOnRow(3)
                 )
             );
         }
