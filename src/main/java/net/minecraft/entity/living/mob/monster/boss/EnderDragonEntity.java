@@ -42,6 +42,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.TheEndDimension;
@@ -444,7 +445,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                     BlockState blockState = this.world.getBlockState(blockPos);
                     Block block = blockState.getBlock();
                     if (!blockState.isAir() && blockState.getMaterial() != Material.FIRE) {
-                        if (this.world.getGameRules().getBoolean("mobGriefing") && !BlockTags.DRAGON_IMMUNE.contains(block)) {
+                        if (this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING) && !BlockTags.DRAGON_IMMUNE.contains(block)) {
                             bl2 = this.world.removeBlock(blockPos, false) || bl2;
                         } else {
                             bl = true;
@@ -528,7 +529,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
             this.world.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.x + f, this.y + 2.0 + g, this.z + h, 0.0, 0.0, 0.0);
         }
 
-        boolean bl = this.world.getGameRules().getBoolean("doMobLoot");
+        boolean bl = this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT);
         int i = 500;
         if (this.fight != null && !this.fight.wasPreviouslyKilled()) {
             i = 12000;

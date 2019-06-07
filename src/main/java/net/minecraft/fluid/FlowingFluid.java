@@ -60,21 +60,21 @@ public abstract class FlowingFluid extends Fluid {
                 pooledMutable.set(blockPos).move(direction);
                 FluidState fluidState2 = blockView.getFluidState(pooledMutable);
                 if (this.canFlowInto(fluidState2)) {
-                    float f = fluidState2.getHeight(blockView, pooledMutable);
+                    float f = fluidState2.m_10879879();
                     float g = 0.0F;
                     if (f == 0.0F) {
                         if (!blockView.getBlockState(pooledMutable).getMaterial().blocksMovement()) {
                             BlockPos blockPos2 = pooledMutable.down();
                             FluidState fluidState3 = blockView.getFluidState(blockPos2);
                             if (this.canFlowInto(fluidState3)) {
-                                f = fluidState3.getHeight(blockView, blockPos2);
+                                f = fluidState3.m_10879879();
                                 if (f > 0.0F) {
-                                    g = fluidState.getHeight(blockView, blockPos) - (f - 0.8888889F);
+                                    g = fluidState.m_10879879() - (f - 0.8888889F);
                                 }
                             }
                         }
                     } else if (f > 0.0F) {
-                        g = fluidState.getHeight(blockView, blockPos) - f;
+                        g = fluidState.m_10879879() - f;
                     }
 
                     if (g != 0.0F) {
@@ -467,7 +467,12 @@ public abstract class FlowingFluid extends Fluid {
 
     @Override
     public float getHeight(FluidState fluidState, BlockView blockView, BlockPos blockPos) {
-        return m_50081546(fluidState, blockView, blockPos) ? 1.0F : fluidState.getLevel() / 9.0F;
+        return m_50081546(fluidState, blockView, blockPos) ? 1.0F : fluidState.m_10879879();
+    }
+
+    @Override
+    public float m_78356736(FluidState fluidState) {
+        return fluidState.getLevel() / 9.0F;
     }
 
     @Override

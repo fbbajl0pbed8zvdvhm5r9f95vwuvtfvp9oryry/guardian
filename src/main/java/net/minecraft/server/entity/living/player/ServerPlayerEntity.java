@@ -114,6 +114,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.dimension.DimensionType;
@@ -447,7 +448,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void die(DamageSource damageSource) {
-        boolean bl = this.world.getGameRules().getBoolean("showDeathMessages");
+        boolean bl = this.world.getGameRules().getBoolean(GameRules.SHOW_DEATH_MESSAGES);
         if (bl) {
             Text text = this.getDamageTracker().getDeathMessage();
             this.networkHandler
@@ -488,7 +489,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             livingEntity.takeKillScore(this, this.score, damageSource);
             if (!this.world.isClient && livingEntity instanceof WitherEntity) {
                 boolean bl2 = false;
-                if (this.world.getGameRules().getBoolean("mobGriefing")) {
+                if (this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
                     BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
                     BlockState blockState = Blocks.WITHER_ROSE.defaultState();
                     if (this.world.getBlockState(blockPos).isAir() && blockState.canSurvive(this.world, blockPos)) {
@@ -1031,7 +1032,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.lastPortalPos = serverPlayerEntity.lastPortalPos;
             this.lastPortalOffset = serverPlayerEntity.lastPortalOffset;
             this.lastPortalFacing = serverPlayerEntity.lastPortalFacing;
-        } else if (this.world.getGameRules().getBoolean("keepInventory") || serverPlayerEntity.isSpectator()) {
+        } else if (this.world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY) || serverPlayerEntity.isSpectator()) {
             this.inventory.copy(serverPlayerEntity.inventory);
             this.xpLevel = serverPlayerEntity.xpLevel;
             this.xp = serverPlayerEntity.xp;

@@ -66,6 +66,10 @@ public abstract class Enchantment {
         return 1 + i * 10;
     }
 
+    public int m_92551733(int i) {
+        return this.getMinXpRequirement(i) + 5;
+    }
+
     public int getExtraProtection(int i, DamageSource damageSource) {
         return 0;
     }
@@ -128,9 +132,9 @@ public abstract class Enchantment {
     }
 
     public enum Rarity {
-        COMMON(30),
-        UNCOMMON(10),
-        RARE(3),
+        COMMON(10),
+        UNCOMMON(5),
+        RARE(2),
         VERY_RARE(1);
 
         private final int weight;

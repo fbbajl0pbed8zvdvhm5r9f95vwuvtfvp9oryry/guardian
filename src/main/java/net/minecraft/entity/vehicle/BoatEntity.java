@@ -40,6 +40,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
@@ -148,7 +149,7 @@ public class BoatEntity extends Entity {
         this.markDamaged();
         boolean bl = damageSource.getAttacker() instanceof PlayerEntity && ((PlayerEntity)damageSource.getAttacker()).abilities.creativeMode;
         if (bl || this.getDamage() > 40.0F) {
-            if (!bl && this.world.getGameRules().getBoolean("doEntityDrops")) {
+            if (!bl && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
                 this.dropItem(this.asItem());
             }
 
@@ -709,7 +710,7 @@ public class BoatEntity extends Entity {
                     this.takeFallDamage(this.fallDistance, 1.0F);
                     if (!this.world.isClient && !this.removed) {
                         this.remove();
-                        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+                        if (this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
                             for (int i = 0; i < 3; i++) {
                                 this.dropItem(this.getType().getMaterial());
                             }

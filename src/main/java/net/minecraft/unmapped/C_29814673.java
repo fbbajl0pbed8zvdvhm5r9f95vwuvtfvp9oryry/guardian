@@ -58,14 +58,8 @@ public class C_29814673 {
                         }
                     }
 
-                    return this.placeChestWithLoot(
-                        worldAccess,
-                        structureBox,
-                        random,
-                        new BlockPos(this.bounds.minX, mutable.getY(), this.bounds.minZ),
-                        BuiltInLootTables.BURIED_TREASURE,
-                        null
-                    );
+                    this.bounds = new StructureBox(mutable.getX(), mutable.getY(), mutable.getZ(), mutable.getX(), mutable.getY(), mutable.getZ());
+                    return this.placeChestWithLoot(worldAccess, structureBox, random, mutable, BuiltInLootTables.BURIED_TREASURE, null);
                 }
 
                 mutable.move(0, -1, 0);

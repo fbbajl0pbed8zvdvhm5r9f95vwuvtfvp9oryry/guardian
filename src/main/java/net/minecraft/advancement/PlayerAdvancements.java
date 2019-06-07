@@ -43,6 +43,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_49339849;
+import net.minecraft.world.GameRules;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -200,7 +201,9 @@ public class PlayerAdvancements {
             bl = true;
             if (!bl2 && advancementProgress.isComplete()) {
                 advancement.getRewards().grant(this.player);
-                if (advancement.getInfo() != null && advancement.getInfo().showInChat() && this.player.world.getGameRules().getBoolean("announceAdvancements")) {
+                if (advancement.getInfo() != null
+                    && advancement.getInfo().showInChat()
+                    && this.player.world.getGameRules().getBoolean(GameRules.ANNOUNCE_ADVANCEMENTS)) {
                     this.server
                         .getPlayerManager()
                         .sendSystemMessage(

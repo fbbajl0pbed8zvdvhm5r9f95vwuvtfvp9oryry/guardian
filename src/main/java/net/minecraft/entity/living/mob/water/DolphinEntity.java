@@ -64,7 +64,7 @@ public class DolphinEntity extends WaterMobEntity {
     private static final DataAttribute<BlockPos> TREASURE_POS = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.BLOCK_POS);
     private static final DataAttribute<Boolean> GOT_FISH = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> MOISTNESS = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.INTEGER);
-    private static final C_33411697 f_76813560 = new C_33411697().m_19840068(10.0).m_80974451().m_43016773();
+    private static final C_33411697 f_76813560 = new C_33411697().m_19840068(10.0).m_80974451().m_43016773().m_64308598();
     public static final Predicate<ItemEntity> ITEMS_CAN_PLAY_WITH = itemEntity -> !itemEntity.hasPickUpDelay()
         && itemEntity.isAlive()
         && itemEntity.isInWater();

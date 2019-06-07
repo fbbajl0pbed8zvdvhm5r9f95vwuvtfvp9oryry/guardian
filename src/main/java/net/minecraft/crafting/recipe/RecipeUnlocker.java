@@ -4,6 +4,7 @@ import java.util.Collections;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 public interface RecipeUnlocker {
@@ -21,7 +22,7 @@ public interface RecipeUnlocker {
     }
 
     default boolean shouldCraftRecipe(World world, ServerPlayerEntity serverPlayerEntity, Recipe<?> recipe) {
-        if (!recipe.isSpecial() && world.getGameRules().getBoolean("doLimitedCrafting") && !serverPlayerEntity.getRecipeBook().contains(recipe)) {
+        if (!recipe.isSpecial() && world.getGameRules().getBoolean(GameRules.DO_LIMITED_CRAFTING) && !serverPlayerEntity.getRecipeBook().contains(recipe)) {
             return false;
         }
 

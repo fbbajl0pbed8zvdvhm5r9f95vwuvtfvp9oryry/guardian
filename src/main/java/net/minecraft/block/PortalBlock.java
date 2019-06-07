@@ -23,6 +23,7 @@ import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
@@ -49,7 +50,7 @@ public class PortalBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (world.dimension.isNatural() && world.getGameRules().getBoolean("doMobSpawning") && random.nextInt(2000) < world.getDifficulty().getId()) {
+        if (world.dimension.isNatural() && world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING) && random.nextInt(2000) < world.getDifficulty().getId()) {
             while (world.getBlockState(blockPos).getBlock() == this) {
                 blockPos = blockPos.down();
             }

@@ -291,10 +291,6 @@ public class GLX {
         return GL.getCapabilities().OpenGL20;
     }
 
-    public static boolean m_08150427() {
-        return GL.getCapabilities().OpenGL32;
-    }
-
     public static void m_46206767(Runnable runnable) {
         GL11.glPushAttrib(270336);
 
@@ -400,7 +396,11 @@ public class GLX {
             errFramebufferIncompleteAttachment = 36054;
             errFramebufferIncompleteDrawBuffer = 36059;
             errFramebufferIncompleteReadBuffer = 36060;
-        } else if (gLCapabilities.GL_EXT_framebuffer_object) {
+        } else {
+            if (!gLCapabilities.GL_EXT_framebuffer_object) {
+                throw new IllegalStateException("The driver does not appear to support framebuffer objects");
+            }
+
             message = message + "EXT_framebuffer_object is supported.\n";
             arbExtFramebuffer = GLX.FboMode.EXT;
             f_84571442 = 36160;

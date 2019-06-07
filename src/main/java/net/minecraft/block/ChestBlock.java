@@ -81,7 +81,11 @@ public class ChestBlock extends BlockWithBlockEntity implements C_95330409 {
 
                 @Override
                 public Text getDisplayName() {
-                    return new TranslatableText("container.chestDouble");
+                    if (chestBlockEntity.m_60429993()) {
+                        return chestBlockEntity.getDisplayName();
+                    } else {
+                        return chestBlockEntity2.m_60429993() ? chestBlockEntity2.getDisplayName() : new TranslatableText("container.chestDouble");
+                    }
                 }
             };
         }

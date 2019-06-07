@@ -50,6 +50,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -231,7 +232,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         String string3 = String.format(Locale.ROOT, "%.3fs", o / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\"", string3);
         if (c_41635789.f_91382604 != null) {
-            this.getGameRules().set("announceAdvancements", c_41635789.f_91382604 ? "true" : "false", this);
+            this.getGameRules().get(GameRules.ANNOUNCE_ADVANCEMENTS).set(c_41635789.f_91382604, this);
         }
 
         if (c_41635789.f_73544628) {
@@ -571,7 +572,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public String runRconCommand(String string) {
         this.console.destroy();
-        this.getCommandHandler().run(this.console.createCommandSourceStack(), string);
+        this.executeBlocking(() -> this.getCommandHandler().run(this.console.createCommandSourceStack(), string));
         return this.console.getTextAsString();
     }
 

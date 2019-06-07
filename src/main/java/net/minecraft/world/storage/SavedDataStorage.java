@@ -35,7 +35,7 @@ public class SavedDataStorage {
     }
 
     public <T extends SavedData> T m_34885892(Supplier<T> supplier, String string) {
-        T savedData = this.load(supplier, string);
+        T savedData = this.m_08516238(supplier, string);
         if (savedData != null) {
             return savedData;
         }
@@ -46,23 +46,31 @@ public class SavedDataStorage {
     }
 
     @Nullable
-    public <T extends SavedData> T load(Supplier<T> supplier, String string) {
+    public <T extends SavedData> T m_08516238(Supplier<T> supplier, String string) {
         SavedData savedData = this.savedDataById.get(string);
-        if (savedData == null) {
-            try {
-                File file = this.m_89068753(string);
-                if (file.exists()) {
-                    savedData = supplier.get();
-                    NbtCompound nbtCompound = this.m_42778332(string, SharedConstants.m_66841122().getWorldVersion());
-                    savedData.readNbt(nbtCompound.getCompound("data"));
-                    this.savedDataById.put(string, savedData);
-                }
-            } catch (Exception exception) {
-                LOGGER.error("Error loading saved data: {}", string, exception);
-            }
+        if (savedData == null && !this.savedDataById.containsKey(string)) {
+            savedData = this.load(supplier, string);
+            this.savedDataById.put(string, savedData);
         }
 
         return (T)savedData;
+    }
+
+    @Nullable
+    private <T extends SavedData> T load(Supplier<T> supplier, String string) {
+        try {
+            File file = this.m_89068753(string);
+            if (file.exists()) {
+                T savedData = (T)supplier.get();
+                NbtCompound nbtCompound = this.m_42778332(string, SharedConstants.m_66841122().getWorldVersion());
+                savedData.readNbt(nbtCompound.getCompound("data"));
+                return savedData;
+            }
+        } catch (Exception exception) {
+            LOGGER.error("Error loading saved data: {}", string, exception);
+        }
+
+        return null;
     }
 
     public void set(SavedData savedData) {
@@ -107,7 +115,9 @@ public class SavedDataStorage {
 
     public void save() {
         for (SavedData savedData : this.savedDataById.values()) {
-            savedData.m_05088539(this.m_89068753(savedData.getId()));
+            if (savedData != null) {
+                savedData.m_05088539(this.m_89068753(savedData.getId()));
+            }
         }
     }
 }

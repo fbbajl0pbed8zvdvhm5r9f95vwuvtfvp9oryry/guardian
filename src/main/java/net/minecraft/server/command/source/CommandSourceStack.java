@@ -27,6 +27,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.GameRules;
 
 public class CommandSourceStack implements SuggestionProvider {
     public static final SimpleCommandExceptionType NOT_PLAYER_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("permissions.requires.player"));
@@ -357,7 +358,7 @@ public class CommandSourceStack implements SuggestionProvider {
 
     private void broadcastToOps(Text text) {
         Text text2 = new TranslatableText("chat.type.admin", this.getDisplayName(), text).setFormatting(Formatting.GRAY, Formatting.ITALIC);
-        if (this.server.getGameRules().getBoolean("sendCommandFeedback")) {
+        if (this.server.getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK)) {
             for (ServerPlayerEntity serverPlayerEntity : this.server.getPlayerManager().getAll()) {
                 if (serverPlayerEntity != this.source && this.server.getPlayerManager().isOp(serverPlayerEntity.getGameProfile())) {
                     serverPlayerEntity.sendMessage(text2);
@@ -365,7 +366,7 @@ public class CommandSourceStack implements SuggestionProvider {
             }
         }
 
-        if (this.source != this.server && this.server.getGameRules().getBoolean("logAdminCommands")) {
+        if (this.source != this.server && this.server.getGameRules().getBoolean(GameRules.LOG_ADMIN_COMMANDS)) {
             this.server.sendMessage(text2);
         }
     }

@@ -70,12 +70,6 @@ public class TitleScreen extends Screen {
                 new TranslatableText("title.oldgl.eol.line2").setFormatting(Formatting.RED).setFormatting(Formatting.BOLD),
                 "https://help.mojang.com/customer/portal/articles/325948?ref=game"
             );
-        } else if (!GLX.m_08150427()) {
-            this.f_45820746 = new TitleScreen.C_85795188(
-                new TranslatableText("title.oldgl.deprecation.line1"),
-                new TranslatableText("title.oldgl.deprecation.line2"),
-                "https://help.mojang.com/customer/portal/articles/325948?ref=game"
-            );
         }
     }
 

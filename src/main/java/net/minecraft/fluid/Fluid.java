@@ -87,6 +87,8 @@ public abstract class Fluid {
 
     public abstract float getHeight(FluidState fluidState, BlockView blockView, BlockPos blockPos);
 
+    public abstract float m_78356736(FluidState fluidState);
+
     protected abstract BlockState getLegacyBlockState(FluidState fluidState);
 
     public abstract boolean isSource(FluidState fluidState);

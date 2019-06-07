@@ -60,6 +60,7 @@ import net.minecraft.unmapped.C_03940885;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.border.WorldBorder;
@@ -136,7 +137,7 @@ public abstract class PlayerManager {
                 this.getMaxCount(),
                 worldData.getGeneratorType(),
                 this.viewDistance,
-                serverWorld.getGameRules().getBoolean("reducedDebugInfo")
+                serverWorld.getGameRules().getBoolean(GameRules.REDUCED_DEBUG_INFO)
             )
         );
         serverPlayNetworkHandler.sendPacket(
@@ -624,7 +625,9 @@ public abstract class PlayerManager {
         WorldBorder worldBorder = this.server.getWorld(DimensionType.OVERWORLD).getWorldBorder();
         serverPlayerEntity.networkHandler.sendPacket(new WorldBorderS2CPacket(worldBorder, WorldBorderS2CPacket.Type.INITIALIZE));
         serverPlayerEntity.networkHandler
-            .sendPacket(new WorldTimeS2CPacket(serverWorld.getTime(), serverWorld.getTimeOfDay(), serverWorld.getGameRules().getBoolean("doDaylightCycle")));
+            .sendPacket(
+                new WorldTimeS2CPacket(serverWorld.getTime(), serverWorld.getTimeOfDay(), serverWorld.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE))
+            );
         BlockPos blockPos = serverWorld.getSpawnPoint();
         serverPlayerEntity.networkHandler.sendPacket(new SpawnPointS2CPacket(blockPos));
         if (serverWorld.isRaining()) {

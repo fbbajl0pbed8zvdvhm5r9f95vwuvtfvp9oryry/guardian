@@ -13,6 +13,11 @@ public class SweepingEdgeEnchantment extends Enchantment {
     }
 
     @Override
+    public int m_92551733(int i) {
+        return this.getMinXpRequirement(i) + 15;
+    }
+
+    @Override
     public int getMaxLevel() {
         return 3;
     }

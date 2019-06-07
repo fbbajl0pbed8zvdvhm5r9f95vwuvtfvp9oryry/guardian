@@ -101,6 +101,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -402,7 +403,7 @@ public abstract class LivingEntity extends Entity {
         this.deathTicks++;
         if (this.deathTicks == 20) {
             if (!this.world.isClient
-                && (this.shouldDropXp() || this.playerHitTimer > 0 && this.isGrownUp() && this.world.getGameRules().getBoolean("doMobLoot"))) {
+                && (this.shouldDropXp() || this.playerHitTimer > 0 && this.isGrownUp() && this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT))) {
                 int i = this.getXpDrop(this.attackingPlayer);
 
                 while (i > 0) {
@@ -1114,7 +1115,7 @@ public abstract class LivingEntity extends Entity {
                 this.m_72373583(damageSource);
                 boolean bl = false;
                 if (livingEntity instanceof WitherEntity) {
-                    if (this.world.getGameRules().getBoolean("mobGriefing")) {
+                    if (this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
                         BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
                         BlockState blockState = Blocks.WITHER_ROSE.defaultState();
                         if (this.world.getBlockState(blockPos).isAir() && blockState.canSurvive(this.world, blockPos)) {
@@ -1166,7 +1167,7 @@ public abstract class LivingEntity extends Entity {
         }
 
         boolean bl = this.playerHitTimer > 0;
-        if (this.isGrownUp() && this.world.getGameRules().getBoolean("doMobLoot")) {
+        if (this.isGrownUp() && this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
             this.m_59025459(damageSource, bl);
             this.dropEquipment(damageSource, i, bl);
         }
@@ -2270,7 +2271,7 @@ public abstract class LivingEntity extends Entity {
     protected void pushAwayCollidingEntities() {
         List<Entity> list = this.world.getEntities(this, this.getShape(), EntityFilter.canBePushedBy(this));
         if (!list.isEmpty()) {
-            int i = this.world.getGameRules().getInt("maxEntityCramming");
+            int i = this.world.getGameRules().getInt(GameRules.MAX_ENTITY_CRAMMING);
             if (i > 0 && list.size() > i - 1 && this.random.nextInt(4) == 0) {
                 int j = 0;
 

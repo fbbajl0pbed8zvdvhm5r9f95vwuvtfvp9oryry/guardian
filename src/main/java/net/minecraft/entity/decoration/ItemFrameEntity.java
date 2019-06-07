@@ -25,6 +25,7 @@ import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.map.SavedMapData;
@@ -175,7 +176,7 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public void dropItemOrItemFrame(@Nullable Entity entity, boolean bl) {
-        if (!this.world.getGameRules().getBoolean("doEntityDrops")) {
+        if (!this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
             if (entity == null) {
                 this.removeItem(this.getDisplayItem());
             }

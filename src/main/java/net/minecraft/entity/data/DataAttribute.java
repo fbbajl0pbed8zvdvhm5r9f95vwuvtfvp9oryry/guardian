@@ -33,5 +33,10 @@ public class DataAttribute<T> {
     public int hashCode() {
         return this.id;
     }
+
+    @Override
+    public String toString() {
+        return "<entity data: " + this.id + ">";
+    }
 }
 

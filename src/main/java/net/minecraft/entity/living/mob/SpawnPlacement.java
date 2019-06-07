@@ -29,7 +29,7 @@ import net.minecraft.entity.living.mob.water.FishEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.unmapped.C_31453009;
 import net.minecraft.unmapped.C_45492595;
-import net.minecraft.unmapped.C_91679108;
+import net.minecraft.unmapped.C_83927892;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.WorldAccess;
@@ -95,7 +95,7 @@ public class SpawnPlacement {
         m_50993161(EntityType.OCELOT, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING, C_45492595::m_34112020);
         m_50993161(EntityType.PARROT, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING, ParrotEntity::m_69474640);
         m_50993161(EntityType.PIG, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, AnimalEntity::m_45727004);
-        m_50993161(EntityType.PILLAGER, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, C_91679108::m_35009161);
+        m_50993161(EntityType.PILLAGER, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, C_83927892::m_74902422);
         m_50993161(EntityType.POLAR_BEAR, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, PolarBearEntity::m_26746345);
         m_50993161(EntityType.RABBIT, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, RabbitEntity::m_24431778);
         m_50993161(EntityType.SHEEP, SpawnPlacement.SpawnEnvironment.ON_GROUND, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, AnimalEntity::m_45727004);

@@ -8,6 +8,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.predicate.BlockStatePredicate;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 public class EatGrassGoal extends Goal {
@@ -59,7 +60,7 @@ public class EatGrassGoal extends Goal {
         if (this.timer == 4) {
             BlockPos blockPos = new BlockPos(this.mob);
             if (IS_TALLGRASS.test(this.world.getBlockState(blockPos))) {
-                if (this.world.getGameRules().getBoolean("mobGriefing")) {
+                if (this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
                     this.world.breakBlock(blockPos, false);
                 }
 
@@ -67,7 +68,7 @@ public class EatGrassGoal extends Goal {
             } else {
                 BlockPos blockPos2 = blockPos.down();
                 if (this.world.getBlockState(blockPos2).getBlock() == Blocks.GRASS_BLOCK) {
-                    if (this.world.getGameRules().getBoolean("mobGriefing")) {
+                    if (this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
                         this.world.m_19194712(2001, blockPos2, Block.serialize(Blocks.GRASS_BLOCK.defaultState()));
                         this.world.setBlockState(blockPos2, Blocks.DIRT.defaultState(), 2);
                     }

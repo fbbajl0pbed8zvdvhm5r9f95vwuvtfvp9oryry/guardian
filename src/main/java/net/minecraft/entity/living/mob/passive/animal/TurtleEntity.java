@@ -52,6 +52,7 @@ import net.minecraft.unmapped.C_33411697;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -303,7 +304,7 @@ public class TurtleEntity extends AnimalEntity {
     @Override
     protected void onGrowUp() {
         super.onGrowUp();
-        if (!this.isBaby() && this.world.getGameRules().getBoolean("doMobLoot")) {
+        if (!this.isBaby() && this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
             this.dropItem(Items.SCUTE, 1);
         }
     }
@@ -479,7 +480,7 @@ public class TurtleEntity extends AnimalEntity {
             this.animal.resetLoveTicks();
             this.mate.resetLoveTicks();
             Random random = this.animal.getRandom();
-            if (this.world.getGameRules().getBoolean("doMobLoot")) {
+            if (this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
                 this.world.addEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, random.nextInt(7) + 1));
             }
         }

@@ -59,6 +59,11 @@ public class EmptyFluid extends Fluid {
     }
 
     @Override
+    public float m_78356736(FluidState fluidState) {
+        return 0.0F;
+    }
+
+    @Override
     protected BlockState getLegacyBlockState(FluidState fluidState) {
         return Blocks.AIR.defaultState();
     }

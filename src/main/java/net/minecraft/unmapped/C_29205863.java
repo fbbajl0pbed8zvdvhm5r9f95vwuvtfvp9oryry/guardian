@@ -59,5 +59,22 @@ public class C_29205863 {
     public int m_44636086() {
         return this.f_02825721;
     }
+
+    public int m_87302669() {
+        int i = 0;
+        if (this.f_91492167 == this.f_36756632 || this.f_91492167 == this.f_24212769) {
+            i++;
+        }
+
+        if (this.f_11935230 == this.f_37800407 || this.f_11935230 == this.f_50221177) {
+            i++;
+        }
+
+        if (this.f_02825721 == this.f_53492809 || this.f_02825721 == this.f_40847008) {
+            i++;
+        }
+
+        return i;
+    }
 }
 

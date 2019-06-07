@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
 import java.util.Map;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -51,7 +50,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -151,10 +149,6 @@ public class C_91679108 extends IllagerEntity implements C_81770888, RangedAttac
     public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
         Block block = worldView.getBlockState(blockPos.down()).getBlock();
         return block != Blocks.GRASS_BLOCK && block != Blocks.SAND ? 0.5F - worldView.getBrightness(blockPos) : 10.0F;
-    }
-
-    public static boolean m_35009161(EntityType<C_91679108> entityType, WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos, Random random) {
-        return worldAccess.getLight(LightType.BLOCK, blockPos) > 8 ? false : m_57917779(entityType, worldAccess, c_31453009, blockPos, random);
     }
 
     @Override

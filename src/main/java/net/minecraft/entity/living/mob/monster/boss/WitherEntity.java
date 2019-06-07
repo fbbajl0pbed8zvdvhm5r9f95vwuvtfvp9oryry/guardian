@@ -48,6 +48,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
@@ -242,7 +243,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         if (this.getInvulnerabilityTimer() > 0) {
             int i = this.getInvulnerabilityTimer() - 1;
             if (i <= 0) {
-                Explosion.C_95624445 c_95624445 = this.world.getGameRules().getBoolean("mobGriefing")
+                Explosion.C_95624445 c_95624445 = this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)
                     ? Explosion.C_95624445.DESTROY
                     : Explosion.C_95624445.NONE;
                 this.world.explode(this, this.x, this.y + this.getEyeHeight(), this.z, 7.0F, false, c_95624445);
@@ -312,7 +313,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
 
             if (this.blockBreakingCooldown > 0) {
                 this.blockBreakingCooldown--;
-                if (this.blockBreakingCooldown == 0 && this.world.getGameRules().getBoolean("mobGriefing")) {
+                if (this.blockBreakingCooldown == 0 && this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
                     int m = MathHelper.floor(this.y);
                     int n = MathHelper.floor(this.x);
                     int o = MathHelper.floor(this.z);

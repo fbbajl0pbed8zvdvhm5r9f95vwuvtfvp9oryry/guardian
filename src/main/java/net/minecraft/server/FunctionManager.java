@@ -18,9 +18,14 @@ import net.minecraft.resource.Resource;
 import net.minecraft.resource.SimpleResource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.server.command.function.CommandFunction;
+import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.tag.TagCollection;
+import net.minecraft.text.LiteralText;
 import net.minecraft.unmapped.C_75610005;
+import net.minecraft.util.math.Vec2f;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -53,7 +58,7 @@ public class FunctionManager implements C_75610005 {
     }
 
     public int getMaxCommandChainLength() {
-        return this.server.getGameRules().getInt("maxCommandChainLength");
+        return this.server.getGameRules().getInt(GameRules.MAX_COMMAND_CHAIN_LENGTH);
     }
 
     public Map<Identifier, CommandFunction> getFunctions() {
@@ -180,6 +185,10 @@ public class FunctionManager implements C_75610005 {
 
     public CommandSourceStack getCommandHandler() {
         return this.server.createCommandSourceStack().withPermissions(2).silent();
+    }
+
+    public CommandSourceStack m_90242354() {
+        return new CommandSourceStack(CommandSource.f_36556011, Vec3d.ZERO, Vec2f.ZERO, null, 4, "", new LiteralText(""), this.server, null);
     }
 
     public TagCollection<CommandFunction> getFunctionTags() {

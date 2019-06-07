@@ -211,6 +211,11 @@ public abstract class C_41155727 {
         return this.f_60331447.f_06519143.size();
     }
 
+    public boolean m_88599944(long l) {
+        this.f_60331447.m_97466472();
+        return this.f_60331447.f_06519143.containsKey(l);
+    }
+
     class C_08490338 extends C_84320732 {
         public C_08490338() {
             super(C_60332046.f_58123094 + 2, 16, 256);

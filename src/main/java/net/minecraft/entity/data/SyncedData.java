@@ -7,6 +7,7 @@ import io.netty.handler.codec.EncoderException;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import javax.annotation.Nullable;
@@ -251,7 +252,21 @@ public class SyncedData {
     }
 
     @Environment(EnvType.CLIENT)
-    protected <T> void updateValue(SyncedData.Entry<T> entry, SyncedData.Entry<?> entry2) {
+    private <T> void updateValue(SyncedData.Entry<T> entry, SyncedData.Entry<?> entry2) {
+        if (!Objects.equals(entry2.attribute.getSerializer(), entry.attribute.getSerializer())) {
+            throw new IllegalStateException(
+                String.format(
+                    "Invalid entity data item type for field %d on entity %s: old=%s(%s), new=%s(%s)",
+                    entry.attribute.getId(),
+                    this.entity,
+                    entry.value,
+                    entry.value.getClass(),
+                    entry2.value,
+                    entry2.value.getClass()
+                )
+            );
+        }
+
         entry.setValue((T)entry2.getValue());
     }
 

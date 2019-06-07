@@ -24,6 +24,7 @@ public class Profiler implements C_91661102 {
     private final List<String> locations = Lists.newArrayList();
     private final LongList times = new LongArrayList();
     private final Object2LongMap<String> timesByLocation = new Object2LongOpenHashMap<>();
+    private final Object2LongMap<String> f_94718793 = new Object2LongOpenHashMap<>();
     private final IntSupplier lastResetTicksSupplier;
     private final long lastResetTimeNanos;
     private final int lastResetTicks;
@@ -93,6 +94,7 @@ public class Profiler implements C_91661102 {
             this.locations.remove(this.locations.size() - 1);
             long n = l - m;
             this.timesByLocation.put(this.currentLocation, this.timesByLocation.getLong(this.currentLocation) + n);
+            this.f_94718793.put(this.currentLocation, this.f_94718793.getLong(this.currentLocation) + 1L);
             if (n > TIME_THRESHOLD) {
                 LOGGER.warn("Something's taking too long! '{}' took aprox {} ms", this.currentLocation, n / 1000000.0);
             }
@@ -116,7 +118,9 @@ public class Profiler implements C_91661102 {
 
     @Override
     public C_63290426 m_58755692() {
-        return new C_39154336(this.timesByLocation, this.lastResetTimeNanos, this.lastResetTicks, Utils.getTimeNanos(), this.lastResetTicksSupplier.getAsInt());
+        return new C_39154336(
+            this.timesByLocation, this.f_94718793, this.lastResetTimeNanos, this.lastResetTicks, Utils.getTimeNanos(), this.lastResetTicksSupplier.getAsInt()
+        );
     }
 }
 

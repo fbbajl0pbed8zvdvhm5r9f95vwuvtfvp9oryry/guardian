@@ -75,6 +75,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -337,7 +338,7 @@ public class C_39394311 extends AnimalEntity {
 
     @Override
     protected float m_86089714(C_76709098 c_76709098, C_40419101 c_40419101) {
-        return this.isBaby() ? c_40419101.f_84971353 * 0.95F : 0.4F;
+        return this.isBaby() ? c_40419101.f_84971353 * 0.85F : 0.4F;
     }
 
     public C_39394311.C_42028780 m_47712991() {
@@ -813,7 +814,7 @@ public class C_39394311 extends AnimalEntity {
                 c_39394311.setPositionAndAngles(this.animal.x, this.animal.y, this.animal.z, 0.0F, 0.0F);
                 this.world.addEntity(c_39394311);
                 this.world.doEntityEvent(this.animal, (byte)18);
-                if (this.world.getGameRules().getBoolean("doMobLoot")) {
+                if (this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
                     this.world
                         .addEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, this.animal.getRandom().nextInt(7) + 1));
                 }
@@ -1157,7 +1158,7 @@ public class C_39394311 extends AnimalEntity {
         }
 
         protected void m_81236759() {
-            if (C_39394311.this.world.getGameRules().getBoolean("mobGriefing")) {
+            if (C_39394311.this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
                 BlockState blockState = C_39394311.this.world.getBlockState(this.target);
                 if (blockState.getBlock() == Blocks.SWEET_BERRY_BUSH) {
                     int i = blockState.get(BerryBushBlock.AGE);

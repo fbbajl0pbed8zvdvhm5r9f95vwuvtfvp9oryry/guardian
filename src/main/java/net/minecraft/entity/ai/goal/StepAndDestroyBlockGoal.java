@@ -13,6 +13,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -30,7 +31,7 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
 
     @Override
     public boolean canStart() {
-        if (!this.f_14720197.world.getGameRules().getBoolean("mobGriefing")) {
+        if (!this.f_14720197.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
             return false;
         } else if (this.cooldown > 0) {
             this.cooldown--;

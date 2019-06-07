@@ -46,6 +46,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -432,7 +433,7 @@ public class EndermanEntity extends MonsterEntity {
             if (this.enderman.getCarriedBlock() != null) {
                 return false;
             } else {
-                return !this.enderman.world.getGameRules().getBoolean("mobGriefing") ? false : this.enderman.getRandom().nextInt(20) == 0;
+                return !this.enderman.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING) ? false : this.enderman.getRandom().nextInt(20) == 0;
             }
         }
 
@@ -471,7 +472,7 @@ public class EndermanEntity extends MonsterEntity {
             if (this.enderman.getCarriedBlock() == null) {
                 return false;
             } else {
-                return !this.enderman.world.getGameRules().getBoolean("mobGriefing") ? false : this.enderman.getRandom().nextInt(2000) == 0;
+                return !this.enderman.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING) ? false : this.enderman.getRandom().nextInt(2000) == 0;
             }
         }
 

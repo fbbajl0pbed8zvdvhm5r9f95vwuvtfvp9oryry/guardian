@@ -15,6 +15,11 @@ public class C_86052048 extends Enchantment {
     }
 
     @Override
+    public int m_92551733(int i) {
+        return 50;
+    }
+
+    @Override
     public int getMaxLevel() {
         return 3;
     }

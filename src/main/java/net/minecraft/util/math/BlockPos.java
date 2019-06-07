@@ -360,8 +360,16 @@ public class BlockPos extends Vec3i implements C_32694969 {
             return this.set(this.posX + i, this.posY + j, this.posZ + k);
         }
 
+        public void setX(int i) {
+            this.posX = i;
+        }
+
         public void setY(int i) {
             this.posY = i;
+        }
+
+        public void setZ(int i) {
+            this.posZ = i;
         }
 
         @Override

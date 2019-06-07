@@ -155,6 +155,10 @@ public class Utils {
         return runtimeMXBean.getInputArguments().stream().filter(string -> string.startsWith("-X"));
     }
 
+    public static <T> T m_03683515(List<T> list) {
+        return list.get(list.size() - 1);
+    }
+
     public static <T> T findNext(Iterable<T> iterable, @Nullable T object) {
         Iterator<T> iterator = iterable.iterator();
         T object2 = iterator.next();

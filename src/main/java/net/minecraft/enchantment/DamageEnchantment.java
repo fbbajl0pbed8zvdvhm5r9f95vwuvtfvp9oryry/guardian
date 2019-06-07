@@ -27,6 +27,11 @@ public class DamageEnchantment extends Enchantment {
     }
 
     @Override
+    public int m_92551733(int i) {
+        return this.getMinXpRequirement(i) + MAX_XP[this.target];
+    }
+
+    @Override
     public int getMaxLevel() {
         return 5;
     }

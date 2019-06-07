@@ -99,6 +99,7 @@ import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
@@ -204,7 +205,7 @@ public class ServerWorld extends World {
         c_74621486.swap("weather");
         boolean bl = this.isRaining();
         if (this.dimension.hasSkyLight()) {
-            if (this.getGameRules().getBoolean("doWeatherCycle")) {
+            if (this.getGameRules().getBoolean(GameRules.DO_WEATHER_CYCLE)) {
                 int i = this.data.getClearWeatherTime();
                 int j = this.data.getThunderTime();
                 int k = this.data.getRainTime();
@@ -289,13 +290,13 @@ public class ServerWorld extends World {
         if (this.allPlayersSleeping
             && this.f_60048031.stream().noneMatch(serverPlayerEntity -> !serverPlayerEntity.isSpectator() && !serverPlayerEntity.isSleepingLongEnough())) {
             this.allPlayersSleeping = false;
-            if (this.getGameRules().getBoolean("doDaylightCycle")) {
+            if (this.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)) {
                 long l = this.data.getTimeOfDay() + 24000L;
                 this.setTimeOfDay(l - l % 24000L);
             }
 
             this.f_60048031.stream().filter(LivingEntity::isSleeping).forEach(serverPlayerEntity -> serverPlayerEntity.wakeUp(false, false, true));
-            if (this.getGameRules().getBoolean("doWeatherCycle")) {
+            if (this.getGameRules().getBoolean(GameRules.DO_WEATHER_CYCLE)) {
                 this.clearWeather();
             }
         }
@@ -409,7 +410,7 @@ public class ServerWorld extends World {
             BlockPos blockPos = this.m_94028793(this.m_55996492(j, 0, k, 15));
             if (this.isRaining(blockPos)) {
                 LocalDifficulty localDifficulty = this.getLocalDifficulty(blockPos);
-                boolean bl2 = this.getGameRules().getBoolean("doMobSpawning") && this.random.nextDouble() < localDifficulty.get() * 0.01;
+                boolean bl2 = this.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING) && this.random.nextDouble() < localDifficulty.get() * 0.01;
                 if (bl2) {
                     SkeletonHorseEntity skeletonHorseEntity = EntityType.SKELETON_HORSE.create(this);
                     skeletonHorseEntity.setIsTrap(true);
@@ -1225,7 +1226,7 @@ public class ServerWorld extends World {
     @Nullable
     @Override
     public SavedMapData m_60370760(String string) {
-        return this.getServer().getWorld(DimensionType.OVERWORLD).m_56962503().load(() -> new SavedMapData(string), string);
+        return this.getServer().getWorld(DimensionType.OVERWORLD).m_56962503().m_08516238(() -> new SavedMapData(string), string);
     }
 
     @Override
@@ -1247,7 +1248,7 @@ public class ServerWorld extends World {
     }
 
     public LongSet m_52868788() {
-        SavedForcedChunkData savedForcedChunkData = this.m_56962503().load(SavedForcedChunkData::new, "chunks");
+        SavedForcedChunkData savedForcedChunkData = this.m_56962503().m_08516238(SavedForcedChunkData::new, "chunks");
         return savedForcedChunkData != null ? LongSets.unmodifiable(savedForcedChunkData.getForcedChunks()) : LongSets.EMPTY_SET;
     }
 

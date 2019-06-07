@@ -52,6 +52,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     @Override
     public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
         this.settings.setBox(structureBox);
+        this.bounds = this.template.m_66345204(this.settings, this.pos);
         if (this.template.place(worldAccess, this.pos, this.settings, 2)) {
             for (StructureTemplate.StructureBlock structureBlock : this.template.m_31198703(this.pos, this.settings, Blocks.STRUCTURE_BLOCK)) {
                 if (structureBlock.nbt != null) {

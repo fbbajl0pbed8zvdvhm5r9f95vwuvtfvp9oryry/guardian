@@ -4,6 +4,7 @@ import java.util.function.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameRules;
 
 public class BreakDoorGoal extends AbstractDoorInteractGoal {
     private final Predicate<Difficulty> f_10505168;
@@ -30,7 +31,9 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
         if (!super.canStart()) {
             return false;
         } else {
-            return !this.mob.world.getGameRules().getBoolean("mobGriefing") ? false : this.m_55976627(this.mob.world.getDifficulty()) && !this.m_98408320();
+            return !this.mob.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)
+                ? false
+                : this.m_55976627(this.mob.world.getDifficulty()) && !this.m_98408320();
         }
     }
 

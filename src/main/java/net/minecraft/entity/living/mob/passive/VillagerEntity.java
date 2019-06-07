@@ -67,6 +67,7 @@ import net.minecraft.unmapped.C_48784713;
 import net.minecraft.unmapped.C_49935367;
 import net.minecraft.unmapped.C_51222497;
 import net.minecraft.unmapped.C_56505508;
+import net.minecraft.unmapped.C_56668520;
 import net.minecraft.unmapped.C_58640458;
 import net.minecraft.unmapped.C_63389796;
 import net.minecraft.unmapped.C_64984079;
@@ -82,6 +83,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
 
@@ -121,10 +123,11 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         C_72847347.HURT_BY_ENTITY,
         C_72847347.NEAREST_HOSTILE,
         C_72847347.SECONDARY_JOB_SITE,
-        C_72847347.GOLEM_SPAWN_CONDITIONS,
         C_72847347.HIDING_PLACE,
         C_72847347.HEARD_BELL_TIME,
         C_72847347.CANT_REACH_WALK_TARGET_SINCE,
+        C_72847347.LAST_SLEPT,
+        C_72847347.LAST_WORKED_AT_POI,
         C_72847347.GOLEM_LAST_SEEN_TIME
     );
     private static final ImmutableList<C_42064137<? extends C_49935367<? super VillagerEntity>>> f_40805822 = ImmutableList.of(
@@ -251,6 +254,10 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
             if (c_08779115 != null && c_08779115.m_91540410() && !c_08779115.m_28392676()) {
                 this.world.doEntityEvent(this, (byte)42);
             }
+        }
+
+        if (!this.f_97351903.m_82945195(C_72847347.JOB_SITE).isPresent() && this.m_19893999()) {
+            this.m_29193269();
         }
 
         super.mobAiTick();
@@ -503,6 +510,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         this.m_68296443(C_72847347.HOME);
         this.m_68296443(C_72847347.JOB_SITE);
         this.m_68296443(C_72847347.MEETING_POINT);
+        this.m_29193269();
         super.die(damageSource);
     }
 
@@ -517,6 +525,13 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
                     .forEach(livingEntity -> serverWorld.m_13262732(C_29700699.VILLAGER_KILLED, entity, (C_34806117)livingEntity));
             }
         }
+    }
+
+    @Nullable
+    @Override
+    public Entity changeDimension(DimensionType dimensionType) {
+        this.m_29193269();
+        return super.changeDimension(dimensionType);
     }
 
     public void m_68296443(C_72847347<C_64984079> c_72847347) {
@@ -751,7 +766,7 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
             this.f_26686061.m_21250944(villagerEntity.f_26686061, this.random, 10);
             this.f_00488915 = l;
             villagerEntity.f_00488915 = l;
-            this.m_94529002(l, 5, false);
+            this.m_94529002(l, 5);
         }
     }
 
@@ -765,16 +780,11 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
         }
     }
 
-    public void m_94529002(long l, int i, boolean bl) {
-        if (!bl || !this.m_58766463(l) || this.m_57876953(l)) {
+    public void m_94529002(long l, int i) {
+        if (this.m_57876953(l)) {
             Box box = this.getShape().grown(10.0, 10.0, 10.0);
             List<VillagerEntity> list = this.world.m_64906942(VillagerEntity.class, box);
-            List<VillagerEntity> list2 = list.stream()
-                .filter(
-                    villagerEntity -> villagerEntity.m_57876953(l) || villagerEntity.m_14073201().m_84743287(C_39532271.PANIC) && !villagerEntity.m_58766463(l)
-                )
-                .limit(5L)
-                .collect(Collectors.toList());
+            List<VillagerEntity> list2 = list.stream().filter(villagerEntity -> villagerEntity.m_57876953(l)).limit(5L).collect(Collectors.toList());
             if (list2.size() >= i) {
                 IronGolemEntity ironGolemEntity = this.m_85143109();
                 if (ironGolemEntity != null) {
@@ -800,15 +810,10 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
 
     public boolean m_57876953(long l) {
         C_56505508 c_56505508 = this.m_18826860();
-        if (c_56505508.m_90064816() != C_12106340.NONE && c_56505508.m_90064816() != C_12106340.NITWIT) {
-            Optional<VillagerEntity.C_38894168> optional = this.m_14073201().m_82945195(C_72847347.GOLEM_SPAWN_CONDITIONS);
-            if (!optional.isPresent()) {
-                return false;
-            } else {
-                return !optional.get().m_58766636(l) ? false : !this.m_58766463(l);
-            }
-        } else {
+        if (c_56505508.m_90064816() == C_12106340.NONE || c_56505508.m_90064816() == C_12106340.NITWIT) {
             return false;
+        } else {
+            return !this.m_27869853(this.world.getTime()) ? false : !this.m_58766463(l);
         }
     }
 
@@ -880,31 +885,13 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
     @Override
     public void startSleeping(BlockPos blockPos) {
         super.startSleeping(blockPos);
-        VillagerEntity.C_38894168 c_38894168 = this.m_14073201().m_82945195(C_72847347.GOLEM_SPAWN_CONDITIONS).orElseGet(VillagerEntity.C_38894168::new);
-        c_38894168.m_71968500(this.world.getTime());
-        this.f_97351903.m_67864849(C_72847347.GOLEM_SPAWN_CONDITIONS, c_38894168);
+        this.f_97351903.m_67864849(C_72847347.LAST_SLEPT, C_56668520.m_03540289(this.world.getTime()));
     }
 
-    public static final class C_38894168 {
-        private long f_23393526;
-        private long f_20562838;
-
-        public void m_42529433(long l) {
-            this.f_23393526 = l;
-        }
-
-        public void m_71968500(long l) {
-            this.f_20562838 = l;
-        }
-
-        private boolean m_58766636(long l) {
-            return l - this.f_20562838 < 24000L && l - this.f_23393526 < 36000L;
-        }
-
-        @Override
-        public String toString() {
-            return "lastWorked: " + this.f_23393526 + ", lastSlept: " + this.f_20562838;
-        }
+    private boolean m_27869853(long l) {
+        Optional<C_56668520> optional = this.f_97351903.m_82945195(C_72847347.LAST_SLEPT);
+        Optional<C_56668520> optional2 = this.f_97351903.m_82945195(C_72847347.LAST_WORKED_AT_POI);
+        return optional.isPresent() && optional2.isPresent() ? l - optional.get().m_45096073() < 24000L && l - optional2.get().m_45096073() < 36000L : false;
     }
 }
 

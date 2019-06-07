@@ -43,6 +43,10 @@ public interface FluidState extends State<FluidState> {
         return this.getFluid().getHeight(this, blockView, blockPos);
     }
 
+    default float m_10879879() {
+        return this.getFluid().m_78356736(this);
+    }
+
     default int getLevel() {
         return this.getFluid().getLevel(this);
     }

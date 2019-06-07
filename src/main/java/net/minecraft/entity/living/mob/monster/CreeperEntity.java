@@ -31,6 +31,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_45492595;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
@@ -226,7 +227,9 @@ public class CreeperEntity extends MonsterEntity {
 
     private void explode() {
         if (!this.world.isClient) {
-            Explosion.C_95624445 c_95624445 = this.world.getGameRules().getBoolean("mobGriefing") ? Explosion.C_95624445.DESTROY : Explosion.C_95624445.NONE;
+            Explosion.C_95624445 c_95624445 = this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)
+                ? Explosion.C_95624445.DESTROY
+                : Explosion.C_95624445.NONE;
             float f = this.isCharged() ? 2.0F : 1.0F;
             this.dead = true;
             this.world.explode(this, this.x, this.y, this.z, this.explosionRadius * f, c_95624445);

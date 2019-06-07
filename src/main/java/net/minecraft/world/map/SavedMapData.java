@@ -60,7 +60,13 @@ public class SavedMapData extends SavedData {
 
     @Override
     public void readNbt(NbtCompound nbtCompound) {
-        this.dimension = DimensionType.byId(nbtCompound.getInt("dimension"));
+        int i = nbtCompound.getInt("dimension");
+        DimensionType dimensionType = DimensionType.byId(i);
+        if (dimensionType == null) {
+            throw new IllegalArgumentException("Invalid map dimension: " + i);
+        }
+
+        this.dimension = dimensionType;
         this.centerX = nbtCompound.getInt("xCenter");
         this.centerZ = nbtCompound.getInt("zCenter");
         this.scale = (byte)MathHelper.clamp(nbtCompound.getByte("scale"), 0, 4);
@@ -74,16 +80,16 @@ public class SavedMapData extends SavedData {
 
         NbtList nbtList = nbtCompound.getList("banners", 10);
 
-        for (int i = 0; i < nbtList.size(); i++) {
-            MapBanner mapBanner = MapBanner.fromNbt(nbtList.getCompound(i));
+        for (int j = 0; j < nbtList.size(); j++) {
+            MapBanner mapBanner = MapBanner.fromNbt(nbtList.getCompound(j));
             this.banners.put(mapBanner.getKey(), mapBanner);
             this.addDecoration(mapBanner.getType(), null, mapBanner.getKey(), mapBanner.getPos().getX(), mapBanner.getPos().getZ(), 180.0, mapBanner.getName());
         }
 
         NbtList nbtList2 = nbtCompound.getList("frames", 10);
 
-        for (int j = 0; j < nbtList2.size(); j++) {
-            MapFrame mapFrame = MapFrame.fromNbt(nbtList2.getCompound(j));
+        for (int k = 0; k < nbtList2.size(); k++) {
+            MapFrame mapFrame = MapFrame.fromNbt(nbtList2.getCompound(k));
             this.frames.put(mapFrame.getKey(), mapFrame);
             this.addDecoration(
                 MapDecoration.Type.FRAME, null, "frame-" + mapFrame.getId(), mapFrame.getPos().getX(), mapFrame.getPos().getZ(), mapFrame.getRotation(), null

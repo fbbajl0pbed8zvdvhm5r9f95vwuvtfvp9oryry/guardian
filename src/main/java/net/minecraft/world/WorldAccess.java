@@ -16,6 +16,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.unmapped.C_97772630;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.tick.TickList;
@@ -75,8 +76,8 @@ public interface WorldAccess extends EntityView, WorldView, C_97772630 {
     }
 
     @Override
-    default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, VoxelShape voxelShape, Set<Entity> set) {
-        return EntityView.super.getEntityCollisions(entity, voxelShape, set);
+    default Stream<VoxelShape> m_73815603(@Nullable Entity entity, Box box, Set<Entity> set) {
+        return EntityView.super.m_73815603(entity, box, set);
     }
 
     @Override

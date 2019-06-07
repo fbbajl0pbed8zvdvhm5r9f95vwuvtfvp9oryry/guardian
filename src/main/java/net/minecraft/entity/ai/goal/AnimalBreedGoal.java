@@ -10,6 +10,7 @@ import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.unmapped.C_33411697;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 public class AnimalBreedGoal extends Goal {
@@ -101,7 +102,7 @@ public class AnimalBreedGoal extends Goal {
             passiveEntity.setPositionAndAngles(this.animal.x, this.animal.y, this.animal.z, 0.0F, 0.0F);
             this.world.addEntity(passiveEntity);
             this.world.doEntityEvent(this.animal, (byte)18);
-            if (this.world.getGameRules().getBoolean("doMobLoot")) {
+            if (this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
                 this.world.addEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, this.animal.getRandom().nextInt(7) + 1));
             }
         }

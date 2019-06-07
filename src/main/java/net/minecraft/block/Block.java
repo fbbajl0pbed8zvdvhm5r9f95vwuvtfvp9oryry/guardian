@@ -64,6 +64,7 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.world.BlockBiomeView;
 import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -576,7 +577,7 @@ public class Block implements ItemLike {
     }
 
     public static void dropItem(World world, BlockPos blockPos, ItemStack itemStack) {
-        if (!world.isClient && !itemStack.isEmpty() && world.getGameRules().getBoolean("doTileDrops")) {
+        if (!world.isClient && !itemStack.isEmpty() && world.getGameRules().getBoolean(GameRules.DO_TILE_DROPS)) {
             float f = 0.5F;
             double d = world.random.nextFloat() * 0.5F + 0.25;
             double e = world.random.nextFloat() * 0.5F + 0.25;
@@ -588,7 +589,7 @@ public class Block implements ItemLike {
     }
 
     protected void dropXp(World world, BlockPos blockPos, int i) {
-        if (!world.isClient && world.getGameRules().getBoolean("doTileDrops")) {
+        if (!world.isClient && world.getGameRules().getBoolean(GameRules.DO_TILE_DROPS)) {
             while (i > 0) {
                 int j = ExperienceOrbEntity.roundSize(i);
                 i -= j;

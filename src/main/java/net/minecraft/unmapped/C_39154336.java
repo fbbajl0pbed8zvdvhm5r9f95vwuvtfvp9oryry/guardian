@@ -1,6 +1,7 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
@@ -10,6 +11,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.util.Utils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -18,53 +20,62 @@ import org.apache.logging.log4j.Logger;
 public class C_39154336 implements C_63290426 {
     private static final Logger f_28932394 = LogManager.getLogger();
     private final Map<String, Long> f_76652646;
+    private final Map<String, Long> f_24148486;
     private final long f_17567422;
     private final int f_01271666;
     private final long f_86865331;
     private final int f_05638642;
+    private final int f_83860223;
 
-    public C_39154336(Map<String, Long> map, long l, int i, long m, int j) {
+    public C_39154336(Map<String, Long> map, Map<String, Long> map2, long l, int i, long m, int j) {
         this.f_76652646 = map;
+        this.f_24148486 = map2;
         this.f_17567422 = l;
         this.f_01271666 = i;
         this.f_86865331 = m;
         this.f_05638642 = j;
+        this.f_83860223 = j - i;
     }
 
     @Override
     public List<C_85689233> m_83593755(String string) {
         String string2 = string;
         long l = this.f_76652646.containsKey("root") ? this.f_76652646.get("root") : 0L;
-        long m = this.f_76652646.containsKey(string) ? this.f_76652646.get(string) : -1L;
+        long m = this.f_76652646.getOrDefault(string, -1L);
+        long n = this.f_24148486.getOrDefault(string, 0L);
         List<C_85689233> list = Lists.newArrayList();
         if (!string.isEmpty()) {
             string = string + ".";
         }
 
-        long n = 0L;
+        long o = 0L;
 
         for (String string3 : this.f_76652646.keySet()) {
             if (string3.length() > string.length() && string3.startsWith(string) && string3.indexOf(".", string.length() + 1) < 0) {
-                n += this.f_76652646.get(string3);
+                o += this.f_76652646.get(string3);
             }
         }
 
-        float f = (float)n;
-        if (n < m) {
-            n = m;
+        float f = (float)o;
+        if (o < m) {
+            o = m;
         }
 
-        if (l < n) {
-            l = n;
+        if (l < o) {
+            l = o;
         }
 
-        for (String string4 : this.f_76652646.keySet()) {
+        Set<String> set = Sets.newHashSet(this.f_76652646.keySet());
+        set.addAll(this.f_24148486.keySet());
+
+        for (String string4 : set) {
             if (string4.length() > string.length() && string4.startsWith(string) && string4.indexOf(".", string.length() + 1) < 0) {
-                long o = this.f_76652646.get(string4);
-                double d = o * 100.0 / n;
-                double e = o * 100.0 / l;
+                long p = this.f_76652646.getOrDefault(string4, 0L);
+                double d = p * 100.0 / o;
+                double e = p * 100.0 / l;
                 String string5 = string4.substring(string.length());
-                list.add(new C_85689233(string5, d, e));
+                long q = this.f_24148486.getOrDefault(string4, 0L);
+                list.add(new C_85689233(string5, d, e, q));
             }
         }
 
@@ -72,12 +83,12 @@ public class C_39154336 implements C_63290426 {
             this.f_76652646.put(string6, this.f_76652646.get(string6) * 999L / 1000L);
         }
 
-        if ((float)n > f) {
-            list.add(new C_85689233("unspecified", ((float)n - f) * 100.0 / n, ((float)n - f) * 100.0 / l));
+        if ((float)o > f) {
+            list.add(new C_85689233("unspecified", ((float)o - f) * 100.0 / o, ((float)o - f) * 100.0 / l, n));
         }
 
         Collections.sort(list);
-        list.add(0, new C_85689233(string2, 100.0, n * 100.0 / l));
+        list.add(0, new C_85689233(string2, 100.0, o * 100.0 / l, n));
         return list;
     }
 
@@ -156,6 +167,11 @@ public class C_39154336 implements C_63290426 {
                 }
 
                 stringBuilder.append(c_85689233.f_40174212)
+                    .append('(')
+                    .append(c_85689233.f_89995822)
+                    .append('/')
+                    .append(String.format(Locale.ROOT, "%.0f", (float)c_85689233.f_89995822 / this.f_83860223))
+                    .append(')')
                     .append(" - ")
                     .append(String.format(Locale.ROOT, "%.2f", c_85689233.f_72924365))
                     .append("%/")
@@ -195,6 +211,11 @@ public class C_39154336 implements C_63290426 {
         } catch (Throwable throwable) {
             return "Witty comment unavailable :(";
         }
+    }
+
+    @Override
+    public int m_99509726() {
+        return this.f_83860223;
     }
 }
 

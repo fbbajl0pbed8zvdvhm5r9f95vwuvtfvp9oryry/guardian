@@ -62,6 +62,7 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -481,7 +482,7 @@ public abstract class MobEntity extends LivingEntity {
     public void mobTick() {
         super.mobTick();
         this.world.m_29372137().push("looting");
-        if (!this.world.isClient && this.canPickupLoot() && this.isAlive() && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
+        if (!this.world.isClient && this.canPickupLoot() && this.isAlive() && !this.dead && this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
             for (ItemEntity itemEntity : this.world.m_64906942(ItemEntity.class, this.getShape().grown(1.0, 0.0, 1.0))) {
                 if (!itemEntity.removed && !itemEntity.getItem().isEmpty() && !itemEntity.hasPickUpDelay()) {
                     this.updateInventory(itemEntity);

@@ -61,7 +61,7 @@ public class CommandFunction {
                     ParseResults<CommandSourceStack> parseResults = functionManager.getServer()
                         .getCommandHandler()
                         .getDispatcher()
-                        .parse(stringReader, functionManager.getCommandHandler());
+                        .parse(stringReader, functionManager.m_90242354());
                     if (parseResults.getReader().canRead()) {
                         if (parseResults.getExceptions().size() == 1) {
                             throw (CommandSyntaxException)parseResults.getExceptions().values().iterator().next();

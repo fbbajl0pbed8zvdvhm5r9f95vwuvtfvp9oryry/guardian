@@ -14,6 +14,7 @@ import net.minecraft.inventory.menu.HopperMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 public class HopperMinecartEntity extends InventoryMinecartEntity implements Hopper {
@@ -122,7 +123,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     @Override
     public void dropItems(DamageSource damageSource) {
         super.dropItems(damageSource);
-        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+        if (this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
             this.dropItem(Blocks.HOPPER);
         }
     }

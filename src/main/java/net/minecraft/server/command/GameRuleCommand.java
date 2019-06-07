@@ -3,7 +3,6 @@ package net.minecraft.server.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import java.util.Map.Entry;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
@@ -11,36 +10,35 @@ import net.minecraft.world.GameRules;
 
 public class GameRuleCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = CommandManager.literal("gamerule")
+        final LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = CommandManager.literal("gamerule")
             .requires(commandSourceStack -> commandSourceStack.hasPermissions(2));
-
-        for (Entry<String, GameRules.GameRule> entry : GameRules.getAll().entrySet()) {
-            literalArgumentBuilder.then(
-                CommandManager.literal(entry.getKey())
-                    .executes(commandContext -> query(commandContext.getSource(), entry.getKey()))
-                    .then(
-                        entry.getValue()
-                            .getType()
-                            .argument("value")
-                            .executes(commandContext -> set(commandContext.getSource(), entry.getKey(), commandContext))
-                    )
-            );
-        }
-
+        GameRules.visit(
+            new GameRules.Visitor() {
+                @Override
+                public <T extends GameRules.Value<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type) {
+                    literalArgumentBuilder.then(
+                        CommandManager.literal(key.getName())
+                            .executes(commandContext -> GameRuleCommand.query(commandContext.getSource(), key))
+                            .then(type.argument("value").executes(commandContext -> GameRuleCommand.set(commandContext, key)))
+                    );
+                }
+            }
+        );
         commandDispatcher.register(literalArgumentBuilder);
     }
 
-    private static int set(CommandSourceStack commandSourceStack, String string, CommandContext<CommandSourceStack> commandContext) {
-        GameRules.Value value = commandSourceStack.getServer().getGameRules().getValue(string);
-        value.getType().set(commandContext, "value", value);
-        commandSourceStack.sendSuccess(new TranslatableText("commands.gamerule.set", string, value.get()), true);
-        return value.getInt();
+    private static <T extends GameRules.Value<T>> int set(CommandContext<CommandSourceStack> commandContext, GameRules.Key<T> key) {
+        CommandSourceStack commandSourceStack = commandContext.getSource();
+        T value = commandSourceStack.getServer().getGameRules().get(key);
+        value.setAndNotify(commandContext, "value");
+        commandSourceStack.sendSuccess(new TranslatableText("commands.gamerule.set", key.getName(), value.toString()), true);
+        return value.getCommandResult();
     }
 
-    private static int query(CommandSourceStack commandSourceStack, String string) {
-        GameRules.Value value = commandSourceStack.getServer().getGameRules().getValue(string);
-        commandSourceStack.sendSuccess(new TranslatableText("commands.gamerule.query", string, value.get()), false);
-        return value.getInt();
+    private static <T extends GameRules.Value<T>> int query(CommandSourceStack commandSourceStack, GameRules.Key<T> key) {
+        T value = commandSourceStack.getServer().getGameRules().get(key);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.gamerule.query", key.getName(), value.toString()), false);
+        return value.getCommandResult();
     }
 }
 

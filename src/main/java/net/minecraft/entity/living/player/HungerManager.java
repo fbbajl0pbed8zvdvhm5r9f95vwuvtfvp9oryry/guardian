@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.unmapped.C_98660750;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameRules;
 
 public class HungerManager {
     private int foodLevel = 20;
@@ -44,7 +45,7 @@ public class HungerManager {
             }
         }
 
-        boolean bl = playerEntity.world.getGameRules().getBoolean("naturalRegeneration");
+        boolean bl = playerEntity.world.getGameRules().getBoolean(GameRules.NATURAL_REGENERATION);
         if (bl && this.saturationLevel > 0.0F && playerEntity.needsHealing() && this.foodLevel >= 20) {
             this.starvationTimer++;
             if (this.starvationTimer >= 10) {

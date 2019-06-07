@@ -25,6 +25,7 @@ import net.minecraft.unmapped.C_40419101;
 import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -155,7 +156,7 @@ public class SilverfishEntity extends MonsterEntity {
             }
 
             Random random = this.entity.getRandom();
-            if (this.entity.world.getGameRules().getBoolean("mobGriefing") && random.nextInt(10) == 0) {
+            if (this.entity.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING) && random.nextInt(10) == 0) {
                 this.dir = Direction.pick(random);
                 BlockPos blockPos = new BlockPos(this.entity.x, this.entity.y + 0.5, this.entity.z).offset(this.dir);
                 BlockState blockState = this.entity.world.getBlockState(blockPos);
@@ -225,7 +226,7 @@ public class SilverfishEntity extends MonsterEntity {
                             BlockState blockState = world.getBlockState(blockPos2);
                             Block block = blockState.getBlock();
                             if (block instanceof InfestedBlock) {
-                                if (world.getGameRules().getBoolean("mobGriefing")) {
+                                if (world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
                                     world.breakBlock(blockPos2, true);
                                 } else {
                                     world.setBlockState(blockPos2, ((InfestedBlock)block).getHost().defaultState(), 3);

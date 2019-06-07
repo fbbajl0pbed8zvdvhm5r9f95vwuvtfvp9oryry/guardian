@@ -34,6 +34,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockHitResult;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -173,10 +174,10 @@ public class FallingBlockEntity extends Entity {
                                             blockEntity.markDirty();
                                         }
                                     }
-                                } else if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
+                                } else if (this.dropping && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
                                     this.dropItem(block);
                                 }
-                            } else if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
+                            } else if (this.dropping && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
                                 this.dropItem(block);
                             }
                         } else if (block instanceof FallingBlock) {
@@ -184,7 +185,7 @@ public class FallingBlockEntity extends Entity {
                         }
                     }
                 } else if (!this.world.isClient && (this.fallingTicks > 100 && (blockPos2.getY() < 1 || blockPos2.getY() > 256) || this.fallingTicks > 600)) {
-                    if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
+                    if (this.dropping && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
                         this.dropItem(block);
                     }
 

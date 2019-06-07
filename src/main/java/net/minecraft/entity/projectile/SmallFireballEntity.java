@@ -10,6 +10,7 @@ import net.minecraft.unmapped.C_44029030;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockHitResult;
 import net.minecraft.world.EntityHitResult;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -38,7 +39,7 @@ public class SmallFireballEntity extends C_44029030 {
                         this.damageEntity(this.shooter, entity);
                     }
                 }
-            } else if (this.shooter == null || !(this.shooter instanceof MobEntity) || this.world.getGameRules().getBoolean("mobGriefing")) {
+            } else if (this.shooter == null || !(this.shooter instanceof MobEntity) || this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
                 BlockHitResult blockHitResult = (BlockHitResult)hitResult;
                 BlockPos blockPos = blockHitResult.getPos().offset(blockHitResult.getFace());
                 if (this.world.isAir(blockPos)) {

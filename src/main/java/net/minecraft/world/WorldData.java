@@ -50,7 +50,6 @@ public class WorldData {
     private final int playerDataVersion;
     private boolean upgradedPlayerData;
     private NbtCompound playerData;
-    private int dimension;
     private String name;
     private int version;
     private int clearWeatherTime;
@@ -414,7 +413,6 @@ public class WorldData {
                 this.playerData = NbtUtils.fix(this.dataFixer, C_49339849.PLAYER, this.playerData, this.playerDataVersion);
             }
 
-            this.dimension = this.playerData.getInt("Dimension");
             this.upgradedPlayerData = true;
         }
     }
@@ -422,12 +420,6 @@ public class WorldData {
     public NbtCompound getPlayerData() {
         this.upgradePlayerData();
         return this.playerData;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getDimension() {
-        this.upgradePlayerData();
-        return this.dimension;
     }
 
     @Environment(EnvType.CLIENT)
@@ -673,7 +665,8 @@ public class WorldData {
     }
 
     public void populateCrashReport(CrashReportCategory crashReportCategory) {
-        crashReportCategory.add("Level seed", () -> String.valueOf(this.getSeed()));
+        crashReportCategory.add("Level name", () -> this.name);
+        crashReportCategory.add("Level seed", () -> String.valueOf(this.seed));
         crashReportCategory.add(
             "Level generator",
             () -> String.format(
@@ -687,7 +680,6 @@ public class WorldData {
         crashReportCategory.add("Level generator options", () -> this.generatorOptions.toString());
         crashReportCategory.add("Level spawn location", () -> CrashReportCategory.formatPosition(this.spawnX, this.spawnY, this.spawnZ));
         crashReportCategory.add("Level time", () -> String.format("%d game time, %d day time", this.time, this.timeOfDay));
-        crashReportCategory.add("Level dimension", () -> String.valueOf(this.dimension));
         crashReportCategory.add("Level storage version", () -> {
             String string = "Unknown?";
 

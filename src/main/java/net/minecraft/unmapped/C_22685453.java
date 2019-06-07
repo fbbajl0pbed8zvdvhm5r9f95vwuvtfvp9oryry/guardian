@@ -38,6 +38,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -147,7 +148,7 @@ public class C_22685453 extends C_53420757 {
                 this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(MathHelper.m_23874002(0.1, e, d));
             }
 
-            if (this.collidingHorizontally && this.world.getGameRules().getBoolean("mobGriefing")) {
+            if (this.collidingHorizontally && this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
                 boolean bl = false;
                 Box box = this.getShape().expand(0.2);
 

@@ -1,6 +1,7 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
@@ -12,8 +13,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
-import it.unimi.dsi.fastutil.objects.ObjectBidirectionalIterator;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
@@ -59,6 +58,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.SectionPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkStatus;
@@ -711,8 +711,8 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         return this.f_35264413;
     }
 
-    protected ObjectBidirectionalIterator<Entry<ChunkHolder>> m_35163247() {
-        return this.f_65841868.long2ObjectEntrySet().fastIterator();
+    protected Iterable<ChunkHolder> m_35163247() {
+        return Iterables.unmodifiableIterable(this.f_65841868.values());
     }
 
     @Nullable
@@ -722,13 +722,16 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
     }
 
     boolean m_31313483(ChunkPos chunkPos) {
-        return this.f_42345225
-            .m_31487869(chunkPos.toLong())
-            .noneMatch(serverPlayerEntity -> !serverPlayerEntity.isSpectator() && m_51507429(chunkPos, serverPlayerEntity) < 16384.0);
+        long l = chunkPos.toLong();
+        return !this.f_35264413.m_88599944(l)
+            ? true
+            : this.f_42345225
+                .m_31487869(l)
+                .noneMatch(serverPlayerEntity -> !serverPlayerEntity.isSpectator() && m_51507429(chunkPos, serverPlayerEntity) < 16384.0);
     }
 
     private boolean m_53230987(ServerPlayerEntity serverPlayerEntity) {
-        return serverPlayerEntity.isSpectator() && !this.f_90630102.getGameRules().getBoolean("spectatorsGenerateChunks");
+        return serverPlayerEntity.isSpectator() && !this.f_90630102.getGameRules().getBoolean(GameRules.SPECTATORS_GENERATE_CHUNKS);
     }
 
     void m_59659283(ServerPlayerEntity serverPlayerEntity, boolean bl) {

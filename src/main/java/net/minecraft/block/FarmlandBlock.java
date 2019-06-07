@@ -15,6 +15,7 @@ import net.minecraft.unmapped.C_76113457;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -85,7 +86,7 @@ public class FarmlandBlock extends Block {
         if (!world.isClient
             && world.random.nextFloat() < f - 0.5F
             && entity instanceof LivingEntity
-            && (entity instanceof PlayerEntity || world.getGameRules().getBoolean("mobGriefing"))
+            && (entity instanceof PlayerEntity || world.getGameRules().getBoolean(GameRules.MOB_GRIEFING))
             && entity.m_64705399() * entity.m_64705399() * entity.m_94915055() > 0.512F) {
             setDirt(world.getBlockState(blockPos), world, blockPos);
         }

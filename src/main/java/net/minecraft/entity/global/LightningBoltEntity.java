@@ -18,6 +18,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 public class LightningBoltEntity extends Entity {
@@ -97,7 +98,7 @@ public class LightningBoltEntity extends Entity {
     }
 
     private void summonFire(int i) {
-        if (!this.trap && !this.world.isClient && this.world.getGameRules().getBoolean("doFireTick")) {
+        if (!this.trap && !this.world.isClient && this.world.getGameRules().getBoolean(GameRules.DO_FIRE_TICK)) {
             BlockState blockState = Blocks.FIRE.defaultState();
             BlockPos blockPos = new BlockPos(this);
             if (this.world.getBlockState(blockPos).isAir() && blockState.canSurvive(this.world, blockPos)) {

@@ -17,6 +17,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameRules;
 
 public class C_77327573 extends C_87953623<VillagerEntity> {
     @Nullable
@@ -41,7 +42,7 @@ public class C_77327573 extends C_87953623<VillagerEntity> {
     }
 
     protected boolean m_78001225(ServerWorld serverWorld, VillagerEntity villagerEntity) {
-        if (!serverWorld.getGameRules().getBoolean("mobGriefing")) {
+        if (!serverWorld.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
             return false;
         }
 
