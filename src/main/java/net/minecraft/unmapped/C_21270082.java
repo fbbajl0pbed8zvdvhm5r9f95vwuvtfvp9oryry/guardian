@@ -16,6 +16,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.saveddata.SavedData;
@@ -43,6 +44,10 @@ public class C_21270082 extends SavedData {
 
         while (iterator.hasNext()) {
             C_08779115 c_08779115 = iterator.next();
+            if (this.f_01605761.getGameRules().getBoolean(GameRules.DISABLE_RAIDS)) {
+                c_08779115.m_88767153();
+            }
+
             if (c_08779115.m_30854598()) {
                 iterator.remove();
                 this.markDirty();
@@ -70,6 +75,10 @@ public class C_21270082 extends SavedData {
     @Nullable
     public C_08779115 m_46413596(ServerPlayerEntity serverPlayerEntity) {
         if (serverPlayerEntity.isSpectator()) {
+            return null;
+        }
+
+        if (this.f_01605761.getGameRules().getBoolean(GameRules.DISABLE_RAIDS)) {
             return null;
         }
 

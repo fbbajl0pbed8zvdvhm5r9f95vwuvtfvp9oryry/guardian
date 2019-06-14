@@ -78,12 +78,22 @@ public class ZombiePigmanEntity extends ZombieEntity {
     @Override
     protected void mobAiTick() {
         EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+        LivingEntity livingEntity = this.getAttacker();
         if (this.isAngry()) {
             if (!this.isBaby() && !entityAttributeInstance.hasModifier(ATTACKING_SPEED_BOOST)) {
                 entityAttributeInstance.addModifier(ATTACKING_SPEED_BOOST);
             }
 
             this.angerValue--;
+            LivingEntity livingEntity2 = livingEntity != null ? livingEntity : this.getAttackTarget();
+            if (!this.isAngry() && livingEntity2 != null) {
+                if (!this.canSee(livingEntity2)) {
+                    this.setAttacker(null);
+                    this.setAttackTarget(null);
+                } else {
+                    this.angerValue = this.m_40901299();
+                }
+            }
         } else if (entityAttributeInstance.hasModifier(ATTACKING_SPEED_BOOST)) {
             entityAttributeInstance.removeModifier(ATTACKING_SPEED_BOOST);
         }
@@ -94,7 +104,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
             );
         }
 
-        if (this.angerValue > 0 && this.attackerUuid != null && this.getAttacker() == null) {
+        if (this.isAngry() && this.attackerUuid != null && livingEntity == null) {
             PlayerEntity playerEntity = this.world.getPlayer(this.attackerUuid);
             this.setAttacker(playerEntity);
             this.attackingPlayer = playerEntity;
@@ -150,21 +160,31 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
         Entity entity = damageSource.getAttacker();
         if (entity instanceof PlayerEntity && !((PlayerEntity)entity).isCreative()) {
-            this.getAngryTo(entity, 400 + this.random.nextInt(400));
+            this.m_53275187(entity);
         }
 
         return super.takeDamage(damageSource, f);
     }
 
-    private void getAngryTo(Entity entity, int i) {
-        this.angerValue = i;
+    private boolean m_53275187(Entity entity) {
+        if (!this.canSee(entity)) {
+            return false;
+        }
+
+        this.angerValue = this.m_40901299();
         this.angerSoundDelay = this.random.nextInt(40);
         if (entity instanceof LivingEntity) {
             this.setAttacker((LivingEntity)entity);
         }
+
+        return true;
     }
 
-    public boolean isAngry() {
+    private int m_40901299() {
+        return 400 + this.random.nextInt(400);
+    }
+
+    private boolean isAngry() {
         return this.angerValue > 0;
     }
 
@@ -211,10 +231,8 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
         @Override
         protected void setMobEntityTarget(MobEntity mobEntity, LivingEntity livingEntity) {
-            super.setMobEntityTarget(mobEntity, livingEntity);
-            int i = ((ZombiePigmanEntity)this.mob).angerValue;
-            if (mobEntity instanceof ZombiePigmanEntity && i > 0) {
-                ((ZombiePigmanEntity)mobEntity).getAngryTo(livingEntity, i);
+            if (mobEntity instanceof ZombiePigmanEntity && ((ZombiePigmanEntity)mobEntity).m_53275187(livingEntity)) {
+                mobEntity.setAttackTarget(livingEntity);
             }
         }
     }

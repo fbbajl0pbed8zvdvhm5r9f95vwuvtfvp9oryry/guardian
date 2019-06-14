@@ -27,7 +27,7 @@ public class AddPaintingS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.id = paintingEntity.getNetworkId();
         this.uuid = paintingEntity.getUuid();
         this.pos = paintingEntity.getBlockPos();
-        this.facing = paintingEntity.dir;
+        this.facing = paintingEntity.getHorizontalFacing();
         this.motive = Registry.MOTIVE.getId(paintingEntity.motive);
     }
 

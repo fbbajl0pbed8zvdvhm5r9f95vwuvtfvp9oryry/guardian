@@ -126,8 +126,8 @@ public class ParticleManager implements ResourceReloadListener {
         this.m_59052582(ParticleTypes.ANGRY_VILLAGER, EmotionParticle.AngryFactory::new);
         this.register(ParticleTypes.BARRIER, new BarrierParticle.Factory());
         this.register(ParticleTypes.BLOCK, new BlockParticle.Factory());
-        this.m_59052582(ParticleTypes.BUBBLE, BubbleParticle.Factory::new);
-        this.m_59052582(ParticleTypes.BUBBLE_COLUMN_UP, BubbleColumnParticle.Factory::new);
+        this.m_59052582(ParticleTypes.BUBBLE, BubbleColumnParticle.Factory::new);
+        this.m_59052582(ParticleTypes.BUBBLE_COLUMN_UP, BubbleParticle.Factory::new);
         this.m_59052582(ParticleTypes.BUBBLE_POP, BubblePopParticle.Factory::new);
         this.m_59052582(ParticleTypes.CAMPFIRE_COSY_SMOKE, C_13134743.C_95757717::new);
         this.m_59052582(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, C_13134743.C_88538034::new);

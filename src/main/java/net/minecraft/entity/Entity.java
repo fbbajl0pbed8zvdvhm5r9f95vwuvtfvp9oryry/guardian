@@ -429,6 +429,14 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
+    public void m_46492249(int i) {
+        this.onFireTimer = i;
+    }
+
+    public int m_21897470() {
+        return this.onFireTimer;
+    }
+
     public void extinguish() {
         this.onFireTimer = 0;
     }

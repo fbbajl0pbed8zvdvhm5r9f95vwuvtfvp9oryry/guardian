@@ -33,10 +33,13 @@ public class SmallFireballEntity extends C_44029030 {
             if (hitResult.getType() == HitResult.Type.ENTITY) {
                 Entity entity = ((EntityHitResult)hitResult).getEntity();
                 if (!entity.isImmuneToFire()) {
+                    int i = entity.m_21897470();
                     entity.setOnFireFor(5);
                     boolean bl = entity.takeDamage(DamageSource.fireball(this, this.shooter), 5.0F);
                     if (bl) {
                         this.damageEntity(this.shooter, entity);
+                    } else {
+                        entity.m_46492249(i);
                     }
                 }
             } else if (this.shooter == null || !(this.shooter instanceof MobEntity) || this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {

@@ -5,6 +5,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -26,8 +27,7 @@ public class Language {
     private long loadTime;
 
     public Language() {
-        try {
-            InputStream inputStream = Language.class.getResourceAsStream("/assets/minecraft/lang/en_us.json");
+        try (InputStream inputStream = Language.class.getResourceAsStream("/assets/minecraft/lang/en_us.json")) {
             JsonElement jsonElement = new Gson().fromJson(new InputStreamReader(inputStream, StandardCharsets.UTF_8), JsonElement.class);
             JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "strings");
 
@@ -37,8 +37,8 @@ public class Language {
             }
 
             this.loadTime = Utils.getTimeMillis();
-        } catch (JsonParseException jsonParseException) {
-            LOGGER.error("Couldn't read strings from /assets/minecraft/lang/en_us.json", jsonParseException);
+        } catch (IOException | JsonParseException exception) {
+            LOGGER.error("Couldn't read strings from /assets/minecraft/lang/en_us.json", exception);
         }
     }
 

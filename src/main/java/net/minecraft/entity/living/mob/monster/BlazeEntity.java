@@ -145,7 +145,9 @@ public class BlazeEntity extends MonsterEntity {
         }
 
         LivingEntity livingEntity = this.getAttackTarget();
-        if (livingEntity != null && livingEntity.y + livingEntity.getEyeHeight() > this.y + this.getEyeHeight() + this.eyeOffset) {
+        if (livingEntity != null
+            && livingEntity.y + livingEntity.getEyeHeight() > this.y + this.getEyeHeight() + this.eyeOffset
+            && this.m_86340949(livingEntity)) {
             Vec3d vec3d = this.m_94091929();
             this.m_28162558(this.m_94091929().add(0.0, (0.3F - vec3d.y) * 0.3F, 0.0));
             this.velocityDirty = true;
@@ -182,6 +184,7 @@ public class BlazeEntity extends MonsterEntity {
         private final BlazeEntity blaze;
         private int step;
         private int ticks;
+        private int f_39276952;
 
         public AttackGoal(BlazeEntity blazeEntity) {
             this.blaze = blazeEntity;
@@ -191,7 +194,7 @@ public class BlazeEntity extends MonsterEntity {
         @Override
         public boolean canStart() {
             LivingEntity livingEntity = this.blaze.getAttackTarget();
-            return livingEntity != null && livingEntity.isAlive();
+            return livingEntity != null && livingEntity.isAlive() && this.blaze.m_86340949(livingEntity);
         }
 
         @Override
@@ -202,58 +205,78 @@ public class BlazeEntity extends MonsterEntity {
         @Override
         public void stop() {
             this.blaze.setFireActive(false);
+            this.f_39276952 = 0;
         }
 
         @Override
         public void tick() {
             this.ticks--;
             LivingEntity livingEntity = this.blaze.getAttackTarget();
-            double d = this.blaze.squaredDistanceTo(livingEntity);
-            if (d < 4.0) {
-                if (this.ticks <= 0) {
-                    this.ticks = 20;
-                    this.blaze.tryDamage(livingEntity);
+            if (livingEntity != null) {
+                boolean bl = this.blaze.getMobVisibilityCache().canSee(livingEntity);
+                if (bl) {
+                    this.f_39276952++;
+                } else {
+                    this.f_39276952 = 0;
                 }
 
-                this.blaze.getMovementControl().update(livingEntity.x, livingEntity.y, livingEntity.z, 1.0);
-            } else if (d < this.getFollowRange() * this.getFollowRange()) {
-                double e = livingEntity.x - this.blaze.x;
-                double f = livingEntity.getShape().minY + livingEntity.m_94915055() / 2.0F - (this.blaze.y + this.blaze.m_94915055() / 2.0F);
-                double g = livingEntity.z - this.blaze.z;
-                if (this.ticks <= 0) {
-                    this.step++;
-                    if (this.step == 1) {
-                        this.ticks = 60;
-                        this.blaze.setFireActive(true);
-                    } else if (this.step <= 4) {
-                        this.ticks = 6;
-                    } else {
-                        this.ticks = 100;
-                        this.step = 0;
-                        this.blaze.setFireActive(false);
+                double d = this.blaze.squaredDistanceTo(livingEntity);
+                if (d < 4.0) {
+                    if (!bl) {
+                        return;
                     }
 
-                    if (this.step > 1) {
-                        float h = MathHelper.sqrt(MathHelper.sqrt(d)) * 0.5F;
-                        this.blaze.world.m_92696259(null, 1018, new BlockPos(this.blaze), 0);
+                    if (this.ticks <= 0) {
+                        this.ticks = 20;
+                        this.blaze.tryDamage(livingEntity);
+                    }
 
-                        for (int i = 0; i < 1; i++) {
-                            SmallFireballEntity smallFireballEntity = new SmallFireballEntity(
-                                this.blaze.world, this.blaze, e + this.blaze.getRandom().nextGaussian() * h, f, g + this.blaze.getRandom().nextGaussian() * h
-                            );
-                            smallFireballEntity.y = this.blaze.y + this.blaze.m_94915055() / 2.0F + 0.5;
-                            this.blaze.world.addEntity(smallFireballEntity);
+                    this.blaze.getMovementControl().update(livingEntity.x, livingEntity.y, livingEntity.z, 1.0);
+                } else if (d < this.getFollowRange() * this.getFollowRange() && bl) {
+                    double e = livingEntity.x - this.blaze.x;
+                    double f = livingEntity.getShape().minY + livingEntity.m_94915055() / 2.0F - (this.blaze.y + this.blaze.m_94915055() / 2.0F);
+                    double g = livingEntity.z - this.blaze.z;
+                    if (this.ticks <= 0) {
+                        this.step++;
+                        if (this.step == 1) {
+                            this.ticks = 60;
+                            this.blaze.setFireActive(true);
+                        } else if (this.step <= 4) {
+                            this.ticks = 6;
+                        } else {
+                            this.ticks = 100;
+                            this.step = 0;
+                            this.blaze.setFireActive(false);
+                        }
+
+                        if (this.step > 1) {
+                            float h = MathHelper.sqrt(MathHelper.sqrt(d)) * 0.5F;
+                            this.blaze.world.m_92696259(null, 1018, new BlockPos(this.blaze), 0);
+
+                            for (int i = 0; i < 1; i++) {
+                                SmallFireballEntity smallFireballEntity = new SmallFireballEntity(
+                                    this.blaze.world,
+                                    this.blaze,
+                                    e + this.blaze.getRandom().nextGaussian() * h,
+                                    f,
+                                    g + this.blaze.getRandom().nextGaussian() * h
+                                );
+                                smallFireballEntity.y = this.blaze.y + this.blaze.m_94915055() / 2.0F + 0.5;
+                                this.blaze.world.addEntity(smallFireballEntity);
+                            }
                         }
                     }
+
+                    this.blaze.getLookControl().setLookatValues(livingEntity, 10.0F, 10.0F);
+                } else {
+                    this.blaze.getNavigation().stop();
+                    if (this.f_39276952 < 5) {
+                        this.blaze.getMovementControl().update(livingEntity.x, livingEntity.y, livingEntity.z, 1.0);
+                    }
                 }
 
-                this.blaze.getLookControl().setLookatValues(livingEntity, 10.0F, 10.0F);
-            } else {
-                this.blaze.getNavigation().stop();
-                this.blaze.getMovementControl().update(livingEntity.x, livingEntity.y, livingEntity.z, 1.0);
+                super.tick();
             }
-
-            super.tick();
         }
 
         private double getFollowRange() {

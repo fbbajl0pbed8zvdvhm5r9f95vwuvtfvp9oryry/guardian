@@ -122,7 +122,7 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
         int i = MathHelper.floor(paintingEntity.x);
         int j = MathHelper.floor(paintingEntity.y + g / 16.0F);
         int k = MathHelper.floor(paintingEntity.z);
-        Direction direction = paintingEntity.dir;
+        Direction direction = paintingEntity.getHorizontalFacing();
         if (direction == Direction.NORTH) {
             i = MathHelper.floor(paintingEntity.x + f / 16.0F);
         }

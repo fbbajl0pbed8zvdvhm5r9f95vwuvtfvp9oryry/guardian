@@ -197,7 +197,7 @@ public class TrackedEntity {
 
     public void m_03613172(Consumer<Packet<?>> consumer) {
         if (this.entity.removed) {
-            LOGGER.warn("Fetching addPacket for removed entity");
+            LOGGER.warn("Fetching packet for removed entity " + this.entity);
         }
 
         Packet<?> packet = this.entity.m_00781305();

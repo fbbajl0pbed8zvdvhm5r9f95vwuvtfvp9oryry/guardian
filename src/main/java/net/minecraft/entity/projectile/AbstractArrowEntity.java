@@ -377,6 +377,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             }
         }
 
+        int j = entity.m_21897470();
         if (this.isOnFire() && !(entity instanceof EndermanEntity)) {
             entity.setOnFireFor(5);
         }
@@ -424,6 +425,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 this.remove();
             }
         } else {
+            entity.m_46492249(j);
             this.m_28162558(this.m_94091929().scale(-0.1));
             this.yaw += 180.0F;
             this.lastYaw += 180.0F;

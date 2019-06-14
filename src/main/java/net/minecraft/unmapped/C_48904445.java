@@ -68,17 +68,25 @@ public class C_48904445 extends C_60041178<C_48904445.C_64117059> {
         if (j < i + 1) {
             this.f_28246201.f_68260670.put(m, i + 1);
             if (this.f_68976157.contains(m)) {
-                this.f_32982099.add(l);
-                this.f_01209061.remove(l);
+                this.m_28256454(l);
                 if (j > this.f_28246201.f_87594517) {
                     long n = SectionPos.toLong(SectionPos.parseX(l), j - 1, SectionPos.parseZ(l));
-                    this.f_32982099.remove(n);
-                    this.f_01209061.add(n);
+                    this.m_01096428(n);
                 }
 
                 this.m_29449197();
             }
         }
+    }
+
+    private void m_01096428(long l) {
+        this.f_01209061.add(l);
+        this.f_32982099.remove(l);
+    }
+
+    private void m_28256454(long l) {
+        this.f_32982099.add(l);
+        this.f_01209061.remove(l);
     }
 
     private void m_29449197() {
@@ -90,8 +98,7 @@ public class C_48904445 extends C_60041178<C_48904445.C_64117059> {
         long m = SectionPos.m_66878152(l);
         boolean bl = this.f_68976157.contains(m);
         if (bl) {
-            this.f_01209061.add(l);
-            this.f_32982099.remove(l);
+            this.m_01096428(l);
         }
 
         int i = SectionPos.parseY(l);
@@ -104,8 +111,7 @@ public class C_48904445 extends C_60041178<C_48904445.C_64117059> {
             if (this.m_01360377(n)) {
                 this.f_28246201.f_68260670.put(m, i + 1);
                 if (bl) {
-                    this.f_32982099.add(n);
-                    this.f_01209061.remove(n);
+                    this.m_28256454(n);
                 }
             } else {
                 this.f_28246201.f_68260670.remove(m);
@@ -123,18 +129,11 @@ public class C_48904445 extends C_60041178<C_48904445.C_64117059> {
             int i = this.f_28246201.f_68260670.get(l);
             if (i != this.f_28246201.f_87594517) {
                 long m = SectionPos.toLong(SectionPos.parseX(l), i - 1, SectionPos.parseZ(l));
-                this.f_32982099.add(m);
-                this.f_01209061.remove(m);
+                this.m_28256454(m);
                 this.m_29449197();
             }
-        } else if (!bl && this.f_68976157.remove(l)) {
-            int j = this.f_28246201.f_68260670.get(l);
-            if (j != this.f_28246201.f_87594517) {
-                long n = SectionPos.toLong(SectionPos.parseX(l), j - 1, SectionPos.parseZ(l));
-                this.f_01209061.add(n);
-                this.f_32982099.remove(n);
-                this.m_29449197();
-            }
+        } else if (!bl) {
+            this.f_68976157.remove(l);
         }
     }
 

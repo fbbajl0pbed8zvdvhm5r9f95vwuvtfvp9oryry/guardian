@@ -167,14 +167,14 @@ public class SavedMapData extends SavedData {
                 this.decorations.remove("frame-" + mapFrame.getId());
             }
 
-            MapFrame mapFrame2 = new MapFrame(blockPos, itemFrameEntity.dir.getIdHorizontal() * 90, itemFrameEntity.getNetworkId());
+            MapFrame mapFrame2 = new MapFrame(blockPos, itemFrameEntity.getHorizontalFacing().getIdHorizontal() * 90, itemFrameEntity.getNetworkId());
             this.addDecoration(
                 MapDecoration.Type.FRAME,
                 playerEntity.world,
                 "frame-" + itemFrameEntity.getNetworkId(),
                 blockPos.getX(),
                 blockPos.getZ(),
-                itemFrameEntity.dir.getIdHorizontal() * 90,
+                itemFrameEntity.getHorizontalFacing().getIdHorizontal() * 90,
                 null
             );
             this.frames.put(mapFrame2.getKey(), mapFrame2);

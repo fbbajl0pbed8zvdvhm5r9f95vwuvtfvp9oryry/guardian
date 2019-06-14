@@ -140,10 +140,18 @@ public class C_39394311 extends AnimalEntity {
             .addGoal(
                 3,
                 new FleeEntityGoal<>(
-                    this, PlayerEntity.class, 16.0F, 1.6, 1.4, livingEntity -> f_96813380.test(livingEntity) && !this.m_98940212(livingEntity.getUuid())
+                    this,
+                    PlayerEntity.class,
+                    16.0F,
+                    1.6,
+                    1.4,
+                    livingEntity -> f_96813380.test(livingEntity) && !this.m_98940212(livingEntity.getUuid()) && !this.m_28848187()
                 )
             );
-        this.goalSelector.addGoal(3, new FleeEntityGoal<>(this, WolfEntity.class, 8.0F, 1.6, 1.4, livingEntity -> !((WolfEntity)livingEntity).isTamed()));
+        this.goalSelector
+            .addGoal(
+                3, new FleeEntityGoal<>(this, WolfEntity.class, 8.0F, 1.6, 1.4, livingEntity -> !((WolfEntity)livingEntity).isTamed() && !this.m_28848187())
+            );
         this.goalSelector.addGoal(4, new C_39394311.C_50130364());
         this.goalSelector.addGoal(5, new C_39394311.C_89452161());
         this.goalSelector.addGoal(5, new C_39394311.C_12559332(1.0));

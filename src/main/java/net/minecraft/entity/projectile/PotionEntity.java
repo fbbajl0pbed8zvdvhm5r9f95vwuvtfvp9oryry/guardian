@@ -127,7 +127,7 @@ public class PotionEntity extends ThrownEntity implements C_18206840 {
             for (LivingEntity livingEntity : list) {
                 double d = this.squaredDistanceTo(livingEntity);
                 if (d < 16.0 && isOnFire(livingEntity)) {
-                    livingEntity.takeDamage(DamageSource.DROWN, 1.0F);
+                    livingEntity.takeDamage(DamageSource.magic(livingEntity, this.getThrower()), 1.0F);
                 }
             }
         }

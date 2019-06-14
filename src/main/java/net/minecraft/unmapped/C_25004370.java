@@ -20,9 +20,6 @@ public class C_25004370 extends C_43789904 {
             Direction direction2 = iBlockSource.getWorld().isAir(blockPos.down()) ? direction : Direction.UP;
             this.f_18468345 = ((BlockItem)item).place(new ShulkerBoxPlaceContext(iBlockSource.getWorld(), blockPos, direction, itemStack, direction2))
                 == InteractionResult.SUCCESS;
-            if (this.f_18468345) {
-                itemStack.decrease(1);
-            }
         }
 
         return itemStack;

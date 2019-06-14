@@ -19,7 +19,7 @@ public class BubbleColumnParticle extends C_36462708 {
         this.velocityX = g * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
         this.velocityY = h * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
         this.velocityZ = i * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
-        this.lifetime = (int)(40.0 / (Math.random() * 0.8 + 0.2));
+        this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
     }
 
     @Override
@@ -27,10 +27,10 @@ public class BubbleColumnParticle extends C_36462708 {
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
-        this.velocityY += 0.005;
         if (this.lifetime-- <= 0) {
             this.remove();
         } else {
+            this.velocityY += 0.002;
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             this.velocityX *= 0.85F;
             this.velocityY *= 0.85F;
