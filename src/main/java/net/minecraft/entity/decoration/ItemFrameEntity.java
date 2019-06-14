@@ -78,31 +78,29 @@ public class ItemFrameEntity extends DecorationEntity {
 
     @Override
     protected void updateShape() {
-        if (this.dir != null) {
-            double d = 0.46875;
-            this.x = this.pos.getX() + 0.5 - this.dir.getOffsetX() * 0.46875;
-            this.y = this.pos.getY() + 0.5 - this.dir.getOffsetY() * 0.46875;
-            this.z = this.pos.getZ() + 0.5 - this.dir.getOffsetZ() * 0.46875;
-            double e = this.getWidth();
-            double f = this.getHeight();
-            double g = this.getWidth();
-            Direction.Axis axis = this.dir.getAxis();
-            switch (axis) {
-                case X:
-                    e = 1.0;
-                    break;
-                case Y:
-                    f = 1.0;
-                    break;
-                case Z:
-                    g = 1.0;
-            }
-
-            e /= 32.0;
-            f /= 32.0;
-            g /= 32.0;
-            this.setShape(new Box(this.x - e, this.y - f, this.z - g, this.x + e, this.y + f, this.z + g));
+        double d = 0.46875;
+        this.x = this.pos.getX() + 0.5 - this.dir.getOffsetX() * 0.46875;
+        this.y = this.pos.getY() + 0.5 - this.dir.getOffsetY() * 0.46875;
+        this.z = this.pos.getZ() + 0.5 - this.dir.getOffsetZ() * 0.46875;
+        double e = this.getWidth();
+        double f = this.getHeight();
+        double g = this.getWidth();
+        Direction.Axis axis = this.dir.getAxis();
+        switch (axis) {
+            case X:
+                e = 1.0;
+                break;
+            case Y:
+                f = 1.0;
+                break;
+            case Z:
+                g = 1.0;
         }
+
+        e /= 32.0;
+        f /= 32.0;
+        g /= 32.0;
+        this.setShape(new Box(this.x - e, this.y - f, this.z - g, this.x + e, this.y + f, this.z + g));
     }
 
     @Override
@@ -175,7 +173,7 @@ public class ItemFrameEntity extends DecorationEntity {
         this.playSound(SoundEvents.ENTITY_ITEMFRAME_PLACE, 1.0F, 1.0F);
     }
 
-    public void dropItemOrItemFrame(@Nullable Entity entity, boolean bl) {
+    private void dropItemOrItemFrame(@Nullable Entity entity, boolean bl) {
         if (!this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
             if (entity == null) {
                 this.removeItem(this.getDisplayItem());

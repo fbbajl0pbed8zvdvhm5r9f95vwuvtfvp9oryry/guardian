@@ -82,12 +82,12 @@ public class PaintingEntity extends DecorationEntity {
 
     @Override
     public int getWidth() {
-        return this.motive.getWidth();
+        return this.motive == null ? 1 : this.motive.getWidth();
     }
 
     @Override
     public int getHeight() {
-        return this.motive.getHeightOffset();
+        return this.motive == null ? 1 : this.motive.getHeightOffset();
     }
 
     @Override

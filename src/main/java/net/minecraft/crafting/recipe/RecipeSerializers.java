@@ -23,6 +23,7 @@ public interface RecipeSerializers<T extends Recipe<?>> {
     C_6013448<ShieldDecorationRecipe> SHIELD_DECORATION = m_3509246("crafting_special_shielddecoration", new C_6013448<>(ShieldDecorationRecipe::new));
     C_6013448<ShulkerBoxColoringRecipe> SHULKER_BOX_COLORING = m_3509246("crafting_special_shulkerboxcoloring", new C_6013448<>(ShulkerBoxColoringRecipe::new));
     C_6013448<SuspiciousStewRecipe> SUSPICIOUS_STEW = m_3509246("crafting_special_suspiciousstew", new C_6013448<>(SuspiciousStewRecipe::new));
+    C_6013448<RepairItemRecipe> REPAIR_ITEM = m_3509246("crafting_special_repairitem", new C_6013448<>(RepairItemRecipe::new));
     C_8892821<FurnaceRecipe> SMELTING = m_3509246("smelting", new C_8892821<>(FurnaceRecipe::new, 200));
     C_8892821<BlastFurnaceRecipe> BLASTING = m_3509246("blasting", new C_8892821<>(BlastFurnaceRecipe::new, 100));
     C_8892821<SmokerRecipe> SMOKING = m_3509246("smoking", new C_8892821<>(SmokerRecipe::new, 100));

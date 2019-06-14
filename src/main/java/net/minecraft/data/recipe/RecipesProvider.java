@@ -4167,6 +4167,7 @@ public class RecipesProvider implements DataProvider {
         C_5668481.m_6582269(RecipeSerializers.FIREWORKS_STAR_FADE).m_3522366(consumer, "firework_star_fade");
         C_5668481.m_6582269(RecipeSerializers.CLONE_MAP).m_3522366(consumer, "map_cloning");
         C_5668481.m_6582269(RecipeSerializers.UPSCALE_MAP).m_3522366(consumer, "map_extending");
+        C_5668481.m_6582269(RecipeSerializers.REPAIR_ITEM).m_3522366(consumer, "repair_item");
         C_5668481.m_6582269(RecipeSerializers.SHIELD_DECORATION).m_3522366(consumer, "shield_decoration");
         C_5668481.m_6582269(RecipeSerializers.SHULKER_BOX_COLORING).m_3522366(consumer, "shulker_box_coloring");
         C_5668481.m_6582269(RecipeSerializers.TIPPED_ARROW).m_3522366(consumer, "tipped_arrow");

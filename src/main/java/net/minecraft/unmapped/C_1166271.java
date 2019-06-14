@@ -176,7 +176,7 @@ public abstract class C_1166271 {
     }
 
     protected void m_2619693(ChunkPos chunkPos, boolean bl) {
-        C_1583565<ChunkPos> c_1583565 = new C_1583565<>(C_0971125.f_8735958, 32, chunkPos, this.f_2661612);
+        C_1583565<ChunkPos> c_1583565 = new C_1583565<>(C_0971125.f_8735958, 31, chunkPos, this.f_2661612);
         if (bl) {
             this.m_2878012(chunkPos.toLong(), c_1583565);
         } else {

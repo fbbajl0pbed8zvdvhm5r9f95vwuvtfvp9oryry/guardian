@@ -27,8 +27,7 @@ public abstract class DecorationEntity extends Entity {
     protected static final Predicate<Entity> HANGING_ENTITY = entity -> entity instanceof DecorationEntity;
     private int ticksSinceValidation;
     protected BlockPos pos;
-    @Nullable
-    public Direction dir;
+    protected Direction dir = Direction.SOUTH;
 
     protected DecorationEntity(EntityType<? extends DecorationEntity> entityType, World world) {
         super(entityType, world);
@@ -187,7 +186,7 @@ public abstract class DecorationEntity extends Entity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         this.pos = new BlockPos(nbtCompound.getInt("TileX"), nbtCompound.getInt("TileY"), nbtCompound.getInt("TileZ"));
-        this.setDirection(Direction.byIdHorizontal(nbtCompound.getByte("Facing")));
+        this.dir = Direction.byIdHorizontal(nbtCompound.getByte("Facing"));
     }
 
     public abstract int getWidth();
@@ -226,7 +225,7 @@ public abstract class DecorationEntity extends Entity {
 
     @Override
     public float rotate(BlockRotation blockRotation) {
-        if (this.dir != null && this.dir.getAxis() != Direction.Axis.Y) {
+        if (this.dir.getAxis() != Direction.Axis.Y) {
             switch (blockRotation) {
                 case CLOCKWISE_180:
                     this.dir = this.dir.getOpposite();

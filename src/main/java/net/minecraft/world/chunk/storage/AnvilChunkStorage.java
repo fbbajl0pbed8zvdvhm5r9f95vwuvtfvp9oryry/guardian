@@ -266,6 +266,7 @@ public class AnvilChunkStorage {
         WorldChunkSection[] worldChunkSections = chunkAccess.getSections();
         NbtList nbtList = new NbtList();
         C_5079592 c_5079592 = serverWorld.getChunkSource().m_4366730();
+        boolean bl = chunkAccess.updatesHeightMaps();
 
         for (int i = -1; i < 17; i++) {
             int j = i;
@@ -295,7 +296,7 @@ public class AnvilChunkStorage {
         }
 
         nbtCompound2.put("Sections", nbtList);
-        if (chunkAccess.updatesHeightMaps()) {
+        if (bl) {
             nbtCompound2.putBoolean("isLightOn", true);
         }
 

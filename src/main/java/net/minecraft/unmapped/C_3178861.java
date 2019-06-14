@@ -6,7 +6,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -22,6 +24,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
@@ -171,6 +174,28 @@ public abstract class C_3178861 extends PassiveEntity implements Npc, Trader {
         }
     }
 
+    @Nullable
+    @Override
+    public Entity changeDimension(DimensionType dimensionType) {
+        this.m_8465635();
+        return super.changeDimension(dimensionType);
+    }
+
+    protected void m_8465635() {
+        this.setCustomer(null);
+    }
+
+    @Override
+    public void die(DamageSource damageSource) {
+        super.die(damageSource);
+        this.m_8465635();
+    }
+
+    @Override
+    public boolean isTameable(PlayerEntity playerEntity) {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     protected void m_3282040(ParticleOptions particleOptions) {
         for (int i = 0; i < 5; i++) {
@@ -188,11 +213,6 @@ public abstract class C_3178861 extends PassiveEntity implements Npc, Trader {
                     f
                 );
         }
-    }
-
-    @Override
-    public boolean isTameable(PlayerEntity playerEntity) {
-        return false;
     }
 
     public SimpleInventory m_7778622() {

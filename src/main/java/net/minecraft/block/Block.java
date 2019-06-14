@@ -92,7 +92,7 @@ public class Block implements ItemLike {
             }
         });
     private static final VoxelShape f_7777763 = VoxelShapes.join(VoxelShapes.block(), block(2.0, 0.0, 2.0, 14.0, 16.0, 14.0), BooleanOp.ONLY_FIRST);
-    private static final VoxelShape f_2436843 = block(6.0, 0.0, 6.0, 10.0, 10.0, 10.0);
+    private static final VoxelShape f_2436843 = block(7.0, 0.0, 7.0, 9.0, 10.0, 9.0);
     protected final int light;
     protected final float miningTime;
     protected final float blastResistance;

@@ -50,7 +50,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity, Pla
     }
 
     public void render(ClientPlayerEntity clientPlayerEntity, double d, double e, double f, float g, float h) {
-        if (!clientPlayerEntity.isLocal() || this.dispatcher.camera.m_6583901() == clientPlayerEntity) {
+        if (!clientPlayerEntity.isLocal() || this.dispatcher.camera != null && this.dispatcher.camera.m_6583901() == clientPlayerEntity) {
             double i = e;
             if (clientPlayerEntity.m_0355163()) {
                 i -= 0.125;

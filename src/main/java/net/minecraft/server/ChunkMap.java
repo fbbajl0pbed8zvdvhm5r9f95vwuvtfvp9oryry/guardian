@@ -69,6 +69,7 @@ public class ChunkMap extends C_5079592 implements AutoCloseable {
     protected void m_5296912(ChunkPos chunkPos) {
         this.m_7301876(chunkPos.x, chunkPos.z, () -> 0, ChunkMap.C_3698642.f_2723406, Utils.m_5481761(() -> {
             super.m_1948259(chunkPos, false);
+            super.m_0306347(chunkPos, false);
 
             for (int i = -1; i < 17; i++) {
                 super.m_2414596(LightType.BLOCK, SectionPos.of(chunkPos, i), null);

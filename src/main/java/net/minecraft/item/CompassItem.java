@@ -69,7 +69,7 @@ public class CompassItem extends Item {
 
             @Environment(EnvType.CLIENT)
             private double getRotation(ItemFrameEntity itemFrameEntity) {
-                return MathHelper.wrapDegrees(180 + itemFrameEntity.dir.getIdHorizontal() * 90);
+                return MathHelper.wrapDegrees(180 + itemFrameEntity.getHorizontalFacing().getIdHorizontal() * 90);
             }
 
             @Environment(EnvType.CLIENT)

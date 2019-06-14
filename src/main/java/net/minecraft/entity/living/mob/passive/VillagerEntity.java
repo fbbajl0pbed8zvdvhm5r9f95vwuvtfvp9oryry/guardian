@@ -83,7 +83,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
 
@@ -259,11 +258,6 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         super.mobAiTick();
     }
 
-    private void m_8465635() {
-        this.setCustomer(null);
-        this.m_1960236();
-    }
-
     @Override
     public void tick() {
         super.tick();
@@ -335,6 +329,18 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     }
 
     @Override
+    protected void m_8465635() {
+        super.m_8465635();
+        this.m_1960236();
+    }
+
+    private void m_1960236() {
+        for (TradeOffer tradeOffer : this.getOffers()) {
+            tradeOffer.m_6511860();
+        }
+    }
+
+    @Override
     public boolean m_9986568() {
         return true;
     }
@@ -369,12 +375,6 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
                 int k = (int)Math.floor(d * tradeOffer2.getPrimaryPayment().getSize());
                 tradeOffer2.increaseMaxUses(-Math.max(k, 1));
             }
-        }
-    }
-
-    private void m_1960236() {
-        for (TradeOffer tradeOffer : this.getOffers()) {
-            tradeOffer.m_6511860();
         }
     }
 
@@ -506,7 +506,6 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         this.m_6232024(C_9625670.f_7187062);
         this.m_6232024(C_9625670.f_0201124);
         this.m_6232024(C_9625670.f_0223361);
-        this.m_8465635();
         super.die(damageSource);
     }
 
@@ -521,13 +520,6 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
                     .forEach(livingEntity -> serverWorld.m_5683213(C_0999955.f_6707180, entity, (C_6360047)livingEntity));
             }
         }
-    }
-
-    @Nullable
-    @Override
-    public Entity changeDimension(DimensionType dimensionType) {
-        this.m_8465635();
-        return super.changeDimension(dimensionType);
     }
 
     public void m_6232024(C_9625670<C_9000156> c_9625670) {

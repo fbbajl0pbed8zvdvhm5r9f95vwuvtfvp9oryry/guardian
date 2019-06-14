@@ -59,6 +59,7 @@ public class GameRules {
     public static final GameRules.Key<GameRules.BooleanValue> DO_LIMITED_CRAFTING = register("doLimitedCrafting", GameRules.BooleanValue.of(false));
     public static final GameRules.Key<GameRules.IntegerValue> MAX_COMMAND_CHAIN_LENGTH = register("maxCommandChainLength", GameRules.IntegerValue.of(65536));
     public static final GameRules.Key<GameRules.BooleanValue> ANNOUNCE_ADVANCEMENTS = register("announceAdvancements", GameRules.BooleanValue.of(true));
+    public static final GameRules.Key<GameRules.BooleanValue> DISABLE_RAIDS = register("disableRaids", GameRules.BooleanValue.of(false));
     private final Map<GameRules.Key<?>, GameRules.Value<?>> values = BY_KEY.entrySet()
         .stream()
         .collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> entry.getValue().create()));

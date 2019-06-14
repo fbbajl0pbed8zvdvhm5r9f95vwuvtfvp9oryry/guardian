@@ -74,7 +74,12 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
 
         GlStateManager.enableLighting();
         GlStateManager.popMatrix();
-        this.renderNameTag(itemFrameEntity, d + itemFrameEntity.dir.getOffsetX() * 0.3F, e - 0.25, f + itemFrameEntity.dir.getOffsetZ() * 0.3F);
+        this.renderNameTag(
+            itemFrameEntity,
+            d + itemFrameEntity.getHorizontalFacing().getOffsetX() * 0.3F,
+            e - 0.25,
+            f + itemFrameEntity.getHorizontalFacing().getOffsetZ() * 0.3F
+        );
     }
 
     @Nullable
