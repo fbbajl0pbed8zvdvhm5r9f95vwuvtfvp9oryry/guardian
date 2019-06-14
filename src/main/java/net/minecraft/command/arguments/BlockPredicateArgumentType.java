@@ -34,7 +34,7 @@ public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateAr
         object -> new TranslatableText("arguments.block.tag.unknown", object)
     );
 
-    public static BlockPredicateArgumentType blockPredicate() {
+    public static BlockPredicateArgumentType create() {
         return new BlockPredicateArgumentType();
     }
 
@@ -105,7 +105,7 @@ public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateAr
             }
 
             for (Property<?> property : this.properties) {
-                if (blockState.get(property) != this.state.get(property)) {
+                if (blockState.method_11654(property) != this.state.method_11654(property)) {
                     return false;
                 }
             }
@@ -138,7 +138,7 @@ public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateAr
             }
 
             for (Entry<String, String> entry : this.properties.entrySet()) {
-                Property<?> property = blockState.getBlock().getStateFactory().getProperty(entry.getKey());
+                Property<?> property = blockState.getBlock().method_9595().method_11663(entry.getKey());
                 if (property == null) {
                     return false;
                 }
@@ -148,7 +148,7 @@ public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateAr
                     return false;
                 }
 
-                if (blockState.get(property) != comparable) {
+                if (blockState.method_11654(property) != comparable) {
                     return false;
                 }
             }

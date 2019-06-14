@@ -83,11 +83,11 @@ public class Camera {
                 this.pos.x - this.horizontalPlane.x * d + f + h, this.pos.y - this.horizontalPlane.y * d + g, this.pos.z - this.horizontalPlane.z * d + h
             );
             HitResult hitResult = this.area
-                .rayTrace(
+                .method_17742(
                     new RayTraceContext(vec3d, vec3d2, RayTraceContext.ShapeType.field_17558, RayTraceContext.FluidHandling.field_1348, this.focusedEntity)
                 );
             if (hitResult.getType() != HitResult.Type.field_1333) {
-                double e = hitResult.getPos().distanceTo(this.pos);
+                double e = hitResult.method_17784().distanceTo(this.pos);
                 if (e < d) {
                     d = e;
                 }
@@ -161,12 +161,12 @@ public class Camera {
 
     public FluidState getSubmergedFluidState() {
         if (!this.ready) {
-            return Fluids.field_15906.getDefaultState();
+            return Fluids.field_15906.method_15785();
         }
 
-        FluidState fluidState = this.area.getFluidState(this.blockPos);
+        FluidState fluidState = this.area.method_8316(this.blockPos);
         return !fluidState.isEmpty() && this.pos.y >= this.blockPos.getY() + fluidState.getHeight(this.area, this.blockPos)
-            ? Fluids.field_15906.getDefaultState()
+            ? Fluids.field_15906.method_15785()
             : fluidState;
     }
 

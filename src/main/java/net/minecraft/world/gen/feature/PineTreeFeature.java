@@ -11,15 +11,15 @@ import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.world.ModifiableTestableWorld;
 
 public class PineTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
-    private static final BlockState LOG = Blocks.field_10037.getDefaultState();
-    private static final BlockState LEAVES = Blocks.field_9988.getDefaultState();
+    private static final BlockState LOG = Blocks.field_10037.method_9564();
+    private static final BlockState LEAVES = Blocks.field_9988.method_9564();
 
     public PineTreeFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> function) {
         super(function, false);
     }
 
     @Override
-    public boolean generate(
+    public boolean method_12775(
         Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, Random random, BlockPos blockPos, MutableIntBoundingBox mutableIntBoundingBox
     ) {
         int i = random.nextInt(5) + 7;
@@ -67,7 +67,7 @@ public class PineTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
                             if (Math.abs(t) != q || Math.abs(v) != q || q <= 0) {
                                 BlockPos blockPos2 = new BlockPos(s, r, u);
                                 if (isAirOrLeaves(modifiableTestableWorld, blockPos2)) {
-                                    this.setBlockState(set, modifiableTestableWorld, blockPos2, LEAVES, mutableIntBoundingBox);
+                                    this.method_12773(set, modifiableTestableWorld, blockPos2, LEAVES, mutableIntBoundingBox);
                                 }
                             }
                         }
@@ -82,7 +82,7 @@ public class PineTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
 
                 for (int w = 0; w < i - 1; w++) {
                     if (isAirOrLeaves(modifiableTestableWorld, blockPos.up(w))) {
-                        this.setBlockState(set, modifiableTestableWorld, blockPos.up(w), LOG, mutableIntBoundingBox);
+                        this.method_12773(set, modifiableTestableWorld, blockPos.up(w), LOG, mutableIntBoundingBox);
                     }
                 }
 

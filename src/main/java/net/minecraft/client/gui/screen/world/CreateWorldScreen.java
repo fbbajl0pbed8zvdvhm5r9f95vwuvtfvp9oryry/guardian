@@ -146,11 +146,11 @@ public class CreateWorldScreen extends Screen {
         this.buttonCustomizeType = this.addButton(
             new ButtonWidget(this.width / 2 + 5, 120, 150, 20, I18n.translate("selectWorld.customizeType"), buttonWidget -> {
                 if (LevelGeneratorType.TYPES[this.generatorType] == LevelGeneratorType.FLAT) {
-                    this.minecraft.openScreen(new CustomizeFlatLevelScreen(this, this.generatorOptionsTag));
+                    this.minecraft.method_1507(new CustomizeFlatLevelScreen(this, this.generatorOptionsTag));
                 }
 
                 if (LevelGeneratorType.TYPES[this.generatorType] == LevelGeneratorType.BUFFET) {
-                    this.minecraft.openScreen(new CustomizeBuffetLevelScreen(this, this.generatorOptionsTag));
+                    this.minecraft.method_1507(new CustomizeBuffetLevelScreen(this, this.generatorOptionsTag));
                 }
             })
         );
@@ -178,11 +178,11 @@ public class CreateWorldScreen extends Screen {
         );
         this.addButton(
             new ButtonWidget(
-                this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel"), buttonWidget -> this.minecraft.openScreen(this.parent)
+                this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel"), buttonWidget -> this.minecraft.method_1507(this.parent)
             )
         );
         this.method_2710(this.field_3202);
-        this.setInitialFocus(this.textFieldLevelName);
+        this.method_20085(this.textFieldLevelName);
         this.method_2727();
         this.method_2722();
     }
@@ -230,7 +230,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     private void createLevel() {
-        this.minecraft.openScreen(null);
+        this.minecraft.method_1507(null);
         if (!this.isCreatingLevel) {
             this.isCreatingLevel = true;
             long l = new Random().nextLong();

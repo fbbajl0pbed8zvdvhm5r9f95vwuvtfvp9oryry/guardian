@@ -52,8 +52,8 @@ public class VillagerWorkTask extends Task<VillagerEntity> {
 
         GlobalPos globalPos = optional.get();
         return this.ticks < 100
-            && Objects.equals(globalPos.getDimension(), serverWorld.getDimension().getType())
-            && globalPos.getPos().isWithinDistance(villagerEntity.getPos(), 1.73);
+            && Objects.equals(globalPos.getDimension(), serverWorld.method_8597().method_12460())
+            && globalPos.getPos().isWithinDistance(villagerEntity.method_19538(), 1.73);
     }
 
     private boolean method_19036(long l, long m) {

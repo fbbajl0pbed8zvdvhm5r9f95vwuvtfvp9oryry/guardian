@@ -25,7 +25,7 @@ public final class EntityPredicates {
     }
 
     public static Predicate<Entity> canBePushedBy(Entity entity) {
-        AbstractTeam abstractTeam = entity.getScoreboardTeam();
+        AbstractTeam abstractTeam = entity.method_5781();
         AbstractTeam.CollisionRule collisionRule = abstractTeam == null ? AbstractTeam.CollisionRule.field_1437 : abstractTeam.getCollisionRule();
         return collisionRule == AbstractTeam.CollisionRule.field_1435
             ? Predicates.alwaysFalse()
@@ -35,8 +35,8 @@ public final class EntityPredicates {
                         return false;
                     }
 
-                    if (!entity.world.isClient || entity2 instanceof PlayerEntity && ((PlayerEntity)entity2).isMainPlayer()) {
-                        AbstractTeam abstractTeam2 = entity2.getScoreboardTeam();
+                    if (!entity.field_6002.isClient || entity2 instanceof PlayerEntity && ((PlayerEntity)entity2).isMainPlayer()) {
+                        AbstractTeam abstractTeam2 = entity2.method_5781();
                         AbstractTeam.CollisionRule collisionRule2 = abstractTeam2 == null
                             ? AbstractTeam.CollisionRule.field_1437
                             : abstractTeam2.getCollisionRule();

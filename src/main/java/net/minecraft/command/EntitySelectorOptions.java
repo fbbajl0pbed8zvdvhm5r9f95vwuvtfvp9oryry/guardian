@@ -273,7 +273,7 @@ public class EntitySelectorOptions {
                         return false;
                     }
 
-                    AbstractTeam abstractTeam = entity.getScoreboardTeam();
+                    AbstractTeam abstractTeam = entity.method_5781();
                     String string2 = abstractTeam == null ? "" : abstractTeam.getName();
                     return string2.equals(string) != bl;
                 });

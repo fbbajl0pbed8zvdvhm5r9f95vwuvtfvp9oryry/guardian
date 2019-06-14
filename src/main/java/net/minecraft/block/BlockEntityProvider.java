@@ -6,6 +6,6 @@ import net.minecraft.world.BlockView;
 
 public interface BlockEntityProvider {
     @Nullable
-    BlockEntity createBlockEntity(BlockView blockView);
+    BlockEntity method_10123(BlockView blockView);
 }
 

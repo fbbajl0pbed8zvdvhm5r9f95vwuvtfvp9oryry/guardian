@@ -21,8 +21,8 @@ public class FollowParentGoal extends Goal {
         }
 
         List<AnimalEntity> list = this.animal
-            .world
-            .getEntities((Class<? extends AnimalEntity>)this.animal.getClass(), this.animal.getBoundingBox().expand(8.0, 4.0, 8.0));
+            .field_6002
+            .method_18467((Class<? extends AnimalEntity>)this.animal.getClass(), this.animal.method_5829().expand(8.0, 4.0, 8.0));
         AnimalEntity animalEntity = null;
         double d = Double.MAX_VALUE;
 

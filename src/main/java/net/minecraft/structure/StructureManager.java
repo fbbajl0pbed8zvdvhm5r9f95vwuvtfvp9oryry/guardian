@@ -42,8 +42,8 @@ public class StructureManager implements SynchronousResourceReloadListener {
         minecraftServer.getDataManager().registerListener(this);
     }
 
-    public Structure getStructureOrBlank(Identifier identifier) {
-        Structure structure = this.getStructure(identifier);
+    public Structure method_15091(Identifier identifier) {
+        Structure structure = this.method_15094(identifier);
         if (structure == null) {
             structure = new Structure();
             this.structures.put(identifier, structure);
@@ -53,10 +53,10 @@ public class StructureManager implements SynchronousResourceReloadListener {
     }
 
     @Nullable
-    public Structure getStructure(Identifier identifier) {
+    public Structure method_15094(Identifier identifier) {
         return this.structures.computeIfAbsent(identifier, identifierx -> {
-            Structure structure = this.loadStructureFromFile(identifierx);
-            return structure != null ? structure : this.loadStructureFromResource(identifierx);
+            Structure structure = this.method_15092(identifierx);
+            return structure != null ? structure : this.method_15088(identifierx);
         });
     }
 
@@ -66,11 +66,11 @@ public class StructureManager implements SynchronousResourceReloadListener {
     }
 
     @Nullable
-    private Structure loadStructureFromResource(Identifier identifier) {
+    private Structure method_15088(Identifier identifier) {
         Identifier identifier2 = new Identifier(identifier.getNamespace(), "structures/" + identifier.getPath() + ".nbt");
 
         try (Resource resource = this.server.getDataManager().getResource(identifier2)) {
-            return this.readStructure(resource.getInputStream());
+            return this.method_15090(resource.getInputStream());
         } catch (FileNotFoundException fileNotFoundException) {
             return null;
         } catch (Throwable throwable) {
@@ -80,7 +80,7 @@ public class StructureManager implements SynchronousResourceReloadListener {
     }
 
     @Nullable
-    private Structure loadStructureFromFile(Identifier identifier) {
+    private Structure method_15092(Identifier identifier) {
         if (!this.generatedPath.toFile().isDirectory()) {
             return null;
         }
@@ -88,7 +88,7 @@ public class StructureManager implements SynchronousResourceReloadListener {
         Path path = this.getAndCheckStructurePath(identifier, ".nbt");
 
         try (InputStream inputStream = new FileInputStream(path.toFile())) {
-            return this.readStructure(inputStream);
+            return this.method_15090(inputStream);
         } catch (FileNotFoundException fileNotFoundException) {
             return null;
         } catch (IOException iOException) {
@@ -97,7 +97,7 @@ public class StructureManager implements SynchronousResourceReloadListener {
         }
     }
 
-    private Structure readStructure(InputStream inputStream) throws IOException {
+    private Structure method_15090(InputStream inputStream) throws IOException {
         CompoundTag compoundTag = NbtIo.readCompressed(inputStream);
         if (!compoundTag.containsKey("DataVersion", 99)) {
             compoundTag.putInt("DataVersion", 500);

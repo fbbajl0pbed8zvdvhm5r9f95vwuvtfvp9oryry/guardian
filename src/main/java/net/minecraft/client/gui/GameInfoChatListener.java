@@ -16,7 +16,7 @@ public class GameInfoChatListener implements ClientChatListener {
 
     @Override
     public void onChatMessage(MessageType messageType, Text text) {
-        this.client.inGameHud.setOverlayMessage(text, false);
+        this.client.field_1705.setOverlayMessage(text, false);
     }
 }
 

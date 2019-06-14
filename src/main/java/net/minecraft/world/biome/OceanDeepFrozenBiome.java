@@ -20,7 +20,7 @@ public class OceanDeepFrozenBiome extends Biome {
     public OceanDeepFrozenBiome() {
         super(
             new Biome.Settings()
-                .configureSurfaceBuilder(SurfaceBuilder.field_15699, SurfaceBuilder.GRASS_CONFIG)
+                .method_8737(SurfaceBuilder.field_15699, SurfaceBuilder.field_15677)
                 .precipitation(Biome.Precipitation.RAIN)
                 .category(Biome.Category.field_9367)
                 .depth(-1.8F)
@@ -31,10 +31,10 @@ public class OceanDeepFrozenBiome extends Biome {
                 .waterFogColor(329011)
                 .parent(null)
         );
-        this.addStructureFeature(Feature.OCEAN_RUIN, new OceanRuinFeatureConfig(OceanRuinFeature.BiomeType.field_14528, 0.3F, 0.9F));
-        this.addStructureFeature(Feature.OCEAN_MONUMENT, FeatureConfig.DEFAULT);
-        this.addStructureFeature(Feature.MINESHAFT, new MineshaftFeatureConfig(0.004, MineshaftFeature.Type.field_13692));
-        this.addStructureFeature(Feature.SHIPWRECK, new ShipwreckFeatureConfig(false));
+        this.method_8710(Feature.field_13536, new OceanRuinFeatureConfig(OceanRuinFeature.BiomeType.field_14528, 0.3F, 0.9F));
+        this.method_8710(Feature.field_13588, FeatureConfig.field_13603);
+        this.method_8710(Feature.field_13547, new MineshaftFeatureConfig(0.004, MineshaftFeature.Type.field_13692));
+        this.method_8710(Feature.field_13589, new ShipwreckFeatureConfig(false));
         DefaultBiomeFeatures.addOceanCarvers(this);
         DefaultBiomeFeatures.addDefaultStructures(this);
         DefaultBiomeFeatures.addDefaultLakes(this);
@@ -70,17 +70,17 @@ public class OceanDeepFrozenBiome extends Biome {
     public float getTemperature(BlockPos blockPos) {
         float f = this.getTemperature();
         double d = field_9484.sample(blockPos.getX() * 0.05, blockPos.getZ() * 0.05);
-        double e = FOLIAGE_NOISE.sample(blockPos.getX() * 0.2, blockPos.getZ() * 0.2);
+        double e = field_9324.sample(blockPos.getX() * 0.2, blockPos.getZ() * 0.2);
         double g = d + e;
         if (g < 0.3) {
-            double h = FOLIAGE_NOISE.sample(blockPos.getX() * 0.09, blockPos.getZ() * 0.09);
+            double h = field_9324.sample(blockPos.getX() * 0.09, blockPos.getZ() * 0.09);
             if (h < 0.8) {
                 f = 0.2F;
             }
         }
 
         if (blockPos.getY() > 64) {
-            float i = (float)(TEMPERATURE_NOISE.sample(blockPos.getX() / 8.0F, blockPos.getZ() / 8.0F) * 4.0);
+            float i = (float)(field_9335.sample(blockPos.getX() / 8.0F, blockPos.getZ() / 8.0F) * 4.0);
             return f - (i + blockPos.getY() - 64.0F) * 0.05F / 30.0F;
         } else {
             return f;

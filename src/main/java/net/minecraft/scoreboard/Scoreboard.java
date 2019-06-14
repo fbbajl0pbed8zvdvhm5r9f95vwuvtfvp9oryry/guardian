@@ -40,7 +40,7 @@ public class Scoreboard {
         return this.objectives.get(string);
     }
 
-    public ScoreboardObjective addObjective(String string, ScoreboardCriterion scoreboardCriterion, Text text, ScoreboardCriterion.RenderType renderType) {
+    public ScoreboardObjective method_1168(String string, ScoreboardCriterion scoreboardCriterion, Text text, ScoreboardCriterion.RenderType renderType) {
         if (string.length() > 16) {
             throw new IllegalArgumentException("The objective name '" + string + "' is too long!");
         }
@@ -56,7 +56,7 @@ public class Scoreboard {
         return scoreboardObjective;
     }
 
-    public final void forEachScore(ScoreboardCriterion scoreboardCriterion, String string, Consumer<ScoreboardPlayerScore> consumer) {
+    public final void method_1162(ScoreboardCriterion scoreboardCriterion, String string, Consumer<ScoreboardPlayerScore> consumer) {
         this.objectivesByCriterion
             .getOrDefault(scoreboardCriterion, Collections.emptyList())
             .forEach(scoreboardObjective -> consumer.accept(this.getPlayerScore(string, scoreboardObjective)));
@@ -151,7 +151,7 @@ public class Scoreboard {
             }
         }
 
-        List<ScoreboardObjective> list = this.objectivesByCriterion.get(scoreboardObjective.getCriterion());
+        List<ScoreboardObjective> list = this.objectivesByCriterion.get(scoreboardObjective.method_1116());
         if (list != null) {
             list.remove(scoreboardObjective);
         }

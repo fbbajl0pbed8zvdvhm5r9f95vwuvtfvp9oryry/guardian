@@ -14,7 +14,7 @@ public interface BlockContext {
         }
     };
 
-    static BlockContext create(final World world, final BlockPos blockPos) {
+    static BlockContext method_17392(final World world, final BlockPos blockPos) {
         return new BlockContext() {
             @Override
             public <T> Optional<T> run(BiFunction<World, BlockPos, T> biFunction) {

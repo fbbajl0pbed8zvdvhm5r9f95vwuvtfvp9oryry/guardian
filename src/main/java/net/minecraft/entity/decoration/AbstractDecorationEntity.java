@@ -27,8 +27,7 @@ public abstract class AbstractDecorationEntity extends Entity {
     protected static final Predicate<Entity> PREDICATE = entity -> entity instanceof AbstractDecorationEntity;
     private int field_7097;
     protected BlockPos blockPos;
-    @Nullable
-    public Direction facing;
+    protected Direction facing = Direction.field_11035;
 
     protected AbstractDecorationEntity(EntityType<? extends AbstractDecorationEntity> entityType, World world) {
         super(entityType, world);
@@ -81,7 +80,7 @@ public abstract class AbstractDecorationEntity extends Entity {
             j /= 32.0;
             k /= 32.0;
             l /= 32.0;
-            this.setBoundingBox(new Box(d - j, e - k, f - l, d + j, e + k, f + l));
+            this.method_5857(new Box(d - j, e - k, f - l, d + j, e + k, f + l));
         }
     }
 
@@ -94,7 +93,7 @@ public abstract class AbstractDecorationEntity extends Entity {
         this.prevX = this.x;
         this.prevY = this.y;
         this.prevZ = this.z;
-        if (this.field_7097++ == 100 && !this.world.isClient) {
+        if (this.field_7097++ == 100 && !this.field_6002.isClient) {
             this.field_7097 = 0;
             if (!this.removed && !this.method_6888()) {
                 this.remove();
@@ -104,7 +103,7 @@ public abstract class AbstractDecorationEntity extends Entity {
     }
 
     public boolean method_6888() {
-        if (!this.world.doesNotCollide(this)) {
+        if (!this.field_6002.doesNotCollide(this)) {
             return false;
         }
 
@@ -119,14 +118,14 @@ public abstract class AbstractDecorationEntity extends Entity {
                 int m = (i - 1) / -2;
                 int n = (j - 1) / -2;
                 mutable.set(blockPos).setOffset(direction, k + m).setOffset(Direction.field_11036, l + n);
-                BlockState blockState = this.world.getBlockState(mutable);
-                if (!blockState.getMaterial().isSolid() && !AbstractRedstoneGateBlock.isRedstoneGate(blockState)) {
+                BlockState blockState = this.field_6002.method_8320(mutable);
+                if (!blockState.method_11620().isSolid() && !AbstractRedstoneGateBlock.method_9999(blockState)) {
                     return false;
                 }
             }
         }
 
-        return this.world.getEntities(this, this.getBoundingBox(), PREDICATE).isEmpty();
+        return this.field_6002.method_8333(this, this.method_5829(), PREDICATE).isEmpty();
     }
 
     @Override
@@ -135,7 +134,7 @@ public abstract class AbstractDecorationEntity extends Entity {
     }
 
     @Override
-    public boolean handleAttack(Entity entity) {
+    public boolean handlePlayerAttack(Entity entity) {
         return entity instanceof PlayerEntity ? this.damage(DamageSource.player((PlayerEntity)entity), 0.0F) : false;
     }
 
@@ -150,7 +149,7 @@ public abstract class AbstractDecorationEntity extends Entity {
             return false;
         }
 
-        if (!this.removed && !this.world.isClient) {
+        if (!this.removed && !this.field_6002.isClient) {
             this.remove();
             this.scheduleVelocityUpdate();
             this.onBreak(damageSource.getAttacker());
@@ -160,8 +159,8 @@ public abstract class AbstractDecorationEntity extends Entity {
     }
 
     @Override
-    public void move(MovementType movementType, Vec3d vec3d) {
-        if (!this.world.isClient && !this.removed && vec3d.lengthSquared() > 0.0) {
+    public void method_5784(MovementType movementType, Vec3d vec3d) {
+        if (!this.field_6002.isClient && !this.removed && vec3d.lengthSquared() > 0.0) {
             this.remove();
             this.onBreak(null);
         }
@@ -169,7 +168,7 @@ public abstract class AbstractDecorationEntity extends Entity {
 
     @Override
     public void addVelocity(double d, double e, double f) {
-        if (!this.world.isClient && !this.removed && d * d + e * e + f * f > 0.0) {
+        if (!this.field_6002.isClient && !this.removed && d * d + e * e + f * f > 0.0) {
             this.remove();
             this.onBreak(null);
         }
@@ -187,7 +186,7 @@ public abstract class AbstractDecorationEntity extends Entity {
     @Override
     public void readCustomDataFromTag(CompoundTag compoundTag) {
         this.blockPos = new BlockPos(compoundTag.getInt("TileX"), compoundTag.getInt("TileY"), compoundTag.getInt("TileZ"));
-        this.setFacing(Direction.fromHorizontal(compoundTag.getByte("Facing")));
+        this.facing = Direction.fromHorizontal(compoundTag.getByte("Facing"));
     }
 
     public abstract int getWidthPixels();
@@ -201,10 +200,10 @@ public abstract class AbstractDecorationEntity extends Entity {
     @Override
     public ItemEntity dropStack(ItemStack itemStack, float f) {
         ItemEntity itemEntity = new ItemEntity(
-            this.world, this.x + this.facing.getOffsetX() * 0.15F, this.y + f, this.z + this.facing.getOffsetZ() * 0.15F, itemStack
+            this.field_6002, this.x + this.facing.getOffsetX() * 0.15F, this.y + f, this.z + this.facing.getOffsetZ() * 0.15F, itemStack
         );
         itemEntity.setToDefaultPickupDelay();
-        this.world.spawnEntity(itemEntity);
+        this.field_6002.spawnEntity(itemEntity);
         return itemEntity;
     }
 
@@ -225,8 +224,8 @@ public abstract class AbstractDecorationEntity extends Entity {
     }
 
     @Override
-    public float applyRotation(BlockRotation blockRotation) {
-        if (this.facing != null && this.facing.getAxis() != Direction.Axis.Y) {
+    public float method_5832(BlockRotation blockRotation) {
+        if (this.facing.getAxis() != Direction.Axis.Y) {
             switch (blockRotation) {
                 case field_11464:
                     this.facing = this.facing.getOpposite();
@@ -253,8 +252,8 @@ public abstract class AbstractDecorationEntity extends Entity {
     }
 
     @Override
-    public float applyMirror(BlockMirror blockMirror) {
-        return this.applyRotation(blockMirror.getRotation(this.facing));
+    public float method_5763(BlockMirror blockMirror) {
+        return this.method_5832(blockMirror.method_10345(this.facing));
     }
 
     @Override

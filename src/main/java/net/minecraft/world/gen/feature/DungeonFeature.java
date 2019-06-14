@@ -25,7 +25,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
     private static final EntityType<?>[] MOB_SPAWNER_ENTITIES = new EntityType[]{
         EntityType.field_6137, EntityType.field_6051, EntityType.field_6051, EntityType.field_6079
     };
-    private static final BlockState AIR = Blocks.field_10543.getDefaultState();
+    private static final BlockState AIR = Blocks.field_10543.method_9564();
 
     public DungeonFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> function) {
         super(function);
@@ -53,7 +53,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
             for (int t = -1; t <= 4; t++) {
                 for (int u = p; u <= q; u++) {
                     BlockPos blockPos2 = blockPos.add(s, t, u);
-                    Material material = iWorld.getBlockState(blockPos2).getMaterial();
+                    Material material = iWorld.method_8320(blockPos2).method_11620();
                     boolean bl = material.isSolid();
                     if (t == -1 && !bl) {
                         return false;
@@ -76,16 +76,16 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                     for (int x = p; x <= q; x++) {
                         BlockPos blockPos3 = blockPos.add(v, w, x);
                         if (v != k && w != -1 && x != p && v != l && w != 4 && x != q) {
-                            if (iWorld.getBlockState(blockPos3).getBlock() != Blocks.field_10034) {
-                                iWorld.setBlockState(blockPos3, AIR, 2);
+                            if (iWorld.method_8320(blockPos3).getBlock() != Blocks.field_10034) {
+                                iWorld.method_8652(blockPos3, AIR, 2);
                             }
-                        } else if (blockPos3.getY() >= 0 && !iWorld.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
-                            iWorld.setBlockState(blockPos3, AIR, 2);
-                        } else if (iWorld.getBlockState(blockPos3).getMaterial().isSolid() && iWorld.getBlockState(blockPos3).getBlock() != Blocks.field_10034) {
+                        } else if (blockPos3.getY() >= 0 && !iWorld.method_8320(blockPos3.down()).method_11620().isSolid()) {
+                            iWorld.method_8652(blockPos3, AIR, 2);
+                        } else if (iWorld.method_8320(blockPos3).method_11620().isSolid() && iWorld.method_8320(blockPos3).getBlock() != Blocks.field_10034) {
                             if (w == -1 && random.nextInt(4) != 0) {
-                                iWorld.setBlockState(blockPos3, Blocks.field_9989.getDefaultState(), 2);
+                                iWorld.method_8652(blockPos3, Blocks.field_9989.method_9564(), 2);
                             } else {
-                                iWorld.setBlockState(blockPos3, Blocks.field_10445.getDefaultState(), 2);
+                                iWorld.method_8652(blockPos3, Blocks.field_10445.method_9564(), 2);
                             }
                         }
                     }
@@ -102,13 +102,13 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                         int db = 0;
 
                         for (Direction direction : Direction.Type.field_11062) {
-                            if (iWorld.getBlockState(blockPos4.offset(direction)).getMaterial().isSolid()) {
+                            if (iWorld.method_8320(blockPos4.offset(direction)).method_11620().isSolid()) {
                                 db++;
                             }
                         }
 
                         if (db == 1) {
-                            iWorld.setBlockState(blockPos4, StructurePiece.method_14916(iWorld, blockPos4, Blocks.field_10034.getDefaultState()), 2);
+                            iWorld.method_8652(blockPos4, StructurePiece.method_14916(iWorld, blockPos4, Blocks.field_10034.method_9564()), 2);
                             LootableContainerBlockEntity.setLootTable(iWorld, random, blockPos4, LootTables.field_356);
                             break;
                         }
@@ -116,8 +116,8 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                 }
             }
 
-            iWorld.setBlockState(blockPos, Blocks.field_10260.getDefaultState(), 2);
-            BlockEntity blockEntity = iWorld.getBlockEntity(blockPos);
+            iWorld.method_8652(blockPos, Blocks.field_10260.method_9564(), 2);
+            BlockEntity blockEntity = iWorld.method_8321(blockPos);
             if (blockEntity instanceof MobSpawnerBlockEntity) {
                 ((MobSpawnerBlockEntity)blockEntity).getLogic().setEntityId(this.getMobSpawnerEntity(random));
             } else {

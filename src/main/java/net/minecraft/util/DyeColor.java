@@ -33,7 +33,7 @@ public enum DyeColor implements StringIdentifiable {
     );
     private final int id;
     private final String name;
-    private final MaterialColor materialColor;
+    private final MaterialColor field_7956;
     private final int color;
     private final int colorSwapped;
     private final float[] colorComponents;
@@ -44,7 +44,7 @@ public enum DyeColor implements StringIdentifiable {
         this.id = i;
         this.name = string;
         this.color = j;
-        this.materialColor = materialColor;
+        this.field_7956 = materialColor;
         this.signColor = l;
         int m = (j & 0xFF0000) >> 16;
         int n = (j & 0xFF00) >> 8;
@@ -71,8 +71,8 @@ public enum DyeColor implements StringIdentifiable {
         return this.colorComponents;
     }
 
-    public MaterialColor getMaterialColor() {
-        return this.materialColor;
+    public MaterialColor method_7794() {
+        return this.field_7956;
     }
 
     public int getFireworkColor() {

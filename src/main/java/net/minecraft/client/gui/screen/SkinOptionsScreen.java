@@ -31,7 +31,7 @@ public class SkinOptionsScreen extends Screen {
                     20,
                     this.getPlayerModelPartDisplayString(playerModelPart),
                     buttonWidget -> {
-                        this.minecraft.options.togglePlayerModelPart(playerModelPart);
+                        this.minecraft.field_1690.togglePlayerModelPart(playerModelPart);
                         buttonWidget.setMessage(this.getPlayerModelPartDisplayString(playerModelPart));
                     }
                 )
@@ -46,12 +46,12 @@ public class SkinOptionsScreen extends Screen {
                 150,
                 20,
                 Option.MAIN_HAND,
-                Option.MAIN_HAND.getMessage(this.minecraft.options),
+                Option.MAIN_HAND.method_18501(this.minecraft.field_1690),
                 buttonWidget -> {
-                    Option.MAIN_HAND.cycle(this.minecraft.options, 1);
-                    this.minecraft.options.write();
-                    buttonWidget.setMessage(Option.MAIN_HAND.getMessage(this.minecraft.options));
-                    this.minecraft.options.onPlayerModelPartChange();
+                    Option.MAIN_HAND.method_18500(this.minecraft.field_1690, 1);
+                    this.minecraft.field_1690.write();
+                    buttonWidget.setMessage(Option.MAIN_HAND.method_18501(this.minecraft.field_1690));
+                    this.minecraft.field_1690.onPlayerModelPartChange();
                 }
             )
         );
@@ -66,14 +66,14 @@ public class SkinOptionsScreen extends Screen {
                 200,
                 20,
                 I18n.translate("gui.done"),
-                buttonWidget -> this.minecraft.openScreen(this.parent)
+                buttonWidget -> this.minecraft.method_1507(this.parent)
             )
         );
     }
 
     @Override
     public void removed() {
-        this.minecraft.options.write();
+        this.minecraft.field_1690.write();
     }
 
     @Override
@@ -85,7 +85,7 @@ public class SkinOptionsScreen extends Screen {
 
     private String getPlayerModelPartDisplayString(PlayerModelPart playerModelPart) {
         String string;
-        if (this.minecraft.options.getEnabledPlayerModelParts().contains(playerModelPart)) {
+        if (this.minecraft.field_1690.getEnabledPlayerModelParts().contains(playerModelPart)) {
             string = I18n.translate("options.on");
         } else {
             string = I18n.translate("options.off");

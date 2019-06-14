@@ -33,7 +33,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
 
     @Override
     public void tick() {
-        boolean bl = this.getCachedState().get(CampfireBlock.LIT);
+        boolean bl = this.method_11010().method_11654(CampfireBlock.field_17352);
         boolean bl2 = this.world.isClient;
         if (bl2) {
             if (bl) {
@@ -61,11 +61,11 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
                     Inventory inventory = new BasicInventory(itemStack);
                     ItemStack itemStack2 = this.world
                         .getRecipeManager()
-                        .getFirstMatch(RecipeType.CAMPFIRE_COOKING, inventory, this.world)
+                        .method_8132(RecipeType.CAMPFIRE_COOKING, inventory, this.world)
                         .map(campfireCookingRecipe -> campfireCookingRecipe.craft(inventory))
                         .orElse(itemStack);
                     BlockPos blockPos = this.getPos();
-                    ItemScatterer.spawn(this.world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
+                    ItemScatterer.method_5449(this.world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
                     this.itemsBeingCooked.set(i, ItemStack.EMPTY);
                     this.updateListeners();
                 }
@@ -80,11 +80,11 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
             Random random = world.random;
             if (random.nextFloat() < 0.11F) {
                 for (int i = 0; i < random.nextInt(2) + 2; i++) {
-                    CampfireBlock.spawnSmokeParticle(world, blockPos, this.getCachedState().get(CampfireBlock.SIGNAL_FIRE), false);
+                    CampfireBlock.spawnSmokeParticle(world, blockPos, this.method_11010().method_11654(CampfireBlock.field_17353), false);
                 }
             }
 
-            int j = this.getCachedState().get(CampfireBlock.FACING).getHorizontal();
+            int j = this.method_11010().method_11654(CampfireBlock.field_17564).getHorizontal();
 
             for (int k = 0; k < this.itemsBeingCooked.size(); k++) {
                 if (!this.itemsBeingCooked.get(k).isEmpty() && random.nextFloat() < 0.2F) {
@@ -150,7 +150,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
     public Optional<CampfireCookingRecipe> getRecipeFor(ItemStack itemStack) {
         return this.itemsBeingCooked.stream().noneMatch(ItemStack::isEmpty)
             ? Optional.empty()
-            : this.world.getRecipeManager().getFirstMatch(RecipeType.CAMPFIRE_COOKING, new BasicInventory(itemStack), this.world);
+            : this.world.getRecipeManager().method_8132(RecipeType.CAMPFIRE_COOKING, new BasicInventory(itemStack), this.world);
     }
 
     public boolean addItem(ItemStack itemStack, int i) {
@@ -170,7 +170,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
 
     private void updateListeners() {
         this.markDirty();
-        this.getWorld().updateListeners(this.getPos(), this.getCachedState(), this.getCachedState(), 3);
+        this.getWorld().method_8413(this.getPos(), this.method_11010(), this.method_11010(), 3);
     }
 
     @Override
@@ -180,7 +180,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
 
     public void spawnItemsBeingCooked() {
         if (!this.getWorld().isClient) {
-            ItemScatterer.spawn(this.getWorld(), this.getPos(), this.getItemsBeingCooked());
+            ItemScatterer.method_17349(this.getWorld(), this.getPos(), this.getItemsBeingCooked());
         }
 
         this.updateListeners();

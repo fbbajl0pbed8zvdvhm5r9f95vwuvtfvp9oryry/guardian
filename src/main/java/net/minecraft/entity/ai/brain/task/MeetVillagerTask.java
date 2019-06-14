@@ -37,8 +37,8 @@ public class MeetVillagerTask extends Task<LivingEntity> {
         Optional<GlobalPos> optional = brain.getOptionalMemory(MemoryModuleType.field_18440);
         return serverWorld.getRandom().nextInt(100) == 0
             && optional.isPresent()
-            && Objects.equals(serverWorld.getDimension().getType(), optional.get().getDimension())
-            && optional.get().getPos().isWithinDistance(livingEntity.getPos(), 4.0)
+            && Objects.equals(serverWorld.method_8597().method_12460(), optional.get().getDimension())
+            && optional.get().getPos().isWithinDistance(livingEntity.method_19538(), 4.0)
             && brain.getOptionalMemory(MemoryModuleType.field_18442)
                 .get()
                 .stream()

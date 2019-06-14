@@ -71,7 +71,7 @@ public class PostProcessShader implements AutoCloseable {
             this.program.getUniformByNameOrDummy("AuxSize" + i).set(this.samplerWidths.get(i).intValue(), this.samplerHeights.get(i).intValue());
         }
 
-        this.program.getUniformByNameOrDummy("ProjMat").set(this.projectionMatrix);
+        this.program.getUniformByNameOrDummy("ProjMat").method_1250(this.projectionMatrix);
         this.program.getUniformByNameOrDummy("InSize").set(this.input.texWidth, this.input.texHeight);
         this.program.getUniformByNameOrDummy("OutSize").set(g, h);
         this.program.getUniformByNameOrDummy("Time").set(f);
@@ -84,7 +84,7 @@ public class PostProcessShader implements AutoCloseable {
         GlStateManager.colorMask(true, true, true, true);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
+        bufferBuilder.method_1328(7, VertexFormats.field_1576);
         bufferBuilder.vertex(0.0, 0.0, 500.0).color(255, 255, 255, 255).next();
         bufferBuilder.vertex(g, 0.0, 500.0).color(255, 255, 255, 255).next();
         bufferBuilder.vertex(g, h, 500.0).color(255, 255, 255, 255).next();

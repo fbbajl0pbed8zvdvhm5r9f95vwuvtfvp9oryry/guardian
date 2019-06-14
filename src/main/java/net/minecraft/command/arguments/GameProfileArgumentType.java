@@ -29,7 +29,7 @@ public class GameProfileArgumentType implements ArgumentType<GameProfileArgument
         return commandContext.getArgument(string, GameProfileArgumentType.GameProfileArgument.class).getNames(commandContext.getSource());
     }
 
-    public static GameProfileArgumentType gameProfile() {
+    public static GameProfileArgumentType create() {
         return new GameProfileArgumentType();
     }
 

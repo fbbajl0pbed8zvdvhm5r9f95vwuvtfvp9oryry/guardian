@@ -8,7 +8,7 @@ public class TrappedChestBlockEntity extends ChestBlockEntity {
     @Override
     protected void onInvOpenOrClose() {
         super.onInvOpenOrClose();
-        this.world.updateNeighborsAlways(this.pos.down(), this.getCachedState().getBlock());
+        this.world.method_8452(this.pos.down(), this.method_11010().getBlock());
     }
 }
 

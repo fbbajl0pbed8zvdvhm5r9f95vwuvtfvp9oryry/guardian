@@ -121,7 +121,7 @@ public abstract class Particle {
 
     public abstract void buildGeometry(BufferBuilder bufferBuilder, Camera camera, float f, float g, float h, float i, float j, float k);
 
-    public abstract ParticleTextureSheet getType();
+    public abstract ParticleTextureSheet method_18122();
 
     @Override
     public String toString() {
@@ -173,7 +173,7 @@ public abstract class Particle {
         double h = e;
         double i = f;
         if (this.collidesWithWorld && (d != 0.0 || e != 0.0 || f != 0.0)) {
-            Vec3d vec3d = Entity.calculateMotionVector(
+            Vec3d vec3d = Entity.method_20736(
                 null, new Vec3d(d, e, f), this.getBoundingBox(), this.world, EntityContext.absent(), new ReusableStream<>(Stream.empty())
             );
             d = vec3d.x;

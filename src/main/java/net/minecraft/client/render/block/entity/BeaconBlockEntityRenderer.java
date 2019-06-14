@@ -73,7 +73,7 @@ public class BeaconBlockEntityRenderer extends BlockEntityRenderer<BeaconBlockEn
         double db = 1.0;
         double eb = -1.0 + q;
         double fb = j * h * (0.5 / k) + eb;
-        bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
+        bufferBuilder.method_1328(7, VertexFormats.field_1575);
         bufferBuilder.vertex(0.0, n, v).texture(1.0, fb).color(r, s, t, 1.0F).next();
         bufferBuilder.vertex(0.0, i, v).texture(1.0, eb).color(r, s, t, 1.0F).next();
         bufferBuilder.vertex(w, i, 0.0).texture(0.0, eb).color(r, s, t, 1.0F).next();
@@ -112,7 +112,7 @@ public class BeaconBlockEntityRenderer extends BlockEntityRenderer<BeaconBlockEn
         db = 1.0;
         eb = -1.0 + q;
         fb = j * h + eb;
-        bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
+        bufferBuilder.method_1328(7, VertexFormats.field_1575);
         bufferBuilder.vertex(u, n, v).texture(1.0, fb).color(r, s, t, 0.125F).next();
         bufferBuilder.vertex(u, i, v).texture(1.0, eb).color(r, s, t, 0.125F).next();
         bufferBuilder.vertex(w, i, x).texture(0.0, eb).color(r, s, t, 0.125F).next();

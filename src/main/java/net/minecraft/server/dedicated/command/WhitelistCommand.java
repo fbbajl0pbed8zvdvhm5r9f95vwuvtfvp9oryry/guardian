@@ -35,7 +35,7 @@ public class WhitelistCommand {
                 .then(
                     CommandManager.literal("add")
                         .then(
-                            CommandManager.argument("targets", GameProfileArgumentType.gameProfile())
+                            CommandManager.argument("targets", GameProfileArgumentType.create())
                                 .suggests(
                                     (commandContext, suggestionsBuilder) -> {
                                         PlayerManager playerManager = commandContext.getSource().getMinecraftServer().getPlayerManager();
@@ -58,7 +58,7 @@ public class WhitelistCommand {
                 .then(
                     CommandManager.literal("remove")
                         .then(
-                            CommandManager.argument("targets", GameProfileArgumentType.gameProfile())
+                            CommandManager.argument("targets", GameProfileArgumentType.create())
                                 .suggests(
                                     (commandContext, suggestionsBuilder) -> CommandSource.suggestMatching(
                                         commandContext.getSource().getMinecraftServer().getPlayerManager().getWhitelistedNames(), suggestionsBuilder

@@ -198,7 +198,7 @@ public class GlFramebuffer {
             float k = (float)this.viewHeight / this.texHeight;
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-            bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
+            bufferBuilder.method_1328(7, VertexFormats.field_1575);
             bufferBuilder.vertex(0.0, g, 0.0).texture(0.0, 0.0).color(255, 255, 255, 255).next();
             bufferBuilder.vertex(f, g, 0.0).texture(h, 0.0).color(255, 255, 255, 255).next();
             bufferBuilder.vertex(f, 0.0, 0.0).texture(h, k).color(255, 255, 255, 255).next();

@@ -48,7 +48,7 @@ public class LootTablesProvider implements DataProvider {
         Path path = this.root.getOutput();
         Map<Identifier, LootSupplier> map = Maps.newHashMap();
         this.field_11354.forEach(pair -> pair.getFirst().get().accept((identifierx, builder) -> {
-            if (map.put(identifierx, builder.withType(pair.getSecond()).create()) != null) {
+            if (map.put(identifierx, builder.method_334(pair.getSecond()).create()) != null) {
                 throw new IllegalStateException("Duplicate loot table " + identifierx);
             }
         }));

@@ -29,7 +29,7 @@ public abstract class FlowerFeature extends Feature<DefaultFeatureConfig> {
                 random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
             );
             if (iWorld.isAir(blockPos2) && blockPos2.getY() < 255 && blockState.canPlaceAt(iWorld, blockPos2)) {
-                iWorld.setBlockState(blockPos2, blockState, 2);
+                iWorld.method_8652(blockPos2, blockState, 2);
                 i++;
             }
         }

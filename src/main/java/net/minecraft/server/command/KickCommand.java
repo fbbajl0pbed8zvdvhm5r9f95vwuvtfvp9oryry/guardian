@@ -23,7 +23,7 @@ public class KickCommand {
                             )
                         )
                         .then(
-                            CommandManager.argument("reason", MessageArgumentType.message())
+                            CommandManager.argument("reason", MessageArgumentType.create())
                                 .executes(
                                     commandContext -> execute(
                                         commandContext.getSource(),

@@ -38,7 +38,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
             GlStateManager.setupSolidRenderingTextureCombine(this.getOutlineColor(paintingEntity));
         }
 
-        PaintingManager paintingManager = MinecraftClient.getInstance().getPaintingManager();
+        PaintingManager paintingManager = MinecraftClient.getInstance().method_18321();
         this.method_4074(
             paintingEntity,
             paintingMotive.getWidth(),
@@ -94,7 +94,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
                 float hb = sprite.getV(e * (x - (z + 1)));
                 Tessellator tessellator = Tessellator.getInstance();
                 BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-                bufferBuilder.begin(7, VertexFormats.POSITION_UV_NORMAL);
+                bufferBuilder.method_1328(7, VertexFormats.field_1589);
                 bufferBuilder.vertex(ab, db, -0.5).texture(fb, gb).normal(0.0F, 0.0F, -1.0F).next();
                 bufferBuilder.vertex(bb, db, -0.5).texture(eb, gb).normal(0.0F, 0.0F, -1.0F).next();
                 bufferBuilder.vertex(bb, cb, -0.5).texture(eb, hb).normal(0.0F, 0.0F, -1.0F).next();
@@ -128,7 +128,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
         int i = MathHelper.floor(paintingEntity.x);
         int j = MathHelper.floor(paintingEntity.y + g / 16.0F);
         int k = MathHelper.floor(paintingEntity.z);
-        Direction direction = paintingEntity.facing;
+        Direction direction = paintingEntity.getHorizontalFacing();
         if (direction == Direction.field_11043) {
             i = MathHelper.floor(paintingEntity.x + f / 16.0F);
         }

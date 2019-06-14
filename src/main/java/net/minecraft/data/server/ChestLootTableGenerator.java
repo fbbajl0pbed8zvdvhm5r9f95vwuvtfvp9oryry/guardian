@@ -27,93 +27,93 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(1))
-                        .withEntry(ItemEntry.builder(Items.field_8463).setWeight(20))
-                        .withEntry(ItemEntry.builder(Items.field_8367))
-                        .withEntry(ItemEntry.builder(Items.field_8448).setWeight(30))
-                        .withEntry(ItemEntry.builder(Items.field_8529).setWeight(10).method_438(EnchantRandomlyLootFunction.builder()))
-                        .withEntry(ItemEntry.builder(Items.field_8403).setWeight(5))
-                        .withEntry(EmptyEntry.Serializer().setWeight(5))
+                        .method_352(ConstantLootTableRange.create(1))
+                        .method_351(ItemEntry.method_411(Items.field_8463).setWeight(20))
+                        .method_351(ItemEntry.method_411(Items.field_8367))
+                        .method_351(ItemEntry.method_411(Items.field_8448).setWeight(30))
+                        .method_351(ItemEntry.method_411(Items.field_8529).setWeight(10).method_438(EnchantRandomlyLootFunction.method_489()))
+                        .method_351(ItemEntry.method_411(Items.field_8403).setWeight(5))
+                        .method_351(EmptyEntry.method_401().setWeight(5))
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(2.0F, 4.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_352(UniformLootTableRange.between(2.0F, 4.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8725)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8725)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(4.0F, 9.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8759)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8759)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(4.0F, 9.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8477)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8477)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 2.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8713)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8713)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(3.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8188)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8188)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8706)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8706)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8309)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8309)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F)))
                         )
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(3))
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10167)
+                        .method_352(ConstantLootTableRange.create(3))
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10167)
                                 .setWeight(20)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(4.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10425)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10425)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10025)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10025)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10546)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10546)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10336)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10336)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 16.0F)))
                         )
@@ -122,56 +122,56 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
         biConsumer.accept(
             LootTables.field_251,
             LootSupplier.builder()
-                .withPool(LootPool.builder().withRolls(ConstantLootTableRange.create(1)).withEntry(ItemEntry.builder(Items.field_8207)))
+                .withPool(LootPool.builder().method_352(ConstantLootTableRange.create(1)).method_351(ItemEntry.method_411(Items.field_8207)))
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(5.0F, 8.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_352(UniformLootTableRange.between(5.0F, 8.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(20)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10375)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10375)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 2.0F)))
                         )
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 3.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8687)
+                        .method_352(UniformLootTableRange.between(1.0F, 3.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8687)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(4.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8477)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8477)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 2.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8434)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8434)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(0.0F, 1.0F))
-                        .withEntry(ItemEntry.builder(Items.field_8577))
-                        .withEntry(ItemEntry.builder(Items.field_8371))
+                        .method_352(UniformLootTableRange.between(0.0F, 1.0F))
+                        .method_351(ItemEntry.method_411(Items.field_8577))
+                        .method_351(ItemEntry.method_411(Items.field_8371))
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(2))
-                        .withEntry(ItemEntry.builder(Items.field_8373).method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F))))
-                        .withEntry(ItemEntry.builder(Items.field_8509).method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F))))
+                        .method_352(ConstantLootTableRange.create(2))
+                        .method_351(ItemEntry.method_411(Items.field_8373).method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F))))
+                        .method_351(ItemEntry.method_411(Items.field_8509).method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F))))
                 )
         );
         biConsumer.accept(
@@ -179,76 +179,76 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(2.0F, 4.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8477)
+                        .method_352(UniformLootTableRange.between(2.0F, 4.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8477)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 7.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8687)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8687)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8606)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8606)
                                 .setWeight(25)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(4.0F, 6.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8680)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8680)
                                 .setWeight(25)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8511)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8511)
                                 .setWeight(25)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(3.0F, 7.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8175).setWeight(20))
-                        .withEntry(ItemEntry.builder(Items.field_8578).setWeight(15))
-                        .withEntry(ItemEntry.builder(Items.field_8560).setWeight(10))
-                        .withEntry(ItemEntry.builder(Items.field_8807).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8529).setWeight(20).method_438(EnchantRandomlyLootFunction.builder()))
-                        .withEntry(ItemEntry.builder(Items.field_8463).setWeight(20))
-                        .withEntry(ItemEntry.builder(Items.field_8367).setWeight(2))
-                        .withEntry(EmptyEntry.Serializer().setWeight(15))
+                        .method_351(ItemEntry.method_411(Items.field_8175).setWeight(20))
+                        .method_351(ItemEntry.method_411(Items.field_8578).setWeight(15))
+                        .method_351(ItemEntry.method_411(Items.field_8560).setWeight(10))
+                        .method_351(ItemEntry.method_411(Items.field_8807).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8529).setWeight(20).method_438(EnchantRandomlyLootFunction.method_489()))
+                        .method_351(ItemEntry.method_411(Items.field_8463).setWeight(20))
+                        .method_351(ItemEntry.method_411(Items.field_8367).setWeight(2))
+                        .method_351(EmptyEntry.method_401().setWeight(15))
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(4))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8606)
+                        .method_352(ConstantLootTableRange.create(4))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8606)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8054)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8054)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8511)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8511)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8276)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8276)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10102)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10102)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )
@@ -259,103 +259,103 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(2.0F, 6.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8477)
+                        .method_352(UniformLootTableRange.between(2.0F, 6.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8477)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 7.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(4.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 7.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8687)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8687)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 6.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8309)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8309)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 10.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8175).setWeight(3))
-                        .withEntry(ItemEntry.builder(Items.field_8578))
-                        .withEntry(ItemEntry.builder(Items.field_8560))
-                        .withEntry(ItemEntry.builder(Items.field_8807))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8802)
+                        .method_351(ItemEntry.method_411(Items.field_8175).setWeight(3))
+                        .method_351(ItemEntry.method_411(Items.field_8578))
+                        .method_351(ItemEntry.method_411(Items.field_8560))
+                        .method_351(ItemEntry.method_411(Items.field_8807))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8802)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8285)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8285)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8058)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8058)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8348)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8348)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8805)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8805)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8377)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8377)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8250)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8250)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8371)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8371)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8660)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8660)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8523)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8523)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8396)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8396)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8743)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8743)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8403)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8403)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8699)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8699)
                                 .setWeight(3)
                                 .method_438(EnchantWithLevelsLootFunction.builder(UniformLootTableRange.between(20.0F, 39.0F)).allowTreasureEnchantments())
                         )
@@ -366,80 +366,80 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(2.0F, 8.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8279)
+                        .method_352(UniformLootTableRange.between(2.0F, 8.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8279)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8713)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8713)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8397)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8397)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8062).setWeight(2))
-                        .withEntry(ItemEntry.builder(Items.field_8511).setWeight(10))
-                        .withEntry(ItemEntry.builder(Items.field_8687))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8861)
+                        .method_351(ItemEntry.method_411(Items.field_8062).setWeight(2))
+                        .method_351(ItemEntry.method_411(Items.field_8511).setWeight(10))
+                        .method_351(ItemEntry.method_411(Items.field_8687))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8861)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 3.0F)))
                         )
                 )
-                .withPool(LootPool.builder().withRolls(ConstantLootTableRange.create(1)).withEntry(ItemEntry.builder(Items.field_8463)))
+                .withPool(LootPool.builder().method_352(ConstantLootTableRange.create(1)).method_351(ItemEntry.method_411(Items.field_8463)))
         );
         biConsumer.accept(
             LootTables.field_803,
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(2.0F, 6.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8477)
+                        .method_352(UniformLootTableRange.between(2.0F, 6.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8477)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 7.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10211)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10211)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8687)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8687)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8606)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8606)
                                 .setWeight(20)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(4.0F, 6.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8511)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8511)
                                 .setWeight(16)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(3.0F, 7.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8175).setWeight(3))
-                        .withEntry(ItemEntry.builder(Items.field_8578))
-                        .withEntry(ItemEntry.builder(Items.field_8560))
-                        .withEntry(ItemEntry.builder(Items.field_8807))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8529)
+                        .method_351(ItemEntry.method_411(Items.field_8175).setWeight(3))
+                        .method_351(ItemEntry.method_411(Items.field_8578))
+                        .method_351(ItemEntry.method_411(Items.field_8560))
+                        .method_351(ItemEntry.method_411(Items.field_8807))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8529)
                                 .method_438(EnchantWithLevelsLootFunction.builder(ConstantLootTableRange.create(30)).allowTreasureEnchantments())
                         )
                 )
@@ -449,9 +449,9 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 2.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8107)
+                        .method_352(UniformLootTableRange.between(1.0F, 2.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8107)
                                 .setWeight(30)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 7.0F)))
                         )
@@ -462,36 +462,36 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(2.0F, 4.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8477)
+                        .method_352(UniformLootTableRange.between(2.0F, 4.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8477)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8845).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8678).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8884).setWeight(5))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8790)
+                        .method_351(ItemEntry.method_411(Items.field_8845).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8678).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8884).setWeight(5))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8790)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(3.0F, 7.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8175).setWeight(10))
-                        .withEntry(ItemEntry.builder(Items.field_8560).setWeight(8))
-                        .withEntry(ItemEntry.builder(Items.field_8578).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8807).setWeight(3))
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10540)
+                        .method_351(ItemEntry.method_411(Items.field_8175).setWeight(10))
+                        .method_351(ItemEntry.method_411(Items.field_8560).setWeight(8))
+                        .method_351(ItemEntry.method_411(Items.field_8578).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8807).setWeight(3))
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10540)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F)))
                         )
@@ -500,56 +500,58 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
         biConsumer.accept(
             LootTables.field_16593,
             LootSupplier.builder()
-                .withPool(LootPool.builder().withRolls(UniformLootTableRange.between(0.0F, 1.0F)).withEntry(ItemEntry.builder(Items.field_8399)))
+                .withPool(LootPool.builder().method_352(UniformLootTableRange.between(0.0F, 1.0F)).method_351(ItemEntry.method_411(Items.field_8399)))
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(2.0F, 3.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8861)
+                        .method_352(UniformLootTableRange.between(2.0F, 3.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8861)
                                 .setWeight(7)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(3.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8567)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8567)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8179)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8179)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(3.0F, 5.0F)))
                         )
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 3.0F))
-                        .withEntry(ItemEntry.builder(Blocks.field_10010).method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 3.0F))))
+                        .method_352(UniformLootTableRange.between(1.0F, 3.0F))
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10010).method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 3.0F)))
+                        )
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(2.0F, 3.0F))
-                        .withEntry(ItemEntry.builder(Items.field_8287).setWeight(7))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8276)
+                        .method_352(UniformLootTableRange.between(2.0F, 3.0F))
+                        .method_351(ItemEntry.method_411(Items.field_8287).setWeight(7))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8276)
                                 .setWeight(4)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 6.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8107)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8107)
                                 .setWeight(4)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 7.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.TRIPWIRE_HOOK)
+                        .method_351(
+                            ItemEntry.method_411(Items.TRIPWIRE_HOOK)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8529).setWeight(1).method_438(EnchantRandomlyLootFunction.builder()))
+                        .method_351(ItemEntry.method_411(Items.field_8529).setWeight(1).method_438(EnchantRandomlyLootFunction.method_489()))
                 )
         );
         biConsumer.accept(
@@ -557,9 +559,9 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(1))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8895)
+                        .method_352(ConstantLootTableRange.create(1))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8895)
                                 .method_438(
                                     ExplorationMapLootFunction.create()
                                         .withDestination("buried_treasure")
@@ -571,22 +573,22 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(3))
-                        .withEntry(ItemEntry.builder(Items.field_8251))
-                        .withEntry(ItemEntry.builder(Items.field_8895))
-                        .withEntry(ItemEntry.builder(Items.field_8557))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8407)
+                        .method_352(ConstantLootTableRange.create(3))
+                        .method_351(ItemEntry.method_411(Items.field_8251))
+                        .method_351(ItemEntry.method_411(Items.field_8895))
+                        .method_351(ItemEntry.method_411(Items.field_8557))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8407)
                                 .setWeight(20)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 10.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8153)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8153)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8529)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8529)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
@@ -597,34 +599,34 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(3.0F, 10.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8407)
+                        .method_352(UniformLootTableRange.between(3.0F, 10.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8407)
                                 .setWeight(8)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 12.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8567)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8567)
                                 .setWeight(7)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 6.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8635)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8635)
                                 .setWeight(7)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 6.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8179)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8179)
                                 .setWeight(7)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(4.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8861)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8861)
                                 .setWeight(7)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(8.0F, 21.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8766)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8766)
                                 .setWeight(10)
                                 .method_438(
                                     SetStewEffectLootFunction.builder()
@@ -636,36 +638,38 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
                                         .withEffect(StatusEffects.field_5922, UniformLootTableRange.between(7.0F, 10.0F))
                                 )
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8713)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8713)
                                 .setWeight(6)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8511)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8511)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(5.0F, 24.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10261)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10261)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10211)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10211)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8054)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8054)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Blocks.field_10375).method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 2.0F))))
-                        .withEntry(ItemEntry.builder(Items.field_8267).setWeight(3).method_438(EnchantRandomlyLootFunction.builder()))
-                        .withEntry(ItemEntry.builder(Items.field_8577).setWeight(3).method_438(EnchantRandomlyLootFunction.builder()))
-                        .withEntry(ItemEntry.builder(Items.field_8570).setWeight(3).method_438(EnchantRandomlyLootFunction.builder()))
-                        .withEntry(ItemEntry.builder(Items.field_8370).setWeight(3).method_438(EnchantRandomlyLootFunction.builder()))
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10375).method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 2.0F)))
+                        )
+                        .method_351(ItemEntry.method_411(Items.field_8267).setWeight(3).method_438(EnchantRandomlyLootFunction.method_489()))
+                        .method_351(ItemEntry.method_411(Items.field_8577).setWeight(3).method_438(EnchantRandomlyLootFunction.method_489()))
+                        .method_351(ItemEntry.method_411(Items.field_8570).setWeight(3).method_438(EnchantRandomlyLootFunction.method_489()))
+                        .method_351(ItemEntry.method_411(Items.field_8370).setWeight(3).method_438(EnchantRandomlyLootFunction.method_489()))
                 )
         );
         biConsumer.accept(
@@ -673,40 +677,40 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(3.0F, 6.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_352(UniformLootTableRange.between(3.0F, 6.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(90)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8687)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8687)
                                 .setWeight(40)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8477).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8287).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8477).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8287).setWeight(5))
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(2.0F, 5.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8675)
+                        .method_352(UniformLootTableRange.between(2.0F, 5.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8675)
                                 .setWeight(50)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 10.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8397)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8397)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 10.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8759)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8759)
                                 .setWeight(20)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 10.0F)))
                         )
@@ -717,84 +721,84 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 3.0F))
-                        .withEntry(ItemEntry.builder(Items.field_8175).setWeight(20))
-                        .withEntry(ItemEntry.builder(Items.field_8463).setWeight(15))
-                        .withEntry(ItemEntry.builder(Items.field_8367).setWeight(2))
-                        .withEntry(ItemEntry.builder(Items.field_8144).setWeight(15))
-                        .withEntry(ItemEntry.builder(Items.field_8075).setWeight(15))
-                        .withEntry(ItemEntry.builder(Items.field_8448).setWeight(20))
-                        .withEntry(ItemEntry.builder(Items.field_8560).setWeight(10))
-                        .withEntry(ItemEntry.builder(Items.field_8578).setWeight(15))
-                        .withEntry(ItemEntry.builder(Items.field_8807).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8529).setWeight(10).method_438(EnchantRandomlyLootFunction.builder()))
+                        .method_352(UniformLootTableRange.between(1.0F, 3.0F))
+                        .method_351(ItemEntry.method_411(Items.field_8175).setWeight(20))
+                        .method_351(ItemEntry.method_411(Items.field_8463).setWeight(15))
+                        .method_351(ItemEntry.method_411(Items.field_8367).setWeight(2))
+                        .method_351(ItemEntry.method_411(Items.field_8144).setWeight(15))
+                        .method_351(ItemEntry.method_411(Items.field_8075).setWeight(15))
+                        .method_351(ItemEntry.method_411(Items.field_8448).setWeight(20))
+                        .method_351(ItemEntry.method_411(Items.field_8560).setWeight(10))
+                        .method_351(ItemEntry.method_411(Items.field_8578).setWeight(15))
+                        .method_351(ItemEntry.method_411(Items.field_8807).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8529).setWeight(10).method_438(EnchantRandomlyLootFunction.method_489()))
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 4.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_352(UniformLootTableRange.between(1.0F, 4.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8229).setWeight(20))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8861)
+                        .method_351(ItemEntry.method_411(Items.field_8229).setWeight(20))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8861)
                                 .setWeight(20)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8550).setWeight(10))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8725)
+                        .method_351(ItemEntry.method_411(Items.field_8550).setWeight(10))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8725)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8713)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8713)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8188)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8188)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8706)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8706)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8309)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8309)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F)))
                         )
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(3))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8606)
+                        .method_352(ConstantLootTableRange.create(3))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8606)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8054)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8054)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8511)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8511)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8276)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8276)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )
@@ -805,75 +809,75 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(1))
-                        .withEntry(ItemEntry.builder(Items.field_8062))
-                        .withEntry(ItemEntry.builder(Items.field_8406).setWeight(3))
+                        .method_352(ConstantLootTableRange.create(1))
+                        .method_351(ItemEntry.method_411(Items.field_8062))
+                        .method_351(ItemEntry.method_411(Items.field_8406).setWeight(3))
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(1))
-                        .withEntry(ItemEntry.builder(Items.field_8387))
-                        .withEntry(ItemEntry.builder(Items.field_8647).setWeight(3))
+                        .method_352(ConstantLootTableRange.create(1))
+                        .method_351(ItemEntry.method_411(Items.field_8387))
+                        .method_351(ItemEntry.method_411(Items.field_8647).setWeight(3))
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(3))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8279)
+                        .method_352(ConstantLootTableRange.create(3))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8279)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 2.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 2.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8209)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8209)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 2.0F)))
                         )
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(4))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8600)
+                        .method_352(ConstantLootTableRange.create(4))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8600)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 12.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10161)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10161)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 12.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10431)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10431)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10037)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10037)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10511)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10511)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10306)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10306)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10533)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10533)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10010)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10010)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
@@ -884,51 +888,51 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(2.0F, 3.0F))
-                        .withEntry(ItemEntry.builder(Items.field_8634).setWeight(10))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8477)
+                        .method_352(UniformLootTableRange.between(2.0F, 3.0F))
+                        .method_351(ItemEntry.method_411(Items.field_8634).setWeight(10))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8477)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8725)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8725)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(4.0F, 9.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8279)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8279)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8403).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8371).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8523).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8743).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8396).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8660).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8463))
-                        .withEntry(ItemEntry.builder(Items.field_8175))
-                        .withEntry(ItemEntry.builder(Items.field_8578))
-                        .withEntry(ItemEntry.builder(Items.field_8560))
-                        .withEntry(ItemEntry.builder(Items.field_8807))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8529)
+                        .method_351(ItemEntry.method_411(Items.field_8403).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8371).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8523).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8743).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8396).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8660).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8463))
+                        .method_351(ItemEntry.method_411(Items.field_8175))
+                        .method_351(ItemEntry.method_411(Items.field_8578))
+                        .method_351(ItemEntry.method_411(Items.field_8560))
+                        .method_351(ItemEntry.method_411(Items.field_8807))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8529)
                                 .method_438(EnchantWithLevelsLootFunction.builder(ConstantLootTableRange.create(30)).allowTreasureEnchantments())
                         )
                 )
@@ -938,40 +942,40 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 4.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_352(UniformLootTableRange.between(1.0F, 4.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8725)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8725)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(4.0F, 9.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8713)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8713)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(3.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8279)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8279)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8403))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8529)
+                        .method_351(ItemEntry.method_411(Items.field_8403))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8529)
                                 .method_438(EnchantWithLevelsLootFunction.builder(ConstantLootTableRange.create(30)).allowTreasureEnchantments())
                         )
                 )
@@ -981,21 +985,21 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(2.0F, 10.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8529)
+                        .method_352(UniformLootTableRange.between(2.0F, 10.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8529)
                                 .setWeight(20)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8407)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8407)
                                 .setWeight(20)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 7.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8895))
-                        .withEntry(ItemEntry.builder(Items.field_8251))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8529)
+                        .method_351(ItemEntry.method_411(Items.field_8895))
+                        .method_351(ItemEntry.method_411(Items.field_8251))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8529)
                                 .setWeight(10)
                                 .method_438(EnchantWithLevelsLootFunction.builder(ConstantLootTableRange.create(30)).allowTreasureEnchantments())
                         )
@@ -1006,34 +1010,34 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(2.0F, 8.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8713)
+                        .method_352(UniformLootTableRange.between(2.0F, 8.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8713)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8397)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8397)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8687))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8861)
+                        .method_351(ItemEntry.method_411(Items.field_8687))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8861)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 3.0F)))
                         )
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(1))
-                        .withEntry(ItemEntry.builder(Items.field_8463))
-                        .withEntry(ItemEntry.builder(Items.field_8529).setWeight(5).method_438(EnchantRandomlyLootFunction.builder()))
-                        .withEntry(ItemEntry.builder(Items.field_8577))
-                        .withEntry(ItemEntry.builder(Items.field_8862))
-                        .withEntry(ItemEntry.builder(Items.field_8378).setWeight(5).method_438(EnchantRandomlyLootFunction.builder()))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8895)
+                        .method_352(ConstantLootTableRange.create(1))
+                        .method_351(ItemEntry.method_411(Items.field_8463))
+                        .method_351(ItemEntry.method_411(Items.field_8529).setWeight(5).method_438(EnchantRandomlyLootFunction.method_489()))
+                        .method_351(ItemEntry.method_411(Items.field_8577))
+                        .method_351(ItemEntry.method_411(Items.field_8862))
+                        .method_351(ItemEntry.method_411(Items.field_8378).setWeight(5).method_438(EnchantRandomlyLootFunction.method_489()))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8895)
                                 .setWeight(10)
                                 .method_438(
                                     ExplorationMapLootFunction.create()
@@ -1050,29 +1054,29 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(2.0F, 8.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8713)
+                        .method_352(UniformLootTableRange.between(2.0F, 8.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8713)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8062).setWeight(2))
-                        .withEntry(ItemEntry.builder(Items.field_8511).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8687))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8861)
+                        .method_351(ItemEntry.method_411(Items.field_8062).setWeight(2))
+                        .method_351(ItemEntry.method_411(Items.field_8511).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8687))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8861)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 3.0F)))
                         )
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(1))
-                        .withEntry(ItemEntry.builder(Items.field_8577))
-                        .withEntry(ItemEntry.builder(Items.field_8862))
-                        .withEntry(ItemEntry.builder(Items.field_8378).setWeight(5).method_438(EnchantRandomlyLootFunction.builder()))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8895)
+                        .method_352(ConstantLootTableRange.create(1))
+                        .method_351(ItemEntry.method_411(Items.field_8577))
+                        .method_351(ItemEntry.method_411(Items.field_8862))
+                        .method_351(ItemEntry.method_411(Items.field_8378).setWeight(5).method_438(EnchantRandomlyLootFunction.method_489()))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8895)
                                 .setWeight(5)
                                 .method_438(
                                     ExplorationMapLootFunction.create()
@@ -1089,52 +1093,52 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(3.0F, 8.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8477)
+                        .method_352(UniformLootTableRange.between(3.0F, 8.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8477)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8279)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8279)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8403).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8371).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8523).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8743).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8396).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8660).setWeight(5))
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10540)
+                        .method_351(ItemEntry.method_411(Items.field_8403).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8371).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8523).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8743).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8396).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8660).setWeight(5))
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10540)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(3.0F, 7.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10394)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10394)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(3.0F, 7.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8175).setWeight(3))
-                        .withEntry(ItemEntry.builder(Items.field_8578))
-                        .withEntry(ItemEntry.builder(Items.field_8560))
-                        .withEntry(ItemEntry.builder(Items.field_8807))
+                        .method_351(ItemEntry.method_411(Items.field_8175).setWeight(3))
+                        .method_351(ItemEntry.method_411(Items.field_8578))
+                        .method_351(ItemEntry.method_411(Items.field_8560))
+                        .method_351(ItemEntry.method_411(Items.field_8807))
                 )
         );
         biConsumer.accept(
@@ -1142,39 +1146,39 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(3.0F, 8.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8477)
+                        .method_352(UniformLootTableRange.between(3.0F, 8.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8477)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8403).setWeight(5))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8713)
+                        .method_351(ItemEntry.method_411(Items.field_8403).setWeight(5))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8713)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8600)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8600)
                                 .setWeight(20)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8699).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8699).setWeight(5))
                 )
         );
         biConsumer.accept(
@@ -1182,25 +1186,25 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 5.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8895)
+                        .method_352(UniformLootTableRange.between(1.0F, 5.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8895)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8407)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8407)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8251).setWeight(5))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(ItemEntry.method_411(Items.field_8251).setWeight(5))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8600)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8600)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 2.0F)))
                         )
@@ -1211,23 +1215,23 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 5.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8696)
+                        .method_352(UniformLootTableRange.between(1.0F, 5.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8696)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.FLOWER_POT).setWeight(1))
-                        .withEntry(ItemEntry.builder(Blocks.field_10340).setWeight(2))
-                        .withEntry(ItemEntry.builder(Blocks.field_10056).setWeight(2))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(ItemEntry.method_411(Items.FLOWER_POT).setWeight(1))
+                        .method_351(ItemEntry.method_411(Blocks.field_10340).setWeight(2))
+                        .method_351(ItemEntry.method_411(Blocks.field_10056).setWeight(2))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(4)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8192).setWeight(1))
-                        .withEntry(ItemEntry.builder(Blocks.field_10360).setWeight(1))
-                        .withEntry(ItemEntry.builder(Items.field_8687).setWeight(1))
+                        .method_351(ItemEntry.method_411(Items.field_8192).setWeight(1))
+                        .method_351(ItemEntry.method_411(Blocks.field_10360).setWeight(1))
+                        .method_351(ItemEntry.method_411(Items.field_8687).setWeight(1))
                 )
         );
         biConsumer.accept(
@@ -1235,19 +1239,19 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 5.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_352(UniformLootTableRange.between(1.0F, 5.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(4)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8743).setWeight(1))
-                        .withEntry(ItemEntry.builder(Items.field_8687).setWeight(1))
+                        .method_351(ItemEntry.method_411(Items.field_8743).setWeight(1))
+                        .method_351(ItemEntry.method_411(Items.field_8687).setWeight(1))
                 )
         );
         biConsumer.accept(
@@ -1255,36 +1259,36 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 5.0F))
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10446)
+                        .method_352(UniformLootTableRange.between(1.0F, 5.0F))
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10446)
                                 .setWeight(6)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10146)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10146)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10423)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10423)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10113)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10113)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10222)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10222)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8687).setWeight(1))
-                        .withEntry(ItemEntry.builder(Items.field_8868).setWeight(1))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8861)
+                        .method_351(ItemEntry.method_411(Items.field_8687).setWeight(1))
+                        .method_351(ItemEntry.method_411(Items.field_8868).setWeight(1))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8861)
                                 .setWeight(6)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 6.0F)))
                         )
@@ -1295,30 +1299,30 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 5.0F))
-                        .withEntry(ItemEntry.builder(Items.field_8687).setWeight(1))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8389)
+                        .method_352(UniformLootTableRange.between(1.0F, 5.0F))
+                        .method_351(ItemEntry.method_411(Items.field_8687).setWeight(1))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8389)
                                 .setWeight(6)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8861)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8861)
                                 .setWeight(6)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8046)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8046)
                                 .setWeight(6)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8748)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8748)
                                 .setWeight(6)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8713)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8713)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
@@ -1329,30 +1333,30 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 5.0F))
-                        .withEntry(ItemEntry.builder(Items.field_8687).setWeight(1))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8107)
+                        .method_352(UniformLootTableRange.between(1.0F, 5.0F))
+                        .method_351(ItemEntry.method_411(Items.field_8687).setWeight(1))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8107)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8153)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8153)
                                 .setWeight(6)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8803)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8803)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8145)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8145)
                                 .setWeight(6)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8600)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8600)
                                 .setWeight(6)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
@@ -1363,33 +1367,33 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 5.0F))
-                        .withEntry(ItemEntry.builder(Items.field_8687).setWeight(1))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8429)
+                        .method_352(UniformLootTableRange.between(1.0F, 5.0F))
+                        .method_351(ItemEntry.method_411(Items.field_8687).setWeight(1))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8429)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8209)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8209)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8705)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8705)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.BARREL).setWeight(1).method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
+                        .method_351(
+                            ItemEntry.method_411(Items.BARREL).setWeight(1).method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8317)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8317)
                                 .setWeight(3)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8713)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8713)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
@@ -1400,24 +1404,24 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 5.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8745)
+                        .method_352(UniformLootTableRange.between(1.0F, 5.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8745)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8577).setWeight(2))
-                        .withEntry(ItemEntry.builder(Items.field_8370).setWeight(2))
-                        .withEntry(ItemEntry.builder(Items.field_8267).setWeight(2))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(ItemEntry.method_411(Items.field_8577).setWeight(2))
+                        .method_351(ItemEntry.method_411(Items.field_8370).setWeight(2))
+                        .method_351(ItemEntry.method_411(Items.field_8267).setWeight(2))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8570).setWeight(2))
-                        .withEntry(ItemEntry.builder(Items.field_8175).setWeight(1))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8687)
+                        .method_351(ItemEntry.method_411(Items.field_8570).setWeight(2))
+                        .method_351(ItemEntry.method_411(Items.field_8175).setWeight(1))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8687)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
@@ -1428,34 +1432,34 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(3.0F, 8.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8725)
+                        .method_352(UniformLootTableRange.between(3.0F, 8.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8725)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(7)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8511)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8511)
                                 .setWeight(7)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8759)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8759)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8687)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8687)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
@@ -1466,38 +1470,38 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(3.0F, 8.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8397)
+                        .method_352(UniformLootTableRange.between(3.0F, 8.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8397)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.DANDELION).setWeight(2))
-                        .withEntry(ItemEntry.builder(Items.POPPY).setWeight(1))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8567)
+                        .method_351(ItemEntry.method_411(Items.DANDELION).setWeight(2))
+                        .method_351(ItemEntry.method_411(Items.POPPY).setWeight(1))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8567)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 7.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8279)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8279)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8529).setWeight(1))
-                        .withEntry(ItemEntry.builder(Items.field_8153).setWeight(1))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8687)
+                        .method_351(ItemEntry.method_411(Items.field_8529).setWeight(1))
+                        .method_351(ItemEntry.method_411(Items.field_8153).setWeight(1))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8687)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10394)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10394)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 2.0F)))
                         )
@@ -1508,48 +1512,48 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(3.0F, 8.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8675)
+                        .method_352(UniformLootTableRange.between(3.0F, 8.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8675)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.FERN).setWeight(2))
-                        .withEntry(ItemEntry.builder(Items.LARGE_FERN).setWeight(2))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8567)
+                        .method_351(ItemEntry.method_411(Items.FERN).setWeight(2))
+                        .method_351(ItemEntry.method_411(Items.LARGE_FERN).setWeight(2))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8567)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 7.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_16998)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_16998)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 7.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8706)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8706)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8741).setWeight(1))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8687)
+                        .method_351(ItemEntry.method_411(Items.field_8741).setWeight(1))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8687)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10217)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10217)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8111).setWeight(1))
-                        .withEntry(
-                            ItemEntry.builder(Items.SPRUCE_LOG)
+                        .method_351(ItemEntry.method_411(Items.field_8111).setWeight(1))
+                        .method_351(
+                            ItemEntry.method_411(Items.SPRUCE_LOG)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
@@ -1560,41 +1564,41 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(3.0F, 8.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8397)
+                        .method_352(UniformLootTableRange.between(3.0F, 8.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8397)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.GRASS).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.TALL_GRASS).setWeight(5))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(ItemEntry.method_411(Items.GRASS).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.TALL_GRASS).setWeight(5))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8317)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8317)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8687)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8687)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10385)
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10385)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 2.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8175).setWeight(1))
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10336)
+                        .method_351(ItemEntry.method_411(Items.field_8175).setWeight(1))
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10336)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 2.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8550).setWeight(1))
+                        .method_351(ItemEntry.method_411(Items.field_8550).setWeight(1))
                 )
         );
         biConsumer.accept(
@@ -1602,38 +1606,38 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(3.0F, 8.0F))
-                        .withEntry(ItemEntry.builder(Blocks.field_10384).setWeight(1))
-                        .withEntry(ItemEntry.builder(Blocks.field_10491).setWeight(4))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8567)
+                        .method_352(UniformLootTableRange.between(3.0F, 8.0F))
+                        .method_351(ItemEntry.method_411(Blocks.field_10384).setWeight(1))
+                        .method_351(ItemEntry.method_411(Blocks.field_10491).setWeight(4))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8567)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 7.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8309)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8309)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 5.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8515).setWeight(1))
-                        .withEntry(ItemEntry.builder(Items.FURNACE).setWeight(1))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8687)
+                        .method_351(ItemEntry.method_411(Items.field_8515).setWeight(1))
+                        .method_351(ItemEntry.method_411(Items.FURNACE).setWeight(1))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8687)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8543)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8543)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 7.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8713)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8713)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
@@ -1644,32 +1648,32 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(3.0F, 8.0F))
-                        .withEntry(ItemEntry.builder(Items.field_8696).setWeight(1))
-                        .withEntry(ItemEntry.builder(Items.field_8408).setWeight(1))
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10029)
+                        .method_352(UniformLootTableRange.between(3.0F, 8.0F))
+                        .method_351(ItemEntry.method_411(Items.field_8696).setWeight(1))
+                        .method_351(ItemEntry.method_411(Items.field_8408).setWeight(1))
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10029)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8861)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8861)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 7.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8229)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8229)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8529).setWeight(1))
-                        .withEntry(
-                            ItemEntry.builder(Blocks.field_10428)
+                        .method_351(ItemEntry.method_411(Items.field_8529).setWeight(1))
+                        .method_351(
+                            ItemEntry.method_411(Blocks.field_10428)
                                 .setWeight(2)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8687)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8687)
                                 .setWeight(1)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 3.0F)))
                         )
@@ -1680,84 +1684,84 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
             LootSupplier.builder()
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 3.0F))
-                        .withEntry(ItemEntry.builder(Items.field_8719).setWeight(20))
-                        .withEntry(ItemEntry.builder(Items.field_8463).setWeight(15))
-                        .withEntry(ItemEntry.builder(Items.field_8367).setWeight(2))
-                        .withEntry(ItemEntry.builder(Items.field_8144).setWeight(15))
-                        .withEntry(ItemEntry.builder(Items.field_8075).setWeight(15))
-                        .withEntry(ItemEntry.builder(Items.field_8448).setWeight(20))
-                        .withEntry(ItemEntry.builder(Items.field_8873).setWeight(10))
-                        .withEntry(ItemEntry.builder(Items.field_8527).setWeight(15))
-                        .withEntry(ItemEntry.builder(Items.field_8058).setWeight(5))
-                        .withEntry(ItemEntry.builder(Items.field_8529).setWeight(10).method_438(EnchantRandomlyLootFunction.builder()))
+                        .method_352(UniformLootTableRange.between(1.0F, 3.0F))
+                        .method_351(ItemEntry.method_411(Items.field_8719).setWeight(20))
+                        .method_351(ItemEntry.method_411(Items.field_8463).setWeight(15))
+                        .method_351(ItemEntry.method_411(Items.field_8367).setWeight(2))
+                        .method_351(ItemEntry.method_411(Items.field_8144).setWeight(15))
+                        .method_351(ItemEntry.method_411(Items.field_8075).setWeight(15))
+                        .method_351(ItemEntry.method_411(Items.field_8448).setWeight(20))
+                        .method_351(ItemEntry.method_411(Items.field_8873).setWeight(10))
+                        .method_351(ItemEntry.method_411(Items.field_8527).setWeight(15))
+                        .method_351(ItemEntry.method_411(Items.field_8058).setWeight(5))
+                        .method_351(ItemEntry.method_411(Items.field_8529).setWeight(10).method_438(EnchantRandomlyLootFunction.method_489()))
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(UniformLootTableRange.between(1.0F, 4.0F))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8620)
+                        .method_352(UniformLootTableRange.between(1.0F, 4.0F))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8620)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8695)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8695)
                                 .setWeight(5)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8229).setWeight(20))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8861)
+                        .method_351(ItemEntry.method_411(Items.field_8229).setWeight(20))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8861)
                                 .setWeight(20)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(ItemEntry.builder(Items.field_8550).setWeight(10))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8725)
+                        .method_351(ItemEntry.method_411(Items.field_8550).setWeight(10))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8725)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8713)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8713)
                                 .setWeight(15)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8188)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8188)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8706)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8706)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8309)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8309)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(2.0F, 4.0F)))
                         )
                 )
                 .withPool(
                     LootPool.builder()
-                        .withRolls(ConstantLootTableRange.create(3))
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8606)
+                        .method_352(ConstantLootTableRange.create(3))
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8606)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8054)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8054)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8511)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8511)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )
-                        .withEntry(
-                            ItemEntry.builder(Items.field_8276)
+                        .method_351(
+                            ItemEntry.method_411(Items.field_8276)
                                 .setWeight(10)
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(1.0F, 8.0F)))
                         )

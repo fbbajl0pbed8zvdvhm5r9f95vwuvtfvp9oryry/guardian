@@ -27,9 +27,9 @@ public class MobVisibilityCache {
             return false;
         }
 
-        this.owner.world.getProfiler().push("canSee");
+        this.owner.field_6002.getProfiler().push("canSee");
         boolean bl = this.owner.canSee(entity);
-        this.owner.world.getProfiler().pop();
+        this.owner.field_6002.getProfiler().pop();
         if (bl) {
             this.visibleEntities.add(entity);
         } else {

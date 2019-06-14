@@ -56,7 +56,7 @@ public class GrindstoneContainer extends Container {
             @Override
             public ItemStack onTakeItem(PlayerEntity playerEntity, ItemStack itemStack) {
                 blockContext.run((world, blockPos) -> {
-                    int ix = this.getExperience(world);
+                    int ix = this.method_17416(world);
 
                     while (ix > 0) {
                         int j = ExperienceOrbEntity.roundToOrbSize(ix);
@@ -71,7 +71,7 @@ public class GrindstoneContainer extends Container {
                 return itemStack;
             }
 
-            private int getExperience(World world) {
+            private int method_17416(World world) {
                 int ix = 0;
                 ix += this.getExperience(GrindstoneContainer.this.craftingInventory.getInvStack(0));
                 ix += this.getExperience(GrindstoneContainer.this.craftingInventory.getInvStack(1));
@@ -178,7 +178,7 @@ public class GrindstoneContainer extends Container {
         for (Entry<Enchantment, Integer> entry : map.entrySet()) {
             Enchantment enchantment = entry.getKey();
             if (!enchantment.isCursed() || EnchantmentHelper.getLevel(enchantment, itemStack3) == 0) {
-                itemStack3.addEnchantment(enchantment, entry.getValue());
+                itemStack3.method_7978(enchantment, entry.getValue());
             }
         }
 
@@ -220,12 +220,12 @@ public class GrindstoneContainer extends Container {
     @Override
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
-        this.context.run((world, blockPos) -> this.dropInventory(playerEntity, world, this.craftingInventory));
+        this.context.run((world, blockPos) -> this.method_7607(playerEntity, world, this.craftingInventory));
     }
 
     @Override
     public boolean canUse(PlayerEntity playerEntity) {
-        return canUse(this.context, playerEntity, Blocks.field_16337);
+        return method_17695(this.context, playerEntity, Blocks.field_16337);
     }
 
     @Override

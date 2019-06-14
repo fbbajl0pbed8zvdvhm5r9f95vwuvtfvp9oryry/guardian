@@ -21,7 +21,7 @@ public class StopSoundCommand {
             .then(
                 CommandManager.literal("*")
                     .then(
-                        CommandManager.argument("sound", IdentifierArgumentType.identifier())
+                        CommandManager.argument("sound", IdentifierArgumentType.create())
                             .suggests(SuggestionProviders.AVAILABLE_SOUNDS)
                             .executes(
                                 commandContext -> execute(
@@ -41,7 +41,7 @@ public class StopSoundCommand {
                         commandContext -> execute(commandContext.getSource(), EntityArgumentType.getPlayers(commandContext, "targets"), soundCategory, null)
                     )
                     .then(
-                        CommandManager.argument("sound", IdentifierArgumentType.identifier())
+                        CommandManager.argument("sound", IdentifierArgumentType.create())
                             .suggests(SuggestionProviders.AVAILABLE_SOUNDS)
                             .executes(
                                 commandContext -> execute(

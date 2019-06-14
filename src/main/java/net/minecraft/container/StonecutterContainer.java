@@ -54,7 +54,7 @@ public class StonecutterContainer extends Container {
     );
     private final BlockContext context;
     private final Property selectedRecipe = Property.create();
-    private final World world;
+    private final World field_17632;
     private List<StonecuttingRecipe> availableRecipes = Lists.newArrayList();
     private ItemStack inputStack = ItemStack.EMPTY;
     private long lastTakeTime;
@@ -78,7 +78,7 @@ public class StonecutterContainer extends Container {
     public StonecutterContainer(int i, PlayerInventory playerInventory, final BlockContext blockContext) {
         super(ContainerType.field_17625, i);
         this.context = blockContext;
-        this.world = playerInventory.player.world;
+        this.field_17632 = playerInventory.player.field_6002;
         this.inputSlot = this.addSlot(new Slot(this.inventory, 0, 20, 33));
         this.outputSlot = this.addSlot(new Slot(this.field_19173, 1, 143, 33) {
             @Override
@@ -93,7 +93,7 @@ public class StonecutterContainer extends Container {
                     StonecutterContainer.this.populateResult();
                 }
 
-                itemStack.getItem().onCraft(itemStack, playerEntity.world, playerEntity);
+                itemStack.getItem().method_7843(itemStack, playerEntity.field_6002, playerEntity);
                 blockContext.run((world, blockPos) -> {
                     long l = world.getTime();
                     if (StonecutterContainer.this.lastTakeTime != l) {
@@ -140,7 +140,7 @@ public class StonecutterContainer extends Container {
 
     @Override
     public boolean canUse(PlayerEntity playerEntity) {
-        return canUse(this.context, playerEntity, Blocks.field_16335);
+        return method_17695(this.context, playerEntity, Blocks.field_16335);
     }
 
     @Override
@@ -167,7 +167,7 @@ public class StonecutterContainer extends Container {
         this.selectedRecipe.set(-1);
         this.outputSlot.setStack(ItemStack.EMPTY);
         if (!itemStack.isEmpty()) {
-            this.availableRecipes = this.world.getRecipeManager().getAllMatches(RecipeType.field_17641, inventory, this.world);
+            this.availableRecipes = this.field_17632.getRecipeManager().method_17877(RecipeType.field_17641, inventory, this.field_17632);
         }
     }
 
@@ -206,7 +206,7 @@ public class StonecutterContainer extends Container {
             Item item = itemStack2.getItem();
             itemStack = itemStack2.copy();
             if (i == 1) {
-                item.onCraft(itemStack2, playerEntity.world, playerEntity);
+                item.method_7843(itemStack2, playerEntity.field_6002, playerEntity);
                 if (!this.insertItem(itemStack2, 2, 38, true)) {
                     return ItemStack.EMPTY;
                 }
@@ -248,7 +248,7 @@ public class StonecutterContainer extends Container {
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
         this.field_19173.removeInvStack(1);
-        this.context.run((world, blockPos) -> this.dropInventory(playerEntity, playerEntity.world, this.inventory));
+        this.context.run((world, blockPos) -> this.method_7607(playerEntity, playerEntity.field_6002, this.inventory));
     }
 }
 

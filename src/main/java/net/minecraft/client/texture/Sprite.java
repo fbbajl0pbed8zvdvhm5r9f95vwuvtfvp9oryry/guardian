@@ -29,7 +29,7 @@ public class Sprite {
     @Nullable
     protected int[] frameYs;
     protected NativeImage[] interpolatedImages;
-    private AnimationResourceMetadata animationMetadata;
+    private AnimationResourceMetadata field_5271;
     protected int x;
     protected int y;
     private float uMin;
@@ -69,7 +69,7 @@ public class Sprite {
             this.height = pngFile.height;
         }
 
-        this.animationMetadata = animationResourceMetadata;
+        this.field_5271 = animationResourceMetadata;
     }
 
     private static Pair<Integer, Integer> getDimensions(int i, int j, int k, int l) {
@@ -275,25 +275,25 @@ public class Sprite {
 
     public void tickAnimation() {
         this.frameTicks++;
-        if (this.frameTicks >= this.animationMetadata.getFrameTime(this.frameIndex)) {
-            int i = this.animationMetadata.getFrameIndex(this.frameIndex);
-            int j = this.animationMetadata.getFrameCount() == 0 ? this.getFrameCount() : this.animationMetadata.getFrameCount();
+        if (this.frameTicks >= this.field_5271.getFrameTime(this.frameIndex)) {
+            int i = this.field_5271.getFrameIndex(this.frameIndex);
+            int j = this.field_5271.getFrameCount() == 0 ? this.getFrameCount() : this.field_5271.getFrameCount();
             this.frameIndex = (this.frameIndex + 1) % j;
             this.frameTicks = 0;
-            int k = this.animationMetadata.getFrameIndex(this.frameIndex);
+            int k = this.field_5271.getFrameIndex(this.frameIndex);
             if (i != k && k >= 0 && k < this.getFrameCount()) {
                 this.upload(k);
             }
-        } else if (this.animationMetadata.shouldInterpolate()) {
+        } else if (this.field_5271.shouldInterpolate()) {
             this.interpolateFrames();
         }
     }
 
     private void interpolateFrames() {
-        double d = 1.0 - (double)this.frameTicks / this.animationMetadata.getFrameTime(this.frameIndex);
-        int i = this.animationMetadata.getFrameIndex(this.frameIndex);
-        int j = this.animationMetadata.getFrameCount() == 0 ? this.getFrameCount() : this.animationMetadata.getFrameCount();
-        int k = this.animationMetadata.getFrameIndex((this.frameIndex + 1) % j);
+        double d = 1.0 - (double)this.frameTicks / this.field_5271.getFrameTime(this.frameIndex);
+        int i = this.field_5271.getFrameIndex(this.frameIndex);
+        int j = this.field_5271.getFrameCount() == 0 ? this.getFrameCount() : this.field_5271.getFrameCount();
+        int k = this.field_5271.getFrameIndex((this.frameIndex + 1) % j);
         if (i != k && k >= 0 && k < this.getFrameCount()) {
             if (this.interpolatedImages == null || this.interpolatedImages.length != this.images.length) {
                 if (this.interpolatedImages != null) {
@@ -343,27 +343,27 @@ public class Sprite {
         this.images = new NativeImage[i];
         this.images[0] = nativeImage;
         int j;
-        if (this.animationMetadata != null && this.animationMetadata.getWidth() != -1) {
-            j = nativeImage.getWidth() / this.animationMetadata.getWidth();
+        if (this.field_5271 != null && this.field_5271.getWidth() != -1) {
+            j = nativeImage.getWidth() / this.field_5271.getWidth();
         } else {
             j = nativeImage.getWidth() / this.width;
         }
 
         int l;
-        if (this.animationMetadata != null && this.animationMetadata.getHeight() != -1) {
-            l = nativeImage.getHeight() / this.animationMetadata.getHeight();
+        if (this.field_5271 != null && this.field_5271.getHeight() != -1) {
+            l = nativeImage.getHeight() / this.field_5271.getHeight();
         } else {
             l = nativeImage.getHeight() / this.height;
         }
 
-        if (this.animationMetadata != null && this.animationMetadata.getFrameCount() > 0) {
-            int n = this.animationMetadata.getFrameIndexSet().stream().max(Integer::compareTo).get() + 1;
+        if (this.field_5271 != null && this.field_5271.getFrameCount() > 0) {
+            int n = this.field_5271.getFrameIndexSet().stream().max(Integer::compareTo).get() + 1;
             this.frameXs = new int[n];
             this.frameYs = new int[n];
             Arrays.fill(this.frameXs, -1);
             Arrays.fill(this.frameYs, -1);
 
-            for (int o : this.animationMetadata.getFrameIndexSet()) {
+            for (int o : this.field_5271.getFrameIndexSet()) {
                 if (o >= j * l) {
                     throw new RuntimeException("invalid frameindex " + o);
                 }
@@ -390,12 +390,12 @@ public class Sprite {
 
             int v = 1;
             boolean bl = false;
-            if (this.animationMetadata != null) {
-                v = this.animationMetadata.getDefaultFrameTime();
-                bl = this.animationMetadata.shouldInterpolate();
+            if (this.field_5271 != null) {
+                v = this.field_5271.getDefaultFrameTime();
+                bl = this.field_5271.shouldInterpolate();
             }
 
-            this.animationMetadata = new AnimationResourceMetadata(list, this.width, this.height, v, bl);
+            this.field_5271 = new AnimationResourceMetadata(list, this.width, this.height, v, bl);
         }
     }
 
@@ -444,7 +444,7 @@ public class Sprite {
     }
 
     public boolean isAnimated() {
-        return this.animationMetadata != null && this.animationMetadata.getFrameCount() > 1;
+        return this.field_5271 != null && this.field_5271.getFrameCount() > 1;
     }
 
     @Override

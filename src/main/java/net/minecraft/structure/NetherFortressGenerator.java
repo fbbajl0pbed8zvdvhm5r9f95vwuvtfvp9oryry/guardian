@@ -39,7 +39,7 @@ public class NetherFortressGenerator {
         new NetherFortressGenerator.class_3404(NetherFortressGenerator.CorridorNetherWartsRoom.class, 5, 2)
     };
 
-    private static NetherFortressGenerator.Piece generatePiece(
+    private static NetherFortressGenerator.Piece method_14795(
         NetherFortressGenerator.class_3404 lvt0, List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l
     ) {
         Class<? extends NetherFortressGenerator.Piece> class_ = lvt0.field_14501;
@@ -100,41 +100,25 @@ public class NetherFortressGenerator {
 
         @Override
         public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 3, 0, 4, 4, 18, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 5, 0, 3, 7, 18, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 5, 0, 0, 5, 18, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 5, 0, 4, 5, 18, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 4, 2, 5, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 13, 4, 2, 18, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 1, 3, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 0, 15, 4, 1, 18, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 0, 4, 4, 18, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 5, 0, 3, 7, 18, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 5, 0, 0, 5, 18, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 5, 0, 4, 5, 18, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 4, 2, 5, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 13, 4, 2, 18, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 1, 3, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 15, 4, 1, 18, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
 
             for (int i = 0; i <= 4; i++) {
                 for (int j = 0; j <= 2; j++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), i, -1, j, mutableIntBoundingBox);
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), i, -1, 18 - j, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), i, -1, j, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), i, -1, 18 - j, mutableIntBoundingBox);
                 }
             }
 
-            BlockState blockState = Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.SOUTH, true);
-            BlockState blockState2 = blockState.with(FenceBlock.EAST, true);
-            BlockState blockState3 = blockState.with(FenceBlock.WEST, true);
+            BlockState blockState = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10904, true);
+            BlockState blockState2 = blockState.method_11657(FenceBlock.field_10907, true);
+            BlockState blockState3 = blockState.method_11657(FenceBlock.field_10903, true);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 1, 1, 0, 4, 1, blockState2, blockState2, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 4, 0, 4, 4, blockState2, blockState2, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 14, 0, 4, 14, blockState2, blockState2, false);
@@ -188,79 +172,39 @@ public class NetherFortressGenerator {
 
         @Override
         public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 7, 3, 0, 11, 4, 18, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 3, 7, 18, 4, 11, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 8, 5, 0, 10, 7, 18, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 5, 8, 18, 7, 10, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 7, 5, 0, 7, 5, 7, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 7, 5, 11, 7, 5, 18, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 11, 5, 0, 11, 5, 7, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 11, 5, 11, 11, 5, 18, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 5, 7, 7, 5, 7, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 11, 5, 7, 18, 5, 7, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 5, 11, 7, 5, 11, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 11, 5, 11, 18, 5, 11, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 7, 2, 0, 11, 2, 5, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 7, 2, 13, 11, 2, 18, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 7, 0, 0, 11, 1, 3, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 7, 0, 15, 11, 1, 18, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 7, 3, 0, 11, 4, 18, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 7, 18, 4, 11, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 8, 5, 0, 10, 7, 18, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 5, 8, 18, 7, 10, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 7, 5, 0, 7, 5, 7, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 7, 5, 11, 7, 5, 18, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 11, 5, 0, 11, 5, 7, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 11, 5, 11, 11, 5, 18, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 5, 7, 7, 5, 7, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 11, 5, 7, 18, 5, 7, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 5, 11, 7, 5, 11, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 11, 5, 11, 18, 5, 11, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 7, 2, 0, 11, 2, 5, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 7, 2, 13, 11, 2, 18, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 7, 0, 0, 11, 1, 3, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 7, 0, 15, 11, 1, 18, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
 
             for (int i = 7; i <= 11; i++) {
                 for (int j = 0; j <= 2; j++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), i, -1, j, mutableIntBoundingBox);
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), i, -1, 18 - j, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), i, -1, j, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), i, -1, 18 - j, mutableIntBoundingBox);
                 }
             }
 
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 7, 5, 2, 11, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 13, 2, 7, 18, 2, 11, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 0, 7, 3, 1, 11, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 15, 0, 7, 18, 1, 11, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 7, 5, 2, 11, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 13, 2, 7, 18, 2, 11, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 7, 3, 1, 11, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 15, 0, 7, 18, 1, 11, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
 
             for (int k = 0; k <= 2; k++) {
                 for (int l = 7; l <= 11; l++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), k, -1, l, mutableIntBoundingBox);
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), 18 - k, -1, l, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), k, -1, l, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), 18 - k, -1, l, mutableIntBoundingBox);
                 }
             }
 
@@ -304,32 +248,26 @@ public class NetherFortressGenerator {
                 for (int j = 3; j <= 4; j++) {
                     int k = random2.nextInt(8);
                     this.fillWithOutline(
-                        iWorld, mutableIntBoundingBox, i, j, 0, i, j, k, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
+                        iWorld, mutableIntBoundingBox, i, j, 0, i, j, k, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false
                     );
                 }
             }
 
             int l = random2.nextInt(8);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 5, 0, 0, 5, l, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 5, 0, 0, 5, l, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             l = random2.nextInt(8);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 5, 0, 4, 5, l, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 5, 0, 4, 5, l, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
 
             for (int n = 0; n <= 4; n++) {
                 int o = random2.nextInt(5);
-                this.fillWithOutline(
-                    iWorld, mutableIntBoundingBox, n, 2, 0, n, 2, o, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-                );
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, n, 2, 0, n, 2, o, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             }
 
             for (int p = 0; p <= 4; p++) {
                 for (int q = 0; q <= 1; q++) {
                     int r = random2.nextInt(3);
                     this.fillWithOutline(
-                        iWorld, mutableIntBoundingBox, p, q, 0, p, q, r, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
+                        iWorld, mutableIntBoundingBox, p, q, 0, p, q, r, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false
                     );
                 }
             }
@@ -367,65 +305,69 @@ public class NetherFortressGenerator {
 
         @Override
         public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 6, 7, 7, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 6, 7, 7, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 0, 0, 5, 1, 7, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 2, 1, 5, 2, 7, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 3, 2, 5, 3, 7, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 4, 3, 5, 4, 7, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 2, 0, 1, 4, 2, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 2, 0, 5, 4, 2, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 5, 2, 1, 5, 3, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 5, 2, 5, 5, 3, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 5, 3, 0, 5, 8, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 5, 3, 6, 5, 8, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 5, 8, 5, 5, 8, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            BlockState blockState = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true).method_11657(FenceBlock.field_10907, true);
+            BlockState blockState2 = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10904, true);
+            this.addBlock(iWorld, Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true), 1, 6, 3, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10907, true), 5, 6, 3, mutableIntBoundingBox);
+            this.addBlock(
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10907, true).method_11657(FenceBlock.field_10905, true),
+                0,
+                6,
+                3,
+                mutableIntBoundingBox
             );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 0, 0, 5, 1, 7, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
+            this.addBlock(
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true).method_11657(FenceBlock.field_10905, true),
+                6,
+                6,
+                3,
+                mutableIntBoundingBox
             );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 2, 1, 5, 2, 7, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 3, 2, 5, 3, 7, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 4, 3, 5, 4, 7, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 2, 0, 1, 4, 2, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 5, 2, 0, 5, 4, 2, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 5, 2, 1, 5, 3, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 5, 5, 2, 5, 5, 3, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 5, 3, 0, 5, 8, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 6, 5, 3, 6, 5, 8, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 5, 8, 5, 5, 8, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            BlockState blockState = Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true).with(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.SOUTH, true);
-            this.addBlock(iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true), 1, 6, 3, mutableIntBoundingBox);
-            this.addBlock(iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.EAST, true), 5, 6, 3, mutableIntBoundingBox);
-            this.addBlock(iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.EAST, true).with(FenceBlock.NORTH, true), 0, 6, 3, mutableIntBoundingBox);
-            this.addBlock(iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true).with(FenceBlock.NORTH, true), 6, 6, 3, mutableIntBoundingBox);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 6, 4, 0, 6, 7, blockState2, blockState2, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 6, 4, 6, 6, 7, blockState2, blockState2, false);
-            this.addBlock(iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.EAST, true).with(FenceBlock.SOUTH, true), 0, 6, 8, mutableIntBoundingBox);
-            this.addBlock(iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true).with(FenceBlock.SOUTH, true), 6, 6, 8, mutableIntBoundingBox);
+            this.addBlock(
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10907, true).method_11657(FenceBlock.field_10904, true),
+                0,
+                6,
+                8,
+                mutableIntBoundingBox
+            );
+            this.addBlock(
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true).method_11657(FenceBlock.field_10904, true),
+                6,
+                6,
+                8,
+                mutableIntBoundingBox
+            );
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 6, 8, 5, 6, 8, blockState, blockState, false);
-            this.addBlock(iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.EAST, true), 1, 7, 8, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10907, true), 1, 7, 8, mutableIntBoundingBox);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 7, 8, 4, 7, 8, blockState, blockState, false);
-            this.addBlock(iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true), 5, 7, 8, mutableIntBoundingBox);
-            this.addBlock(iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.EAST, true), 2, 8, 8, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true), 5, 7, 8, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10907, true), 2, 8, 8, mutableIntBoundingBox);
             this.addBlock(iWorld, blockState, 3, 8, 8, mutableIntBoundingBox);
-            this.addBlock(iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true), 4, 8, 8, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true), 4, 8, 8, mutableIntBoundingBox);
             if (!this.hasBlazeSpawner) {
                 BlockPos blockPos = new BlockPos(this.applyXTransform(3, 5), this.applyYTransform(5), this.applyZTransform(3, 5));
                 if (mutableIntBoundingBox.contains(blockPos)) {
                     this.hasBlazeSpawner = true;
-                    iWorld.setBlockState(blockPos, Blocks.field_10260.getDefaultState(), 2);
-                    BlockEntity blockEntity = iWorld.getBlockEntity(blockPos);
+                    iWorld.method_8652(blockPos, Blocks.field_10260.method_9564(), 2);
+                    BlockEntity blockEntity = iWorld.method_8321(blockPos);
                     if (blockEntity instanceof MobSpawnerBlockEntity) {
                         ((MobSpawnerBlockEntity)blockEntity).getLogic().setEntityId(EntityType.field_6099);
                     }
@@ -434,7 +376,7 @@ public class NetherFortressGenerator {
 
             for (int i = 0; i <= 6; i++) {
                 for (int j = 0; j <= 6; j++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), i, -1, j, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), i, -1, j, mutableIntBoundingBox);
                 }
             }
 
@@ -469,58 +411,30 @@ public class NetherFortressGenerator {
 
         @Override
         public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 0, 0, 6, 1, 6, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 6, 7, 6, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 1, 6, 0, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 6, 1, 6, 6, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 5, 2, 0, 6, 6, 0, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 5, 2, 6, 6, 6, 6, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 0, 6, 1, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 5, 0, 6, 6, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 6, 2, 0, 6, 6, 1, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 6, 2, 5, 6, 6, 6, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            BlockState blockState = Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true).with(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.SOUTH, true);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 2, 6, 0, 4, 6, 0, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 6, 1, 6, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 6, 7, 6, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 1, 6, 0, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 6, 1, 6, 6, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 2, 0, 6, 6, 0, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 2, 6, 6, 6, 6, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 0, 6, 1, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 5, 0, 6, 6, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 2, 0, 6, 6, 1, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 2, 5, 6, 6, 6, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            BlockState blockState = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true).method_11657(FenceBlock.field_10907, true);
+            BlockState blockState2 = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10904, true);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 6, 0, 4, 6, 0, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 5, 0, 4, 5, 0, blockState, blockState, false);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 2, 6, 6, 4, 6, 6, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 6, 6, 4, 6, 6, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 5, 6, 4, 5, 6, blockState, blockState, false);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 6, 2, 0, 6, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 6, 2, 0, 6, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 5, 2, 0, 5, 4, blockState2, blockState2, false);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 6, 6, 2, 6, 6, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 6, 2, 6, 6, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 5, 2, 6, 5, 4, blockState2, blockState2, false);
 
             for (int i = 0; i <= 6; i++) {
                 for (int j = 0; j <= 6; j++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), i, -1, j, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), i, -1, j, mutableIntBoundingBox);
                 }
             }
 
@@ -553,59 +467,31 @@ public class NetherFortressGenerator {
 
         @Override
         public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 0, 0, 6, 1, 6, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 6, 10, 6, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 1, 8, 0, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 5, 2, 0, 6, 8, 0, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 1, 0, 8, 6, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 6, 2, 1, 6, 8, 6, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 2, 6, 5, 8, 6, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            BlockState blockState = Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true).with(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.SOUTH, true);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 6, 1, 6, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 6, 10, 6, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 1, 8, 0, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 2, 0, 6, 8, 0, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 1, 0, 8, 6, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 2, 1, 6, 8, 6, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 2, 6, 5, 8, 6, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            BlockState blockState = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true).method_11657(FenceBlock.field_10907, true);
+            BlockState blockState2 = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10904, true);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 2, 0, 5, 4, blockState2, blockState2, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 3, 2, 6, 5, 2, blockState2, blockState2, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 3, 4, 6, 5, 4, blockState2, blockState2, false);
-            this.addBlock(iWorld, Blocks.field_10266.getDefaultState(), 5, 2, 5, mutableIntBoundingBox);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 2, 5, 4, 3, 5, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 3, 2, 5, 3, 4, 5, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 2, 2, 5, 2, 5, 5, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 2, 5, 1, 6, 5, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 7, 1, 5, 7, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 6, 8, 2, 6, 8, 4, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 2, 6, 0, 4, 8, 0, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.addBlock(iWorld, Blocks.field_10266.method_9564(), 5, 2, 5, mutableIntBoundingBox);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 2, 5, 4, 3, 5, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 3, 2, 5, 3, 4, 5, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 2, 5, 2, 5, 5, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 2, 5, 1, 6, 5, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 7, 1, 5, 7, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 8, 2, 6, 8, 4, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 6, 0, 4, 8, 0, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 5, 0, 4, 5, 0, blockState, blockState, false);
 
             for (int i = 0; i <= 6; i++) {
                 for (int j = 0; j <= 6; j++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), i, -1, j, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), i, -1, j, mutableIntBoundingBox);
                 }
             }
 
@@ -645,57 +531,47 @@ public class NetherFortressGenerator {
 
         @Override
         public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            BlockState blockState = Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.SOUTH, true);
-            BlockState blockState2 = Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true).with(FenceBlock.EAST, true);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 0, 0, 8, 1, 8, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 8, 5, 8, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 6, 0, 8, 6, 5, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 2, 5, 0, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 6, 2, 0, 8, 5, 0, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            BlockState blockState = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10904, true);
+            BlockState blockState2 = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true).method_11657(FenceBlock.field_10907, true);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 8, 1, 8, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 8, 5, 8, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 6, 0, 8, 6, 5, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 2, 5, 0, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 2, 0, 8, 5, 0, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 3, 0, 1, 4, 0, blockState2, blockState2, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 7, 3, 0, 7, 4, 0, blockState2, blockState2, false);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 4, 8, 2, 8, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 1, 4, 2, 2, 4, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 6, 1, 4, 7, 2, 4, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 4, 8, 2, 8, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 1, 4, 2, 2, 4, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 1, 4, 7, 2, 4, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 3, 8, 7, 3, 8, blockState2, blockState2, false);
-            this.addBlock(iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.EAST, true).with(FenceBlock.SOUTH, true), 0, 3, 8, mutableIntBoundingBox);
-            this.addBlock(iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true).with(FenceBlock.SOUTH, true), 8, 3, 8, mutableIntBoundingBox);
+            this.addBlock(
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10907, true).method_11657(FenceBlock.field_10904, true),
+                0,
+                3,
+                8,
+                mutableIntBoundingBox
+            );
+            this.addBlock(
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true).method_11657(FenceBlock.field_10904, true),
+                8,
+                3,
+                8,
+                mutableIntBoundingBox
+            );
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 6, 0, 3, 7, blockState, blockState, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 8, 3, 6, 8, 3, 7, blockState, blockState, false);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 3, 4, 0, 5, 5, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 8, 3, 4, 8, 5, 5, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 3, 5, 2, 5, 5, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 6, 3, 5, 7, 5, 5, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 4, 0, 5, 5, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 8, 3, 4, 8, 5, 5, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 3, 5, 2, 5, 5, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 3, 5, 7, 5, 5, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 4, 5, 1, 5, 5, blockState2, blockState2, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 7, 4, 5, 7, 5, 5, blockState2, blockState2, false);
 
             for (int i = 0; i <= 5; i++) {
                 for (int j = 0; j <= 8; j++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), j, -1, i, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), j, -1, i, mutableIntBoundingBox);
                 }
             }
 
@@ -730,31 +606,17 @@ public class NetherFortressGenerator {
 
         @Override
         public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 1, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 4, 5, 4, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 0, 5, 0, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 2, 0, 4, 5, 0, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 4, 0, 5, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 2, 4, 4, 5, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 6, 0, 4, 6, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 1, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 4, 5, 4, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 0, 5, 0, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 2, 0, 4, 5, 0, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 4, 0, 5, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 2, 4, 4, 5, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 6, 0, 4, 6, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
 
             for (int i = 0; i <= 4; i++) {
                 for (int j = 0; j <= 4; j++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), i, -1, j, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), i, -1, j, mutableIntBoundingBox);
                 }
             }
 
@@ -789,54 +651,30 @@ public class NetherFortressGenerator {
 
         @Override
         public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 3, 0, 12, 4, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 5, 0, 12, 13, 12, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 5, 0, 1, 12, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 11, 5, 0, 12, 12, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 2, 5, 11, 4, 12, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 8, 5, 11, 10, 12, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 5, 9, 11, 7, 12, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 2, 5, 0, 4, 12, 1, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 8, 5, 0, 10, 12, 1, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 5, 9, 0, 7, 12, 1, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 2, 11, 2, 10, 12, 10, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 5, 8, 0, 7, 8, 0, Blocks.field_10364.getDefaultState(), Blocks.field_10364.getDefaultState(), false
-            );
-            BlockState blockState = Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true).with(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.SOUTH, true);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 0, 12, 4, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 5, 0, 12, 13, 12, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 5, 0, 1, 12, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 11, 5, 0, 12, 12, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 5, 11, 4, 12, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 8, 5, 11, 10, 12, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 9, 11, 7, 12, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 5, 0, 4, 12, 1, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 8, 5, 0, 10, 12, 1, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 9, 0, 7, 12, 1, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 11, 2, 10, 12, 10, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 8, 0, 7, 8, 0, Blocks.field_10364.method_9564(), Blocks.field_10364.method_9564(), false);
+            BlockState blockState = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true).method_11657(FenceBlock.field_10907, true);
+            BlockState blockState2 = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10904, true);
 
             for (int i = 1; i <= 11; i += 2) {
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, i, 10, 0, i, 11, 0, blockState, blockState, false);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, i, 10, 12, i, 11, 12, blockState, blockState, false);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 10, i, 0, 11, i, blockState2, blockState2, false);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 12, 10, i, 12, 11, i, blockState2, blockState2, false);
-                this.addBlock(iWorld, Blocks.field_10266.getDefaultState(), i, 13, 0, mutableIntBoundingBox);
-                this.addBlock(iWorld, Blocks.field_10266.getDefaultState(), i, 13, 12, mutableIntBoundingBox);
-                this.addBlock(iWorld, Blocks.field_10266.getDefaultState(), 0, 13, i, mutableIntBoundingBox);
-                this.addBlock(iWorld, Blocks.field_10266.getDefaultState(), 12, 13, i, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.field_10266.method_9564(), i, 13, 0, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.field_10266.method_9564(), i, 13, 12, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.field_10266.method_9564(), 0, 13, i, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.field_10266.method_9564(), 12, 13, i, mutableIntBoundingBox);
                 if (i != 11) {
                     this.addBlock(iWorld, blockState, i + 1, 13, 0, mutableIntBoundingBox);
                     this.addBlock(iWorld, blockState, i + 1, 13, 12, mutableIntBoundingBox);
@@ -846,71 +684,95 @@ public class NetherFortressGenerator {
             }
 
             this.addBlock(
-                iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.EAST, true), 0, 13, 0, mutableIntBoundingBox
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10907, true),
+                0,
+                13,
+                0,
+                mutableIntBoundingBox
             );
             this.addBlock(
-                iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.SOUTH, true).with(FenceBlock.EAST, true), 0, 13, 12, mutableIntBoundingBox
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10904, true).method_11657(FenceBlock.field_10907, true),
+                0,
+                13,
+                12,
+                mutableIntBoundingBox
             );
             this.addBlock(
-                iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.SOUTH, true).with(FenceBlock.WEST, true), 12, 13, 12, mutableIntBoundingBox
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10904, true).method_11657(FenceBlock.field_10903, true),
+                12,
+                13,
+                12,
+                mutableIntBoundingBox
             );
             this.addBlock(
-                iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.WEST, true), 12, 13, 0, mutableIntBoundingBox
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10903, true),
+                12,
+                13,
+                0,
+                mutableIntBoundingBox
             );
 
             for (int j = 3; j <= 9; j += 2) {
                 this.fillWithOutline(
-                    iWorld, mutableIntBoundingBox, 1, 7, j, 1, 8, j, blockState2.with(FenceBlock.WEST, true), blockState2.with(FenceBlock.WEST, true), false
+                    iWorld,
+                    mutableIntBoundingBox,
+                    1,
+                    7,
+                    j,
+                    1,
+                    8,
+                    j,
+                    blockState2.method_11657(FenceBlock.field_10903, true),
+                    blockState2.method_11657(FenceBlock.field_10903, true),
+                    false
                 );
                 this.fillWithOutline(
-                    iWorld, mutableIntBoundingBox, 11, 7, j, 11, 8, j, blockState2.with(FenceBlock.EAST, true), blockState2.with(FenceBlock.EAST, true), false
+                    iWorld,
+                    mutableIntBoundingBox,
+                    11,
+                    7,
+                    j,
+                    11,
+                    8,
+                    j,
+                    blockState2.method_11657(FenceBlock.field_10907, true),
+                    blockState2.method_11657(FenceBlock.field_10907, true),
+                    false
                 );
             }
 
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 2, 0, 8, 2, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 4, 12, 2, 8, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 0, 0, 8, 1, 3, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 0, 9, 8, 1, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 0, 4, 3, 1, 8, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 9, 0, 4, 12, 1, 8, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 2, 0, 8, 2, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 4, 12, 2, 8, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 0, 0, 8, 1, 3, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 0, 9, 8, 1, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 4, 3, 1, 8, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 9, 0, 4, 12, 1, 8, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
 
             for (int k = 4; k <= 8; k++) {
                 for (int l = 0; l <= 2; l++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), k, -1, l, mutableIntBoundingBox);
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), k, -1, 12 - l, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), k, -1, l, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), k, -1, 12 - l, mutableIntBoundingBox);
                 }
             }
 
             for (int m = 0; m <= 2; m++) {
                 for (int n = 4; n <= 8; n++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), m, -1, n, mutableIntBoundingBox);
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), 12 - m, -1, n, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), m, -1, n, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), 12 - m, -1, n, mutableIntBoundingBox);
                 }
             }
 
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 5, 5, 5, 7, 5, 7, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 6, 1, 6, 6, 4, 6, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            this.addBlock(iWorld, Blocks.field_10266.getDefaultState(), 6, 0, 6, mutableIntBoundingBox);
-            this.addBlock(iWorld, Blocks.field_10164.getDefaultState(), 6, 5, 6, mutableIntBoundingBox);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 5, 5, 7, 5, 7, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 1, 6, 6, 4, 6, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.addBlock(iWorld, Blocks.field_10266.method_9564(), 6, 0, 6, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.field_10164.method_9564(), 6, 5, 6, mutableIntBoundingBox);
             BlockPos blockPos = new BlockPos(this.applyXTransform(6, 6), this.applyYTransform(5), this.applyZTransform(6, 6));
             if (mutableIntBoundingBox.contains(blockPos)) {
-                iWorld.getFluidTickScheduler().schedule(blockPos, Fluids.LAVA, 0);
+                iWorld.method_8405().schedule(blockPos, Fluids.LAVA, 0);
             }
 
             return true;
@@ -954,25 +816,15 @@ public class NetherFortressGenerator {
 
         @Override
         public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 1, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 4, 5, 4, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            BlockState blockState = Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true).with(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.SOUTH, true);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 2, 0, 4, 5, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 1, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 4, 5, 4, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            BlockState blockState = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true).method_11657(FenceBlock.field_10907, true);
+            BlockState blockState2 = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10904, true);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 2, 0, 4, 5, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 3, 1, 4, 4, 1, blockState2, blockState2, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 3, 3, 4, 4, 3, blockState2, blockState2, false);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 0, 5, 0, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 4, 3, 5, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 0, 5, 0, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 4, 3, 5, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 3, 4, 1, 4, 4, blockState, blockState, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 3, 3, 4, 3, 4, 4, blockState, blockState, false);
             if (this.containsChest
@@ -981,13 +833,11 @@ public class NetherFortressGenerator {
                 this.addChest(iWorld, mutableIntBoundingBox, random, 3, 2, 3, LootTables.field_615);
             }
 
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 6, 0, 4, 6, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 6, 0, 4, 6, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
 
             for (int i = 0; i <= 4; i++) {
                 for (int j = 0; j <= 4; j++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), i, -1, j, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), i, -1, j, mutableIntBoundingBox);
                 }
             }
 
@@ -1021,53 +871,31 @@ public class NetherFortressGenerator {
 
         @Override
         public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 3, 0, 12, 4, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 5, 0, 12, 13, 12, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 5, 0, 1, 12, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 11, 5, 0, 12, 12, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 2, 5, 11, 4, 12, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 8, 5, 11, 10, 12, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 5, 9, 11, 7, 12, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 2, 5, 0, 4, 12, 1, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 8, 5, 0, 10, 12, 1, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 5, 9, 0, 7, 12, 1, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 2, 11, 2, 10, 12, 10, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            BlockState blockState = Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true).with(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.SOUTH, true);
-            BlockState blockState3 = blockState2.with(FenceBlock.WEST, true);
-            BlockState blockState4 = blockState2.with(FenceBlock.EAST, true);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 0, 12, 4, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 5, 0, 12, 13, 12, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 5, 0, 1, 12, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 11, 5, 0, 12, 12, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 5, 11, 4, 12, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 8, 5, 11, 10, 12, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 9, 11, 7, 12, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 5, 0, 4, 12, 1, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 8, 5, 0, 10, 12, 1, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 9, 0, 7, 12, 1, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 11, 2, 10, 12, 10, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            BlockState blockState = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true).method_11657(FenceBlock.field_10907, true);
+            BlockState blockState2 = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10904, true);
+            BlockState blockState3 = blockState2.method_11657(FenceBlock.field_10903, true);
+            BlockState blockState4 = blockState2.method_11657(FenceBlock.field_10907, true);
 
             for (int i = 1; i <= 11; i += 2) {
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, i, 10, 0, i, 11, 0, blockState, blockState, false);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, i, 10, 12, i, 11, 12, blockState, blockState, false);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 10, i, 0, 11, i, blockState2, blockState2, false);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 12, 10, i, 12, 11, i, blockState2, blockState2, false);
-                this.addBlock(iWorld, Blocks.field_10266.getDefaultState(), i, 13, 0, mutableIntBoundingBox);
-                this.addBlock(iWorld, Blocks.field_10266.getDefaultState(), i, 13, 12, mutableIntBoundingBox);
-                this.addBlock(iWorld, Blocks.field_10266.getDefaultState(), 0, 13, i, mutableIntBoundingBox);
-                this.addBlock(iWorld, Blocks.field_10266.getDefaultState(), 12, 13, i, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.field_10266.method_9564(), i, 13, 0, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.field_10266.method_9564(), i, 13, 12, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.field_10266.method_9564(), 0, 13, i, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.field_10266.method_9564(), 12, 13, i, mutableIntBoundingBox);
                 if (i != 11) {
                     this.addBlock(iWorld, blockState, i + 1, 13, 0, mutableIntBoundingBox);
                     this.addBlock(iWorld, blockState, i + 1, 13, 12, mutableIntBoundingBox);
@@ -1077,16 +905,36 @@ public class NetherFortressGenerator {
             }
 
             this.addBlock(
-                iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.EAST, true), 0, 13, 0, mutableIntBoundingBox
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10907, true),
+                0,
+                13,
+                0,
+                mutableIntBoundingBox
             );
             this.addBlock(
-                iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.SOUTH, true).with(FenceBlock.EAST, true), 0, 13, 12, mutableIntBoundingBox
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10904, true).method_11657(FenceBlock.field_10907, true),
+                0,
+                13,
+                12,
+                mutableIntBoundingBox
             );
             this.addBlock(
-                iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.SOUTH, true).with(FenceBlock.WEST, true), 12, 13, 12, mutableIntBoundingBox
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10904, true).method_11657(FenceBlock.field_10903, true),
+                12,
+                13,
+                12,
+                mutableIntBoundingBox
             );
             this.addBlock(
-                iWorld, Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.WEST, true), 12, 13, 0, mutableIntBoundingBox
+                iWorld,
+                Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10903, true),
+                12,
+                13,
+                0,
+                mutableIntBoundingBox
             );
 
             for (int j = 3; j <= 9; j += 2) {
@@ -1094,7 +942,7 @@ public class NetherFortressGenerator {
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 11, 7, j, 11, 8, j, blockState4, blockState4, false);
             }
 
-            BlockState blockState5 = Blocks.field_10159.getDefaultState().with(StairsBlock.FACING, Direction.field_11043);
+            BlockState blockState5 = Blocks.field_10159.method_9564().method_11657(StairsBlock.field_11571, Direction.field_11043);
 
             for (int k = 0; k <= 6; k++) {
                 int l = k + 4;
@@ -1105,27 +953,17 @@ public class NetherFortressGenerator {
 
                 if (l >= 5 && l <= 8) {
                     this.fillWithOutline(
-                        iWorld, mutableIntBoundingBox, 5, 5, l, 7, k + 4, l, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
+                        iWorld, mutableIntBoundingBox, 5, 5, l, 7, k + 4, l, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false
                     );
                 } else if (l >= 9 && l <= 10) {
                     this.fillWithOutline(
-                        iWorld, mutableIntBoundingBox, 5, 8, l, 7, k + 4, l, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
+                        iWorld, mutableIntBoundingBox, 5, 8, l, 7, k + 4, l, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false
                     );
                 }
 
                 if (k >= 1) {
                     this.fillWithOutline(
-                        iWorld,
-                        mutableIntBoundingBox,
-                        5,
-                        6 + k,
-                        l,
-                        7,
-                        9 + k,
-                        l,
-                        Blocks.field_10124.getDefaultState(),
-                        Blocks.field_10124.getDefaultState(),
-                        false
+                        iWorld, mutableIntBoundingBox, 5, 6 + k, l, 7, 9 + k, l, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false
                     );
                 }
             }
@@ -1136,29 +974,15 @@ public class NetherFortressGenerator {
 
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 6, 7, 5, 7, 7, blockState4, blockState4, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 7, 6, 7, 7, 7, 7, blockState3, blockState3, false);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 5, 13, 12, 7, 13, 12, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 2, 5, 2, 3, 5, 3, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 2, 5, 9, 3, 5, 10, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 2, 5, 4, 2, 5, 8, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 9, 5, 2, 10, 5, 3, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 9, 5, 9, 10, 5, 10, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 10, 5, 4, 10, 5, 8, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            BlockState blockState6 = blockState5.with(StairsBlock.FACING, Direction.field_11034);
-            BlockState blockState7 = blockState5.with(StairsBlock.FACING, Direction.field_11039);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 13, 12, 7, 13, 12, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 5, 2, 3, 5, 3, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 5, 9, 3, 5, 10, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, 5, 4, 2, 5, 8, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 9, 5, 2, 10, 5, 3, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 9, 5, 9, 10, 5, 10, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 10, 5, 4, 10, 5, 8, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            BlockState blockState6 = blockState5.method_11657(StairsBlock.field_11571, Direction.field_11034);
+            BlockState blockState7 = blockState5.method_11657(StairsBlock.field_11571, Direction.field_11039);
             this.addBlock(iWorld, blockState7, 4, 5, 2, mutableIntBoundingBox);
             this.addBlock(iWorld, blockState7, 4, 5, 3, mutableIntBoundingBox);
             this.addBlock(iWorld, blockState7, 4, 5, 9, mutableIntBoundingBox);
@@ -1167,48 +991,28 @@ public class NetherFortressGenerator {
             this.addBlock(iWorld, blockState6, 8, 5, 3, mutableIntBoundingBox);
             this.addBlock(iWorld, blockState6, 8, 5, 9, mutableIntBoundingBox);
             this.addBlock(iWorld, blockState6, 8, 5, 10, mutableIntBoundingBox);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 3, 4, 4, 4, 4, 8, Blocks.field_10114.getDefaultState(), Blocks.field_10114.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 8, 4, 4, 9, 4, 8, Blocks.field_10114.getDefaultState(), Blocks.field_10114.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 3, 5, 4, 4, 5, 8, Blocks.field_9974.getDefaultState(), Blocks.field_9974.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 8, 5, 4, 9, 5, 8, Blocks.field_9974.getDefaultState(), Blocks.field_9974.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 2, 0, 8, 2, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 4, 12, 2, 8, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 0, 0, 8, 1, 3, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 0, 9, 8, 1, 12, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 0, 4, 3, 1, 8, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 9, 0, 4, 12, 1, 8, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 3, 4, 4, 4, 4, 8, Blocks.field_10114.method_9564(), Blocks.field_10114.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 8, 4, 4, 9, 4, 8, Blocks.field_10114.method_9564(), Blocks.field_10114.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 3, 5, 4, 4, 5, 8, Blocks.field_9974.method_9564(), Blocks.field_9974.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 8, 5, 4, 9, 5, 8, Blocks.field_9974.method_9564(), Blocks.field_9974.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 2, 0, 8, 2, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 4, 12, 2, 8, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 0, 0, 8, 1, 3, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 0, 9, 8, 1, 12, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 4, 3, 1, 8, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 9, 0, 4, 12, 1, 8, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
 
             for (int o = 4; o <= 8; o++) {
                 for (int p = 0; p <= 2; p++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), o, -1, p, mutableIntBoundingBox);
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), o, -1, 12 - p, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), o, -1, p, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), o, -1, 12 - p, mutableIntBoundingBox);
                 }
             }
 
             for (int q = 0; q <= 2; q++) {
                 for (int r = 4; r <= 8; r++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), q, -1, r, mutableIntBoundingBox);
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), 12 - q, -1, r, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), q, -1, r, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), 12 - q, -1, r, mutableIntBoundingBox);
                 }
             }
 
@@ -1253,25 +1057,15 @@ public class NetherFortressGenerator {
 
         @Override
         public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 1, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 4, 5, 4, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            BlockState blockState = Blocks.field_10364.getDefaultState().with(FenceBlock.WEST, true).with(FenceBlock.EAST, true);
-            BlockState blockState2 = Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.SOUTH, true);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 0, 5, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 1, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 4, 5, 4, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            BlockState blockState = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10903, true).method_11657(FenceBlock.field_10907, true);
+            BlockState blockState2 = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10904, true);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 0, 5, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 1, 0, 4, 1, blockState2, blockState2, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 3, 0, 4, 3, blockState2, blockState2, false);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 2, 0, 4, 5, 0, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 1, 2, 4, 4, 5, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 2, 0, 4, 5, 0, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 2, 4, 4, 5, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 3, 4, 1, 4, 4, blockState, blockState, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 3, 3, 4, 3, 4, 4, blockState, blockState, false);
             if (this.containsChest
@@ -1280,13 +1074,11 @@ public class NetherFortressGenerator {
                 this.addChest(iWorld, mutableIntBoundingBox, random, 1, 2, 3, LootTables.field_615);
             }
 
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 6, 0, 4, 6, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 6, 0, 4, 6, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
 
             for (int i = 0; i <= 4; i++) {
                 for (int j = 0; j <= 4; j++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), i, -1, j, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), i, -1, j, mutableIntBoundingBox);
                 }
             }
 
@@ -1319,18 +1111,16 @@ public class NetherFortressGenerator {
 
         @Override
         public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            BlockState blockState = Blocks.field_10159.getDefaultState().with(StairsBlock.FACING, Direction.field_11035);
-            BlockState blockState2 = Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.SOUTH, true);
+            BlockState blockState = Blocks.field_10159.method_9564().method_11657(StairsBlock.field_11571, Direction.field_11035);
+            BlockState blockState2 = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10904, true);
 
             for (int i = 0; i <= 9; i++) {
                 int j = Math.max(1, 7 - i);
                 int k = Math.min(Math.max(j + 5, 14 - i), 13);
                 int l = i;
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, l, 4, j, l, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
                 this.fillWithOutline(
-                    iWorld, mutableIntBoundingBox, 0, 0, l, 4, j, l, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-                );
-                this.fillWithOutline(
-                    iWorld, mutableIntBoundingBox, 1, j + 1, l, 3, k - 1, l, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
+                    iWorld, mutableIntBoundingBox, 1, j + 1, l, 3, k - 1, l, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false
                 );
                 if (i <= 6) {
                     this.addBlock(iWorld, blockState, 1, j + 1, l, mutableIntBoundingBox);
@@ -1338,14 +1128,12 @@ public class NetherFortressGenerator {
                     this.addBlock(iWorld, blockState, 3, j + 1, l, mutableIntBoundingBox);
                 }
 
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, k, l, 4, k, l, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
                 this.fillWithOutline(
-                    iWorld, mutableIntBoundingBox, 0, k, l, 4, k, l, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
+                    iWorld, mutableIntBoundingBox, 0, j + 1, l, 0, k - 1, l, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false
                 );
                 this.fillWithOutline(
-                    iWorld, mutableIntBoundingBox, 0, j + 1, l, 0, k - 1, l, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-                );
-                this.fillWithOutline(
-                    iWorld, mutableIntBoundingBox, 4, j + 1, l, 4, k - 1, l, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
+                    iWorld, mutableIntBoundingBox, 4, j + 1, l, 4, k - 1, l, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false
                 );
                 if ((i & 1) == 0) {
                     this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, j + 2, l, 0, j + 3, l, blockState2, blockState2, false);
@@ -1353,7 +1141,7 @@ public class NetherFortressGenerator {
                 }
 
                 for (int m = 0; m <= 4; m++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), m, -1, l, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), m, -1, l, mutableIntBoundingBox);
                 }
             }
 
@@ -1415,7 +1203,7 @@ public class NetherFortressGenerator {
                             break;
                         }
 
-                        NetherFortressGenerator.Piece piece = NetherFortressGenerator.generatePiece(lvt15, list2, random, i, j, k, direction, l);
+                        NetherFortressGenerator.Piece piece = NetherFortressGenerator.method_14795(lvt15, list2, random, i, j, k, direction, l);
                         if (piece != null) {
                             lvt15.field_14502++;
                             start.field_14506 = lvt15;
@@ -1668,30 +1456,20 @@ public class NetherFortressGenerator {
 
         @Override
         public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 1, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 4, 5, 4, Blocks.field_10124.getDefaultState(), Blocks.field_10124.getDefaultState(), false
-            );
-            BlockState blockState = Blocks.field_10364.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.SOUTH, true);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 2, 0, 0, 5, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 4, 2, 0, 4, 5, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 1, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 4, 5, 4, Blocks.field_10124.method_9564(), Blocks.field_10124.method_9564(), false);
+            BlockState blockState = Blocks.field_10364.method_9564().method_11657(FenceBlock.field_10905, true).method_11657(FenceBlock.field_10904, true);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 0, 5, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 2, 0, 4, 5, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 1, 0, 4, 1, blockState, blockState, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 3, 0, 4, 3, blockState, blockState, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 3, 1, 4, 4, 1, blockState, blockState, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 3, 3, 4, 4, 3, blockState, blockState, false);
-            this.fillWithOutline(
-                iWorld, mutableIntBoundingBox, 0, 6, 0, 4, 6, 4, Blocks.field_10266.getDefaultState(), Blocks.field_10266.getDefaultState(), false
-            );
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 6, 0, 4, 6, 4, Blocks.field_10266.method_9564(), Blocks.field_10266.method_9564(), false);
 
             for (int i = 0; i <= 4; i++) {
                 for (int j = 0; j <= 4; j++) {
-                    this.method_14936(iWorld, Blocks.field_10266.getDefaultState(), i, -1, j, mutableIntBoundingBox);
+                    this.method_14936(iWorld, Blocks.field_10266.method_9564(), i, -1, j, mutableIntBoundingBox);
                 }
             }
 

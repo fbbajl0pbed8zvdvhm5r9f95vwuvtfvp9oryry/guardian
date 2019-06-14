@@ -59,7 +59,7 @@ public class PillagerSpawner {
             return 0;
         }
 
-        Biome biome = serverWorld.getBiome(mutable);
+        Biome biome = serverWorld.method_8310(mutable);
         Biome.Category category = biome.getCategory();
         if (category == Biome.Category.field_9365) {
             return 0;
@@ -91,7 +91,7 @@ public class PillagerSpawner {
             return false;
         }
 
-        PatrolEntity patrolEntity = EntityType.field_6105.create(world);
+        PatrolEntity patrolEntity = EntityType.field_6105.method_5883(world);
         if (patrolEntity != null) {
             if (bl) {
                 patrolEntity.setPatrolLeader(true);
@@ -99,7 +99,7 @@ public class PillagerSpawner {
             }
 
             patrolEntity.setPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-            patrolEntity.initialize(world, world.getLocalDifficulty(blockPos), SpawnType.field_16527, null, null);
+            patrolEntity.method_5943(world, world.getLocalDifficulty(blockPos), SpawnType.field_16527, null, null);
             world.spawnEntity(patrolEntity);
             return true;
         } else {

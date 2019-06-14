@@ -24,7 +24,7 @@ public class MinecartEntity extends AbstractMinecartEntity {
             return true;
         }
 
-        if (!this.world.isClient) {
+        if (!this.field_6002.isClient) {
             playerEntity.startRiding(this);
         }
 

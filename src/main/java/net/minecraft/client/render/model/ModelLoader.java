@@ -90,7 +90,7 @@ public class ModelLoader {
         new Identifier("item/empty_armor_slot_shield")
     );
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final ModelIdentifier MISSING = new ModelIdentifier("builtin/missing", "missing");
+    public static final ModelIdentifier field_5374 = new ModelIdentifier("builtin/missing", "missing");
     @VisibleForTesting
     public static final String MISSING_DEFINITION = ("{    'textures': {       'particle': '"
             + MissingSprite.getMissingSpriteId().getPath()
@@ -108,7 +108,7 @@ public class ModelLoader {
         JsonUnbakedModel.deserialize("{}"), jsonUnbakedModel -> jsonUnbakedModel.id = "block entity marker"
     );
     private static final StateFactory<Block, BlockState> ITEM_FRAME_STATE_FACTORY = new StateFactory.Builder<Block, BlockState>(Blocks.field_10124)
-        .add(BooleanProperty.of("map"))
+        .method_11667(BooleanProperty.of("map"))
         .build(BlockState::new);
     private static final ItemModelGenerator ITEM_MODEL_GENERATOR = new ItemModelGenerator();
     private static final Map<Identifier, StateFactory<Block, BlockState>> STATIC_DEFINITIONS = ImmutableMap.of(
@@ -130,8 +130,8 @@ public class ModelLoader {
         profiler.push("missing_model");
 
         try {
-            this.unbakedModels.put(MISSING, this.loadModelFromJson(MISSING));
-            this.addModel(MISSING);
+            this.unbakedModels.put(field_5374, this.loadModelFromJson(field_5374));
+            this.method_4727(field_5374);
         } catch (IOException iOException) {
             LOGGER.error("Error loading missing model, should never happen :(", iOException);
             throw new RuntimeException(iOException);
@@ -139,28 +139,28 @@ public class ModelLoader {
 
         profiler.swap("static_definitions");
         STATIC_DEFINITIONS.forEach(
-            (identifier, stateFactory) -> stateFactory.getStates().forEach(blockState -> this.addModel(BlockModels.getModelId(identifier, blockState)))
+            (identifier, stateFactory) -> stateFactory.getStates().forEach(blockState -> this.method_4727(BlockModels.method_3336(identifier, blockState)))
         );
         profiler.swap("blocks");
 
         for (Block block : Registry.BLOCK) {
-            block.getStateFactory().getStates().forEach(blockState -> this.addModel(BlockModels.getModelId(blockState)));
+            block.method_9595().getStates().forEach(blockState -> this.method_4727(BlockModels.method_3340(blockState)));
         }
 
         profiler.swap("items");
 
         for (Identifier identifier : Registry.ITEM.getIds()) {
-            this.addModel(new ModelIdentifier(identifier, "inventory"));
+            this.method_4727(new ModelIdentifier(identifier, "inventory"));
         }
 
         profiler.swap("special");
-        this.addModel(new ModelIdentifier("minecraft:trident_in_hand#inventory"));
+        this.method_4727(new ModelIdentifier("minecraft:trident_in_hand#inventory"));
         profiler.swap("textures");
         Set<String> set = Sets.newLinkedHashSet();
         Set<Identifier> set2 = this.modelsToBake
             .values()
             .stream()
-            .flatMap(unbakedModel -> unbakedModel.getTextureDependencies(this::getOrLoadModel, set).stream())
+            .flatMap(unbakedModel -> unbakedModel.getTextureDependencies(this::method_4726, set).stream())
             .collect(Collectors.toSet());
         set2.addAll(DEFAULT_TEXTURES);
         set.forEach(string -> LOGGER.warn("Unable to resolve texture reference: {}", string));
@@ -177,7 +177,7 @@ public class ModelLoader {
             BakedModel bakedModel = null;
 
             try {
-                bakedModel = this.bake(identifier, ModelRotation.field_5350);
+                bakedModel = this.method_15878(identifier, ModelRotation.field_5350);
             } catch (Exception exception) {
                 LOGGER.warn("Unable to bake model: '{}': {}", identifier, exception);
             }
@@ -196,7 +196,7 @@ public class ModelLoader {
             Iterator<String> iterator = KEY_VALUE_SPLITTER.split(string2).iterator();
             if (iterator.hasNext()) {
                 String string3 = iterator.next();
-                Property<?> property = stateFactory.getProperty(string3);
+                Property<?> property = stateFactory.method_11663(string3);
                 if (property != null && iterator.hasNext()) {
                     String string4 = iterator.next();
                     Comparable<?> comparable = getPropertyValue((Property<Comparable<?>>)property, string4);
@@ -215,7 +215,7 @@ public class ModelLoader {
         return blockState -> {
             if (blockState != null && block == blockState.getBlock()) {
                 for (Entry<Property<?>, Comparable<?>> entry : map.entrySet()) {
-                    if (!Objects.equals(blockState.get(entry.getKey()), entry.getValue())) {
+                    if (!Objects.equals(blockState.method_11654(entry.getKey()), entry.getValue())) {
                         return false;
                     }
                 }
@@ -232,7 +232,7 @@ public class ModelLoader {
         return property.getValue(string).orElse(null);
     }
 
-    public UnbakedModel getOrLoadModel(Identifier identifier) {
+    public UnbakedModel method_4726(Identifier identifier) {
         if (this.unbakedModels.containsKey(identifier)) {
             return this.unbakedModels.get(identifier);
         }
@@ -242,7 +242,7 @@ public class ModelLoader {
         }
 
         this.modelsToLoad.add(identifier);
-        UnbakedModel unbakedModel = this.unbakedModels.get(MISSING);
+        UnbakedModel unbakedModel = this.unbakedModels.get(field_5374);
 
         while (!this.modelsToLoad.isEmpty()) {
             Identifier identifier2 = this.modelsToLoad.iterator().next();
@@ -267,23 +267,23 @@ public class ModelLoader {
 
     private void loadModel(Identifier identifier) throws Exception {
         if (!(identifier instanceof ModelIdentifier)) {
-            this.putModel(identifier, this.loadModelFromJson(identifier));
+            this.method_4729(identifier, this.loadModelFromJson(identifier));
         } else {
             ModelIdentifier modelIdentifier = (ModelIdentifier)identifier;
             if (Objects.equals(modelIdentifier.getVariant(), "inventory")) {
                 Identifier identifier2 = new Identifier(identifier.getNamespace(), "item/" + identifier.getPath());
                 JsonUnbakedModel jsonUnbakedModel = this.loadModelFromJson(identifier2);
-                this.putModel(modelIdentifier, jsonUnbakedModel);
+                this.method_4729(modelIdentifier, jsonUnbakedModel);
                 this.unbakedModels.put(identifier2, jsonUnbakedModel);
             } else {
                 Identifier identifier3 = new Identifier(identifier.getNamespace(), identifier.getPath());
                 StateFactory<Block, BlockState> stateFactory = Optional.ofNullable(STATIC_DEFINITIONS.get(identifier3))
-                    .orElseGet(() -> Registry.BLOCK.get(identifier3).getStateFactory());
+                    .orElseGet(() -> Registry.BLOCK.get(identifier3).method_9595());
                 this.variantMapDeserializationContext.setStateFactory(stateFactory);
                 ImmutableList<BlockState> immutableList = stateFactory.getStates();
                 Map<ModelIdentifier, BlockState> map = Maps.newHashMap();
                 immutableList.forEach(blockState -> {
-                    BlockState var10000 = map.put(BlockModels.getModelId(identifier3, blockState), blockState);
+                    BlockState var10000 = map.put(BlockModels.method_3336(identifier3, blockState), blockState);
                 });
                 Map<BlockState, UnbakedModel> map2 = Maps.newHashMap();
                 Identifier identifier4 = new Identifier(identifier.getNamespace(), "blockstates/" + identifier.getPath() + ".json");
@@ -326,7 +326,7 @@ public class ModelLoader {
                         Map<BlockState, UnbakedModel> map3 = Maps.newIdentityHashMap();
                         UnbakedModel unbakedModel2;
                         if (modelVariantMap.hasMultipartModel()) {
-                            unbakedModel2 = modelVariantMap.getMultipartModel();
+                            unbakedModel2 = modelVariantMap.method_3421();
                             immutableList.forEach(blockState -> {
                                 UnbakedModel var10000 = map3.put(blockState, unbakedModel2);
                             });
@@ -344,7 +344,7 @@ public class ModelLoader {
                                                 blockState -> {
                                                     UnbakedModel unbakedModel2x = map3.put(blockState, weightedUnbakedModel);
                                                     if (unbakedModel2x != null && unbakedModel2x != unbakedModel2) {
-                                                        map3.put(blockState, this.unbakedModels.get(MISSING));
+                                                        map3.put(blockState, this.unbakedModels.get(field_5374));
                                                         throw new RuntimeException(
                                                             "Overlapping definition with: "
                                                                 + modelVariantMap.getVariantMap()
@@ -386,10 +386,10 @@ public class ModelLoader {
                             UnbakedModel unbakedModel5 = map2.get(entry3.getValue());
                             if (unbakedModel5 == null) {
                                 LOGGER.warn("Exception loading blockstate definition: '{}' missing model for variant: '{}'", identifier4, entry3.getKey());
-                                unbakedModel5 = this.unbakedModels.get(MISSING);
+                                unbakedModel5 = this.unbakedModels.get(field_5374);
                             }
 
-                            this.putModel(entry3.getKey(), unbakedModel5);
+                            this.method_4729(entry3.getKey(), unbakedModel5);
                         }
                     }
                 }
@@ -397,34 +397,34 @@ public class ModelLoader {
         }
     }
 
-    private void putModel(Identifier identifier, UnbakedModel unbakedModel) {
+    private void method_4729(Identifier identifier, UnbakedModel unbakedModel) {
         this.unbakedModels.put(identifier, unbakedModel);
         this.modelsToLoad.addAll(unbakedModel.getModelDependencies());
     }
 
-    private void addModel(ModelIdentifier modelIdentifier) {
-        UnbakedModel unbakedModel = this.getOrLoadModel(modelIdentifier);
+    private void method_4727(ModelIdentifier modelIdentifier) {
+        UnbakedModel unbakedModel = this.method_4726(modelIdentifier);
         this.unbakedModels.put(modelIdentifier, unbakedModel);
         this.modelsToBake.put(modelIdentifier, unbakedModel);
     }
 
     @Nullable
-    public BakedModel bake(Identifier identifier, ModelBakeSettings modelBakeSettings) {
+    public BakedModel method_15878(Identifier identifier, ModelBakeSettings modelBakeSettings) {
         Triple<Identifier, ModelRotation, Boolean> triple = Triple.of(identifier, modelBakeSettings.getRotation(), modelBakeSettings.isUvLocked());
         if (this.bakedModelCache.containsKey(triple)) {
             return this.bakedModelCache.get(triple);
         }
 
-        UnbakedModel unbakedModel = this.getOrLoadModel(identifier);
+        UnbakedModel unbakedModel = this.method_4726(identifier);
         if (unbakedModel instanceof JsonUnbakedModel) {
             JsonUnbakedModel jsonUnbakedModel = (JsonUnbakedModel)unbakedModel;
             if (jsonUnbakedModel.getRootModel() == GENERATION_MARKER) {
-                return ITEM_MODEL_GENERATOR.create(this.spriteAtlas::getSprite, jsonUnbakedModel)
-                    .bake(this, jsonUnbakedModel, this.spriteAtlas::getSprite, modelBakeSettings);
+                return ITEM_MODEL_GENERATOR.create(this.spriteAtlas::method_4608, jsonUnbakedModel)
+                    .method_3446(this, jsonUnbakedModel, this.spriteAtlas::method_4608, modelBakeSettings);
             }
         }
 
-        BakedModel bakedModel = unbakedModel.bake(this, this.spriteAtlas::getSprite, modelBakeSettings);
+        BakedModel bakedModel = unbakedModel.bake(this, this.spriteAtlas::method_4608, modelBakeSettings);
         this.bakedModelCache.put(triple, bakedModel);
         return bakedModel;
     }

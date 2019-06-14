@@ -40,7 +40,7 @@ public class RealmsConnect {
                         }
 
                         RealmsConnect.this.connection = ClientConnection.connect(
-                            inetAddress, i, MinecraftClient.getInstance().options.shouldUseNativeTransport()
+                            inetAddress, i, MinecraftClient.getInstance().field_1690.shouldUseNativeTransport()
                         );
                         if (RealmsConnect.this.aborted) {
                             return;
@@ -61,7 +61,7 @@ public class RealmsConnect {
                             return;
                         }
 
-                        RealmsConnect.this.connection.send(new LoginHelloC2SPacket(MinecraftClient.getInstance().getSession().getProfile()));
+                        RealmsConnect.this.connection.send(new LoginHelloC2SPacket(MinecraftClient.getInstance().method_1548().getProfile()));
                     } catch (UnknownHostException unknownHostException) {
                         Realms.clearResourcePack();
                         if (RealmsConnect.this.aborted) {

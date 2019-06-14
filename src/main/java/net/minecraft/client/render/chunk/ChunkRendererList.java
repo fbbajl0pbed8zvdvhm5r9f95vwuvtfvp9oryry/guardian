@@ -24,12 +24,12 @@ public abstract class ChunkRendererList {
         this.cameraZ = f;
     }
 
-    public void translateToOrigin(ChunkRenderer chunkRenderer) {
+    public void method_3157(ChunkRenderer chunkRenderer) {
         BlockPos blockPos = chunkRenderer.getOrigin();
         GlStateManager.translatef((float)(blockPos.getX() - this.cameraX), (float)(blockPos.getY() - this.cameraY), (float)(blockPos.getZ() - this.cameraZ));
     }
 
-    public void add(ChunkRenderer chunkRenderer, BlockRenderLayer blockRenderLayer) {
+    public void method_3159(ChunkRenderer chunkRenderer, BlockRenderLayer blockRenderLayer) {
         this.chunkRenderers.add(chunkRenderer);
     }
 

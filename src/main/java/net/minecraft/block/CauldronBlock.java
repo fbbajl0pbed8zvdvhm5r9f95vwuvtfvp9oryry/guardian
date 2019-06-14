@@ -30,57 +30,54 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class CauldronBlock extends Block {
-    public static final IntProperty LEVEL = Properties.LEVEL_3;
-    private static final VoxelShape RAY_TRACE_SHAPE = createCuboidShape(2.0, 4.0, 2.0, 14.0, 16.0, 14.0);
-    protected static final VoxelShape OUTLINE_SHAPE = VoxelShapes.combineAndSimplify(
-        VoxelShapes.fullCube(),
-        VoxelShapes.union(
-            createCuboidShape(0.0, 0.0, 4.0, 16.0, 3.0, 12.0),
-            createCuboidShape(4.0, 0.0, 0.0, 12.0, 3.0, 16.0),
-            createCuboidShape(2.0, 0.0, 2.0, 14.0, 3.0, 14.0),
-            RAY_TRACE_SHAPE
+    public static final IntProperty field_10745 = Properties.field_12513;
+    private static final VoxelShape field_10747 = method_9541(2.0, 4.0, 2.0, 14.0, 16.0, 14.0);
+    protected static final VoxelShape field_10746 = VoxelShapes.method_1072(
+        VoxelShapes.method_1077(),
+        VoxelShapes.method_17786(
+            method_9541(0.0, 0.0, 4.0, 16.0, 3.0, 12.0), method_9541(4.0, 0.0, 0.0, 12.0, 3.0, 16.0), method_9541(2.0, 0.0, 2.0, 14.0, 3.0, 14.0), field_10747
         ),
         BooleanBiFunction.ONLY_FIRST
     );
 
     public CauldronBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(LEVEL, 0));
+        this.method_9590(this.field_10647.method_11664().method_11657(field_10745, 0));
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityContext entityContext) {
-        return OUTLINE_SHAPE;
+    public VoxelShape method_9530(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityContext entityContext) {
+        return field_10746;
     }
 
     @Override
-    public boolean isOpaque(BlockState blockState) {
+    public boolean method_9601(BlockState blockState) {
         return false;
     }
 
     @Override
-    public VoxelShape getRayTraceShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return RAY_TRACE_SHAPE;
+    public VoxelShape method_9584(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return field_10747;
     }
 
     @Override
-    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
-        int i = blockState.get(LEVEL);
+    public void method_9548(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
+        int i = blockState.method_11654(field_10745);
         float f = blockPos.getY() + (6.0F + 3 * i) / 16.0F;
-        if (!world.isClient && entity.isOnFire() && i > 0 && entity.getBoundingBox().minY <= f) {
+        if (!world.isClient && entity.isOnFire() && i > 0 && entity.method_5829().minY <= f) {
             entity.extinguish();
-            this.setLevel(world, blockPos, blockState, i - 1);
+            this.method_9726(world, blockPos, blockState, i - 1);
         }
     }
 
     @Override
-    public boolean activate(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, Hand hand, BlockHitResult blockHitResult) {
+    public boolean method_9534(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, Hand hand, BlockHitResult blockHitResult) {
         ItemStack itemStack = playerEntity.getStackInHand(hand);
         if (itemStack.isEmpty()) {
             return true;
         }
 
-        int i = blockState.get(LEVEL);
+        int i = blockState.method_11654(field_10745);
         Item item = itemStack.getItem();
         if (item == Items.field_8705) {
             if (i < 3 && !world.isClient) {
@@ -89,7 +86,7 @@ public class CauldronBlock extends Block {
                 }
 
                 playerEntity.incrementStat(Stats.field_15430);
-                this.setLevel(world, blockPos, blockState, 3);
+                this.method_9726(world, blockPos, blockState, 3);
                 world.playSound(null, blockPos, SoundEvents.field_14834, SoundCategory.field_15245, 1.0F, 1.0F);
             }
 
@@ -106,7 +103,7 @@ public class CauldronBlock extends Block {
                 }
 
                 playerEntity.incrementStat(Stats.field_15373);
-                this.setLevel(world, blockPos, blockState, 0);
+                this.method_9726(world, blockPos, blockState, 0);
                 world.playSound(null, blockPos, SoundEvents.field_15126, SoundCategory.field_15245, 1.0F, 1.0F);
             }
 
@@ -127,7 +124,7 @@ public class CauldronBlock extends Block {
                 }
 
                 world.playSound(null, blockPos, SoundEvents.field_14779, SoundCategory.field_15245, 1.0F, 1.0F);
-                this.setLevel(world, blockPos, blockState, i - 1);
+                this.method_9726(world, blockPos, blockState, i - 1);
             }
 
             return true;
@@ -143,7 +140,7 @@ public class CauldronBlock extends Block {
                 }
 
                 world.playSound(null, blockPos, SoundEvents.field_14826, SoundCategory.field_15245, 1.0F, 1.0F);
-                this.setLevel(world, blockPos, blockState, i + 1);
+                this.method_9726(world, blockPos, blockState, i + 1);
             }
 
             return true;
@@ -152,7 +149,7 @@ public class CauldronBlock extends Block {
                 DyeableItem dyeableItem = (DyeableItem)item;
                 if (dyeableItem.hasColor(itemStack) && !world.isClient) {
                     dyeableItem.removeColor(itemStack);
-                    this.setLevel(world, blockPos, blockState, i - 1);
+                    this.method_9726(world, blockPos, blockState, i - 1);
                     playerEntity.incrementStat(Stats.field_15382);
                     return true;
                 }
@@ -166,7 +163,7 @@ public class CauldronBlock extends Block {
                     playerEntity.incrementStat(Stats.field_15390);
                     if (!playerEntity.abilities.creativeMode) {
                         itemStack.decrement(1);
-                        this.setLevel(world, blockPos, blockState, i - 1);
+                        this.method_9726(world, blockPos, blockState, i - 1);
                     }
 
                     if (itemStack.isEmpty()) {
@@ -180,7 +177,7 @@ public class CauldronBlock extends Block {
 
                 return true;
             } else if (i > 0 && item instanceof BlockItem) {
-                Block block = ((BlockItem)item).getBlock();
+                Block block = ((BlockItem)item).method_7711();
                 if (block instanceof ShulkerBoxBlock && !world.isClient()) {
                     ItemStack itemStack5 = new ItemStack(Blocks.field_10603, 1);
                     if (itemStack.hasTag()) {
@@ -188,7 +185,7 @@ public class CauldronBlock extends Block {
                     }
 
                     playerEntity.setStackInHand(hand, itemStack5);
-                    this.setLevel(world, blockPos, blockState, i - 1);
+                    this.method_9726(world, blockPos, blockState, i - 1);
                     playerEntity.incrementStat(Stats.field_15398);
                 }
 
@@ -199,41 +196,41 @@ public class CauldronBlock extends Block {
         }
     }
 
-    public void setLevel(World world, BlockPos blockPos, BlockState blockState, int i) {
-        world.setBlockState(blockPos, blockState.with(LEVEL, MathHelper.clamp(i, 0, 3)), 2);
-        world.updateHorizontalAdjacent(blockPos, this);
+    public void method_9726(World world, BlockPos blockPos, BlockState blockState, int i) {
+        world.method_8652(blockPos, blockState.method_11657(field_10745, MathHelper.clamp(i, 0, 3)), 2);
+        world.method_8455(blockPos, this);
     }
 
     @Override
     public void onRainTick(World world, BlockPos blockPos) {
         if (world.random.nextInt(20) == 1) {
-            float f = world.getBiome(blockPos).getTemperature(blockPos);
+            float f = world.method_8310(blockPos).getTemperature(blockPos);
             if (!(f < 0.15F)) {
-                BlockState blockState = world.getBlockState(blockPos);
-                if (blockState.get(LEVEL) < 3) {
-                    world.setBlockState(blockPos, blockState.cycle(LEVEL), 2);
+                BlockState blockState = world.method_8320(blockPos);
+                if (blockState.method_11654(field_10745) < 3) {
+                    world.method_8652(blockPos, blockState.method_11572(field_10745), 2);
                 }
             }
         }
     }
 
     @Override
-    public boolean hasComparatorOutput(BlockState blockState) {
+    public boolean method_9498(BlockState blockState) {
         return true;
     }
 
     @Override
-    public int getComparatorOutput(BlockState blockState, World world, BlockPos blockPos) {
-        return blockState.get(LEVEL);
+    public int method_9572(BlockState blockState, World world, BlockPos blockPos) {
+        return blockState.method_11654(field_10745);
     }
 
     @Override
     protected void appendProperties(StateFactory.Builder<Block, BlockState> builder) {
-        builder.add(LEVEL);
+        builder.method_11667(field_10745);
     }
 
     @Override
-    public boolean canPlaceAtSide(BlockState blockState, BlockView blockView, BlockPos blockPos, BlockPlacementEnvironment blockPlacementEnvironment) {
+    public boolean method_9516(BlockState blockState, BlockView blockView, BlockPos blockPos, BlockPlacementEnvironment blockPlacementEnvironment) {
         return false;
     }
 }

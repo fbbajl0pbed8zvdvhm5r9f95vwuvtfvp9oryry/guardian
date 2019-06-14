@@ -45,7 +45,7 @@ public class SignEditScreen extends Screen {
     @Override
     public void removed() {
         this.minecraft.keyboard.enableRepeatEvents(false);
-        ClientPlayNetworkHandler clientPlayNetworkHandler = this.minecraft.getNetworkHandler();
+        ClientPlayNetworkHandler clientPlayNetworkHandler = this.minecraft.method_1562();
         if (clientPlayNetworkHandler != null) {
             clientPlayNetworkHandler.sendPacket(
                 new UpdateSignC2SPacket(
@@ -60,14 +60,14 @@ public class SignEditScreen extends Screen {
     @Override
     public void tick() {
         this.ticksSinceOpened++;
-        if (!this.sign.getType().supports(this.sign.getCachedState().getBlock())) {
+        if (!this.sign.method_11017().supports(this.sign.method_11010().getBlock())) {
             this.finishEditing();
         }
     }
 
     private void finishEditing() {
         this.sign.markDirty();
-        this.minecraft.openScreen(null);
+        this.minecraft.method_1507(null);
     }
 
     @Override
@@ -106,12 +106,12 @@ public class SignEditScreen extends Screen {
         float g = 93.75F;
         GlStateManager.scalef(-93.75F, -93.75F, -93.75F);
         GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-        BlockState blockState = this.sign.getCachedState();
+        BlockState blockState = this.sign.method_11010();
         float h;
         if (blockState.getBlock() instanceof SignBlock) {
-            h = blockState.get(SignBlock.ROTATION) * 360 / 16.0F;
+            h = blockState.method_11654(SignBlock.field_11559) * 360 / 16.0F;
         } else {
-            h = blockState.get(WallSignBlock.FACING).asRotation();
+            h = blockState.method_11654(WallSignBlock.field_11726).asRotation();
         }
 
         GlStateManager.rotatef(h, 0.0F, 1.0F, 0.0F);

@@ -25,7 +25,7 @@ public class NoiseHeightmap32Decorator extends Decorator<NoiseHeightmapDecorator
         NoiseHeightmapDecoratorConfig noiseHeightmapDecoratorConfig,
         BlockPos blockPos
     ) {
-        double d = Biome.FOLIAGE_NOISE.sample(blockPos.getX() / 200.0, blockPos.getZ() / 200.0);
+        double d = Biome.field_9324.sample(blockPos.getX() / 200.0, blockPos.getZ() / 200.0);
         int i = d < noiseHeightmapDecoratorConfig.noiseLevel ? noiseHeightmapDecoratorConfig.belowNoise : noiseHeightmapDecoratorConfig.aboveNoise;
         return IntStream.range(0, i).mapToObj(ix -> {
             int j = random.nextInt(16);

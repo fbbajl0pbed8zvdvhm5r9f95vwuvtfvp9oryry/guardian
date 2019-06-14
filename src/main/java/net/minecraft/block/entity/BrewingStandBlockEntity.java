@@ -124,16 +124,16 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
             boolean[] bls = this.getSlotsEmpty();
             if (!Arrays.equals(bls, this.slotsEmptyLastTick)) {
                 this.slotsEmptyLastTick = bls;
-                BlockState blockState = this.world.getBlockState(this.getPos());
+                BlockState blockState = this.world.method_8320(this.getPos());
                 if (!(blockState.getBlock() instanceof BrewingStandBlock)) {
                     return;
                 }
 
-                for (int i = 0; i < BrewingStandBlock.BOTTLE_PROPERTIES.length; i++) {
-                    blockState = blockState.with(BrewingStandBlock.BOTTLE_PROPERTIES[i], bls[i]);
+                for (int i = 0; i < BrewingStandBlock.field_10700.length; i++) {
+                    blockState = blockState.method_11657(BrewingStandBlock.field_10700[i], bls[i]);
                 }
 
-                this.world.setBlockState(this.pos, blockState, 2);
+                this.world.method_8652(this.pos, blockState, 2);
             }
         }
     }
@@ -184,7 +184,7 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
             if (itemStack.isEmpty()) {
                 itemStack = itemStack2;
             } else if (!this.world.isClient) {
-                ItemScatterer.spawn(this.world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
+                ItemScatterer.method_5449(this.world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
             }
         }
 
@@ -234,7 +234,7 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
 
     @Override
     public boolean canPlayerUseInv(PlayerEntity playerEntity) {
-        return this.world.getBlockEntity(this.pos) != this
+        return this.world.method_8321(this.pos) != this
             ? false
             : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }

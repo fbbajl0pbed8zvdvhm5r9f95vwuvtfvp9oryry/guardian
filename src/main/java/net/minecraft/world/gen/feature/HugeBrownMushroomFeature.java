@@ -33,7 +33,7 @@ public class HugeBrownMushroomFeature extends Feature<PlantedFeatureConfig> {
 
         int j = blockPos.getY();
         if (j >= 1 && j + i + 1 < 256) {
-            Block block = iWorld.getBlockState(blockPos.down()).getBlock();
+            Block block = iWorld.method_8320(blockPos.down()).getBlock();
             if (!Block.isNaturalDirt(block) && block != Blocks.field_10219 && block != Blocks.field_10402) {
                 return false;
             }
@@ -45,7 +45,7 @@ public class HugeBrownMushroomFeature extends Feature<PlantedFeatureConfig> {
 
                 for (int m = -l; m <= l; m++) {
                     for (int n = -l; n <= l; n++) {
-                        BlockState blockState = iWorld.getBlockState(mutable.set(blockPos).setOffset(m, k, n));
+                        BlockState blockState = iWorld.method_8320(mutable.set(blockPos).setOffset(m, k, n));
                         if (!blockState.isAir() && !blockState.matches(BlockTags.field_15503)) {
                             return false;
                         }
@@ -53,7 +53,10 @@ public class HugeBrownMushroomFeature extends Feature<PlantedFeatureConfig> {
                 }
             }
 
-            BlockState blockState2 = Blocks.field_10580.getDefaultState().with(MushroomBlock.UP, true).with(MushroomBlock.DOWN, false);
+            BlockState blockState2 = Blocks.field_10580
+                .method_9564()
+                .method_11657(MushroomBlock.field_11166, true)
+                .method_11657(MushroomBlock.field_11169, false);
             int o = 3;
 
             for (int p = -3; p <= 3; p++) {
@@ -66,7 +69,7 @@ public class HugeBrownMushroomFeature extends Feature<PlantedFeatureConfig> {
                     boolean bl6 = bl3 || bl4;
                     if (!bl5 || !bl6) {
                         mutable.set(blockPos).setOffset(p, i, q);
-                        if (!iWorld.getBlockState(mutable).isFullOpaque(iWorld, mutable)) {
+                        if (!iWorld.method_8320(mutable).isFullOpaque(iWorld, mutable)) {
                             boolean bl7 = bl || bl6 && p == -2;
                             boolean bl8 = bl2 || bl6 && p == 2;
                             boolean bl9 = bl3 || bl5 && q == -2;
@@ -74,23 +77,26 @@ public class HugeBrownMushroomFeature extends Feature<PlantedFeatureConfig> {
                             this.setBlockState(
                                 iWorld,
                                 mutable,
-                                blockState2.with(MushroomBlock.WEST, bl7)
-                                    .with(MushroomBlock.EAST, bl8)
-                                    .with(MushroomBlock.NORTH, bl9)
-                                    .with(MushroomBlock.SOUTH, bl10)
+                                blockState2.method_11657(MushroomBlock.field_11167, bl7)
+                                    .method_11657(MushroomBlock.field_11172, bl8)
+                                    .method_11657(MushroomBlock.field_11171, bl9)
+                                    .method_11657(MushroomBlock.field_11170, bl10)
                             );
                         }
                     }
                 }
             }
 
-            BlockState blockState3 = Blocks.field_10556.getDefaultState().with(MushroomBlock.UP, false).with(MushroomBlock.DOWN, false);
+            BlockState blockState3 = Blocks.field_10556
+                .method_9564()
+                .method_11657(MushroomBlock.field_11166, false)
+                .method_11657(MushroomBlock.field_11169, false);
 
             for (int r = 0; r < i; r++) {
                 mutable.set(blockPos).setOffset(Direction.field_11036, r);
-                if (!iWorld.getBlockState(mutable).isFullOpaque(iWorld, mutable)) {
+                if (!iWorld.method_8320(mutable).isFullOpaque(iWorld, mutable)) {
                     if (plantedFeatureConfig.planted) {
-                        iWorld.setBlockState(mutable, blockState3, 3);
+                        iWorld.method_8652(mutable, blockState3, 3);
                     } else {
                         this.setBlockState(iWorld, mutable, blockState3);
                     }

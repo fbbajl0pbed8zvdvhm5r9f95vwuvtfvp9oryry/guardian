@@ -18,8 +18,8 @@ public class MultiTickScheduler<T> implements TickScheduler<T> {
     }
 
     @Override
-    public void schedule(BlockPos blockPos, T object, int i, TaskPriority taskPriority) {
-        this.mapper.apply(blockPos).schedule(blockPos, object, i, taskPriority);
+    public void method_8675(BlockPos blockPos, T object, int i, TaskPriority taskPriority) {
+        this.mapper.apply(blockPos).method_8675(blockPos, object, i, taskPriority);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class MultiTickScheduler<T> implements TickScheduler<T> {
     }
 
     @Override
-    public void scheduleAll(Stream<ScheduledTick<T>> stream) {
-        stream.forEach(scheduledTick -> this.mapper.apply(scheduledTick.pos).scheduleAll(Stream.of((ScheduledTick<T>)scheduledTick)));
+    public void method_20470(Stream<ScheduledTick<T>> stream) {
+        stream.forEach(scheduledTick -> this.mapper.apply(scheduledTick.pos).method_20470(Stream.of((ScheduledTick<T>)scheduledTick)));
     }
 }
 

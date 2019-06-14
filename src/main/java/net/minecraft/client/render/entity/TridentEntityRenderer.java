@@ -68,7 +68,7 @@ public class TridentEntityRenderer extends EntityRenderer<TridentEntity> {
             GlStateManager.disableLighting();
             GlStateManager.disableCull();
             GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, 255.0F, 255.0F);
-            bufferBuilder.begin(5, VertexFormats.POSITION_COLOR);
+            bufferBuilder.method_1328(5, VertexFormats.field_1576);
             int ab = 37;
             int bb = 7 - x % 7;
             double cb = 0.1;
@@ -92,7 +92,7 @@ public class TridentEntityRenderer extends EntityRenderer<TridentEntity> {
             }
 
             tessellator.draw();
-            bufferBuilder.begin(5, VertexFormats.POSITION_COLOR);
+            bufferBuilder.method_1328(5, VertexFormats.field_1576);
 
             for (int nb = 0; nb <= 37; nb++) {
                 double ob = nb / 37.0;
