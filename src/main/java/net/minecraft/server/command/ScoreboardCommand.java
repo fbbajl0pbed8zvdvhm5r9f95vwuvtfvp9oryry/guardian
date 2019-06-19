@@ -337,7 +337,7 @@ public class ScoreboardCommand {
         Scoreboard scoreboard = serverCommandSource.getMinecraftServer().getScoreboard();
 
         for (ScoreboardObjective scoreboardObjective : scoreboard.getObjectives()) {
-            if (scoreboardObjective.method_1116() == ScoreboardCriterion.field_1462) {
+            if (scoreboardObjective.getCriterion() == ScoreboardCriterion.field_1462) {
                 boolean bl = false;
 
                 for (String string : collection) {
@@ -409,7 +409,7 @@ public class ScoreboardCommand {
     }
 
     private static int executeEnable(ServerCommandSource serverCommandSource, Collection<String> collection, ScoreboardObjective scoreboardObjective) throws CommandSyntaxException {
-        if (scoreboardObjective.method_1116() != ScoreboardCriterion.field_1462) {
+        if (scoreboardObjective.getCriterion() != ScoreboardCriterion.field_1462) {
             throw PLAYERS_ENABLE_INVALID_EXCEPTION.create();
         }
 
@@ -649,7 +649,7 @@ public class ScoreboardCommand {
             throw ObjectiveArgumentType.LONG_NAME_EXCEPTION.create(16);
         }
 
-        scoreboard.method_1168(string, scoreboardCriterion, text, scoreboardCriterion.getCriterionType());
+        scoreboard.addObjective(string, scoreboardCriterion, text, scoreboardCriterion.getCriterionType());
         ScoreboardObjective scoreboardObjective = scoreboard.getNullableObjective(string);
         serverCommandSource.sendFeedback(new TranslatableText("commands.scoreboard.objectives.add.success", scoreboardObjective.toHoverableText()), true);
         return scoreboard.getObjectives().size();

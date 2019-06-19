@@ -65,7 +65,7 @@ public abstract class DrawableHelper {
             GlStateManager.DestFactor.ZERO
         );
         GlStateManager.color4f(g, h, p, f);
-        bufferBuilder.method_1328(7, VertexFormats.field_1592);
+        bufferBuilder.begin(7, VertexFormats.POSITION);
         bufferBuilder.vertex(i, l, 0.0).next();
         bufferBuilder.vertex(k, l, 0.0).next();
         bufferBuilder.vertex(k, j, 0.0).next();
@@ -96,7 +96,7 @@ public abstract class DrawableHelper {
         GlStateManager.shadeModel(7425);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        bufferBuilder.method_1328(7, VertexFormats.field_1576);
+        bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
         bufferBuilder.vertex(k, j, this.blitOffset).color(g, h, o, f).next();
         bufferBuilder.vertex(i, j, this.blitOffset).color(g, h, o, f).next();
         bufferBuilder.vertex(i, l, this.blitOffset).color(q, r, s, p).next();
@@ -147,7 +147,7 @@ public abstract class DrawableHelper {
     protected static void innerBlit(int i, int j, int k, int l, int m, float f, float g, float h, float n) {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        bufferBuilder.method_1328(7, VertexFormats.field_1585);
+        bufferBuilder.begin(7, VertexFormats.POSITION_UV);
         bufferBuilder.vertex(i, l, m).texture(f, n).next();
         bufferBuilder.vertex(j, l, m).texture(g, n).next();
         bufferBuilder.vertex(j, k, m).texture(g, h).next();

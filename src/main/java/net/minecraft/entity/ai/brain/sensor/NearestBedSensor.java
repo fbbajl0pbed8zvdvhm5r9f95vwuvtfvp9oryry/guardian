@@ -35,7 +35,7 @@ public class NearestBedSensor extends Sensor<MobEntity> {
                 return true;
             }
 
-            Path path = mobEntity.getNavigation().method_6348(blockPos);
+            Path path = mobEntity.getNavigation().findPathTo(blockPos);
             return path != null && path.method_19313(blockPos);
         };
         return pointOfInterestStorage.getNearestPosition(

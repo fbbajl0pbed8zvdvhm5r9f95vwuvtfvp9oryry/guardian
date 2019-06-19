@@ -18,7 +18,7 @@ public class SpawnPointCommand {
                     commandContext -> execute(
                         commandContext.getSource(),
                         Collections.singleton(commandContext.getSource().getPlayer()),
-                        new BlockPos(commandContext.getSource().method_9222())
+                        new BlockPos(commandContext.getSource().getPosition())
                     )
                 )
                 .then(
@@ -27,7 +27,7 @@ public class SpawnPointCommand {
                             commandContext -> execute(
                                 commandContext.getSource(),
                                 EntityArgumentType.getPlayers(commandContext, "targets"),
-                                new BlockPos(commandContext.getSource().method_9222())
+                                new BlockPos(commandContext.getSource().getPosition())
                             )
                         )
                         .then(

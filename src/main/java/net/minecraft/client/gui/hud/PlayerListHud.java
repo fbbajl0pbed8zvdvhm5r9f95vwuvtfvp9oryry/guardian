@@ -44,7 +44,7 @@ public class PlayerListHud extends DrawableHelper {
     public Text method_1918(PlayerListEntry playerListEntry) {
         return playerListEntry.getDisplayName() != null
             ? playerListEntry.getDisplayName()
-            : Team.method_1142(playerListEntry.getScoreboardTeam(), new LiteralText(playerListEntry.getProfile().getName()));
+            : Team.modifyText(playerListEntry.getScoreboardTeam(), new LiteralText(playerListEntry.getProfile().getName()));
     }
 
     public void tick(boolean bl) {
@@ -56,17 +56,17 @@ public class PlayerListHud extends DrawableHelper {
     }
 
     public void draw(int i, Scoreboard scoreboard, @Nullable ScoreboardObjective scoreboardObjective) {
-        ClientPlayNetworkHandler clientPlayNetworkHandler = this.client.field_1724.networkHandler;
+        ClientPlayNetworkHandler clientPlayNetworkHandler = this.client.player.networkHandler;
         List<PlayerListEntry> list = ENTRY_ORDERING.sortedCopy(clientPlayNetworkHandler.getPlayerList());
         int j = 0;
         int k = 0;
 
         for (PlayerListEntry playerListEntry : list) {
-            int l = this.client.field_1772.getStringWidth(this.method_1918(playerListEntry).asFormattedString());
+            int l = this.client.textRenderer.getStringWidth(this.method_1918(playerListEntry).asFormattedString());
             j = Math.max(j, l);
             if (scoreboardObjective != null && scoreboardObjective.getRenderType() != ScoreboardCriterion.RenderType.field_1471) {
                 l = this.client
-                    .field_1772
+                    .textRenderer
                     .getStringWidth(" " + scoreboard.getPlayerScore(playerListEntry.getProfile().getName(), scoreboardObjective).getScore());
                 k = Math.max(k, l);
             }
@@ -81,7 +81,7 @@ public class PlayerListHud extends DrawableHelper {
             o++;
         }
 
-        boolean bl = this.client.isInSingleplayer() || this.client.method_1562().getClientConnection().isEncrypted();
+        boolean bl = this.client.isInSingleplayer() || this.client.getNetworkHandler().getClientConnection().isEncrypted();
         int p;
         if (scoreboardObjective != null) {
             if (scoreboardObjective.getRenderType() == ScoreboardCriterion.RenderType.field_1471) {
@@ -99,19 +99,19 @@ public class PlayerListHud extends DrawableHelper {
         int v = s * o + (o - 1) * 5;
         List<String> list2 = null;
         if (this.header != null) {
-            list2 = this.client.field_1772.wrapStringToWidthAsList(this.header.asFormattedString(), i - 50);
+            list2 = this.client.textRenderer.wrapStringToWidthAsList(this.header.asFormattedString(), i - 50);
 
             for (String string : list2) {
-                v = Math.max(v, this.client.field_1772.getStringWidth(string));
+                v = Math.max(v, this.client.textRenderer.getStringWidth(string));
             }
         }
 
         List<String> list3 = null;
         if (this.footer != null) {
-            list3 = this.client.field_1772.wrapStringToWidthAsList(this.footer.asFormattedString(), i - 50);
+            list3 = this.client.textRenderer.wrapStringToWidthAsList(this.footer.asFormattedString(), i - 50);
 
             for (String string2 : list3) {
-                v = Math.max(v, this.client.field_1772.getStringWidth(string2));
+                v = Math.max(v, this.client.textRenderer.getStringWidth(string2));
             }
         }
 
@@ -119,8 +119,8 @@ public class PlayerListHud extends DrawableHelper {
             fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list2.size() * 9, Integer.MIN_VALUE);
 
             for (String string3 : list2) {
-                int w = this.client.field_1772.getStringWidth(string3);
-                this.client.field_1772.drawWithShadow(string3, i / 2 - w / 2, u, -1);
+                int w = this.client.textRenderer.getStringWidth(string3);
+                this.client.textRenderer.drawWithShadow(string3, i / 2 - w / 2, u, -1);
                 u += 9;
             }
 
@@ -128,7 +128,7 @@ public class PlayerListHud extends DrawableHelper {
         }
 
         fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + n * 9, Integer.MIN_VALUE);
-        int x = this.client.field_1690.getTextBackgroundColor(553648127);
+        int x = this.client.options.getTextBackgroundColor(553648127);
 
         for (int y = 0; y < m; y++) {
             int z = y / n;
@@ -149,11 +149,11 @@ public class PlayerListHud extends DrawableHelper {
                 PlayerListEntry playerListEntry2 = list.get(y);
                 GameProfile gameProfile = playerListEntry2.getProfile();
                 if (bl) {
-                    PlayerEntity playerEntity = this.client.field_1687.getPlayerByUuid(gameProfile.getId());
+                    PlayerEntity playerEntity = this.client.world.getPlayerByUuid(gameProfile.getId());
                     boolean bl2 = playerEntity != null
                         && playerEntity.isSkinOverlayVisible(PlayerModelPart.field_7559)
                         && ("Dinnerbone".equals(gameProfile.getName()) || "Grumm".equals(gameProfile.getName()));
-                    this.client.method_1531().bindTexture(playerListEntry2.getSkinTexture());
+                    this.client.getTextureManager().bindTexture(playerListEntry2.getSkinTexture());
                     int db = 8 + (bl2 ? 8 : 0);
                     int eb = 8 * (bl2 ? -1 : 1);
                     DrawableHelper.blit(bb, cb, 8, 8, 8.0F, db, 8, eb, 64, 64);
@@ -168,9 +168,9 @@ public class PlayerListHud extends DrawableHelper {
 
                 String string4 = this.method_1918(playerListEntry2).asFormattedString();
                 if (playerListEntry2.getGameMode() == GameMode.field_9219) {
-                    this.client.field_1772.drawWithShadow(Formatting.field_1056 + string4, bb, cb, -1862270977);
+                    this.client.textRenderer.drawWithShadow(Formatting.field_1056 + string4, bb, cb, -1862270977);
                 } else {
-                    this.client.field_1772.drawWithShadow(string4, bb, cb, -1);
+                    this.client.textRenderer.drawWithShadow(string4, bb, cb, -1);
                 }
 
                 if (scoreboardObjective != null && playerListEntry2.getGameMode() != GameMode.field_9219) {
@@ -190,8 +190,8 @@ public class PlayerListHud extends DrawableHelper {
             fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * 9, Integer.MIN_VALUE);
 
             for (String string5 : list3) {
-                int jb = this.client.field_1772.getStringWidth(string5);
-                this.client.field_1772.drawWithShadow(string5, i / 2 - jb / 2, u, -1);
+                int jb = this.client.textRenderer.getStringWidth(string5);
+                this.client.textRenderer.drawWithShadow(string5, i / 2 - jb / 2, u, -1);
                 u += 9;
             }
         }
@@ -199,7 +199,7 @@ public class PlayerListHud extends DrawableHelper {
 
     protected void method_1923(int i, int j, int k, PlayerListEntry playerListEntry) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.client.method_1531().bindTexture(GUI_ICONS_LOCATION);
+        this.client.getTextureManager().bindTexture(GUI_ICONS_LOCATION);
         int l = 0;
         int m;
         if (playerListEntry.getLatency() < 0) {
@@ -222,9 +222,9 @@ public class PlayerListHud extends DrawableHelper {
     }
 
     private void method_1922(ScoreboardObjective scoreboardObjective, int i, String string, int j, int k, PlayerListEntry playerListEntry) {
-        int l = scoreboardObjective.method_1117().getPlayerScore(string, scoreboardObjective).getScore();
+        int l = scoreboardObjective.getScoreboard().getPlayerScore(string, scoreboardObjective).getScore();
         if (scoreboardObjective.getRenderType() == ScoreboardCriterion.RenderType.field_1471) {
-            this.client.method_1531().bindTexture(GUI_ICONS_LOCATION);
+            this.client.getTextureManager().bindTexture(GUI_ICONS_LOCATION);
             long m = SystemUtil.getMeasuringTimeMs();
             if (this.showTime == playerListEntry.method_2976()) {
                 if (l < playerListEntry.method_2973()) {
@@ -279,16 +279,16 @@ public class PlayerListHud extends DrawableHelper {
                     float f = MathHelper.clamp(l / 20.0F, 0.0F, 1.0F);
                     int s = (int)((1.0F - f) * 255.0F) << 16 | (int)(f * 255.0F) << 8;
                     String string2 = "" + l / 2.0F;
-                    if (k - this.client.field_1772.getStringWidth(string2 + "hp") >= j) {
+                    if (k - this.client.textRenderer.getStringWidth(string2 + "hp") >= j) {
                         string2 = string2 + "hp";
                     }
 
-                    this.client.field_1772.drawWithShadow(string2, (k + j) / 2 - this.client.field_1772.getStringWidth(string2) / 2, i, s);
+                    this.client.textRenderer.drawWithShadow(string2, (k + j) / 2 - this.client.textRenderer.getStringWidth(string2) / 2, i, s);
                 }
             }
         } else {
             String string3 = Formatting.field_1054 + "" + l;
-            this.client.field_1772.drawWithShadow(string3, k - this.client.field_1772.getStringWidth(string3), i, 16777215);
+            this.client.textRenderer.drawWithShadow(string3, k - this.client.textRenderer.getStringWidth(string3), i, 16777215);
         }
     }
 

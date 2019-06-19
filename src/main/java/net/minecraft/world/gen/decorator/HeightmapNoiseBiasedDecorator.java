@@ -23,7 +23,7 @@ public class HeightmapNoiseBiasedDecorator extends Decorator<TopSolidHeightmapNo
         TopSolidHeightmapNoiseBiasedDecoratorConfig topSolidHeightmapNoiseBiasedDecoratorConfig,
         BlockPos blockPos
     ) {
-        double d = Biome.field_9324
+        double d = Biome.FOLIAGE_NOISE
             .sample(
                 blockPos.getX() / topSolidHeightmapNoiseBiasedDecoratorConfig.noiseFactor,
                 blockPos.getZ() / topSolidHeightmapNoiseBiasedDecoratorConfig.noiseFactor

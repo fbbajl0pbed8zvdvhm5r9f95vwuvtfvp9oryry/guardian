@@ -52,7 +52,7 @@ import org.apache.logging.log4j.Logger;
 public class ChunkSerializer {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public static ProtoChunk method_12395(
+    public static ProtoChunk deserialize(
         ServerWorld serverWorld, StructureManager structureManager, PointOfInterestStorage pointOfInterestStorage, ChunkPos chunkPos, CompoundTag compoundTag
     ) {
         ChunkGenerator<?> chunkGenerator = serverWorld.method_14178().getChunkGenerator();
@@ -84,7 +84,7 @@ public class ChunkSerializer {
             ? new UpgradeData(compoundTag2.getCompound("UpgradeData"))
             : UpgradeData.NO_UPGRADE_DATA;
         ChunkTickScheduler<Block> chunkTickScheduler = new ChunkTickScheduler<>(
-            block -> block == null || block.method_9564().isAir(), chunkPos, compoundTag2.getList("ToBeTicked", 9)
+            block -> block == null || block.getDefaultState().isAir(), chunkPos, compoundTag2.getList("ToBeTicked", 9)
         );
         ChunkTickScheduler<Fluid> chunkTickScheduler2 = new ChunkTickScheduler<>(
             fluid -> fluid == null || fluid == Fluids.field_15906, chunkPos, compoundTag2.getList("LiquidsToBeTicked", 9)
@@ -93,9 +93,9 @@ public class ChunkSerializer {
         ListTag listTag = compoundTag2.getList("Sections", 10);
         int k = 16;
         ChunkSection[] chunkSections = new ChunkSection[16];
-        boolean bl2 = serverWorld.method_8597().hasSkyLight();
+        boolean bl2 = serverWorld.getDimension().hasSkyLight();
         ChunkManager chunkManager = serverWorld.method_14178();
-        LightingProvider lightingProvider = chunkManager.method_12130();
+        LightingProvider lightingProvider = chunkManager.getLightingProvider();
         if (bl) {
             lightingProvider.method_20601(chunkPos, true);
         }
@@ -105,13 +105,13 @@ public class ChunkSerializer {
             int m = compoundTag3.getByte("Y");
             if (compoundTag3.containsKey("Palette", 9) && compoundTag3.containsKey("BlockStates", 12)) {
                 ChunkSection chunkSection = new ChunkSection(m << 4);
-                chunkSection.method_12265().read(compoundTag3.getList("Palette", 10), compoundTag3.getLongArray("BlockStates"));
+                chunkSection.getContainer().read(compoundTag3.getList("Palette", 10), compoundTag3.getLongArray("BlockStates"));
                 chunkSection.calculateCounts();
                 if (!chunkSection.isEmpty()) {
                     chunkSections[m] = chunkSection;
                 }
 
-                pointOfInterestStorage.method_19510(chunkPos, chunkSection);
+                pointOfInterestStorage.initForPalette(chunkPos, chunkSection);
             }
 
             if (bl) {
@@ -164,13 +164,13 @@ public class ChunkSerializer {
             chunk.setBiomeArray(biomes);
             chunk.setInhabitedTime(n);
             protoChunk.setStatus(ChunkStatus.get(compoundTag2.getString("Status")));
-            if (chunk.method_12009().isAtLeast(ChunkStatus.field_12795)) {
-                protoChunk.method_17032(lightingProvider);
+            if (chunk.getStatus().isAtLeast(ChunkStatus.field_12795)) {
+                protoChunk.setLightingProvider(lightingProvider);
             }
 
-            if (!bl && chunk.method_12009().isAtLeast(ChunkStatus.field_12805)) {
+            if (!bl && chunk.getStatus().isAtLeast(ChunkStatus.field_12805)) {
                 for (BlockPos blockPos : BlockPos.iterate(chunkPos.getStartX(), 0, chunkPos.getStartZ(), chunkPos.getEndX(), 255, chunkPos.getEndZ())) {
-                    if (chunk.method_8320(blockPos).getLuminance() != 0) {
+                    if (chunk.getBlockState(blockPos).getLuminance() != 0) {
                         protoChunk.addLightSource(blockPos);
                     }
                 }
@@ -181,7 +181,7 @@ public class ChunkSerializer {
         CompoundTag compoundTag4 = compoundTag2.getCompound("Heightmaps");
         EnumSet<Heightmap.Type> enumSet = EnumSet.noneOf(Heightmap.Type.class);
 
-        for (Heightmap.Type type : chunk.method_12009().isSurfaceGenerated()) {
+        for (Heightmap.Type type : chunk.getStatus().isSurfaceGenerated()) {
             String string = type.getName();
             if (compoundTag4.containsKey(string, 12)) {
                 chunk.setHeightmap(type, compoundTag4.getLongArray(string));
@@ -192,7 +192,7 @@ public class ChunkSerializer {
 
         Heightmap.populateHeightmaps(chunk, enumSet);
         CompoundTag compoundTag5 = compoundTag2.getCompound("Structures");
-        chunk.setStructureStarts(method_12392(chunkGenerator, structureManager, biomeSource, compoundTag5));
+        chunk.setStructureStarts(readStructureStarts(chunkGenerator, structureManager, biomeSource, compoundTag5));
         chunk.setStructureReferences(readStructureReferences(compoundTag5));
         if (compoundTag2.getBoolean("shouldSave")) {
             chunk.setShouldSave(true);
@@ -240,7 +240,7 @@ public class ChunkSerializer {
 
         for (String string2 : compoundTag7.getKeys()) {
             GenerationStep.Carver carver = GenerationStep.Carver.valueOf(string2);
-            protoChunk2.method_12307(carver, BitSet.valueOf(compoundTag7.getByteArray(string2)));
+            protoChunk2.setCarvingMask(carver, BitSet.valueOf(compoundTag7.getByteArray(string2)));
         }
 
         return protoChunk2;
@@ -256,13 +256,13 @@ public class ChunkSerializer {
         compoundTag2.putInt("zPos", chunkPos.z);
         compoundTag2.putLong("LastUpdate", serverWorld.getTime());
         compoundTag2.putLong("InhabitedTime", chunk.getInhabitedTime());
-        compoundTag2.putString("Status", chunk.method_12009().getName());
-        UpgradeData upgradeData = chunk.method_12003();
+        compoundTag2.putString("Status", chunk.getStatus().getName());
+        UpgradeData upgradeData = chunk.getUpgradeData();
         if (!upgradeData.method_12349()) {
             compoundTag2.put("UpgradeData", upgradeData.toTag());
         }
 
-        ChunkSection[] chunkSections = chunk.method_12006();
+        ChunkSection[] chunkSections = chunk.getSectionArray();
         ListTag listTag = new ListTag();
         LightingProvider lightingProvider = serverWorld.method_14178().method_17293();
         boolean bl = chunk.isLightOn();
@@ -272,14 +272,14 @@ public class ChunkSerializer {
             ChunkSection chunkSection = Arrays.stream(chunkSections)
                 .filter(chunkSectionx -> chunkSectionx != null && chunkSectionx.getYOffset() >> 4 == j)
                 .findFirst()
-                .orElse(WorldChunk.field_12852);
+                .orElse(WorldChunk.EMPTY_SECTION);
             ChunkNibbleArray chunkNibbleArray = lightingProvider.get(LightType.field_9282).getChunkLightArray(ChunkSectionPos.from(chunkPos, j));
             ChunkNibbleArray chunkNibbleArray2 = lightingProvider.get(LightType.field_9284).getChunkLightArray(ChunkSectionPos.from(chunkPos, j));
-            if (chunkSection != WorldChunk.field_12852 || chunkNibbleArray != null || chunkNibbleArray2 != null) {
+            if (chunkSection != WorldChunk.EMPTY_SECTION || chunkNibbleArray != null || chunkNibbleArray2 != null) {
                 CompoundTag compoundTag3 = new CompoundTag();
                 compoundTag3.putByte("Y", (byte)(j & 0xFF));
-                if (chunkSection != WorldChunk.field_12852) {
-                    chunkSection.method_12265().write(compoundTag3, "Palette", "BlockStates");
+                if (chunkSection != WorldChunk.EMPTY_SECTION) {
+                    chunkSection.getContainer().write(compoundTag3, "Palette", "BlockStates");
                 }
 
                 if (chunkNibbleArray != null && !chunkNibbleArray.isUninitialized()) {
@@ -319,7 +319,7 @@ public class ChunkSerializer {
 
         compoundTag2.put("TileEntities", listTag2);
         ListTag listTag3 = new ListTag();
-        if (chunk.method_12009().getChunkType() == ChunkStatus.ChunkType.field_12807) {
+        if (chunk.getStatus().getChunkType() == ChunkStatus.ChunkType.field_12807) {
             WorldChunk worldChunk = (WorldChunk)chunk;
             worldChunk.method_12232(false);
 
@@ -339,7 +339,7 @@ public class ChunkSerializer {
             CompoundTag compoundTag6 = new CompoundTag();
 
             for (GenerationStep.Carver carver : GenerationStep.Carver.values()) {
-                compoundTag6.putByteArray(carver.toString(), chunk.method_12025(carver).toByteArray());
+                compoundTag6.putByteArray(carver.toString(), chunk.getCarvingMask(carver).toByteArray());
             }
 
             compoundTag2.put("CarvingMasks", compoundTag6);
@@ -368,7 +368,7 @@ public class ChunkSerializer {
         CompoundTag compoundTag7 = new CompoundTag();
 
         for (Entry<Heightmap.Type, Heightmap> entry : chunk.getHeightmaps()) {
-            if (chunk.method_12009().isSurfaceGenerated().contains(entry.getKey())) {
+            if (chunk.getStatus().isSurfaceGenerated().contains(entry.getKey())) {
                 compoundTag7.put(entry.getKey().getName(), new LongArrayTag(entry.getValue().asLongArray()));
             }
         }
@@ -395,7 +395,7 @@ public class ChunkSerializer {
 
         for (int i = 0; i < listTag.size(); i++) {
             CompoundTag compoundTag2 = listTag.getCompoundTag(i);
-            EntityType.method_17842(compoundTag2, world, entity -> {
+            EntityType.loadEntityWithPassengers(compoundTag2, world, entity -> {
                 worldChunk.addEntity(entity);
                 return entity;
             });
@@ -437,14 +437,14 @@ public class ChunkSerializer {
         return compoundTag;
     }
 
-    private static Map<String, StructureStart> method_12392(
+    private static Map<String, StructureStart> readStructureStarts(
         ChunkGenerator<?> chunkGenerator, StructureManager structureManager, BiomeSource biomeSource, CompoundTag compoundTag
     ) {
         Map<String, StructureStart> map = Maps.newHashMap();
         CompoundTag compoundTag2 = compoundTag.getCompound("Starts");
 
         for (String string : compoundTag2.getKeys()) {
-            map.put(string, StructureFeatures.method_14842(chunkGenerator, structureManager, biomeSource, compoundTag2.getCompound(string)));
+            map.put(string, StructureFeatures.readStructureStart(chunkGenerator, structureManager, biomeSource, compoundTag2.getCompound(string)));
         }
 
         return map;

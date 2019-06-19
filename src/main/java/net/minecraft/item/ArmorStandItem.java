@@ -27,15 +27,15 @@ public class ArmorStandItem extends Item {
             return ActionResult.field_5814;
         }
 
-        World world = itemUsageContext.method_8045();
+        World world = itemUsageContext.getWorld();
         ItemPlacementContext itemPlacementContext = new ItemPlacementContext(itemUsageContext);
         BlockPos blockPos = itemPlacementContext.getBlockPos();
         BlockPos blockPos2 = blockPos.up();
-        if (itemPlacementContext.canPlace() && world.method_8320(blockPos2).canReplace(itemPlacementContext)) {
+        if (itemPlacementContext.canPlace() && world.getBlockState(blockPos2).canReplace(itemPlacementContext)) {
             double d = blockPos.getX();
             double e = blockPos.getY();
             double f = blockPos.getZ();
-            List<Entity> list = world.method_8335(null, new Box(d, e, f, d + 1.0, e + 2.0, f + 1.0));
+            List<Entity> list = world.getEntities((Entity)null, new Box(d, e, f, d + 1.0, e + 2.0, f + 1.0));
             if (!list.isEmpty()) {
                 return ActionResult.field_5814;
             }
@@ -48,7 +48,7 @@ public class ArmorStandItem extends Item {
                 float g = MathHelper.floor((MathHelper.wrapDegrees(itemUsageContext.getPlayerYaw() - 180.0F) + 22.5F) / 45.0F) * 45.0F;
                 armorStandEntity.setPositionAndAngles(d + 0.5, e, f + 0.5, g, 0.0F);
                 this.setRotations(armorStandEntity, world.random);
-                EntityType.method_5881(world, itemUsageContext.getPlayer(), armorStandEntity, itemStack.getTag());
+                EntityType.loadFromEntityTag(world, itemUsageContext.getPlayer(), armorStandEntity, itemStack.getTag());
                 world.spawnEntity(armorStandEntity);
                 world.playSound(
                     null, armorStandEntity.x, armorStandEntity.y, armorStandEntity.z, SoundEvents.field_14969, SoundCategory.field_15245, 0.75F, 0.8F

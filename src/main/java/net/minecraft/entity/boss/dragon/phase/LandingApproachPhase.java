@@ -41,15 +41,15 @@ public class LandingApproachPhase extends AbstractPhase {
 
     @Nullable
     @Override
-    public Vec3d method_6851() {
+    public Vec3d getTarget() {
         return this.field_7048;
     }
 
     private void method_6844() {
         if (this.field_7047 == null || this.field_7047.isFinished()) {
             int i = this.dragon.method_6818();
-            BlockPos blockPos = this.dragon.field_6002.getTopPosition(Heightmap.Type.field_13203, EndPortalFeature.ORIGIN);
-            PlayerEntity playerEntity = this.dragon.field_6002.getClosestPlayer(PLAYERS_IN_RANGE_PREDICATE, blockPos.getX(), blockPos.getY(), blockPos.getZ());
+            BlockPos blockPos = this.dragon.world.getTopPosition(Heightmap.Type.field_13203, EndPortalFeature.ORIGIN);
+            PlayerEntity playerEntity = this.dragon.world.getClosestPlayer(PLAYERS_IN_RANGE_PREDICATE, blockPos.getX(), blockPos.getY(), blockPos.getZ());
             int j;
             if (playerEntity != null) {
                 Vec3d vec3d = new Vec3d(playerEntity.x, 0.0, playerEntity.z).normalize();
@@ -73,7 +73,7 @@ public class LandingApproachPhase extends AbstractPhase {
 
     private void method_6845() {
         if (this.field_7047 != null && !this.field_7047.isFinished()) {
-            Vec3d vec3d = this.field_7047.method_35();
+            Vec3d vec3d = this.field_7047.getCurrentPosition();
             this.field_7047.next();
             double d = vec3d.x;
             double e = vec3d.z;

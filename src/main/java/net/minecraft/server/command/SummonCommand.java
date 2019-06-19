@@ -33,7 +33,7 @@ public class SummonCommand {
                             commandContext -> execute(
                                 commandContext.getSource(),
                                 EntitySummonArgumentType.getEntitySummon(commandContext, "entity"),
-                                commandContext.getSource().method_9222(),
+                                commandContext.getSource().getPosition(),
                                 new CompoundTag(),
                                 true
                             )
@@ -77,7 +77,7 @@ public class SummonCommand {
         }
 
         ServerWorld serverWorld = serverCommandSource.getWorld();
-        Entity entity = EntityType.method_17842(compoundTag2, serverWorld, entityx -> {
+        Entity entity = EntityType.loadEntityWithPassengers(compoundTag2, serverWorld, entityx -> {
             entityx.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entityx.yaw, entityx.pitch);
             return !serverWorld.method_18768(entityx) ? null : entityx;
         });
@@ -87,7 +87,7 @@ public class SummonCommand {
 
         if (bl && entity instanceof MobEntity) {
             ((MobEntity)entity)
-                .method_5943(
+                .initialize(
                     serverCommandSource.getWorld(), serverCommandSource.getWorld().getLocalDifficulty(new BlockPos(entity)), SpawnType.field_16462, null, null
                 );
         }

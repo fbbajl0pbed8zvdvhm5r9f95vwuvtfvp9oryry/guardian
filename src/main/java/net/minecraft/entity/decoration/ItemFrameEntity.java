@@ -49,7 +49,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    protected float method_18378(EntityPose entityPose, EntityDimensions entityDimensions) {
+    protected float getEyeHeight(EntityPose entityPose, EntityDimensions entityDimensions) {
         return 0.0F;
     }
 
@@ -78,40 +78,42 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
     @Override
     protected void method_6895() {
-        double d = 0.46875;
-        this.x = this.blockPos.getX() + 0.5 - this.facing.getOffsetX() * 0.46875;
-        this.y = this.blockPos.getY() + 0.5 - this.facing.getOffsetY() * 0.46875;
-        this.z = this.blockPos.getZ() + 0.5 - this.facing.getOffsetZ() * 0.46875;
-        double e = this.getWidthPixels();
-        double f = this.getHeightPixels();
-        double g = this.getWidthPixels();
-        Direction.Axis axis = this.facing.getAxis();
-        switch (axis) {
-            case X:
-                e = 1.0;
-                break;
-            case Y:
-                f = 1.0;
-                break;
-            case Z:
-                g = 1.0;
-        }
+        if (this.facing != null) {
+            double d = 0.46875;
+            this.x = this.blockPos.getX() + 0.5 - this.facing.getOffsetX() * 0.46875;
+            this.y = this.blockPos.getY() + 0.5 - this.facing.getOffsetY() * 0.46875;
+            this.z = this.blockPos.getZ() + 0.5 - this.facing.getOffsetZ() * 0.46875;
+            double e = this.getWidthPixels();
+            double f = this.getHeightPixels();
+            double g = this.getWidthPixels();
+            Direction.Axis axis = this.facing.getAxis();
+            switch (axis) {
+                case X:
+                    e = 1.0;
+                    break;
+                case Y:
+                    f = 1.0;
+                    break;
+                case Z:
+                    g = 1.0;
+            }
 
-        e /= 32.0;
-        f /= 32.0;
-        g /= 32.0;
-        this.method_5857(new Box(this.x - e, this.y - f, this.z - g, this.x + e, this.y + f, this.z + g));
+            e /= 32.0;
+            f /= 32.0;
+            g /= 32.0;
+            this.setBoundingBox(new Box(this.x - e, this.y - f, this.z - g, this.x + e, this.y + f, this.z + g));
+        }
     }
 
     @Override
     public boolean method_6888() {
-        if (!this.field_6002.doesNotCollide(this)) {
+        if (!this.world.doesNotCollide(this)) {
             return false;
         }
 
-        BlockState blockState = this.field_6002.method_8320(this.blockPos.offset(this.facing.getOpposite()));
-        return blockState.method_11620().isSolid() || this.facing.getAxis().isHorizontal() && AbstractRedstoneGateBlock.method_9999(blockState)
-            ? this.field_6002.method_8333(this, this.method_5829(), PREDICATE).isEmpty()
+        BlockState blockState = this.world.getBlockState(this.blockPos.offset(this.facing.getOpposite()));
+        return blockState.getMaterial().isSolid() || this.facing.getAxis().isHorizontal() && AbstractRedstoneGateBlock.isRedstoneGate(blockState)
+            ? this.world.getEntities(this, this.getBoundingBox(), PREDICATE).isEmpty()
             : false;
     }
 
@@ -133,7 +135,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
         }
 
         if (!damageSource.isExplosive() && !this.getHeldItemStack().isEmpty()) {
-            if (!this.field_6002.isClient) {
+            if (!this.world.isClient) {
                 this.method_6936(damageSource.getAttacker(), false);
                 this.playSound(SoundEvents.field_14770, 1.0F, 1.0F);
             }
@@ -174,7 +176,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     private void method_6936(@Nullable Entity entity, boolean bl) {
-        if (!this.field_6002.getGameRules().getBoolean(GameRules.field_19393)) {
+        if (!this.world.getGameRules().getBoolean(GameRules.field_19393)) {
             if (entity == null) {
                 this.removeFromFrame(this.getHeldItemStack());
             }
@@ -190,7 +192,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
             }
 
             if (bl) {
-                this.method_5706(Items.field_8143);
+                this.dropItem(Items.field_8143);
             }
 
             if (!itemStack.isEmpty()) {
@@ -205,7 +207,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
     private void removeFromFrame(ItemStack itemStack) {
         if (itemStack.getItem() == Items.field_8204) {
-            MapState mapState = FilledMapItem.method_8001(itemStack, this.field_6002);
+            MapState mapState = FilledMapItem.getOrCreateMapState(itemStack, this.world);
             mapState.removeFrame(this.blockPos, this.getEntityId());
             mapState.setDirty(true);
         }
@@ -234,7 +236,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
         }
 
         if (bl && this.blockPos != null) {
-            this.field_6002.method_8455(this.blockPos, Blocks.field_10124);
+            this.world.updateHorizontalAdjacent(this.blockPos, Blocks.field_10124);
         }
     }
 
@@ -269,7 +271,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     private void setRotation(int i, boolean bl) {
         this.getDataTracker().set(ROTATION, i % 8);
         if (bl && this.blockPos != null) {
-            this.field_6002.method_8455(this.blockPos, Blocks.field_10124);
+            this.world.updateHorizontalAdjacent(this.blockPos, Blocks.field_10124);
         }
     }
 
@@ -313,7 +315,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     @Override
     public boolean interact(PlayerEntity playerEntity, Hand hand) {
         ItemStack itemStack = playerEntity.getStackInHand(hand);
-        if (!this.field_6002.isClient) {
+        if (!this.world.isClient) {
             if (this.getHeldItemStack().isEmpty()) {
                 if (!itemStack.isEmpty()) {
                     this.setHeldItemStack(itemStack);

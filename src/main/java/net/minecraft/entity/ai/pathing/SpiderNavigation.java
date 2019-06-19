@@ -13,22 +13,22 @@ public class SpiderNavigation extends MobNavigation {
     }
 
     @Override
-    public Path method_6348(BlockPos blockPos) {
+    public Path findPathTo(BlockPos blockPos) {
         this.field_6687 = blockPos;
-        return super.method_6348(blockPos);
+        return super.findPathTo(blockPos);
     }
 
     @Override
-    public Path method_6349(Entity entity) {
+    public Path findPathTo(Entity entity) {
         this.field_6687 = new BlockPos(entity);
-        return super.method_6349(entity);
+        return super.findPathTo(entity);
     }
 
     @Override
     public boolean startMovingTo(Entity entity, double d) {
-        Path path = this.method_6349(entity);
+        Path path = this.findPathTo(entity);
         if (path != null) {
-            return this.method_6334(path, d);
+            return this.startMovingAlong(path, d);
         }
 
         this.field_6687 = new BlockPos(entity);
@@ -42,11 +42,11 @@ public class SpiderNavigation extends MobNavigation {
             super.tick();
         } else {
             if (this.field_6687 != null) {
-                if (!this.field_6687.isWithinDistance(this.entity.method_19538(), this.entity.getWidth())
+                if (!this.field_6687.isWithinDistance(this.entity.getPos(), this.entity.getWidth())
                     && (
                         !(this.entity.y > this.field_6687.getY())
                             || !new BlockPos(this.field_6687.getX(), this.entity.y, this.field_6687.getZ())
-                                .isWithinDistance(this.entity.method_19538(), this.entity.getWidth())
+                                .isWithinDistance(this.entity.getPos(), this.entity.getWidth())
                     )) {
                     this.entity.getMoveControl().moveTo(this.field_6687.getX(), this.field_6687.getY(), this.field_6687.getZ(), this.speed);
                 } else {

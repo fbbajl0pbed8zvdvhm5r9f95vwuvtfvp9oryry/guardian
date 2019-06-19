@@ -177,7 +177,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
     }
 
     @Override
-    public void method_1250(Matrix4f matrix4f) {
+    public void set(Matrix4f matrix4f) {
         ((Buffer)this.floatData).position(0);
         matrix4f.putIntoBuffer(this.floatData);
         this.markStateDirty();

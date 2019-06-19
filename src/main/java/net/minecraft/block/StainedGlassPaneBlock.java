@@ -9,14 +9,8 @@ public class StainedGlassPaneBlock extends PaneBlock implements ColoredBlock {
     public StainedGlassPaneBlock(DyeColor dyeColor, Block.Settings settings) {
         super(settings);
         this.color = dyeColor;
-        this.method_9590(
-            this.field_10647
-                .method_11664()
-                .method_11657(field_10905, false)
-                .method_11657(field_10907, false)
-                .method_11657(field_10904, false)
-                .method_11657(field_10903, false)
-                .method_11657(field_10900, false)
+        this.setDefaultState(
+            this.stateFactory.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(WATERLOGGED, false)
         );
     }
 

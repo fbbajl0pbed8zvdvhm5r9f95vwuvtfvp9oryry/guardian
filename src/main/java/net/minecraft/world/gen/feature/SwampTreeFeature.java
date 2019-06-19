@@ -14,15 +14,15 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.ModifiableTestableWorld;
 
 public class SwampTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
-    private static final BlockState LOG = Blocks.field_10431.method_9564();
-    private static final BlockState LEAVES = Blocks.field_10503.method_9564();
+    private static final BlockState LOG = Blocks.field_10431.getDefaultState();
+    private static final BlockState LEAVES = Blocks.field_10503.getDefaultState();
 
     public SwampTreeFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> function) {
         super(function, false);
     }
 
     @Override
-    public boolean method_12775(
+    public boolean generate(
         Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, Random random, BlockPos blockPos, MutableIntBoundingBox mutableIntBoundingBox
     ) {
         int i = random.nextInt(4) + 5;
@@ -80,7 +80,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
                             if (Math.abs(r) != p || Math.abs(t) != p || random.nextInt(2) != 0 && o != 0) {
                                 BlockPos blockPos2 = new BlockPos(q, n, s);
                                 if (isAirOrLeaves(modifiableTestableWorld, blockPos2) || isReplaceablePlant(modifiableTestableWorld, blockPos2)) {
-                                    this.method_12773(set, modifiableTestableWorld, blockPos2, LEAVES, mutableIntBoundingBox);
+                                    this.setBlockState(set, modifiableTestableWorld, blockPos2, LEAVES, mutableIntBoundingBox);
                                 }
                             }
                         }
@@ -90,7 +90,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
                 for (int u = 0; u < i; u++) {
                     BlockPos blockPos3 = blockPos.up(u);
                     if (isAirOrLeaves(modifiableTestableWorld, blockPos3) || isWater(modifiableTestableWorld, blockPos3)) {
-                        this.method_12773(set, modifiableTestableWorld, blockPos3, LOG, mutableIntBoundingBox);
+                        this.setBlockState(set, modifiableTestableWorld, blockPos3, LOG, mutableIntBoundingBox);
                     }
                 }
 
@@ -108,19 +108,19 @@ public class SwampTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
                                 BlockPos blockPos6 = mutable2.north();
                                 BlockPos blockPos7 = mutable2.south();
                                 if (random.nextInt(4) == 0 && isAir(modifiableTestableWorld, blockPos4)) {
-                                    this.makeVines(modifiableTestableWorld, blockPos4, VineBlock.field_11702);
+                                    this.makeVines(modifiableTestableWorld, blockPos4, VineBlock.EAST);
                                 }
 
                                 if (random.nextInt(4) == 0 && isAir(modifiableTestableWorld, blockPos5)) {
-                                    this.makeVines(modifiableTestableWorld, blockPos5, VineBlock.field_11696);
+                                    this.makeVines(modifiableTestableWorld, blockPos5, VineBlock.WEST);
                                 }
 
                                 if (random.nextInt(4) == 0 && isAir(modifiableTestableWorld, blockPos6)) {
-                                    this.makeVines(modifiableTestableWorld, blockPos6, VineBlock.field_11699);
+                                    this.makeVines(modifiableTestableWorld, blockPos6, VineBlock.SOUTH);
                                 }
 
                                 if (random.nextInt(4) == 0 && isAir(modifiableTestableWorld, blockPos7)) {
-                                    this.makeVines(modifiableTestableWorld, blockPos7, VineBlock.field_11706);
+                                    this.makeVines(modifiableTestableWorld, blockPos7, VineBlock.NORTH);
                                 }
                             }
                         }
@@ -137,7 +137,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
     }
 
     private void makeVines(ModifiableTestableWorld modifiableTestableWorld, BlockPos blockPos, BooleanProperty booleanProperty) {
-        BlockState blockState = Blocks.field_10597.method_9564().method_11657(booleanProperty, true);
+        BlockState blockState = Blocks.field_10597.getDefaultState().with(booleanProperty, true);
         this.setBlockState(modifiableTestableWorld, blockPos, blockState);
         int i = 4;
 

@@ -10,7 +10,7 @@ public class DefaultFeatureConfig implements FeatureConfig {
     }
 
     public static <T> DefaultFeatureConfig deserialize(Dynamic<T> dynamic) {
-        return FeatureConfig.field_13603;
+        return FeatureConfig.DEFAULT;
     }
 }
 

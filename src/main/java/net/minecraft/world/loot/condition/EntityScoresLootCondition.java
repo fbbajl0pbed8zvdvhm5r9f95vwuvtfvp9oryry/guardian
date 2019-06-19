@@ -30,19 +30,19 @@ public class EntityScoresLootCondition implements LootCondition {
 
     @Override
     public Set<LootContextParameter<?>> getRequiredParameters() {
-        return ImmutableSet.of(this.target.method_315());
+        return ImmutableSet.of(this.target.getIdentifier());
     }
 
     public boolean method_864(LootContext lootContext) {
-        Entity entity = lootContext.method_296(this.target.method_315());
+        Entity entity = lootContext.get(this.target.getIdentifier());
         if (entity == null) {
             return false;
         }
 
-        Scoreboard scoreboard = entity.field_6002.method_8428();
+        Scoreboard scoreboard = entity.world.getScoreboard();
 
         for (Entry<String, UniformLootTableRange> entry : this.scores.entrySet()) {
-            if (!this.method_865(entity, scoreboard, entry.getKey(), entry.getValue())) {
+            if (!this.entityScoreIsInRange(entity, scoreboard, entry.getKey(), entry.getValue())) {
                 return false;
             }
         }
@@ -50,7 +50,7 @@ public class EntityScoresLootCondition implements LootCondition {
         return true;
     }
 
-    protected boolean method_865(Entity entity, Scoreboard scoreboard, String string, UniformLootTableRange uniformLootTableRange) {
+    protected boolean entityScoreIsInRange(Entity entity, Scoreboard scoreboard, String string, UniformLootTableRange uniformLootTableRange) {
         ScoreboardObjective scoreboardObjective = scoreboard.getNullableObjective(string);
         if (scoreboardObjective == null) {
             return false;

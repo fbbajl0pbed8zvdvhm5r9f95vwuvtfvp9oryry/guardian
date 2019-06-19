@@ -162,10 +162,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         GlStateManager.disableFog();
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        this.minecraft.method_1531().bindTexture(DrawableHelper.BACKGROUND_LOCATION);
+        this.minecraft.getTextureManager().bindTexture(DrawableHelper.BACKGROUND_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float g = 32.0F;
-        bufferBuilder.method_1328(7, VertexFormats.field_1575);
+        bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
         bufferBuilder.vertex(this.left, this.bottom, 0.0)
             .texture(this.left / 32.0F, (this.bottom + (int)this.getScrollAmount()) / 32.0F)
             .color(32, 32, 32, 255)
@@ -204,13 +204,13 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         GlStateManager.shadeModel(7425);
         GlStateManager.disableTexture();
         int o = 4;
-        bufferBuilder.method_1328(7, VertexFormats.field_1575);
+        bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
         bufferBuilder.vertex(this.left, this.top + 4, 0.0).texture(0.0, 1.0).color(0, 0, 0, 0).next();
         bufferBuilder.vertex(this.right, this.top + 4, 0.0).texture(1.0, 1.0).color(0, 0, 0, 0).next();
         bufferBuilder.vertex(this.right, this.top, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).next();
         bufferBuilder.vertex(this.left, this.top, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).next();
         tessellator.draw();
-        bufferBuilder.method_1328(7, VertexFormats.field_1575);
+        bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
         bufferBuilder.vertex(this.left, this.bottom, 0.0).texture(0.0, 1.0).color(0, 0, 0, 255).next();
         bufferBuilder.vertex(this.right, this.bottom, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).next();
         bufferBuilder.vertex(this.right, this.bottom - 4, 0.0).texture(1.0, 0.0).color(0, 0, 0, 0).next();
@@ -225,19 +225,19 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
                 r = this.top;
             }
 
-            bufferBuilder.method_1328(7, VertexFormats.field_1575);
+            bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
             bufferBuilder.vertex(k, this.bottom, 0.0).texture(0.0, 1.0).color(0, 0, 0, 255).next();
             bufferBuilder.vertex(l, this.bottom, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).next();
             bufferBuilder.vertex(l, this.top, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).next();
             bufferBuilder.vertex(k, this.top, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).next();
             tessellator.draw();
-            bufferBuilder.method_1328(7, VertexFormats.field_1575);
+            bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
             bufferBuilder.vertex(k, r + q, 0.0).texture(0.0, 1.0).color(128, 128, 128, 255).next();
             bufferBuilder.vertex(l, r + q, 0.0).texture(1.0, 1.0).color(128, 128, 128, 255).next();
             bufferBuilder.vertex(l, r, 0.0).texture(1.0, 0.0).color(128, 128, 128, 255).next();
             bufferBuilder.vertex(k, r, 0.0).texture(0.0, 0.0).color(128, 128, 128, 255).next();
             tessellator.draw();
-            bufferBuilder.method_1328(7, VertexFormats.field_1575);
+            bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
             bufferBuilder.vertex(k, r + q - 1, 0.0).texture(0.0, 1.0).color(192, 192, 192, 255).next();
             bufferBuilder.vertex(l - 1, r + q - 1, 0.0).texture(1.0, 1.0).color(192, 192, 192, 255).next();
             bufferBuilder.vertex(l - 1, r, 0.0).texture(1.0, 0.0).color(192, 192, 192, 255).next();
@@ -409,14 +409,14 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
                     GlStateManager.disableTexture();
                     float g = this.isFocused() ? 1.0F : 0.5F;
                     GlStateManager.color4f(g, g, g, 1.0F);
-                    bufferBuilder.method_1328(7, VertexFormats.field_1592);
+                    bufferBuilder.begin(7, VertexFormats.POSITION);
                     bufferBuilder.vertex(t, q + r + 2, 0.0).next();
                     bufferBuilder.vertex(u, q + r + 2, 0.0).next();
                     bufferBuilder.vertex(u, q - 2, 0.0).next();
                     bufferBuilder.vertex(t, q - 2, 0.0).next();
                     tessellator.draw();
                     GlStateManager.color4f(0.0F, 0.0F, 0.0F, 1.0F);
-                    bufferBuilder.method_1328(7, VertexFormats.field_1592);
+                    bufferBuilder.begin(7, VertexFormats.POSITION);
                     bufferBuilder.vertex(t + 1, q + r + 1, 0.0).next();
                     bufferBuilder.vertex(u - 1, q + r + 1, 0.0).next();
                     bufferBuilder.vertex(u - 1, q - 1, 0.0).next();
@@ -450,10 +450,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     protected void renderHoleBackground(int i, int j, int k, int l) {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        this.minecraft.method_1531().bindTexture(DrawableHelper.BACKGROUND_LOCATION);
+        this.minecraft.getTextureManager().bindTexture(DrawableHelper.BACKGROUND_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
-        bufferBuilder.method_1328(7, VertexFormats.field_1575);
+        bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
         bufferBuilder.vertex(this.left, j, 0.0).texture(0.0, j / 32.0F).color(64, 64, 64, l).next();
         bufferBuilder.vertex(this.left + this.width, j, 0.0).texture(this.width / 32.0F, j / 32.0F).color(64, 64, 64, l).next();
         bufferBuilder.vertex(this.left + this.width, i, 0.0).texture(this.width / 32.0F, i / 32.0F).color(64, 64, 64, k).next();

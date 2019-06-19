@@ -87,7 +87,7 @@ public class VillagerClothingFeatureRenderer<T extends LivingEntity & VillagerDa
     ) {
         return object2ObjectMap.computeIfAbsent(object, object2 -> {
             try (Resource resource = this.resourceManager.getResource(this.findTexture(string, defaultedRegistry.getId(object)))) {
-                VillagerResourceMetadata villagerResourceMetadata = resource.getMetadata(VillagerResourceMetadata.field_17158);
+                VillagerResourceMetadata villagerResourceMetadata = resource.getMetadata(VillagerResourceMetadata.READER);
                 if (villagerResourceMetadata != null) {
                     return villagerResourceMetadata.getHatType();
                 }

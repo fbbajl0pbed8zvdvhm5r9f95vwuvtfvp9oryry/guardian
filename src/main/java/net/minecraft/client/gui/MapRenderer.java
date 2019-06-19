@@ -22,11 +22,11 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class MapRenderer implements AutoCloseable {
     private static final Identifier MAP_ICONS_TEXTURE = new Identifier("textures/map/map_icons.png");
-    private final TextureManager field_2043;
+    private final TextureManager textureManager;
     private final Map<String, MapRenderer.MapTexture> mapTextures = Maps.newHashMap();
 
     public MapRenderer(TextureManager textureManager) {
-        this.field_2043 = textureManager;
+        this.textureManager = textureManager;
     }
 
     public void updateTexture(MapState mapState) {
@@ -73,13 +73,13 @@ public class MapRenderer implements AutoCloseable {
     @Environment(EnvType.CLIENT)
     class MapTexture implements AutoCloseable {
         private final MapState mapState;
-        private final NativeImageBackedTexture field_2048;
+        private final NativeImageBackedTexture texture;
         private final Identifier id;
 
         private MapTexture(MapState mapState) {
             this.mapState = mapState;
-            this.field_2048 = new NativeImageBackedTexture(128, 128, true);
-            this.id = MapRenderer.this.field_2043.registerDynamicTexture("map/" + mapState.getId(), this.field_2048);
+            this.texture = new NativeImageBackedTexture(128, 128, true);
+            this.id = MapRenderer.this.textureManager.registerDynamicTexture("map/" + mapState.getId(), this.texture);
         }
 
         private void updateTexture() {
@@ -88,14 +88,14 @@ public class MapRenderer implements AutoCloseable {
                     int k = j + i * 128;
                     int l = this.mapState.colors[k] & 255;
                     if (l / 4 == 0) {
-                        this.field_2048.getImage().setPixelRGBA(j, i, (k + k / 128 & 1) * 8 + 16 << 24);
+                        this.texture.getImage().setPixelRGBA(j, i, (k + k / 128 & 1) * 8 + 16 << 24);
                     } else {
-                        this.field_2048.getImage().setPixelRGBA(j, i, MaterialColor.COLORS[l / 4].getRenderColor(l & 3));
+                        this.texture.getImage().setPixelRGBA(j, i, MaterialColor.COLORS[l / 4].getRenderColor(l & 3));
                     }
                 }
             }
 
-            this.field_2048.upload();
+            this.texture.upload();
         }
 
         private void draw(boolean bl) {
@@ -104,13 +104,13 @@ public class MapRenderer implements AutoCloseable {
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
             float f = 0.0F;
-            MapRenderer.this.field_2043.bindTexture(this.id);
+            MapRenderer.this.textureManager.bindTexture(this.id);
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(
                 GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE
             );
             GlStateManager.disableAlphaTest();
-            bufferBuilder.method_1328(7, VertexFormats.field_1585);
+            bufferBuilder.begin(7, VertexFormats.POSITION_UV);
             bufferBuilder.vertex(0.0, 128.0, -0.01F).texture(0.0, 1.0).next();
             bufferBuilder.vertex(128.0, 128.0, -0.01F).texture(1.0, 1.0).next();
             bufferBuilder.vertex(128.0, 0.0, -0.01F).texture(1.0, 0.0).next();
@@ -122,7 +122,7 @@ public class MapRenderer implements AutoCloseable {
 
             for (MapIcon mapIcon : this.mapState.icons.values()) {
                 if (!bl || mapIcon.isAlwaysRendered()) {
-                    MapRenderer.this.field_2043.bindTexture(MapRenderer.MAP_ICONS_TEXTURE);
+                    MapRenderer.this.textureManager.bindTexture(MapRenderer.MAP_ICONS_TEXTURE);
                     GlStateManager.pushMatrix();
                     GlStateManager.translatef(0.0F + mapIcon.getX() / 2.0F + 64.0F, 0.0F + mapIcon.getZ() / 2.0F + 64.0F, -0.02F);
                     GlStateManager.rotatef(mapIcon.getRotation() * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
@@ -133,7 +133,7 @@ public class MapRenderer implements AutoCloseable {
                     float h = (b / 16 + 0) / 16.0F;
                     float l = (b % 16 + 1) / 16.0F;
                     float m = (b / 16 + 1) / 16.0F;
-                    bufferBuilder.method_1328(7, VertexFormats.field_1585);
+                    bufferBuilder.begin(7, VertexFormats.POSITION_UV);
                     GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                     float n = -0.001F;
                     bufferBuilder.vertex(-1.0, 1.0, k * -0.001F).texture(g, h).next();
@@ -143,7 +143,7 @@ public class MapRenderer implements AutoCloseable {
                     tessellator.draw();
                     GlStateManager.popMatrix();
                     if (mapIcon.getText() != null) {
-                        TextRenderer textRenderer = MinecraftClient.getInstance().field_1772;
+                        TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
                         String string = mapIcon.getText().asFormattedString();
                         float o = textRenderer.getStringWidth(string);
                         float p = MathHelper.clamp(25.0F / o, 0.0F, 6.0F / 9.0F);
@@ -168,7 +168,7 @@ public class MapRenderer implements AutoCloseable {
 
         @Override
         public void close() {
-            this.field_2048.close();
+            this.texture.close();
         }
     }
 }

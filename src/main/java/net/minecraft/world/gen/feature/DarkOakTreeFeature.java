@@ -13,15 +13,15 @@ import net.minecraft.world.ModifiableTestableWorld;
 import net.minecraft.world.TestableWorld;
 
 public class DarkOakTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
-    private static final BlockState LOG = Blocks.field_10010.method_9564();
-    private static final BlockState LEAVES = Blocks.field_10035.method_9564();
+    private static final BlockState LOG = Blocks.field_10010.getDefaultState();
+    private static final BlockState LEAVES = Blocks.field_10035.getDefaultState();
 
     public DarkOakTreeFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> function, boolean bl) {
         super(function, bl);
     }
 
     @Override
-    public boolean method_12775(
+    public boolean generate(
         Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, Random random, BlockPos blockPos, MutableIntBoundingBox mutableIntBoundingBox
     ) {
         int i = random.nextInt(3) + random.nextInt(2) + 6;
@@ -59,41 +59,41 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig
                 int s = k + r;
                 BlockPos blockPos3 = new BlockPos(o, s, p);
                 if (isAirOrLeaves(modifiableTestableWorld, blockPos3)) {
-                    this.method_13874(set, modifiableTestableWorld, blockPos3, mutableIntBoundingBox);
-                    this.method_13874(set, modifiableTestableWorld, blockPos3.east(), mutableIntBoundingBox);
-                    this.method_13874(set, modifiableTestableWorld, blockPos3.south(), mutableIntBoundingBox);
-                    this.method_13874(set, modifiableTestableWorld, blockPos3.east().south(), mutableIntBoundingBox);
+                    this.addLog(set, modifiableTestableWorld, blockPos3, mutableIntBoundingBox);
+                    this.addLog(set, modifiableTestableWorld, blockPos3.east(), mutableIntBoundingBox);
+                    this.addLog(set, modifiableTestableWorld, blockPos3.south(), mutableIntBoundingBox);
+                    this.addLog(set, modifiableTestableWorld, blockPos3.east().south(), mutableIntBoundingBox);
                 }
             }
 
             for (int t = -2; t <= 0; t++) {
                 for (int u = -2; u <= 0; u++) {
                     int v = -1;
-                    this.method_13873(modifiableTestableWorld, o + t, q + v, p + u, mutableIntBoundingBox, set);
-                    this.method_13873(modifiableTestableWorld, 1 + o - t, q + v, p + u, mutableIntBoundingBox, set);
-                    this.method_13873(modifiableTestableWorld, o + t, q + v, 1 + p - u, mutableIntBoundingBox, set);
-                    this.method_13873(modifiableTestableWorld, 1 + o - t, q + v, 1 + p - u, mutableIntBoundingBox, set);
+                    this.addLeaves(modifiableTestableWorld, o + t, q + v, p + u, mutableIntBoundingBox, set);
+                    this.addLeaves(modifiableTestableWorld, 1 + o - t, q + v, p + u, mutableIntBoundingBox, set);
+                    this.addLeaves(modifiableTestableWorld, o + t, q + v, 1 + p - u, mutableIntBoundingBox, set);
+                    this.addLeaves(modifiableTestableWorld, 1 + o - t, q + v, 1 + p - u, mutableIntBoundingBox, set);
                     if ((t > -2 || u > -1) && (t != -1 || u != -2)) {
                         int var29 = 1;
-                        this.method_13873(modifiableTestableWorld, o + t, q + var29, p + u, mutableIntBoundingBox, set);
-                        this.method_13873(modifiableTestableWorld, 1 + o - t, q + var29, p + u, mutableIntBoundingBox, set);
-                        this.method_13873(modifiableTestableWorld, o + t, q + var29, 1 + p - u, mutableIntBoundingBox, set);
-                        this.method_13873(modifiableTestableWorld, 1 + o - t, q + var29, 1 + p - u, mutableIntBoundingBox, set);
+                        this.addLeaves(modifiableTestableWorld, o + t, q + var29, p + u, mutableIntBoundingBox, set);
+                        this.addLeaves(modifiableTestableWorld, 1 + o - t, q + var29, p + u, mutableIntBoundingBox, set);
+                        this.addLeaves(modifiableTestableWorld, o + t, q + var29, 1 + p - u, mutableIntBoundingBox, set);
+                        this.addLeaves(modifiableTestableWorld, 1 + o - t, q + var29, 1 + p - u, mutableIntBoundingBox, set);
                     }
                 }
             }
 
             if (random.nextBoolean()) {
-                this.method_13873(modifiableTestableWorld, o, q + 2, p, mutableIntBoundingBox, set);
-                this.method_13873(modifiableTestableWorld, o + 1, q + 2, p, mutableIntBoundingBox, set);
-                this.method_13873(modifiableTestableWorld, o + 1, q + 2, p + 1, mutableIntBoundingBox, set);
-                this.method_13873(modifiableTestableWorld, o, q + 2, p + 1, mutableIntBoundingBox, set);
+                this.addLeaves(modifiableTestableWorld, o, q + 2, p, mutableIntBoundingBox, set);
+                this.addLeaves(modifiableTestableWorld, o + 1, q + 2, p, mutableIntBoundingBox, set);
+                this.addLeaves(modifiableTestableWorld, o + 1, q + 2, p + 1, mutableIntBoundingBox, set);
+                this.addLeaves(modifiableTestableWorld, o, q + 2, p + 1, mutableIntBoundingBox, set);
             }
 
             for (int w = -3; w <= 4; w++) {
                 for (int x = -3; x <= 4; x++) {
                     if ((w != -3 || x != -3) && (w != -3 || x != 4) && (w != 4 || x != -3) && (w != 4 || x != 4) && (Math.abs(w) < 3 || Math.abs(x) < 3)) {
-                        this.method_13873(modifiableTestableWorld, o + w, q, p + x, mutableIntBoundingBox, set);
+                        this.addLeaves(modifiableTestableWorld, o + w, q, p + x, mutableIntBoundingBox, set);
                     }
                 }
             }
@@ -104,19 +104,19 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig
                         int ab = random.nextInt(3) + 2;
 
                         for (int bb = 0; bb < ab; bb++) {
-                            this.method_13874(set, modifiableTestableWorld, new BlockPos(j + y, q - bb - 1, l + z), mutableIntBoundingBox);
+                            this.addLog(set, modifiableTestableWorld, new BlockPos(j + y, q - bb - 1, l + z), mutableIntBoundingBox);
                         }
 
                         for (int cb = -1; cb <= 1; cb++) {
                             for (int db = -1; db <= 1; db++) {
-                                this.method_13873(modifiableTestableWorld, o + y + cb, q, p + z + db, mutableIntBoundingBox, set);
+                                this.addLeaves(modifiableTestableWorld, o + y + cb, q, p + z + db, mutableIntBoundingBox, set);
                             }
                         }
 
                         for (int eb = -2; eb <= 2; eb++) {
                             for (int fb = -2; fb <= 2; fb++) {
                                 if (Math.abs(eb) != 2 || Math.abs(fb) != 2) {
-                                    this.method_13873(modifiableTestableWorld, o + y + eb, q - 1, p + z + fb, mutableIntBoundingBox, set);
+                                    this.addLeaves(modifiableTestableWorld, o + y + eb, q - 1, p + z + fb, mutableIntBoundingBox, set);
                                 }
                             }
                         }
@@ -158,20 +158,16 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig
         return true;
     }
 
-    private void method_13874(
-        Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, BlockPos blockPos, MutableIntBoundingBox mutableIntBoundingBox
-    ) {
+    private void addLog(Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, BlockPos blockPos, MutableIntBoundingBox mutableIntBoundingBox) {
         if (canTreeReplace(modifiableTestableWorld, blockPos)) {
-            this.method_12773(set, modifiableTestableWorld, blockPos, LOG, mutableIntBoundingBox);
+            this.setBlockState(set, modifiableTestableWorld, blockPos, LOG, mutableIntBoundingBox);
         }
     }
 
-    private void method_13873(
-        ModifiableTestableWorld modifiableTestableWorld, int i, int j, int k, MutableIntBoundingBox mutableIntBoundingBox, Set<BlockPos> set
-    ) {
+    private void addLeaves(ModifiableTestableWorld modifiableTestableWorld, int i, int j, int k, MutableIntBoundingBox mutableIntBoundingBox, Set<BlockPos> set) {
         BlockPos blockPos = new BlockPos(i, j, k);
         if (isAir(modifiableTestableWorld, blockPos)) {
-            this.method_12773(set, modifiableTestableWorld, blockPos, LEAVES, mutableIntBoundingBox);
+            this.setBlockState(set, modifiableTestableWorld, blockPos, LEAVES, mutableIntBoundingBox);
         }
     }
 }

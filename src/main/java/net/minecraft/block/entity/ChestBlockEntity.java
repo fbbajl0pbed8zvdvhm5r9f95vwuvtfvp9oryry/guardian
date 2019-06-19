@@ -136,7 +136,7 @@ public class ChestBlockEntity extends LootableContainerBlockEntity implements Ch
         int l = 0;
         float f = 5.0F;
 
-        for (PlayerEntity playerEntity : world.method_18467(PlayerEntity.class, new Box(i - 5.0F, j - 5.0F, k - 5.0F, i + 1 + 5.0F, j + 1 + 5.0F, k + 1 + 5.0F))) {
+        for (PlayerEntity playerEntity : world.getEntities(PlayerEntity.class, new Box(i - 5.0F, j - 5.0F, k - 5.0F, i + 1 + 5.0F, j + 1 + 5.0F, k + 1 + 5.0F))) {
             if (playerEntity.container instanceof GenericContainer) {
                 Inventory inventory = ((GenericContainer)playerEntity.container).getInventory();
                 if (inventory == lockableContainerBlockEntity
@@ -150,13 +150,13 @@ public class ChestBlockEntity extends LootableContainerBlockEntity implements Ch
     }
 
     private void playSound(SoundEvent soundEvent) {
-        ChestType chestType = this.method_11010().method_11654(ChestBlock.field_10770);
+        ChestType chestType = this.getCachedState().get(ChestBlock.CHEST_TYPE);
         if (chestType != ChestType.field_12574) {
             double d = this.pos.getX() + 0.5;
             double e = this.pos.getY() + 0.5;
             double f = this.pos.getZ() + 0.5;
             if (chestType == ChestType.field_12571) {
-                Direction direction = ChestBlock.method_9758(this.method_11010());
+                Direction direction = ChestBlock.getFacing(this.getCachedState());
                 d += direction.getOffsetX() * 0.5;
                 f += direction.getOffsetZ() * 0.5;
             }
@@ -196,10 +196,10 @@ public class ChestBlockEntity extends LootableContainerBlockEntity implements Ch
     }
 
     protected void onInvOpenOrClose() {
-        Block block = this.method_11010().getBlock();
+        Block block = this.getCachedState().getBlock();
         if (block instanceof ChestBlock) {
-            this.world.method_8427(this.pos, block, 1, this.viewerCount);
-            this.world.method_8452(this.pos, block);
+            this.world.addBlockAction(this.pos, block, 1, this.viewerCount);
+            this.world.updateNeighborsAlways(this.pos, block);
         }
     }
 
@@ -220,9 +220,9 @@ public class ChestBlockEntity extends LootableContainerBlockEntity implements Ch
     }
 
     public static int getPlayersLookingInChestCount(BlockView blockView, BlockPos blockPos) {
-        BlockState blockState = blockView.method_8320(blockPos);
+        BlockState blockState = blockView.getBlockState(blockPos);
         if (blockState.getBlock().hasBlockEntity()) {
-            BlockEntity blockEntity = blockView.method_8321(blockPos);
+            BlockEntity blockEntity = blockView.getBlockEntity(blockPos);
             if (blockEntity instanceof ChestBlockEntity) {
                 return ((ChestBlockEntity)blockEntity).viewerCount;
             }

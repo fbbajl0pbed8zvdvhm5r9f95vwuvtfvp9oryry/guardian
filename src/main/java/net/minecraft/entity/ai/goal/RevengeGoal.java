@@ -62,8 +62,8 @@ public class RevengeGoal extends TrackTargetGoal {
     protected void callSameTypeForRevenge() {
         double d = this.getFollowRange();
         List<MobEntity> list = this.mob
-            .field_6002
-            .method_18467(
+            .world
+            .getEntities(
                 (Class<? extends MobEntity>)this.mob.getClass(),
                 new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).expand(d, 10.0, d)
             );

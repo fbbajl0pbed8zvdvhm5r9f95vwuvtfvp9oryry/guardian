@@ -11,8 +11,8 @@ import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.world.ModifiableTestableWorld;
 
 public class BirchTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
-    private static final BlockState LOG = Blocks.field_10511.method_9564();
-    private static final BlockState LEAVES = Blocks.field_10539.method_9564();
+    private static final BlockState LOG = Blocks.field_10511.getDefaultState();
+    private static final BlockState LEAVES = Blocks.field_10539.getDefaultState();
     private final boolean alwaysTall;
 
     public BirchTreeFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> function, boolean bl, boolean bl2) {
@@ -21,7 +21,7 @@ public class BirchTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
     }
 
     @Override
-    public boolean method_12775(
+    public boolean generate(
         Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, Random random, BlockPos blockPos, MutableIntBoundingBox mutableIntBoundingBox
     ) {
         int i = random.nextInt(3) + 5;
@@ -73,7 +73,7 @@ public class BirchTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
                             if (Math.abs(r) != p || Math.abs(t) != p || random.nextInt(2) != 0 && o != 0) {
                                 BlockPos blockPos2 = new BlockPos(q, n, s);
                                 if (isAirOrLeaves(modifiableTestableWorld, blockPos2)) {
-                                    this.method_12773(set, modifiableTestableWorld, blockPos2, LEAVES, mutableIntBoundingBox);
+                                    this.setBlockState(set, modifiableTestableWorld, blockPos2, LEAVES, mutableIntBoundingBox);
                                 }
                             }
                         }
@@ -82,7 +82,7 @@ public class BirchTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
 
                 for (int u = 0; u < i; u++) {
                     if (isAirOrLeaves(modifiableTestableWorld, blockPos.up(u))) {
-                        this.method_12773(set, modifiableTestableWorld, blockPos.up(u), LOG, mutableIntBoundingBox);
+                        this.setBlockState(set, modifiableTestableWorld, blockPos.up(u), LOG, mutableIntBoundingBox);
                     }
                 }
 

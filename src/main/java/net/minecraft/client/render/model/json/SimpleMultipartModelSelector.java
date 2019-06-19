@@ -26,7 +26,7 @@ public class SimpleMultipartModelSelector implements MultipartModelSelector {
 
     @Override
     public Predicate<BlockState> getPredicate(StateFactory<Block, BlockState> stateFactory) {
-        Property<?> property = stateFactory.method_11663(this.key);
+        Property<?> property = stateFactory.getProperty(this.key);
         if (property == null) {
             throw new RuntimeException(String.format("Unknown property '%s' on '%s'", this.key, stateFactory.getBaseObject().toString()));
         }
@@ -66,7 +66,7 @@ public class SimpleMultipartModelSelector implements MultipartModelSelector {
                 )
             );
         } else {
-            return blockState -> blockState.method_11654(property).equals(optional.get());
+            return blockState -> blockState.get(property).equals(optional.get());
         }
     }
 

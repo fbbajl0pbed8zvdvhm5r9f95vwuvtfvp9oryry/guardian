@@ -17,7 +17,7 @@ import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.ChunkGeneratorConfig;
 
 public class LakeFeature extends Feature<LakeFeatureConfig> {
-    private static final BlockState CAVE_AIR = Blocks.field_10543.method_9564();
+    private static final BlockState CAVE_AIR = Blocks.field_10543.getDefaultState();
 
     public LakeFeature(Function<Dynamic<?>, ? extends LakeFeatureConfig> function) {
         super(function);
@@ -36,7 +36,7 @@ public class LakeFeature extends Feature<LakeFeatureConfig> {
 
         blockPos = blockPos.down(4);
         ChunkPos chunkPos = new ChunkPos(blockPos);
-        if (!iWorld.method_16956(chunkPos.x, chunkPos.z, ChunkStatus.field_16422).getStructureReferences(Feature.field_13587.getName()).isEmpty()) {
+        if (!iWorld.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.field_16422).getStructureReferences(Feature.VILLAGE.getName()).isEmpty()) {
             return false;
         }
 
@@ -79,12 +79,12 @@ public class LakeFeature extends Feature<LakeFeatureConfig> {
                                 || u > 0 && bls[(s * 16 + t) * 8 + (u - 1)]
                         );
                     if (bl) {
-                        Material material = iWorld.method_8320(blockPos.add(s, u, t)).method_11620();
+                        Material material = iWorld.getBlockState(blockPos.add(s, u, t)).getMaterial();
                         if (u >= 4 && material.isLiquid()) {
                             return false;
                         }
 
-                        if (u < 4 && !material.isSolid() && iWorld.method_8320(blockPos.add(s, u, t)) != lakeFeatureConfig.state) {
+                        if (u < 4 && !material.isSolid() && iWorld.getBlockState(blockPos.add(s, u, t)) != lakeFeatureConfig.state) {
                             return false;
                         }
                     }
@@ -96,7 +96,7 @@ public class LakeFeature extends Feature<LakeFeatureConfig> {
             for (int w = 0; w < 16; w++) {
                 for (int x = 0; x < 8; x++) {
                     if (bls[(v * 16 + w) * 8 + x]) {
-                        iWorld.method_8652(blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : lakeFeatureConfig.state, 2);
+                        iWorld.setBlockState(blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : lakeFeatureConfig.state, 2);
                     }
                 }
             }
@@ -107,13 +107,13 @@ public class LakeFeature extends Feature<LakeFeatureConfig> {
                 for (int ab = 4; ab < 8; ab++) {
                     if (bls[(y * 16 + z) * 8 + ab]) {
                         BlockPos blockPos2 = blockPos.add(y, ab - 1, z);
-                        if (Block.isNaturalDirt(iWorld.method_8320(blockPos2).getBlock())
-                            && iWorld.method_8314(LightType.field_9284, blockPos.add(y, ab, z)) > 0) {
-                            Biome biome = iWorld.method_8310(blockPos2);
-                            if (biome.method_8722().getTopMaterial().getBlock() == Blocks.field_10402) {
-                                iWorld.method_8652(blockPos2, Blocks.field_10402.method_9564(), 2);
+                        if (Block.isNaturalDirt(iWorld.getBlockState(blockPos2).getBlock())
+                            && iWorld.getLightLevel(LightType.field_9284, blockPos.add(y, ab, z)) > 0) {
+                            Biome biome = iWorld.getBiome(blockPos2);
+                            if (biome.getSurfaceConfig().getTopMaterial().getBlock() == Blocks.field_10402) {
+                                iWorld.setBlockState(blockPos2, Blocks.field_10402.getDefaultState(), 2);
                             } else {
-                                iWorld.method_8652(blockPos2, Blocks.field_10219.method_9564(), 2);
+                                iWorld.setBlockState(blockPos2, Blocks.field_10219.getDefaultState(), 2);
                             }
                         }
                     }
@@ -121,7 +121,7 @@ public class LakeFeature extends Feature<LakeFeatureConfig> {
             }
         }
 
-        if (lakeFeatureConfig.state.method_11620() == Material.LAVA) {
+        if (lakeFeatureConfig.state.getMaterial() == Material.LAVA) {
             for (int bb = 0; bb < 16; bb++) {
                 for (int cb = 0; cb < 16; cb++) {
                     for (int db = 0; db < 8; db++) {
@@ -134,21 +134,21 @@ public class LakeFeature extends Feature<LakeFeatureConfig> {
                                     || db < 7 && bls[(bb * 16 + cb) * 8 + db + 1]
                                     || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]
                             );
-                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && iWorld.method_8320(blockPos.add(bb, db, cb)).method_11620().isSolid()) {
-                            iWorld.method_8652(blockPos.add(bb, db, cb), Blocks.field_10340.method_9564(), 2);
+                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && iWorld.getBlockState(blockPos.add(bb, db, cb)).getMaterial().isSolid()) {
+                            iWorld.setBlockState(blockPos.add(bb, db, cb), Blocks.field_10340.getDefaultState(), 2);
                         }
                     }
                 }
             }
         }
 
-        if (lakeFeatureConfig.state.method_11620() == Material.WATER) {
+        if (lakeFeatureConfig.state.getMaterial() == Material.WATER) {
             for (int eb = 0; eb < 16; eb++) {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;
                     BlockPos blockPos3 = blockPos.add(eb, 4, fb);
-                    if (iWorld.method_8310(blockPos3).canSetSnow(iWorld, blockPos3, false)) {
-                        iWorld.method_8652(blockPos3, Blocks.field_10295.method_9564(), 2);
+                    if (iWorld.getBiome(blockPos3).canSetSnow(iWorld, blockPos3, false)) {
+                        iWorld.setBlockState(blockPos3, Blocks.field_10295.getDefaultState(), 2);
                     }
                 }
             }

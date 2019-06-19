@@ -18,7 +18,7 @@ public final class WindowProvider implements AutoCloseable {
 
     public Monitor createMonitor(long l) {
         Monitor monitor = new Monitor(this.monitorTracker, l);
-        Option.field_1931.setMax(monitor.getVideoModeCount());
+        Option.FULLSCREEN_RESOLUTION.setMax(monitor.getVideoModeCount());
         return monitor;
     }
 

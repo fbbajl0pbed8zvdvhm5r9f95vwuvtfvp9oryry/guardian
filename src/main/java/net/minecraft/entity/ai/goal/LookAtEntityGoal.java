@@ -50,20 +50,18 @@ public class LookAtEntityGoal extends Goal {
         }
 
         if (this.targetType == PlayerEntity.class) {
-            this.target = this.mob
-                .field_6002
-                .getClosestPlayer(this.targetPredicate, this.mob, this.mob.x, this.mob.y + this.mob.getStandingEyeHeight(), this.mob.z);
+            this.target = this.mob.world.getClosestPlayer(this.targetPredicate, this.mob, this.mob.x, this.mob.y + this.mob.getStandingEyeHeight(), this.mob.z);
         } else {
             this.target = this.mob
-                .field_6002
-                .method_18465(
+                .world
+                .getClosestEntity(
                     this.targetType,
                     this.targetPredicate,
                     this.mob,
                     this.mob.x,
                     this.mob.y + this.mob.getStandingEyeHeight(),
                     this.mob.z,
-                    this.mob.method_5829().expand(this.range, 3.0, this.range)
+                    this.mob.getBoundingBox().expand(this.range, 3.0, this.range)
                 );
         }
 

@@ -13,7 +13,7 @@ public class MelonPileFeature extends AbstractPileFeature {
 
     @Override
     protected BlockState getPileBlockState(IWorld iWorld) {
-        return Blocks.field_10545.method_9564();
+        return Blocks.field_10545.getDefaultState();
     }
 }
 

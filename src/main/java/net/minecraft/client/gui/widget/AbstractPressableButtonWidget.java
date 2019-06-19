@@ -27,7 +27,7 @@ public abstract class AbstractPressableButtonWidget extends AbstractButtonWidget
             return false;
         }
 
-        this.playDownSound(MinecraftClient.getInstance().method_1483());
+        this.playDownSound(MinecraftClient.getInstance().getSoundManager());
         this.onPress();
         return true;
     }

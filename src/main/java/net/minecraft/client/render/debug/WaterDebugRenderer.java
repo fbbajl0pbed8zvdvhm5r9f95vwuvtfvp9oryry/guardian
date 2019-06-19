@@ -21,12 +21,12 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
 
     @Override
     public void render(long l) {
-        Camera camera = this.client.field_1773.getCamera();
+        Camera camera = this.client.gameRenderer.getCamera();
         double d = camera.getPos().x;
         double e = camera.getPos().y;
         double f = camera.getPos().z;
-        BlockPos blockPos = this.client.field_1724.getBlockPos();
-        ViewableWorld viewableWorld = this.client.field_1724.field_6002;
+        BlockPos blockPos = this.client.player.getBlockPos();
+        ViewableWorld viewableWorld = this.client.player.world;
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,
@@ -39,7 +39,7 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
         GlStateManager.lineWidth(6.0F);
 
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
-            FluidState fluidState = viewableWorld.method_8316(blockPos2);
+            FluidState fluidState = viewableWorld.getFluidState(blockPos2);
             if (fluidState.matches(FluidTags.field_15517)) {
                 double g = blockPos2.getY() + fluidState.getHeight(viewableWorld, blockPos2);
                 DebugRenderer.method_19695(
@@ -54,7 +54,7 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
         }
 
         for (BlockPos blockPos3 : BlockPos.iterate(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
-            FluidState fluidState2 = viewableWorld.method_8316(blockPos3);
+            FluidState fluidState2 = viewableWorld.getFluidState(blockPos3);
             if (fluidState2.matches(FluidTags.field_15517)) {
                 DebugRenderer.method_3714(
                     String.valueOf(fluidState2.getLevel()),

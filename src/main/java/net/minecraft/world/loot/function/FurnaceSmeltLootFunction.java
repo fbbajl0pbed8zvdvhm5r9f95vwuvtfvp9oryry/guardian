@@ -28,7 +28,7 @@ public class FurnaceSmeltLootFunction extends ConditionalLootFunction {
 
         Optional<SmeltingRecipe> optional = lootContext.getWorld()
             .getRecipeManager()
-            .method_8132(RecipeType.SMELTING, new BasicInventory(itemStack), lootContext.getWorld());
+            .getFirstMatch(RecipeType.SMELTING, new BasicInventory(itemStack), lootContext.getWorld());
         if (optional.isPresent()) {
             ItemStack itemStack2 = optional.get().getOutput();
             if (!itemStack2.isEmpty()) {

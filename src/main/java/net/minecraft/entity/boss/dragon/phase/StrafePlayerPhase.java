@@ -59,17 +59,17 @@ public class StrafePlayerPhase extends AbstractPhase {
                     m += 0.5F;
                     if (this.field_7060 >= 5 && m >= 0.0F && m < 10.0F) {
                         double n = 1.0;
-                        Vec3d vec3d3 = this.dragon.method_5828(1.0F);
+                        Vec3d vec3d3 = this.dragon.getRotationVec(1.0F);
                         double o = this.dragon.partHead.x - vec3d3.x * 1.0;
                         double p = this.dragon.partHead.y + this.dragon.partHead.getHeight() / 2.0F + 0.5;
                         double q = this.dragon.partHead.z - vec3d3.z * 1.0;
                         double r = this.field_7062.x - o;
                         double s = this.field_7062.y + this.field_7062.getHeight() / 2.0F - (p + this.dragon.partHead.getHeight() / 2.0F);
                         double t = this.field_7062.z - q;
-                        this.dragon.field_6002.playLevelEvent(null, 1017, new BlockPos(this.dragon), 0);
-                        DragonFireballEntity dragonFireballEntity = new DragonFireballEntity(this.dragon.field_6002, this.dragon, r, s, t);
+                        this.dragon.world.playLevelEvent(null, 1017, new BlockPos(this.dragon), 0);
+                        DragonFireballEntity dragonFireballEntity = new DragonFireballEntity(this.dragon.world, this.dragon, r, s, t);
                         dragonFireballEntity.setPositionAndAngles(o, p, q, 0.0F, 0.0F);
-                        this.dragon.field_6002.spawnEntity(dragonFireballEntity);
+                        this.dragon.world.spawnEntity(dragonFireballEntity);
                         this.field_7060 = 0;
                         if (this.field_7059 != null) {
                             while (!this.field_7059.isFinished()) {
@@ -103,7 +103,7 @@ public class StrafePlayerPhase extends AbstractPhase {
                 j--;
             }
 
-            if (this.dragon.method_6829() != null && this.dragon.method_6829().getAliveEndCrystals() > 0) {
+            if (this.dragon.getFight() != null && this.dragon.getFight().getAliveEndCrystals() > 0) {
                 j %= 12;
                 if (j < 0) {
                     j += 12;
@@ -125,7 +125,7 @@ public class StrafePlayerPhase extends AbstractPhase {
 
     private void method_6861() {
         if (this.field_7059 != null && !this.field_7059.isFinished()) {
-            Vec3d vec3d = this.field_7059.method_35();
+            Vec3d vec3d = this.field_7059.getCurrentPosition();
             this.field_7059.next();
             double d = vec3d.x;
             double e = vec3d.z;
@@ -168,7 +168,7 @@ public class StrafePlayerPhase extends AbstractPhase {
 
     @Nullable
     @Override
-    public Vec3d method_6851() {
+    public Vec3d getTarget() {
         return this.field_7057;
     }
 

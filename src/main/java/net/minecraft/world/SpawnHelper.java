@@ -33,15 +33,15 @@ import org.apache.logging.log4j.Logger;
 public final class SpawnHelper {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public static void method_8663(EntityCategory entityCategory, World world, WorldChunk worldChunk, BlockPos blockPos) {
-        ChunkGenerator<?> chunkGenerator = world.method_8398().getChunkGenerator();
+    public static void spawnEntitiesInChunk(EntityCategory entityCategory, World world, WorldChunk worldChunk, BlockPos blockPos) {
+        ChunkGenerator<?> chunkGenerator = world.getChunkManager().getChunkGenerator();
         int i = 0;
         BlockPos blockPos2 = method_8657(world, worldChunk);
         int j = blockPos2.getX();
         int k = blockPos2.getY();
         int l = blockPos2.getZ();
         if (k >= 1) {
-            BlockState blockState = worldChunk.method_8320(blockPos2);
+            BlockState blockState = worldChunk.getBlockState(blockPos2);
             if (!blockState.isSimpleFullBlock(worldChunk, blockPos2)) {
                 BlockPos.Mutable mutable = new BlockPos.Mutable();
                 int m = 0;
@@ -73,7 +73,7 @@ public final class SpawnHelper {
                                 }
 
                                 ChunkPos chunkPos = new ChunkPos(mutable);
-                                if (!Objects.equals(chunkPos, worldChunk.getPos()) && !world.method_8398().shouldTickChunk(chunkPos)) {
+                                if (!Objects.equals(chunkPos, worldChunk.getPos()) && !world.getChunkManager().shouldTickChunk(chunkPos)) {
                                     break label109;
                                 }
 
@@ -98,13 +98,13 @@ public final class SpawnHelper {
                                 SpawnRestriction.Location location = SpawnRestriction.getLocation(entityType);
                                 if (!canSpawn(location, world, mutable, entityType)
                                     || !SpawnRestriction.method_20638(entityType, world, SpawnType.field_16459, mutable, world.random)
-                                    || !world.method_18026(entityType.method_17683(f, k, g))) {
+                                    || !world.doesNotCollide(entityType.createSimpleBoundingBox(f, k, g))) {
                                     break label109;
                                 }
 
                                 MobEntity mobEntity;
                                 try {
-                                    Entity entity = entityType.method_5883(world);
+                                    Entity entity = entityType.create(world);
                                     if (!(entity instanceof MobEntity)) {
                                         throw new IllegalStateException("Trying to spawn a non-mob: " + Registry.ENTITY_TYPE.getId(entityType));
                                     }
@@ -118,12 +118,12 @@ public final class SpawnHelper {
                                 mobEntity.setPositionAndAngles(f, k, g, world.random.nextFloat() * 360.0F, 0.0F);
                                 if (playerEntity.squaredDistanceTo(f, k, g) > 16384.0
                                         && mobEntity.canImmediatelyDespawn(playerEntity.squaredDistanceTo(f, k, g))
-                                    || !mobEntity.method_5979(world, SpawnType.field_16459)
-                                    || !mobEntity.method_5957(world)) {
+                                    || !mobEntity.canSpawn(world, SpawnType.field_16459)
+                                    || !mobEntity.canSpawn(world)) {
                                     break label109;
                                 }
 
-                                entityData = mobEntity.method_5943(
+                                entityData = mobEntity.initialize(
                                     world, world.getLocalDifficulty(new BlockPos(mobEntity)), SpawnType.field_16459, entityData, null
                                 );
                                 i++;
@@ -169,8 +169,8 @@ public final class SpawnHelper {
         return new BlockPos(i, l, j);
     }
 
-    public static boolean method_8662(BlockView blockView, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (Block.method_9614(blockState.method_11628(blockView, blockPos))) {
+    public static boolean isClearForSpawn(BlockView blockView, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+        if (Block.isShapeFullCube(blockState.getCollisionShape(blockView, blockPos))) {
             return false;
         } else if (blockState.emitsRedstonePower()) {
             return false;
@@ -184,30 +184,30 @@ public final class SpawnHelper {
             return true;
         }
 
-        if (entityType != null && viewableWorld.method_8621().contains(blockPos)) {
-            BlockState blockState = viewableWorld.method_8320(blockPos);
-            FluidState fluidState = viewableWorld.method_8316(blockPos);
+        if (entityType != null && viewableWorld.getWorldBorder().contains(blockPos)) {
+            BlockState blockState = viewableWorld.getBlockState(blockPos);
+            FluidState fluidState = viewableWorld.getFluidState(blockPos);
             BlockPos blockPos2 = blockPos.up();
             BlockPos blockPos3 = blockPos.down();
             switch (location) {
                 case field_6318:
                     return fluidState.matches(FluidTags.field_15517)
-                        && viewableWorld.method_8316(blockPos3).matches(FluidTags.field_15517)
-                        && !viewableWorld.method_8320(blockPos2).isSimpleFullBlock(viewableWorld, blockPos2);
+                        && viewableWorld.getFluidState(blockPos3).matches(FluidTags.field_15517)
+                        && !viewableWorld.getBlockState(blockPos2).isSimpleFullBlock(viewableWorld, blockPos2);
                 case field_6317:
                 default:
-                    BlockState blockState2 = viewableWorld.method_8320(blockPos3);
+                    BlockState blockState2 = viewableWorld.getBlockState(blockPos3);
                     return !blockState2.allowsSpawning(viewableWorld, blockPos3, entityType)
                         ? false
-                        : method_8662(viewableWorld, blockPos, blockState, fluidState)
-                            && method_8662(viewableWorld, blockPos2, viewableWorld.method_8320(blockPos2), viewableWorld.method_8316(blockPos2));
+                        : isClearForSpawn(viewableWorld, blockPos, blockState, fluidState)
+                            && isClearForSpawn(viewableWorld, blockPos2, viewableWorld.getBlockState(blockPos2), viewableWorld.getFluidState(blockPos2));
             }
         } else {
             return false;
         }
     }
 
-    public static void method_8661(IWorld iWorld, Biome biome, int i, int j, Random random) {
+    public static void populateEntities(IWorld iWorld, Biome biome, int i, int j, Random random) {
         List<Biome.SpawnEntry> list = biome.getEntitySpawnList(EntityCategory.field_6294);
         if (!list.isEmpty()) {
             int k = i << 4;
@@ -231,7 +231,7 @@ public final class SpawnHelper {
                             float f = spawnEntry.type.getWidth();
                             double d = MathHelper.clamp(n, (double)k + f, k + 16.0 - f);
                             double e = MathHelper.clamp(o, (double)l + f, l + 16.0 - f);
-                            if (!iWorld.method_18026(spawnEntry.type.method_17683(d, blockPos.getY(), e))
+                            if (!iWorld.doesNotCollide(spawnEntry.type.createSimpleBoundingBox(d, blockPos.getY(), e))
                                 || !SpawnRestriction.method_20638(
                                     spawnEntry.type, iWorld, SpawnType.field_16472, new BlockPos(d, blockPos.getY(), e), iWorld.getRandom()
                                 )) {
@@ -240,7 +240,7 @@ public final class SpawnHelper {
 
                             Entity entity;
                             try {
-                                entity = spawnEntry.type.method_5883(iWorld.getWorld());
+                                entity = spawnEntry.type.create(iWorld.getWorld());
                             } catch (Exception exception) {
                                 LOGGER.warn("Failed to create mob", exception);
                                 continue;
@@ -249,8 +249,8 @@ public final class SpawnHelper {
                             entity.setPositionAndAngles(d, blockPos.getY(), e, random.nextFloat() * 360.0F, 0.0F);
                             if (entity instanceof MobEntity) {
                                 MobEntity mobEntity = (MobEntity)entity;
-                                if (mobEntity.method_5979(iWorld, SpawnType.field_16472) && mobEntity.method_5957(iWorld)) {
-                                    entityData = mobEntity.method_5943(
+                                if (mobEntity.canSpawn(iWorld, SpawnType.field_16472) && mobEntity.canSpawn(iWorld)) {
+                                    entityData = mobEntity.initialize(
                                         iWorld, iWorld.getLocalDifficulty(new BlockPos(mobEntity)), SpawnType.field_16472, entityData, null
                                     );
                                     iWorld.spawnEntity(mobEntity);
@@ -276,7 +276,7 @@ public final class SpawnHelper {
     private static BlockPos method_8658(ViewableWorld viewableWorld, @Nullable EntityType<?> entityType, int i, int j) {
         BlockPos blockPos = new BlockPos(i, viewableWorld.getTop(SpawnRestriction.getHeightMapType(entityType), i, j), j);
         BlockPos blockPos2 = blockPos.down();
-        return viewableWorld.method_8320(blockPos2).method_11609(viewableWorld, blockPos2, BlockPlacementEnvironment.field_50) ? blockPos2 : blockPos;
+        return viewableWorld.getBlockState(blockPos2).canPlaceAtSide(viewableWorld, blockPos2, BlockPlacementEnvironment.field_50) ? blockPos2 : blockPos;
     }
 }
 

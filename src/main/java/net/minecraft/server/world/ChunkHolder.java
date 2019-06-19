@@ -202,7 +202,7 @@ public class ChunkHolder {
                 int m = (this.blockUpdatePositions[0] >> 8 & 15) + this.pos.z * 16;
                 BlockPos blockPos = new BlockPos(k, l, m);
                 this.sendPacketToPlayersWatching(new BlockUpdateS2CPacket(world, blockPos), false);
-                if (world.method_8320(blockPos).getBlock().hasBlockEntity()) {
+                if (world.getBlockState(blockPos).getBlock().hasBlockEntity()) {
                     this.sendBlockEntityUpdatePacket(world, blockPos);
                 }
             } else if (this.blockUpdateCount == 64) {
@@ -215,7 +215,7 @@ public class ChunkHolder {
                     int p = this.blockUpdatePositions[n] & 255;
                     int q = (this.blockUpdatePositions[n] >> 8 & 15) + this.pos.z * 16;
                     BlockPos blockPos2 = new BlockPos(o, p, q);
-                    if (world.method_8320(blockPos2).getBlock().hasBlockEntity()) {
+                    if (world.getBlockState(blockPos2).getBlock().hasBlockEntity()) {
                         this.sendBlockEntityUpdatePacket(world, blockPos2);
                     }
                 }
@@ -227,7 +227,7 @@ public class ChunkHolder {
     }
 
     private void sendBlockEntityUpdatePacket(World world, BlockPos blockPos) {
-        BlockEntity blockEntity = world.method_8321(blockPos);
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity != null) {
             BlockEntityUpdateS2CPacket blockEntityUpdateS2CPacket = blockEntity.toUpdatePacket();
             if (blockEntityUpdateS2CPacket != null) {
@@ -389,7 +389,7 @@ public class ChunkHolder {
             }
         }
 
-        this.updateFuture(CompletableFuture.completedFuture(Either.left(readOnlyChunk.method_12240())));
+        this.updateFuture(CompletableFuture.completedFuture(Either.left(readOnlyChunk.getWrappedChunk())));
     }
 
     public enum LevelType {

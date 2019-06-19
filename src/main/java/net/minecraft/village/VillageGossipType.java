@@ -15,18 +15,18 @@ public enum VillageGossipType {
 
     public final String key;
     public final int multiplier;
-    public final int maxReputation;
-    public final int field_19354;
-    public final int value;
+    public final int maxValue;
+    public final int decay;
+    public final int shareDecrement;
     private static final Map<String, VillageGossipType> BY_KEY = Stream.of(values())
         .collect(ImmutableMap.toImmutableMap(villageGossipType -> villageGossipType.key, Function.identity()));
 
     VillageGossipType(String string, int i, int j, int k, int l) {
         this.key = string;
         this.multiplier = i;
-        this.maxReputation = j;
-        this.field_19354 = k;
-        this.value = l;
+        this.maxValue = j;
+        this.decay = k;
+        this.shareDecrement = l;
     }
 
     @Nullable

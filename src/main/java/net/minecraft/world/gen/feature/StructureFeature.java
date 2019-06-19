@@ -32,8 +32,8 @@ public abstract class StructureFeature<C extends FeatureConfig> extends Feature<
     }
 
     @Override
-    public boolean method_13151(IWorld iWorld, ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator, Random random, BlockPos blockPos, C featureConfig) {
-        if (!iWorld.method_8401().hasStructures()) {
+    public boolean generate(IWorld iWorld, ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator, Random random, BlockPos blockPos, C featureConfig) {
+        if (!iWorld.getLevelProperties().hasStructures()) {
             return false;
         }
 
@@ -43,9 +43,9 @@ public abstract class StructureFeature<C extends FeatureConfig> extends Feature<
         int l = j << 4;
         boolean bl = false;
 
-        for (Long long_ : iWorld.method_8392(i, j).getStructureReferences(this.getName())) {
+        for (Long long_ : iWorld.getChunk(i, j).getStructureReferences(this.getName())) {
             ChunkPos chunkPos = new ChunkPos(long_);
-            StructureStart structureStart = iWorld.method_8392(chunkPos.x, chunkPos.z).method_12181(this.getName());
+            StructureStart structureStart = iWorld.getChunk(chunkPos.x, chunkPos.z).getStructureStart(this.getName());
             if (structureStart != null && structureStart != StructureStart.DEFAULT) {
                 structureStart.generateStructure(iWorld, random, new MutableIntBoundingBox(k, l, k + 15, l + 15), new ChunkPos(i, j));
                 bl = true;
@@ -55,7 +55,7 @@ public abstract class StructureFeature<C extends FeatureConfig> extends Feature<
         return bl;
     }
 
-    protected StructureStart method_14025(IWorld iWorld, BlockPos blockPos, boolean bl) {
+    protected StructureStart isInsideStructure(IWorld iWorld, BlockPos blockPos, boolean bl) {
         for (StructureStart structureStart : this.getStructureStarts(iWorld, blockPos.getX() >> 4, blockPos.getZ() >> 4)) {
             if (structureStart.hasChildren() && structureStart.getBoundingBox().contains(blockPos)) {
                 if (!bl) {
@@ -74,16 +74,16 @@ public abstract class StructureFeature<C extends FeatureConfig> extends Feature<
     }
 
     public boolean isApproximatelyInsideStructure(IWorld iWorld, BlockPos blockPos) {
-        return this.method_14025(iWorld, blockPos, false).hasChildren();
+        return this.isInsideStructure(iWorld, blockPos, false).hasChildren();
     }
 
     public boolean isInsideStructure(IWorld iWorld, BlockPos blockPos) {
-        return this.method_14025(iWorld, blockPos, true).hasChildren();
+        return this.isInsideStructure(iWorld, blockPos, true).hasChildren();
     }
 
     @Nullable
     public BlockPos locateStructure(World world, ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator, BlockPos blockPos, int i, boolean bl) {
-        if (!chunkGenerator.getBiomeSource().method_8754(this)) {
+        if (!chunkGenerator.getBiomeSource().hasStructureFeature(this)) {
             return null;
         }
 
@@ -100,7 +100,7 @@ public abstract class StructureFeature<C extends FeatureConfig> extends Feature<
                     boolean bl3 = n == -l || n == l;
                     if (bl2 || bl3) {
                         ChunkPos chunkPos = this.getStart(chunkGenerator, chunkRandom, j, k, m, n);
-                        StructureStart structureStart = world.method_16956(chunkPos.x, chunkPos.z, ChunkStatus.field_16423).method_12181(this.getName());
+                        StructureStart structureStart = world.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.field_16423).getStructureStart(this.getName());
                         if (structureStart != null && structureStart.hasChildren()) {
                             if (bl && structureStart.isInExistingChunk()) {
                                 structureStart.incrementReferences();
@@ -131,13 +131,13 @@ public abstract class StructureFeature<C extends FeatureConfig> extends Feature<
 
     private List<StructureStart> getStructureStarts(IWorld iWorld, int i, int j) {
         List<StructureStart> list = Lists.newArrayList();
-        Chunk chunk = iWorld.method_16956(i, j, ChunkStatus.field_16422);
+        Chunk chunk = iWorld.getChunk(i, j, ChunkStatus.field_16422);
         LongIterator longIterator = chunk.getStructureReferences(this.getName()).iterator();
 
         while (longIterator.hasNext()) {
             long l = longIterator.nextLong();
-            BlockViewWithStructures blockViewWithStructures = iWorld.method_16956(ChunkPos.getPackedX(l), ChunkPos.getPackedZ(l), ChunkStatus.field_16423);
-            StructureStart structureStart = blockViewWithStructures.method_12181(this.getName());
+            BlockViewWithStructures blockViewWithStructures = iWorld.getChunk(ChunkPos.getPackedX(l), ChunkPos.getPackedZ(l), ChunkStatus.field_16423);
+            StructureStart structureStart = blockViewWithStructures.getStructureStart(this.getName());
             if (structureStart != null) {
                 list.add(structureStart);
             }

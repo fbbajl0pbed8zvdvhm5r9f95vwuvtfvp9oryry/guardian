@@ -215,7 +215,7 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
         if (!this.world.isClient) {
             ItemStack itemStack = this.inventory.get(1);
             if (this.isBurning() || !itemStack.isEmpty() && !this.inventory.get(0).isEmpty()) {
-                Recipe<?> recipe = (Recipe<?>)this.world.getRecipeManager().method_8132(this.recipeType, this, this.world).orElse(null);
+                Recipe<?> recipe = (Recipe<?>)this.world.getRecipeManager().getFirstMatch(this.recipeType, this, this.world).orElse(null);
                 if (!this.isBurning() && this.canAcceptRecipeOutput(recipe)) {
                     this.burnTime = this.getFuelTime(itemStack);
                     this.fuelTime = this.burnTime;
@@ -249,7 +249,7 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
 
             if (bl != this.isBurning()) {
                 bl2 = true;
-                this.world.method_8652(this.pos, this.world.method_8320(this.pos).method_11657(AbstractFurnaceBlock.field_11105, this.isBurning()), 3);
+                this.world.setBlockState(this.pos, this.world.getBlockState(this.pos).with(AbstractFurnaceBlock.LIT, this.isBurning()), 3);
             }
         }
 
@@ -313,7 +313,7 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
     }
 
     protected int getCookTime() {
-        return this.world.getRecipeManager().method_8132(this.recipeType, this, this.world).map(AbstractCookingRecipe::getCookTime).orElse(200);
+        return this.world.getRecipeManager().getFirstMatch(this.recipeType, this, this.world).map(AbstractCookingRecipe::getCookTime).orElse(200);
     }
 
     public static boolean canUseAsFuel(ItemStack itemStack) {
@@ -395,7 +395,7 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
 
     @Override
     public boolean canPlayerUseInv(PlayerEntity playerEntity) {
-        return this.world.method_8321(this.pos) != this
+        return this.world.getBlockEntity(this.pos) != this
             ? false
             : playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) <= 64.0;
     }
@@ -440,7 +440,7 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
         List<Recipe<?>> list = Lists.newArrayList();
 
         for (Entry<Identifier, Integer> entry : this.recipesUsed.entrySet()) {
-            playerEntity.field_6002.getRecipeManager().get(entry.getKey()).ifPresent(recipe -> {
+            playerEntity.world.getRecipeManager().get(entry.getKey()).ifPresent(recipe -> {
                 list.add((Recipe<?>)recipe);
                 dropExperience(playerEntity, entry.getValue(), ((AbstractCookingRecipe)recipe).getExperience());
             });
@@ -465,8 +465,7 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
         while (i > 0) {
             int k = ExperienceOrbEntity.roundToOrbSize(i);
             i -= k;
-            playerEntity.field_6002
-                .spawnEntity(new ExperienceOrbEntity(playerEntity.field_6002, playerEntity.x, playerEntity.y + 0.5, playerEntity.z + 0.5, k));
+            playerEntity.world.spawnEntity(new ExperienceOrbEntity(playerEntity.world, playerEntity.x, playerEntity.y + 0.5, playerEntity.z + 0.5, k));
         }
     }
 

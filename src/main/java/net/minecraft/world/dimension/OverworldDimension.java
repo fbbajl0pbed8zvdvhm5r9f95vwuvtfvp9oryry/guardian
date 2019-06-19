@@ -52,13 +52,13 @@ public class OverworldDimension extends Dimension {
     }
 
     @Override
-    public DimensionType method_12460() {
+    public DimensionType getType() {
         return DimensionType.field_13072;
     }
 
     @Override
     public ChunkGenerator<? extends ChunkGeneratorConfig> createChunkGenerator() {
-        LevelGeneratorType levelGeneratorType = this.world.method_8401().getGeneratorType();
+        LevelGeneratorType levelGeneratorType = this.world.getLevelProperties().getGeneratorType();
         ChunkGeneratorType<FlatChunkGeneratorConfig, FlatChunkGenerator> chunkGeneratorType = ChunkGeneratorType.field_12766;
         ChunkGeneratorType<DebugChunkGeneratorConfig, DebugChunkGenerator> chunkGeneratorType2 = ChunkGeneratorType.field_12768;
         ChunkGeneratorType<CavesChunkGeneratorConfig, CavesChunkGenerator> chunkGeneratorType3 = ChunkGeneratorType.field_12765;
@@ -69,7 +69,7 @@ public class OverworldDimension extends Dimension {
         BiomeSourceType<CheckerboardBiomeSourceConfig, CheckerboardBiomeSource> biomeSourceType3 = BiomeSourceType.CHECKERBOARD;
         if (levelGeneratorType == LevelGeneratorType.FLAT) {
             FlatChunkGeneratorConfig flatChunkGeneratorConfig = FlatChunkGeneratorConfig.fromDynamic(
-                new Dynamic<>(NbtOps.INSTANCE, this.world.method_8401().getGeneratorOptions())
+                new Dynamic<>(NbtOps.INSTANCE, this.world.getLevelProperties().getGeneratorOptions())
             );
             FixedBiomeSourceConfig fixedBiomeSourceConfig = biomeSourceType.getConfig().setBiome(flatChunkGeneratorConfig.getBiome());
             return chunkGeneratorType.create(this.world, biomeSourceType.applyConfig(fixedBiomeSourceConfig), flatChunkGeneratorConfig);
@@ -77,19 +77,19 @@ public class OverworldDimension extends Dimension {
 
         if (levelGeneratorType == LevelGeneratorType.DEBUG_ALL_BLOCK_STATES) {
             FixedBiomeSourceConfig fixedBiomeSourceConfig2 = biomeSourceType.getConfig().setBiome(Biomes.field_9451);
-            return chunkGeneratorType2.create(this.world, biomeSourceType.applyConfig(fixedBiomeSourceConfig2), chunkGeneratorType2.method_12117());
+            return chunkGeneratorType2.create(this.world, biomeSourceType.applyConfig(fixedBiomeSourceConfig2), chunkGeneratorType2.createSettings());
         }
 
         if (levelGeneratorType != LevelGeneratorType.BUFFET) {
-            OverworldChunkGeneratorConfig overworldChunkGeneratorConfig2 = chunkGeneratorType5.method_12117();
+            OverworldChunkGeneratorConfig overworldChunkGeneratorConfig2 = chunkGeneratorType5.createSettings();
             VanillaLayeredBiomeSourceConfig vanillaLayeredBiomeSourceConfig2 = biomeSourceType2.getConfig()
-                .method_9002(this.world.method_8401())
-                .method_9004(overworldChunkGeneratorConfig2);
+                .setLevelProperties(this.world.getLevelProperties())
+                .setGeneratorSettings(overworldChunkGeneratorConfig2);
             return chunkGeneratorType5.create(this.world, biomeSourceType2.applyConfig(vanillaLayeredBiomeSourceConfig2), overworldChunkGeneratorConfig2);
         }
 
         BiomeSource biomeSource = null;
-        JsonElement jsonElement = Dynamic.convert(NbtOps.INSTANCE, JsonOps.INSTANCE, this.world.method_8401().getGeneratorOptions());
+        JsonElement jsonElement = Dynamic.convert(NbtOps.INSTANCE, JsonOps.INSTANCE, this.world.getLevelProperties().getGeneratorOptions());
         JsonObject jsonObject = jsonElement.getAsJsonObject();
         if (jsonObject.has("biome_source")
             && jsonObject.getAsJsonObject("biome_source").has("type")
@@ -120,8 +120,8 @@ public class OverworldDimension extends Dimension {
 
             if (BiomeSourceType.VANILLA_LAYERED == biomeSourceType4) {
                 VanillaLayeredBiomeSourceConfig vanillaLayeredBiomeSourceConfig = biomeSourceType2.getConfig()
-                    .method_9004(new OverworldChunkGeneratorConfig())
-                    .method_9002(this.world.method_8401());
+                    .setGeneratorSettings(new OverworldChunkGeneratorConfig())
+                    .setLevelProperties(this.world.getLevelProperties());
                 biomeSource = biomeSourceType2.applyConfig(vanillaLayeredBiomeSourceConfig);
             }
         }
@@ -130,17 +130,17 @@ public class OverworldDimension extends Dimension {
             biomeSource = biomeSourceType.applyConfig(biomeSourceType.getConfig().setBiome(Biomes.field_9423));
         }
 
-        BlockState blockState = Blocks.field_10340.method_9564();
-        BlockState blockState2 = Blocks.field_10382.method_9564();
+        BlockState blockState = Blocks.field_10340.getDefaultState();
+        BlockState blockState2 = Blocks.field_10382.getDefaultState();
         if (jsonObject.has("chunk_generator") && jsonObject.getAsJsonObject("chunk_generator").has("options")) {
             if (jsonObject.getAsJsonObject("chunk_generator").getAsJsonObject("options").has("default_block")) {
                 String string = jsonObject.getAsJsonObject("chunk_generator").getAsJsonObject("options").getAsJsonPrimitive("default_block").getAsString();
-                blockState = Registry.BLOCK.get(new Identifier(string)).method_9564();
+                blockState = Registry.BLOCK.get(new Identifier(string)).getDefaultState();
             }
 
             if (jsonObject.getAsJsonObject("chunk_generator").getAsJsonObject("options").has("default_fluid")) {
                 String string2 = jsonObject.getAsJsonObject("chunk_generator").getAsJsonObject("options").getAsJsonPrimitive("default_fluid").getAsString();
-                blockState2 = Registry.BLOCK.get(new Identifier(string2)).method_9564();
+                blockState2 = Registry.BLOCK.get(new Identifier(string2)).getDefaultState();
             }
         }
 
@@ -148,14 +148,14 @@ public class OverworldDimension extends Dimension {
             ChunkGeneratorType<?, ?> chunkGeneratorType6 = Registry.CHUNK_GENERATOR_TYPE
                 .get(new Identifier(jsonObject.getAsJsonObject("chunk_generator").getAsJsonPrimitive("type").getAsString()));
             if (ChunkGeneratorType.field_12765 == chunkGeneratorType6) {
-                CavesChunkGeneratorConfig cavesChunkGeneratorConfig = chunkGeneratorType3.method_12117();
+                CavesChunkGeneratorConfig cavesChunkGeneratorConfig = chunkGeneratorType3.createSettings();
                 cavesChunkGeneratorConfig.setDefaultBlock(blockState);
                 cavesChunkGeneratorConfig.setDefaultFluid(blockState2);
                 return chunkGeneratorType3.create(this.world, biomeSource, cavesChunkGeneratorConfig);
             }
 
             if (ChunkGeneratorType.field_12770 == chunkGeneratorType6) {
-                FloatingIslandsChunkGeneratorConfig floatingIslandsChunkGeneratorConfig = chunkGeneratorType4.method_12117();
+                FloatingIslandsChunkGeneratorConfig floatingIslandsChunkGeneratorConfig = chunkGeneratorType4.createSettings();
                 floatingIslandsChunkGeneratorConfig.withCenter(new BlockPos(0, 64, 0));
                 floatingIslandsChunkGeneratorConfig.setDefaultBlock(blockState);
                 floatingIslandsChunkGeneratorConfig.setDefaultFluid(blockState2);
@@ -163,7 +163,7 @@ public class OverworldDimension extends Dimension {
             }
         }
 
-        OverworldChunkGeneratorConfig overworldChunkGeneratorConfig = chunkGeneratorType5.method_12117();
+        OverworldChunkGeneratorConfig overworldChunkGeneratorConfig = chunkGeneratorType5.createSettings();
         overworldChunkGeneratorConfig.setDefaultBlock(blockState);
         overworldChunkGeneratorConfig.setDefaultFluid(blockState2);
         return chunkGeneratorType5.create(this.world, biomeSource, overworldChunkGeneratorConfig);
@@ -188,8 +188,8 @@ public class OverworldDimension extends Dimension {
     @Override
     public BlockPos getTopSpawningBlockPosition(int i, int j, boolean bl) {
         BlockPos.Mutable mutable = new BlockPos.Mutable(i, 0, j);
-        Biome biome = this.world.method_8310(mutable);
-        BlockState blockState = biome.method_8722().getTopMaterial();
+        Biome biome = this.world.getBiome(mutable);
+        BlockState blockState = biome.getSurfaceConfig().getTopMaterial();
         if (bl && !blockState.getBlock().matches(BlockTags.field_15478)) {
             return null;
         }
@@ -206,8 +206,8 @@ public class OverworldDimension extends Dimension {
 
         for (int l = k + 1; l >= 0; l--) {
             mutable.set(i, l, j);
-            BlockState blockState2 = this.world.method_8320(mutable);
-            if (!blockState2.method_11618().isEmpty()) {
+            BlockState blockState2 = this.world.getBlockState(mutable);
+            if (!blockState2.getFluidState().isEmpty()) {
                 break;
             }
 
@@ -233,7 +233,7 @@ public class OverworldDimension extends Dimension {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Vec3d method_12445(float f, float g) {
+    public Vec3d getFogColor(float f, float g) {
         float h = MathHelper.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         h = MathHelper.clamp(h, 0.0F, 1.0F);
         float i = 0.7529412F;

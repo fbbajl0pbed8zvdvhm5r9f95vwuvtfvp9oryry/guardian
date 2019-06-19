@@ -14,7 +14,7 @@ import net.minecraft.world.dimension.DimensionType;
 
 @Environment(EnvType.CLIENT)
 public class LightmapTextureManager implements AutoCloseable {
-    private final NativeImageBackedTexture field_4138;
+    private final NativeImageBackedTexture texture;
     private final NativeImage image;
     private final Identifier textureIdentifier;
     private boolean isDirty;
@@ -26,14 +26,14 @@ public class LightmapTextureManager implements AutoCloseable {
     public LightmapTextureManager(GameRenderer gameRenderer) {
         this.worldRenderer = gameRenderer;
         this.client = gameRenderer.getClient();
-        this.field_4138 = new NativeImageBackedTexture(16, 16, false);
-        this.textureIdentifier = this.client.method_1531().registerDynamicTexture("light_map", this.field_4138);
-        this.image = this.field_4138.getImage();
+        this.texture = new NativeImageBackedTexture(16, 16, false);
+        this.textureIdentifier = this.client.getTextureManager().registerDynamicTexture("light_map", this.texture);
+        this.image = this.texture.getImage();
     }
 
     @Override
     public void close() {
-        this.field_4138.close();
+        this.texture.close();
     }
 
     public void tick() {
@@ -57,7 +57,7 @@ public class LightmapTextureManager implements AutoCloseable {
         GlStateManager.scalef(0.00390625F, 0.00390625F, 0.00390625F);
         GlStateManager.translatef(8.0F, 8.0F, 8.0F);
         GlStateManager.matrixMode(5888);
-        this.client.method_1531().bindTexture(this.textureIdentifier);
+        this.client.getTextureManager().bindTexture(this.textureIdentifier);
         GlStateManager.texParameter(3553, 10241, 9729);
         GlStateManager.texParameter(3553, 10240, 9729);
         GlStateManager.texParameter(3553, 10242, 10496);
@@ -70,15 +70,15 @@ public class LightmapTextureManager implements AutoCloseable {
     public void update(float f) {
         if (this.isDirty) {
             this.client.getProfiler().push("lightTex");
-            World world = this.client.field_1687;
+            World world = this.client.world;
             if (world != null) {
                 float g = world.getAmbientLight(1.0F);
                 float h = g * 0.95F + 0.05F;
-                float i = this.client.field_1724.method_3140();
+                float i = this.client.player.method_3140();
                 float j;
-                if (this.client.field_1724.hasStatusEffect(StatusEffects.field_5925)) {
-                    j = this.worldRenderer.getNightVisionStrength(this.client.field_1724, f);
-                } else if (i > 0.0F && this.client.field_1724.hasStatusEffect(StatusEffects.field_5927)) {
+                if (this.client.player.hasStatusEffect(StatusEffects.field_5925)) {
+                    j = this.worldRenderer.getNightVisionStrength(this.client.player, f);
+                } else if (i > 0.0F && this.client.player.hasStatusEffect(StatusEffects.field_5927)) {
                     j = i;
                 } else {
                     j = 0.0F;
@@ -86,10 +86,10 @@ public class LightmapTextureManager implements AutoCloseable {
 
                 for (int m = 0; m < 16; m++) {
                     for (int n = 0; n < 16; n++) {
-                        float o = world.field_9247.getLightLevelToBrightness()[m] * h;
-                        float p = world.field_9247.getLightLevelToBrightness()[n] * (this.prevFlicker * 0.1F + 1.5F);
+                        float o = world.dimension.getLightLevelToBrightness()[m] * h;
+                        float p = world.dimension.getLightLevelToBrightness()[n] * (this.prevFlicker * 0.1F + 1.5F);
                         if (world.getTicksSinceLightning() > 0) {
-                            o = world.field_9247.getLightLevelToBrightness()[m];
+                            o = world.dimension.getLightLevelToBrightness()[m];
                         }
 
                         float q = o * (g * 0.65F + 0.35F);
@@ -111,7 +111,7 @@ public class LightmapTextureManager implements AutoCloseable {
                             y = y * (1.0F - z) + y * 0.6F * z;
                         }
 
-                        if (world.field_9247.method_12460() == DimensionType.field_13078) {
+                        if (world.dimension.getType() == DimensionType.field_13078) {
                             w = 0.22F + t * 0.75F;
                             x = 0.28F + u * 0.75F;
                             y = 0.25F + v * 0.75F;
@@ -144,7 +144,7 @@ public class LightmapTextureManager implements AutoCloseable {
                             y = 1.0F;
                         }
 
-                        float bb = (float)this.client.field_1690.gamma;
+                        float bb = (float)this.client.options.gamma;
                         float cb = 1.0F - w;
                         float db = 1.0F - x;
                         float eb = 1.0F - y;
@@ -189,7 +189,7 @@ public class LightmapTextureManager implements AutoCloseable {
                     }
                 }
 
-                this.field_4138.upload();
+                this.texture.upload();
                 this.isDirty = false;
                 this.client.getProfiler().pop();
             }

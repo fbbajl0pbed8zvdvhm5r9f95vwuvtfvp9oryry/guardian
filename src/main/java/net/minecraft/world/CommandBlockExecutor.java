@@ -99,7 +99,7 @@ public abstract class CommandBlockExecutor implements CommandOutput {
         return this.command;
     }
 
-    public boolean method_8301(World world) {
+    public boolean execute(World world) {
         if (world.isClient || world.getTime() == this.lastExecution) {
             return false;
         }
@@ -177,8 +177,8 @@ public abstract class CommandBlockExecutor implements CommandOutput {
             return false;
         }
 
-        if (playerEntity.method_5770().isClient) {
-            playerEntity.method_7257(this);
+        if (playerEntity.getEntityWorld().isClient) {
+            playerEntity.openCommandBlockMinecartScreen(this);
         }
 
         return true;
@@ -187,7 +187,7 @@ public abstract class CommandBlockExecutor implements CommandOutput {
     public abstract ServerCommandSource getSource();
 
     @Environment(EnvType.CLIENT)
-    public abstract Vec3d method_8300();
+    public abstract Vec3d getPos();
 
     @Override
     public boolean sendCommandFeedback() {

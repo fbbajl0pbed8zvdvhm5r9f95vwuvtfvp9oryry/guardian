@@ -29,7 +29,7 @@ public abstract class MobEntityRenderer<T extends MobEntity, M extends EntityMod
         }
 
         Entity entity = mobEntity.getHoldingEntity();
-        return entity != null ? visibleRegion.intersects(entity.method_5830()) : false;
+        return entity != null ? visibleRegion.intersects(entity.getVisibilityBoundingBox()) : false;
     }
 
     public void method_4072(T mobEntity, double d, double e, double f, float g, float h) {
@@ -76,7 +76,7 @@ public abstract class MobEntityRenderer<T extends MobEntity, M extends EntityMod
             GlStateManager.disableCull();
             int y = 24;
             double z = 0.025;
-            bufferBuilder.method_1328(5, VertexFormats.field_1576);
+            bufferBuilder.begin(5, VertexFormats.POSITION_COLOR);
 
             for (int ab = 0; ab <= 24; ab++) {
                 float bb = 0.5F;
@@ -98,7 +98,7 @@ public abstract class MobEntityRenderer<T extends MobEntity, M extends EntityMod
             }
 
             tessellator.draw();
-            bufferBuilder.method_1328(5, VertexFormats.field_1576);
+            bufferBuilder.begin(5, VertexFormats.POSITION_COLOR);
 
             for (int fb = 0; fb <= 24; fb++) {
                 float gb = 0.5F;
