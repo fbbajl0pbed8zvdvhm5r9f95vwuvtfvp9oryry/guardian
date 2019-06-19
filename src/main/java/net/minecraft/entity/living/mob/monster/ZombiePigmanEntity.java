@@ -159,7 +159,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
         }
 
         Entity entity = damageSource.getAttacker();
-        if (entity instanceof PlayerEntity && !((PlayerEntity)entity).isCreative()) {
+        if (entity instanceof PlayerEntity && !((PlayerEntity)entity).isCreative() && this.canSee(entity)) {
             this.m_53275187(entity);
         }
 
@@ -167,10 +167,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     private boolean m_53275187(Entity entity) {
-        if (!this.canSee(entity)) {
-            return false;
-        }
-
         this.angerValue = this.m_40901299();
         this.angerSoundDelay = this.random.nextInt(40);
         if (entity instanceof LivingEntity) {
@@ -231,7 +227,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
         @Override
         protected void setMobEntityTarget(MobEntity mobEntity, LivingEntity livingEntity) {
-            if (mobEntity instanceof ZombiePigmanEntity && ((ZombiePigmanEntity)mobEntity).m_53275187(livingEntity)) {
+            if (mobEntity instanceof ZombiePigmanEntity && this.mob.canSee(livingEntity) && ((ZombiePigmanEntity)mobEntity).m_53275187(livingEntity)) {
                 mobEntity.setAttackTarget(livingEntity);
             }
         }

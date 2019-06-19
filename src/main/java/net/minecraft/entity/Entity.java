@@ -705,11 +705,15 @@ public abstract class Entity implements Nameable, CommandSource {
         boolean bl = vec3d.x == 0.0;
         boolean bl2 = vec3d.y == 0.0;
         boolean bl3 = vec3d.z == 0.0;
-        return (!bl || !bl2) && (!bl || !bl3) && (!bl2 || !bl3) ? m_79801352(vec3d, box, world, entity) : m_73670363(vec3d, box, world, c_76113457, c_70593968);
+        if ((!bl || !bl2) && (!bl || !bl3) && (!bl2 || !bl3)) {
+            C_70593968<VoxelShape> c_705939682 = new C_70593968<>(Stream.concat(c_70593968.m_11038035(), world.m_89603854(entity, box.m_78709828(vec3d))));
+            return m_79801352(vec3d, box, c_705939682);
+        } else {
+            return m_73670363(vec3d, box, world, c_76113457, c_70593968);
+        }
     }
 
-    public static Vec3d m_79801352(Vec3d vec3d, Box box, WorldView worldView, @Nullable Entity entity) {
-        C_70593968<VoxelShape> c_70593968 = new C_70593968<>(worldView.getCollisions(entity, box.m_78709828(vec3d), Collections.emptySet()));
+    public static Vec3d m_79801352(Vec3d vec3d, Box box, C_70593968<VoxelShape> c_70593968) {
         double d = vec3d.x;
         double e = vec3d.y;
         double f = vec3d.z;

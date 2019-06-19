@@ -17,7 +17,6 @@ import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -165,11 +164,11 @@ public class BlazeEntity extends MonsterEntity {
         return this.isFireActive();
     }
 
-    public boolean isFireActive() {
+    private boolean isFireActive() {
         return (this.syncedData.get(BLAZE_FLAGS) & 1) != 0;
     }
 
-    public void setFireActive(boolean bl) {
+    private void setFireActive(boolean bl) {
         byte b = this.syncedData.get(BLAZE_FLAGS);
         if (bl) {
             b = (byte)(b | 1);
@@ -215,9 +214,9 @@ public class BlazeEntity extends MonsterEntity {
             if (livingEntity != null) {
                 boolean bl = this.blaze.getMobVisibilityCache().canSee(livingEntity);
                 if (bl) {
-                    this.f_39276952++;
-                } else {
                     this.f_39276952 = 0;
+                } else {
+                    this.f_39276952++;
                 }
 
                 double d = this.blaze.squaredDistanceTo(livingEntity);
@@ -268,11 +267,8 @@ public class BlazeEntity extends MonsterEntity {
                     }
 
                     this.blaze.getLookControl().setLookatValues(livingEntity, 10.0F, 10.0F);
-                } else {
-                    this.blaze.getNavigation().stop();
-                    if (this.f_39276952 < 5) {
-                        this.blaze.getMovementControl().update(livingEntity.x, livingEntity.y, livingEntity.z, 1.0);
-                    }
+                } else if (this.f_39276952 < 5) {
+                    this.blaze.getMovementControl().update(livingEntity.x, livingEntity.y, livingEntity.z, 1.0);
                 }
 
                 super.tick();
@@ -280,8 +276,7 @@ public class BlazeEntity extends MonsterEntity {
         }
 
         private double getFollowRange() {
-            EntityAttributeInstance entityAttributeInstance = this.blaze.getAttribute(EntityAttributes.FOLLOW_RANGE);
-            return entityAttributeInstance == null ? 16.0 : entityAttributeInstance.get();
+            return this.blaze.getAttribute(EntityAttributes.FOLLOW_RANGE).get();
         }
     }
 }
