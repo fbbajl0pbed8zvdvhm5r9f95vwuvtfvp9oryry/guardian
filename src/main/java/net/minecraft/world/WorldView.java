@@ -127,7 +127,11 @@ public interface WorldView extends BlockBiomeView {
         return Stream.empty();
     }
 
-    default Stream<VoxelShape> getCollisions(@Nullable final Entity entity, Box box, Set<Entity> set) {
+    default Stream<VoxelShape> getCollisions(@Nullable Entity entity, Box box, Set<Entity> set) {
+        return Streams.concat(this.m_1833149(entity, box), this.m_8918388(entity, box, set));
+    }
+
+    default Stream<VoxelShape> m_1833149(@Nullable final Entity entity, Box box) {
         int i = MathHelper.floor(box.minX - 1.0E-7) - 1;
         int j = MathHelper.floor(box.maxX + 1.0E-7) + 1;
         int k = MathHelper.floor(box.minY - 1.0E-7) - 1;
@@ -138,7 +142,7 @@ public interface WorldView extends BlockBiomeView {
         final C_4589341 c_4589341 = new C_4589341(i, k, m, j, l, n);
         final BlockPos.Mutable mutable = new BlockPos.Mutable();
         final VoxelShape voxelShape = VoxelShapes.block(box);
-        return Streams.concat(StreamSupport.stream(new AbstractSpliterator<VoxelShape>(Long.MAX_VALUE, 1280) {
+        return StreamSupport.stream(new AbstractSpliterator<VoxelShape>(Long.MAX_VALUE, 1280) {
             boolean f_1799526 = entity == null;
 
             @Override
@@ -180,7 +184,7 @@ public interface WorldView extends BlockBiomeView {
 
                 return false;
             }
-        }, false), this.m_8918388(entity, box, set));
+        }, false);
     }
 
     default boolean isWater(BlockPos blockPos) {
