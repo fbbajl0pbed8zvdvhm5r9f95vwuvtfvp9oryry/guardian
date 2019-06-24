@@ -74,7 +74,7 @@ public class FontManager implements AutoCloseable {
                                     String string2 = JsonHelper.getString(jsonObject, "type");
                                     FontType fontType = FontType.byId(string2);
                                     if (!FontManager.this.forceUnicodeFont
-                                        || fontType == FontType.field_2313
+                                        || fontType == FontType.LEGACY_UNICODE
                                         || !identifier2.equals(MinecraftClient.DEFAULT_TEXT_RENDERER_ID)) {
                                         profiler.push(string2);
                                         list.add(fontType.createLoader(jsonObject).load(resourceManager));

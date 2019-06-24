@@ -24,7 +24,7 @@ public class SplashPotionItem extends PotionItem {
             playerEntity.x,
             playerEntity.y,
             playerEntity.z,
-            SoundEvents.field_14910,
+            SoundEvents.ENTITY_SPLASH_POTION_THROW,
             SoundCategory.PLAYERS,
             0.5F,
             0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F)
@@ -36,8 +36,8 @@ public class SplashPotionItem extends PotionItem {
             world.spawnEntity(thrownPotionEntity);
         }
 
-        playerEntity.incrementStat(Stats.field_15372.getOrCreateStat(this));
-        return new TypedActionResult<>(ActionResult.field_5812, itemStack);
+        playerEntity.incrementStat(Stats.USED.getOrCreateStat(this));
+        return new TypedActionResult<>(ActionResult.SUCCESS, itemStack);
     }
 }
 

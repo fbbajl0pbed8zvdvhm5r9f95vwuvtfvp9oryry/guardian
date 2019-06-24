@@ -36,7 +36,7 @@ public class ClearCommand {
                             )
                         )
                         .then(
-                            CommandManager.argument("item", ItemPredicateArgumentType.create())
+                            CommandManager.argument("item", ItemPredicateArgumentType.itemPredicate())
                                 .executes(
                                     commandContext -> execute(
                                         commandContext.getSource(),

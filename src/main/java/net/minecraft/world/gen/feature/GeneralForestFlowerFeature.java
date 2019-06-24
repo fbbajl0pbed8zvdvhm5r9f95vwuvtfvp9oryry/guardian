@@ -14,7 +14,7 @@ public class GeneralForestFlowerFeature extends FlowerFeature {
 
     @Override
     public BlockState getFlowerToPlace(Random random, BlockPos blockPos) {
-        return Blocks.field_10548.getDefaultState();
+        return Blocks.LILY_OF_THE_VALLEY.getDefaultState();
     }
 }
 

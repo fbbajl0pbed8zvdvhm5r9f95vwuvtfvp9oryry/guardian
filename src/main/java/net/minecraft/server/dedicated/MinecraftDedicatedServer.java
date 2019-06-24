@@ -232,7 +232,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         String string3 = String.format(Locale.ROOT, "%.3fs", o / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\"", string3);
         if (serverPropertiesHandler.announcePlayerAchievements != null) {
-            this.getGameRules().get(GameRules.field_19409).set(serverPropertiesHandler.announcePlayerAchievements, this);
+            this.getGameRules().get(GameRules.ANNOUNCE_ADVANCEMENTS).set(serverPropertiesHandler.announcePlayerAchievements, this);
         }
 
         if (serverPropertiesHandler.enableQuery) {
@@ -255,7 +255,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
             thread2.start();
         }
 
-        Items.AIR.appendStacks(ItemGroup.SEARCH, DefaultedList.create());
+        Items.AIR.appendStacks(ItemGroup.SEARCH, DefaultedList.of());
         return true;
     }
 
@@ -362,8 +362,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     public void addSnooperInfo(Snooper snooper) {
-        snooper.addInfo("whitelist_enabled", this.method_13949().isWhitelistEnabled());
-        snooper.addInfo("whitelist_count", this.method_13949().getWhitelistedNames().length);
+        snooper.addInfo("whitelist_enabled", this.getDedicatedPlayerManager().isWhitelistEnabled());
+        snooper.addInfo("whitelist_count", this.getDedicatedPlayerManager().getWhitelistedNames().length);
         super.addSnooperInfo(snooper);
     }
 
@@ -388,7 +388,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         return this.getProperties().useNativeTransport;
     }
 
-    public DedicatedPlayerManager method_13949() {
+    public DedicatedPlayerManager getDedicatedPlayerManager() {
         return (DedicatedPlayerManager)super.getPlayerManager();
     }
 
@@ -440,15 +440,15 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
-        if (world.dimension.getType() != DimensionType.field_13072) {
+        if (world.dimension.getType() != DimensionType.OVERWORLD) {
             return false;
         }
 
-        if (this.method_13949().getOpList().isEmpty()) {
+        if (this.getDedicatedPlayerManager().getOpList().isEmpty()) {
             return false;
         }
 
-        if (this.method_13949().isOperator(playerEntity.getGameProfile())) {
+        if (this.getDedicatedPlayerManager().isOperator(playerEntity.getGameProfile())) {
             return false;
         }
 

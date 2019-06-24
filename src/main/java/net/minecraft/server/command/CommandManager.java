@@ -143,19 +143,19 @@ public class CommandManager {
             if (commandSyntaxException.getInput() != null && commandSyntaxException.getCursor() >= 0) {
                 int i = Math.min(commandSyntaxException.getInput().length(), commandSyntaxException.getCursor());
                 Text text = new LiteralText("")
-                    .formatted(Formatting.field_1080)
-                    .styled(style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.field_11745, string)));
+                    .formatted(Formatting.GRAY)
+                    .styled(style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, string)));
                 if (i > 10) {
                     text.append("...");
                 }
 
                 text.append(commandSyntaxException.getInput().substring(Math.max(0, i - 10), i));
                 if (i < commandSyntaxException.getInput().length()) {
-                    Text text2 = new LiteralText(commandSyntaxException.getInput().substring(i)).formatted(Formatting.field_1061, Formatting.field_1073);
+                    Text text2 = new LiteralText(commandSyntaxException.getInput().substring(i)).formatted(Formatting.RED, Formatting.UNDERLINE);
                     text.append(text2);
                 }
 
-                text.append(new TranslatableText("command.context.here").formatted(Formatting.field_1061, Formatting.field_1056));
+                text.append(new TranslatableText("command.context.here").formatted(Formatting.RED, Formatting.ITALIC));
                 serverCommandSource.sendError(text);
             }
 
@@ -176,7 +176,7 @@ public class CommandManager {
             }
 
             serverCommandSource.sendError(
-                new TranslatableText("command.failed").styled(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.field_11762, text3)))
+                new TranslatableText("command.failed").styled(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text3)))
             );
             return 0;
         } finally {

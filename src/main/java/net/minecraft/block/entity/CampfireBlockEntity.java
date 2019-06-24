@@ -23,12 +23,12 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class CampfireBlockEntity extends BlockEntity implements Clearable, Tickable {
-    private final DefaultedList<ItemStack> itemsBeingCooked = DefaultedList.create(4, ItemStack.EMPTY);
+    private final DefaultedList<ItemStack> itemsBeingCooked = DefaultedList.ofSize(4, ItemStack.EMPTY);
     private final int[] cookingTimes = new int[4];
     private final int[] cookingTotalTimes = new int[4];
 
     public CampfireBlockEntity() {
-        super(BlockEntityType.field_17380);
+        super(BlockEntityType.CAMPFIRE);
     }
 
     @Override
@@ -95,7 +95,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable, Ticka
                     double g = blockPos.getZ() + 0.5 - direction.getOffsetZ() * 0.3125F + direction.rotateYClockwise().getOffsetZ() * 0.3125F;
 
                     for (int l = 0; l < 4; l++) {
-                        world.addParticle(ParticleTypes.field_11251, d, e, g, 0.0, 5.0E-4, 0.0);
+                        world.addParticle(ParticleTypes.SMOKE, d, e, g, 0.0, 5.0E-4, 0.0);
                     }
                 }
             }

@@ -31,7 +31,7 @@ public class SpawnPointCommand {
                             )
                         )
                         .then(
-                            CommandManager.argument("pos", BlockPosArgumentType.create())
+                            CommandManager.argument("pos", BlockPosArgumentType.blockPos())
                                 .executes(
                                     commandContext -> execute(
                                         commandContext.getSource(),

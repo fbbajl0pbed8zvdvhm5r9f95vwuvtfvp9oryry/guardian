@@ -60,7 +60,7 @@ public class UnlockRecipesS2CPacket implements Packet<ClientPlayPacketListener> 
             this.recipeIdsToChange.add(packetByteBuf.readIdentifier());
         }
 
-        if (this.action == UnlockRecipesS2CPacket.Action.field_12416) {
+        if (this.action == UnlockRecipesS2CPacket.Action.INIT) {
             i = packetByteBuf.readVarInt();
             this.recipeIdsToInit = Lists.newArrayList();
 
@@ -83,7 +83,7 @@ public class UnlockRecipesS2CPacket implements Packet<ClientPlayPacketListener> 
             packetByteBuf.writeIdentifier(identifier);
         }
 
-        if (this.action == UnlockRecipesS2CPacket.Action.field_12416) {
+        if (this.action == UnlockRecipesS2CPacket.Action.INIT) {
             packetByteBuf.writeVarInt(this.recipeIdsToInit.size());
 
             for (Identifier identifier2 : this.recipeIdsToInit) {
@@ -128,9 +128,9 @@ public class UnlockRecipesS2CPacket implements Packet<ClientPlayPacketListener> 
     }
 
     public enum Action {
-        field_12416,
-        field_12415,
-        field_12417;
+        INIT,
+        ADD,
+        REMOVE;
     }
 }
 

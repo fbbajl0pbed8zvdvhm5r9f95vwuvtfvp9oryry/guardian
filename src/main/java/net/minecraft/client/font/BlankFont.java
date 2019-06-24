@@ -9,7 +9,7 @@ public class BlankFont implements Font {
     @Nullable
     @Override
     public RenderableGlyph getGlyph(char c) {
-        return BlankGlyph.field_2283;
+        return BlankGlyph.INSTANCE;
     }
 }
 

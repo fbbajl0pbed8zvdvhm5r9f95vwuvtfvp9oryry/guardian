@@ -90,7 +90,7 @@ public class PersistentStateManager {
             }
 
             int j = compoundTag.containsKey("DataVersion", 99) ? compoundTag.getInt("DataVersion") : 1343;
-            return TagHelper.update(this.dataFixer, DataFixTypes.field_19219, compoundTag, j, i);
+            return TagHelper.update(this.dataFixer, DataFixTypes.SAVED_DATA, compoundTag, j, i);
         }
     }
 

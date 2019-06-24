@@ -667,12 +667,12 @@ public class ChunkPalettedStorageFix extends DataFix {
     }
 
     public enum Facing {
-        field_15858(ChunkPalettedStorageFix.Facing.Direction.field_15870, ChunkPalettedStorageFix.Facing.Axis.field_15866),
-        field_15863(ChunkPalettedStorageFix.Facing.Direction.field_15873, ChunkPalettedStorageFix.Facing.Axis.field_15866),
-        field_15859(ChunkPalettedStorageFix.Facing.Direction.field_15870, ChunkPalettedStorageFix.Facing.Axis.field_15867),
-        field_15862(ChunkPalettedStorageFix.Facing.Direction.field_15873, ChunkPalettedStorageFix.Facing.Axis.field_15867),
-        field_15857(ChunkPalettedStorageFix.Facing.Direction.field_15870, ChunkPalettedStorageFix.Facing.Axis.field_15869),
-        field_15860(ChunkPalettedStorageFix.Facing.Direction.field_15873, ChunkPalettedStorageFix.Facing.Axis.field_15869);
+        DOWN(ChunkPalettedStorageFix.Facing.Direction.NEGATIVE, ChunkPalettedStorageFix.Facing.Axis.Y),
+        UP(ChunkPalettedStorageFix.Facing.Direction.POSITIVE, ChunkPalettedStorageFix.Facing.Axis.Y),
+        NORTH(ChunkPalettedStorageFix.Facing.Direction.NEGATIVE, ChunkPalettedStorageFix.Facing.Axis.Z),
+        SOUTH(ChunkPalettedStorageFix.Facing.Direction.POSITIVE, ChunkPalettedStorageFix.Facing.Axis.Z),
+        WEST(ChunkPalettedStorageFix.Facing.Direction.NEGATIVE, ChunkPalettedStorageFix.Facing.Axis.X),
+        EAST(ChunkPalettedStorageFix.Facing.Direction.POSITIVE, ChunkPalettedStorageFix.Facing.Axis.X);
 
         private final ChunkPalettedStorageFix.Facing.Axis axis;
         private final ChunkPalettedStorageFix.Facing.Direction direction;
@@ -691,14 +691,14 @@ public class ChunkPalettedStorageFix extends DataFix {
         }
 
         public enum Axis {
-            field_15869,
-            field_15866,
-            field_15867;
+            X,
+            Y,
+            Z;
         }
 
         public enum Direction {
-            field_15873(1),
-            field_15870(-1);
+            POSITIVE(1),
+            NEGATIVE(-1);
 
             private final int offset;
 
@@ -757,9 +757,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                     j |= i;
                                     Dynamic<?> dynamic2 = this.getBlock(j);
                                     if ("minecraft:grass_block".equals(ChunkPalettedStorageFix.getName(dynamic2))) {
-                                        String string = ChunkPalettedStorageFix.getName(
-                                            this.getBlock(adjacentTo(j, ChunkPalettedStorageFix.Facing.field_15863))
-                                        );
+                                        String string = ChunkPalettedStorageFix.getName(this.getBlock(adjacentTo(j, ChunkPalettedStorageFix.Facing.UP)));
                                         if ("minecraft:snow".equals(string) || "minecraft:snow_layer".equals(string)) {
                                             this.setBlock(j, ChunkPalettedStorageFix.snowyGrass);
                                         }
@@ -771,9 +769,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                     k |= i;
                                     Dynamic<?> dynamic3 = this.getBlock(k);
                                     if ("minecraft:podzol".equals(ChunkPalettedStorageFix.getName(dynamic3))) {
-                                        String string2 = ChunkPalettedStorageFix.getName(
-                                            this.getBlock(adjacentTo(k, ChunkPalettedStorageFix.Facing.field_15863))
-                                        );
+                                        String string2 = ChunkPalettedStorageFix.getName(this.getBlock(adjacentTo(k, ChunkPalettedStorageFix.Facing.UP)));
                                         if ("minecraft:snow".equals(string2) || "minecraft:snow_layer".equals(string2)) {
                                             this.setBlock(k, ChunkPalettedStorageFix.podzol);
                                         }
@@ -825,7 +821,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                     if (ChunkPalettedStorageFix.getName(dynamic13).endsWith("_door")) {
                                         Dynamic<?> dynamic14 = this.getBlock(u);
                                         if ("lower".equals(ChunkPalettedStorageFix.getProperty(dynamic14, "half"))) {
-                                            int v = adjacentTo(u, ChunkPalettedStorageFix.Facing.field_15863);
+                                            int v = adjacentTo(u, ChunkPalettedStorageFix.Facing.UP);
                                             Dynamic<?> dynamic15 = this.getBlock(v);
                                             String string13 = ChunkPalettedStorageFix.getName(dynamic14);
                                             if (string13.equals(ChunkPalettedStorageFix.getName(dynamic15))) {
@@ -849,9 +845,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                     r |= i;
                                     Dynamic<?> dynamic10 = this.getBlock(r);
                                     if ("minecraft:carved_pumpkin".equals(ChunkPalettedStorageFix.getName(dynamic10))) {
-                                        String string7 = ChunkPalettedStorageFix.getName(
-                                            this.getBlock(adjacentTo(r, ChunkPalettedStorageFix.Facing.field_15858))
-                                        );
+                                        String string7 = ChunkPalettedStorageFix.getName(this.getBlock(adjacentTo(r, ChunkPalettedStorageFix.Facing.DOWN)));
                                         if ("minecraft:grass_block".equals(string7) || "minecraft:dirt".equals(string7)) {
                                             this.setBlock(r, ChunkPalettedStorageFix.pumpkin);
                                         }
@@ -863,9 +857,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                     l |= i;
                                     Dynamic<?> dynamic4 = this.getBlock(l);
                                     if ("minecraft:mycelium".equals(ChunkPalettedStorageFix.getName(dynamic4))) {
-                                        String string3 = ChunkPalettedStorageFix.getName(
-                                            this.getBlock(adjacentTo(l, ChunkPalettedStorageFix.Facing.field_15863))
-                                        );
+                                        String string3 = ChunkPalettedStorageFix.getName(this.getBlock(adjacentTo(l, ChunkPalettedStorageFix.Facing.UP)));
                                         if ("minecraft:snow".equals(string3) || "minecraft:snow_layer".equals(string3)) {
                                             this.setBlock(l, ChunkPalettedStorageFix.snowyMycelium);
                                         }
@@ -910,7 +902,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                     w |= i;
                                     Dynamic<?> dynamic16 = this.getBlock(w);
                                     if ("upper".equals(ChunkPalettedStorageFix.getProperty(dynamic16, "half"))) {
-                                        Dynamic<?> dynamic17 = this.getBlock(adjacentTo(w, ChunkPalettedStorageFix.Facing.field_15858));
+                                        Dynamic<?> dynamic17 = this.getBlock(adjacentTo(w, ChunkPalettedStorageFix.Facing.DOWN));
                                         String string18 = ChunkPalettedStorageFix.getName(dynamic17);
                                         if ("minecraft:sunflower".equals(string18)) {
                                             this.setBlock(w, ChunkPalettedStorageFix.sunflowerUpper);
@@ -964,13 +956,13 @@ public class ChunkPalettedStorageFix extends DataFix {
 
         public static int adjacentTo(int i, ChunkPalettedStorageFix.Facing facing) {
             switch (facing.getAxis()) {
-                case field_15869:
+                case X:
                     int j = (i & 15) + facing.getDirection().getOffset();
                     return j >= 0 && j <= 15 ? i & -16 | j : -1;
-                case field_15866:
+                case Y:
                     int k = (i >> 8) + facing.getDirection().getOffset();
                     return k >= 0 && k <= 255 ? i & 0xFF | k << 8 : -1;
-                case field_15867:
+                case Z:
                     int l = (i >> 4 & 15) + facing.getDirection().getOffset();
                     return l >= 0 && l <= 15 ? i & -241 | l << 4 : -1;
                 default:

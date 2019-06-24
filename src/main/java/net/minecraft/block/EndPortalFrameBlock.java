@@ -30,7 +30,7 @@ public class EndPortalFrameBlock extends Block {
 
     public EndPortalFrameBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(FACING, Direction.field_11043).with(EYE, false));
+        this.setDefaultState(this.stateFactory.getDefaultState().with(FACING, Direction.NORTH).with(EYE, false));
     }
 
     @Override
@@ -81,33 +81,33 @@ public class EndPortalFrameBlock extends Block {
                 .where(
                     '^',
                     CachedBlockPosition.matchesBlockState(
-                        BlockStatePredicate.forBlock(Blocks.field_10398)
+                        BlockStatePredicate.forBlock(Blocks.END_PORTAL_FRAME)
                             .with(EYE, Predicates.equalTo(true))
-                            .with(FACING, Predicates.equalTo(Direction.field_11035))
+                            .with(FACING, Predicates.equalTo(Direction.SOUTH))
                     )
                 )
                 .where(
                     '>',
                     CachedBlockPosition.matchesBlockState(
-                        BlockStatePredicate.forBlock(Blocks.field_10398)
+                        BlockStatePredicate.forBlock(Blocks.END_PORTAL_FRAME)
                             .with(EYE, Predicates.equalTo(true))
-                            .with(FACING, Predicates.equalTo(Direction.field_11039))
+                            .with(FACING, Predicates.equalTo(Direction.WEST))
                     )
                 )
                 .where(
                     'v',
                     CachedBlockPosition.matchesBlockState(
-                        BlockStatePredicate.forBlock(Blocks.field_10398)
+                        BlockStatePredicate.forBlock(Blocks.END_PORTAL_FRAME)
                             .with(EYE, Predicates.equalTo(true))
-                            .with(FACING, Predicates.equalTo(Direction.field_11043))
+                            .with(FACING, Predicates.equalTo(Direction.NORTH))
                     )
                 )
                 .where(
                     '<',
                     CachedBlockPosition.matchesBlockState(
-                        BlockStatePredicate.forBlock(Blocks.field_10398)
+                        BlockStatePredicate.forBlock(Blocks.END_PORTAL_FRAME)
                             .with(EYE, Predicates.equalTo(true))
-                            .with(FACING, Predicates.equalTo(Direction.field_11034))
+                            .with(FACING, Predicates.equalTo(Direction.EAST))
                     )
                 )
                 .build();

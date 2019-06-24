@@ -22,10 +22,8 @@ import org.apache.logging.log4j.Logger;
 
 public class DungeonFeature extends Feature<DefaultFeatureConfig> {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final EntityType<?>[] MOB_SPAWNER_ENTITIES = new EntityType[]{
-        EntityType.field_6137, EntityType.field_6051, EntityType.field_6051, EntityType.field_6079
-    };
-    private static final BlockState AIR = Blocks.field_10543.getDefaultState();
+    private static final EntityType<?>[] MOB_SPAWNER_ENTITIES = new EntityType[]{EntityType.SKELETON, EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.SPIDER};
+    private static final BlockState AIR = Blocks.CAVE_AIR.getDefaultState();
 
     public DungeonFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> function) {
         super(function);
@@ -76,16 +74,16 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                     for (int x = p; x <= q; x++) {
                         BlockPos blockPos3 = blockPos.add(v, w, x);
                         if (v != k && w != -1 && x != p && v != l && w != 4 && x != q) {
-                            if (iWorld.getBlockState(blockPos3).getBlock() != Blocks.field_10034) {
+                            if (iWorld.getBlockState(blockPos3).getBlock() != Blocks.CHEST) {
                                 iWorld.setBlockState(blockPos3, AIR, 2);
                             }
                         } else if (blockPos3.getY() >= 0 && !iWorld.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
                             iWorld.setBlockState(blockPos3, AIR, 2);
-                        } else if (iWorld.getBlockState(blockPos3).getMaterial().isSolid() && iWorld.getBlockState(blockPos3).getBlock() != Blocks.field_10034) {
+                        } else if (iWorld.getBlockState(blockPos3).getMaterial().isSolid() && iWorld.getBlockState(blockPos3).getBlock() != Blocks.CHEST) {
                             if (w == -1 && random.nextInt(4) != 0) {
-                                iWorld.setBlockState(blockPos3, Blocks.field_9989.getDefaultState(), 2);
+                                iWorld.setBlockState(blockPos3, Blocks.MOSSY_COBBLESTONE.getDefaultState(), 2);
                             } else {
-                                iWorld.setBlockState(blockPos3, Blocks.field_10445.getDefaultState(), 2);
+                                iWorld.setBlockState(blockPos3, Blocks.COBBLESTONE.getDefaultState(), 2);
                             }
                         }
                     }
@@ -101,22 +99,22 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                     if (iWorld.isAir(blockPos4)) {
                         int db = 0;
 
-                        for (Direction direction : Direction.Type.field_11062) {
+                        for (Direction direction : Direction.Type.HORIZONTAL) {
                             if (iWorld.getBlockState(blockPos4.offset(direction)).getMaterial().isSolid()) {
                                 db++;
                             }
                         }
 
                         if (db == 1) {
-                            iWorld.setBlockState(blockPos4, StructurePiece.method_14916(iWorld, blockPos4, Blocks.field_10034.getDefaultState()), 2);
-                            LootableContainerBlockEntity.setLootTable(iWorld, random, blockPos4, LootTables.field_356);
+                            iWorld.setBlockState(blockPos4, StructurePiece.method_14916(iWorld, blockPos4, Blocks.CHEST.getDefaultState()), 2);
+                            LootableContainerBlockEntity.setLootTable(iWorld, random, blockPos4, LootTables.SIMPLE_DUNGEON_CHEST);
                             break;
                         }
                     }
                 }
             }
 
-            iWorld.setBlockState(blockPos, Blocks.field_10260.getDefaultState(), 2);
+            iWorld.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), 2);
             BlockEntity blockEntity = iWorld.getBlockEntity(blockPos);
             if (blockEntity instanceof MobSpawnerBlockEntity) {
                 ((MobSpawnerBlockEntity)blockEntity).getLogic().setEntityId(this.getMobSpawnerEntity(random));

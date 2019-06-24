@@ -91,7 +91,7 @@ public class TextureFont implements Font {
         @Override
         public Font load(ResourceManager resourceManager) {
             try (Resource resource = resourceManager.getResource(this.filename)) {
-                NativeImage nativeImage = NativeImage.fromInputStream(NativeImage.Format.field_4997, resource.getInputStream());
+                NativeImage nativeImage = NativeImage.fromInputStream(NativeImage.Format.RGBA, resource.getInputStream());
                 int i = nativeImage.getWidth();
                 int j = nativeImage.getHeight();
                 int k = i / this.chars.get(0).length();

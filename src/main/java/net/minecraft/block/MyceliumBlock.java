@@ -18,7 +18,7 @@ public class MyceliumBlock extends SpreadableBlock {
         super.randomDisplayTick(blockState, world, blockPos, random);
         if (random.nextInt(10) == 0) {
             world.addParticle(
-                ParticleTypes.field_11219, blockPos.getX() + random.nextFloat(), blockPos.getY() + 1.1F, blockPos.getZ() + random.nextFloat(), 0.0, 0.0, 0.0
+                ParticleTypes.MYCELIUM, blockPos.getX() + random.nextFloat(), blockPos.getY() + 1.1F, blockPos.getZ() + random.nextFloat(), 0.0, 0.0, 0.0
             );
         }
     }

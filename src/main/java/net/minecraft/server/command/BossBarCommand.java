@@ -65,9 +65,9 @@ public class BossBarCommand {
                 .then(
                     CommandManager.literal("add")
                         .then(
-                            CommandManager.argument("id", IdentifierArgumentType.create())
+                            CommandManager.argument("id", IdentifierArgumentType.identifier())
                                 .then(
-                                    CommandManager.argument("name", TextArgumentType.create())
+                                    CommandManager.argument("name", TextArgumentType.text())
                                         .executes(
                                             commandContext -> addBossBar(
                                                 commandContext.getSource(),
@@ -81,7 +81,7 @@ public class BossBarCommand {
                 .then(
                     CommandManager.literal("remove")
                         .then(
-                            CommandManager.argument("id", IdentifierArgumentType.create())
+                            CommandManager.argument("id", IdentifierArgumentType.identifier())
                                 .suggests(suggestionProvider)
                                 .executes(commandContext -> removeBossBar(commandContext.getSource(), createBossBar(commandContext)))
                         )
@@ -90,12 +90,12 @@ public class BossBarCommand {
                 .then(
                     CommandManager.literal("set")
                         .then(
-                            CommandManager.argument("id", IdentifierArgumentType.create())
+                            CommandManager.argument("id", IdentifierArgumentType.identifier())
                                 .suggests(suggestionProvider)
                                 .then(
                                     CommandManager.literal("name")
                                         .then(
-                                            CommandManager.argument("name", TextArgumentType.create())
+                                            CommandManager.argument("name", TextArgumentType.text())
                                                 .executes(
                                                     commandContext -> setName(
                                                         commandContext.getSource(),
@@ -110,57 +110,43 @@ public class BossBarCommand {
                                         .then(
                                             CommandManager.literal("pink")
                                                 .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Color.field_5788
-                                                    )
+                                                    commandContext -> setColor(commandContext.getSource(), createBossBar(commandContext), BossBar.Color.PINK)
                                                 )
                                         )
                                         .then(
                                             CommandManager.literal("blue")
                                                 .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Color.field_5780
-                                                    )
+                                                    commandContext -> setColor(commandContext.getSource(), createBossBar(commandContext), BossBar.Color.BLUE)
                                                 )
                                         )
                                         .then(
                                             CommandManager.literal("red")
                                                 .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Color.field_5784
-                                                    )
+                                                    commandContext -> setColor(commandContext.getSource(), createBossBar(commandContext), BossBar.Color.RED)
                                                 )
                                         )
                                         .then(
                                             CommandManager.literal("green")
                                                 .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Color.field_5785
-                                                    )
+                                                    commandContext -> setColor(commandContext.getSource(), createBossBar(commandContext), BossBar.Color.GREEN)
                                                 )
                                         )
                                         .then(
                                             CommandManager.literal("yellow")
                                                 .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Color.field_5782
-                                                    )
+                                                    commandContext -> setColor(commandContext.getSource(), createBossBar(commandContext), BossBar.Color.YELLOW)
                                                 )
                                         )
                                         .then(
                                             CommandManager.literal("purple")
                                                 .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Color.field_5783
-                                                    )
+                                                    commandContext -> setColor(commandContext.getSource(), createBossBar(commandContext), BossBar.Color.PURPLE)
                                                 )
                                         )
                                         .then(
                                             CommandManager.literal("white")
                                                 .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Color.field_5786
-                                                    )
+                                                    commandContext -> setColor(commandContext.getSource(), createBossBar(commandContext), BossBar.Color.WHITE)
                                                 )
                                         )
                                 )
@@ -170,7 +156,7 @@ public class BossBarCommand {
                                             CommandManager.literal("progress")
                                                 .executes(
                                                     commandContext -> setStyle(
-                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Style.field_5795
+                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Style.PROGRESS
                                                     )
                                                 )
                                         )
@@ -178,7 +164,7 @@ public class BossBarCommand {
                                             CommandManager.literal("notched_6")
                                                 .executes(
                                                     commandContext -> setStyle(
-                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Style.field_5796
+                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Style.NOTCHED_6
                                                     )
                                                 )
                                         )
@@ -186,7 +172,7 @@ public class BossBarCommand {
                                             CommandManager.literal("notched_10")
                                                 .executes(
                                                     commandContext -> setStyle(
-                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Style.field_5791
+                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Style.NOTCHED_10
                                                     )
                                                 )
                                         )
@@ -194,7 +180,7 @@ public class BossBarCommand {
                                             CommandManager.literal("notched_12")
                                                 .executes(
                                                     commandContext -> setStyle(
-                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Style.field_5793
+                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Style.NOTCHED_12
                                                     )
                                                 )
                                         )
@@ -202,7 +188,7 @@ public class BossBarCommand {
                                             CommandManager.literal("notched_20")
                                                 .executes(
                                                     commandContext -> setStyle(
-                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Style.field_5790
+                                                        commandContext.getSource(), createBossBar(commandContext), BossBar.Style.NOTCHED_20
                                                     )
                                                 )
                                         )
@@ -267,7 +253,7 @@ public class BossBarCommand {
                 .then(
                     CommandManager.literal("get")
                         .then(
-                            CommandManager.argument("id", IdentifierArgumentType.create())
+                            CommandManager.argument("id", IdentifierArgumentType.identifier())
                                 .suggests(suggestionProvider)
                                 .then(
                                     CommandManager.literal("value")

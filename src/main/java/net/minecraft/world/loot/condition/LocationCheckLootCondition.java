@@ -17,7 +17,7 @@ public class LocationCheckLootCondition implements LootCondition {
     }
 
     public boolean method_881(LootContext lootContext) {
-        BlockPos blockPos = lootContext.get(LootContextParameters.field_1232);
+        BlockPos blockPos = lootContext.get(LootContextParameters.POSITION);
         return blockPos != null && this.predicate.test(lootContext.getWorld(), blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 

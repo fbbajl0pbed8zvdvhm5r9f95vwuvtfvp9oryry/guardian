@@ -25,7 +25,7 @@ public class NoteBlock extends Block {
 
     public NoteBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(INSTRUMENT, Instrument.field_12648).with(NOTE, 0).with(POWERED, false));
+        this.setDefaultState(this.stateFactory.getDefaultState().with(INSTRUMENT, Instrument.HARP).with(NOTE, 0).with(POWERED, false));
     }
 
     @Override
@@ -38,7 +38,7 @@ public class NoteBlock extends Block {
     public BlockState getStateForNeighborUpdate(
         BlockState blockState, Direction direction, BlockState blockState2, IWorld iWorld, BlockPos blockPos, BlockPos blockPos2
     ) {
-        return direction == Direction.field_11033
+        return direction == Direction.DOWN
             ? blockState.with(INSTRUMENT, Instrument.fromBlockState(blockState2))
             : super.getStateForNeighborUpdate(blockState, direction, blockState2, iWorld, blockPos, blockPos2);
     }
@@ -70,7 +70,7 @@ public class NoteBlock extends Block {
         blockState = blockState.cycle(NOTE);
         world.setBlockState(blockPos, blockState, 3);
         this.playNote(world, blockPos);
-        playerEntity.incrementStat(Stats.field_15393);
+        playerEntity.incrementStat(Stats.TUNE_NOTEBLOCK);
         return true;
     }
 
@@ -78,7 +78,7 @@ public class NoteBlock extends Block {
     public void onBlockBreakStart(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity) {
         if (!world.isClient) {
             this.playNote(world, blockPos);
-            playerEntity.incrementStat(Stats.field_15385);
+            playerEntity.incrementStat(Stats.PLAY_NOTEBLOCK);
         }
     }
 
@@ -86,8 +86,8 @@ public class NoteBlock extends Block {
     public boolean onBlockAction(BlockState blockState, World world, BlockPos blockPos, int i, int j) {
         int k = blockState.get(NOTE);
         float f = (float)Math.pow(2.0, (k - 12) / 12.0);
-        world.playSound(null, blockPos, blockState.get(INSTRUMENT).getSound(), SoundCategory.field_15247, 3.0F, f);
-        world.addParticle(ParticleTypes.field_11224, blockPos.getX() + 0.5, blockPos.getY() + 1.2, blockPos.getZ() + 0.5, k / 24.0, 0.0, 0.0);
+        world.playSound(null, blockPos, blockState.get(INSTRUMENT).getSound(), SoundCategory.RECORDS, 3.0F, f);
+        world.addParticle(ParticleTypes.NOTE, blockPos.getX() + 0.5, blockPos.getY() + 1.2, blockPos.getZ() + 0.5, k / 24.0, 0.0, 0.0);
         return true;
     }
 

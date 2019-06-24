@@ -36,7 +36,7 @@ public class CompositeTask<E extends LivingEntity> extends Task<E> {
     protected boolean shouldKeepRunning(ServerWorld serverWorld, E livingEntity, long l) {
         return this.tasks
             .stream()
-            .filter(task -> task.getStatus() == Task.Status.field_18338)
+            .filter(task -> task.getStatus() == Task.Status.RUNNING)
             .anyMatch(task -> task.shouldKeepRunning(serverWorld, livingEntity, l));
     }
 
@@ -53,24 +53,24 @@ public class CompositeTask<E extends LivingEntity> extends Task<E> {
 
     @Override
     protected void keepRunning(ServerWorld serverWorld, E livingEntity, long l) {
-        this.tasks.stream().filter(task -> task.getStatus() == Task.Status.field_18338).forEach(task -> task.tick(serverWorld, livingEntity, l));
+        this.tasks.stream().filter(task -> task.getStatus() == Task.Status.RUNNING).forEach(task -> task.tick(serverWorld, livingEntity, l));
     }
 
     @Override
     protected void finishRunning(ServerWorld serverWorld, E livingEntity, long l) {
-        this.tasks.stream().filter(task -> task.getStatus() == Task.Status.field_18338).forEach(task -> task.stop(serverWorld, livingEntity, l));
+        this.tasks.stream().filter(task -> task.getStatus() == Task.Status.RUNNING).forEach(task -> task.stop(serverWorld, livingEntity, l));
         this.memoriesToForgetWhenStopped.forEach(livingEntity.getBrain()::forget);
     }
 
     @Override
     public String toString() {
-        Set<? extends Task<? super E>> set = this.tasks.stream().filter(task -> task.getStatus() == Task.Status.field_18338).collect(Collectors.toSet());
+        Set<? extends Task<? super E>> set = this.tasks.stream().filter(task -> task.getStatus() == Task.Status.RUNNING).collect(Collectors.toSet());
         return "(" + this.getClass().getSimpleName() + "): " + set;
     }
 
     enum Order {
-        field_18348(weightedList -> {}),
-        field_18349(WeightedList::shuffle);
+        ORDERED(weightedList -> {}),
+        SHUFFLED(WeightedList::shuffle);
 
         private final Consumer<WeightedList<?>> consumer;
 
@@ -84,11 +84,11 @@ public class CompositeTask<E extends LivingEntity> extends Task<E> {
     }
 
     enum RunMode {
-        RUN_ALL {
+        RUN_ONE {
             @Override
             public <E extends LivingEntity> void method_19559(WeightedList<Task<? super E>> weightedList, ServerWorld serverWorld, E livingEntity, long l) {
                 weightedList.stream()
-                    .filter(task -> task.getStatus() == Task.Status.field_18337)
+                    .filter(task -> task.getStatus() == Task.Status.STOPPED)
                     .filter(task -> task.tryStarting(serverWorld, livingEntity, l))
                     .findFirst();
             }
@@ -96,9 +96,7 @@ public class CompositeTask<E extends LivingEntity> extends Task<E> {
         TRY_ALL {
             @Override
             public <E extends LivingEntity> void method_19559(WeightedList<Task<? super E>> weightedList, ServerWorld serverWorld, E livingEntity, long l) {
-                weightedList.stream()
-                    .filter(task -> task.getStatus() == Task.Status.field_18337)
-                    .forEach(task -> task.tryStarting(serverWorld, livingEntity, l));
+                weightedList.stream().filter(task -> task.getStatus() == Task.Status.STOPPED).forEach(task -> task.tryStarting(serverWorld, livingEntity, l));
             }
         };
 

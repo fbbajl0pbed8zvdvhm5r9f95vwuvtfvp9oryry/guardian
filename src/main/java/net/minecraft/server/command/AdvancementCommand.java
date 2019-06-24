@@ -31,7 +31,7 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("only")
                                         .then(
-                                            CommandManager.argument("advancement", IdentifierArgumentType.create())
+                                            CommandManager.argument("advancement", IdentifierArgumentType.identifier())
                                                 .suggests(SUGGESTION_PROVIDER)
                                                 .executes(
                                                     commandContext -> executeAdvancement(
@@ -40,7 +40,7 @@ public class AdvancementCommand {
                                                         AdvancementCommand.Operation.GRANT,
                                                         select(
                                                             IdentifierArgumentType.getAdvancementArgument(commandContext, "advancement"),
-                                                            AdvancementCommand.Selection.field_13464
+                                                            AdvancementCommand.Selection.ONLY
                                                         )
                                                     )
                                                 )
@@ -69,7 +69,7 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("from")
                                         .then(
-                                            CommandManager.argument("advancement", IdentifierArgumentType.create())
+                                            CommandManager.argument("advancement", IdentifierArgumentType.identifier())
                                                 .suggests(SUGGESTION_PROVIDER)
                                                 .executes(
                                                     commandContext -> executeAdvancement(
@@ -78,7 +78,7 @@ public class AdvancementCommand {
                                                         AdvancementCommand.Operation.GRANT,
                                                         select(
                                                             IdentifierArgumentType.getAdvancementArgument(commandContext, "advancement"),
-                                                            AdvancementCommand.Selection.field_13458
+                                                            AdvancementCommand.Selection.FROM
                                                         )
                                                     )
                                                 )
@@ -87,7 +87,7 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("until")
                                         .then(
-                                            CommandManager.argument("advancement", IdentifierArgumentType.create())
+                                            CommandManager.argument("advancement", IdentifierArgumentType.identifier())
                                                 .suggests(SUGGESTION_PROVIDER)
                                                 .executes(
                                                     commandContext -> executeAdvancement(
@@ -96,7 +96,7 @@ public class AdvancementCommand {
                                                         AdvancementCommand.Operation.GRANT,
                                                         select(
                                                             IdentifierArgumentType.getAdvancementArgument(commandContext, "advancement"),
-                                                            AdvancementCommand.Selection.field_13465
+                                                            AdvancementCommand.Selection.UNTIL
                                                         )
                                                     )
                                                 )
@@ -105,7 +105,7 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("through")
                                         .then(
-                                            CommandManager.argument("advancement", IdentifierArgumentType.create())
+                                            CommandManager.argument("advancement", IdentifierArgumentType.identifier())
                                                 .suggests(SUGGESTION_PROVIDER)
                                                 .executes(
                                                     commandContext -> executeAdvancement(
@@ -114,7 +114,7 @@ public class AdvancementCommand {
                                                         AdvancementCommand.Operation.GRANT,
                                                         select(
                                                             IdentifierArgumentType.getAdvancementArgument(commandContext, "advancement"),
-                                                            AdvancementCommand.Selection.field_13462
+                                                            AdvancementCommand.Selection.THROUGH
                                                         )
                                                     )
                                                 )
@@ -140,7 +140,7 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("only")
                                         .then(
-                                            CommandManager.argument("advancement", IdentifierArgumentType.create())
+                                            CommandManager.argument("advancement", IdentifierArgumentType.identifier())
                                                 .suggests(SUGGESTION_PROVIDER)
                                                 .executes(
                                                     commandContext -> executeAdvancement(
@@ -149,7 +149,7 @@ public class AdvancementCommand {
                                                         AdvancementCommand.Operation.REVOKE,
                                                         select(
                                                             IdentifierArgumentType.getAdvancementArgument(commandContext, "advancement"),
-                                                            AdvancementCommand.Selection.field_13464
+                                                            AdvancementCommand.Selection.ONLY
                                                         )
                                                     )
                                                 )
@@ -178,7 +178,7 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("from")
                                         .then(
-                                            CommandManager.argument("advancement", IdentifierArgumentType.create())
+                                            CommandManager.argument("advancement", IdentifierArgumentType.identifier())
                                                 .suggests(SUGGESTION_PROVIDER)
                                                 .executes(
                                                     commandContext -> executeAdvancement(
@@ -187,7 +187,7 @@ public class AdvancementCommand {
                                                         AdvancementCommand.Operation.REVOKE,
                                                         select(
                                                             IdentifierArgumentType.getAdvancementArgument(commandContext, "advancement"),
-                                                            AdvancementCommand.Selection.field_13458
+                                                            AdvancementCommand.Selection.FROM
                                                         )
                                                     )
                                                 )
@@ -196,7 +196,7 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("until")
                                         .then(
-                                            CommandManager.argument("advancement", IdentifierArgumentType.create())
+                                            CommandManager.argument("advancement", IdentifierArgumentType.identifier())
                                                 .suggests(SUGGESTION_PROVIDER)
                                                 .executes(
                                                     commandContext -> executeAdvancement(
@@ -205,7 +205,7 @@ public class AdvancementCommand {
                                                         AdvancementCommand.Operation.REVOKE,
                                                         select(
                                                             IdentifierArgumentType.getAdvancementArgument(commandContext, "advancement"),
-                                                            AdvancementCommand.Selection.field_13465
+                                                            AdvancementCommand.Selection.UNTIL
                                                         )
                                                     )
                                                 )
@@ -214,7 +214,7 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("through")
                                         .then(
-                                            CommandManager.argument("advancement", IdentifierArgumentType.create())
+                                            CommandManager.argument("advancement", IdentifierArgumentType.identifier())
                                                 .suggests(SUGGESTION_PROVIDER)
                                                 .executes(
                                                     commandContext -> executeAdvancement(
@@ -223,7 +223,7 @@ public class AdvancementCommand {
                                                         AdvancementCommand.Operation.REVOKE,
                                                         select(
                                                             IdentifierArgumentType.getAdvancementArgument(commandContext, "advancement"),
-                                                            AdvancementCommand.Selection.field_13462
+                                                            AdvancementCommand.Selection.THROUGH
                                                         )
                                                     )
                                                 )
@@ -467,11 +467,11 @@ public class AdvancementCommand {
     }
 
     enum Selection {
-        field_13464(false, false),
-        field_13462(true, true),
-        field_13458(false, true),
-        field_13465(true, false),
-        field_13461(true, true);
+        ONLY(false, false),
+        THROUGH(true, true),
+        FROM(false, true),
+        UNTIL(true, false),
+        EVERYTHING(true, true);
 
         private final boolean before;
         private final boolean after;

@@ -41,7 +41,7 @@ public class FenceBlock extends HorizontalConnectedBlock {
 
     public boolean canConnect(BlockState blockState, boolean bl, Direction direction) {
         Block block = blockState.getBlock();
-        boolean bl2 = block.matches(BlockTags.field_16584) && blockState.getMaterial() == this.material;
+        boolean bl2 = block.matches(BlockTags.FENCES) && blockState.getMaterial() == this.material;
         boolean bl3 = block instanceof FenceGateBlock && FenceGateBlock.canWallConnect(blockState, direction);
         return !canConnect(block) && bl || bl2 || bl3;
     }
@@ -53,7 +53,7 @@ public class FenceBlock extends HorizontalConnectedBlock {
         }
 
         ItemStack itemStack = playerEntity.getStackInHand(hand);
-        return itemStack.getItem() == Items.field_8719 || itemStack.isEmpty();
+        return itemStack.getItem() == Items.LEAD || itemStack.isEmpty();
     }
 
     @Override
@@ -70,10 +70,10 @@ public class FenceBlock extends HorizontalConnectedBlock {
         BlockState blockState3 = blockView.getBlockState(blockPos4);
         BlockState blockState4 = blockView.getBlockState(blockPos5);
         return super.getPlacementState(itemPlacementContext)
-            .with(NORTH, this.canConnect(blockState, Block.isSolidFullSquare(blockState, blockView, blockPos2, Direction.field_11035), Direction.field_11035))
-            .with(EAST, this.canConnect(blockState2, Block.isSolidFullSquare(blockState2, blockView, blockPos3, Direction.field_11039), Direction.field_11039))
-            .with(SOUTH, this.canConnect(blockState3, Block.isSolidFullSquare(blockState3, blockView, blockPos4, Direction.field_11043), Direction.field_11043))
-            .with(WEST, this.canConnect(blockState4, Block.isSolidFullSquare(blockState4, blockView, blockPos5, Direction.field_11034), Direction.field_11034))
+            .with(NORTH, this.canConnect(blockState, Block.isSolidFullSquare(blockState, blockView, blockPos2, Direction.SOUTH), Direction.SOUTH))
+            .with(EAST, this.canConnect(blockState2, Block.isSolidFullSquare(blockState2, blockView, blockPos3, Direction.WEST), Direction.WEST))
+            .with(SOUTH, this.canConnect(blockState3, Block.isSolidFullSquare(blockState3, blockView, blockPos4, Direction.NORTH), Direction.NORTH))
+            .with(WEST, this.canConnect(blockState4, Block.isSolidFullSquare(blockState4, blockView, blockPos5, Direction.EAST), Direction.EAST))
             .with(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
 
@@ -85,7 +85,7 @@ public class FenceBlock extends HorizontalConnectedBlock {
             iWorld.getFluidTickScheduler().schedule(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(iWorld));
         }
 
-        return direction.getAxis().getType() == Direction.Type.field_11062
+        return direction.getAxis().getType() == Direction.Type.HORIZONTAL
             ? blockState.with(
                 FACING_PROPERTIES.get(direction),
                 this.canConnect(blockState2, Block.isSolidFullSquare(blockState2, iWorld, blockPos2, direction.getOpposite()), direction.getOpposite())

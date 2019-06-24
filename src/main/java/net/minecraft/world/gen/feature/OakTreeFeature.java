@@ -16,8 +16,8 @@ import net.minecraft.world.ModifiableTestableWorld;
 import net.minecraft.world.ModifiableWorld;
 
 public class OakTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
-    private static final BlockState LOG = Blocks.field_10431.getDefaultState();
-    private static final BlockState LEAVES = Blocks.field_10503.getDefaultState();
+    private static final BlockState LOG = Blocks.OAK_LOG.getDefaultState();
+    private static final BlockState LEAVES = Blocks.OAK_LEAVES.getDefaultState();
     protected final int height;
     private final boolean hasVinesAndCocoa;
     private final BlockState log;
@@ -154,7 +154,7 @@ public class OakTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
 
                     if (random.nextInt(5) == 0 && i > 5) {
                         for (int cb = 0; cb < 2; cb++) {
-                            for (Direction direction : Direction.Type.field_11062) {
+                            for (Direction direction : Direction.Type.HORIZONTAL) {
                                 if (random.nextInt(4 - cb) == 0) {
                                     Direction direction2 = direction.getOpposite();
                                     this.makeCocoa(
@@ -183,11 +183,11 @@ public class OakTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
     }
 
     private void makeCocoa(ModifiableWorld modifiableWorld, int i, BlockPos blockPos, Direction direction) {
-        this.setBlockState(modifiableWorld, blockPos, Blocks.field_10302.getDefaultState().with(CocoaBlock.AGE, i).with(CocoaBlock.FACING, direction));
+        this.setBlockState(modifiableWorld, blockPos, Blocks.COCOA.getDefaultState().with(CocoaBlock.AGE, i).with(CocoaBlock.FACING, direction));
     }
 
     private void makeVine(ModifiableWorld modifiableWorld, BlockPos blockPos, BooleanProperty booleanProperty) {
-        this.setBlockState(modifiableWorld, blockPos, Blocks.field_10597.getDefaultState().with(booleanProperty, true));
+        this.setBlockState(modifiableWorld, blockPos, Blocks.VINE.getDefaultState().with(booleanProperty, true));
     }
 
     private void makeVineColumn(ModifiableTestableWorld modifiableTestableWorld, BlockPos blockPos, BooleanProperty booleanProperty) {

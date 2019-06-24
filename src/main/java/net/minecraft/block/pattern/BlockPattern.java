@@ -173,13 +173,13 @@ public class BlockPattern {
             double f = this.getFrontTopLeft().getY() + 1 - d * this.getHeight();
             double g;
             double h;
-            if (direction3 == Direction.field_11043) {
+            if (direction3 == Direction.NORTH) {
                 g = blockPos.getX() + 0.5;
                 h = this.getFrontTopLeft().getZ() + 1 - (1.0 - e) * this.getWidth();
-            } else if (direction3 == Direction.field_11035) {
+            } else if (direction3 == Direction.SOUTH) {
                 g = blockPos.getX() + 0.5;
                 h = this.getFrontTopLeft().getZ() + (1.0 - e) * this.getWidth();
-            } else if (direction3 == Direction.field_11039) {
+            } else if (direction3 == Direction.WEST) {
                 g = this.getFrontTopLeft().getX() + 1 - (1.0 - e) * this.getWidth();
                 h = blockPos.getZ() + 0.5;
             } else {

@@ -68,7 +68,7 @@ public class TeamCommand {
                     CommandManager.literal("list")
                         .executes(commandContext -> executeListTeams(commandContext.getSource()))
                         .then(
-                            CommandManager.argument("team", TeamArgumentType.create())
+                            CommandManager.argument("team", TeamArgumentType.team())
                                 .executes(commandContext -> executeListMembers(commandContext.getSource(), TeamArgumentType.getTeam(commandContext, "team")))
                         )
                 )
@@ -78,7 +78,7 @@ public class TeamCommand {
                             CommandManager.argument("team", StringArgumentType.word())
                                 .executes(commandContext -> executeAdd(commandContext.getSource(), StringArgumentType.getString(commandContext, "team")))
                                 .then(
-                                    CommandManager.argument("displayName", TextArgumentType.create())
+                                    CommandManager.argument("displayName", TextArgumentType.text())
                                         .executes(
                                             commandContext -> executeAdd(
                                                 commandContext.getSource(),
@@ -92,21 +92,21 @@ public class TeamCommand {
                 .then(
                     CommandManager.literal("remove")
                         .then(
-                            CommandManager.argument("team", TeamArgumentType.create())
+                            CommandManager.argument("team", TeamArgumentType.team())
                                 .executes(commandContext -> executeRemove(commandContext.getSource(), TeamArgumentType.getTeam(commandContext, "team")))
                         )
                 )
                 .then(
                     CommandManager.literal("empty")
                         .then(
-                            CommandManager.argument("team", TeamArgumentType.create())
+                            CommandManager.argument("team", TeamArgumentType.team())
                                 .executes(commandContext -> executeEmpty(commandContext.getSource(), TeamArgumentType.getTeam(commandContext, "team")))
                         )
                 )
                 .then(
                     CommandManager.literal("join")
                         .then(
-                            CommandManager.argument("team", TeamArgumentType.create())
+                            CommandManager.argument("team", TeamArgumentType.team())
                                 .executes(
                                     commandContext -> executeJoin(
                                         commandContext.getSource(),
@@ -142,11 +142,11 @@ public class TeamCommand {
                 .then(
                     CommandManager.literal("modify")
                         .then(
-                            CommandManager.argument("team", TeamArgumentType.create())
+                            CommandManager.argument("team", TeamArgumentType.team())
                                 .then(
                                     CommandManager.literal("displayName")
                                         .then(
-                                            CommandManager.argument("displayName", TextArgumentType.create())
+                                            CommandManager.argument("displayName", TextArgumentType.text())
                                                 .executes(
                                                     commandContext -> executeModifyDisplayName(
                                                         commandContext.getSource(),
@@ -159,7 +159,7 @@ public class TeamCommand {
                                 .then(
                                     CommandManager.literal("color")
                                         .then(
-                                            CommandManager.argument("value", ColorArgumentType.create())
+                                            CommandManager.argument("value", ColorArgumentType.color())
                                                 .executes(
                                                     commandContext -> executeModifyColor(
                                                         commandContext.getSource(),
@@ -203,7 +203,7 @@ public class TeamCommand {
                                                     commandContext -> executeModifyNametagVisibility(
                                                         commandContext.getSource(),
                                                         TeamArgumentType.getTeam(commandContext, "team"),
-                                                        AbstractTeam.VisibilityRule.field_1443
+                                                        AbstractTeam.VisibilityRule.NEVER
                                                     )
                                                 )
                                         )
@@ -213,7 +213,7 @@ public class TeamCommand {
                                                     commandContext -> executeModifyNametagVisibility(
                                                         commandContext.getSource(),
                                                         TeamArgumentType.getTeam(commandContext, "team"),
-                                                        AbstractTeam.VisibilityRule.field_1444
+                                                        AbstractTeam.VisibilityRule.HIDE_FOR_OTHER_TEAMS
                                                     )
                                                 )
                                         )
@@ -223,7 +223,7 @@ public class TeamCommand {
                                                     commandContext -> executeModifyNametagVisibility(
                                                         commandContext.getSource(),
                                                         TeamArgumentType.getTeam(commandContext, "team"),
-                                                        AbstractTeam.VisibilityRule.field_1446
+                                                        AbstractTeam.VisibilityRule.HIDE_FOR_OWN_TEAM
                                                     )
                                                 )
                                         )
@@ -233,7 +233,7 @@ public class TeamCommand {
                                                     commandContext -> executeModifyNametagVisibility(
                                                         commandContext.getSource(),
                                                         TeamArgumentType.getTeam(commandContext, "team"),
-                                                        AbstractTeam.VisibilityRule.field_1442
+                                                        AbstractTeam.VisibilityRule.ALWAYS
                                                     )
                                                 )
                                         )
@@ -246,7 +246,7 @@ public class TeamCommand {
                                                     commandContext -> executeModifyDeathMessageVisibility(
                                                         commandContext.getSource(),
                                                         TeamArgumentType.getTeam(commandContext, "team"),
-                                                        AbstractTeam.VisibilityRule.field_1443
+                                                        AbstractTeam.VisibilityRule.NEVER
                                                     )
                                                 )
                                         )
@@ -256,7 +256,7 @@ public class TeamCommand {
                                                     commandContext -> executeModifyDeathMessageVisibility(
                                                         commandContext.getSource(),
                                                         TeamArgumentType.getTeam(commandContext, "team"),
-                                                        AbstractTeam.VisibilityRule.field_1444
+                                                        AbstractTeam.VisibilityRule.HIDE_FOR_OTHER_TEAMS
                                                     )
                                                 )
                                         )
@@ -266,7 +266,7 @@ public class TeamCommand {
                                                     commandContext -> executeModifyDeathMessageVisibility(
                                                         commandContext.getSource(),
                                                         TeamArgumentType.getTeam(commandContext, "team"),
-                                                        AbstractTeam.VisibilityRule.field_1446
+                                                        AbstractTeam.VisibilityRule.HIDE_FOR_OWN_TEAM
                                                     )
                                                 )
                                         )
@@ -276,7 +276,7 @@ public class TeamCommand {
                                                     commandContext -> executeModifyDeathMessageVisibility(
                                                         commandContext.getSource(),
                                                         TeamArgumentType.getTeam(commandContext, "team"),
-                                                        AbstractTeam.VisibilityRule.field_1442
+                                                        AbstractTeam.VisibilityRule.ALWAYS
                                                     )
                                                 )
                                         )
@@ -289,7 +289,7 @@ public class TeamCommand {
                                                     commandContext -> executeModifyCollisionRule(
                                                         commandContext.getSource(),
                                                         TeamArgumentType.getTeam(commandContext, "team"),
-                                                        AbstractTeam.CollisionRule.field_1435
+                                                        AbstractTeam.CollisionRule.NEVER
                                                     )
                                                 )
                                         )
@@ -299,7 +299,7 @@ public class TeamCommand {
                                                     commandContext -> executeModifyCollisionRule(
                                                         commandContext.getSource(),
                                                         TeamArgumentType.getTeam(commandContext, "team"),
-                                                        AbstractTeam.CollisionRule.field_1440
+                                                        AbstractTeam.CollisionRule.PUSH_OWN_TEAM
                                                     )
                                                 )
                                         )
@@ -309,7 +309,7 @@ public class TeamCommand {
                                                     commandContext -> executeModifyCollisionRule(
                                                         commandContext.getSource(),
                                                         TeamArgumentType.getTeam(commandContext, "team"),
-                                                        AbstractTeam.CollisionRule.field_1434
+                                                        AbstractTeam.CollisionRule.PUSH_OTHER_TEAMS
                                                     )
                                                 )
                                         )
@@ -319,7 +319,7 @@ public class TeamCommand {
                                                     commandContext -> executeModifyCollisionRule(
                                                         commandContext.getSource(),
                                                         TeamArgumentType.getTeam(commandContext, "team"),
-                                                        AbstractTeam.CollisionRule.field_1437
+                                                        AbstractTeam.CollisionRule.ALWAYS
                                                     )
                                                 )
                                         )
@@ -327,7 +327,7 @@ public class TeamCommand {
                                 .then(
                                     CommandManager.literal("prefix")
                                         .then(
-                                            CommandManager.argument("prefix", TextArgumentType.create())
+                                            CommandManager.argument("prefix", TextArgumentType.text())
                                                 .executes(
                                                     commandContext -> executeModifyPrefix(
                                                         commandContext.getSource(),
@@ -340,7 +340,7 @@ public class TeamCommand {
                                 .then(
                                     CommandManager.literal("suffix")
                                         .then(
-                                            CommandManager.argument("suffix", TextArgumentType.create())
+                                            CommandManager.argument("suffix", TextArgumentType.text())
                                                 .executes(
                                                     commandContext -> executeModifySuffix(
                                                         commandContext.getSource(),

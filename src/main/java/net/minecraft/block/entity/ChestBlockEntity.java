@@ -34,7 +34,7 @@ import net.minecraft.world.World;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = ChestAnimationProgress.class))
 public class ChestBlockEntity extends LootableContainerBlockEntity implements ChestAnimationProgress, Tickable {
-    private DefaultedList<ItemStack> inventory = DefaultedList.create(27, ItemStack.EMPTY);
+    private DefaultedList<ItemStack> inventory = DefaultedList.ofSize(27, ItemStack.EMPTY);
     protected float animationAngle;
     protected float lastAnimationAngle;
     protected int viewerCount;
@@ -45,7 +45,7 @@ public class ChestBlockEntity extends LootableContainerBlockEntity implements Ch
     }
 
     public ChestBlockEntity() {
-        this(BlockEntityType.field_11914);
+        this(BlockEntityType.CHEST);
     }
 
     @Override
@@ -72,7 +72,7 @@ public class ChestBlockEntity extends LootableContainerBlockEntity implements Ch
     @Override
     public void fromTag(CompoundTag compoundTag) {
         super.fromTag(compoundTag);
-        this.inventory = DefaultedList.create(this.getInvSize(), ItemStack.EMPTY);
+        this.inventory = DefaultedList.ofSize(this.getInvSize(), ItemStack.EMPTY);
         if (!this.deserializeLootTable(compoundTag)) {
             Inventories.fromTag(compoundTag, this.inventory);
         }
@@ -98,7 +98,7 @@ public class ChestBlockEntity extends LootableContainerBlockEntity implements Ch
         this.lastAnimationAngle = this.animationAngle;
         float f = 0.1F;
         if (this.viewerCount > 0 && this.animationAngle == 0.0F) {
-            this.playSound(SoundEvents.field_14982);
+            this.playSound(SoundEvents.BLOCK_CHEST_OPEN);
         }
 
         if (this.viewerCount == 0 && this.animationAngle > 0.0F || this.viewerCount > 0 && this.animationAngle < 1.0F) {
@@ -115,7 +115,7 @@ public class ChestBlockEntity extends LootableContainerBlockEntity implements Ch
 
             float h = 0.5F;
             if (this.animationAngle < 0.5F && g >= 0.5F) {
-                this.playSound(SoundEvents.field_14823);
+                this.playSound(SoundEvents.BLOCK_CHEST_CLOSE);
             }
 
             if (this.animationAngle < 0.0F) {
@@ -151,17 +151,17 @@ public class ChestBlockEntity extends LootableContainerBlockEntity implements Ch
 
     private void playSound(SoundEvent soundEvent) {
         ChestType chestType = this.getCachedState().get(ChestBlock.CHEST_TYPE);
-        if (chestType != ChestType.field_12574) {
+        if (chestType != ChestType.LEFT) {
             double d = this.pos.getX() + 0.5;
             double e = this.pos.getY() + 0.5;
             double f = this.pos.getZ() + 0.5;
-            if (chestType == ChestType.field_12571) {
+            if (chestType == ChestType.RIGHT) {
                 Direction direction = ChestBlock.getFacing(this.getCachedState());
                 d += direction.getOffsetX() * 0.5;
                 f += direction.getOffsetZ() * 0.5;
             }
 
-            this.world.playSound(null, d, e, f, soundEvent, SoundCategory.field_15245, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.world.playSound(null, d, e, f, soundEvent, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
     }
 

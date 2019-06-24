@@ -26,7 +26,7 @@ public class SnowmanPumpkinFeatureRenderer extends FeatureRenderer<SnowGolemEnti
             GlStateManager.scalef(0.625F, -0.625F, -0.625F);
             MinecraftClient.getInstance()
                 .getFirstPersonRenderer()
-                .renderItem(snowGolemEntity, new ItemStack(Blocks.field_10147), ModelTransformation.Type.field_4316);
+                .renderItem(snowGolemEntity, new ItemStack(Blocks.CARVED_PUMPKIN), ModelTransformation.Type.HEAD);
             GlStateManager.popMatrix();
         }
     }

@@ -33,10 +33,10 @@ public class PaneBlock extends HorizontalConnectedBlock {
         BlockState blockState3 = blockView.getBlockState(blockPos4);
         BlockState blockState4 = blockView.getBlockState(blockPos5);
         return this.getDefaultState()
-            .with(NORTH, this.connectsTo(blockState, Block.isSolidFullSquare(blockState, blockView, blockPos2, Direction.field_11035)))
-            .with(SOUTH, this.connectsTo(blockState2, Block.isSolidFullSquare(blockState2, blockView, blockPos3, Direction.field_11043)))
-            .with(WEST, this.connectsTo(blockState3, Block.isSolidFullSquare(blockState3, blockView, blockPos4, Direction.field_11034)))
-            .with(EAST, this.connectsTo(blockState4, Block.isSolidFullSquare(blockState4, blockView, blockPos5, Direction.field_11039)))
+            .with(NORTH, this.connectsTo(blockState, Block.isSolidFullSquare(blockState, blockView, blockPos2, Direction.SOUTH)))
+            .with(SOUTH, this.connectsTo(blockState2, Block.isSolidFullSquare(blockState2, blockView, blockPos3, Direction.NORTH)))
+            .with(WEST, this.connectsTo(blockState3, Block.isSolidFullSquare(blockState3, blockView, blockPos4, Direction.EAST)))
+            .with(EAST, this.connectsTo(blockState4, Block.isSolidFullSquare(blockState4, blockView, blockPos5, Direction.WEST)))
             .with(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
 

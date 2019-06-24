@@ -35,7 +35,7 @@ public class ExperienceCommand {
                                                 commandContext.getSource(),
                                                 EntityArgumentType.getPlayers(commandContext, "targets"),
                                                 IntegerArgumentType.getInteger(commandContext, "amount"),
-                                                ExperienceCommand.Component.field_13644
+                                                ExperienceCommand.Component.POINTS
                                             )
                                         )
                                         .then(
@@ -45,7 +45,7 @@ public class ExperienceCommand {
                                                         commandContext.getSource(),
                                                         EntityArgumentType.getPlayers(commandContext, "targets"),
                                                         IntegerArgumentType.getInteger(commandContext, "amount"),
-                                                        ExperienceCommand.Component.field_13644
+                                                        ExperienceCommand.Component.POINTS
                                                     )
                                                 )
                                         )
@@ -56,7 +56,7 @@ public class ExperienceCommand {
                                                         commandContext.getSource(),
                                                         EntityArgumentType.getPlayers(commandContext, "targets"),
                                                         IntegerArgumentType.getInteger(commandContext, "amount"),
-                                                        ExperienceCommand.Component.field_13641
+                                                        ExperienceCommand.Component.LEVELS
                                                     )
                                                 )
                                         )
@@ -74,7 +74,7 @@ public class ExperienceCommand {
                                                 commandContext.getSource(),
                                                 EntityArgumentType.getPlayers(commandContext, "targets"),
                                                 IntegerArgumentType.getInteger(commandContext, "amount"),
-                                                ExperienceCommand.Component.field_13644
+                                                ExperienceCommand.Component.POINTS
                                             )
                                         )
                                         .then(
@@ -84,7 +84,7 @@ public class ExperienceCommand {
                                                         commandContext.getSource(),
                                                         EntityArgumentType.getPlayers(commandContext, "targets"),
                                                         IntegerArgumentType.getInteger(commandContext, "amount"),
-                                                        ExperienceCommand.Component.field_13644
+                                                        ExperienceCommand.Component.POINTS
                                                     )
                                                 )
                                         )
@@ -95,7 +95,7 @@ public class ExperienceCommand {
                                                         commandContext.getSource(),
                                                         EntityArgumentType.getPlayers(commandContext, "targets"),
                                                         IntegerArgumentType.getInteger(commandContext, "amount"),
-                                                        ExperienceCommand.Component.field_13641
+                                                        ExperienceCommand.Component.LEVELS
                                                     )
                                                 )
                                         )
@@ -112,7 +112,7 @@ public class ExperienceCommand {
                                             commandContext -> executeQuery(
                                                 commandContext.getSource(),
                                                 EntityArgumentType.getPlayer(commandContext, "targets"),
-                                                ExperienceCommand.Component.field_13644
+                                                ExperienceCommand.Component.POINTS
                                             )
                                         )
                                 )
@@ -122,7 +122,7 @@ public class ExperienceCommand {
                                             commandContext -> executeQuery(
                                                 commandContext.getSource(),
                                                 EntityArgumentType.getPlayer(commandContext, "targets"),
-                                                ExperienceCommand.Component.field_13641
+                                                ExperienceCommand.Component.LEVELS
                                             )
                                         )
                                 )
@@ -189,7 +189,7 @@ public class ExperienceCommand {
     }
 
     enum Component {
-        field_13644("points", PlayerEntity::addExperience, (serverPlayerEntity, integer) -> {
+        POINTS("points", PlayerEntity::addExperience, (serverPlayerEntity, integer) -> {
             if (integer >= serverPlayerEntity.getNextLevelExperience()) {
                 return false;
             }
@@ -197,7 +197,7 @@ public class ExperienceCommand {
             serverPlayerEntity.setExperiencePoints(integer);
             return true;
         }, serverPlayerEntity -> MathHelper.floor(serverPlayerEntity.experienceProgress * serverPlayerEntity.getNextLevelExperience())),
-        field_13641("levels", ServerPlayerEntity::addExperienceLevels, (serverPlayerEntity, integer) -> {
+        LEVELS("levels", ServerPlayerEntity::addExperienceLevels, (serverPlayerEntity, integer) -> {
             serverPlayerEntity.setExperienceLevel(integer);
             return true;
         }, serverPlayerEntity -> serverPlayerEntity.experienceLevel);

@@ -22,7 +22,7 @@ public class ChorusPlantFeature extends Feature<DefaultFeatureConfig> {
         BlockPos blockPos,
         DefaultFeatureConfig defaultFeatureConfig
     ) {
-        if (iWorld.isAir(blockPos.up()) && iWorld.getBlockState(blockPos).getBlock() == Blocks.field_10471) {
+        if (iWorld.isAir(blockPos.up()) && iWorld.getBlockState(blockPos).getBlock() == Blocks.END_STONE) {
             ChorusFlowerBlock.generate(iWorld, blockPos.up(), random, 8);
             return true;
         } else {

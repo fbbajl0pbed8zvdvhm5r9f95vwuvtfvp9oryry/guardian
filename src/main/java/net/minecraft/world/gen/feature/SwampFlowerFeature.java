@@ -14,7 +14,7 @@ public class SwampFlowerFeature extends FlowerFeature {
 
     @Override
     public BlockState getFlowerToPlace(Random random, BlockPos blockPos) {
-        return Blocks.field_10086.getDefaultState();
+        return Blocks.BLUE_ORCHID.getDefaultState();
     }
 }
 

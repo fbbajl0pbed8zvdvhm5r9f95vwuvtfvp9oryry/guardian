@@ -34,10 +34,10 @@ public abstract class Goal {
     }
 
     public enum Control {
-        field_18405,
-        field_18406,
-        field_18407,
-        field_18408;
+        MOVE,
+        LOOK,
+        JUMP,
+        TARGET;
     }
 }
 

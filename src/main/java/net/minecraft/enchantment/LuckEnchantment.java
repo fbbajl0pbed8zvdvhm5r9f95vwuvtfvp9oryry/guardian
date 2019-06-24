@@ -24,7 +24,7 @@ public class LuckEnchantment extends Enchantment {
 
     @Override
     public boolean differs(Enchantment enchantment) {
-        return super.differs(enchantment) && enchantment != Enchantments.field_9099;
+        return super.differs(enchantment) && enchantment != Enchantments.SILK_TOUCH;
     }
 }
 

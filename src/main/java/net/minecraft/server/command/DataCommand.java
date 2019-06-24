@@ -69,7 +69,7 @@ public class DataCommand {
                     objectType.addArgumentsToBuilder(
                         CommandManager.literal("merge"),
                         argumentBuilder -> argumentBuilder.then(
-                            CommandManager.argument("nbt", NbtCompoundTagArgumentType.create())
+                            CommandManager.argument("nbt", NbtCompoundTagArgumentType.nbtCompound())
                                 .executes(
                                     commandContext -> executeMerge(
                                         commandContext.getSource(),
@@ -87,7 +87,7 @@ public class DataCommand {
                                 commandContext -> executeGet(commandContext.getSource(), objectType.getObject(commandContext))
                             )
                             .then(
-                                CommandManager.argument("path", NbtPathArgumentType.create())
+                                CommandManager.argument("path", NbtPathArgumentType.nbtPath())
                                     .executes(
                                         commandContext -> executeGet(
                                             commandContext.getSource(),
@@ -113,7 +113,7 @@ public class DataCommand {
                     objectType.addArgumentsToBuilder(
                         CommandManager.literal("remove"),
                         argumentBuilder -> argumentBuilder.then(
-                            CommandManager.argument("path", NbtPathArgumentType.create())
+                            CommandManager.argument("path", NbtPathArgumentType.nbtPath())
                                 .executes(
                                     commandContext -> executeRemove(
                                         commandContext.getSource(),
@@ -231,7 +231,7 @@ public class DataCommand {
             objectType.addArgumentsToBuilder(
                 literalArgumentBuilder,
                 argumentBuilder -> {
-                    ArgumentBuilder<ServerCommandSource, ?> argumentBuilder2 = CommandManager.argument("targetPath", NbtPathArgumentType.create());
+                    ArgumentBuilder<ServerCommandSource, ?> argumentBuilder2 = CommandManager.argument("targetPath", NbtPathArgumentType.nbtPath());
 
                     for (DataCommand.ObjectType objectType2 : SOURCE_OBJECT_TYPES) {
                         biConsumer.accept(
@@ -240,7 +240,7 @@ public class DataCommand {
                                 CommandManager.literal("from"), argumentBuilderx -> argumentBuilderx.executes(commandContext -> {
                                     List<Tag> list = Collections.singletonList(objectType2.getObject(commandContext).getTag());
                                     return executeModify(commandContext, objectType, modifyOperation, list);
-                                }).then(CommandManager.argument("sourcePath", NbtPathArgumentType.create()).executes(commandContext -> {
+                                }).then(CommandManager.argument("sourcePath", NbtPathArgumentType.nbtPath()).executes(commandContext -> {
                                     DataCommandObject dataCommandObject = objectType2.getObject(commandContext);
                                     NbtPathArgumentType.NbtPath nbtPath = NbtPathArgumentType.getNbtPath(commandContext, "sourcePath");
                                     List<Tag> list = nbtPath.get(dataCommandObject.getTag());
@@ -253,7 +253,7 @@ public class DataCommand {
                     biConsumer.accept(
                         argumentBuilder2,
                         modifyOperation -> (LiteralArgumentBuilder)CommandManager.literal("value")
-                            .then(CommandManager.argument("value", NbtTagArgumentType.create()).executes(commandContext -> {
+                            .then(CommandManager.argument("value", NbtTagArgumentType.nbtTag()).executes(commandContext -> {
                                 List<Tag> list = Collections.singletonList(NbtTagArgumentType.getTag(commandContext, "value"));
                                 return executeModify(commandContext, objectType, modifyOperation, list);
                             }))

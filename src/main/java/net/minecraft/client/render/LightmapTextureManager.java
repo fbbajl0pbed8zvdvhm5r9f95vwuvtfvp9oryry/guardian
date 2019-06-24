@@ -76,9 +76,9 @@ public class LightmapTextureManager implements AutoCloseable {
                 float h = g * 0.95F + 0.05F;
                 float i = this.client.player.method_3140();
                 float j;
-                if (this.client.player.hasStatusEffect(StatusEffects.field_5925)) {
+                if (this.client.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
                     j = this.worldRenderer.getNightVisionStrength(this.client.player, f);
-                } else if (i > 0.0F && this.client.player.hasStatusEffect(StatusEffects.field_5927)) {
+                } else if (i > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
                     j = i;
                 } else {
                     j = 0.0F;
@@ -111,7 +111,7 @@ public class LightmapTextureManager implements AutoCloseable {
                             y = y * (1.0F - z) + y * 0.6F * z;
                         }
 
-                        if (world.dimension.getType() == DimensionType.field_13078) {
+                        if (world.dimension.getType() == DimensionType.THE_END) {
                             w = 0.22F + t * 0.75F;
                             x = 0.28F + u * 0.75F;
                             y = 0.25F + v * 0.75F;

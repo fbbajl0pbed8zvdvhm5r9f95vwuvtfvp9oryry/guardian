@@ -63,7 +63,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
     private final int[] field_7091 = new int[2];
     private final int[] field_7092 = new int[2];
     private int field_7082;
-    private final ServerBossBar bossBar = (ServerBossBar)new ServerBossBar(this.getDisplayName(), BossBar.Color.field_5783, BossBar.Style.field_5795)
+    private final ServerBossBar bossBar = (ServerBossBar)new ServerBossBar(this.getDisplayName(), BossBar.Color.PURPLE, BossBar.Style.PROGRESS)
         .setDarkenSky(true);
     private static final Predicate<LivingEntity> CAN_ATTACK_PREDICATE = livingEntity -> livingEntity.getGroup() != EntityGroup.UNDEAD
         && livingEntity.method_6102();
@@ -119,17 +119,17 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.field_15163;
+        return SoundEvents.ENTITY_WITHER_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return SoundEvents.field_14688;
+        return SoundEvents.ENTITY_WITHER_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.field_15136;
+        return SoundEvents.ENTITY_WITHER_DEATH;
     }
 
     @Override
@@ -197,7 +197,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             double t = this.getHeadZ(q);
             this.world
                 .addParticle(
-                    ParticleTypes.field_11251,
+                    ParticleTypes.SMOKE,
                     r + this.random.nextGaussian() * 0.3F,
                     s + this.random.nextGaussian() * 0.3F,
                     t + this.random.nextGaussian() * 0.3F,
@@ -208,7 +208,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             if (bl && this.world.random.nextInt(4) == 0) {
                 this.world
                     .addParticle(
-                        ParticleTypes.field_11226,
+                        ParticleTypes.ENTITY_EFFECT,
                         r + this.random.nextGaussian() * 0.3F,
                         s + this.random.nextGaussian() * 0.3F,
                         t + this.random.nextGaussian() * 0.3F,
@@ -223,7 +223,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             for (int u = 0; u < 3; u++) {
                 this.world
                     .addParticle(
-                        ParticleTypes.field_11226,
+                        ParticleTypes.ENTITY_EFFECT,
                         this.x + this.random.nextGaussian(),
                         this.y + this.random.nextFloat() * 3.3F,
                         this.z + this.random.nextGaussian(),
@@ -240,9 +240,9 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
         if (this.getInvulTimer() > 0) {
             int i = this.getInvulTimer() - 1;
             if (i <= 0) {
-                Explosion.DestructionType destructionType = this.world.getGameRules().getBoolean(GameRules.field_19388)
-                    ? Explosion.DestructionType.field_18687
-                    : Explosion.DestructionType.field_18685;
+                Explosion.DestructionType destructionType = this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)
+                    ? Explosion.DestructionType.DESTROY
+                    : Explosion.DestructionType.NONE;
                 this.world.createExplosion(this, this.x, this.y + this.getStandingEyeHeight(), this.z, 7.0F, false, destructionType);
                 this.world.playGlobalEvent(1023, new BlockPos(this), 0);
             }
@@ -257,8 +257,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             for (int j = 1; j < 3; j++) {
                 if (this.age >= this.field_7091[j - 1]) {
                     this.field_7091[j - 1] = this.age + 10 + this.random.nextInt(10);
-                    if ((this.world.getDifficulty() == Difficulty.field_5802 || this.world.getDifficulty() == Difficulty.field_5807)
-                        && this.field_7092[j - 1]++ > 15) {
+                    if ((this.world.getDifficulty() == Difficulty.NORMAL || this.world.getDifficulty() == Difficulty.HARD) && this.field_7092[j - 1]++ > 15) {
                         float f = 10.0F;
                         float g = 5.0F;
                         double d = MathHelper.nextDouble(this.random, this.x - 10.0, this.x + 10.0);
@@ -311,7 +310,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
 
             if (this.field_7082 > 0) {
                 this.field_7082--;
-                if (this.field_7082 == 0 && this.world.getGameRules().getBoolean(GameRules.field_19388)) {
+                if (this.field_7082 == 0 && this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
                     int m = MathHelper.floor(this.y);
                     int n = MathHelper.floor(this.x);
                     int o = MathHelper.floor(this.z);
@@ -347,7 +346,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
     }
 
     public static boolean canDestroy(BlockState blockState) {
-        return !blockState.isAir() && !BlockTags.field_17754.contains(blockState.getBlock());
+        return !blockState.isAir() && !BlockTags.WITHER_IMMUNE.contains(blockState.getBlock());
     }
 
     public void method_6885() {
@@ -478,7 +477,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
     @Override
     protected void dropEquipment(DamageSource damageSource, int i, boolean bl) {
         super.dropEquipment(damageSource, i, bl);
-        ItemEntity itemEntity = this.dropItem(Items.field_8137);
+        ItemEntity itemEntity = this.dropItem(Items.NETHER_STAR);
         if (itemEntity != null) {
             itemEntity.method_6976();
         }
@@ -560,12 +559,12 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
 
     @Override
     public boolean isPotionEffective(StatusEffectInstance statusEffectInstance) {
-        return statusEffectInstance.getEffectType() == StatusEffects.field_5920 ? false : super.isPotionEffective(statusEffectInstance);
+        return statusEffectInstance.getEffectType() == StatusEffects.WITHER ? false : super.isPotionEffective(statusEffectInstance);
     }
 
     class class_1529 extends Goal {
         public class_1529() {
-            this.setControls(EnumSet.of(Goal.Control.field_18405, Goal.Control.field_18407, Goal.Control.field_18406));
+            this.setControls(EnumSet.of(Goal.Control.MOVE, Goal.Control.JUMP, Goal.Control.LOOK));
         }
 
         @Override

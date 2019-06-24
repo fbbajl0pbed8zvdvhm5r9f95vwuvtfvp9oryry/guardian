@@ -32,7 +32,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resource.ResourcePackContainerManager;
 import net.minecraft.server.network.packet.ClientSettingsC2SPacket;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.AbsoluteHand;
+import net.minecraft.util.Arm;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.TagHelper;
 import net.minecraft.world.Difficulty;
@@ -79,7 +79,7 @@ public class GameOptions {
     public boolean advancedItemTooltips;
     public boolean pauseOnLostFocus = true;
     private final Set<PlayerModelPart> enabledPlayerModelParts = Sets.newHashSet(PlayerModelPart.values());
-    public AbsoluteHand mainHand = AbsoluteHand.field_6183;
+    public Arm mainArm = Arm.RIGHT;
     public int overrideWidth;
     public int overrideHeight;
     public boolean heldItemTooltips = true;
@@ -91,7 +91,7 @@ public class GameOptions {
     private final Map<SoundCategory, Float> soundVolumeLevels = Maps.newEnumMap(SoundCategory.class);
     public boolean useNativeTransport = true;
     public AttackIndicator attackIndicator = AttackIndicator.CROSSHAIR;
-    public TutorialStep tutorialStep = TutorialStep.field_5650;
+    public TutorialStep tutorialStep = TutorialStep.MOVEMENT;
     public int biomeBlendRadius = 2;
     public double mouseWheelSensitivity = 1.0;
     public int glDebugVerbosity = 1;
@@ -179,7 +179,7 @@ public class GameOptions {
     );
     protected MinecraftClient client;
     private final File optionsFile;
-    public Difficulty difficulty = Difficulty.field_5802;
+    public Difficulty difficulty = Difficulty.NORMAL;
     public boolean hudHidden;
     public int perspective;
     public boolean debugEnabled;
@@ -475,7 +475,7 @@ public class GameOptions {
                     }
 
                     if ("mainHand".equals(string2)) {
-                        this.mainHand = "left".equals(string3) ? AbsoluteHand.field_6182 : AbsoluteHand.field_6183;
+                        this.mainArm = "left".equals(string3) ? Arm.LEFT : Arm.RIGHT;
                     }
 
                     if ("narrator".equals(string2)) {
@@ -530,7 +530,7 @@ public class GameOptions {
         } catch (RuntimeException var4) {
         }
 
-        return TagHelper.update(this.client.getDataFixer(), DataFixTypes.field_19216, compoundTag, i);
+        return TagHelper.update(this.client.getDataFixer(), DataFixTypes.OPTIONS, compoundTag, i);
     }
 
     private static float parseFloat(String string) {
@@ -607,7 +607,7 @@ public class GameOptions {
             printWriter.println("chatWidth:" + this.chatWidth);
             printWriter.println("mipmapLevels:" + this.mipmapLevels);
             printWriter.println("useNativeTransport:" + this.useNativeTransport);
-            printWriter.println("mainHand:" + (this.mainHand == AbsoluteHand.field_6182 ? "left" : "right"));
+            printWriter.println("mainHand:" + (this.mainArm == Arm.LEFT ? "left" : "right"));
             printWriter.println("attackIndicator:" + this.attackIndicator.getId());
             printWriter.println("narrator:" + this.narrator.getId());
             printWriter.println("tutorialStep:" + this.tutorialStep.getName());
@@ -652,7 +652,7 @@ public class GameOptions {
             this.client
                 .player
                 .networkHandler
-                .sendPacket(new ClientSettingsC2SPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, i, this.mainHand));
+                .sendPacket(new ClientSettingsC2SPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, i, this.mainArm));
         }
     }
 

@@ -192,22 +192,22 @@ public class BufferBuilder {
     public BufferBuilder texture(double d, double e) {
         int i = this.vertexCount * this.format.getVertexSize() + this.format.getElementOffset(this.currentElementId);
         switch (this.currentElement.getFormat()) {
-            case field_1623:
+            case FLOAT:
                 this.bufByte.putFloat(i, (float)d);
                 this.bufByte.putFloat(i + 4, (float)e);
                 break;
             case UINT:
-            case field_1617:
+            case INT:
                 this.bufByte.putInt(i, (int)d);
                 this.bufByte.putInt(i + 4, (int)e);
                 break;
             case USHORT:
-            case field_1625:
+            case SHORT:
                 this.bufByte.putShort(i, (short)e);
                 this.bufByte.putShort(i + 2, (short)d);
                 break;
             case UBYTE:
-            case field_1621:
+            case BYTE:
                 this.bufByte.put(i, (byte)e);
                 this.bufByte.put(i + 1, (byte)d);
         }
@@ -219,22 +219,22 @@ public class BufferBuilder {
     public BufferBuilder texture(int i, int j) {
         int k = this.vertexCount * this.format.getVertexSize() + this.format.getElementOffset(this.currentElementId);
         switch (this.currentElement.getFormat()) {
-            case field_1623:
+            case FLOAT:
                 this.bufByte.putFloat(k, i);
                 this.bufByte.putFloat(k + 4, j);
                 break;
             case UINT:
-            case field_1617:
+            case INT:
                 this.bufByte.putInt(k, i);
                 this.bufByte.putInt(k + 4, j);
                 break;
             case USHORT:
-            case field_1625:
+            case SHORT:
                 this.bufByte.putShort(k, (short)j);
                 this.bufByte.putShort(k + 2, (short)i);
                 break;
             case UBYTE:
-            case field_1621:
+            case BYTE:
                 this.bufByte.put(k, (byte)j);
                 this.bufByte.put(k + 1, (byte)i);
         }
@@ -340,28 +340,28 @@ public class BufferBuilder {
 
         int m = this.vertexCount * this.format.getVertexSize() + this.format.getElementOffset(this.currentElementId);
         switch (this.currentElement.getFormat()) {
-            case field_1623:
+            case FLOAT:
                 this.bufByte.putFloat(m, i / 255.0F);
                 this.bufByte.putFloat(m + 4, j / 255.0F);
                 this.bufByte.putFloat(m + 8, k / 255.0F);
                 this.bufByte.putFloat(m + 12, l / 255.0F);
                 break;
             case UINT:
-            case field_1617:
+            case INT:
                 this.bufByte.putFloat(m, i);
                 this.bufByte.putFloat(m + 4, j);
                 this.bufByte.putFloat(m + 8, k);
                 this.bufByte.putFloat(m + 12, l);
                 break;
             case USHORT:
-            case field_1625:
+            case SHORT:
                 this.bufByte.putShort(m, (short)i);
                 this.bufByte.putShort(m + 2, (short)j);
                 this.bufByte.putShort(m + 4, (short)k);
                 this.bufByte.putShort(m + 6, (short)l);
                 break;
             case UBYTE:
-            case field_1621:
+            case BYTE:
                 if (ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN) {
                     this.bufByte.put(m, (byte)i);
                     this.bufByte.put(m + 1, (byte)j);
@@ -394,25 +394,25 @@ public class BufferBuilder {
     public BufferBuilder vertex(double d, double e, double f) {
         int i = this.vertexCount * this.format.getVertexSize() + this.format.getElementOffset(this.currentElementId);
         switch (this.currentElement.getFormat()) {
-            case field_1623:
+            case FLOAT:
                 this.bufByte.putFloat(i, (float)(d + this.offsetX));
                 this.bufByte.putFloat(i + 4, (float)(e + this.offsetY));
                 this.bufByte.putFloat(i + 8, (float)(f + this.offsetZ));
                 break;
             case UINT:
-            case field_1617:
+            case INT:
                 this.bufByte.putInt(i, Float.floatToRawIntBits((float)(d + this.offsetX)));
                 this.bufByte.putInt(i + 4, Float.floatToRawIntBits((float)(e + this.offsetY)));
                 this.bufByte.putInt(i + 8, Float.floatToRawIntBits((float)(f + this.offsetZ)));
                 break;
             case USHORT:
-            case field_1625:
+            case SHORT:
                 this.bufByte.putShort(i, (short)(d + this.offsetX));
                 this.bufByte.putShort(i + 2, (short)(e + this.offsetY));
                 this.bufByte.putShort(i + 4, (short)(f + this.offsetZ));
                 break;
             case UBYTE:
-            case field_1621:
+            case BYTE:
                 this.bufByte.put(i, (byte)(d + this.offsetX));
                 this.bufByte.put(i + 1, (byte)(e + this.offsetY));
                 this.bufByte.put(i + 2, (byte)(f + this.offsetZ));
@@ -439,7 +439,7 @@ public class BufferBuilder {
         this.currentElementId++;
         this.currentElementId = this.currentElementId % this.format.getElementCount();
         this.currentElement = this.format.getElement(this.currentElementId);
-        if (this.currentElement.getType() == VertexFormatElement.Type.field_1629) {
+        if (this.currentElement.getType() == VertexFormatElement.Type.PADDING) {
             this.nextElement();
         }
     }
@@ -447,25 +447,25 @@ public class BufferBuilder {
     public BufferBuilder normal(float f, float g, float h) {
         int i = this.vertexCount * this.format.getVertexSize() + this.format.getElementOffset(this.currentElementId);
         switch (this.currentElement.getFormat()) {
-            case field_1623:
+            case FLOAT:
                 this.bufByte.putFloat(i, f);
                 this.bufByte.putFloat(i + 4, g);
                 this.bufByte.putFloat(i + 8, h);
                 break;
             case UINT:
-            case field_1617:
+            case INT:
                 this.bufByte.putInt(i, (int)f);
                 this.bufByte.putInt(i + 4, (int)g);
                 this.bufByte.putInt(i + 8, (int)h);
                 break;
             case USHORT:
-            case field_1625:
+            case SHORT:
                 this.bufByte.putShort(i, (short)((int)f * 32767 & 65535));
                 this.bufByte.putShort(i + 2, (short)((int)g * 32767 & 65535));
                 this.bufByte.putShort(i + 4, (short)((int)h * 32767 & 65535));
                 break;
             case UBYTE:
-            case field_1621:
+            case BYTE:
                 this.bufByte.put(i, (byte)((int)f * 127 & 0xFF));
                 this.bufByte.put(i + 1, (byte)((int)g * 127 & 0xFF));
                 this.bufByte.put(i + 2, (byte)((int)h * 127 & 0xFF));

@@ -103,7 +103,7 @@ public class AdvancementDisplay {
             Identifier identifier = jsonObject.has("background") ? new Identifier(JsonHelper.getString(jsonObject, "background")) : null;
             AdvancementFrame advancementFrame = jsonObject.has("frame")
                 ? AdvancementFrame.forName(JsonHelper.getString(jsonObject, "frame"))
-                : AdvancementFrame.field_1254;
+                : AdvancementFrame.TASK;
             boolean bl = JsonHelper.getBoolean(jsonObject, "show_toast", true);
             boolean bl2 = JsonHelper.getBoolean(jsonObject, "announce_to_chat", true);
             boolean bl3 = JsonHelper.getBoolean(jsonObject, "hidden", false);

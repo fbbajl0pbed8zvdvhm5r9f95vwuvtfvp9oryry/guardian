@@ -50,8 +50,8 @@ public class OceanRuinFeature extends AbstractTempleFeature<OceanRuinFeatureConf
     }
 
     public enum BiomeType {
-        field_14532("warm"),
-        field_14528("cold");
+        WARM("warm"),
+        COLD("cold");
 
         private static final Map<String, OceanRuinFeature.BiomeType> nameMap = Arrays.stream(values())
             .collect(Collectors.toMap(OceanRuinFeature.BiomeType::getName, biomeType -> (OceanRuinFeature.BiomeType)biomeType));

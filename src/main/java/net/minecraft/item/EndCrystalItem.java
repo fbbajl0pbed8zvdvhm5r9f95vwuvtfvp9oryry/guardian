@@ -24,13 +24,13 @@ public class EndCrystalItem extends Item {
         World world = itemUsageContext.getWorld();
         BlockPos blockPos = itemUsageContext.getBlockPos();
         BlockState blockState = world.getBlockState(blockPos);
-        if (blockState.getBlock() != Blocks.field_10540 && blockState.getBlock() != Blocks.field_9987) {
-            return ActionResult.field_5814;
+        if (blockState.getBlock() != Blocks.OBSIDIAN && blockState.getBlock() != Blocks.BEDROCK) {
+            return ActionResult.FAIL;
         }
 
         BlockPos blockPos2 = blockPos.up();
         if (!world.isAir(blockPos2)) {
-            return ActionResult.field_5814;
+            return ActionResult.FAIL;
         }
 
         double d = blockPos2.getX();
@@ -38,7 +38,7 @@ public class EndCrystalItem extends Item {
         double f = blockPos2.getZ();
         List<Entity> list = world.getEntities((Entity)null, new Box(d, e, f, d + 1.0, e + 2.0, f + 1.0));
         if (!list.isEmpty()) {
-            return ActionResult.field_5814;
+            return ActionResult.FAIL;
         }
 
         if (!world.isClient) {
@@ -52,7 +52,7 @@ public class EndCrystalItem extends Item {
         }
 
         itemUsageContext.getStack().decrement(1);
-        return ActionResult.field_5812;
+        return ActionResult.SUCCESS;
     }
 
     @Environment(EnvType.CLIENT)

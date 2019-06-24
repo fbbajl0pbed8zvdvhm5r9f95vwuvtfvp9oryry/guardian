@@ -232,23 +232,23 @@ public abstract class LightStorage<M extends WorldNibbleStorage<M>> extends Sect
                                         long s;
                                         long t;
                                         switch (direction) {
-                                            case field_11033:
+                                            case DOWN:
                                                 s = BlockPos.asLong(i + r, j, k + q);
                                                 t = BlockPos.asLong(i + r, j - 1, k + q);
                                                 break;
-                                            case field_11036:
+                                            case UP:
                                                 s = BlockPos.asLong(i + r, j + 16 - 1, k + q);
                                                 t = BlockPos.asLong(i + r, j + 16, k + q);
                                                 break;
-                                            case field_11043:
+                                            case NORTH:
                                                 s = BlockPos.asLong(i + q, j + r, k);
                                                 t = BlockPos.asLong(i + q, j + r, k - 1);
                                                 break;
-                                            case field_11035:
+                                            case SOUTH:
                                                 s = BlockPos.asLong(i + q, j + r, k + 16 - 1);
                                                 t = BlockPos.asLong(i + q, j + r, k + 16);
                                                 break;
-                                            case field_11039:
+                                            case WEST:
                                                 s = BlockPos.asLong(i, j + q, k + r);
                                                 t = BlockPos.asLong(i - 1, j + q, k + r);
                                                 break;

@@ -20,13 +20,13 @@ public class EnderChestBlockEntity extends BlockEntity implements ChestAnimation
     private int ticks;
 
     public EnderChestBlockEntity() {
-        super(BlockEntityType.field_11901);
+        super(BlockEntityType.ENDER_CHEST);
     }
 
     @Override
     public void tick() {
         if (++this.ticks % 20 * 4 == 0) {
-            this.world.addBlockAction(this.pos, Blocks.field_10443, 1, this.viewerCount);
+            this.world.addBlockAction(this.pos, Blocks.ENDER_CHEST, 1, this.viewerCount);
         }
 
         this.lastAnimationProgress = this.animationProgress;
@@ -37,7 +37,8 @@ public class EnderChestBlockEntity extends BlockEntity implements ChestAnimation
         if (this.viewerCount > 0 && this.animationProgress == 0.0F) {
             double d = i + 0.5;
             double e = k + 0.5;
-            this.world.playSound(null, d, j + 0.5, e, SoundEvents.field_14952, SoundCategory.field_15245, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.world
+                .playSound(null, d, j + 0.5, e, SoundEvents.BLOCK_ENDER_CHEST_OPEN, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
@@ -57,7 +58,9 @@ public class EnderChestBlockEntity extends BlockEntity implements ChestAnimation
                 double l = i + 0.5;
                 double m = k + 0.5;
                 this.world
-                    .playSound(null, l, j + 0.5, m, SoundEvents.field_15206, SoundCategory.field_15245, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                    .playSound(
+                        null, l, j + 0.5, m, SoundEvents.BLOCK_ENDER_CHEST_CLOSE, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F
+                    );
             }
 
             if (this.animationProgress < 0.0F) {
@@ -84,12 +87,12 @@ public class EnderChestBlockEntity extends BlockEntity implements ChestAnimation
 
     public void onOpen() {
         this.viewerCount++;
-        this.world.addBlockAction(this.pos, Blocks.field_10443, 1, this.viewerCount);
+        this.world.addBlockAction(this.pos, Blocks.ENDER_CHEST, 1, this.viewerCount);
     }
 
     public void onClose() {
         this.viewerCount--;
-        this.world.addBlockAction(this.pos, Blocks.field_10443, 1, this.viewerCount);
+        this.world.addBlockAction(this.pos, Blocks.ENDER_CHEST, 1, this.viewerCount);
     }
 
     public boolean canPlayerUse(PlayerEntity playerEntity) {

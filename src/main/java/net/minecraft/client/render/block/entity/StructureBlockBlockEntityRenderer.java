@@ -23,8 +23,7 @@ public class StructureBlockBlockEntityRenderer extends BlockEntityRenderer<Struc
             BlockPos blockPos = structureBlockBlockEntity.getOffset();
             BlockPos blockPos2 = structureBlockBlockEntity.getSize();
             if (blockPos2.getX() >= 1 && blockPos2.getY() >= 1 && blockPos2.getZ() >= 1) {
-                if (structureBlockBlockEntity.getMode() == StructureBlockMode.field_12695
-                    || structureBlockBlockEntity.getMode() == StructureBlockMode.field_12697) {
+                if (structureBlockBlockEntity.getMode() == StructureBlockMode.SAVE || structureBlockBlockEntity.getMode() == StructureBlockMode.LOAD) {
                     double h = 0.01;
                     double j = blockPos.getX();
                     double k = blockPos.getZ();
@@ -33,11 +32,11 @@ public class StructureBlockBlockEntityRenderer extends BlockEntityRenderer<Struc
                     double n;
                     double o;
                     switch (structureBlockBlockEntity.getMirror()) {
-                        case field_11300:
+                        case LEFT_RIGHT:
                             n = blockPos2.getX() + 0.02;
                             o = -(blockPos2.getZ() + 0.02);
                             break;
-                        case field_11301:
+                        case FRONT_BACK:
                             n = -(blockPos2.getX() + 0.02);
                             o = blockPos2.getZ() + 0.02;
                             break;
@@ -51,19 +50,19 @@ public class StructureBlockBlockEntityRenderer extends BlockEntityRenderer<Struc
                     double hb;
                     double ib;
                     switch (structureBlockBlockEntity.getRotation()) {
-                        case field_11463:
+                        case CLOCKWISE_90:
                             fb = d + (o < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
                             gb = f + (n < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
                             hb = fb - o;
                             ib = gb + n;
                             break;
-                        case field_11464:
+                        case CLOCKWISE_180:
                             fb = d + (n < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
                             gb = f + (o < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
                             hb = fb - n;
                             ib = gb - o;
                             break;
-                        case field_11465:
+                        case COUNTERCLOCKWISE_90:
                             fb = d + (o < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
                             gb = f + (n < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
                             hb = fb + o;
@@ -92,11 +91,11 @@ public class StructureBlockBlockEntityRenderer extends BlockEntityRenderer<Struc
                         GlStateManager.DestFactor.ZERO
                     );
                     this.disableLightmap(true);
-                    if (structureBlockBlockEntity.getMode() == StructureBlockMode.field_12695 || structureBlockBlockEntity.shouldShowBoundingBox()) {
+                    if (structureBlockBlockEntity.getMode() == StructureBlockMode.SAVE || structureBlockBlockEntity.shouldShowBoundingBox()) {
                         this.method_3586(tessellator, bufferBuilder, fb, l, gb, hb, m, ib, 255, 223, 127);
                     }
 
-                    if (structureBlockBlockEntity.getMode() == StructureBlockMode.field_12695 && structureBlockBlockEntity.shouldShowAir()) {
+                    if (structureBlockBlockEntity.getMode() == StructureBlockMode.SAVE && structureBlockBlockEntity.shouldShowAir()) {
                         this.method_3585(structureBlockBlockEntity, d, e, f, blockPos, tessellator, bufferBuilder, true);
                         this.method_3585(structureBlockBlockEntity, d, e, f, blockPos, tessellator, bufferBuilder, false);
                     }
@@ -132,7 +131,7 @@ public class StructureBlockBlockEntityRenderer extends BlockEntityRenderer<Struc
         for (BlockPos blockPos4 : BlockPos.iterate(blockPos3, blockPos3.add(structureBlockBlockEntity.getSize()).add(-1, -1, -1))) {
             BlockState blockState = blockView.getBlockState(blockPos4);
             boolean bl2 = blockState.isAir();
-            boolean bl3 = blockState.getBlock() == Blocks.field_10369;
+            boolean bl3 = blockState.getBlock() == Blocks.STRUCTURE_VOID;
             if (bl2 || bl3) {
                 float g = bl2 ? 0.05F : 0.0F;
                 double h = blockPos4.getX() - blockPos2.getX() + 0.45F + d - g;

@@ -37,8 +37,8 @@ public class LingeringPotionItem extends PotionItem {
             playerEntity.x,
             playerEntity.y,
             playerEntity.z,
-            SoundEvents.field_14767,
-            SoundCategory.field_15254,
+            SoundEvents.ENTITY_LINGERING_POTION_THROW,
+            SoundCategory.NEUTRAL,
             0.5F,
             0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F)
         );
@@ -49,8 +49,8 @@ public class LingeringPotionItem extends PotionItem {
             world.spawnEntity(thrownPotionEntity);
         }
 
-        playerEntity.incrementStat(Stats.field_15372.getOrCreateStat(this));
-        return new TypedActionResult<>(ActionResult.field_5812, itemStack);
+        playerEntity.incrementStat(Stats.USED.getOrCreateStat(this));
+        return new TypedActionResult<>(ActionResult.SUCCESS, itemStack);
     }
 }
 

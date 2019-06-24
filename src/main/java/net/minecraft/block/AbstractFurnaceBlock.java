@@ -25,7 +25,7 @@ public abstract class AbstractFurnaceBlock extends BlockWithEntity {
 
     protected AbstractFurnaceBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(FACING, Direction.field_11043).with(LIT, false));
+        this.setDefaultState(this.stateFactory.getDefaultState().with(FACING, Direction.NORTH).with(LIT, false));
     }
 
     @Override
@@ -84,7 +84,7 @@ public abstract class AbstractFurnaceBlock extends BlockWithEntity {
 
     @Override
     public BlockRenderType getRenderType(BlockState blockState) {
-        return BlockRenderType.field_11458;
+        return BlockRenderType.MODEL;
     }
 
     @Override

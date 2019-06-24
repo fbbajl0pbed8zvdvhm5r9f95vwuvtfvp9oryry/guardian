@@ -21,7 +21,7 @@ public class GlazedTerracottaBlock extends HorizontalFacingBlock {
 
     @Override
     public PistonBehavior getPistonBehavior(BlockState blockState) {
-        return PistonBehavior.field_15970;
+        return PistonBehavior.PUSH_ONLY;
     }
 }
 
