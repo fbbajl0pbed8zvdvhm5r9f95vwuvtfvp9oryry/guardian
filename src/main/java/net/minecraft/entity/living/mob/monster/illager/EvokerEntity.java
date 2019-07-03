@@ -2,7 +2,6 @@ package net.minecraft.entity.living.mob.monster.illager;
 
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.block.Block;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -196,7 +195,7 @@ public class EvokerEntity extends IllagerSpellcaster {
             do {
                 BlockPos blockPos2 = blockPos.down();
                 BlockState blockState = EvokerEntity.this.world.getBlockState(blockPos2);
-                if (Block.m_32626984(blockState, EvokerEntity.this.world, blockPos2, Direction.UP)) {
+                if (blockState.m_87223014(EvokerEntity.this.world, blockPos2, Direction.UP)) {
                     if (!EvokerEntity.this.world.isAir(blockPos)) {
                         BlockState blockState2 = EvokerEntity.this.world.getBlockState(blockPos);
                         VoxelShape voxelShape = blockState2.getCollisionShape(EvokerEntity.this.world, blockPos);

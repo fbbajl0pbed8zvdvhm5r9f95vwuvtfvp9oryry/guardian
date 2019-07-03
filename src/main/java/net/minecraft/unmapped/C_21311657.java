@@ -610,7 +610,7 @@ public class C_21311657 implements Consumer<BiConsumer<Identifier, LootTable.C_9
                                 .m_38569130(10)
                                 .m_09421508(
                                     C_36034722.m_49657560()
-                                        .m_38369133(StatusEffects.SPEED, RandomNumberBounds.between(7.0F, 10.0F))
+                                        .m_38369133(StatusEffects.NIGHT_VISION, RandomNumberBounds.between(7.0F, 10.0F))
                                         .m_38369133(StatusEffects.JUMP_BOOST, RandomNumberBounds.between(7.0F, 10.0F))
                                         .m_38369133(StatusEffects.WEAKNESS, RandomNumberBounds.between(6.0F, 8.0F))
                                         .m_38369133(StatusEffects.BLINDNESS, RandomNumberBounds.between(5.0F, 7.0F))

@@ -61,24 +61,36 @@ public class C_93929312 extends C_87953623<VillagerEntity> {
     private static void m_92974828(VillagerEntity villagerEntity, Set<Item> set, LivingEntity livingEntity) {
         SimpleInventory simpleInventory = villagerEntity.m_64947042();
         ItemStack itemStack = ItemStack.EMPTY;
+        int i = 0;
 
-        for (int i = 0; i < simpleInventory.getSize(); i++) {
-            ItemStack itemStack2 = simpleInventory.getItem(i);
-            if (!itemStack2.isEmpty()) {
-                Item item = itemStack2.getItem();
-                if (set.contains(item)) {
-                    int j;
-                    if (itemStack2.getSize() > itemStack2.getMaxSize() / 2) {
-                        j = itemStack2.getSize() / 2;
-                    } else {
-                        j = itemStack2.getSize();
+        while (i < simpleInventory.getSize()) {
+            ItemStack itemStack2;
+            Item item;
+            int j;
+            label28: {
+                itemStack2 = simpleInventory.getItem(i);
+                if (!itemStack2.isEmpty()) {
+                    item = itemStack2.getItem();
+                    if (set.contains(item)) {
+                        if (itemStack2.getSize() > itemStack2.getMaxSize() / 2) {
+                            j = itemStack2.getSize() / 2;
+                            break label28;
+                        }
+
+                        if (itemStack2.getSize() > 24) {
+                            j = itemStack2.getSize() - 24;
+                            break label28;
+                        }
                     }
-
-                    itemStack2.decrease(j);
-                    itemStack = new ItemStack(item, j);
-                    break;
                 }
+
+                i++;
+                continue;
             }
+
+            itemStack2.decrease(j);
+            itemStack = new ItemStack(item, j);
+            break;
         }
 
         if (!itemStack.isEmpty()) {

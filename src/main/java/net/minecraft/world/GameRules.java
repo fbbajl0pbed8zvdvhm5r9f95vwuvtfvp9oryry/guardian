@@ -294,6 +294,7 @@ public class GameRules {
         protected abstract T self();
     }
 
+    @FunctionalInterface
     public interface Visitor {
         <T extends GameRules.Value<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type);
     }

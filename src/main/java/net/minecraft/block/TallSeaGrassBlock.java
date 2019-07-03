@@ -35,7 +35,7 @@ public class TallSeaGrassBlock extends DoublePlantBlock implements LiquidBlockCo
 
     @Override
     protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return Block.m_32626984(blockState, blockView, blockPos, Direction.UP) && blockState.getBlock() != Blocks.MAGMA;
+        return blockState.m_87223014(blockView, blockPos, Direction.UP) && blockState.getBlock() != Blocks.MAGMA;
     }
 
     @Environment(EnvType.CLIENT)

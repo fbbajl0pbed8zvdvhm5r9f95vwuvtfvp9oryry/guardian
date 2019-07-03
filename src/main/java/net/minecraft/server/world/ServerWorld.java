@@ -13,6 +13,10 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+import java.io.IOException;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -30,6 +34,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -74,6 +79,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.TagManager;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_06180052;
 import net.minecraft.unmapped.C_08779115;
@@ -83,14 +89,17 @@ import net.minecraft.unmapped.C_29700699;
 import net.minecraft.unmapped.C_34806117;
 import net.minecraft.unmapped.C_58202347;
 import net.minecraft.unmapped.C_58640458;
+import net.minecraft.unmapped.C_60332046;
 import net.minecraft.unmapped.C_61669465;
 import net.minecraft.unmapped.C_74621486;
 import net.minecraft.unmapped.C_75765617;
+import net.minecraft.unmapped.C_94504633;
 import net.minecraft.unmapped.C_94545702;
 import net.minecraft.unmapped.C_96951893;
 import net.minecraft.unmapped.C_99937716;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.TypeInstanceMultiMap;
+import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
@@ -125,7 +134,6 @@ import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.storage.AlphaWorldStorage;
 import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.exception.SessionLockException;
-import net.minecraft.world.village.VillageSiege;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -151,7 +159,6 @@ public class ServerWorld extends World {
     );
     private final Set<PathNavigation> f_52300162 = Sets.newHashSet();
     protected final C_21270082 f_54819637;
-    protected final VillageSiege villageSiege = new VillageSiege(this);
     private final ObjectLinkedOpenHashSet<BlockEvent> blockEvents = new ObjectLinkedOpenHashSet<>();
     private boolean ticking;
     @Nullable
@@ -311,8 +318,6 @@ public class ServerWorld extends World {
             this.fluidTicks.tick();
         }
 
-        c_74621486.swap("village");
-        this.villageSiege.tick();
         c_74621486.swap("portalForcer");
         this.portalForcer.m_38355725(this.getTime());
         c_74621486.swap("raid");
@@ -1331,6 +1336,82 @@ public class ServerWorld extends World {
 
     public void m_13262732(C_29700699 c_29700699, Entity entity, C_34806117 c_34806117) {
         c_34806117.m_65364233(c_29700699, entity);
+    }
+
+    public void m_63949124(Path path) throws IOException {
+        C_60332046 c_60332046 = this.getChunkSource().f_66201429;
+
+        try (Writer writer = Files.newBufferedWriter(path.resolve("stats.txt"))) {
+            writer.write(String.format("spawning_chunks: %d\n", c_60332046.m_64107165().m_91747579()));
+
+            for (it.unimi.dsi.fastutil.objects.Object2IntMap.Entry<MobCategory> entry : this.m_19392405().object2IntEntrySet()) {
+                writer.write(String.format("spawn_count.%s: %d\n", entry.getKey().m_12307915(), entry.getIntValue()));
+            }
+
+            writer.write(String.format("entities: %d\n", this.f_56247673.size()));
+            writer.write(String.format("block_entities: %d\n", this.blockEntities.size()));
+            writer.write(String.format("block_ticks: %d\n", this.getBlockTicks().m_12662460()));
+            writer.write(String.format("fluid_ticks: %d\n", this.getFluidTicks().m_12662460()));
+        }
+
+        CrashReport crashReport = new CrashReport("Level dump", new Exception("dummy"));
+        this.populateCrashReport(crashReport);
+
+        try (Writer writer2 = Files.newBufferedWriter(path.resolve("example_crash.txt"))) {
+            writer2.write(crashReport.build());
+        }
+
+        Path path2 = path.resolve("chunks.csv");
+
+        try (Writer writer3 = Files.newBufferedWriter(path2)) {
+            c_60332046.m_66419081(writer3);
+        }
+
+        Path path3 = path.resolve("entities.csv");
+
+        try (Writer writer4 = Files.newBufferedWriter(path3)) {
+            this.m_35965810(writer4);
+        }
+
+        Path path4 = path.resolve("block_entities.csv");
+
+        try (Writer writer5 = Files.newBufferedWriter(path4)) {
+            this.m_64368800(writer5);
+        }
+    }
+
+    private void m_35965810(Writer writer) throws IOException {
+        C_94504633 c_94504633 = C_94504633.m_58088845()
+            .m_15666856("x")
+            .m_15666856("y")
+            .m_15666856("z")
+            .m_15666856("uuid")
+            .m_15666856("type")
+            .m_15666856("alive")
+            .m_15666856("custom_name")
+            .m_54962336(writer);
+
+        for (Entity entity : this.f_56247673.values()) {
+            Text text = entity.getCustomName();
+            c_94504633.m_53697033(
+                entity.x,
+                entity.y,
+                entity.z,
+                entity.getUuid(),
+                Registry.ENTITY_TYPE.getKey(entity.getType()),
+                entity.isAlive(),
+                text != null ? text.getString() : null
+            );
+        }
+    }
+
+    private void m_64368800(Writer writer) throws IOException {
+        C_94504633 c_94504633 = C_94504633.m_58088845().m_15666856("x").m_15666856("y").m_15666856("z").m_15666856("type").m_54962336(writer);
+
+        for (BlockEntity blockEntity : this.blockEntities) {
+            BlockPos blockPos = blockEntity.getPos();
+            c_94504633.m_53697033(blockPos.getX(), blockPos.getY(), blockPos.getZ(), Registry.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType()));
+        }
     }
 }
 

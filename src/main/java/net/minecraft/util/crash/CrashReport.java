@@ -61,6 +61,7 @@ public class CrashReport {
             long q = n / 1024L / 1024L;
             return n + " bytes (" + q + " MB) / " + m + " bytes (" + p + " MB) up to " + l + " bytes (" + o + " MB)";
         });
+        this.systemDetails.add("CPUs", Runtime.getRuntime().availableProcessors());
         this.systemDetails.add("JVM Flags", () -> {
             List<String> list = Utils.getVmArguments().collect(Collectors.toList());
             return String.format("%d total; %s", list.size(), list.stream().collect(Collectors.joining(" ")));

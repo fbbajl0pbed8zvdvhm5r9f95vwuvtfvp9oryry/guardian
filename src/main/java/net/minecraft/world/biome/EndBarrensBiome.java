@@ -4,11 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
-import net.minecraft.world.gen.Configuration;
-import net.minecraft.world.gen.GenerationStep;
-import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
-import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
+import net.minecraft.unmapped.C_75836281;
 import net.minecraft.world.gen.surface.SurfaceBuilder;
 
 public class EndBarrensBiome extends Biome {
@@ -26,10 +22,7 @@ public class EndBarrensBiome extends Biome {
                 .setWaterFogColor(329011)
                 .setParent(null)
         );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.END_CITY, Configuration.NONE, FeatureDecorator.NOPE, DecoratorConfiguration.NONE)
-        );
+        C_75836281.m_51687709(this);
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 4, 4));
     }
 

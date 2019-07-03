@@ -78,10 +78,10 @@ public abstract class AbstractPressurePlateBlock extends Block {
         boolean bl = i > 0;
         boolean bl2 = j > 0;
         if (i != j) {
-            blockState = this.setOutputSignal(blockState, j);
-            world.setBlockState(blockPos, blockState, 2);
+            BlockState blockState2 = this.setOutputSignal(blockState, j);
+            world.setBlockState(blockPos, blockState2, 2);
             this.updateNeighbors(world, blockPos);
-            world.m_22276279(blockPos);
+            world.m_22276279(blockPos, blockState, blockState2);
         }
 
         if (!bl2 && bl) {

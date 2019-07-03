@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.options.DoubleOption;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.options.Option;
 
 @Environment(EnvType.CLIENT)
 public class DoubleOptionSliderWidget extends OptionSliderWidget {
@@ -14,15 +13,6 @@ public class DoubleOptionSliderWidget extends OptionSliderWidget {
         super(gameOptions, i, j, k, l, (float)doubleOption.m_33125844(doubleOption.m_45739383(gameOptions)));
         this.option = doubleOption;
         this.update();
-    }
-
-    @Override
-    public void renderButton(int i, int j, float f) {
-        if (this.option == Option.f_16117511) {
-            this.update();
-        }
-
-        super.renderButton(i, j, f);
     }
 
     @Override

@@ -201,6 +201,11 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, NamedM
     }
 
     @Override
+    public boolean requireOpForPlacingWithNbt() {
+        return true;
+    }
+
+    @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
         if (nbtCompound.contains("Book", 10)) {

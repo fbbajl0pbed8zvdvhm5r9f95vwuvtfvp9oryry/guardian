@@ -377,7 +377,7 @@ public class RabbitEntity extends AnimalEntity {
 
     public static boolean m_24431778(EntityType<RabbitEntity> entityType, WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos, Random random) {
         Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
-        return block != Blocks.GRASS_BLOCK && block != Blocks.SNOW_LAYER && block != Blocks.SAND ? worldAccess.getLight(blockPos, 0) > 8 : true;
+        return (block == Blocks.GRASS_BLOCK || block == Blocks.SNOW_LAYER || block == Blocks.SAND) && worldAccess.getLight(blockPos, 0) > 8;
     }
 
     private boolean isHungry() {

@@ -13,8 +13,10 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import java.io.File;
 import java.io.IOException;
+import java.io.Writer;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -713,6 +715,42 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
 
     protected Iterable<ChunkHolder> m_35163247() {
         return Iterables.unmodifiableIterable(this.f_65841868.values());
+    }
+
+    void m_66419081(Writer writer) throws IOException {
+        C_94504633 c_94504633 = C_94504633.m_58088845()
+            .m_15666856("x")
+            .m_15666856("z")
+            .m_15666856("level")
+            .m_15666856("in_memory")
+            .m_15666856("status")
+            .m_15666856("full_status")
+            .m_15666856("ticket")
+            .m_15666856("spawning")
+            .m_15666856("entity_count")
+            .m_15666856("block_entity_count")
+            .m_54962336(writer);
+
+        for (Entry<ChunkHolder> entry : this.f_65841868.long2ObjectEntrySet()) {
+            ChunkPos chunkPos = new ChunkPos(entry.getLongKey());
+            ChunkHolder chunkHolder = entry.getValue();
+            Optional<ChunkAccess> optional = Optional.ofNullable(chunkHolder.m_07544169());
+            Optional<WorldChunk> optional2 = optional.flatMap(
+                chunkAccess -> chunkAccess instanceof WorldChunk ? Optional.of((WorldChunk)chunkAccess) : Optional.empty()
+            );
+            c_94504633.m_53697033(
+                chunkPos.x,
+                chunkPos.z,
+                chunkHolder.m_45095840(),
+                optional.isPresent(),
+                optional.map(ChunkAccess::getStatus).orElse(null),
+                optional2.map(WorldChunk::m_90749287).orElse(null),
+                this.f_35264413.m_55150319(entry.getLongKey()),
+                !this.m_31313483(chunkPos),
+                optional2.<Integer>map(worldChunk -> Stream.of(worldChunk.getEntities()).mapToInt(TypeInstanceMultiMap::size).sum()).orElse(0),
+                optional2.<Integer>map(worldChunk -> worldChunk.getBlockEntities().size()).orElse(0)
+            );
+        }
     }
 
     @Nullable

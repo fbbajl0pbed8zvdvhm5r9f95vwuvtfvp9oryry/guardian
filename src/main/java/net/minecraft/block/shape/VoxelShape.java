@@ -93,15 +93,18 @@ public abstract class VoxelShape {
     }
 
     public void forEachBox(VoxelShapes.EdgeConsumer edgeConsumer) {
+        DoubleList doubleList = this.getCoordinates(Direction.Axis.X);
+        DoubleList doubleList2 = this.getCoordinates(Direction.Axis.Y);
+        DoubleList doubleList3 = this.getCoordinates(Direction.Axis.Z);
         this.voxels
             .forEachBox(
                 (i, j, k, l, m, n) -> edgeConsumer.accept(
-                    this.get(Direction.Axis.X, i),
-                    this.get(Direction.Axis.Y, j),
-                    this.get(Direction.Axis.Z, k),
-                    this.get(Direction.Axis.X, l),
-                    this.get(Direction.Axis.Y, m),
-                    this.get(Direction.Axis.Z, n)
+                    doubleList.getDouble(i),
+                    doubleList2.getDouble(j),
+                    doubleList3.getDouble(k),
+                    doubleList.getDouble(l),
+                    doubleList2.getDouble(m),
+                    doubleList3.getDouble(n)
                 ),
                 true
             );

@@ -19,7 +19,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_31453009;
-import net.minecraft.unmapped.C_33411697;
 import net.minecraft.unmapped.C_40419101;
 import net.minecraft.unmapped.C_76709098;
 import net.minecraft.util.math.BlockPos;
@@ -27,7 +26,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class EndermiteEntity extends MonsterEntity {
-    private static final C_33411697 f_60832515 = new C_33411697().m_19840068(5.0).m_04264265();
     private int lifeTime;
     private boolean playerSpawned;
 
@@ -153,7 +151,7 @@ public class EndermiteEntity extends MonsterEntity {
 
     public static boolean m_42407000(EntityType<EndermiteEntity> entityType, WorldAccess worldAccess, C_31453009 c_31453009, BlockPos blockPos, Random random) {
         if (m_57917779(entityType, worldAccess, c_31453009, blockPos, random)) {
-            PlayerEntity playerEntity = worldAccess.m_74058616(f_60832515, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
+            PlayerEntity playerEntity = worldAccess.m_60743717(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0, true);
             return playerEntity == null;
         } else {
             return false;

@@ -56,7 +56,7 @@ public class TripwireHookBlock extends Block {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
         BlockState blockState2 = worldView.getBlockState(blockPos2);
-        return direction.getAxis().isHorizontal() && Block.m_32626984(blockState2, worldView, blockPos2, direction) && !blockState2.isSignalSource();
+        return direction.getAxis().isHorizontal() && blockState2.m_87223014(worldView, blockPos2, direction) && !blockState2.isSignalSource();
     }
 
     @Override

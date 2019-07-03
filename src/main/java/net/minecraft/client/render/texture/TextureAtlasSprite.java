@@ -39,7 +39,6 @@ public class TextureAtlasSprite {
     private float vMax;
     protected int activeFrame;
     protected int frameTicks;
-    private static final int[] f_05176976 = new int[4];
     private static final float[] f_52676814 = Utils.make(new float[256], fs -> {
         for (int i = 0; i < fs.length; i++) {
             fs[i] = (float)Math.pow(i / 255.0F, 2.2);
@@ -145,43 +144,57 @@ public class TextureAtlasSprite {
 
     private static int m_81782382(int i, int j, int k, int l, boolean bl) {
         if (bl) {
-            f_05176976[0] = i;
-            f_05176976[1] = j;
-            f_05176976[2] = k;
-            f_05176976[3] = l;
             float f = 0.0F;
             float g = 0.0F;
             float h = 0.0F;
             float m = 0.0F;
+            if (i >> 24 != 0) {
+                f += m_48935667(i >> 24);
+                g += m_48935667(i >> 16);
+                h += m_48935667(i >> 8);
+                m += m_48935667(i >> 0);
+            }
 
-            for (int n = 0; n < 4; n++) {
-                if (f_05176976[n] >> 24 != 0) {
-                    f += m_48935667(f_05176976[n] >> 24);
-                    g += m_48935667(f_05176976[n] >> 16);
-                    h += m_48935667(f_05176976[n] >> 8);
-                    m += m_48935667(f_05176976[n] >> 0);
-                }
+            if (j >> 24 != 0) {
+                f += m_48935667(j >> 24);
+                g += m_48935667(j >> 16);
+                h += m_48935667(j >> 8);
+                m += m_48935667(j >> 0);
+            }
+
+            if (k >> 24 != 0) {
+                f += m_48935667(k >> 24);
+                g += m_48935667(k >> 16);
+                h += m_48935667(k >> 8);
+                m += m_48935667(k >> 0);
+            }
+
+            if (l >> 24 != 0) {
+                f += m_48935667(l >> 24);
+                g += m_48935667(l >> 16);
+                h += m_48935667(l >> 8);
+                m += m_48935667(l >> 0);
             }
 
             f /= 4.0F;
             g /= 4.0F;
             h /= 4.0F;
             m /= 4.0F;
-            int o = (int)(Math.pow(f, 0.45454545454545453) * 255.0);
-            int p = (int)(Math.pow(g, 0.45454545454545453) * 255.0);
-            int q = (int)(Math.pow(h, 0.45454545454545453) * 255.0);
-            int r = (int)(Math.pow(m, 0.45454545454545453) * 255.0);
-            if (o < 96) {
-                o = 0;
+            int n = (int)(Math.pow(f, 0.45454545454545453) * 255.0);
+            int o = (int)(Math.pow(g, 0.45454545454545453) * 255.0);
+            int p = (int)(Math.pow(h, 0.45454545454545453) * 255.0);
+            int q = (int)(Math.pow(m, 0.45454545454545453) * 255.0);
+            if (n < 96) {
+                n = 0;
             }
 
-            return o << 24 | p << 16 | q << 8 | r;
+            return n << 24 | o << 16 | p << 8 | q;
         } else {
-            int s = m_48241586(i, j, k, l, 24);
-            int t = m_48241586(i, j, k, l, 16);
-            int u = m_48241586(i, j, k, l, 8);
-            int v = m_48241586(i, j, k, l, 0);
-            return s << 24 | t << 16 | u << 8 | v;
+            int r = m_48241586(i, j, k, l, 24);
+            int s = m_48241586(i, j, k, l, 16);
+            int t = m_48241586(i, j, k, l, 8);
+            int u = m_48241586(i, j, k, l, 0);
+            return r << 24 | s << 16 | t << 8 | u;
         }
     }
 

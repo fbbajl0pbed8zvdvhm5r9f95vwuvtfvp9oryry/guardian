@@ -159,11 +159,11 @@ public class BellBlock extends BlockWithBlockEntity {
             }
         } else {
             boolean bl = axis == Direction.Axis.X
-                    && m_32626984(world.getBlockState(blockPos.west()), world, blockPos.west(), Direction.EAST)
-                    && m_32626984(world.getBlockState(blockPos.east()), world, blockPos.east(), Direction.WEST)
+                    && world.getBlockState(blockPos.west()).m_87223014(world, blockPos.west(), Direction.EAST)
+                    && world.getBlockState(blockPos.east()).m_87223014(world, blockPos.east(), Direction.WEST)
                 || axis == Direction.Axis.Z
-                    && m_32626984(world.getBlockState(blockPos.north()), world, blockPos.north(), Direction.SOUTH)
-                    && m_32626984(world.getBlockState(blockPos.south()), world, blockPos.south(), Direction.NORTH);
+                    && world.getBlockState(blockPos.north()).m_87223014(world, blockPos.north(), Direction.SOUTH)
+                    && world.getBlockState(blockPos.south()).m_87223014(world, blockPos.south(), Direction.NORTH);
             BlockState blockState2 = this.defaultState()
                 .set(FACING, direction.getOpposite())
                 .set(ATTACHMENT, bl ? BellAttachment.DOUBLE_WALL : BellAttachment.SINGLE_WALL);
@@ -171,7 +171,7 @@ public class BellBlock extends BlockWithBlockEntity {
                 return blockState2;
             }
 
-            boolean bl2 = m_32626984(world.getBlockState(blockPos.down()), world, blockPos.down(), Direction.UP);
+            boolean bl2 = world.getBlockState(blockPos.down()).m_87223014(world, blockPos.down(), Direction.UP);
             blockState2 = blockState2.set(ATTACHMENT, bl2 ? BellAttachment.FLOOR : BellAttachment.CEILING);
             if (blockState2.canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos())) {
                 return blockState2;
@@ -192,13 +192,13 @@ public class BellBlock extends BlockWithBlockEntity {
         }
 
         if (direction.getAxis() == blockState.get(FACING).getAxis()) {
-            if (bellAttachment == BellAttachment.DOUBLE_WALL && !m_32626984(blockState2, worldAccess, blockPos2, direction)) {
+            if (bellAttachment == BellAttachment.DOUBLE_WALL && !blockState2.m_87223014(worldAccess, blockPos2, direction)) {
                 return blockState.set(ATTACHMENT, BellAttachment.SINGLE_WALL).set(FACING, direction.getOpposite());
             }
 
             if (bellAttachment == BellAttachment.SINGLE_WALL
                 && direction2.getOpposite() == direction
-                && m_32626984(blockState2, worldAccess, blockPos2, blockState.get(FACING))) {
+                && blockState2.m_87223014(worldAccess, blockPos2, blockState.get(FACING))) {
                 return blockState.set(ATTACHMENT, BellAttachment.DOUBLE_WALL);
             }
         }

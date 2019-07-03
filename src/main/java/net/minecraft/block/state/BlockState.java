@@ -330,6 +330,10 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         this.getBlock().m_58009607(world, blockState, blockHitResult, entity);
     }
 
+    public boolean m_87223014(BlockView blockView, BlockPos blockPos, Direction direction) {
+        return this.f_25355187 != null ? this.f_25355187.f_81599849[direction.ordinal()] : Block.m_32626984(this, blockView, blockPos, direction);
+    }
+
     public static <T> Dynamic<T> m_12177257(DynamicOps<T> dynamicOps, BlockState blockState) {
         ImmutableMap<Property<?>, Comparable<?>> immutableMap = blockState.values();
         T object;
@@ -387,6 +391,7 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         private final VoxelShape[] f_34311136;
         private final VoxelShape f_99319756;
         private final boolean f_89861740;
+        private final boolean[] f_81599849;
 
         private C_12358297(BlockState blockState) {
             Block block = blockState.getBlock();
@@ -407,6 +412,11 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
 
             this.f_99319756 = block.getCollisionShape(blockState, C_84658683.INSTANCE, BlockPos.ORIGIN, C_76113457.m_79502571());
             this.f_89861740 = Arrays.stream(Direction.Axis.values()).anyMatch(axis -> this.f_99319756.min(axis) < 0.0 || this.f_99319756.max(axis) > 1.0);
+            this.f_81599849 = new boolean[6];
+
+            for (Direction direction2 : f_35633726) {
+                this.f_81599849[direction2.ordinal()] = Block.m_32626984(blockState, C_84658683.INSTANCE, BlockPos.ORIGIN, direction2);
+            }
         }
     }
 }

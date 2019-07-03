@@ -73,7 +73,7 @@ public class FireBlock extends Block {
     public BlockState getPlacementState(BlockView blockView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState = blockView.getBlockState(blockPos2);
-        if (!this.canBurn(blockState) && !Block.m_32626984(blockState, blockView, blockPos2, Direction.UP)) {
+        if (!this.canBurn(blockState) && !blockState.m_87223014(blockView, blockPos2, Direction.UP)) {
             BlockState blockState2 = this.defaultState();
 
             for (Direction direction : Direction.values()) {
@@ -92,7 +92,7 @@ public class FireBlock extends Block {
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        return Block.m_32626984(worldView.getBlockState(blockPos2), worldView, blockPos2, Direction.UP) || this.isFlammable(worldView, blockPos);
+        return worldView.getBlockState(blockPos2).m_87223014(worldView, blockPos2, Direction.UP) || this.isFlammable(worldView, blockPos);
     }
 
     @Override
@@ -123,7 +123,7 @@ public class FireBlock extends Block {
                     world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world) + random.nextInt(10));
                     if (!this.isFlammable(world, blockPos)) {
                         BlockPos blockPos2 = blockPos.down();
-                        if (!Block.m_32626984(world.getBlockState(blockPos2), world, blockPos2, Direction.UP) || i > 3) {
+                        if (!world.getBlockState(blockPos2).m_87223014(world, blockPos2, Direction.UP) || i > 3) {
                             world.removeBlock(blockPos, false);
                         }
 
@@ -277,7 +277,7 @@ public class FireBlock extends Block {
 
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState2 = world.getBlockState(blockPos2);
-        if (!this.canBurn(blockState2) && !Block.m_32626984(blockState2, world, blockPos2, Direction.UP)) {
+        if (!this.canBurn(blockState2) && !blockState2.m_87223014(world, blockPos2, Direction.UP)) {
             if (this.canBurn(world.getBlockState(blockPos.west()))) {
                 for (int j = 0; j < 2; j++) {
                     double g = blockPos.getX() + random.nextDouble() * 0.1F;

@@ -1,0 +1,43 @@
+package com.mojang.realmsclient.dto;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.unmapped.C_41700214;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+@Environment(EnvType.CLIENT)
+public class RealmsServerList extends C_41700214 {
+    private static final Logger f_47841029 = LogManager.getLogger();
+    public List<RealmsServer> f_42835415;
+
+    public static RealmsServerList m_72542841(String string) {
+        RealmsServerList realmsServerList = new RealmsServerList();
+        realmsServerList.f_42835415 = new ArrayList<>();
+
+        try {
+            JsonParser jsonParser = new JsonParser();
+            JsonObject jsonObject = jsonParser.parse(string).getAsJsonObject();
+            if (jsonObject.get("servers").isJsonArray()) {
+                JsonArray jsonArray = jsonObject.get("servers").getAsJsonArray();
+                Iterator<JsonElement> iterator = jsonArray.iterator();
+
+                while (iterator.hasNext()) {
+                    realmsServerList.f_42835415.add(RealmsServer.m_60609993(iterator.next().getAsJsonObject()));
+                }
+            }
+        } catch (Exception exception) {
+            f_47841029.error("Could not parse McoServerList: " + exception.getMessage());
+        }
+
+        return realmsServerList;
+    }
+}
+

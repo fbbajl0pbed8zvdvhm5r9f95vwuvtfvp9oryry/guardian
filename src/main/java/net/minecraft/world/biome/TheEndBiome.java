@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.unmapped.C_75836281;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.Feature;
@@ -30,10 +31,7 @@ public class TheEndBiome extends Biome {
             GenerationStep.Decoration.RAW_GENERATION,
             configureFeature(Feature.END_PILLAR, Configuration.NONE, FeatureDecorator.END_ISLAND, DecoratorConfiguration.NONE)
         );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.END_CITY, Configuration.NONE, FeatureDecorator.NOPE, DecoratorConfiguration.NONE)
-        );
+        C_75836281.m_51687709(this);
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 4, 4));
     }
 

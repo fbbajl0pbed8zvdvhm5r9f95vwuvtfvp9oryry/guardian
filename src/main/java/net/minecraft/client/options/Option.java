@@ -97,19 +97,6 @@ public abstract class Option {
                 : string + I18n.translate("options.framerate", (int)d);
         }
     );
-    public static final DoubleOption f_16117511 = new DoubleOption(
-        "options.fullscreen.resolution",
-        0.0,
-        0.0,
-        1.0F,
-        gameOptions -> (double)Minecraft.getInstance().window.getPreferredFullscreenVideoModeIndex(),
-        (gameOptions, double_) -> Minecraft.getInstance().window.setPreferredFullscreenVideoMode((int)double_.doubleValue()),
-        (gameOptions, doubleOption) -> {
-            double d = doubleOption.m_45739383(gameOptions);
-            String string = doubleOption.getDisplayPrefix();
-            return d == 0.0 ? string + I18n.translate("options.fullscreen.current") : string + Minecraft.getInstance().window.saveVideoMode((int)d - 1);
-        }
-    );
     public static final DoubleOption GAMMA = new DoubleOption(
         "options.gamma",
         0.0,

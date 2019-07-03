@@ -115,12 +115,16 @@ public abstract class BlockableEventLoop<R extends Runnable> implements C_701780
         try {
             while (!booleanSupplier.getAsBoolean()) {
                 if (!this.runNextTask()) {
-                    LockSupport.parkNanos("waiting for tasks", 1000L);
+                    this.waitForTasks();
                 }
             }
         } finally {
             this.blockingCount--;
         }
+    }
+
+    protected void waitForTasks() {
+        LockSupport.parkNanos("waiting for tasks", 1000L);
     }
 
     protected void runTask(R runnable) {

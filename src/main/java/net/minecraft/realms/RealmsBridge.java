@@ -1,81 +1,31 @@
 package net.minecraft.realms;
 
-import com.mojang.datafixers.util.Either;
-import java.lang.reflect.Constructor;
-import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.realms.pluginapi.LoadedRealmsPlugin;
-import net.minecraft.realms.pluginapi.RealmsPlugin;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.TranslatableText;
-import net.minecraft.unmapped.C_52910124;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.minecraft.unmapped.C_00904319;
+import net.minecraft.unmapped.C_09149518;
 
 @Environment(EnvType.CLIENT)
 public class RealmsBridge extends RealmsScreen {
-    private static final Logger LOGGER = LogManager.getLogger();
     private Screen parent;
 
     public void createMainMenuScreen(Screen screen) {
         this.parent = screen;
-        Optional<LoadedRealmsPlugin> optional = this.m_78877564();
-        if (optional.isPresent()) {
-            Realms.setScreen(optional.get().m_44668016(this));
-        } else {
-            this.m_89633172();
-        }
+        Realms.setScreen(new C_09149518(this));
     }
 
     @Nullable
     public RealmsScreenProxy createNotificationScreen(Screen screen) {
         this.parent = screen;
-        return this.m_78877564().map(loadedRealmsPlugin -> loadedRealmsPlugin.m_05645732(this).getWrapped()).orElse(null);
-    }
-
-    private Optional<LoadedRealmsPlugin> m_78877564() {
-        try {
-            Class<?> class_ = Class.forName("com.mojang.realmsclient.plugin.RealmsPluginImpl");
-            Constructor<?> constructor = class_.getDeclaredConstructor();
-            constructor.setAccessible(true);
-            Object object = constructor.newInstance();
-            RealmsPlugin realmsPlugin = (RealmsPlugin)object;
-            Either<LoadedRealmsPlugin, String> either = realmsPlugin.m_13689458(Realms.m_15061106());
-            Optional<String> optional = either.right();
-            if (optional.isPresent()) {
-                LOGGER.error("Failed to load Realms module: {}", optional.get());
-                return Optional.empty();
-            }
-
-            return either.left();
-        } catch (ClassNotFoundException classNotFoundException) {
-            LOGGER.error("Realms module missing");
-        } catch (Exception exception) {
-            LOGGER.error("Failed to load Realms module", exception);
-        }
-
-        return Optional.empty();
+        return new C_00904319(this).getWrapped();
     }
 
     @Override
     public void init() {
         Minecraft.getInstance().openScreen(this.parent);
-    }
-
-    private void m_89633172() {
-        Minecraft.getInstance()
-            .openScreen(
-                new C_52910124(
-                    () -> Minecraft.getInstance().openScreen(this.parent),
-                    new LiteralText(""),
-                    new TranslatableText(SharedConstants.m_66841122().isStable() ? "realms.missing.module.error.text" : "realms.missing.snapshot.error.text")
-                )
-            );
     }
 }
 

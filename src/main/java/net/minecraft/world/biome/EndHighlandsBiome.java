@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.unmapped.C_75836281;
 import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
@@ -38,10 +39,7 @@ public class EndHighlandsBiome extends Biome {
                 DecoratorConfiguration.NONE
             )
         );
-        this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
-            configureFeature(Feature.END_CITY, Configuration.NONE, FeatureDecorator.NOPE, DecoratorConfiguration.NONE)
-        );
+        C_75836281.m_51687709(this);
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(Feature.CHORUS_PLANT, Configuration.NONE, FeatureDecorator.CHORUS_PLANT, DecoratorConfiguration.NONE)

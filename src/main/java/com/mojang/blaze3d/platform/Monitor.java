@@ -11,25 +11,23 @@ import org.lwjgl.glfw.GLFWVidMode.Buffer;
 
 @Environment(EnvType.CLIENT)
 public final class Monitor {
-    private final ScreenManager screenManager;
     private final long monitor;
     private final List<VideoMode> videoModes;
     private VideoMode currentMode;
     private int x;
     private int y;
 
-    public Monitor(ScreenManager screenManager, long l) {
-        this.screenManager = screenManager;
+    public Monitor(long l) {
         this.monitor = l;
         this.videoModes = Lists.newArrayList();
         this.refreshVideoModes();
     }
 
-    public void refreshVideoModes() {
+    private void refreshVideoModes() {
         this.videoModes.clear();
         Buffer buffer = GLFW.glfwGetVideoModes(this.monitor);
 
-        for (int i = 0; i < buffer.limit(); i++) {
+        for (int i = buffer.limit() - 1; i >= 0; i--) {
             buffer.position(i);
             VideoMode videoMode = new VideoMode(buffer);
             if (videoMode.getRedBits() >= 8 && videoMode.getGreenBits() >= 8 && videoMode.getBlueBits() >= 8) {
@@ -50,7 +48,7 @@ public final class Monitor {
         if (optional.isPresent()) {
             VideoMode videoMode = optional.get();
 
-            for (VideoMode videoMode2 : Lists.reverse(this.videoModes)) {
+            for (VideoMode videoMode2 : this.videoModes) {
                 if (videoMode2.equals(videoMode)) {
                     return videoMode2;
                 }
@@ -60,18 +58,8 @@ public final class Monitor {
         return this.getCurrentMode();
     }
 
-    public int getPreferredVideoModeIndex(Optional<VideoMode> optional) {
-        if (optional.isPresent()) {
-            VideoMode videoMode = optional.get();
-
-            for (int i = this.videoModes.size() - 1; i >= 0; i--) {
-                if (videoMode.equals(this.videoModes.get(i))) {
-                    return i;
-                }
-            }
-        }
-
-        return this.videoModes.indexOf(this.getCurrentMode());
+    public int getPreferredVideoModeIndex(VideoMode videoMode) {
+        return this.videoModes.indexOf(videoMode);
     }
 
     public VideoMode getCurrentMode() {

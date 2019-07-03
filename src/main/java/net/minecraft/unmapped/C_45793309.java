@@ -3,7 +3,6 @@ package net.minecraft.unmapped;
 import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.function.Function;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -49,7 +48,7 @@ public abstract class C_45793309 extends Feature<FlowerConfiguration> {
     private boolean m_24792313(WorldAccess worldAccess, BlockPos blockPos, Random random) {
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState = worldAccess.getBlockState(blockPos2);
-        return blockState.getBlock() == Blocks.GRASS_PATH ? random.nextBoolean() : Block.m_32626984(blockState, worldAccess, blockPos2, Direction.UP);
+        return blockState.getBlock() == Blocks.GRASS_PATH ? random.nextBoolean() : blockState.m_87223014(worldAccess, blockPos2, Direction.UP);
     }
 
     private void m_69469638(WorldAccess worldAccess, BlockPos blockPos, Random random) {

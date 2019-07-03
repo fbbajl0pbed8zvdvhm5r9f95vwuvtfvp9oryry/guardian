@@ -124,6 +124,7 @@ public abstract class PlayerEntity extends LivingEntity {
     protected static final DataAttribute<Byte> MAIN_ARM = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.BYTE);
     protected static final DataAttribute<NbtCompound> LEFT_SHOULDER_DATA = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.NBT_COMPOUND);
     protected static final DataAttribute<NbtCompound> RIGHT_SHOULDER_DATA = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.NBT_COMPOUND);
+    private long f_34091809;
     public final PlayerInventory inventory = new PlayerInventory(this);
     protected EnderChestInventory enderchest = new EnderChestInventory();
     public final PlayerMenu playerMenu;
@@ -534,7 +535,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.playShoulderAmbientSound(this.getLeftShoulderData());
         this.playShoulderAmbientSound(this.getRightShoulderData());
-        if (!this.world.isClient && (this.fallDistance > 0.5F || this.isInWater() || this.isRiding()) || this.abilities.flying) {
+        if (!this.world.isClient && (this.fallDistance > 0.5F || this.isInWater() || this.isRiding()) || this.abilities.flying || this.isSleeping()) {
             this.dropShoulderEntities();
         }
     }
@@ -1254,7 +1255,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void startSleeping(BlockPos blockPos) {
         this.clearStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
-        this.dropShoulderEntities();
         super.startSleeping(blockPos);
     }
 
@@ -1706,9 +1706,11 @@ public abstract class PlayerEntity extends LivingEntity {
             return false;
         } else if (this.getLeftShoulderData().isEmpty()) {
             this.setLeftShoulderData(nbtCompound);
+            this.f_34091809 = this.world.getTime();
             return true;
         } else if (this.getRightShoulderData().isEmpty()) {
             this.setRightShoulderData(nbtCompound);
+            this.f_34091809 = this.world.getTime();
             return true;
         } else {
             return false;
@@ -1716,13 +1718,15 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     protected void dropShoulderEntities() {
-        this.dropShoulderEntity(this.getLeftShoulderData());
-        this.setLeftShoulderData(new NbtCompound());
-        this.dropShoulderEntity(this.getRightShoulderData());
-        this.setRightShoulderData(new NbtCompound());
+        if (this.f_34091809 + 20L < this.world.getTime()) {
+            this.dropShoulderEntity(this.getLeftShoulderData());
+            this.setLeftShoulderData(new NbtCompound());
+            this.dropShoulderEntity(this.getRightShoulderData());
+            this.setRightShoulderData(new NbtCompound());
+        }
     }
 
-    private void dropShoulderEntity(@Nullable NbtCompound nbtCompound) {
+    private void dropShoulderEntity(NbtCompound nbtCompound) {
         if (!this.world.isClient && !nbtCompound.isEmpty()) {
             EntityType.create(nbtCompound, this.world).ifPresent(entity -> {
                 if (entity instanceof TameableEntity) {

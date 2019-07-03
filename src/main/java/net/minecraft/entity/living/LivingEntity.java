@@ -2468,9 +2468,9 @@ public abstract class LivingEntity extends Entity {
         return (this.syncedData.get(SHARED_FLAGS) & 2) > 0 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
     }
 
-    protected void tickUsingItem() {
+    private void tickUsingItem() {
         if (this.isUsingItem()) {
-            if (this.getItemInHand(this.getHandInUse()) == this.itemInUse) {
+            if (ItemStack.matchesItemIgnoreDamage(this.getItemInHand(this.getHandInUse()), this.itemInUse)) {
                 this.itemInUse.m_32551016(this.world, this, this.getItemInUseDuration());
                 if (this.getItemInUseDuration() <= 25 && this.getItemInUseDuration() % 4 == 0) {
                     this.addItemUseParticles(this.itemInUse, 5);

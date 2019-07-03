@@ -145,7 +145,7 @@ public class ScaffoldingBlock extends Block implements C_95330409 {
         int i = 7;
         if (blockState.getBlock() == Blocks.SCAFFOLDING) {
             i = blockState.get(DISTANCE);
-        } else if (Block.m_32626984(blockState, blockView, mutable, Direction.UP)) {
+        } else if (blockState.m_87223014(blockView, mutable, Direction.UP)) {
             return 0;
         }
 

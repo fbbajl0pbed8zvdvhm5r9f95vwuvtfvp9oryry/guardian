@@ -202,7 +202,7 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
 
         if (blockState3 == blockState) {
             if (blockState2 != blockState3) {
-                this.m_22276279(blockPos);
+                this.m_22276279(blockPos, blockState2, blockState3);
             }
 
             if ((i & 2) != 0
@@ -270,7 +270,7 @@ public abstract class World implements BlockBiomeView, WorldAccess, AutoCloseabl
         }
     }
 
-    public void m_22276279(BlockPos blockPos) {
+    public void m_22276279(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
     }
 
     public void updateNeighbors(BlockPos blockPos, Block block) {

@@ -696,6 +696,7 @@ public class GameRenderer implements AutoCloseable, C_75610005 {
             f
         );
         FrustumData frustumData = Frustum.getInstance();
+        worldRenderer.m_64354448(camera);
         this.minecraft.m_04248554().swap("clear");
         GlStateManager.viewport(0, 0, this.minecraft.window.getWidth(), this.minecraft.window.getHeight());
         this.fogRenderer.setupClearColor(camera, f);

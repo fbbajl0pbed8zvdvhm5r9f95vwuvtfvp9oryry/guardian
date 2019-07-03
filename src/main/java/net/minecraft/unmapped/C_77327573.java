@@ -26,7 +26,7 @@ public class C_77327573 extends C_87953623<VillagerEntity> {
     private boolean f_50566119;
     private long f_86425335;
     private int f_58281560;
-    private List<BlockPos> f_94382018 = Lists.newArrayList();
+    private final List<BlockPos> f_94382018 = Lists.newArrayList();
 
     public C_77327573() {
         super(
@@ -56,7 +56,13 @@ public class C_77327573 extends C_87953623<VillagerEntity> {
         int i = simpleInventory.getSize();
 
         for (int j = 0; j < i; j++) {
-            if (simpleInventory.getItem(j).isEmpty()) {
+            ItemStack itemStack = simpleInventory.getItem(j);
+            if (itemStack.isEmpty()) {
+                this.f_50566119 = true;
+                break;
+            }
+
+            if (itemStack.getItem() == Items.WHEAT_SEEDS || itemStack.getItem() == Items.BEETROOT_SEEDS) {
                 this.f_50566119 = true;
                 break;
             }

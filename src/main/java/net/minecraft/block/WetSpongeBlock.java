@@ -21,7 +21,7 @@ public class WetSpongeBlock extends Block {
         if (direction != Direction.UP) {
             BlockPos blockPos2 = blockPos.offset(direction);
             BlockState blockState2 = world.getBlockState(blockPos2);
-            if (!blockState.hasAmbientOcclusion() || !Block.m_32626984(blockState2, world, blockPos2, direction.getOpposite())) {
+            if (!blockState.hasAmbientOcclusion() || !blockState2.m_87223014(world, blockPos2, direction.getOpposite())) {
                 double d = blockPos.getX();
                 double e = blockPos.getY();
                 double f = blockPos.getZ();

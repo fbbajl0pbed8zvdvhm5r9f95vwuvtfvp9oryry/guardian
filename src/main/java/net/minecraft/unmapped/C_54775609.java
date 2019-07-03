@@ -103,7 +103,7 @@ public class C_54775609 extends Screen {
             return true;
         }
 
-        if (i != 257 && i != 335) {
+        if (!this.f_96576209.active || i != 257 && i != 335) {
             return false;
         }
 

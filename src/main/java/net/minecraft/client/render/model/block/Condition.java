@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.state.StateDefinition;
 
+@FunctionalInterface
 @Environment(EnvType.CLIENT)
 public interface Condition {
     Condition TRUE = stateDefinition -> blockState -> true;

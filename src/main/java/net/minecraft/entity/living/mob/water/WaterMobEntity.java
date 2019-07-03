@@ -34,11 +34,6 @@ public abstract class WaterMobEntity extends PathFinderMobEntity {
     }
 
     @Override
-    public boolean canDespawn(double d) {
-        return true;
-    }
-
-    @Override
     protected int getXpDrop(PlayerEntity playerEntity) {
         return 1 + this.world.random.nextInt(3);
     }

@@ -33,6 +33,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -149,7 +150,9 @@ public abstract class C_53420757 extends C_83927892 {
 
                     i = MathHelper.clamp(i, 0, 5);
                     StatusEffectInstance statusEffectInstance2 = new StatusEffectInstance(StatusEffects.BAD_OMEN, 120000, i, false, false, true);
-                    playerEntity.addStatusEffect(statusEffectInstance2);
+                    if (!this.world.getGameRules().getBoolean(GameRules.DISABLE_RAIDS)) {
+                        playerEntity.addStatusEffect(statusEffectInstance2);
+                    }
                 }
             }
         }

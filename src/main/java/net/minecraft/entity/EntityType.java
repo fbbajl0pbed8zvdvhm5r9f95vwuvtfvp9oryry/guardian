@@ -1,7 +1,6 @@
 package net.minecraft.entity;
 
 import com.mojang.datafixers.DataFixUtils;
-import com.mojang.datafixers.types.Type;
 import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
@@ -321,7 +320,7 @@ public class EntityType<T extends Entity> {
         "sheep", EntityType.Builder.<SheepEntity>of(SheepEntity::new, MobCategory.CREATURE).m_68160660(0.9F, 1.3F)
     );
     public static final EntityType<ShulkerEntity> SHULKER = register(
-        "shulker", EntityType.Builder.<ShulkerEntity>of(ShulkerEntity::new, MobCategory.MONSTER).m_41929949().m_68160660(1.0F, 1.0F)
+        "shulker", EntityType.Builder.<ShulkerEntity>of(ShulkerEntity::new, MobCategory.MONSTER).m_41929949().m_80096752().m_68160660(1.0F, 1.0F)
     );
     public static final EntityType<ShulkerBulletEntity> SHULKER_BULLET = register(
         "shulker_bullet", EntityType.Builder.<ShulkerBulletEntity>of(ShulkerBulletEntity::new, MobCategory.MISC).m_68160660(0.3125F, 0.3125F)
@@ -394,7 +393,7 @@ public class EntityType<T extends Entity> {
         "vindicator", EntityType.Builder.<VindicatorEntity>of(VindicatorEntity::new, MobCategory.MONSTER).m_68160660(0.6F, 1.95F)
     );
     public static final EntityType<C_91679108> PILLAGER = register(
-        "pillager", EntityType.Builder.<C_91679108>of(C_91679108::new, MobCategory.MONSTER).m_68160660(0.6F, 1.95F)
+        "pillager", EntityType.Builder.<C_91679108>of(C_91679108::new, MobCategory.MONSTER).m_80096752().m_68160660(0.6F, 1.95F)
     );
     public static final EntityType<C_19852238> WANDERING_TRADER = register(
         "wandering_trader", EntityType.Builder.<C_19852238>of(C_19852238::new, MobCategory.CREATURE).m_68160660(0.6F, 1.95F)
@@ -443,14 +442,13 @@ public class EntityType<T extends Entity> {
     private final boolean serializable;
     private final boolean summonable;
     private final boolean f_07646626;
+    private final boolean f_20585815;
     @Nullable
     private String key;
     @Nullable
     private Text name;
     @Nullable
     private Identifier f_90934321;
-    @Nullable
-    private final Type<?> f_58223149;
     private final C_40419101 f_77501583;
 
     private static <T extends Entity> EntityType<T> register(String string, EntityType.Builder<T> builder) {
@@ -465,15 +463,13 @@ public class EntityType<T extends Entity> {
         return Registry.ENTITY_TYPE.m_45772998(Identifier.parse(string));
     }
 
-    public EntityType(
-        EntityType.C_34376702<T> c_34376702, MobCategory mobCategory, boolean bl, boolean bl2, boolean bl3, @Nullable Type<?> type, C_40419101 c_40419101
-    ) {
+    public EntityType(EntityType.C_34376702<T> c_34376702, MobCategory mobCategory, boolean bl, boolean bl2, boolean bl3, boolean bl4, C_40419101 c_40419101) {
         this.factory = c_34376702;
         this.type = mobCategory;
+        this.f_20585815 = bl4;
         this.serializable = bl;
         this.summonable = bl2;
         this.f_07646626 = bl3;
-        this.f_58223149 = type;
         this.f_77501583 = c_40419101;
     }
 
@@ -589,6 +585,10 @@ public class EntityType<T extends Entity> {
 
     public boolean m_03533563() {
         return this.f_07646626;
+    }
+
+    public boolean m_07811011() {
+        return this.f_20585815;
     }
 
     public MobCategory getType() {
@@ -781,11 +781,13 @@ public class EntityType<T extends Entity> {
         private boolean serializable = true;
         private boolean summonable = true;
         private boolean f_95540244;
+        private boolean f_10394573;
         private C_40419101 f_08013311 = C_40419101.m_68431019(0.6F, 1.8F);
 
         private Builder(EntityType.C_34376702<T> c_34376702, MobCategory mobCategory) {
             this.factory = c_34376702;
             this.type = mobCategory;
+            this.f_10394573 = mobCategory == MobCategory.CREATURE || mobCategory == MobCategory.MISC;
         }
 
         public static <T extends Entity> EntityType.Builder<T> of(EntityType.C_34376702<T> c_34376702, MobCategory mobCategory) {
@@ -816,11 +818,15 @@ public class EntityType<T extends Entity> {
             return this;
         }
 
+        public EntityType.Builder<T> m_80096752() {
+            this.f_10394573 = true;
+            return this;
+        }
+
         public EntityType<T> build(String string) {
-            Type<?> type = null;
             if (this.serializable) {
                 try {
-                    type = DataFixes.getDataFixer()
+                    DataFixes.getDataFixer()
                         .getSchema(DataFixUtils.makeKey(SharedConstants.m_66841122().getWorldVersion()))
                         .getChoiceType(TypeReferences.ENTITY_TREE, string);
                 } catch (IllegalStateException illegalStateException) {
@@ -832,7 +838,7 @@ public class EntityType<T extends Entity> {
                 }
             }
 
-            return new EntityType<>(this.factory, this.type, this.serializable, this.summonable, this.f_95540244, type, this.f_08013311);
+            return new EntityType<>(this.factory, this.type, this.serializable, this.summonable, this.f_95540244, this.f_10394573, this.f_08013311);
         }
     }
 

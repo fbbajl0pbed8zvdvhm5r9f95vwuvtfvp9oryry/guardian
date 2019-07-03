@@ -3,13 +3,12 @@ package net.minecraft.unmapped;
 import com.google.common.collect.Sets;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
+import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.chunk.HeightMap;
 
 public class C_75181162<T extends C_53420757> extends Goal {
     private final T f_86336119;
@@ -45,15 +44,9 @@ public class C_75181162<T extends C_53420757> extends Goal {
             }
 
             if (!this.f_86336119.isNavigating()) {
-                Vec3d vec3d = new Vec3d(c_08779115.m_31539408());
-                Vec3d vec3d2 = new Vec3d(this.f_86336119.x, this.f_86336119.y, this.f_86336119.z);
-                Vec3d vec3d3 = vec3d2.subtract(vec3d);
-                vec3d = vec3d3.scale(0.4).add(vec3d);
-                Vec3d vec3d4 = vec3d.subtract(vec3d2).normalize().scale(10.0).add(vec3d2);
-                BlockPos blockPos = new BlockPos(vec3d4);
-                blockPos = this.f_86336119.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos);
-                if (!this.f_86336119.getNavigation().moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 1.0)) {
-                    this.m_49904967();
+                Vec3d vec3d = TargetFinder.getTargetAwayFromPosition(this.f_86336119, 15, 4, new Vec3d(c_08779115.m_31539408()));
+                if (vec3d != null) {
+                    this.f_86336119.getNavigation().moveTo(vec3d.x, vec3d.y, vec3d.z, 1.0);
                 }
             }
         }
@@ -75,14 +68,6 @@ public class C_75181162<T extends C_53420757> extends Goal {
                 c_08779115.m_87564583(c_08779115.m_75460739(), c_53420757, null, true);
             }
         }
-    }
-
-    private void m_49904967() {
-        Random random = this.f_86336119.getRandom();
-        BlockPos blockPos = this.f_86336119
-            .world
-            .getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(this.f_86336119).add(-8 + random.nextInt(16), 0, -8 + random.nextInt(16)));
-        this.f_86336119.getNavigation().moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 1.0);
     }
 }
 

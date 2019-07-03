@@ -6,6 +6,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BambooLeaves;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.entity.ai.pathing.EntityNavigationType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
@@ -56,6 +57,11 @@ public class BambooBlock extends Block implements Fertilizable {
         VoxelShape voxelShape = blockState.get(LEAVES) == BambooLeaves.LARGE ? f_48388690 : f_26860082;
         Vec3d vec3d = blockState.getOffset(blockView, blockPos);
         return voxelShape.move(vec3d.x, vec3d.y, vec3d.z);
+    }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
+        return false;
     }
 
     @Override

@@ -1,7 +1,8 @@
 package com.mojang.blaze3d.platform;
 
-import com.google.common.collect.Maps;
-import java.util.Map;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.unmapped.C_93357296;
@@ -11,19 +12,18 @@ import org.lwjgl.glfw.GLFWMonitorCallback;
 
 @Environment(EnvType.CLIENT)
 public class ScreenManager {
-    private final Map<Long, Monitor> monitors = Maps.newHashMap();
-    private final Map<Long, Window> windows = Maps.newHashMap();
-    private final Map<Window, Monitor> monitorsByWindow = Maps.newHashMap();
+    private final Long2ObjectMap<Monitor> monitors = new Long2ObjectOpenHashMap<>();
     private final C_93357296 minecraft;
 
     public ScreenManager(C_93357296 c_93357296) {
         this.minecraft = c_93357296;
         GLFW.glfwSetMonitorCallback(this::onMonitorChange);
         PointerBuffer pointerBuffer = GLFW.glfwGetMonitors();
-
-        for (int i = 0; i < pointerBuffer.limit(); i++) {
-            long l = pointerBuffer.get(i);
-            this.monitors.put(l, c_93357296.m_42725174(l));
+        if (pointerBuffer != null) {
+            for (int i = 0; i < pointerBuffer.limit(); i++) {
+                long l = pointerBuffer.get(i);
+                this.monitors.put(l, c_93357296.m_42725174(l));
+            }
         }
     }
 
@@ -35,43 +35,41 @@ public class ScreenManager {
         }
     }
 
+    @Nullable
     public Monitor getMonitor(long l) {
         return this.monitors.get(l);
     }
 
+    @Nullable
     public Monitor findBestMonitor(Window window) {
         long l = GLFW.glfwGetWindowMonitor(window.getWindow());
         if (l != 0L) {
             return this.getMonitor(l);
         }
 
-        Monitor monitor = this.monitors.values().iterator().next();
-        int i = -1;
-        int j = window.getX();
-        int k = j + window.getScreenWidth();
-        int m = window.getY();
-        int n = m + window.getScreenHeight();
+        int i = window.getY();
+        int j = i + window.getScreenWidth();
+        int k = window.getX();
+        int m = k + window.getScreenHeight();
+        int n = -1;
+        Monitor monitor = null;
 
         for (Monitor monitor2 : this.monitors.values()) {
             int o = monitor2.getX();
             int p = o + monitor2.getCurrentMode().getWidth();
             int q = monitor2.getY();
             int r = q + monitor2.getCurrentMode().getHeight();
-            int s = m_68335536(j, o, p);
-            int t = m_68335536(k, o, p);
-            int u = m_68335536(m, q, r);
-            int v = m_68335536(n, q, r);
+            int s = m_68335536(i, o, p);
+            int t = m_68335536(j, o, p);
+            int u = m_68335536(k, q, r);
+            int v = m_68335536(m, q, r);
             int w = Math.max(0, t - s);
             int x = Math.max(0, v - u);
             int y = w * x;
-            if (y > i) {
+            if (y > n) {
                 monitor = monitor2;
-                i = y;
+                n = y;
             }
-        }
-
-        if (monitor != this.monitorsByWindow.get(window)) {
-            this.monitorsByWindow.put(window, monitor);
         }
 
         return monitor;
