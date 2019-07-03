@@ -34,42 +34,42 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class ContainerScreenRegistry {
+public class Screens {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Map<ContainerType<?>, ContainerScreenRegistry.GuiFactory<?, ?>> GUI_FACTORIES = Maps.newHashMap();
+    private static final Map<ContainerType<?>, Screens.Provider<?, ?>> PROVIDERS = Maps.newHashMap();
 
-    public static <T extends Container> void openScreen(@Nullable ContainerType<T> containerType, MinecraftClient minecraftClient, int i, Text text) {
+    public static <T extends Container> void open(@Nullable ContainerType<T> containerType, MinecraftClient minecraftClient, int i, Text text) {
         if (containerType == null) {
             LOGGER.warn("Trying to open invalid screen with name: {}", text.getString());
         } else {
-            ContainerScreenRegistry.GuiFactory<T, ?> guiFactory = getFactory(containerType);
-            if (guiFactory == null) {
+            Screens.Provider<T, ?> provider = getProvider(containerType);
+            if (provider == null) {
                 LOGGER.warn("Failed to create screen for menu type: {}", Registry.MENU.getId(containerType));
             } else {
-                guiFactory.openScreen(text, containerType, minecraftClient, i);
+                provider.open(text, containerType, minecraftClient, i);
             }
         }
     }
 
     @Nullable
-    private static <T extends Container> ContainerScreenRegistry.GuiFactory<T, ?> getFactory(ContainerType<T> containerType) {
-        return (ContainerScreenRegistry.GuiFactory<T, ?>)GUI_FACTORIES.get(containerType);
+    private static <T extends Container> Screens.Provider<T, ?> getProvider(ContainerType<T> containerType) {
+        return (Screens.Provider<T, ?>)PROVIDERS.get(containerType);
     }
 
-    private static <M extends Container, U extends Screen & ContainerProvider<M>> void registerGui(
-        ContainerType<? extends M> containerType, ContainerScreenRegistry.GuiFactory<M, U> guiFactory
+    private static <M extends Container, U extends Screen & ContainerProvider<M>> void register(
+        ContainerType<? extends M> containerType, Screens.Provider<M, U> provider
     ) {
-        ContainerScreenRegistry.GuiFactory<?, ?> guiFactory2 = GUI_FACTORIES.put(containerType, guiFactory);
-        if (guiFactory2 != null) {
+        Screens.Provider<?, ?> provider2 = PROVIDERS.put(containerType, provider);
+        if (provider2 != null) {
             throw new IllegalStateException("Duplicate registration for " + Registry.MENU.getId(containerType));
         }
     }
 
-    public static boolean checkData() {
+    public static boolean validateScreens() {
         boolean bl = false;
 
         for (ContainerType<?> containerType : Registry.MENU) {
-            if (!GUI_FACTORIES.containsKey(containerType)) {
+            if (!PROVIDERS.containsKey(containerType)) {
                 LOGGER.debug("Menu {} has no matching screen", Registry.MENU.getId(containerType));
                 bl = true;
             }
@@ -79,34 +79,34 @@ public class ContainerScreenRegistry {
     }
 
     static {
-        registerGui(ContainerType.GENERIC_9X1, ContainerScreen54::new);
-        registerGui(ContainerType.GENERIC_9X2, ContainerScreen54::new);
-        registerGui(ContainerType.GENERIC_9X3, ContainerScreen54::new);
-        registerGui(ContainerType.GENERIC_9X4, ContainerScreen54::new);
-        registerGui(ContainerType.GENERIC_9X5, ContainerScreen54::new);
-        registerGui(ContainerType.GENERIC_9X6, ContainerScreen54::new);
-        registerGui(ContainerType.GENERIC_3X3, ContainerScreen9::new);
-        registerGui(ContainerType.ANVIL, AnvilScreen::new);
-        registerGui(ContainerType.BEACON, BeaconScreen::new);
-        registerGui(ContainerType.BLAST_FURNACE, BlastFurnaceScreen::new);
-        registerGui(ContainerType.BREWING_STAND, BrewingStandScreen::new);
-        registerGui(ContainerType.CRAFTING, CraftingTableScreen::new);
-        registerGui(ContainerType.ENCHANTMENT, EnchantingScreen::new);
-        registerGui(ContainerType.FURNACE, FurnaceScreen::new);
-        registerGui(ContainerType.GRINDSTONE, GrindstoneScreen::new);
-        registerGui(ContainerType.HOPPER, HopperScreen::new);
-        registerGui(ContainerType.LECTERN, LecternScreen::new);
-        registerGui(ContainerType.LOOM, LoomScreen::new);
-        registerGui(ContainerType.MERCHANT, MerchantScreen::new);
-        registerGui(ContainerType.SHULKER_BOX, ShulkerBoxScreen::new);
-        registerGui(ContainerType.SMOKER, SmokerScreen::new);
-        registerGui(ContainerType.CARTOGRAPHY, CartographyTableScreen::new);
-        registerGui(ContainerType.STONECUTTER, StonecutterScreen::new);
+        register(ContainerType.GENERIC_9X1, ContainerScreen54::new);
+        register(ContainerType.GENERIC_9X2, ContainerScreen54::new);
+        register(ContainerType.GENERIC_9X3, ContainerScreen54::new);
+        register(ContainerType.GENERIC_9X4, ContainerScreen54::new);
+        register(ContainerType.GENERIC_9X5, ContainerScreen54::new);
+        register(ContainerType.GENERIC_9X6, ContainerScreen54::new);
+        register(ContainerType.GENERIC_3X3, ContainerScreen9::new);
+        register(ContainerType.ANVIL, AnvilScreen::new);
+        register(ContainerType.BEACON, BeaconScreen::new);
+        register(ContainerType.BLAST_FURNACE, BlastFurnaceScreen::new);
+        register(ContainerType.BREWING_STAND, BrewingStandScreen::new);
+        register(ContainerType.CRAFTING, CraftingTableScreen::new);
+        register(ContainerType.ENCHANTMENT, EnchantingScreen::new);
+        register(ContainerType.FURNACE, FurnaceScreen::new);
+        register(ContainerType.GRINDSTONE, GrindstoneScreen::new);
+        register(ContainerType.HOPPER, HopperScreen::new);
+        register(ContainerType.LECTERN, LecternScreen::new);
+        register(ContainerType.LOOM, LoomScreen::new);
+        register(ContainerType.MERCHANT, MerchantScreen::new);
+        register(ContainerType.SHULKER_BOX, ShulkerBoxScreen::new);
+        register(ContainerType.SMOKER, SmokerScreen::new);
+        register(ContainerType.CARTOGRAPHY, CartographyTableScreen::new);
+        register(ContainerType.STONECUTTER, StonecutterScreen::new);
     }
 
     @Environment(EnvType.CLIENT)
-    interface GuiFactory<T extends Container, U extends Screen & ContainerProvider<T>> {
-        default void openScreen(Text text, ContainerType<T> containerType, MinecraftClient minecraftClient, int i) {
+    interface Provider<T extends Container, U extends Screen & ContainerProvider<T>> {
+        default void open(Text text, ContainerType<T> containerType, MinecraftClient minecraftClient, int i) {
             U screen = this.create(containerType.create(i, minecraftClient.player.inventory), minecraftClient.player.inventory, text);
             minecraftClient.player.container = screen.getContainer();
             minecraftClient.openScreen(screen);

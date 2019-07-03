@@ -118,7 +118,6 @@ public class ChunkHolder {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public Chunk getCompletedChunk() {
         for (int i = CHUNK_STATUSES.size() - 1; i >= 0; i--) {
             ChunkStatus chunkStatus = CHUNK_STATUSES.get(i);
@@ -266,13 +265,13 @@ public class ChunkHolder {
         this.future = this.future.thenCombine(completableFuture, (chunk, either) -> either.map(chunkx -> chunkx, unloaded -> (Chunk)chunk));
     }
 
+    public ChunkPos getPos() {
+        return this.pos;
+    }
+
     @Environment(EnvType.CLIENT)
     public ChunkHolder.LevelType getLevelType() {
         return getLevelType(this.level);
-    }
-
-    public ChunkPos getPos() {
-        return this.pos;
     }
 
     public int getLevel() {

@@ -209,6 +209,18 @@ public abstract class ChunkTicketManager {
         }
     }
 
+    protected String method_21623(long l) {
+        ObjectSortedSet<ChunkTicket<?>> objectSortedSet = this.ticketsByPosition.get(l);
+        String string2;
+        if (objectSortedSet != null && !objectSortedSet.isEmpty()) {
+            string2 = objectSortedSet.first().toString();
+        } else {
+            string2 = "no_ticket";
+        }
+
+        return string2;
+    }
+
     protected void setWatchDistance(int i) {
         this.nearbyChunkTicketUpdater.setWatchDistance(i);
     }

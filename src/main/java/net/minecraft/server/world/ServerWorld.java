@@ -13,6 +13,10 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+import java.io.IOException;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -28,9 +32,11 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4456;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.network.DebugRendererInfoManager;
 import net.minecraft.client.network.packet.BlockActionS2CPacket;
 import net.minecraft.client.network.packet.BlockBreakingProgressS2CPacket;
@@ -77,11 +83,13 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.structure.StructureManager;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.RegistryTagManager;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.BooleanBiFunction;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.TypeFilterableList;
 import net.minecraft.util.Unit;
+import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
@@ -94,7 +102,6 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.village.PointOfInterestStorage;
 import net.minecraft.village.PointOfInterestType;
-import net.minecraft.village.ZombieSiegeManager;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.ForcedChunkState;
 import net.minecraft.world.GameRules;
@@ -149,7 +156,6 @@ public class ServerWorld extends World {
     );
     private final Set<EntityNavigation> entityNavigations = Sets.newHashSet();
     protected final RaidManager raidManager;
-    protected final ZombieSiegeManager siegeManager = new ZombieSiegeManager(this);
     private final ObjectLinkedOpenHashSet<BlockAction> pendingBlockActions = new ObjectLinkedOpenHashSet<>();
     private boolean insideTick;
     @Nullable
@@ -309,8 +315,6 @@ public class ServerWorld extends World {
             this.fluidTickScheduler.tick();
         }
 
-        profiler.swap("village");
-        this.siegeManager.tick();
         profiler.swap("portalForcer");
         this.portalForcer.tick(this.getTime());
         profiler.swap("raid");
@@ -1320,6 +1324,82 @@ public class ServerWorld extends World {
 
     public void handleInteraction(EntityInteraction entityInteraction, Entity entity, InteractionObserver interactionObserver) {
         interactionObserver.onInteractionWith(entityInteraction, entity);
+    }
+
+    public void method_21625(Path path) throws IOException {
+        ThreadedAnvilChunkStorage threadedAnvilChunkStorage = this.method_14178().threadedAnvilChunkStorage;
+
+        try (Writer writer = Files.newBufferedWriter(path.resolve("stats.txt"))) {
+            writer.write(String.format("spawning_chunks: %d\n", threadedAnvilChunkStorage.getTicketManager().getLevelCount()));
+
+            for (it.unimi.dsi.fastutil.objects.Object2IntMap.Entry<EntityCategory> entry : this.getMobCountsByCategory().object2IntEntrySet()) {
+                writer.write(String.format("spawn_count.%s: %d\n", entry.getKey().getName(), entry.getIntValue()));
+            }
+
+            writer.write(String.format("entities: %d\n", this.entitiesById.size()));
+            writer.write(String.format("block_entities: %d\n", this.blockEntities.size()));
+            writer.write(String.format("block_ticks: %d\n", this.method_14196().method_20825()));
+            writer.write(String.format("fluid_ticks: %d\n", this.method_14179().method_20825()));
+        }
+
+        CrashReport crashReport = new CrashReport("Level dump", new Exception("dummy"));
+        this.addDetailsToCrashReport(crashReport);
+
+        try (Writer writer2 = Files.newBufferedWriter(path.resolve("example_crash.txt"))) {
+            writer2.write(crashReport.asString());
+        }
+
+        Path path2 = path.resolve("chunks.csv");
+
+        try (Writer writer3 = Files.newBufferedWriter(path2)) {
+            threadedAnvilChunkStorage.method_21619(writer3);
+        }
+
+        Path path3 = path.resolve("entities.csv");
+
+        try (Writer writer4 = Files.newBufferedWriter(path3)) {
+            this.method_21624(writer4);
+        }
+
+        Path path4 = path.resolve("block_entities.csv");
+
+        try (Writer writer5 = Files.newBufferedWriter(path4)) {
+            this.method_21626(writer5);
+        }
+    }
+
+    private void method_21624(Writer writer) throws IOException {
+        class_4456 lvt2 = class_4456.method_21627()
+            .method_21632("x")
+            .method_21632("y")
+            .method_21632("z")
+            .method_21632("uuid")
+            .method_21632("type")
+            .method_21632("alive")
+            .method_21632("custom_name")
+            .method_21631(writer);
+
+        for (Entity entity : this.entitiesById.values()) {
+            Text text = entity.getCustomName();
+            lvt2.method_21630(
+                entity.x,
+                entity.y,
+                entity.z,
+                entity.getUuid(),
+                Registry.ENTITY_TYPE.getId(entity.getType()),
+                entity.isAlive(),
+                text != null ? text.getString() : null
+            );
+        }
+    }
+
+    private void method_21626(Writer writer) throws IOException {
+        class_4456 lvt2 = class_4456.method_21627().method_21632("x").method_21632("y").method_21632("z").method_21632("type").method_21631(writer);
+
+        for (BlockEntity blockEntity : this.blockEntities) {
+            BlockPos blockPos = blockEntity.getPos();
+            lvt2.method_21630(blockPos.getX(), blockPos.getY(), blockPos.getZ(), Registry.BLOCK_ENTITY_TYPE.getId(blockEntity.getType()));
+        }
     }
 }
 

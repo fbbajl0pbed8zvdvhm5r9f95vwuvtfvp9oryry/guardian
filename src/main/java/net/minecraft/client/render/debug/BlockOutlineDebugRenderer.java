@@ -3,7 +3,6 @@ package net.minecraft.client.render.debug;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
@@ -61,7 +60,7 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
                     float o = 0.0F;
                     float p = 0.0F;
                     float q = 0.5F;
-                    if (Block.isSolidFullSquare(blockState, blockView, blockPos2, Direction.WEST)) {
+                    if (blockState.method_20827(blockView, blockPos2, Direction.WEST)) {
                         Tessellator tessellator = Tessellator.getInstance();
                         BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
                         bufferBuilder.begin(5, VertexFormats.POSITION_COLOR);
@@ -72,7 +71,7 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
                         tessellator.draw();
                     }
 
-                    if (Block.isSolidFullSquare(blockState, blockView, blockPos2, Direction.SOUTH)) {
+                    if (blockState.method_20827(blockView, blockPos2, Direction.SOUTH)) {
                         Tessellator tessellator2 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder2 = tessellator2.getBufferBuilder();
                         bufferBuilder2.begin(5, VertexFormats.POSITION_COLOR);
@@ -83,7 +82,7 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
                         tessellator2.draw();
                     }
 
-                    if (Block.isSolidFullSquare(blockState, blockView, blockPos2, Direction.EAST)) {
+                    if (blockState.method_20827(blockView, blockPos2, Direction.EAST)) {
                         Tessellator tessellator3 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder3 = tessellator3.getBufferBuilder();
                         bufferBuilder3.begin(5, VertexFormats.POSITION_COLOR);
@@ -94,7 +93,7 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
                         tessellator3.draw();
                     }
 
-                    if (Block.isSolidFullSquare(blockState, blockView, blockPos2, Direction.NORTH)) {
+                    if (blockState.method_20827(blockView, blockPos2, Direction.NORTH)) {
                         Tessellator tessellator4 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder4 = tessellator4.getBufferBuilder();
                         bufferBuilder4.begin(5, VertexFormats.POSITION_COLOR);
@@ -105,7 +104,7 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
                         tessellator4.draw();
                     }
 
-                    if (Block.isSolidFullSquare(blockState, blockView, blockPos2, Direction.DOWN)) {
+                    if (blockState.method_20827(blockView, blockPos2, Direction.DOWN)) {
                         Tessellator tessellator5 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder5 = tessellator5.getBufferBuilder();
                         bufferBuilder5.begin(5, VertexFormats.POSITION_COLOR);
@@ -116,7 +115,7 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
                         tessellator5.draw();
                     }
 
-                    if (Block.isSolidFullSquare(blockState, blockView, blockPos2, Direction.UP)) {
+                    if (blockState.method_20827(blockView, blockPos2, Direction.UP)) {
                         Tessellator tessellator6 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder6 = tessellator6.getBufferBuilder();
                         bufferBuilder6.begin(5, VertexFormats.POSITION_COLOR);

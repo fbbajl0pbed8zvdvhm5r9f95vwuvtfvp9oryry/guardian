@@ -7,6 +7,8 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -14,6 +16,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -22,17 +25,21 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.render.block.BlockModels;
 import net.minecraft.client.render.model.json.ItemModelGenerator;
 import net.minecraft.client.render.model.json.JsonUnbakedModel;
 import net.minecraft.client.render.model.json.ModelVariantMap;
+import net.minecraft.client.render.model.json.MultipartModelComponent;
 import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.ModelIdentifier;
@@ -116,6 +123,7 @@ public class ModelLoader {
     );
     private final ResourceManager resourceManager;
     private final SpriteAtlasTexture spriteAtlas;
+    private final BlockColors field_20272;
     private final Set<Identifier> modelsToLoad = Sets.newHashSet();
     private final ModelVariantMap.DeserializationContext variantMapDeserializationContext = new ModelVariantMap.DeserializationContext();
     private final Map<Identifier, UnbakedModel> unbakedModels = Maps.newHashMap();
@@ -123,10 +131,15 @@ public class ModelLoader {
     private final Map<Identifier, UnbakedModel> modelsToBake = Maps.newHashMap();
     private final Map<Identifier, BakedModel> bakedModels = Maps.newHashMap();
     private final SpriteAtlasTexture.Data spriteAtlasData;
+    private int field_20273 = 1;
+    private final Object2IntMap<BlockState> field_20274 = SystemUtil.consume(
+        new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
+    );
 
-    public ModelLoader(ResourceManager resourceManager, SpriteAtlasTexture spriteAtlasTexture, Profiler profiler) {
+    public ModelLoader(ResourceManager resourceManager, SpriteAtlasTexture spriteAtlasTexture, BlockColors blockColors, Profiler profiler) {
         this.resourceManager = resourceManager;
         this.spriteAtlas = spriteAtlasTexture;
+        this.field_20272 = blockColors;
         profiler.push("missing_model");
 
         try {
@@ -280,18 +293,22 @@ public class ModelLoader {
                 StateFactory<Block, BlockState> stateFactory = Optional.ofNullable(STATIC_DEFINITIONS.get(identifier3))
                     .orElseGet(() -> Registry.BLOCK.get(identifier3).getStateFactory());
                 this.variantMapDeserializationContext.setStateFactory(stateFactory);
+                List<Property<?>> list = ImmutableList.copyOf(this.field_20272.method_21592(stateFactory.getBaseObject()));
                 ImmutableList<BlockState> immutableList = stateFactory.getStates();
                 Map<ModelIdentifier, BlockState> map = Maps.newHashMap();
                 immutableList.forEach(blockState -> {
                     BlockState var10000 = map.put(BlockModels.getModelId(identifier3, blockState), blockState);
                 });
-                Map<BlockState, UnbakedModel> map2 = Maps.newHashMap();
+                Map<BlockState, Pair<UnbakedModel, Supplier<ModelLoader.class_4455>>> map2 = Maps.newHashMap();
                 Identifier identifier4 = new Identifier(identifier.getNamespace(), "blockstates/" + identifier.getPath() + ".json");
+                UnbakedModel unbakedModel = this.unbakedModels.get(MISSING);
+                ModelLoader.class_4455 lvt11 = new ModelLoader.class_4455(ImmutableList.of(unbakedModel), ImmutableList.of());
+                Pair<UnbakedModel, Supplier<ModelLoader.class_4455>> pair = Pair.of(unbakedModel, () -> lvt11);
 
                 try {
-                    List<Pair<String, ModelVariantMap>> list;
+                    List<Pair<String, ModelVariantMap>> list2;
                     try {
-                        list = this.resourceManager
+                        list2 = this.resourceManager
                             .getAllResources(identifier4)
                             .stream()
                             .map(
@@ -321,17 +338,22 @@ public class ModelLoader {
                         return;
                     }
 
-                    for (Pair<String, ModelVariantMap> pair : list) {
-                        ModelVariantMap modelVariantMap = pair.getSecond();
-                        Map<BlockState, UnbakedModel> map3 = Maps.newIdentityHashMap();
-                        UnbakedModel unbakedModel2;
+                    for (Pair<String, ModelVariantMap> pair2 : list2) {
+                        ModelVariantMap modelVariantMap = pair2.getSecond();
+                        Map<BlockState, Pair<UnbakedModel, Supplier<ModelLoader.class_4455>>> map4 = Maps.newIdentityHashMap();
+                        MultipartUnbakedModel multipartUnbakedModel;
                         if (modelVariantMap.hasMultipartModel()) {
-                            unbakedModel2 = modelVariantMap.getMultipartModel();
-                            immutableList.forEach(blockState -> {
-                                UnbakedModel var10000 = map3.put(blockState, unbakedModel2);
-                            });
+                            multipartUnbakedModel = modelVariantMap.getMultipartModel();
+                            immutableList.forEach(
+                                blockState -> {
+                                    Pair var10000 = map4.put(
+                                        blockState,
+                                        Pair.of(multipartUnbakedModel, () -> ModelLoader.class_4455.method_21607(blockState, multipartUnbakedModel, list))
+                                    );
+                                }
+                            );
                         } else {
-                            unbakedModel2 = null;
+                            multipartUnbakedModel = null;
                         }
 
                         modelVariantMap.getVariantMap()
@@ -342,15 +364,21 @@ public class ModelLoader {
                                             .filter(stateKeyToPredicate(stateFactory, string))
                                             .forEach(
                                                 blockState -> {
-                                                    UnbakedModel unbakedModel2x = map3.put(blockState, weightedUnbakedModel);
-                                                    if (unbakedModel2x != null && unbakedModel2x != unbakedModel2) {
-                                                        map3.put(blockState, this.unbakedModels.get(MISSING));
+                                                    Pair<UnbakedModel, Supplier<ModelLoader.class_4455>> pair2xx = map4.put(
+                                                        blockState,
+                                                        Pair.of(
+                                                            weightedUnbakedModel,
+                                                            () -> ModelLoader.class_4455.method_21608(blockState, weightedUnbakedModel, list)
+                                                        )
+                                                    );
+                                                    if (pair2xx != null && pair2xx.getFirst() != multipartUnbakedModel) {
+                                                        map4.put(blockState, pair);
                                                         throw new RuntimeException(
                                                             "Overlapping definition with: "
                                                                 + modelVariantMap.getVariantMap()
                                                                     .entrySet()
                                                                     .stream()
-                                                                    .filter(entry -> entry.getValue() == unbakedModel2)
+                                                                    .filter(entry -> entry.getValue() == pair2xx.getFirst())
                                                                     .findFirst()
                                                                     .get()
                                                                     .getKey()
@@ -362,36 +390,52 @@ public class ModelLoader {
                                         LOGGER.warn(
                                             "Exception loading blockstate definition: '{}' in resourcepack: '{}' for variant: '{}': {}",
                                             identifier4,
-                                            pair.getFirst(),
+                                            pair2.getFirst(),
                                             string,
                                             exceptionx.getMessage()
                                         );
                                     }
                                 }
                             );
-                        map2.putAll(map3);
+                        map2.putAll(map4);
                     }
                 } catch (ModelLoader.ModelLoaderException modelLoaderException) {
                     throw modelLoaderException;
                 } catch (Exception exception) {
                     throw new ModelLoader.ModelLoaderException(String.format("Exception loading blockstate definition: '%s': %s", identifier4, exception));
                 } finally {
-                    Iterator var16 = map.entrySet().iterator();
-
-                    while (true) {
-                        if (!var16.hasNext()) {
-                            ;
-                        } else {
-                            Entry<ModelIdentifier, BlockState> entry3 = (Entry<ModelIdentifier, BlockState>)var16.next();
-                            UnbakedModel unbakedModel5 = map2.get(entry3.getValue());
-                            if (unbakedModel5 == null) {
-                                LOGGER.warn("Exception loading blockstate definition: '{}' missing model for variant: '{}'", identifier4, entry3.getKey());
-                                unbakedModel5 = this.unbakedModels.get(MISSING);
-                            }
-
-                            this.putModel(entry3.getKey(), unbakedModel5);
+                    Map<ModelLoader.class_4455, Set<BlockState>> map6 = Maps.newHashMap();
+                    map.forEach((modelIdentifierx, blockState) -> {
+                        Pair<UnbakedModel, Supplier<ModelLoader.class_4455>> pair2x = map2.get(blockState);
+                        if (pair2x == null) {
+                            LOGGER.warn("Exception loading blockstate definition: '{}' missing model for variant: '{}'", identifier4, modelIdentifierx);
+                            pair2x = pair;
                         }
-                    }
+
+                        this.putModel(modelIdentifierx, pair2x.getFirst());
+
+                        try {
+                            ModelLoader.class_4455 lvt8 = pair2x.getSecond().get();
+                            map6.computeIfAbsent(lvt8, lvt0 -> Sets.newIdentityHashSet()).add(blockState);
+                        } catch (Exception exception) {
+                            LOGGER.warn("Exception evaluating model definition: '{}'", modelIdentifierx, exceptionx);
+                        }
+                    });
+                    map6.forEach((lvt1, set) -> {
+                        Iterator<BlockState> iterator = set.iterator();
+
+                        while (iterator.hasNext()) {
+                            BlockState blockState = iterator.next();
+                            if (blockState.getRenderType() != BlockRenderType.MODEL) {
+                                iterator.remove();
+                                this.field_20274.put(blockState, 0);
+                            }
+                        }
+
+                        if (set.size() > 1) {
+                            this.method_21603(set);
+                        }
+                    });
                 }
             }
         }
@@ -406,6 +450,11 @@ public class ModelLoader {
         UnbakedModel unbakedModel = this.getOrLoadModel(modelIdentifier);
         this.unbakedModels.put(modelIdentifier, unbakedModel);
         this.modelsToBake.put(modelIdentifier, unbakedModel);
+    }
+
+    private void method_21603(Iterable<BlockState> iterable) {
+        int i = this.field_20273++;
+        iterable.forEach(blockState -> this.field_20274.put(blockState, i));
     }
 
     @Nullable
@@ -469,10 +518,66 @@ public class ModelLoader {
         return this.bakedModels;
     }
 
+    public Object2IntMap<BlockState> method_21605() {
+        return this.field_20274;
+    }
+
     @Environment(EnvType.CLIENT)
     static class ModelLoaderException extends RuntimeException {
         public ModelLoaderException(String string) {
             super(string);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class class_4455 {
+        private final List<UnbakedModel> field_20275;
+        private final List<Object> field_20276;
+
+        public class_4455(List<UnbakedModel> list, List<Object> list2) {
+            this.field_20275 = list;
+            this.field_20276 = list2;
+        }
+
+        @Override
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            }
+
+            if (!(object instanceof ModelLoader.class_4455)) {
+                return false;
+            }
+
+            ModelLoader.class_4455 lvt2 = (ModelLoader.class_4455)object;
+            return Objects.equals(this.field_20275, lvt2.field_20275) && Objects.equals(this.field_20276, lvt2.field_20276);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * this.field_20275.hashCode() + this.field_20276.hashCode();
+        }
+
+        public static ModelLoader.class_4455 method_21607(
+            BlockState blockState, MultipartUnbakedModel multipartUnbakedModel, Collection<Property<?>> collection
+        ) {
+            StateFactory<Block, BlockState> stateFactory = blockState.getBlock().getStateFactory();
+            List<UnbakedModel> list = multipartUnbakedModel.getComponents()
+                .stream()
+                .filter(multipartModelComponent -> multipartModelComponent.getPredicate(stateFactory).test(blockState))
+                .map(MultipartModelComponent::getModel)
+                .collect(ImmutableList.toImmutableList());
+            List<Object> list2 = method_21609(blockState, collection);
+            return new ModelLoader.class_4455(list, list2);
+        }
+
+        public static ModelLoader.class_4455 method_21608(BlockState blockState, UnbakedModel unbakedModel, Collection<Property<?>> collection) {
+            List<Object> list = method_21609(blockState, collection);
+            return new ModelLoader.class_4455(ImmutableList.of(unbakedModel), list);
+        }
+
+        private static List<Object> method_21609(BlockState blockState, Collection<Property<?>> collection) {
+            return collection.stream().map(blockState::get).collect(ImmutableList.toImmutableList());
         }
     }
 }
