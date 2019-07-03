@@ -10,7 +10,7 @@ public enum C_1098427 {
     f_5045218("major_negative", -5, 100, 10, 10),
     f_5678645("minor_negative", -1, 200, 20, 20),
     f_2950877("minor_positive", 1, 200, 10, 20),
-    f_4619249("major_positive", 5, 100, 5, 10),
+    f_4619249("major_positive", 5, 100, 0, 100),
     f_3871531("trading", 1, 25, 2, 20);
 
     public final String f_4783344;

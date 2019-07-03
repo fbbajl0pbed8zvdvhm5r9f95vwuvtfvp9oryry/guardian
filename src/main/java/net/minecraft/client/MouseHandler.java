@@ -263,6 +263,7 @@ public class MouseHandler {
                 InputConstants.m_2558006(this.minecraft.window.getWindow(), 212995, this.xpos, this.ypos);
                 this.minecraft.openScreen(null);
                 this.minecraft.attackCooldown = 10000;
+                this.ignoreFirstMove = true;
             }
         }
     }

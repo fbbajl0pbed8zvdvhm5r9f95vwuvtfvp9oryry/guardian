@@ -1,6 +1,5 @@
 package net.minecraft.world.chunk;
 
-import java.util.Arrays;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -9,6 +8,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Id2ObjectBiMap;
+import org.apache.commons.lang3.ArrayUtils;
 
 public class LinearPalette<T> implements Palette<T> {
     private final Id2ObjectBiMap<T> registry;
@@ -46,7 +46,7 @@ public class LinearPalette<T> implements Palette<T> {
 
     @Override
     public boolean m_5444297(T object) {
-        return Arrays.<Object>stream(this.values).anyMatch(object2 -> object2 == object);
+        return ArrayUtils.contains(this.values, object);
     }
 
     @Nullable

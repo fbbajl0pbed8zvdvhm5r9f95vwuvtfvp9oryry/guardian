@@ -36,7 +36,7 @@ public class BoneMealItem extends Item {
             return InteractionResult.SUCCESS;
         } else {
             BlockState blockState = world.getBlockState(blockPos);
-            boolean bl = Block.m_2291999(blockState, world, blockPos, itemUseContext.getFace());
+            boolean bl = blockState.m_7924424(world, blockPos, itemUseContext.getFace());
             if (bl && growUnderwaterPlant(itemUseContext.getItem(), world, blockPos2, itemUseContext.getFace())) {
                 if (!world.isClient) {
                     world.m_5097261(2005, blockPos2, 0);

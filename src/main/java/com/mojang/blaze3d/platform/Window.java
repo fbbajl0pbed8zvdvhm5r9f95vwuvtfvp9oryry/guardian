@@ -10,7 +10,6 @@ import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.options.Option;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.PointerBuffer;
@@ -30,7 +29,6 @@ public final class Window implements AutoCloseable {
     private final GLFWErrorCallback defaultErrorCallback = GLFWErrorCallback.create(this::defaultErrorCallback);
     private final WindowCallbacks minecraft;
     private final ScreenManager screenManager;
-    private Monitor monitor;
     private final long window;
     private int windowedX;
     private int windowedY;
@@ -64,22 +62,30 @@ public final class Window implements AutoCloseable {
             this.preferredFullscreenVideoMode = optional;
         } else if (windowOptions.preferredVideoModeWidth.isPresent() && windowOptions.preferredVideoModeHeight.isPresent()) {
             this.preferredFullscreenVideoMode = Optional.of(
-                new VideoMode(windowOptions.preferredVideoModeWidth.get(), windowOptions.preferredVideoModeHeight.get(), 8, 8, 8, 60)
+                new VideoMode(windowOptions.preferredVideoModeWidth.getAsInt(), windowOptions.preferredVideoModeHeight.getAsInt(), 8, 8, 8, 60)
             );
         } else {
             this.preferredFullscreenVideoMode = Optional.empty();
         }
 
         this.actuallyFullscreen = this.fullscreen = windowOptions.fullscreen;
-        this.monitor = screenManager.getMonitor(GLFW.glfwGetPrimaryMonitor());
-        VideoMode videoMode = this.monitor.getPreferredVideoMode(this.fullscreen ? this.preferredFullscreenVideoMode : Optional.empty());
+        Monitor monitor = screenManager.getMonitor(GLFW.glfwGetPrimaryMonitor());
         this.windowedWidth = this.width = windowOptions.windowWidth > 0 ? windowOptions.windowWidth : 1;
         this.windowedHeight = this.height = windowOptions.windowHeight > 0 ? windowOptions.windowHeight : 1;
-        this.windowedX = this.x = this.monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
-        this.windowedY = this.y = this.monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
         GLFW.glfwDefaultWindowHints();
-        this.window = GLFW.glfwCreateWindow(this.width, this.height, string2, this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
-        this.findBestMonitor();
+        this.window = GLFW.glfwCreateWindow(this.width, this.height, string2, this.fullscreen && monitor != null ? monitor.getMonitor() : 0L, 0L);
+        if (monitor != null) {
+            VideoMode videoMode = monitor.getPreferredVideoMode(this.fullscreen ? this.preferredFullscreenVideoMode : Optional.empty());
+            this.windowedX = this.x = monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
+            this.windowedY = this.y = monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
+        } else {
+            int[] is = new int[1];
+            int[] js = new int[1];
+            GLFW.glfwGetWindowPos(this.window, is, js);
+            this.windowedX = this.x = is[0];
+            this.windowedY = this.y = js[0];
+        }
+
         GLFW.glfwMakeContextCurrent(this.window);
         GL.createCapabilities();
         this.setMode();
@@ -204,16 +210,9 @@ public final class Window implements AutoCloseable {
         GLFW.glfwTerminate();
     }
 
-    private void findBestMonitor() {
-        Monitor monitor = this.monitor;
-        this.monitor = this.screenManager.findBestMonitor(this);
-        Option.f_5179422.setMaxValue(this.monitor.getModeCount());
-    }
-
     private void onMove(long l, int i, int j) {
         this.x = i;
         this.y = j;
-        this.findBestMonitor();
     }
 
     private void onFramebufferResize(long l, int i, int j) {
@@ -241,7 +240,6 @@ public final class Window implements AutoCloseable {
     private void onResize(long l, int i, int j) {
         this.width = i;
         this.height = j;
-        this.findBestMonitor();
     }
 
     private void onFocus(long l, boolean bl) {
@@ -282,27 +280,10 @@ public final class Window implements AutoCloseable {
         return this.preferredFullscreenVideoMode;
     }
 
-    public int getPreferredFullscreenVideoModeIndex() {
-        return this.preferredFullscreenVideoMode.isPresent() ? this.monitor.getPreferredVideoModeIndex(this.preferredFullscreenVideoMode) + 1 : 0;
-    }
-
-    public String saveVideoMode(int i) {
-        if (this.monitor.getModeCount() <= i) {
-            i = this.monitor.getModeCount() - 1;
-        }
-
-        return this.monitor.getMode(i).toString();
-    }
-
-    public void setPreferredFullscreenVideoMode(int i) {
-        Optional<VideoMode> optional = this.preferredFullscreenVideoMode;
-        if (i == 0) {
-            this.preferredFullscreenVideoMode = Optional.empty();
-        } else {
-            this.preferredFullscreenVideoMode = Optional.of(this.monitor.getMode(i - 1));
-        }
-
-        if (!this.preferredFullscreenVideoMode.equals(optional)) {
+    public void setPreferredFullscreenVideoMode(Optional<VideoMode> optional) {
+        boolean bl = !optional.equals(this.preferredFullscreenVideoMode);
+        this.preferredFullscreenVideoMode = optional;
+        if (bl) {
             this.dirty = true;
         }
     }
@@ -318,21 +299,26 @@ public final class Window implements AutoCloseable {
     private void setMode() {
         boolean bl = GLFW.glfwGetWindowMonitor(this.window) != 0L;
         if (this.fullscreen) {
-            VideoMode videoMode = this.monitor.getPreferredVideoMode(this.preferredFullscreenVideoMode);
-            if (!bl) {
-                this.windowedX = this.x;
-                this.windowedY = this.y;
-                this.windowedWidth = this.width;
-                this.windowedHeight = this.height;
-            }
+            Monitor monitor = this.screenManager.findBestMonitor(this);
+            if (monitor == null) {
+                LOGGER.warn("Failed to find suitable monitor for fullscreen mode");
+                this.fullscreen = false;
+            } else {
+                VideoMode videoMode = monitor.getPreferredVideoMode(this.preferredFullscreenVideoMode);
+                if (!bl) {
+                    this.windowedX = this.x;
+                    this.windowedY = this.y;
+                    this.windowedWidth = this.width;
+                    this.windowedHeight = this.height;
+                }
 
-            this.x = 0;
-            this.y = 0;
-            this.width = videoMode.getWidth();
-            this.height = videoMode.getHeight();
-            GLFW.glfwSetWindowMonitor(this.window, this.monitor.getMonitor(), this.x, this.y, this.width, this.height, videoMode.getRefreshRate());
+                this.x = 0;
+                this.y = 0;
+                this.width = videoMode.getWidth();
+                this.height = videoMode.getHeight();
+                GLFW.glfwSetWindowMonitor(this.window, monitor.getMonitor(), this.x, this.y, this.width, this.height, videoMode.getRefreshRate());
+            }
         } else {
-            VideoMode videoMode2 = this.monitor.getCurrentMode();
             this.x = this.windowedX;
             this.y = this.windowedY;
             this.width = this.windowedWidth;
@@ -420,16 +406,21 @@ public final class Window implements AutoCloseable {
         return this.guiScaledHeight;
     }
 
-    public int getX() {
+    public int getY() {
         return this.x;
     }
 
-    public int getY() {
+    public int getX() {
         return this.y;
     }
 
     public double getGuiScale() {
         return this.guiScale;
+    }
+
+    @Nullable
+    public Monitor m_4891335() {
+        return this.screenManager.findBestMonitor(this);
     }
 }
 

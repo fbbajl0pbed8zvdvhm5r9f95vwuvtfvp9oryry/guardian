@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import java.util.concurrent.locks.LockSupport;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.BlockableEventLoop;
@@ -40,6 +41,11 @@ public class C_0273156 extends BlockableEventLoop<Runnable> {
         while (!this.f_7237744) {
             this.managedBlock(() -> this.f_7237744);
         }
+    }
+
+    @Override
+    protected void waitForTasks() {
+        LockSupport.park("waiting for tasks");
     }
 
     public void m_5640930() {

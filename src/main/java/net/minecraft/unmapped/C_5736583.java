@@ -6,14 +6,12 @@ import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 
-public class C_5736583 extends C_2956943<LivingEntity> {
+public class C_5736583 extends C_2956943<PathFinderMobEntity> {
     private final C_4402181 f_6188286;
     private final C_9625670<C_9000156> f_2135475;
     private final boolean f_0590011;
@@ -28,16 +26,13 @@ public class C_5736583 extends C_2956943<LivingEntity> {
         this.f_0590011 = bl;
     }
 
-    @Override
-    protected boolean m_0488171(ServerWorld serverWorld, LivingEntity livingEntity) {
-        return this.f_0590011 && livingEntity.isBaby() ? false : serverWorld.getTime() - this.f_4060855 >= 20L;
+    protected boolean m_0488171(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity) {
+        return this.f_0590011 && pathFinderMobEntity.isBaby() ? false : serverWorld.getTime() - this.f_4060855 >= 20L;
     }
 
-    @Override
-    protected void m_2832564(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
+    protected void m_2832564(ServerWorld serverWorld, PathFinderMobEntity pathFinderMobEntity, long l) {
         this.f_4042334 = 0;
         this.f_4060855 = serverWorld.getTime() + serverWorld.getRandom().nextInt(20);
-        PathFinderMobEntity pathFinderMobEntity = (PathFinderMobEntity)livingEntity;
         C_6863048 c_6863048 = serverWorld.m_4612032();
         Predicate<BlockPos> predicate = blockPosx -> {
             long lx = blockPosx.toLong();
@@ -59,8 +54,24 @@ public class C_5736583 extends C_2956943<LivingEntity> {
                 blockPos2 = blockPosx;
             }
 
-            if (pathFinderMobEntity.getShape().expand(2.0).contains(new Vec3d(blockPos2))) {
-                return true;
+            BlockPos blockPos4 = new BlockPos(pathFinderMobEntity);
+            BlockPos[] blockPoss = new BlockPos[]{
+                blockPos4.north(),
+                blockPos4.south(),
+                blockPos4.west(),
+                blockPos4.east(),
+                blockPos4.up().north(),
+                blockPos4.up().south(),
+                blockPos4.up().west(),
+                blockPos4.up().east(),
+                blockPos4.down(),
+                blockPos4.up(2)
+            };
+
+            for (BlockPos blockPos5 : blockPoss) {
+                if (blockPos5.equals(blockPos2)) {
+                    return true;
+                }
             }
 
             Path path = pathFinderMobEntity.getNavigation().findPath(blockPos2);
@@ -71,10 +82,10 @@ public class C_5736583 extends C_2956943<LivingEntity> {
 
             return bl;
         };
-        Optional<BlockPos> optional = c_6863048.m_7820412(this.f_6188286.m_8988515(), predicate, new BlockPos(livingEntity), 48);
+        Optional<BlockPos> optional = c_6863048.m_7820412(this.f_6188286.m_8988515(), predicate, new BlockPos(pathFinderMobEntity), 48);
         if (optional.isPresent()) {
             BlockPos blockPos = optional.get();
-            livingEntity.m_2916169().m_4814735(this.f_2135475, C_9000156.m_3340575(serverWorld.getDimension().getType(), blockPos));
+            pathFinderMobEntity.m_2916169().m_4814735(this.f_2135475, C_9000156.m_3340575(serverWorld.getDimension().getType(), blockPos));
             C_2992739.m_7828356(serverWorld, blockPos);
         } else if (this.f_4042334 < 5) {
             this.f_5555140.long2LongEntrySet().removeIf(entry -> entry.getLongValue() < this.f_4060855);

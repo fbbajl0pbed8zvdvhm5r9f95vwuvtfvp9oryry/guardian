@@ -67,7 +67,7 @@ public class KelpPlantBlock extends Block implements LiquidBlockContainer {
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState2 = worldView.getBlockState(blockPos2);
         Block block = blockState2.getBlock();
-        return block != Blocks.MAGMA && (block == this || Block.m_2291999(blockState2, worldView, blockPos2, Direction.UP));
+        return block != Blocks.MAGMA && (block == this || blockState2.m_7924424(worldView, blockPos2, Direction.UP));
     }
 
     @Environment(EnvType.CLIENT)

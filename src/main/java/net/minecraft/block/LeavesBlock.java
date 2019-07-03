@@ -94,7 +94,7 @@ public class LeavesBlock extends Block {
             if (random.nextInt(15) == 1) {
                 BlockPos blockPos2 = blockPos.down();
                 BlockState blockState2 = world.getBlockState(blockPos2);
-                if (!blockState2.hasAmbientOcclusion() || !Block.m_2291999(blockState2, world, blockPos2, Direction.UP)) {
+                if (!blockState2.hasAmbientOcclusion() || !blockState2.m_7924424(world, blockPos2, Direction.UP)) {
                     double d = blockPos.getX() + random.nextFloat();
                     double e = blockPos.getY() - 0.05;
                     double f = blockPos.getZ() + random.nextFloat();

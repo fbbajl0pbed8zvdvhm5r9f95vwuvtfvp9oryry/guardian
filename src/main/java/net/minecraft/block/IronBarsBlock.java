@@ -33,10 +33,10 @@ public class IronBarsBlock extends PaneBlock {
         BlockState blockState3 = blockView.getBlockState(blockPos4);
         BlockState blockState4 = blockView.getBlockState(blockPos5);
         return this.defaultState()
-            .set(NORTH, this.shouldConnectTo(blockState, Block.m_2291999(blockState, blockView, blockPos2, Direction.SOUTH)))
-            .set(SOUTH, this.shouldConnectTo(blockState2, Block.m_2291999(blockState2, blockView, blockPos3, Direction.NORTH)))
-            .set(WEST, this.shouldConnectTo(blockState3, Block.m_2291999(blockState3, blockView, blockPos4, Direction.EAST)))
-            .set(EAST, this.shouldConnectTo(blockState4, Block.m_2291999(blockState4, blockView, blockPos5, Direction.WEST)))
+            .set(NORTH, this.shouldConnectTo(blockState, blockState.m_7924424(blockView, blockPos2, Direction.SOUTH)))
+            .set(SOUTH, this.shouldConnectTo(blockState2, blockState2.m_7924424(blockView, blockPos3, Direction.NORTH)))
+            .set(WEST, this.shouldConnectTo(blockState3, blockState3.m_7924424(blockView, blockPos4, Direction.EAST)))
+            .set(EAST, this.shouldConnectTo(blockState4, blockState4.m_7924424(blockView, blockPos5, Direction.WEST)))
             .set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
 
@@ -51,7 +51,7 @@ public class IronBarsBlock extends PaneBlock {
         return direction.getAxis().isHorizontal()
             ? blockState.set(
                 PROPERTIES_BY_DIRECTION.get(direction),
-                this.shouldConnectTo(blockState2, Block.m_2291999(blockState2, worldAccess, blockPos2, direction.getOpposite()))
+                this.shouldConnectTo(blockState2, blockState2.m_7924424(worldAccess, blockPos2, direction.getOpposite()))
             )
             : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }

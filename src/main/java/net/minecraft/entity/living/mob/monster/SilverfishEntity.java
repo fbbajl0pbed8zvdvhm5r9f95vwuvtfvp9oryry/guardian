@@ -21,7 +21,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_6558498;
 import net.minecraft.unmapped.C_7147563;
-import net.minecraft.unmapped.C_8688443;
 import net.minecraft.unmapped.C_9864909;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -31,7 +30,6 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class SilverfishEntity extends MonsterEntity {
-    private static final C_8688443 f_2486536 = new C_8688443().m_6070274(5.0).m_8555275();
     private SilverfishEntity.WakeUpFriendsGoal wakeUpFriendsGoal;
 
     public SilverfishEntity(EntityType<? extends SilverfishEntity> entityType, World world) {
@@ -124,7 +122,7 @@ public class SilverfishEntity extends MonsterEntity {
 
     public static boolean m_6452397(EntityType<SilverfishEntity> entityType, WorldAccess worldAccess, C_6558498 c_6558498, BlockPos blockPos, Random random) {
         if (m_9077110(entityType, worldAccess, c_6558498, blockPos, random)) {
-            PlayerEntity playerEntity = worldAccess.m_7177919(f_2486536, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
+            PlayerEntity playerEntity = worldAccess.m_4742000(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0, true);
             return playerEntity == null;
         } else {
             return false;

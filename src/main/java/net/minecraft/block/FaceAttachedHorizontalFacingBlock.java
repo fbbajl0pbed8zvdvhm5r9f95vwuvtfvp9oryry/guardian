@@ -24,7 +24,7 @@ public class FaceAttachedHorizontalFacingBlock extends HorizontalFacingBlock {
 
     public static boolean m_6250367(WorldView worldView, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction);
-        return Block.m_2291999(worldView.getBlockState(blockPos2), worldView, blockPos2, direction.getOpposite());
+        return worldView.getBlockState(blockPos2).m_7924424(worldView, blockPos2, direction.getOpposite());
     }
 
     @Nullable

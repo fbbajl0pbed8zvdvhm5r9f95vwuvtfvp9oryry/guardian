@@ -26,7 +26,7 @@ public class C_7920264 extends C_2956943<VillagerEntity> {
     private boolean f_8657743;
     private long f_0837634;
     private int f_6451260;
-    private List<BlockPos> f_9691303 = Lists.newArrayList();
+    private final List<BlockPos> f_9691303 = Lists.newArrayList();
 
     public C_7920264() {
         super(ImmutableMap.of(C_9625670.f_9913996, C_6869777.f_9124570, C_9625670.f_4659237, C_6869777.f_9124570, C_9625670.f_1679933, C_6869777.f_0436064));
@@ -47,7 +47,13 @@ public class C_7920264 extends C_2956943<VillagerEntity> {
         int i = simpleInventory.getSize();
 
         for (int j = 0; j < i; j++) {
-            if (simpleInventory.getItem(j).isEmpty()) {
+            ItemStack itemStack = simpleInventory.getItem(j);
+            if (itemStack.isEmpty()) {
+                this.f_8657743 = true;
+                break;
+            }
+
+            if (itemStack.getItem() == Items.WHEAT_SEEDS || itemStack.getItem() == Items.BEETROOT_SEEDS) {
                 this.f_8657743 = true;
                 break;
             }

@@ -259,7 +259,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         int j;
         if (strings.length == 2) {
             try {
-                j = MathHelper.clamp(Integer.parseInt(strings[0]), 0, 256 - i);
+                j = Math.max(Integer.parseInt(strings[0]), 0);
             } catch (NumberFormatException numberFormatException) {
                 LOGGER.error("Error while parsing flat world string => {}", numberFormatException.getMessage());
                 return null;
@@ -267,6 +267,9 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         } else {
             j = 1;
         }
+
+        int l = Math.min(i + j, 256);
+        int m = l - i;
 
         Block block;
         try {
@@ -280,7 +283,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
             LOGGER.error("Error while parsing flat world string => Unknown block, {}", strings[strings.length - 1]);
             return null;
         } else {
-            FlatWorldLayer flatWorldLayer = new FlatWorldLayer(j, block);
+            FlatWorldLayer flatWorldLayer = new FlatWorldLayer(m, block);
             flatWorldLayer.setY(i);
             return flatWorldLayer;
         }

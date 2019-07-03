@@ -514,6 +514,12 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
         }
     }
 
+    public void m_6508392(Camera camera) {
+        BlockEntityRenderDispatcher.INSTANCE
+            .prepare(this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, camera, this.minecraft.crosshairTarget);
+        this.entityRenderDispatcher.prepare(this.world, this.minecraft.textRenderer, camera, this.minecraft.targetEntity, this.minecraft.options);
+    }
+
     public void renderEntities(Camera camera, Culler culler, float f) {
         if (this.entityRenderCooldown > 0) {
             this.entityRenderCooldown--;
@@ -522,9 +528,6 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
             double e = camera.m_0477329().y;
             double g = camera.m_0477329().z;
             this.world.m_6826177().push("prepare");
-            BlockEntityRenderDispatcher.INSTANCE
-                .prepare(this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, camera, this.minecraft.crosshairTarget);
-            this.entityRenderDispatcher.prepare(this.world, this.minecraft.textRenderer, camera, this.minecraft.targetEntity, this.minecraft.options);
             this.renderedEntityCount = 0;
             this.culledEntityCount = 0;
             double h = camera.m_0477329().x;
@@ -1839,6 +1842,12 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
                     this.m_3074343(p >> 4, q >> 4, o >> 4);
                 }
             }
+        }
+    }
+
+    public void m_9715931(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
+        if (this.minecraft.getModelManager().m_1370903(blockState, blockState2)) {
+            this.m_9682548(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX(), blockPos.getY(), blockPos.getZ());
         }
     }
 

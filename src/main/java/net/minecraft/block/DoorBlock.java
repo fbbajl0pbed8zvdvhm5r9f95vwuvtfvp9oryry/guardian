@@ -233,7 +233,7 @@ public class DoorBlock extends Block {
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState2 = worldView.getBlockState(blockPos2);
-        return blockState.get(HALF) == Half.LOWER ? Block.m_2291999(blockState2, worldView, blockPos2, Direction.UP) : blockState2.getBlock() == this;
+        return blockState.get(HALF) == Half.LOWER ? blockState2.m_7924424(worldView, blockPos2, Direction.UP) : blockState2.getBlock() == this;
     }
 
     private void playSound(World world, BlockPos blockPos, boolean bl) {

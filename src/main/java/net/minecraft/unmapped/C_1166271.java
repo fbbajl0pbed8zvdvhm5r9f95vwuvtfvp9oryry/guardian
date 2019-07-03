@@ -202,6 +202,18 @@ public abstract class C_1166271 {
         }
     }
 
+    protected String m_1251871(long l) {
+        ObjectSortedSet<C_1583565<?>> objectSortedSet = this.f_1746220.get(l);
+        String string2;
+        if (objectSortedSet != null && !objectSortedSet.isEmpty()) {
+            string2 = objectSortedSet.first().toString();
+        } else {
+            string2 = "no_ticket";
+        }
+
+        return string2;
+    }
+
     protected void m_2338214(int i) {
         this.f_1108611.m_7125646(i);
     }

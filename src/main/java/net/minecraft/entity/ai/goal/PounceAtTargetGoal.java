@@ -48,7 +48,7 @@ public class PounceAtTargetGoal extends Goal {
             vec3d2 = vec3d2.normalize().scale(0.4).add(vec3d.scale(0.2));
         }
 
-        this.mob.m_3016726(vec3d2.x, this.speed, vec3d2.y);
+        this.mob.m_3016726(vec3d2.x, this.speed, vec3d2.z);
     }
 }
 

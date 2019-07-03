@@ -166,7 +166,7 @@ public class RedstoneWireBlock extends Block {
         BlockPos blockPos3 = blockPos.up();
         BlockState blockState2 = blockView.getBlockState(blockPos3);
         if (!blockState2.isSolid(blockView, blockPos3)) {
-            boolean bl = Block.m_2291999(blockState, blockView, blockPos2, Direction.UP) || blockState.getBlock() == Blocks.HOPPER;
+            boolean bl = blockState.m_7924424(blockView, blockPos2, Direction.UP) || blockState.getBlock() == Blocks.HOPPER;
             if (bl && shouldConnectTo(blockView.getBlockState(blockPos2.up()))) {
                 if (isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos2))) {
                     return ConnectionSide.UP;
@@ -186,7 +186,7 @@ public class RedstoneWireBlock extends Block {
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
         BlockState blockState2 = worldView.getBlockState(blockPos2);
-        return Block.m_2291999(blockState2, worldView, blockPos2, Direction.UP) || blockState2.getBlock() == Blocks.HOPPER;
+        return blockState2.m_7924424(worldView, blockPos2, Direction.UP) || blockState2.getBlock() == Blocks.HOPPER;
     }
 
     private BlockState updatePower(World world, BlockPos blockPos, BlockState blockState) {

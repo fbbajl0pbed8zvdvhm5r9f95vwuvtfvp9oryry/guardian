@@ -31,7 +31,7 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable, LiquidBlo
 
     @Override
     protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return Block.m_2291999(blockState, blockView, blockPos, Direction.UP) && blockState.getBlock() != Blocks.MAGMA;
+        return blockState.m_7924424(blockView, blockPos, Direction.UP) && blockState.getBlock() != Blocks.MAGMA;
     }
 
     @Nullable

@@ -1,6 +1,6 @@
 package com.mojang.blaze3d.platform;
 
-import java.util.Optional;
+import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -8,15 +8,15 @@ import net.fabricmc.api.Environment;
 public class WindowOptions {
     public final int windowWidth;
     public final int windowHeight;
-    public final Optional<Integer> preferredVideoModeWidth;
-    public final Optional<Integer> preferredVideoModeHeight;
+    public final OptionalInt preferredVideoModeWidth;
+    public final OptionalInt preferredVideoModeHeight;
     public final boolean fullscreen;
 
-    public WindowOptions(int i, int j, Optional<Integer> optional, Optional<Integer> optional2, boolean bl) {
+    public WindowOptions(int i, int j, OptionalInt optionalInt, OptionalInt optionalInt2, boolean bl) {
         this.windowWidth = i;
         this.windowHeight = j;
-        this.preferredVideoModeWidth = optional;
-        this.preferredVideoModeHeight = optional2;
+        this.preferredVideoModeWidth = optionalInt;
+        this.preferredVideoModeHeight = optionalInt2;
         this.fullscreen = bl;
     }
 }

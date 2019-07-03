@@ -203,7 +203,7 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
     public static final boolean IS_MAC = Utils.getOS() == Utils.OperatingSystem.MAC_OS_X;
     public static final Identifier DEFAULT_FONT_LOCATION = new Identifier("default");
     public static final Identifier ALT_FONT_LOCATION = new Identifier("alt");
-    public static CompletableFuture<C_8987975> f_8375480 = CompletableFuture.completedFuture(C_8987975.f_8720562);
+    private static final CompletableFuture<C_8987975> f_8375480 = CompletableFuture.completedFuture(C_8987975.f_8720562);
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
     private static int f_2113756 = -1;
     private final File resourcePacksDir;
@@ -493,10 +493,10 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
         this.textureManager.register(TextureAtlas.BLOCKS_LOCATION, this.blocksAtlas);
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         this.blocksAtlas.setFilter(false, this.options.mipmapLevels > 0);
-        this.modelManager = new ModelManager(this.blocksAtlas);
-        this.resourceManager.addListener(this.modelManager);
         this.blockColors = BlockColors.create();
         this.itemColors = ItemColors.create(this.blockColors);
+        this.modelManager = new ModelManager(this.blocksAtlas, this.blockColors);
+        this.resourceManager.addListener(this.modelManager);
         this.itemRenderer = new ItemRenderer(this.textureManager, this.modelManager, this.itemColors);
         this.entityRenderDispatcher = new EntityRenderDispatcher(this.textureManager, this.itemRenderer, this.resourceManager);
         this.itemInHandRenderer = new ItemInHandRenderer(this);
@@ -533,13 +533,11 @@ public class Minecraft extends C_5668133<Runnable> implements SnooperPopulator, 
         }
 
         C_9693979.m_1346469(this);
-        this.m_3146205(
-            new C_9693979(this, this.resourceManager.m_1522584(Utils.m_5883471(), this, CompletableFuture.completedFuture(C_8987975.f_8720562)), () -> {
-                if (SharedConstants.isDevelopment) {
-                    this.m_5563846();
-                }
-            }, false)
-        );
+        this.m_3146205(new C_9693979(this, this.resourceManager.m_1522584(Utils.m_5883471(), this, f_8375480), () -> {
+            if (SharedConstants.isDevelopment) {
+                this.m_5563846();
+            }
+        }, false));
     }
 
     private void initSearchRegistry() {

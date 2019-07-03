@@ -1109,5 +1109,12 @@ public class C_5886288 {
             Biome.configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
         );
     }
+
+    public static void m_4730999(Biome biome) {
+        biome.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            Biome.configureFeature(Feature.END_CITY, Configuration.NONE, FeatureDecorator.f_7270920, DecoratorConfiguration.NONE)
+        );
+    }
 }
 

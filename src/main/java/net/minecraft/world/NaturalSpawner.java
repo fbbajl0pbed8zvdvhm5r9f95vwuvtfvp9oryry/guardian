@@ -58,8 +58,8 @@ public final class NaturalSpawner {
                     int s = 0;
 
                     while (true) {
-                        label109: {
-                            label108:
+                        label115: {
+                            label114:
                             if (s < q) {
                                 n += world.random.nextInt(6) - world.random.nextInt(6);
                                 o += world.random.nextInt(6) - world.random.nextInt(6);
@@ -67,38 +67,43 @@ public final class NaturalSpawner {
                                 float f = n + 0.5F;
                                 float g = o + 0.5F;
                                 PlayerEntity playerEntity = world.m_2632594(f, g, -1.0);
-                                if (playerEntity == null || playerEntity.squaredDistanceTo(f, k, g) <= 576.0 || blockPos.m_6350174(new Vec3d(f, k, g), 24.0)) {
-                                    break label109;
+                                if (playerEntity == null) {
+                                    break label115;
+                                }
+
+                                double d = playerEntity.squaredDistanceTo(f, k, g);
+                                if (d <= 576.0 || blockPos.m_6350174(new Vec3d(f, k, g), 24.0)) {
+                                    break label115;
                                 }
 
                                 ChunkPos chunkPos = new ChunkPos(mutable);
                                 if (!Objects.equals(chunkPos, worldChunk.getPos()) && !world.getChunkSource().m_2278037(chunkPos)) {
-                                    break label109;
+                                    break label115;
                                 }
 
                                 if (spawnEntry == null) {
                                     spawnEntry = m_6696963(abstractChunkGenerator, mobCategory, world.random, mutable);
                                     if (spawnEntry == null) {
-                                        break label108;
+                                        break label114;
                                     }
 
                                     q = spawnEntry.minGroupSize + world.random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
                                 }
 
-                                if (spawnEntry.type.getType() == MobCategory.f_4501862) {
-                                    break label109;
+                                if (spawnEntry.type.getType() == MobCategory.f_4501862 || !spawnEntry.type.m_3641110() && d > 16384.0) {
+                                    break label115;
                                 }
 
                                 EntityType<?> entityType = spawnEntry.type;
                                 if (!entityType.isSummonable() || !m_5998513(abstractChunkGenerator, mobCategory, spawnEntry, mutable)) {
-                                    break label109;
+                                    break label115;
                                 }
 
                                 SpawnPlacement.SpawnEnvironment spawnEnvironment = SpawnPlacement.getEnvironment(entityType);
                                 if (!isValidSpawnPos(spawnEnvironment, world, mutable, entityType)
                                     || !SpawnPlacement.m_8832163(entityType, world, C_6558498.f_4203633, mutable, world.random)
                                     || !world.m_2361646(entityType.m_5261786(f, k, g))) {
-                                    break label109;
+                                    break label115;
                                 }
 
                                 MobEntity mobEntity;
@@ -115,10 +120,10 @@ public final class NaturalSpawner {
                                 }
 
                                 mobEntity.setPositionAndAngles(f, k, g, world.random.nextFloat() * 360.0F, 0.0F);
-                                if (playerEntity.squaredDistanceTo(f, k, g) > 16384.0 && mobEntity.canDespawn(playerEntity.squaredDistanceTo(f, k, g))
+                                if (d > 16384.0 && mobEntity.canDespawn(d)
                                     || !mobEntity.canSpawn(world, C_6558498.f_4203633)
                                     || !mobEntity.isUnobstructed(world)) {
-                                    break label109;
+                                    break label115;
                                 }
 
                                 entityData = mobEntity.initialize(
@@ -132,7 +137,7 @@ public final class NaturalSpawner {
                                 }
 
                                 if (!mobEntity.m_9030885(r)) {
-                                    break label109;
+                                    break label115;
                                 }
                             }
 

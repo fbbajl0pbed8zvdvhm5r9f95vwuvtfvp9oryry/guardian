@@ -32,7 +32,7 @@ public class FlatWorldLayer {
 
     @Override
     public String toString() {
-        return (this.size > 1 ? this.size + "*" : "") + Registry.BLOCK.getKey(this.state.getBlock());
+        return (this.size != 1 ? this.size + "*" : "") + Registry.BLOCK.getKey(this.state.getBlock());
     }
 }
 

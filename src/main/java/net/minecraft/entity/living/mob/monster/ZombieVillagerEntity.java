@@ -142,7 +142,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
         return this.getSyncedData().get(CONVERTING);
     }
 
-    protected void startConverting(@Nullable UUID uUID, int i) {
+    private void startConverting(@Nullable UUID uUID, int i) {
         this.converter = uUID;
         this.conversionTicks = i;
         this.getSyncedData().set(CONVERTING, true);
@@ -173,7 +173,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
         }
     }
 
-    protected void finishConversion(ServerWorld serverWorld) {
+    private void finishConversion(ServerWorld serverWorld) {
         VillagerEntity villagerEntity = EntityType.VILLAGER.create(serverWorld);
         villagerEntity.copyPositionAndRotationFrom(this);
         villagerEntity.setProfession(this.m_4252004());
@@ -207,7 +207,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
         serverWorld.m_7298518(null, 1027, new BlockPos(this), 0);
     }
 
-    protected int getConversionRate() {
+    private int getConversionRate() {
         int i = 1;
         if (this.random.nextFloat() < 0.01F) {
             int j = 0;

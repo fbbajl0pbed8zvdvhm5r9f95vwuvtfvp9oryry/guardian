@@ -26,13 +26,13 @@ public class C_7691183 implements GameVersion {
 
     public C_7691183() {
         this.f_0478879 = UUID.randomUUID().toString().replaceAll("-", "");
-        this.f_0587859 = "1.14.3";
-        this.f_1682480 = true;
-        this.f_8459649 = 1968;
-        this.f_0176069 = 490;
+        this.f_0587859 = "1.14.4 Pre-Release 1";
+        this.f_1682480 = false;
+        this.f_8459649 = 1969;
+        this.f_0176069 = 491;
         this.f_0826832 = 4;
         this.f_0915136 = new Date();
-        this.f_7035257 = "1.14.3";
+        this.f_7035257 = "1.14.4";
     }
 
     protected C_7691183(JsonObject jsonObject) {

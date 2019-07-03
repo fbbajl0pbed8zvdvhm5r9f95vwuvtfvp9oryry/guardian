@@ -216,5 +216,9 @@ public class ServerTickList<T> implements TickList<T> {
             this.f_2910312.add(scheduledTick);
         }
     }
+
+    public int m_5965306() {
+        return this.ticks.size();
+    }
 }
 

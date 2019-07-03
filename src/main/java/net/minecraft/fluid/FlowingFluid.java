@@ -111,7 +111,7 @@ public abstract class FlowingFluid extends Fluid {
         } else if (direction == Direction.UP) {
             return true;
         } else {
-            return blockState.getMaterial() == Material.ICE ? false : Block.m_2291999(blockState, blockView, blockPos, direction);
+            return blockState.getMaterial() == Material.ICE ? false : blockState.m_7924424(blockView, blockPos, direction);
         }
     }
 

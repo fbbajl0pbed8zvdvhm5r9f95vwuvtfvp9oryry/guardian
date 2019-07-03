@@ -159,7 +159,7 @@ public class Block implements ItemLike {
 
     @Deprecated
     public boolean canSpawn(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityType<?> entityType) {
-        return m_2291999(blockState, blockView, blockPos, Direction.UP) && this.light < 14;
+        return blockState.m_7924424(blockView, blockPos, Direction.UP) && this.light < 14;
     }
 
     @Deprecated

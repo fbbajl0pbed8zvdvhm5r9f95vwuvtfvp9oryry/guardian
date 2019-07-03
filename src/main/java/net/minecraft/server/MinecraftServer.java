@@ -1,5 +1,6 @@
 package net.minecraft.server;
 
+import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonElement;
@@ -17,10 +18,12 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.io.Writer;
 import java.net.Proxy;
 import java.net.URLEncoder;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.KeyPair;
@@ -34,6 +37,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
+import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
@@ -51,6 +55,7 @@ import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
+import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ReloadableResourceManager;
 import net.minecraft.resource.manager.SimpleReloadableResourceManager;
 import net.minecraft.resource.pack.Pack;
@@ -121,6 +126,7 @@ import org.apache.logging.log4j.Logger;
 public abstract class MinecraftServer extends C_5668133<C_1862863> implements SnooperPopulator, CommandSource, AutoCloseable, Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final File USER_CACHE_FILE = new File("usercache.json");
+    private static final CompletableFuture<C_8987975> f_7617996 = CompletableFuture.completedFuture(C_8987975.f_8720562);
     public static final WorldSettings f_5739802 = new WorldSettings("North Carolina".hashCode(), GameMode.SURVIVAL, true, false, WorldGeneratorType.DEFAULT)
         .enableBonusChest();
     private final WorldStorageSource worldStorageSource;
@@ -1399,8 +1405,7 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
         this.packRepository.select(list);
         List<Pack> list2 = Lists.newArrayList();
         this.packRepository.getSelected().forEach(unopenedPack -> list2.add(unopenedPack.build()));
-        CompletableFuture<C_8987975> completableFuture = this.resourceManager
-            .reload(this.f_7353364, this, list2, CompletableFuture.completedFuture(C_8987975.f_8720562));
+        CompletableFuture<C_8987975> completableFuture = this.resourceManager.reload(this.f_7353364, this, list2, f_7617996);
         this.managedBlock(completableFuture::isDone);
 
         try {
@@ -1537,5 +1542,58 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
     }
 
     public abstract boolean m_2388199(GameProfile gameProfile);
+
+    public void m_0279676(Path path) throws IOException {
+        Path path2 = path.resolve("levels");
+
+        for (Entry<DimensionType, ServerWorld> entry : this.worlds.entrySet()) {
+            Identifier identifier = DimensionType.getKey(entry.getKey());
+            Path path3 = path2.resolve(identifier.getNamespace()).resolve(identifier.getPath());
+            Files.createDirectories(path3);
+            entry.getValue().m_1436982(path3);
+        }
+
+        this.m_6518905(path.resolve("gamerules.txt"));
+        this.m_8616465(path.resolve("classpath.txt"));
+        this.m_3698579(path.resolve("example_crash.txt"));
+    }
+
+    private void m_3698579(Path path) throws IOException {
+        CrashReport crashReport = new CrashReport("Server dump", new Exception("dummy"));
+        this.populateCrashReport(crashReport);
+
+        try (Writer writer = Files.newBufferedWriter(path)) {
+            writer.write(crashReport.build());
+        }
+    }
+
+    private void m_6518905(Path path) throws IOException {
+        try (Writer writer = Files.newBufferedWriter(path)) {
+            final List<String> list = Lists.newArrayList();
+            final GameRules gameRules = this.getGameRules();
+            GameRules.visit(new GameRules.Visitor() {
+                @Override
+                public <T extends GameRules.Value<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type) {
+                    list.add(String.format("%s=%s\n", key.getName(), gameRules.<T>get(key).toString()));
+                }
+            });
+
+            for (String string : list) {
+                writer.write(string);
+            }
+        }
+    }
+
+    private void m_8616465(Path path) throws IOException {
+        try (Writer writer = Files.newBufferedWriter(path)) {
+            String string = System.getProperty("java.class.path");
+            String string2 = System.getProperty("path.separator");
+
+            for (String string3 : Splitter.on(string2).split(string)) {
+                writer.write(string3);
+                writer.write("\n");
+            }
+        }
+    }
 }
 

@@ -347,7 +347,7 @@ public class ClientWorld extends World {
             fluidState.randomDisplayTick(this, mutable, random);
             ParticleOptions particleOptions = fluidState.getDripParticle();
             if (particleOptions != null && this.random.nextInt(10) == 0) {
-                boolean bl2 = Block.m_2291999(blockState, this, mutable, Direction.DOWN);
+                boolean bl2 = blockState.m_7924424(this, mutable, Direction.DOWN);
                 BlockPos blockPos = mutable.down();
                 this.addDripParticles(blockPos, this.getBlockState(blockPos), particleOptions, bl2);
             }
@@ -534,8 +534,8 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void m_4727139(BlockPos blockPos) {
-        this.worldRenderer.m_9682548(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    public void m_4727139(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
+        this.worldRenderer.m_9715931(blockPos, blockState, blockState2);
     }
 
     public void m_0936974(int i, int j, int k) {

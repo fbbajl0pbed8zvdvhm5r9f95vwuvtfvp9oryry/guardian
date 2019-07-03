@@ -337,7 +337,7 @@ public class Blocks {
         "dandelion", new FlowerBlock(StatusEffects.SATURATION, 7, Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
     );
     public static final Block POPPY = register(
-        "poppy", new FlowerBlock(StatusEffects.SPEED, 6, Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
+        "poppy", new FlowerBlock(StatusEffects.NIGHT_VISION, 5, Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
     );
     public static final Block BLUE_ORCHID = register(
         "blue_orchid", new FlowerBlock(StatusEffects.SATURATION, 7, Block.Properties.of(Material.PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
@@ -460,23 +460,33 @@ public class Blocks {
     );
     public static final Block SPRUCE_WALL_SIGN = register(
         "spruce_wall_sign",
-        new WallSignBlock(Block.Properties.of(Material.WOOD).noCollision().strength(1.0F).sounds(BlockSounds.WOOD).m_2185917(SPRUCE_STANDING_SIGN))
+        new WallSignBlock(
+            Block.Properties.of(Material.WOOD, SPRUCE_LOG.mapColor).noCollision().strength(1.0F).sounds(BlockSounds.WOOD).m_2185917(SPRUCE_STANDING_SIGN)
+        )
     );
     public static final Block BIRCH_WALL_SIGN = register(
         "birch_wall_sign",
-        new WallSignBlock(Block.Properties.of(Material.WOOD).noCollision().strength(1.0F).sounds(BlockSounds.WOOD).m_2185917(BIRCH_STANDING_SIGN))
+        new WallSignBlock(
+            Block.Properties.of(Material.WOOD, MapColor.SAND).noCollision().strength(1.0F).sounds(BlockSounds.WOOD).m_2185917(BIRCH_STANDING_SIGN)
+        )
     );
     public static final Block ACACIA_WALL_SIGN = register(
         "acacia_wall_sign",
-        new WallSignBlock(Block.Properties.of(Material.WOOD).noCollision().strength(1.0F).sounds(BlockSounds.WOOD).m_2185917(ACACIA_STANDING_SIGN))
+        new WallSignBlock(
+            Block.Properties.of(Material.WOOD, MapColor.ORANGE).noCollision().strength(1.0F).sounds(BlockSounds.WOOD).m_2185917(ACACIA_STANDING_SIGN)
+        )
     );
     public static final Block JUNGLE_WALL_SIGN = register(
         "jungle_wall_sign",
-        new WallSignBlock(Block.Properties.of(Material.WOOD).noCollision().strength(1.0F).sounds(BlockSounds.WOOD).m_2185917(JUNGLE_STANDING_SIGN))
+        new WallSignBlock(
+            Block.Properties.of(Material.WOOD, JUNGLE_LOG.mapColor).noCollision().strength(1.0F).sounds(BlockSounds.WOOD).m_2185917(JUNGLE_STANDING_SIGN)
+        )
     );
     public static final Block DARK_OAK_WALL_SIGN = register(
         "dark_oak_wall_sign",
-        new WallSignBlock(Block.Properties.of(Material.WOOD).noCollision().strength(1.0F).sounds(BlockSounds.WOOD).m_2185917(DARK_OAK_STANDING_SIGN))
+        new WallSignBlock(
+            Block.Properties.of(Material.WOOD, DARK_OAK_LOG.mapColor).noCollision().strength(1.0F).sounds(BlockSounds.WOOD).m_2185917(DARK_OAK_STANDING_SIGN)
+        )
     );
     public static final Block LEVER = register(
         "lever", new LeverBlock(Block.Properties.of(Material.DECORATION).noCollision().strength(0.5F).sounds(BlockSounds.WOOD))

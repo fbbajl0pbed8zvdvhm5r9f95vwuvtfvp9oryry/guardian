@@ -102,6 +102,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     private long f_2657497;
     private int f_5691135;
     private long f_2179112;
+    private int f_8078774;
     private static final ImmutableList<C_9625670<?>> f_4269743 = ImmutableList.of(
         C_9625670.f_7187062,
         C_9625670.f_0201124,
@@ -251,7 +252,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
             }
         }
 
-        if (!this.f_0165905.m_4635818(C_9625670.f_0201124).isPresent() && this.m_5865958()) {
+        if (this.m_4252004().m_9965113() == C_2686800.f_1799754 && this.m_5865958()) {
             this.m_8465635();
         }
 
@@ -355,7 +356,30 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
             this.m_1391650();
         }
 
-        this.f_2179112 = this.world.getTimeOfDay() % 24000L;
+        this.f_2179112 = this.world.getTime();
+        this.f_8078774++;
+    }
+
+    private boolean m_1752445() {
+        for (TradeOffer tradeOffer : this.getOffers()) {
+            if (tradeOffer.isDisabled()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean m_7114195() {
+        return this.f_8078774 < 2 && this.world.getTime() > this.f_2179112 + 2400L;
+    }
+
+    public boolean m_7087546() {
+        if (this.world.getTime() > this.f_2179112 + 12000L) {
+            this.m_0774498();
+        }
+
+        return this.m_7114195() && this.m_1752445();
     }
 
     private void m_2513949(PlayerEntity playerEntity) {
@@ -393,6 +417,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         nbtCompound.putInt("Xp", this.f_5691135);
         nbtCompound.putLong("LastRestock", this.f_2179112);
         nbtCompound.putLong("LastGossipDecay", this.f_2657497);
+        nbtCompound.putInt("RestocksToday", this.f_8078774);
     }
 
     @Override
@@ -420,6 +445,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         this.f_2657497 = nbtCompound.getLong("LastGossipDecay");
         this.setCanPickupLoot(true);
         this.m_6054394((ServerWorld)this.world);
+        this.f_8078774 = nbtCompound.getInt("RestocksToday");
     }
 
     @Override
@@ -546,7 +572,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         return this.f_4498778 < 12;
     }
 
-    public void m_9203707() {
+    private void m_9203707() {
         if (this.m_8301671() && this.m_0636235() != 0) {
             for (int i = 0; i < this.m_7778622().getSize(); i++) {
                 ItemStack itemStack = this.m_7778622().getItem(i);
@@ -681,27 +707,44 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     protected void updateInventory(ItemEntity itemEntity) {
         ItemStack itemStack = itemEntity.getItem();
         Item item = itemStack.getItem();
-        C_2686800 c_2686800 = this.m_4252004().m_9965113();
-        if (f_3341293.contains(item) || c_2686800.m_8968595().contains(item)) {
+        if (this.m_8443290(item)) {
             SimpleInventory simpleInventory = this.m_7778622();
-            int i = simpleInventory.m_4472701(item);
-            if (i == 256) {
+            boolean bl = false;
+
+            for (int i = 0; i < simpleInventory.getSize(); i++) {
+                ItemStack itemStack2 = simpleInventory.getItem(i);
+                if (itemStack2.isEmpty() || itemStack2.getItem() == item && itemStack2.getSize() < itemStack2.getMaxSize()) {
+                    bl = true;
+                    break;
+                }
+            }
+
+            if (!bl) {
                 return;
             }
 
-            if (i > 256) {
-                simpleInventory.m_5623488(item, i - 256);
+            int j = simpleInventory.m_4472701(item);
+            if (j == 256) {
+                return;
+            }
+
+            if (j > 256) {
+                simpleInventory.m_5623488(item, j - 256);
                 return;
             }
 
             this.sendPickup(itemEntity, itemStack.getSize());
-            ItemStack itemStack2 = simpleInventory.addItem(itemStack);
-            if (itemStack2.isEmpty()) {
+            ItemStack itemStack3 = simpleInventory.addItem(itemStack);
+            if (itemStack3.isEmpty()) {
                 itemEntity.remove();
             } else {
-                itemStack.setSize(itemStack2.getSize());
+                itemStack.setSize(itemStack3.getSize());
             }
         }
+    }
+
+    public boolean m_8443290(Item item) {
+        return f_3341293.contains(item) || this.m_4252004().m_9965113().m_8968595().contains(item);
     }
 
     public boolean wantsMoreFood() {
@@ -841,7 +884,8 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     @Override
     public void m_8071875(C_0999955 c_0999955, Entity entity) {
         if (c_0999955 == C_0999955.f_1820506) {
-            this.f_9811297.m_4385597(entity.getUuid(), C_1098427.f_4619249, 25);
+            this.f_9811297.m_4385597(entity.getUuid(), C_1098427.f_4619249, 20);
+            this.f_9811297.m_4385597(entity.getUuid(), C_1098427.f_2950877, 25);
         } else if (c_0999955 == C_0999955.f_1656473) {
             this.f_9811297.m_4385597(entity.getUuid(), C_1098427.f_3871531, 2);
         } else if (c_0999955 == C_0999955.f_9335866) {
@@ -860,8 +904,8 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
         this.f_5691135 = i;
     }
 
-    public long m_1086754() {
-        return this.f_2179112;
+    private void m_0774498() {
+        this.f_8078774 = 0;
     }
 
     @Override

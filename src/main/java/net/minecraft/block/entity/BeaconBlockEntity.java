@@ -174,6 +174,8 @@ public class BeaconBlockEntity extends BlockEntity implements NamedMenuProvider,
                         .m_8025410(ServerPlayerEntity.class, new Box(i, j, k, i, j - 4, k).grown(10.0, 5.0, 10.0))) {
                         CriterionTriggers.CONSTRUCT_BEACON.run(serverPlayerEntity, this);
                     }
+                } else if (bl && !bl2) {
+                    this.playSound(SoundEvents.f_7534772);
                 }
             }
         }

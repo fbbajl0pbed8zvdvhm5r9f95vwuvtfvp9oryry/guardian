@@ -8,6 +8,7 @@ import net.minecraft.server.world.ServerWorld;
 
 public class C_9865051 extends C_2956943<VillagerEntity> {
     private int f_9989941;
+    private long f_7808208;
     private boolean f_8332777;
 
     public C_9865051() {
@@ -15,7 +16,12 @@ public class C_9865051 extends C_2956943<VillagerEntity> {
     }
 
     protected boolean m_0488171(ServerWorld serverWorld, VillagerEntity villagerEntity) {
-        return this.m_9571415(serverWorld.getTimeOfDay() % 24000L, villagerEntity.m_1086754());
+        if (serverWorld.getTime() - this.f_7808208 < 40L) {
+            return false;
+        }
+
+        this.f_7808208 = serverWorld.getTime();
+        return villagerEntity.m_7087546();
     }
 
     protected void m_9888843(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
@@ -47,10 +53,6 @@ public class C_9865051 extends C_2956943<VillagerEntity> {
         return this.f_9989941 < 100
             && Objects.equals(c_9000156.m_2762688(), serverWorld.getDimension().getType())
             && c_9000156.m_3536034().m_6350174(villagerEntity.m_1784731(), 1.73);
-    }
-
-    private boolean m_9571415(long l, long m) {
-        return m == 0L || l < m || l > m + 3500L;
     }
 }
 

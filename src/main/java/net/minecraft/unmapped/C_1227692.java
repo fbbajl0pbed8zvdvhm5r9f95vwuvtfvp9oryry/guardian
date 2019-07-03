@@ -2,9 +2,9 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -161,28 +161,19 @@ public class C_1227692 {
     }
 
     private void m_9090857() {
-        Collection<ServerPlayerEntity> collection = this.f_5371194.getPlayers();
-        Set<ServerPlayerEntity> set = Sets.newHashSet(collection);
+        Set<ServerPlayerEntity> set = Sets.newHashSet(this.f_5371194.getPlayers());
+        List<ServerPlayerEntity> list = this.f_9827613.m_4312110(this.m_7003970());
 
-        for (ServerPlayerEntity serverPlayerEntity : collection) {
-            BlockPos blockPos = new BlockPos(serverPlayerEntity);
-            if (this.f_9827613.m_9692470(blockPos) != this) {
-                set.remove(serverPlayerEntity);
-                this.f_5371194.removePlayer(serverPlayerEntity);
+        for (ServerPlayerEntity serverPlayerEntity : list) {
+            if (!set.contains(serverPlayerEntity)) {
+                this.f_5371194.addPlayer(serverPlayerEntity);
             }
         }
 
-        Set<ServerPlayerEntity> set2 = Sets.newHashSet();
-
-        for (ServerPlayerEntity serverPlayerEntity2 : this.f_9827613.m_4312110(this.m_7003970())) {
-            this.f_5371194.addPlayer(serverPlayerEntity2);
-            set2.add(serverPlayerEntity2);
-        }
-
-        set.removeAll(set2);
-
-        for (ServerPlayerEntity serverPlayerEntity3 : set) {
-            this.f_5371194.removePlayer(serverPlayerEntity3);
+        for (ServerPlayerEntity serverPlayerEntity2 : set) {
+            if (!list.contains(serverPlayerEntity2)) {
+                this.f_5371194.removePlayer(serverPlayerEntity2);
+            }
         }
     }
 

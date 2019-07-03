@@ -8,7 +8,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.BlockState;
@@ -205,7 +204,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
     private BlockState getStateForFluid(World world, BlockState blockState, BlockPos blockPos) {
         FluidState fluidState = blockState.getFluidState();
-        return !fluidState.isEmpty() && !Block.m_2291999(blockState, world, blockPos, Direction.UP) ? fluidState.getLegacyBlockState() : blockState;
+        return !fluidState.isEmpty() && !blockState.m_7924424(world, blockPos, Direction.UP) ? fluidState.getLegacyBlockState() : blockState;
     }
 
     private static boolean isLand(Biome[] biomes, int i, int j, int k) {

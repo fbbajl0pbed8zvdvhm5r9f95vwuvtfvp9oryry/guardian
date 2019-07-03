@@ -64,10 +64,10 @@ public class WallBlock extends PaneBlock {
         BlockState blockState2 = worldView.getBlockState(blockPos3);
         BlockState blockState3 = worldView.getBlockState(blockPos4);
         BlockState blockState4 = worldView.getBlockState(blockPos5);
-        boolean bl = this.m_8441386(blockState, Block.m_2291999(blockState, worldView, blockPos2, Direction.SOUTH), Direction.SOUTH);
-        boolean bl2 = this.m_8441386(blockState2, Block.m_2291999(blockState2, worldView, blockPos3, Direction.WEST), Direction.WEST);
-        boolean bl3 = this.m_8441386(blockState3, Block.m_2291999(blockState3, worldView, blockPos4, Direction.NORTH), Direction.NORTH);
-        boolean bl4 = this.m_8441386(blockState4, Block.m_2291999(blockState4, worldView, blockPos5, Direction.EAST), Direction.EAST);
+        boolean bl = this.m_8441386(blockState, blockState.m_7924424(worldView, blockPos2, Direction.SOUTH), Direction.SOUTH);
+        boolean bl2 = this.m_8441386(blockState2, blockState2.m_7924424(worldView, blockPos3, Direction.WEST), Direction.WEST);
+        boolean bl3 = this.m_8441386(blockState3, blockState3.m_7924424(worldView, blockPos4, Direction.NORTH), Direction.NORTH);
+        boolean bl4 = this.m_8441386(blockState4, blockState4.m_7924424(worldView, blockPos5, Direction.EAST), Direction.EAST);
         boolean bl5 = (!bl || bl2 || !bl3 || bl4) && (bl || !bl2 || bl3 || !bl4);
         return this.defaultState()
             .set(UP, bl5 || !worldView.isAir(blockPos.up()))
@@ -92,16 +92,16 @@ public class WallBlock extends PaneBlock {
 
         Direction direction2 = direction.getOpposite();
         boolean bl = direction == Direction.NORTH
-            ? this.m_8441386(blockState2, Block.m_2291999(blockState2, worldAccess, blockPos2, direction2), direction2)
+            ? this.m_8441386(blockState2, blockState2.m_7924424(worldAccess, blockPos2, direction2), direction2)
             : blockState.get(NORTH);
         boolean bl2 = direction == Direction.EAST
-            ? this.m_8441386(blockState2, Block.m_2291999(blockState2, worldAccess, blockPos2, direction2), direction2)
+            ? this.m_8441386(blockState2, blockState2.m_7924424(worldAccess, blockPos2, direction2), direction2)
             : blockState.get(EAST);
         boolean bl3 = direction == Direction.SOUTH
-            ? this.m_8441386(blockState2, Block.m_2291999(blockState2, worldAccess, blockPos2, direction2), direction2)
+            ? this.m_8441386(blockState2, blockState2.m_7924424(worldAccess, blockPos2, direction2), direction2)
             : blockState.get(SOUTH);
         boolean bl4 = direction == Direction.WEST
-            ? this.m_8441386(blockState2, Block.m_2291999(blockState2, worldAccess, blockPos2, direction2), direction2)
+            ? this.m_8441386(blockState2, blockState2.m_7924424(worldAccess, blockPos2, direction2), direction2)
             : blockState.get(WEST);
         boolean bl5 = (!bl || bl2 || !bl3 || bl4) && (bl || !bl2 || bl3 || !bl4);
         return blockState.set(UP, bl5 || !worldAccess.isAir(blockPos.up())).set(NORTH, bl).set(EAST, bl2).set(SOUTH, bl3).set(WEST, bl4);

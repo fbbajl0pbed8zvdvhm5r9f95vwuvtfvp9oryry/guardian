@@ -20,6 +20,7 @@ import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.noise.PerlinNoise;
 import net.minecraft.world.gen.spawner.PhantomSpawner;
+import net.minecraft.world.village.VillageSiege;
 
 public class OverworldChunkGenerator extends C_8737174<OverworldGeneratorSettings> {
     private static final float[] biomeWeights = Utils.make(new float[25], fs -> {
@@ -35,6 +36,7 @@ public class OverworldChunkGenerator extends C_8737174<OverworldGeneratorSetting
     private final PhantomSpawner phantomSpawner = new PhantomSpawner();
     private final C_8133245 f_4202050 = new C_8133245();
     private final C_2633669 f_8942195 = new C_2633669();
+    private final VillageSiege f_3351774 = new VillageSiege();
 
     public OverworldChunkGenerator(WorldAccess worldAccess, BiomeSource biomeSource, OverworldGeneratorSettings overworldGeneratorSettings) {
         super(worldAccess, biomeSource, 4, 8, 256, overworldGeneratorSettings, true);
@@ -162,6 +164,7 @@ public class OverworldChunkGenerator extends C_8737174<OverworldGeneratorSetting
         this.phantomSpawner.tick(serverWorld, bl, bl2);
         this.f_4202050.m_5402306(serverWorld, bl, bl2);
         this.f_8942195.m_1689049(serverWorld, bl, bl2);
+        this.f_3351774.tick(serverWorld, bl, bl2);
     }
 
     @Override

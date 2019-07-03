@@ -29,7 +29,6 @@ import io.netty.util.concurrent.GenericFutureListener;
 import java.net.InetAddress;
 import java.net.SocketAddress;
 import java.util.Queue;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
 import javax.annotation.Nullable;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
@@ -67,7 +66,6 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     );
     private final PacketFlow flow;
     private final Queue<Connection.QueuedPacket> sendQueue = Queues.newConcurrentLinkedQueue();
-    private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
     private Channel channel;
     private SocketAddress address;
     private PacketHandler listener;
@@ -165,13 +163,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             this.flushQueue();
             this.doSend(packet, genericFutureListener);
         } else {
-            this.lock.writeLock().lock();
-
-            try {
-                this.sendQueue.add(new Connection.QueuedPacket(packet, genericFutureListener));
-            } finally {
-                this.lock.writeLock().unlock();
-            }
+            this.sendQueue.add(new Connection.QueuedPacket(packet, genericFutureListener));
         }
     }
 
@@ -213,15 +205,11 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
     private void flushQueue() {
         if (this.channel != null && this.channel.isOpen()) {
-            this.lock.readLock().lock();
-
-            try {
-                while (!this.sendQueue.isEmpty()) {
-                    Connection.QueuedPacket queuedPacket = this.sendQueue.poll();
+            synchronized (this.sendQueue) {
+                Connection.QueuedPacket queuedPacket;
+                while ((queuedPacket = this.sendQueue.poll()) != null) {
                     this.doSend(queuedPacket.packet, queuedPacket.listeners);
                 }
-            } finally {
-                this.lock.readLock().unlock();
             }
         }
     }

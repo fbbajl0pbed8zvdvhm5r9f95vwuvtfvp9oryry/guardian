@@ -12,7 +12,8 @@ import java.net.PasswordAuthentication;
 import java.net.Proxy;
 import java.net.Proxy.Type;
 import java.util.List;
-import java.util.Optional;
+import java.util.OptionalInt;
+import javax.annotation.Nullable;
 import joptsimple.ArgumentAcceptingOptionSpec;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
@@ -90,8 +91,8 @@ public class Main {
 
         int i = parseOption(optionSet, optionSpec14);
         int j = parseOption(optionSet, optionSpec15);
-        Optional<Integer> optional = Optional.ofNullable(parseOption(optionSet, optionSpec16));
-        Optional<Integer> optional2 = Optional.ofNullable(parseOption(optionSet, optionSpec17));
+        OptionalInt optionalInt = m_1381572(parseOption(optionSet, optionSpec16));
+        OptionalInt optionalInt2 = m_1381572(parseOption(optionSet, optionSpec17));
         boolean bl = optionSet.has("fullscreen");
         boolean bl2 = optionSet.has("demo");
         String string4 = parseOption(optionSet, optionSpec13);
@@ -109,7 +110,7 @@ public class Main {
         Session session = new Session(optionSpec10.value(optionSet), string6, optionSpec12.value(optionSet), optionSpec21.value(optionSet));
         RunArgs runArgs = new RunArgs(
             new RunArgs.User(session, propertyMap, propertyMap2, proxy),
-            new WindowOptions(i, j, optional, optional2, bl),
+            new WindowOptions(i, j, optionalInt, optionalInt2, bl),
             new RunArgs.Directories(file, file3, file2, string7),
             new RunArgs.Game(bl2, string4, string5),
             new RunArgs.Server(string8, integer)
@@ -130,6 +131,10 @@ public class Main {
         Runtime.getRuntime().addShutdownHook(thread);
         Thread.currentThread().setName("Client thread");
         new Minecraft(runArgs).run();
+    }
+
+    private static OptionalInt m_1381572(@Nullable Integer integer) {
+        return integer != null ? OptionalInt.of(integer) : OptionalInt.empty();
     }
 
     private static <T> T parseOption(OptionSet optionSet, OptionSpec<T> optionSpec) {

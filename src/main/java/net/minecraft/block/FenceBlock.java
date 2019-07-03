@@ -72,10 +72,10 @@ public class FenceBlock extends PaneBlock {
         BlockState blockState3 = blockView.getBlockState(blockPos4);
         BlockState blockState4 = blockView.getBlockState(blockPos5);
         return super.getPlacementState(blockPlaceContext)
-            .set(NORTH, this.shouldConnectTo(blockState, Block.m_2291999(blockState, blockView, blockPos2, Direction.SOUTH), Direction.SOUTH))
-            .set(EAST, this.shouldConnectTo(blockState2, Block.m_2291999(blockState2, blockView, blockPos3, Direction.WEST), Direction.WEST))
-            .set(SOUTH, this.shouldConnectTo(blockState3, Block.m_2291999(blockState3, blockView, blockPos4, Direction.NORTH), Direction.NORTH))
-            .set(WEST, this.shouldConnectTo(blockState4, Block.m_2291999(blockState4, blockView, blockPos5, Direction.EAST), Direction.EAST))
+            .set(NORTH, this.shouldConnectTo(blockState, blockState.m_7924424(blockView, blockPos2, Direction.SOUTH), Direction.SOUTH))
+            .set(EAST, this.shouldConnectTo(blockState2, blockState2.m_7924424(blockView, blockPos3, Direction.WEST), Direction.WEST))
+            .set(SOUTH, this.shouldConnectTo(blockState3, blockState3.m_7924424(blockView, blockPos4, Direction.NORTH), Direction.NORTH))
+            .set(WEST, this.shouldConnectTo(blockState4, blockState4.m_7924424(blockView, blockPos5, Direction.EAST), Direction.EAST))
             .set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
 
@@ -90,7 +90,7 @@ public class FenceBlock extends PaneBlock {
         return direction.getAxis().getPlane() == Direction.Plane.HORIZONTAL
             ? blockState.set(
                 PROPERTIES_BY_DIRECTION.get(direction),
-                this.shouldConnectTo(blockState2, Block.m_2291999(blockState2, worldAccess, blockPos2, direction.getOpposite()), direction.getOpposite())
+                this.shouldConnectTo(blockState2, blockState2.m_7924424(worldAccess, blockPos2, direction.getOpposite()), direction.getOpposite())
             )
             : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
