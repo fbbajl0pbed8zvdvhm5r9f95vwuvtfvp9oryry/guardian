@@ -1,13 +1,6 @@
 {
     size: [13, 2, 11],
     data: [
-        {pos: [1, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
-        {pos: [2, 1, 3], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/houses"}},
-        {pos: [2, 1, 4], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/houses"}},
-        {pos: [2, 1, 5], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/houses"}},
-        {pos: [2, 1, 6], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/houses"}},
-        {pos: [2, 1, 7], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/houses"}},
-        {pos: [1, 1, 10], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
         {pos: [0, 0, 0], state: "minecraft:grass_path"},
         {pos: [1, 0, 0], state: "minecraft:grass_path"},
         {pos: [2, 0, 0], state: "minecraft:grass_path"},
@@ -150,14 +143,21 @@
         {pos: [9, 0, 10], state: "minecraft:air"},
         {pos: [10, 0, 10], state: "minecraft:air"},
         {pos: [11, 0, 10], state: "minecraft:air"},
-        {pos: [12, 0, 10], state: "minecraft:air"}
+        {pos: [12, 0, 10], state: "minecraft:air"},
+        {pos: [1, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
+        {pos: [2, 1, 3], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/houses"}},
+        {pos: [2, 1, 4], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/houses"}},
+        {pos: [2, 1, 5], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/houses"}},
+        {pos: [2, 1, 6], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/houses"}},
+        {pos: [2, 1, 7], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/houses"}},
+        {pos: [1, 1, 10], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}}
     ],
     entities: [],
     palette: [
+        "minecraft:grass_path",
+        "minecraft:air",
         "minecraft:jigsaw{facing:north}",
         "minecraft:jigsaw{facing:east}",
-        "minecraft:jigsaw{facing:south}",
-        "minecraft:grass_path",
-        "minecraft:air"
+        "minecraft:jigsaw{facing:south}"
     ]
 }

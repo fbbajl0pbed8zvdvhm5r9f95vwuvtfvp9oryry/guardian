@@ -46,7 +46,7 @@ public class MeleeAttackGoal extends Goal {
             return false;
         }
 
-        this.path = this.entity.getNavigation().findPath(livingEntity);
+        this.path = this.entity.getNavigation().findPath(livingEntity, 0);
         return this.path != null
             ? true
             : this.getReach(livingEntity) >= this.entity.squaredDistanceTo(livingEntity.x, livingEntity.getShape().minY, livingEntity.z);

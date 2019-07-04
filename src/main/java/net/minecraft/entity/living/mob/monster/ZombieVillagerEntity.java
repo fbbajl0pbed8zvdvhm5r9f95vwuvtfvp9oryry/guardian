@@ -22,6 +22,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -46,6 +47,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
     private static final DataAttribute<C_8673367> PROFESSION = SyncedData.registerSerializer(ZombieVillagerEntity.class, DataSerializers.f_9230179);
     private int conversionTicks;
     private UUID converter;
+    private NbtElement f_2855236;
     private NbtCompound f_1336985;
     private int f_6455419;
 
@@ -69,6 +71,10 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
             nbtCompound.put("Offers", this.f_1336985);
         }
 
+        if (this.f_2855236 != null) {
+            nbtCompound.put("Gossips", this.f_2855236);
+        }
+
         nbtCompound.putInt("ConversionTime", this.isConverting() ? this.conversionTicks : -1);
         if (this.converter != null) {
             nbtCompound.putUuid("ConversionPlayer", this.converter);
@@ -86,6 +92,10 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
 
         if (nbtCompound.contains("Offers", 10)) {
             this.f_1336985 = nbtCompound.getCompound("Offers");
+        }
+
+        if (nbtCompound.contains("Gossips", 10)) {
+            this.f_2855236 = nbtCompound.getList("Gossips", 10);
         }
 
         if (nbtCompound.contains("ConversionTime", 99) && nbtCompound.getInt("ConversionTime") > -1) {
@@ -177,6 +187,10 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
         VillagerEntity villagerEntity = EntityType.VILLAGER.create(serverWorld);
         villagerEntity.copyPositionAndRotationFrom(this);
         villagerEntity.setProfession(this.m_4252004());
+        if (this.f_2855236 != null) {
+            villagerEntity.m_7856005(this.f_2855236);
+        }
+
         if (this.f_1336985 != null) {
             villagerEntity.m_3484943(new TradeOffers(this.f_1336985));
         }
@@ -266,6 +280,10 @@ public class ZombieVillagerEntity extends ZombieEntity implements C_5665176 {
 
     public void m_8881185(NbtCompound nbtCompound) {
         this.f_1336985 = nbtCompound;
+    }
+
+    public void m_9529831(NbtElement nbtElement) {
+        this.f_2855236 = nbtElement;
     }
 
     @Nullable

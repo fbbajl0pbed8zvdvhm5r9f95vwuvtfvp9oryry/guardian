@@ -1,9 +1,6 @@
 {
     size: [16, 2, 16],
     data: [
-        {pos: [1, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
-        {pos: [9, 1, 12], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/houses"}},
-        {pos: [15, 1, 14], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
         {pos: [0, 0, 0], state: "minecraft:grass_path"},
         {pos: [1, 0, 0], state: "minecraft:grass_path"},
         {pos: [2, 0, 0], state: "minecraft:grass_path"},
@@ -228,7 +225,6 @@
         {pos: [13, 0, 13], state: "minecraft:grass_path"},
         {pos: [14, 0, 13], state: "minecraft:grass_path"},
         {pos: [15, 0, 13], state: "minecraft:grass_path"},
-        {pos: [9, 1, 13], state: "minecraft:air"},
         {pos: [0, 0, 14], state: "minecraft:air"},
         {pos: [1, 0, 14], state: "minecraft:grass_path"},
         {pos: [2, 0, 14], state: "minecraft:grass_path"},
@@ -260,13 +256,17 @@
         {pos: [12, 0, 15], state: "minecraft:grass_path"},
         {pos: [13, 0, 15], state: "minecraft:grass_path"},
         {pos: [14, 0, 15], state: "minecraft:grass_path"},
-        {pos: [15, 0, 15], state: "minecraft:grass_path"}
+        {pos: [15, 0, 15], state: "minecraft:grass_path"},
+        {pos: [1, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
+        {pos: [9, 1, 12], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/houses"}},
+        {pos: [15, 1, 14], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
+        {pos: [9, 1, 13], state: "minecraft:air"}
     ],
     entities: [],
     palette: [
-        "minecraft:jigsaw{facing:north}",
-        "minecraft:jigsaw{facing:east}",
         "minecraft:grass_path",
-        "minecraft:air"
+        "minecraft:air",
+        "minecraft:jigsaw{facing:north}",
+        "minecraft:jigsaw{facing:east}"
     ]
 }

@@ -1,14 +1,8 @@
 {
     size: [23, 2, 16],
     data: [
-        {pos: [9, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/streets"}},
         {pos: [9, 0, 3], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/decor"}},
-        {pos: [8, 1, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/houses"}},
-        {pos: [11, 1, 5], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/houses"}},
-        {pos: [10, 1, 10], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/houses"}},
-        {pos: [13, 1, 11], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/houses"}},
         {pos: [11, 0, 13], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/decor"}},
-        {pos: [12, 1, 15], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/streets"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [1, 0, 0], state: "minecraft:air"},
         {pos: [2, 0, 0], state: "minecraft:air"},
@@ -238,7 +232,6 @@
         {pos: [20, 0, 9], state: "minecraft:air"},
         {pos: [21, 0, 9], state: "minecraft:air"},
         {pos: [22, 0, 9], state: "minecraft:air"},
-        {pos: [10, 1, 9], state: "minecraft:air"},
         {pos: [0, 0, 10], state: "minecraft:air"},
         {pos: [1, 0, 10], state: "minecraft:air"},
         {pos: [2, 0, 10], state: "minecraft:air"},
@@ -353,7 +346,6 @@
         {pos: [20, 0, 14], state: "minecraft:air"},
         {pos: [21, 0, 14], state: "minecraft:air"},
         {pos: [22, 0, 14], state: "minecraft:air"},
-        {pos: [11, 1, 14], state: "minecraft:air"},
         {pos: [0, 0, 15], state: "minecraft:air"},
         {pos: [1, 0, 15], state: "minecraft:air"},
         {pos: [2, 0, 15], state: "minecraft:air"},
@@ -376,16 +368,24 @@
         {pos: [19, 0, 15], state: "minecraft:air"},
         {pos: [20, 0, 15], state: "minecraft:air"},
         {pos: [21, 0, 15], state: "minecraft:air"},
-        {pos: [22, 0, 15], state: "minecraft:air"}
+        {pos: [22, 0, 15], state: "minecraft:air"},
+        {pos: [9, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/streets"}},
+        {pos: [8, 1, 5], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/houses"}},
+        {pos: [11, 1, 5], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/houses"}},
+        {pos: [10, 1, 10], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/houses"}},
+        {pos: [13, 1, 11], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/houses"}},
+        {pos: [12, 1, 15], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/streets"}},
+        {pos: [10, 1, 9], state: "minecraft:air"},
+        {pos: [11, 1, 14], state: "minecraft:air"}
     ],
     entities: [],
     palette: [
-        "minecraft:jigsaw{facing:north}",
         "minecraft:jigsaw{facing:up}",
+        "minecraft:air",
+        "minecraft:grass_path",
+        "minecraft:jigsaw{facing:north}",
         "minecraft:jigsaw{facing:west}",
         "minecraft:jigsaw{facing:east}",
-        "minecraft:jigsaw{facing:south}",
-        "minecraft:air",
-        "minecraft:grass_path"
+        "minecraft:jigsaw{facing:south}"
     ]
 }

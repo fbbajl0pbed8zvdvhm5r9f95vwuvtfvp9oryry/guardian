@@ -95,6 +95,7 @@ public class GameOptions {
     public TutorialSteps tutorialStep = TutorialSteps.MOVEMENT;
     public int biomeBlendRadius = 2;
     public double discreteMouseScroll = 1.0;
+    public boolean f_7328966 = true;
     public int glDebugVerbosity = 1;
     public boolean autoJump = true;
     public boolean autoSuggestions = true;
@@ -491,6 +492,10 @@ public class GameOptions {
                         this.discreteMouseScroll = parseFloat(string3);
                     }
 
+                    if ("rawMouseInput".equals(string2)) {
+                        this.f_7328966 = "true".equals(string3);
+                    }
+
                     if ("glDebugVerbosity".equals(string2)) {
                         this.glDebugVerbosity = Integer.parseInt(string3);
                     }
@@ -613,6 +618,7 @@ public class GameOptions {
             printWriter.println("narrator:" + this.narrator.getId());
             printWriter.println("tutorialStep:" + this.tutorialStep.getId());
             printWriter.println("mouseWheelSensitivity:" + this.discreteMouseScroll);
+            printWriter.println("rawMouseInput:" + Option.RAW_MOUSE_INPUT.m_6072350(this));
             printWriter.println("glDebugVerbosity:" + this.glDebugVerbosity);
 
             for (KeyBinding keyBinding : this.keyBindings) {

@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.pathing;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 public class PathNode {
@@ -59,6 +60,25 @@ public class PathNode {
         return f * f + g * g + h * h;
     }
 
+    public float m_7414006(PathNode pathNode) {
+        float f = Math.abs(pathNode.x - this.x);
+        float g = Math.abs(pathNode.y - this.y);
+        float h = Math.abs(pathNode.z - this.z);
+        return f + g + h;
+    }
+
+    public float m_3681588(BlockPos blockPos) {
+        float f = Math.abs(blockPos.getX() - this.x);
+        float g = Math.abs(blockPos.getY() - this.y);
+        float h = Math.abs(blockPos.getZ() - this.z);
+        return f + g + h;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public BlockPos m_5005769() {
+        return new BlockPos(this.x, this.y, this.z);
+    }
+
     @Override
     public boolean equals(Object object) {
         if (!(object instanceof PathNode)) {
@@ -80,7 +100,7 @@ public class PathNode {
 
     @Override
     public String toString() {
-        return this.x + ", " + this.y + ", " + this.z;
+        return "Node{x=" + this.x + ", y=" + this.y + ", z=" + this.z + '}';
     }
 
     @Environment(EnvType.CLIENT)

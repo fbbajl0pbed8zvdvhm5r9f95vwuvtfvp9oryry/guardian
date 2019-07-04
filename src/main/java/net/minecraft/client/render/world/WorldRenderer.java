@@ -162,7 +162,7 @@ public class WorldRenderer implements AutoCloseable, C_4439974 {
     private boolean captureFrustum;
     private FrustumData capturedFrustum;
     private final C_2900924[] frustumPoints = new C_2900924[8];
-    private final Vector3d frustumPos = new Vector3d();
+    private final Vector3d frustumPos = new Vector3d(0.0, 0.0, 0.0);
     private boolean useVbo;
     private RenderChunkFactory chunkFactory;
     private double lastCameraX;

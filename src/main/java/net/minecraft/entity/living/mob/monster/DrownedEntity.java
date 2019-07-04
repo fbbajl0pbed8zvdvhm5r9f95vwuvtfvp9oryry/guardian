@@ -20,7 +20,6 @@ import net.minecraft.entity.ai.goal.ZombieAttackGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathBlockingType;
-import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.ai.pathing.WaterPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
@@ -219,9 +218,9 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     protected boolean hasFinishedCurrentPath() {
         Path path = this.getNavigation().getPath();
         if (path != null) {
-            PathNode pathNode = path.getDebugTarget();
-            if (pathNode != null) {
-                double d = this.squaredDistanceTo(pathNode.x, pathNode.y, pathNode.z);
+            BlockPos blockPos = path.getDebugTarget();
+            if (blockPos != null) {
+                double d = this.squaredDistanceTo(blockPos.getX(), blockPos.getY(), blockPos.getZ());
                 if (d < 4.0) {
                     return true;
                 }

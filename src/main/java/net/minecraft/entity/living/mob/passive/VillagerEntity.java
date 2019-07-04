@@ -39,6 +39,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.scoreboard.team.AbstractTeam;
@@ -906,6 +907,14 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
 
     private void m_0774498() {
         this.f_8078774 = 0;
+    }
+
+    public C_6595028 m_4936106() {
+        return this.f_9811297;
+    }
+
+    public void m_7856005(NbtElement nbtElement) {
+        this.f_9811297.m_7944082(new Dynamic<>(NbtOps.INSTANCE, nbtElement));
     }
 
     @Override

@@ -55,7 +55,7 @@ public class Main {
     public static DataGenerator buildDataGenerator(Path path, Collection<Path> collection, boolean bl, boolean bl2, boolean bl3, boolean bl4, boolean bl5) {
         DataGenerator dataGenerator = new DataGenerator(path, collection);
         if (bl || bl2) {
-            dataGenerator.addProvider(new SnbtToNbt(dataGenerator));
+            dataGenerator.addProvider(new SnbtToNbt(dataGenerator).m_2715821(new C_9515196()));
         }
 
         if (bl2) {
@@ -76,10 +76,6 @@ public class Main {
             dataGenerator.addProvider(new BlockListReport(dataGenerator));
             dataGenerator.addProvider(new ItemListReport(dataGenerator));
             dataGenerator.addProvider(new CommandSyntaxReport(dataGenerator));
-        }
-
-        if (bl5) {
-            dataGenerator.addProvider(new C_9515196(dataGenerator));
         }
 
         return dataGenerator;

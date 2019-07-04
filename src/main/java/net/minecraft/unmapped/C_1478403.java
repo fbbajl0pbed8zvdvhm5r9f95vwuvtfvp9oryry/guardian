@@ -86,7 +86,9 @@ public class C_1478403 {
                 5,
                 new C_0819242<>(
                     ImmutableMap.of(C_9625670.f_7187062, C_6869777.f_9124570),
-                    ImmutableList.of(Pair.of(new C_7092174(f), 1), Pair.of(new C_9593910(f), 4), Pair.of(new C_1151112(20, 40), 2))
+                    ImmutableList.of(
+                        Pair.of(new C_7092174(f), 1), Pair.of(new C_9593910(f), 4), Pair.of(new C_6833599(f, 4), 2), Pair.of(new C_1151112(20, 40), 2)
+                    )
                 )
             ),
             m_1471583(),

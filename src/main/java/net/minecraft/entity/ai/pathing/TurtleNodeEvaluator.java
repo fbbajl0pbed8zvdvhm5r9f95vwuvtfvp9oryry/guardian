@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.unmapped.C_5389365;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -42,8 +43,8 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    public PathNode getTarget(double d, double e, double f) {
-        return this.getNode(MathHelper.floor(d), MathHelper.floor(e + 0.5), MathHelper.floor(f));
+    public C_5389365 getTarget(double d, double e, double f) {
+        return new C_5389365(this.getNode(MathHelper.floor(d), MathHelper.floor(e + 0.5), MathHelper.floor(f)));
     }
 
     @Override

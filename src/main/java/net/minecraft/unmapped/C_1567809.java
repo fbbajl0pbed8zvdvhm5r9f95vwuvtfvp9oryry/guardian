@@ -2,15 +2,16 @@ package net.minecraft.unmapped;
 
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 public class C_1567809 implements C_6780151 {
-    private final LivingEntity f_5554766;
+    private final Entity f_5554766;
 
-    public C_1567809(LivingEntity livingEntity) {
-        this.f_5554766 = livingEntity;
+    public C_1567809(Entity entity) {
+        this.f_5554766 = entity;
     }
 
     @Override

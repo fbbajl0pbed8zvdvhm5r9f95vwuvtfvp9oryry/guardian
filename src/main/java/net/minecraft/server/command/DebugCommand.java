@@ -6,15 +6,14 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.io.File;
 import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.nio.file.FileSystem;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.spi.FileSystemProvider;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
@@ -32,6 +31,12 @@ public class DebugCommand {
     private static final SimpleCommandExceptionType ALREADY_RUNNING_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.debug.alreadyRunning")
     );
+    @Nullable
+    private static final FileSystemProvider f_1909986 = FileSystemProvider.installedProviders()
+        .stream()
+        .filter(fileSystemProvider -> fileSystemProvider.getScheme().equalsIgnoreCase("jar"))
+        .findFirst()
+        .orElse(null);
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
@@ -80,22 +85,21 @@ public class DebugCommand {
         try {
             Path path = minecraftServer.getFile("debug").toPath();
             Files.createDirectories(path);
-            if (SharedConstants.isDevelopment) {
-                Path path2 = path.resolve(string);
-                minecraftServer.m_0279676(path2);
-            } else {
+            if (!SharedConstants.isDevelopment && f_1909986 != null) {
                 Path path3 = path.resolve(string + ".zip");
-                URI uRI = new URI("jar", path3.toUri().toString(), null);
 
-                try (FileSystem fileSystem = FileSystems.newFileSystem(uRI, ImmutableMap.of("create", "true"))) {
+                try (FileSystem fileSystem = f_1909986.newFileSystem(path3, ImmutableMap.of("create", "true"))) {
                     minecraftServer.m_0279676(fileSystem.getPath("/"));
                 }
+            } else {
+                Path path2 = path.resolve(string);
+                minecraftServer.m_0279676(path2);
             }
 
             commandSourceStack.sendSuccess(new TranslatableText("commands.debug.reportSaved", string), false);
             return 1;
-        } catch (IOException | URISyntaxException exception) {
-            f_5380406.error("Failed to save debug dump", exception);
+        } catch (IOException iOException) {
+            f_5380406.error("Failed to save debug dump", iOException);
             commandSourceStack.sendFailure(new TranslatableText("commands.debug.reportFailed"));
             return 0;
         }

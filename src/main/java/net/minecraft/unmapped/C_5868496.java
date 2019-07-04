@@ -15,7 +15,6 @@ import com.mojang.realmsclient.dto.RealmsServerList;
 import com.mojang.realmsclient.dto.RealmsServerPlayerLists;
 import com.mojang.realmsclient.dto.RealmsWorldOptions;
 import com.mojang.realmsclient.dto.RealmsWorldResetDto;
-import com.mojang.realmsclient.dto.ServerActivityList;
 import com.mojang.realmsclient.dto.Subscription;
 import com.mojang.realmsclient.dto.UploadInfo;
 import com.mojang.realmsclient.dto.WorldDownload;
@@ -94,12 +93,6 @@ public class C_5868496 {
         String string = this.m_7746911("worlds" + "/$ID".replace("$ID", String.valueOf(l)));
         String string2 = this.m_6455823(C_1265792.m_4124050(string));
         return RealmsServer.parse(string2);
-    }
-
-    public ServerActivityList m_2124322(long l) throws C_7267878 {
-        String string = this.m_7746911("activities" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(l)));
-        String string2 = this.m_6455823(C_1265792.m_4124050(string));
-        return ServerActivityList.parse(string2);
     }
 
     public RealmsServerPlayerLists m_0895511() throws C_7267878 {

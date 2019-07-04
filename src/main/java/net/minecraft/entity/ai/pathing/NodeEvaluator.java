@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.pathing;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.unmapped.C_5389365;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldView;
@@ -38,7 +39,7 @@ public abstract class NodeEvaluator {
 
     public abstract PathNode getStart();
 
-    public abstract PathNode getTarget(double d, double e, double f);
+    public abstract C_5389365 getTarget(double d, double e, double f);
 
     public abstract int getNeighbors(PathNode[] pathNodes, PathNode pathNode);
 

@@ -34,7 +34,7 @@ public class GroundPathNavigation extends PathNavigation {
     }
 
     @Override
-    public Path findPath(BlockPos blockPos) {
+    public Path findPath(BlockPos blockPos, int i) {
         if (this.world.getBlockState(blockPos).isAir()) {
             BlockPos blockPos2 = blockPos.down();
 
@@ -43,7 +43,7 @@ public class GroundPathNavigation extends PathNavigation {
             }
 
             if (blockPos2.getY() > 0) {
-                return super.findPath(blockPos2.up());
+                return super.findPath(blockPos2.up(), i);
             }
 
             while (blockPos2.getY() < this.world.getHeight() && this.world.getBlockState(blockPos2).isAir()) {
@@ -54,7 +54,7 @@ public class GroundPathNavigation extends PathNavigation {
         }
 
         if (!this.world.getBlockState(blockPos).getMaterial().isSolid()) {
-            return super.findPath(blockPos);
+            return super.findPath(blockPos, i);
         }
 
         BlockPos blockPos3 = blockPos.up();
@@ -63,12 +63,12 @@ public class GroundPathNavigation extends PathNavigation {
             blockPos3 = blockPos3.up();
         }
 
-        return super.findPath(blockPos3);
+        return super.findPath(blockPos3, i);
     }
 
     @Override
-    public Path findPath(Entity entity) {
-        return this.findPath(new BlockPos(entity));
+    public Path findPath(Entity entity, int i) {
+        return this.findPath(new BlockPos(entity), i);
     }
 
     private int getSurfaceY() {

@@ -1,25 +1,34 @@
 package net.minecraft.entity.ai.pathing;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.List;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.unmapped.C_5389365;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3i;
 
 public class Path {
     private final List<PathNode> nodes;
     private PathNode[] open = new PathNode[0];
     private PathNode[] closed = new PathNode[0];
-    private PathNode debugTarget;
+    @Environment(EnvType.CLIENT)
+    private Set<C_5389365> f_7281244;
     private int currentIndex;
+    private final BlockPos f_7390698;
+    private final float f_5573847;
+    private final boolean f_0777784;
 
-    public Path(List<PathNode> list) {
+    public Path(List<PathNode> list, BlockPos blockPos, boolean bl) {
         this.nodes = list;
+        this.f_7390698 = blockPos;
+        this.f_5573847 = list.isEmpty() ? Float.MAX_VALUE : this.nodes.get(this.nodes.size() - 1).m_3681588(this.f_7390698);
+        this.f_0777784 = bl;
     }
 
     public void advance() {
@@ -102,9 +111,8 @@ public class Path {
         return true;
     }
 
-    public boolean m_7154564(BlockPos blockPos) {
-        PathNode pathNode = this.getTarget();
-        return pathNode == null ? false : blockPos.m_1062224(new Vec3i(pathNode.x, pathNode.y, pathNode.z), 2.0);
+    public boolean m_5354604() {
+        return this.f_0777784;
     }
 
     @Environment(EnvType.CLIENT)
@@ -117,9 +125,43 @@ public class Path {
         return this.closed;
     }
 
-    @Nullable
-    public PathNode getDebugTarget() {
-        return this.debugTarget;
+    @Environment(EnvType.CLIENT)
+    public static Path fromPacket(PacketByteBuf packetByteBuf) {
+        boolean bl = packetByteBuf.readBoolean();
+        int i = packetByteBuf.readInt();
+        int j = packetByteBuf.readInt();
+        Set<C_5389365> set = Sets.newHashSet();
+
+        for (int k = 0; k < j; k++) {
+            set.add(C_5389365.m_6507895(packetByteBuf));
+        }
+
+        BlockPos blockPos = new BlockPos(packetByteBuf.readInt(), packetByteBuf.readInt(), packetByteBuf.readInt());
+        List<PathNode> list = Lists.newArrayList();
+        int l = packetByteBuf.readInt();
+
+        for (int m = 0; m < l; m++) {
+            list.add(PathNode.fromPacket(packetByteBuf));
+        }
+
+        PathNode[] pathNodes = new PathNode[packetByteBuf.readInt()];
+
+        for (int n = 0; n < pathNodes.length; n++) {
+            pathNodes[n] = PathNode.fromPacket(packetByteBuf);
+        }
+
+        PathNode[] pathNodes2 = new PathNode[packetByteBuf.readInt()];
+
+        for (int o = 0; o < pathNodes2.length; o++) {
+            pathNodes2[o] = PathNode.fromPacket(packetByteBuf);
+        }
+
+        Path path = new Path(list, blockPos, bl);
+        path.open = pathNodes;
+        path.closed = pathNodes2;
+        path.f_7281244 = set;
+        path.currentIndex = i;
+        return path;
     }
 
     @Override
@@ -127,35 +169,12 @@ public class Path {
         return "Path(length=" + this.nodes.size() + ")";
     }
 
-    @Environment(EnvType.CLIENT)
-    public static Path fromPacket(PacketByteBuf packetByteBuf) {
-        int i = packetByteBuf.readInt();
-        PathNode pathNode = PathNode.fromPacket(packetByteBuf);
-        List<PathNode> list = Lists.newArrayList();
-        int j = packetByteBuf.readInt();
+    public BlockPos getDebugTarget() {
+        return this.f_7390698;
+    }
 
-        for (int k = 0; k < j; k++) {
-            list.add(PathNode.fromPacket(packetByteBuf));
-        }
-
-        PathNode[] pathNodes = new PathNode[packetByteBuf.readInt()];
-
-        for (int l = 0; l < pathNodes.length; l++) {
-            pathNodes[l] = PathNode.fromPacket(packetByteBuf);
-        }
-
-        PathNode[] pathNodes2 = new PathNode[packetByteBuf.readInt()];
-
-        for (int m = 0; m < pathNodes2.length; m++) {
-            pathNodes2[m] = PathNode.fromPacket(packetByteBuf);
-        }
-
-        Path path = new Path(list);
-        path.open = pathNodes;
-        path.closed = pathNodes2;
-        path.debugTarget = pathNode;
-        path.currentIndex = i;
-        return path;
+    public float m_6342931() {
+        return this.f_5573847;
     }
 }
 

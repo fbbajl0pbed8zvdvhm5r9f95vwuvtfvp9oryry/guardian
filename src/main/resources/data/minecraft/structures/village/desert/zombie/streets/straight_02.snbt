@@ -46,11 +46,6 @@
         {pos: [12, 0, 15], state: "minecraft:smooth_sandstone"},
         {pos: [13, 0, 15], state: "minecraft:smooth_sandstone"},
         {pos: [14, 0, 15], state: "minecraft:smooth_sandstone"},
-        {pos: [3, 1, 13], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/houses"}},
-        {pos: [7, 1, 13], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/houses"}},
-        {pos: [11, 1, 13], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/houses"}},
-        {pos: [0, 1, 14], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/streets"}},
-        {pos: [14, 1, 14], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/streets"}},
         {pos: [5, 0, 16], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:sand", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/decor"}},
         {pos: [12, 0, 17], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:sand", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/decor"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
@@ -275,15 +270,20 @@
         {pos: [10, 0, 17], state: "minecraft:air"},
         {pos: [11, 0, 17], state: "minecraft:air"},
         {pos: [13, 0, 17], state: "minecraft:air"},
-        {pos: [14, 0, 17], state: "minecraft:air"}
+        {pos: [14, 0, 17], state: "minecraft:air"},
+        {pos: [3, 1, 13], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/houses"}},
+        {pos: [7, 1, 13], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/houses"}},
+        {pos: [11, 1, 13], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/houses"}},
+        {pos: [0, 1, 14], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/streets"}},
+        {pos: [14, 1, 14], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/zombie/streets"}}
     ],
     entities: [],
     palette: [
         "minecraft:smooth_sandstone",
+        "minecraft:jigsaw{facing:up}",
+        "minecraft:air",
         "minecraft:jigsaw{facing:north}",
         "minecraft:jigsaw{facing:west}",
-        "minecraft:jigsaw{facing:east}",
-        "minecraft:jigsaw{facing:up}",
-        "minecraft:air"
+        "minecraft:jigsaw{facing:east}"
     ]
 }
