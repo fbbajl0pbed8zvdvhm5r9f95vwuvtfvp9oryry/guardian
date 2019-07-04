@@ -27,5 +27,10 @@ public class BlockPosLookTarget implements LookTarget {
     public boolean isSeenBy(LivingEntity livingEntity) {
         return true;
     }
+
+    @Override
+    public String toString() {
+        return "BlockPosWrapper{pos=" + this.blockPos + ", lookAt=" + this.pos + '}';
+    }
 }
 

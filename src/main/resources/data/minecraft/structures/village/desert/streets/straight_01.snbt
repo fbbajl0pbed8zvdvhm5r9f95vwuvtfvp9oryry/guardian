@@ -48,11 +48,6 @@
         {pos: [14, 0, 3], state: "minecraft:smooth_sandstone"},
         {pos: [1, 0, 0], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:sand", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/decor"}},
         {pos: [13, 0, 0], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:sand", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/decor"}},
-        {pos: [0, 1, 2], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/streets"}},
-        {pos: [14, 1, 2], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/streets"}},
-        {pos: [2, 1, 3], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/houses"}},
-        {pos: [7, 1, 3], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/houses"}},
-        {pos: [12, 1, 3], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/houses"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [2, 0, 0], state: "minecraft:air"},
         {pos: [3, 0, 0], state: "minecraft:air"},
@@ -66,7 +61,6 @@
         {pos: [11, 0, 0], state: "minecraft:air"},
         {pos: [12, 0, 0], state: "minecraft:air"},
         {pos: [14, 0, 0], state: "minecraft:air"},
-        {pos: [1, 1, 0], state: "minecraft:air"},
         {pos: [0, 0, 4], state: "minecraft:air"},
         {pos: [1, 0, 4], state: "minecraft:air"},
         {pos: [2, 0, 4], state: "minecraft:air"},
@@ -186,16 +180,22 @@
         {pos: [11, 0, 11], state: "minecraft:air"},
         {pos: [12, 0, 11], state: "minecraft:air"},
         {pos: [13, 0, 11], state: "minecraft:air"},
-        {pos: [14, 0, 11], state: "minecraft:air"}
+        {pos: [14, 0, 11], state: "minecraft:air"},
+        {pos: [0, 1, 2], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/streets"}},
+        {pos: [14, 1, 2], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/streets"}},
+        {pos: [2, 1, 3], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/houses"}},
+        {pos: [7, 1, 3], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/houses"}},
+        {pos: [12, 1, 3], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/desert/houses"}},
+        {pos: [1, 1, 0], state: "minecraft:air"}
     ],
     entities: [],
     palette: [
         "minecraft:smooth_sandstone",
         "minecraft:jigsaw{facing:up}",
+        "minecraft:air",
+        "minecraft:dead_bush",
         "minecraft:jigsaw{facing:west}",
         "minecraft:jigsaw{facing:east}",
-        "minecraft:jigsaw{facing:south}",
-        "minecraft:air",
-        "minecraft:dead_bush"
+        "minecraft:jigsaw{facing:south}"
     ]
 }

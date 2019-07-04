@@ -1,16 +1,9 @@
 {
     size: [16, 2, 16],
     data: [
-        {pos: [2, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
-        {pos: [4, 1, 0], state: "minecraft:air", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
         {pos: [2, 0, 4], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/decor"}},
-        {pos: [10, 1, 7], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/houses"}},
-        {pos: [11, 1, 7], state: "minecraft:air", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/houses"}},
-        {pos: [0, 1, 8], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
-        {pos: [15, 1, 8], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
         {pos: [8, 0, 11], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/decor"}},
         {pos: [3, 0, 13], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/decor"}},
-        {pos: [11, 1, 15], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [1, 0, 0], state: "minecraft:grass_path"},
         {pos: [2, 0, 0], state: "minecraft:grass_path"},
@@ -43,9 +36,6 @@
         {pos: [13, 0, 1], state: "minecraft:air"},
         {pos: [14, 0, 1], state: "minecraft:air"},
         {pos: [15, 0, 1], state: "minecraft:air"},
-        {pos: [0, 1, 1], state: "minecraft:air"},
-        {pos: [1, 1, 1], state: "minecraft:air"},
-        {pos: [4, 1, 1], state: "minecraft:air"},
         {pos: [0, 0, 2], state: "minecraft:air"},
         {pos: [1, 0, 2], state: "minecraft:grass_path"},
         {pos: [2, 0, 2], state: "minecraft:grass_path"},
@@ -109,7 +99,6 @@
         {pos: [13, 0, 5], state: "minecraft:air"},
         {pos: [14, 0, 5], state: "minecraft:air"},
         {pos: [15, 0, 5], state: "minecraft:air"},
-        {pos: [1, 1, 5], state: "minecraft:air"},
         {pos: [0, 0, 6], state: "minecraft:air"},
         {pos: [1, 0, 6], state: "minecraft:grass_path"},
         {pos: [2, 0, 6], state: "minecraft:grass_path"},
@@ -267,16 +256,27 @@
         {pos: [12, 0, 15], state: "minecraft:grass_path"},
         {pos: [13, 0, 15], state: "minecraft:air"},
         {pos: [14, 0, 15], state: "minecraft:air"},
-        {pos: [15, 0, 15], state: "minecraft:air"}
+        {pos: [15, 0, 15], state: "minecraft:air"},
+        {pos: [2, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
+        {pos: [4, 1, 0], state: "minecraft:air", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
+        {pos: [10, 1, 7], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/houses"}},
+        {pos: [11, 1, 7], state: "minecraft:air", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/houses"}},
+        {pos: [0, 1, 8], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
+        {pos: [15, 1, 8], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
+        {pos: [11, 1, 15], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/streets"}},
+        {pos: [0, 1, 1], state: "minecraft:air"},
+        {pos: [1, 1, 1], state: "minecraft:air"},
+        {pos: [4, 1, 1], state: "minecraft:air"},
+        {pos: [1, 1, 5], state: "minecraft:air"}
     ],
     entities: [],
     palette: [
-        "minecraft:jigsaw{facing:north}",
-        "minecraft:air",
         "minecraft:jigsaw{facing:up}",
+        "minecraft:air",
+        "minecraft:grass_path",
+        "minecraft:jigsaw{facing:north}",
         "minecraft:jigsaw{facing:west}",
         "minecraft:jigsaw{facing:east}",
-        "minecraft:jigsaw{facing:south}",
-        "minecraft:grass_path"
+        "minecraft:jigsaw{facing:south}"
     ]
 }

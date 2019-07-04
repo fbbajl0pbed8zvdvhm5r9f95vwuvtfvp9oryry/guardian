@@ -1,12 +1,16 @@
 package net.minecraft.data;
 
+import com.google.common.collect.Lists;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Objects;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.StringNbtReader;
 import org.apache.commons.io.IOUtils;
@@ -16,9 +20,25 @@ import org.apache.logging.log4j.Logger;
 public class SnbtProvider implements DataProvider {
     private static final Logger LOGGER = LogManager.getLogger();
     private final DataGenerator root;
+    private final List<SnbtProvider.class_4460> field_20309 = Lists.newArrayList();
 
     public SnbtProvider(DataGenerator dataGenerator) {
         this.root = dataGenerator;
+    }
+
+    public SnbtProvider method_21672(SnbtProvider.class_4460 lvt1) {
+        this.field_20309.add(lvt1);
+        return this;
+    }
+
+    private CompoundTag method_21673(String string, CompoundTag compoundTag) {
+        CompoundTag compoundTag2 = compoundTag;
+
+        for (SnbtProvider.class_4460 lvt5 : this.field_20309) {
+            compoundTag2 = lvt5.method_21674(string, compoundTag2);
+        }
+
+        return compoundTag2;
     }
 
     @Override
@@ -48,12 +68,14 @@ public class SnbtProvider implements DataProvider {
 
             try (BufferedReader bufferedReader = Files.newBufferedReader(path)) {
                 String string2 = IOUtils.toString(bufferedReader);
-                String string3 = SHA1.hashUnencodedChars(string2).toString();
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                NbtIo.writeCompressed(this.method_21673(string, StringNbtReader.parse(string2)), byteArrayOutputStream);
+                String string3 = SHA1.hashBytes(byteArrayOutputStream.toByteArray()).toString();
                 if (!Objects.equals(dataCache.getOldSha1(path3), string3) || !Files.exists(path3)) {
                     Files.createDirectories(path3.getParent());
 
                     try (OutputStream outputStream = Files.newOutputStream(path3)) {
-                        NbtIo.writeCompressed(StringNbtReader.parse(string2), outputStream);
+                        outputStream.write(byteArrayOutputStream.toByteArray());
                     }
                 }
 
@@ -64,6 +86,11 @@ public class SnbtProvider implements DataProvider {
         } catch (IOException iOException) {
             LOGGER.error("Couldn't convert {} from SNBT to NBT at {}", string, path, iOException);
         }
+    }
+
+    @FunctionalInterface
+    public interface class_4460 {
+        CompoundTag method_21674(String string, CompoundTag compoundTag);
     }
 }
 
