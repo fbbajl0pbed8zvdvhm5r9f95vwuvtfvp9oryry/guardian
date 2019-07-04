@@ -42,7 +42,7 @@ public abstract class C_41155727 {
     private final C_41155727.C_52629848 f_60331447 = new C_41155727.C_52629848(8);
     private final C_41155727.C_54888483 f_63152449 = new C_41155727.C_54888483(33);
     private final Set<ChunkHolder> f_66371132 = Sets.newHashSet();
-    private final ChunkHolder.C_05324453 f_80598587;
+    private final C_27540468 f_80598587;
     private final C_70178026<C_27540468.C_86767446<Runnable>> f_43220401;
     private final C_70178026<C_27540468.C_57027418> f_08807574;
     private final LongSet f_93360483 = new LongOpenHashSet();
@@ -50,11 +50,11 @@ public abstract class C_41155727 {
     private long f_16261393;
 
     protected C_41155727(Executor executor, Executor executor2) {
-        C_38572019<Runnable> c_38572019 = C_38572019.m_29112897(executor2, "player ticket throttler");
-        C_27540468 c_27540468 = new C_27540468(ImmutableList.of(c_38572019), executor, 15);
+        C_70178026<Runnable> c_70178026 = C_70178026.m_90575566("player ticket throttler", executor2::execute);
+        C_27540468 c_27540468 = new C_27540468(ImmutableList.of(c_70178026), executor, 15);
         this.f_80598587 = c_27540468;
-        this.f_43220401 = c_27540468.m_18093623(c_38572019, true);
-        this.f_08807574 = c_27540468.m_32815870(c_38572019);
+        this.f_43220401 = c_27540468.m_18093623(c_70178026, true);
+        this.f_08807574 = c_27540468.m_32815870(c_70178026);
         this.f_77355456 = executor2;
     }
 
@@ -228,6 +228,10 @@ public abstract class C_41155727 {
         return this.f_60331447.f_06519143.containsKey(l);
     }
 
+    public String m_56465452() {
+        return this.f_80598587.m_11542918();
+    }
+
     class C_08490338 extends C_84320732 {
         public C_08490338() {
             super(C_60332046.f_58123094 + 2, 16, 256);
@@ -349,8 +353,10 @@ public abstract class C_41155727 {
                 C_75699279<?> c_75699279 = new C_75699279<>(C_61669465.PLAYER, C_41155727.f_81198471, new ChunkPos(l), C_41155727.this.f_16261393);
                 if (bl2) {
                     C_41155727.this.f_43220401.tell(C_27540468.m_41418943(() -> C_41155727.this.f_77355456.execute(() -> {
-                        C_41155727.this.m_48541358(l, c_75699279);
-                        C_41155727.this.f_93360483.add(l);
+                        if (this.m_77664567(this.m_46092813(l))) {
+                            C_41155727.this.m_48541358(l, c_75699279);
+                            C_41155727.this.f_93360483.add(l);
+                        }
                     }), l, () -> i));
                 } else {
                     C_41155727.this.f_08807574

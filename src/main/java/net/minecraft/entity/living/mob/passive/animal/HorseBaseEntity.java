@@ -552,7 +552,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
         if (this.isBred() && this.isBaby() && !this.isEatingHay()) {
             LivingEntity livingEntity = this.world.m_51778944(HorseBaseEntity.class, f_35051382, this, this.x, this.y, this.z, this.getShape().expand(16.0));
             if (livingEntity != null && this.squaredDistanceTo(livingEntity) > 4.0) {
-                this.entityNavigation.findPath(livingEntity);
+                this.entityNavigation.findPath(livingEntity, 0);
             }
         }
     }

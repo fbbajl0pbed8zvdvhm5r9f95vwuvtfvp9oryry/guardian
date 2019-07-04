@@ -86,8 +86,8 @@ public class C_69624926 extends C_87953623<VillagerEntity> {
     }
 
     private boolean m_50937490(VillagerEntity villagerEntity, BlockPos blockPos) {
-        Path path = villagerEntity.getNavigation().findPath(blockPos);
-        return path != null && path.m_29569285(blockPos);
+        Path path = villagerEntity.getNavigation().findPath(blockPos, C_99937716.HOME.m_57448681());
+        return path != null && path.m_69206874();
     }
 
     private Optional<VillagerEntity> m_95904346(VillagerEntity villagerEntity, VillagerEntity villagerEntity2) {

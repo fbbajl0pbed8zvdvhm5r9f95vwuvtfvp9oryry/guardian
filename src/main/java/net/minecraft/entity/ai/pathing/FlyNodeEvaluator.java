@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.unmapped.C_18014577;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
@@ -60,8 +61,8 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    public PathNode getTarget(double d, double e, double f) {
-        return super.getNode(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
+    public C_18014577 getTarget(double d, double e, double f) {
+        return new C_18014577(super.getNode(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f)));
     }
 
     @Override

@@ -1,5 +1,4 @@
 {
-    author: "Player640",
     size: [2, 1, 5],
     data: [
         {pos: [1, 0, 0], state: "minecraft:white_carpet"},

@@ -27,5 +27,10 @@ public class C_86404415 implements C_85554347 {
     public boolean m_67566560(LivingEntity livingEntity) {
         return true;
     }
+
+    @Override
+    public String toString() {
+        return "BlockPosWrapper{pos=" + this.f_88594303 + ", lookAt=" + this.f_53732469 + '}';
+    }
 }
 

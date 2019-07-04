@@ -1,5 +1,9 @@
 package net.minecraft.entity.ai.pathing;
 
+import com.google.common.collect.ImmutableSet;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -35,7 +39,8 @@ public abstract class PathNavigation {
     protected boolean delayedRecomputation;
     protected long lastRecomputeTime;
     protected NodeEvaluator nodeEvaluator;
-    private BlockPos target;
+    private BlockPos f_43936689;
+    private int f_92104654;
     private PathFinder pathFinder;
 
     public PathNavigation(MobEntity mobEntity, World world) {
@@ -46,7 +51,7 @@ public abstract class PathNavigation {
     }
 
     public BlockPos getTarget() {
-        return this.target;
+        return this.f_43936689;
     }
 
     protected abstract PathFinder createPathFinder(int i);
@@ -65,9 +70,9 @@ public abstract class PathNavigation {
 
     public void recomputePath() {
         if (this.world.getTime() - this.lastRecomputeTime > 20L) {
-            if (this.target != null) {
+            if (this.f_43936689 != null) {
                 this.path = null;
-                this.path = this.findPath(this.target);
+                this.path = this.findPath(this.f_43936689, this.f_92104654);
                 this.lastRecomputeTime = this.world.getTime();
                 this.delayedRecomputation = false;
             }
@@ -77,29 +82,31 @@ public abstract class PathNavigation {
     }
 
     @Nullable
-    public final Path findPath(double d, double e, double f) {
-        return this.findPath(new BlockPos(d, e, f));
+    public final Path findPath(double d, double e, double f, int i) {
+        return this.findPath(new BlockPos(d, e, f), i);
     }
 
     @Nullable
-    public Path findPath(BlockPos blockPos) {
-        float f = blockPos.getX() + 0.5F;
-        float g = blockPos.getY() + 0.5F;
-        float h = blockPos.getZ() + 0.5F;
-        return this.m_58670179(blockPos, f, g, h, 8, false);
+    public Path m_23001857(Stream<BlockPos> stream, int i) {
+        return this.m_58670179(stream.collect(Collectors.toSet()), 8, false, i);
     }
 
     @Nullable
-    public Path findPath(Entity entity) {
-        BlockPos blockPos = new BlockPos(entity);
-        double d = entity.x;
-        double e = entity.getShape().minY;
-        double f = entity.z;
-        return this.m_58670179(blockPos, d, e, f, 16, true);
+    public Path findPath(BlockPos blockPos, int i) {
+        return this.m_58670179(ImmutableSet.of(blockPos), 8, false, i);
     }
 
     @Nullable
-    protected Path m_58670179(BlockPos blockPos, double d, double e, double f, int i, boolean bl) {
+    public Path findPath(Entity entity, int i) {
+        return this.m_58670179(ImmutableSet.of(new BlockPos(entity)), 16, true, i);
+    }
+
+    @Nullable
+    protected Path m_58670179(Set<BlockPos> set, int i, boolean bl, int j) {
+        if (set.isEmpty()) {
+            return null;
+        }
+
         if (this.mob.y < 0.0) {
             return null;
         }
@@ -108,27 +115,31 @@ public abstract class PathNavigation {
             return null;
         }
 
-        if (this.path != null && !this.path.isDone() && blockPos.equals(this.target)) {
+        if (this.path != null && !this.path.isDone() && set.contains(this.f_43936689)) {
             return this.path;
         }
 
-        this.target = blockPos.immutable();
-        float g = this.getFollowRange();
         this.world.m_29372137().push("pathfind");
-        BlockPos blockPos2 = bl ? new BlockPos(this.mob).up() : new BlockPos(this.mob);
-        int j = (int)(g + i);
-        WorldView worldView = new WorldRegion(this.world, blockPos2.add(-j, -j, -j), blockPos2.add(j, j, j));
-        Path path = this.pathFinder.findPath(worldView, this.mob, d, e, f, g);
+        float f = this.getFollowRange();
+        BlockPos blockPos = bl ? new BlockPos(this.mob).up() : new BlockPos(this.mob);
+        int k = (int)(f + i);
+        WorldView worldView = new WorldRegion(this.world, blockPos.add(-k, -k, -k), blockPos.add(k, k, k));
+        Path path = this.pathFinder.findPath(worldView, this.mob, set, f, j);
         this.world.m_29372137().pop();
+        if (path != null && path.getDebugTarget() != null) {
+            this.f_43936689 = path.getDebugTarget();
+            this.f_92104654 = j;
+        }
+
         return path;
     }
 
     public boolean moveTo(double d, double e, double f, double g) {
-        return this.moveAlong(this.findPath(d, e, f), g);
+        return this.moveAlong(this.findPath(d, e, f, 1), g);
     }
 
     public boolean moveTo(Entity entity, double d) {
-        Path path = this.findPath(entity);
+        Path path = this.findPath(entity, 1);
         return path != null && this.moveAlong(path, d);
     }
 

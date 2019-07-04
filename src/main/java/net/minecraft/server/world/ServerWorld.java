@@ -1352,6 +1352,7 @@ public class ServerWorld extends World {
             writer.write(String.format("block_entities: %d\n", this.blockEntities.size()));
             writer.write(String.format("block_ticks: %d\n", this.getBlockTicks().m_12662460()));
             writer.write(String.format("fluid_ticks: %d\n", this.getFluidTicks().m_12662460()));
+            writer.write("distance_manager: " + c_60332046.m_64107165().m_56465452());
         }
 
         CrashReport crashReport = new CrashReport("Level dump", new Exception("dummy"));

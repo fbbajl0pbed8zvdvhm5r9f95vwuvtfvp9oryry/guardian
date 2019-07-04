@@ -125,7 +125,7 @@ public abstract class TrackTargetGoal extends Goal {
 
     private boolean canNavigateToTarget(LivingEntity livingEntity) {
         this.checkCanNavigateCooldown = 10 + this.mob.getRandom().nextInt(5);
-        Path path = this.mob.getNavigation().findPath(livingEntity);
+        Path path = this.mob.getNavigation().findPath(livingEntity, 0);
         if (path == null) {
             return false;
         }

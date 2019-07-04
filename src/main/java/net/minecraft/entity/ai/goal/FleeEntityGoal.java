@@ -71,7 +71,7 @@ public class FleeEntityGoal<T extends LivingEntity> extends Goal {
             return false;
         }
 
-        this.path = this.navigation.findPath(vec3d.x, vec3d.y, vec3d.z);
+        this.path = this.navigation.findPath(vec3d.x, vec3d.y, vec3d.z, 0);
         return this.path != null;
     }
 

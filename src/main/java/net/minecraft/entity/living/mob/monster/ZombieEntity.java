@@ -43,6 +43,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -425,6 +426,7 @@ public class ZombieEntity extends MonsterEntity {
                 this.world, this.world.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), C_31453009.CONVERSION, new ZombieEntity.Data(false), null
             );
             zombieVillagerEntity.setProfession(villagerEntity.m_18826860());
+            zombieVillagerEntity.m_20295460(villagerEntity.m_74397982().m_21699756(NbtOps.INSTANCE).getValue());
             zombieVillagerEntity.m_61091289(villagerEntity.getOffers().toNbt());
             zombieVillagerEntity.m_15522834(villagerEntity.m_34899738());
             zombieVillagerEntity.setBaby(villagerEntity.isBaby());

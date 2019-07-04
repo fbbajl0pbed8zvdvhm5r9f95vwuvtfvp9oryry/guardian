@@ -9,7 +9,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.Registry;
 
 public class C_56505508 {
-    private static final int[] f_64435579 = new int[]{0, 10, 50, 100, 150};
+    private static final int[] f_64435579 = new int[]{0, 10, 70, 150, 250};
     private final C_21963375 f_95370621;
     private final C_12106340 f_52976728;
     private final int f_31858483;

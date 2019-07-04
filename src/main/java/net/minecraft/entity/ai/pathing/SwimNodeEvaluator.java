@@ -5,6 +5,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_18014577;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -25,8 +26,10 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     }
 
     @Override
-    public PathNode getTarget(double d, double e, double f) {
-        return super.getNode(MathHelper.floor(d - this.mob.m_64705399() / 2.0F), MathHelper.floor(e + 0.5), MathHelper.floor(f - this.mob.m_64705399() / 2.0F));
+    public C_18014577 getTarget(double d, double e, double f) {
+        return new C_18014577(
+            super.getNode(MathHelper.floor(d - this.mob.m_64705399() / 2.0F), MathHelper.floor(e + 0.5), MathHelper.floor(f - this.mob.m_64705399() / 2.0F))
+        );
     }
 
     @Override

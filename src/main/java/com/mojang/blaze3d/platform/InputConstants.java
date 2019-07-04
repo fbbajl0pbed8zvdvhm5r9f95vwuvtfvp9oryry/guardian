@@ -60,6 +60,10 @@ public class InputConstants {
         GLFW.glfwSetInputMode(l, 208897, i);
     }
 
+    public static boolean m_62022325() {
+        return GLFW.glfwRawMouseMotionSupported();
+    }
+
     @Nullable
     public static String m_19489816(int i) {
         return GLFW.glfwGetKeyName(i, -1);

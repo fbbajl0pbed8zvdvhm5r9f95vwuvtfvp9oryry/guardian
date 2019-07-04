@@ -1,5 +1,6 @@
 package net.minecraft.client.options;
 
+import com.mojang.blaze3d.platform.Window;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -137,6 +138,15 @@ public abstract class Option {
         (gameOptions, doubleOption) -> {
             double d = doubleOption.m_33125844(doubleOption.m_45739383(gameOptions));
             return doubleOption.getDisplayPrefix() + String.format("%.2f", doubleOption.m_12116496(d));
+        }
+    );
+    public static final BooleanOption RAW_MOUSE_INPUT = new BooleanOption(
+        "options.rawMouseInput", gameOptions -> gameOptions.f_35154007, (gameOptions, boolean_) -> {
+            gameOptions.f_35154007 = boolean_;
+            Window window = Minecraft.getInstance().window;
+            if (window != null) {
+                window.m_43179644(boolean_);
+            }
         }
     );
     public static final DoubleOption RENDER_DISTANCE = new DoubleOption(

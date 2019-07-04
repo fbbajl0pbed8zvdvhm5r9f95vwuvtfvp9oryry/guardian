@@ -422,5 +422,11 @@ public final class Window implements AutoCloseable {
     public Monitor m_28139680() {
         return this.screenManager.findBestMonitor(this);
     }
+
+    public void m_43179644(boolean bl) {
+        if (InputConstants.m_62022325()) {
+            GLFW.glfwSetInputMode(this.window, 208901, bl ? 1 : 0);
+        }
+    }
 }
 

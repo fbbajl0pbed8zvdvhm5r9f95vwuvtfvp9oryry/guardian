@@ -80,7 +80,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
         GroundPathNavigation groundPathNavigation = (GroundPathNavigation)this.entity.getNavigation();
         boolean bl = groundPathNavigation.canPassThroughDoors();
         groundPathNavigation.setCanOpenDoors(this.f_05929816.getAsBoolean());
-        this.path = groundPathNavigation.findPath(this.f_12974233);
+        this.path = groundPathNavigation.findPath(this.f_12974233, 0);
         groundPathNavigation.setCanOpenDoors(bl);
         if (this.path == null) {
             Vec3d vec3d2 = TargetFinder.getTargetAwayFromPosition(
@@ -91,7 +91,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
             }
 
             groundPathNavigation.setCanOpenDoors(this.f_05929816.getAsBoolean());
-            this.path = this.entity.getNavigation().findPath(vec3d2.x, vec3d2.y, vec3d2.z);
+            this.path = this.entity.getNavigation().findPath(vec3d2.x, vec3d2.y, vec3d2.z, 0);
             groundPathNavigation.setCanOpenDoors(bl);
             if (this.path == null) {
                 return false;
@@ -102,7 +102,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
             PathNode pathNode = this.path.getNode(i);
             BlockPos blockPos2 = new BlockPos(pathNode.x, pathNode.y + 1, pathNode.z);
             if (AbstractDoorInteractGoal.getDoorBlock(this.entity.world, blockPos2)) {
-                this.path = this.entity.getNavigation().findPath(pathNode.x, pathNode.y, pathNode.z);
+                this.path = this.entity.getNavigation().findPath(pathNode.x, pathNode.y, pathNode.z, 0);
                 break;
             }
         }

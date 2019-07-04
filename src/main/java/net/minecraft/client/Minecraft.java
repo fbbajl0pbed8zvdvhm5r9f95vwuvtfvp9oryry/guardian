@@ -525,6 +525,7 @@ public class Minecraft extends C_08114195<Runnable> implements SnooperPopulator,
         }
 
         this.window.setVsync(this.options.vsync);
+        this.window.m_43179644(this.options.f_35154007);
         this.window.setDefaultGlErrorCallback();
         if (this.startupServerAddress != null) {
             this.openScreen(new ConnectScreen(new TitleScreen(), this, this.startupServerAddress, this.startupServerPort));

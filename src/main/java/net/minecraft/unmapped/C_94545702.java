@@ -57,10 +57,16 @@ public class C_94545702 extends C_20669541<C_82261543> {
         return this.m_86088926(l).map(c_82261543 -> c_82261543.m_58575556(predicate, c_69834923)).orElseGet(Stream::empty);
     }
 
+    public Stream<BlockPos> m_72759777(
+        Predicate<C_99937716> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, C_94545702.C_69834923 c_69834923
+    ) {
+        return this.m_19712875(predicate, blockPos, i, c_69834923).map(C_86523096::m_24181449).filter(predicate2);
+    }
+
     public Optional<BlockPos> m_72717661(
         Predicate<C_99937716> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, C_94545702.C_69834923 c_69834923
     ) {
-        return this.m_19712875(predicate, blockPos, i, c_69834923).map(C_86523096::m_24181449).filter(predicate2).findFirst();
+        return this.m_72759777(predicate, predicate2, blockPos, i, c_69834923).findFirst();
     }
 
     public Optional<BlockPos> m_89886322(
@@ -75,17 +81,6 @@ public class C_94545702 extends C_20669541<C_82261543> {
 
     public Optional<BlockPos> m_09254502(Predicate<C_99937716> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i) {
         return this.m_19712875(predicate, blockPos, i, C_94545702.C_69834923.HAS_SPACE)
-            .filter(c_86523096 -> predicate2.test(c_86523096.m_24181449()))
-            .findFirst()
-            .map(c_86523096 -> {
-                c_86523096.m_85228693();
-                return c_86523096.m_24181449();
-            });
-    }
-
-    public Optional<BlockPos> m_07256638(Predicate<C_99937716> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i) {
-        return this.m_19712875(predicate, blockPos, i, C_94545702.C_69834923.HAS_SPACE)
-            .sorted(Comparator.comparingDouble(c_86523096 -> c_86523096.m_24181449().squaredDistanceTo(blockPos)))
             .filter(c_86523096 -> predicate2.test(c_86523096.m_24181449()))
             .findFirst()
             .map(c_86523096 -> {

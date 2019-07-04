@@ -2,9 +2,11 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
+import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public class C_89870476 extends C_87953623<VillagerEntity> {
     private final C_72847347<C_64984079> f_51917923;
@@ -34,10 +36,18 @@ public class C_89870476 extends C_87953623<VillagerEntity> {
     protected void m_85237502(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         C_51222497<?> c_51222497 = villagerEntity.m_14073201();
         c_51222497.m_82945195(this.f_51917923).ifPresent(c_64984079 -> {
-            if (this.m_49081134(serverWorld, villagerEntity, c_64984079) || this.m_79790481(serverWorld, villagerEntity)) {
+            if (this.m_79790481(serverWorld, villagerEntity)) {
                 villagerEntity.m_68296443(this.f_51917923);
                 c_51222497.m_23697047(this.f_51917923);
                 c_51222497.m_67864849(C_72847347.CANT_REACH_WALK_TARGET_SINCE, l);
+            } else if (this.m_49081134(serverWorld, villagerEntity, c_64984079)) {
+                Vec3d vec3d = null;
+
+                while (vec3d == null || this.m_49081134(serverWorld, villagerEntity, C_64984079.m_49106864(villagerEntity.dimension, new BlockPos(vec3d)))) {
+                    vec3d = TargetFinder.getTargetAwayFromPosition(villagerEntity, 15, 7, new Vec3d(c_64984079.m_98408279()));
+                }
+
+                c_51222497.m_67864849(C_72847347.WALK_TARGET, new C_13556111(vec3d, this.f_90319153, this.f_34077609));
             } else if (!this.m_40189327(serverWorld, villagerEntity, c_64984079)) {
                 c_51222497.m_67864849(C_72847347.WALK_TARGET, new C_13556111(c_64984079.m_98408279(), this.f_90319153, this.f_34077609));
             }

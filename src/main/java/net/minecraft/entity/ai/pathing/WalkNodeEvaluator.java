@@ -14,9 +14,11 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.unmapped.C_18014577;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -46,7 +48,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             i = MathHelper.floor(this.mob.getShape().minY);
             BlockPos.Mutable mutable = new BlockPos.Mutable(this.mob.x, i, this.mob.z);
 
-            for (Block block = this.world.getBlockState(mutable).getBlock(); block == Blocks.WATER; block = this.world.getBlockState(mutable).getBlock()) {
+            for (BlockState blockState = this.world.getBlockState(mutable);
+                blockState.getBlock() == Blocks.WATER || blockState.getFluidState() == Fluids.WATER.asSource(false);
+                blockState = this.world.getBlockState(mutable)
+            ) {
                 mutable.set(this.mob.x, ++i, this.mob.z);
             }
 
@@ -90,8 +95,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     }
 
     @Override
-    public PathNode getTarget(double d, double e, double f) {
-        return this.getNode(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
+    public C_18014577 getTarget(double d, double e, double f) {
+        return new C_18014577(this.getNode(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f)));
     }
 
     @Override
@@ -148,14 +153,17 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     }
 
     private boolean m_84906239(PathNode pathNode, @Nullable PathNode pathNode2, @Nullable PathNode pathNode3, @Nullable PathNode pathNode4) {
-        return pathNode4 != null
-            && !pathNode4.visited
-            && pathNode3 != null
-            && pathNode3.f_34525936 >= 0.0F
-            && pathNode3.y <= pathNode.y
-            && pathNode2 != null
-            && pathNode2.f_34525936 >= 0.0F
-            && pathNode2.y <= pathNode.y;
+        if (pathNode4 == null || pathNode3 == null || pathNode2 == null) {
+            return false;
+        } else if (pathNode4.visited) {
+            return false;
+        } else {
+            return pathNode3.y <= pathNode.y && pathNode2.y <= pathNode.y
+                ? pathNode4.f_34525936 >= 0.0F
+                    && (pathNode3.y < pathNode.y || pathNode3.f_34525936 >= 0.0F)
+                    && (pathNode2.y < pathNode.y || pathNode2.f_34525936 >= 0.0F)
+                : false;
+        }
     }
 
     public static double m_32138905(BlockView blockView, BlockPos blockPos) {

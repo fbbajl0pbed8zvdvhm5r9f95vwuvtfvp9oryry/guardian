@@ -22,7 +22,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
@@ -125,14 +127,14 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         this.f_66075486 = abstractChunkGenerator;
         this.f_21090113 = blockableEventLoop;
         C_38572019<Runnable> c_38572019 = C_38572019.m_29112897(executor, "worldgen");
-        C_38572019<Runnable> c_385720192 = C_38572019.m_29112897(blockableEventLoop, "main");
+        C_70178026<Runnable> c_70178026 = C_70178026.m_90575566("main", blockableEventLoop::tell);
         this.f_62339408 = c_27121018;
-        C_38572019<Runnable> c_385720193 = C_38572019.m_29112897(executor, "light");
-        this.f_97153118 = new C_27540468(ImmutableList.of(c_38572019, c_385720192, c_385720193), executor, Integer.MAX_VALUE);
+        C_38572019<Runnable> c_385720192 = C_38572019.m_29112897(executor, "light");
+        this.f_97153118 = new C_27540468(ImmutableList.of(c_38572019, c_70178026, c_385720192), executor, Integer.MAX_VALUE);
         this.f_88160012 = this.f_97153118.m_18093623(c_38572019, false);
-        this.f_84918702 = this.f_97153118.m_18093623(c_385720192, false);
+        this.f_84918702 = this.f_97153118.m_18093623(c_70178026, false);
         this.f_63590765 = new ChunkMap(
-            c_23010493, this, this.f_90630102.getDimension().hasSkyLight(), c_385720193, this.f_97153118.m_18093623(c_385720193, false)
+            c_23010493, this, this.f_90630102.getDimension().hasSkyLight(), c_385720192, this.f_97153118.m_18093623(c_385720192, false)
         );
         this.f_35264413 = new C_60332046.C_58751600(executor, blockableEventLoop);
         this.f_33846313 = supplier;
@@ -725,6 +727,9 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
             .m_15666856("in_memory")
             .m_15666856("status")
             .m_15666856("full_status")
+            .m_15666856("accessible_ready")
+            .m_15666856("ticking_ready")
+            .m_15666856("entity_ticking_ready")
             .m_15666856("ticket")
             .m_15666856("spawning")
             .m_15666856("entity_count")
@@ -745,11 +750,25 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
                 optional.isPresent(),
                 optional.map(ChunkAccess::getStatus).orElse(null),
                 optional2.map(WorldChunk::m_90749287).orElse(null),
+                m_32434175(chunkHolder.m_76116656()),
+                m_32434175(chunkHolder.m_37476313()),
+                m_32434175(chunkHolder.m_55678831()),
                 this.f_35264413.m_55150319(entry.getLongKey()),
                 !this.m_31313483(chunkPos),
                 optional2.<Integer>map(worldChunk -> Stream.of(worldChunk.getEntities()).mapToInt(TypeInstanceMultiMap::size).sum()).orElse(0),
                 optional2.<Integer>map(worldChunk -> worldChunk.getBlockEntities().size()).orElse(0)
             );
+        }
+    }
+
+    private static String m_32434175(CompletableFuture<Either<WorldChunk, ChunkHolder.C_79647026>> completableFuture) {
+        try {
+            Either<WorldChunk, ChunkHolder.C_79647026> either = completableFuture.getNow(null);
+            return either != null ? either.map(worldChunk -> "done", c_79647026 -> "unloaded") : "not completed";
+        } catch (CompletionException completionException) {
+            return "failed " + completionException.getCause().getMessage();
+        } catch (CancellationException cancellationException) {
+            return "cancelled";
         }
     }
 

@@ -1,5 +1,8 @@
 package net.minecraft.unmapped;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.Arrays;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
@@ -24,7 +27,12 @@ public class C_01279039 extends Screen {
     @Override
     protected void init() {
         this.f_02686120 = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25);
-        this.f_02686120.m_91865538(f_48967957);
+        if (InputConstants.m_62022325()) {
+            this.f_02686120.m_91865538(Stream.concat(Arrays.stream(f_48967957), Stream.of(Option.RAW_MOUSE_INPUT)).toArray(Option[]::new));
+        } else {
+            this.f_02686120.m_91865538(f_48967957);
+        }
+
         this.children.add(this.f_02686120);
         this.addButton(new C_01559903(this.width / 2 - 100, this.height - 27, 200, 20, I18n.translate("gui.done"), c_01559903 -> {
             this.minecraft.options.save();

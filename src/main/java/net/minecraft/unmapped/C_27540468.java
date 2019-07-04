@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Either;
 import java.util.List;
@@ -138,6 +139,20 @@ public class C_27540468 implements AutoCloseable, ChunkHolder.C_05324453 {
         } else {
             return (C_14553362<Function<C_70178026<C_75765617>, T>>)c_14553362;
         }
+    }
+
+    @VisibleForTesting
+    public String m_11542918() {
+        return this.f_35392794
+            .entrySet()
+            .stream()
+            .map(
+                entry -> entry.getKey().getName()
+                    + "=["
+                    + entry.getValue().m_30586856().stream().map(long_ -> long_ + ":" + new ChunkPos(long_)).collect(Collectors.joining(","))
+                    + "]"
+            )
+            .collect(Collectors.joining(","));
     }
 
     @Override

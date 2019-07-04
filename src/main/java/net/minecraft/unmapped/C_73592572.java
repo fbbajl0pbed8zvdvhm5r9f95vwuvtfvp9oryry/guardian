@@ -82,11 +82,11 @@ public class C_73592572 extends C_87953623<MobEntity> {
 
     private boolean m_11983167(MobEntity mobEntity, C_13556111 c_13556111, long l) {
         BlockPos blockPos = c_13556111.m_22040720().m_52161289();
-        this.f_98359384 = mobEntity.getNavigation().findPath(blockPos);
+        this.f_98359384 = mobEntity.getNavigation().findPath(blockPos, 0);
         this.f_76103785 = c_13556111.m_39056169();
         if (!this.m_51798988(mobEntity, c_13556111)) {
             C_51222497<?> c_51222497 = mobEntity.m_14073201();
-            boolean bl = this.f_98359384 != null && this.f_98359384.m_29569285(c_13556111.m_22040720().m_52161289());
+            boolean bl = this.f_98359384 != null && this.f_98359384.m_69206874();
             if (bl) {
                 c_51222497.m_08908582(C_72847347.CANT_REACH_WALK_TARGET_SINCE, Optional.empty());
             } else if (!c_51222497.m_04079643(C_72847347.CANT_REACH_WALK_TARGET_SINCE)) {
@@ -99,7 +99,7 @@ public class C_73592572 extends C_87953623<MobEntity> {
 
             Vec3d vec3d = TargetFinder.getTargetAwayFromPosition((PathFinderMobEntity)mobEntity, 10, 7, new Vec3d(blockPos));
             if (vec3d != null) {
-                this.f_98359384 = mobEntity.getNavigation().findPath(vec3d.x, vec3d.y, vec3d.z);
+                this.f_98359384 = mobEntity.getNavigation().findPath(vec3d.x, vec3d.y, vec3d.z, 0);
                 return this.f_98359384 != null;
             }
         }

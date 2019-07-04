@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
@@ -102,6 +103,11 @@ public class C_14553362<T> {
     @Override
     public String toString() {
         return this.f_39513950 + " " + this.f_01988547 + "...";
+    }
+
+    @VisibleForTesting
+    LongSet m_30586856() {
+        return new LongOpenHashSet(this.f_39081516);
     }
 }
 

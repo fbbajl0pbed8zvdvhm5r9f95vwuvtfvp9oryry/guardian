@@ -13,20 +13,20 @@ public class WallClimberPathNavigation extends GroundPathNavigation {
     }
 
     @Override
-    public Path findPath(BlockPos blockPos) {
+    public Path findPath(BlockPos blockPos, int i) {
         this.target = blockPos;
-        return super.findPath(blockPos);
+        return super.findPath(blockPos, i);
     }
 
     @Override
-    public Path findPath(Entity entity) {
+    public Path findPath(Entity entity, int i) {
         this.target = new BlockPos(entity);
-        return super.findPath(entity);
+        return super.findPath(entity, i);
     }
 
     @Override
     public boolean moveTo(Entity entity, double d) {
-        Path path = this.findPath(entity);
+        Path path = this.findPath(entity, 0);
         if (path != null) {
             return this.moveAlong(path, d);
         }

@@ -1293,7 +1293,7 @@ public class C_39394311 extends AnimalEntity {
 
                 boolean bl = C_39394311.m_64501812(C_39394311.this, livingEntity);
                 if (!bl) {
-                    C_39394311.this.getNavigation().findPath(livingEntity);
+                    C_39394311.this.getNavigation().findPath(livingEntity, 0);
                     C_39394311.this.m_68146568(false);
                     C_39394311.this.m_16695670(false);
                 }

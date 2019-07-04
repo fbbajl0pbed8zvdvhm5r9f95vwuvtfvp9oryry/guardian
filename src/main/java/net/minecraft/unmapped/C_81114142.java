@@ -59,16 +59,6 @@ public class C_81114142 extends RealmsScreen {
                 }
             }
         );
-        RealmsButton realmsButton = new RealmsButton(
-            3, this.f_61411522, C_98027579.m_11231687(3), this.f_55292477 + 10, 20, m_05352511("mco.configure.world.buttons.activity")
-        ) {
-            @Override
-            public void mouseClicked() {
-                Realms.setScreen(new C_80885335(C_81114142.this, C_81114142.this.f_62902253));
-            }
-        };
-        realmsButton.m_77707615(false);
-        this.addButton(realmsButton);
         this.addButton(
             this.f_93296631 = new RealmsButton(
                 4, this.f_61411522, C_98027579.m_11231687(7), this.f_55292477 + 10, 20, m_05352511("mco.configure.world.invites.remove.tooltip")
