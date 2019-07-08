@@ -1,5 +1,6 @@
 package net.minecraft.server.world;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -382,6 +383,11 @@ public class ServerChunkManager extends ChunkManager {
         return "ServerChunkCache: " + this.getLoadedChunkCount();
     }
 
+    @VisibleForTesting
+    public int method_21694() {
+        return this.mainThreadExecutor.method_21684();
+    }
+
     @Override
     public ChunkGenerator<?> getChunkGenerator() {
         return this.chunkGenerator;
@@ -453,13 +459,13 @@ public class ServerChunkManager extends ChunkManager {
         this.spawnAnimals = bl2;
     }
 
-    public PersistentStateManager getPersistentStateManager() {
-        return this.persistentStateManager;
-    }
-
     @Environment(EnvType.CLIENT)
     public String getDebugString(ChunkPos chunkPos) {
         return this.threadedAnvilChunkStorage.getDebugString(chunkPos);
+    }
+
+    public PersistentStateManager getPersistentStateManager() {
+        return this.persistentStateManager;
     }
 
     public PointOfInterestStorage getPointOfInterestStorage() {

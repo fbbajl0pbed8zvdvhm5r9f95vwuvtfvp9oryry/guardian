@@ -32,7 +32,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4456;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -86,6 +85,7 @@ import net.minecraft.tag.RegistryTagManager;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.BooleanBiFunction;
+import net.minecraft.util.CsvWriter;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.TypeFilterableList;
 import net.minecraft.util.Unit;
@@ -1340,7 +1340,8 @@ public class ServerWorld extends World {
             writer.write(String.format("block_entities: %d\n", this.blockEntities.size()));
             writer.write(String.format("block_ticks: %d\n", this.method_14196().method_20825()));
             writer.write(String.format("fluid_ticks: %d\n", this.method_14179().method_20825()));
-            writer.write("distance_manager: " + threadedAnvilChunkStorage.getTicketManager().method_21683());
+            writer.write("distance_manager: " + threadedAnvilChunkStorage.getTicketManager().method_21683() + "\n");
+            writer.write(String.format("pending_tasks: %d\n", this.method_14178().method_21694()));
         }
 
         CrashReport crashReport = new CrashReport("Level dump", new Exception("dummy"));
@@ -1353,36 +1354,36 @@ public class ServerWorld extends World {
         Path path2 = path.resolve("chunks.csv");
 
         try (Writer writer3 = Files.newBufferedWriter(path2)) {
-            threadedAnvilChunkStorage.method_21619(writer3);
+            threadedAnvilChunkStorage.exportChunks(writer3);
         }
 
         Path path3 = path.resolve("entities.csv");
 
         try (Writer writer4 = Files.newBufferedWriter(path3)) {
-            this.method_21624(writer4);
+            this.exportEntities(writer4);
         }
 
         Path path4 = path.resolve("block_entities.csv");
 
         try (Writer writer5 = Files.newBufferedWriter(path4)) {
-            this.method_21626(writer5);
+            this.exportBlockEntities(writer5);
         }
     }
 
-    private void method_21624(Writer writer) throws IOException {
-        class_4456 lvt2 = class_4456.method_21627()
-            .method_21632("x")
-            .method_21632("y")
-            .method_21632("z")
-            .method_21632("uuid")
-            .method_21632("type")
-            .method_21632("alive")
-            .method_21632("custom_name")
-            .method_21631(writer);
+    private void exportEntities(Writer writer) throws IOException {
+        CsvWriter csvWriter = CsvWriter.makeHeader()
+            .addColumn("x")
+            .addColumn("y")
+            .addColumn("z")
+            .addColumn("uuid")
+            .addColumn("type")
+            .addColumn("alive")
+            .addColumn("custom_name")
+            .startBody(writer);
 
         for (Entity entity : this.entitiesById.values()) {
             Text text = entity.getCustomName();
-            lvt2.method_21630(
+            csvWriter.printRow(
                 entity.x,
                 entity.y,
                 entity.z,
@@ -1394,12 +1395,12 @@ public class ServerWorld extends World {
         }
     }
 
-    private void method_21626(Writer writer) throws IOException {
-        class_4456 lvt2 = class_4456.method_21627().method_21632("x").method_21632("y").method_21632("z").method_21632("type").method_21631(writer);
+    private void exportBlockEntities(Writer writer) throws IOException {
+        CsvWriter csvWriter = CsvWriter.makeHeader().addColumn("x").addColumn("y").addColumn("z").addColumn("type").startBody(writer);
 
         for (BlockEntity blockEntity : this.blockEntities) {
             BlockPos blockPos = blockEntity.getPos();
-            lvt2.method_21630(blockPos.getX(), blockPos.getY(), blockPos.getZ(), Registry.BLOCK_ENTITY_TYPE.getId(blockEntity.getType()));
+            csvWriter.printRow(blockPos.getX(), blockPos.getY(), blockPos.getZ(), Registry.BLOCK_ENTITY_TYPE.getId(blockEntity.getType()));
         }
     }
 }

@@ -40,6 +40,7 @@ public class CrashReport {
 
     private void fillSystemDetails() {
         this.systemDetailsSection.add("Minecraft Version", () -> SharedConstants.getGameVersion().getName());
+        this.systemDetailsSection.add("Minecraft Version ID", () -> SharedConstants.getGameVersion().getId());
         this.systemDetailsSection
             .add(
                 "Operating System",

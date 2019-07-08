@@ -1529,7 +1529,6 @@ public abstract class MinecraftServer extends NonBlockingThreadExecutor<ServerTa
         this.whitelistEnabled = bl;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getTickTime() {
         return this.tickTime;
     }
@@ -1551,13 +1550,13 @@ public abstract class MinecraftServer extends NonBlockingThreadExecutor<ServerTa
         }
     }
 
-    public DisableableProfiler getProfiler() {
-        return this.profiler;
-    }
-
     @Environment(EnvType.CLIENT)
     public MetricsData getMetricsData() {
         return this.metricsData;
+    }
+
+    public DisableableProfiler getProfiler() {
+        return this.profiler;
     }
 
     public Executor getWorkerExecutor() {
@@ -1579,6 +1578,15 @@ public abstract class MinecraftServer extends NonBlockingThreadExecutor<ServerTa
         this.method_21615(path.resolve("gamerules.txt"));
         this.method_21616(path.resolve("classpath.txt"));
         this.method_21614(path.resolve("example_crash.txt"));
+        this.method_21692(path.resolve("stats.txt"));
+    }
+
+    private void method_21692(Path path) throws IOException {
+        try (Writer writer = Files.newBufferedWriter(path)) {
+            writer.write(String.format("pending_tasks: %d\n", this.method_21684()));
+            writer.write(String.format("average_tick_time: %f\n", this.getTickTime()));
+            writer.write(String.format("tick_times: %s\n", Arrays.toString(this.lastTickLengths)));
+        }
     }
 
     private void method_21614(Path path) throws IOException {

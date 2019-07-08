@@ -1,5 +1,6 @@
 package net.minecraft.client.texture;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.Comparator;
@@ -48,7 +49,9 @@ public class TextureStitcher {
 
         for (TextureStitcher.Holder holder : list) {
             if (!this.tryFit(holder)) {
-                throw new TextureStitcherCannotFitException(holder.sprite);
+                throw new TextureStitcherCannotFitException(
+                    holder.sprite, list.stream().map(holderx -> holderx.sprite).collect(ImmutableList.toImmutableList())
+                );
             }
         }
 

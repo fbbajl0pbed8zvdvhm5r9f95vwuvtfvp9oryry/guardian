@@ -228,7 +228,7 @@ public class PillagerEntity extends IllagerEntity implements CrossbowUser, Range
         double g = MathHelper.sqrt(d * d + e * e);
         double h = livingEntity.getBoundingBox().minY + livingEntity.getHeight() / 3.0F - entity.y + g * 0.2F;
         Vector3f vector3f = this.getProjectileVelocity(new Vec3d(d, h, e), f);
-        projectile.setVelocity(vector3f.x(), vector3f.y(), vector3f.z(), 1.6F, 14 - this.world.getDifficulty().getId() * 4);
+        projectile.setVelocity(vector3f.getX(), vector3f.getY(), vector3f.getZ(), 1.6F, 14 - this.world.getDifficulty().getId() * 4);
         this.playSound(SoundEvents.ITEM_CROSSBOW_SHOOT, 1.0F, 1.0F / (this.getRand().nextFloat() * 0.4F + 0.8F));
     }
 
