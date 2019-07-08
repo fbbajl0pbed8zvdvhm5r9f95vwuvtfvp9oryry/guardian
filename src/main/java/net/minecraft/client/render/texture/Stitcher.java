@@ -1,5 +1,6 @@
 package net.minecraft.client.render.texture;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.Comparator;
@@ -48,7 +49,7 @@ public class Stitcher {
 
         for (Stitcher.Holder holder : list) {
             if (!this.addSprite(holder)) {
-                throw new StitcherException(holder.sprite);
+                throw new StitcherException(holder.sprite, list.stream().map(holderx -> holderx.sprite).collect(ImmutableList.toImmutableList()));
             }
         }
 

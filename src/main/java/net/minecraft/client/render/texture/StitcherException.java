@@ -1,11 +1,14 @@
 package net.minecraft.client.render.texture;
 
+import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class StitcherException extends RuntimeException {
-    public StitcherException(TextureAtlasSprite textureAtlasSprite) {
+    private final Collection<TextureAtlasSprite> f_1095228;
+
+    public StitcherException(TextureAtlasSprite textureAtlasSprite, Collection<TextureAtlasSprite> collection) {
         super(
             String.format(
                 "Unable to fit: %s - size: %dx%d - Maybe try a lower resolution resourcepack?",
@@ -14,6 +17,11 @@ public class StitcherException extends RuntimeException {
                 textureAtlasSprite.getHeight()
             )
         );
+        this.f_1095228 = collection;
+    }
+
+    public Collection<TextureAtlasSprite> m_5121950() {
+        return this.f_1095228;
     }
 }
 

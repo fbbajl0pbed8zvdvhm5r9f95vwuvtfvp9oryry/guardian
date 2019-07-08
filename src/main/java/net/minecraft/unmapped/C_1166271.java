@@ -356,6 +356,8 @@ public abstract class C_1166271 {
                         if (this.m_6340369(this.m_3448744(l))) {
                             C_1166271.this.m_2878012(l, c_1583565);
                             C_1166271.this.f_1141999.add(l);
+                        } else {
+                            C_1166271.this.f_3293377.tell(C_5409725.m_2619593(() -> {}, l, false));
                         }
                     }), l, () -> i));
                 } else {

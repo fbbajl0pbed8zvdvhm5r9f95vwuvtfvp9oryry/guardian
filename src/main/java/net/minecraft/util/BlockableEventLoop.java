@@ -37,6 +37,10 @@ public abstract class BlockableEventLoop<R extends Runnable> implements C_660027
         return !this.isOnSameThread();
     }
 
+    public int getPendingTasksCount() {
+        return this.tasks.size();
+    }
+
     @Override
     public String getName() {
         return this.name;

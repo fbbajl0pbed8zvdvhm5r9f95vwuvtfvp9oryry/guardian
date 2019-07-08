@@ -136,7 +136,7 @@ public class C_8706962 implements C_8440064 {
         stringBuilder.append("// ");
         stringBuilder.append(m_4087094());
         stringBuilder.append("\n\n");
-        stringBuilder.append("Version: ").append(SharedConstants.m_0171173().getName()).append('\n');
+        stringBuilder.append("Version: ").append(SharedConstants.m_0171173().getId()).append('\n');
         stringBuilder.append("Time span: ").append(l / 1000000L).append(" ms\n");
         stringBuilder.append("Tick span: ").append(i).append(" ticks\n");
         stringBuilder.append("// This is approximately ")

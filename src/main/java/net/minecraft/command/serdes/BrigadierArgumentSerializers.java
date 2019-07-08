@@ -4,7 +4,9 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.unmapped.C_7972722;
 
 public class BrigadierArgumentSerializers {
     public static void init() {
@@ -12,6 +14,7 @@ public class BrigadierArgumentSerializers {
         ArgumentSerializers.register("brigadier:float", FloatArgumentType.class, new FloatArgumentSerializer());
         ArgumentSerializers.register("brigadier:double", DoubleArgumentType.class, new DoubleArgumentSerializer());
         ArgumentSerializers.register("brigadier:integer", IntegerArgumentType.class, new IntegerArgumentSerializer());
+        ArgumentSerializers.register("brigadier:long", LongArgumentType.class, new C_7972722());
         ArgumentSerializers.register("brigadier:string", StringArgumentType.class, new StringArgumentSerializer());
     }
 
