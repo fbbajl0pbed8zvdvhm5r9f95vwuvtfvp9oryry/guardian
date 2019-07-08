@@ -1509,7 +1509,6 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         this.enforceWhitelist = bl;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getAverageTickTime() {
         return this.averageTickTime;
     }
@@ -1531,13 +1530,13 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         }
     }
 
-    public C_78821150 m_87981447() {
-        return this.profiler;
-    }
-
     @Environment(EnvType.CLIENT)
     public FrameTimeLogger m_14131051() {
         return this.f_18532875;
+    }
+
+    public C_78821150 m_87981447() {
+        return this.profiler;
     }
 
     public Executor m_83603477() {
@@ -1559,6 +1558,15 @@ public abstract class MinecraftServer extends C_08114195<C_36465616> implements 
         this.m_03337553(path.resolve("gamerules.txt"));
         this.m_97177679(path.resolve("classpath.txt"));
         this.m_05135081(path.resolve("example_crash.txt"));
+        this.m_60905658(path.resolve("stats.txt"));
+    }
+
+    private void m_60905658(Path path) throws IOException {
+        try (Writer writer = Files.newBufferedWriter(path)) {
+            writer.write(String.format("pending_tasks: %d\n", this.getPendingTasksCount()));
+            writer.write(String.format("average_tick_time: %f\n", this.getAverageTickTime()));
+            writer.write(String.format("tick_times: %s\n", Arrays.toString(this.averageTickTimes)));
+        }
     }
 
     private void m_05135081(Path path) throws IOException {

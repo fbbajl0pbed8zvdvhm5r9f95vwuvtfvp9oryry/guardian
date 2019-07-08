@@ -91,6 +91,7 @@ public class ResourcePacks implements RepositorySource {
         map.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
         map.put("X-Minecraft-Version", SharedConstants.m_66841122().getName());
+        map.put("X-Minecraft-Version-ID", SharedConstants.m_66841122().getId());
         map.put("X-Minecraft-Pack-Format", String.valueOf(SharedConstants.m_66841122().getPackVersion()));
         map.put("User-Agent", "Minecraft Java/" + SharedConstants.m_66841122().getName());
         return map;

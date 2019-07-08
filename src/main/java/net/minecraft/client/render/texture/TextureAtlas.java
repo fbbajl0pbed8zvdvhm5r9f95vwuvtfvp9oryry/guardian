@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -130,7 +131,21 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
         try {
             stitcher.stitch();
         } catch (StitcherException stitcherException) {
-            throw stitcherException;
+            CrashReport crashReport = CrashReport.of(stitcherException, "Stitching");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Stitcher");
+            crashReportCategory.add(
+                "Sprites",
+                stitcherException.m_81292112()
+                    .stream()
+                    .map(
+                        textureAtlasSprite -> String.format(
+                            "%s[%dx%d]", textureAtlasSprite.getName(), textureAtlasSprite.getWidth(), textureAtlasSprite.getHeight()
+                        )
+                    )
+                    .collect(Collectors.joining(","))
+            );
+            crashReportCategory.add("Max Texture Size", i);
+            throw new CrashException(crashReport);
         }
 
         c_74621486.swap("loading");

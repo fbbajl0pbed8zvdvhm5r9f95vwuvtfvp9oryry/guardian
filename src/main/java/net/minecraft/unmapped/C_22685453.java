@@ -253,7 +253,7 @@ public class C_22685453 extends C_53420757 {
     private void m_23183576(Entity entity) {
         double d = entity.x - this.x;
         double e = entity.z - this.z;
-        double f = d * d + e * e;
+        double f = Math.max(d * d + e * e, 0.001);
         entity.addVelocity(d / f * 4.0, 0.2, e / f * 4.0);
     }
 

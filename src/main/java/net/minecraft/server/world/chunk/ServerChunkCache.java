@@ -1,5 +1,6 @@
 package net.minecraft.server.world.chunk;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -376,6 +377,11 @@ public class ServerChunkCache extends ChunkSource {
         return "ServerChunkCache: " + this.size();
     }
 
+    @VisibleForTesting
+    public int m_95112775() {
+        return this.f_87754918.getPendingTasksCount();
+    }
+
     @Override
     public AbstractChunkGenerator<?> getGenerator() {
         return this.generator;
@@ -447,13 +453,13 @@ public class ServerChunkCache extends ChunkSource {
         this.f_11324694 = bl2;
     }
 
-    public SavedDataStorage m_09238577() {
-        return this.f_66959253;
-    }
-
     @Environment(EnvType.CLIENT)
     public String m_96423619(ChunkPos chunkPos) {
         return this.f_66201429.m_25963090(chunkPos);
+    }
+
+    public SavedDataStorage m_09238577() {
+        return this.f_66959253;
     }
 
     public C_94545702 m_16643113() {
