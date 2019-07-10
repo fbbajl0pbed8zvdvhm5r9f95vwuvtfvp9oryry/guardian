@@ -783,11 +783,16 @@ public class ServerWorld extends World {
         Object2IntMap<MobCategory> object2IntMap = new Object2IntOpenHashMap<>();
 
         for (Entity entity : this.f_0274293.values()) {
-            if (!(entity instanceof MobEntity) || !((MobEntity)entity).isPersistent()) {
-                MobCategory mobCategory = entity.getType().getType();
-                if (mobCategory != MobCategory.f_4501862 && this.getChunkSource().m_1245526(entity)) {
-                    object2IntMap.mergeInt(mobCategory, 1, Integer::sum);
+            if (entity instanceof MobEntity) {
+                MobEntity mobEntity = (MobEntity)entity;
+                if (mobEntity.isPersistent() || mobEntity.m_1865126()) {
+                    continue;
                 }
+            }
+
+            MobCategory mobCategory = entity.getType().getType();
+            if (mobCategory != MobCategory.f_4501862 && this.getChunkSource().m_1245526(entity)) {
+                object2IntMap.mergeInt(mobCategory, 1, Integer::sum);
             }
         }
 
@@ -1372,17 +1377,23 @@ public class ServerWorld extends World {
         Path path3 = path.resolve("entities.csv");
 
         try (Writer writer4 = Files.newBufferedWriter(path3)) {
-            this.m_7004709(writer4);
+            m_7004709(writer4, this.f_0274293.values());
         }
 
-        Path path4 = path.resolve("block_entities.csv");
+        Path path4 = path.resolve("global_entities.csv");
 
         try (Writer writer5 = Files.newBufferedWriter(path4)) {
-            this.m_9945673(writer5);
+            m_7004709(writer5, this.f_7188919);
+        }
+
+        Path path5 = path.resolve("block_entities.csv");
+
+        try (Writer writer6 = Files.newBufferedWriter(path5)) {
+            this.m_9945673(writer6);
         }
     }
 
-    private void m_7004709(Writer writer) throws IOException {
+    private static void m_7004709(Writer writer, Iterable<Entity> iterable) throws IOException {
         C_5951389 c_5951389 = C_5951389.m_2502970()
             .m_9501310("x")
             .m_9501310("y")
@@ -1390,11 +1401,13 @@ public class ServerWorld extends World {
             .m_9501310("uuid")
             .m_9501310("type")
             .m_9501310("alive")
+            .m_9501310("display_name")
             .m_9501310("custom_name")
             .m_1763126(writer);
 
-        for (Entity entity : this.f_0274293.values()) {
+        for (Entity entity : iterable) {
             Text text = entity.getCustomName();
+            Text text2 = entity.getDisplayName();
             c_5951389.m_7386795(
                 entity.x,
                 entity.y,
@@ -1402,6 +1415,7 @@ public class ServerWorld extends World {
                 entity.getUuid(),
                 Registry.ENTITY_TYPE.getKey(entity.getType()),
                 entity.isAlive(),
+                text2.getString(),
                 text != null ? text.getString() : null
             );
         }

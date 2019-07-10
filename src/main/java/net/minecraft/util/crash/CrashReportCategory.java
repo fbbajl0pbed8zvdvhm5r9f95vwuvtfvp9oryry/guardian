@@ -78,16 +78,19 @@ public class CrashReportCategory {
         return stringBuilder.toString();
     }
 
-    public void add(String string, CrashReportDetail<String> crashReportDetail) {
+    public CrashReportCategory add(String string, CrashReportDetail<String> crashReportDetail) {
         try {
             this.add(string, crashReportDetail.call());
         } catch (Throwable throwable) {
             this.add(string, throwable);
         }
+
+        return this;
     }
 
-    public void add(String string, Object object) {
+    public CrashReportCategory add(String string, Object object) {
         this.entries.add(new CrashReportCategory.Entry(string, object));
+        return this;
     }
 
     public void add(String string, Throwable throwable) {

@@ -566,7 +566,7 @@ public abstract class MobEntity extends LivingEntity {
         return true;
     }
 
-    protected boolean m_1865126() {
+    public boolean m_1865126() {
         return false;
     }
 

@@ -47,5 +47,10 @@ public class RemoteHandshakeNetworkHandler implements ServerHandshakePacketHandl
     @Override
     public void onDisconnect(Text text) {
     }
+
+    @Override
+    public Connection getConnection() {
+        return this.connection;
+    }
 }
 

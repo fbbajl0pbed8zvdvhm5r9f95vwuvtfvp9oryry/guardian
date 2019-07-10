@@ -140,6 +140,7 @@ import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.network.packet.s2c.query.PingS2CPacket;
 import net.minecraft.network.packet.s2c.query.ServerStatusS2CPacket;
 import net.minecraft.unmapped.C_2088086;
+import net.minecraft.unmapped.C_2627924;
 import net.minecraft.unmapped.C_3905218;
 import net.minecraft.unmapped.C_4439138;
 import net.minecraft.unmapped.C_5891488;
@@ -251,6 +252,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, EntityStatusEffectS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, RecipesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, TagsS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, C_2627924.class);
             this.register(PacketFlow.SERVERBOUND, AcceptTeleportC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, QueryBlockEntityNbtC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, C_7489071.class);

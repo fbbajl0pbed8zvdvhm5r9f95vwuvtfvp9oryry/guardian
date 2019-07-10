@@ -330,7 +330,7 @@ public class BlockModel implements Model {
         private Map<String, String> deserializeTextures(JsonObject jsonObject) {
             Map<String, String> map = Maps.newHashMap();
             if (jsonObject.has("textures")) {
-                JsonObject jsonObject2 = jsonObject.getAsJsonObject("textures");
+                JsonObject jsonObject2 = JsonUtils.getJsonObject(jsonObject, "textures");
 
                 for (Entry<String, JsonElement> entry : jsonObject2.entrySet()) {
                     map.put(entry.getKey(), entry.getValue().getAsString());

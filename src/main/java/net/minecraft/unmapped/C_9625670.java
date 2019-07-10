@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import com.mojang.datafixers.Dynamic;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.damage.DamageSource;
@@ -30,6 +31,7 @@ public class C_9625670<U> {
     public static final C_9625670<VillagerEntity> f_8181158 = m_2827428("breed_target");
     public static final C_9625670<Path> f_7398453 = m_2827428("path");
     public static final C_9625670<List<C_9000156>> f_5100423 = m_2827428("interactable_doors");
+    public static final C_9625670<Set<C_9000156>> f_1738153 = m_2827428("opened_doors");
     public static final C_9625670<BlockPos> f_5681584 = m_2827428("nearest_bed");
     public static final C_9625670<DamageSource> f_0077127 = m_2827428("hurt_by");
     public static final C_9625670<LivingEntity> f_4674264 = m_2827428("hurt_by_entity");

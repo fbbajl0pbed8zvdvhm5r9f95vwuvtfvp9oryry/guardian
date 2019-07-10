@@ -109,6 +109,11 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
     }
 
     @Override
+    public Connection getConnection() {
+        return this.connection;
+    }
+
+    @Override
     public void handleLoginFail(LoginFailS2CPacket loginFailS2CPacket) {
         this.connection.disconnect(loginFailS2CPacket.getReason());
     }

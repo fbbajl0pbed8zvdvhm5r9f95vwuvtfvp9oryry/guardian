@@ -469,6 +469,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
+    public int m_7307006() {
+        return this.m_0987704().f_3508222;
+    }
+
+    @Override
     public void setPlayerIdleTimeout(int i) {
         super.setPlayerIdleTimeout(i);
         this.f_4697789.m_8326920(c_7217989 -> c_7217989.f_7568242.m_8169709(i));

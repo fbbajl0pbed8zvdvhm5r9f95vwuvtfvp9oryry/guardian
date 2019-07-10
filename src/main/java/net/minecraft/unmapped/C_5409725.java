@@ -144,15 +144,17 @@ public class C_5409725 implements AutoCloseable, ChunkHolder.C_5701759 {
     @VisibleForTesting
     public String m_3685352() {
         return this.f_4456840
-            .entrySet()
-            .stream()
-            .map(
-                entry -> entry.getKey().getName()
-                    + "=["
-                    + entry.getValue().m_6498012().stream().map(long_ -> long_ + ":" + new ChunkPos(long_)).collect(Collectors.joining(","))
-                    + "]"
-            )
-            .collect(Collectors.joining(","));
+                .entrySet()
+                .stream()
+                .map(
+                    entry -> entry.getKey().getName()
+                        + "=["
+                        + entry.getValue().m_6498012().stream().map(long_ -> long_ + ":" + new ChunkPos(long_)).collect(Collectors.joining(","))
+                        + "]"
+                )
+                .collect(Collectors.joining(","))
+            + ", s="
+            + this.f_5352055.size();
     }
 
     @Override

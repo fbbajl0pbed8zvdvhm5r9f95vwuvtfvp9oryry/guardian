@@ -5,12 +5,12 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
 import java.util.Objects;
 import javax.annotation.Nullable;
+import net.minecraft.util.JsonUtils;
 
 public class Style {
     private Style parent;
@@ -398,27 +398,22 @@ public class Style {
                 }
 
                 if (jsonObject.has("clickEvent")) {
-                    JsonObject jsonObject2 = jsonObject.getAsJsonObject("clickEvent");
-                    if (jsonObject2 != null) {
-                        JsonPrimitive jsonPrimitive = jsonObject2.getAsJsonPrimitive("action");
-                        ClickEvent.Action action = jsonPrimitive == null ? null : ClickEvent.Action.byKey(jsonPrimitive.getAsString());
-                        JsonPrimitive jsonPrimitive2 = jsonObject2.getAsJsonPrimitive("value");
-                        String string = jsonPrimitive2 == null ? null : jsonPrimitive2.getAsString();
-                        if (action != null && string != null && action.allowFromRemoteSource()) {
-                            style.clickEvent = new ClickEvent(action, string);
-                        }
+                    JsonObject jsonObject2 = JsonUtils.getJsonObject(jsonObject, "clickEvent");
+                    String string = JsonUtils.getStringOrDefault(jsonObject2, "action", null);
+                    ClickEvent.Action action = string == null ? null : ClickEvent.Action.byKey(string);
+                    String string2 = JsonUtils.getStringOrDefault(jsonObject2, "value", null);
+                    if (action != null && string2 != null && action.allowFromRemoteSource()) {
+                        style.clickEvent = new ClickEvent(action, string2);
                     }
                 }
 
                 if (jsonObject.has("hoverEvent")) {
-                    JsonObject jsonObject3 = jsonObject.getAsJsonObject("hoverEvent");
-                    if (jsonObject3 != null) {
-                        JsonPrimitive jsonPrimitive3 = jsonObject3.getAsJsonPrimitive("action");
-                        HoverEvent.Action action2 = jsonPrimitive3 == null ? null : HoverEvent.Action.byKey(jsonPrimitive3.getAsString());
-                        Text text = jsonDeserializationContext.deserialize(jsonObject3.get("value"), Text.class);
-                        if (action2 != null && text != null && action2.allowFromRemoteSource()) {
-                            style.hoverEvent = new HoverEvent(action2, text);
-                        }
+                    JsonObject jsonObject3 = JsonUtils.getJsonObject(jsonObject, "hoverEvent");
+                    String string3 = JsonUtils.getStringOrDefault(jsonObject3, "action", null);
+                    HoverEvent.Action action2 = string3 == null ? null : HoverEvent.Action.byKey(string3);
+                    Text text = jsonDeserializationContext.deserialize(jsonObject3.get("value"), Text.class);
+                    if (action2 != null && text != null && action2.allowFromRemoteSource()) {
+                        style.hoverEvent = new HoverEvent(action2, text);
                     }
                 }
 

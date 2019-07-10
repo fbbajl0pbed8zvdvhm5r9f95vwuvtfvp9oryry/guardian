@@ -19,6 +19,9 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.io.Writer;
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadInfo;
+import java.lang.management.ThreadMXBean;
 import java.net.Proxy;
 import java.net.URLEncoder;
 import java.nio.ByteBuffer;
@@ -31,6 +34,7 @@ import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -493,6 +497,8 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
     public abstract boolean isHardcore();
 
     public abstract int getOpPermissionLevel();
+
+    public abstract int m_7307006();
 
     public abstract boolean broadcastRconToOps();
 
@@ -1556,6 +1562,7 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
         this.m_8616465(path.resolve("classpath.txt"));
         this.m_3698579(path.resolve("example_crash.txt"));
         this.m_3244619(path.resolve("stats.txt"));
+        this.m_1250500(path.resolve("threads.txt"));
     }
 
     private void m_3244619(Path path) throws IOException {
@@ -1563,6 +1570,7 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
             writer.write(String.format("pending_tasks: %d\n", this.getPendingTasksCount()));
             writer.write(String.format("average_tick_time: %f\n", this.getAverageTickTime()));
             writer.write(String.format("tick_times: %s\n", Arrays.toString(this.averageTickTimes)));
+            writer.write(String.format("queue: %s\n", Utils.m_5883471()));
         }
     }
 
@@ -1600,6 +1608,19 @@ public abstract class MinecraftServer extends C_5668133<C_1862863> implements Sn
             for (String string3 : Splitter.on(string2).split(string)) {
                 writer.write(string3);
                 writer.write("\n");
+            }
+        }
+    }
+
+    private void m_1250500(Path path) throws IOException {
+        ThreadMXBean threadMXBean = ManagementFactory.getThreadMXBean();
+        ThreadInfo[] threadInfos = threadMXBean.dumpAllThreads(true, true);
+        Arrays.sort(threadInfos, Comparator.comparing(ThreadInfo::getThreadName));
+
+        try (Writer writer = Files.newBufferedWriter(path)) {
+            for (ThreadInfo threadInfo : threadInfos) {
+                writer.write(threadInfo.toString());
+                writer.write(10);
             }
         }
     }

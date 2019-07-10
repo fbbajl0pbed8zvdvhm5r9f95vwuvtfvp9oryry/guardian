@@ -255,6 +255,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         this.lastGoodZ = this.player.z;
     }
 
+    @Override
     public Connection getConnection() {
         return this.connection;
     }
@@ -872,10 +873,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
     @Override
     public void handlePlayerHandAction(PlayerHandActionC2SPacket playerHandActionC2SPacket) {
         PacketUtils.m_8824082(playerHandActionC2SPacket, this, this.player.getServerWorld());
-        ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
         BlockPos blockPos = playerHandActionC2SPacket.getPos();
         this.player.updateLastActionTime();
-        switch (playerHandActionC2SPacket.getAction()) {
+        PlayerHandActionC2SPacket.Action action = playerHandActionC2SPacket.getAction();
+        switch (action) {
             case SWAP_HELD_ITEMS:
                 if (!this.player.isSpectator()) {
                     ItemStack itemStack = this.player.getItemInHand(InteractionHand.OFF_HAND);
@@ -902,35 +903,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
             case START_DESTROY_BLOCK:
             case ABORT_DESTROY_BLOCK:
             case STOP_DESTROY_BLOCK:
-                double d = this.player.x - (blockPos.getX() + 0.5);
-                double e = this.player.y - (blockPos.getY() + 0.5) + 1.5;
-                double f = this.player.z - (blockPos.getZ() + 0.5);
-                double g = d * d + e * e + f * f;
-                if (g > 36.0) {
-                    return;
-                } else if (blockPos.getY() >= this.server.getWorldHeight()) {
-                    return;
-                } else {
-                    if (playerHandActionC2SPacket.getAction() == PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK) {
-                        if (!this.server.isSpawnProtected(serverWorld, blockPos, this.player) && serverWorld.getWorldBorder().contains(blockPos)) {
-                            this.player.interactionManager.startMiningBlock(blockPos, playerHandActionC2SPacket.getFace());
-                        } else {
-                            this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos));
-                        }
-                    } else {
-                        if (playerHandActionC2SPacket.getAction() == PlayerHandActionC2SPacket.Action.STOP_DESTROY_BLOCK) {
-                            this.player.interactionManager.finishMiningBlock(blockPos);
-                        } else if (playerHandActionC2SPacket.getAction() == PlayerHandActionC2SPacket.Action.ABORT_DESTROY_BLOCK) {
-                            this.player.interactionManager.stopMiningBlock();
-                        }
-
-                        if (!serverWorld.getBlockState(blockPos).isAir()) {
-                            this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos));
-                        }
-                    }
-
-                    return;
-                }
+                this.player.interactionManager.startMiningBlock(blockPos, action, playerHandActionC2SPacket.getFace(), this.server.getWorldHeight());
+                return;
             default:
                 throw new IllegalArgumentException("Invalid player action");
         }
@@ -949,8 +923,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         if (blockPos.getY() < this.server.getWorldHeight() - 1 || direction != Direction.UP && blockPos.getY() < this.server.getWorldHeight()) {
             if (this.requestedTeleportPosition == null
                 && this.player.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) < 64.0
-                && !this.server.isSpawnProtected(serverWorld, blockPos, this.player)
-                && serverWorld.getWorldBorder().contains(blockPos)) {
+                && serverWorld.canModify(this.player, blockPos)) {
                 this.player.interactionManager.useBlock(this.player, serverWorld, itemStack, interactionHand, blockHitResult);
             }
         } else {

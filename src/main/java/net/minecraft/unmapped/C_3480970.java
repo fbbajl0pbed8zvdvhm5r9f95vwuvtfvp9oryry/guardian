@@ -1,40 +1,39 @@
 package net.minecraft.unmapped;
 
-import com.google.common.collect.Sets;
-import com.google.common.collect.Streams;
-import java.util.Set;
+import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
+import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import java.util.stream.Stream;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 public final class C_3480970 {
-    private final Set<ServerPlayerEntity> f_0707160 = Sets.newHashSet();
-    private final Set<ServerPlayerEntity> f_8066889 = Sets.newHashSet();
+    private final Object2BooleanMap<ServerPlayerEntity> f_0707160 = new Object2BooleanOpenHashMap<>();
 
     public Stream<ServerPlayerEntity> m_7910441(long l) {
-        return Streams.concat(this.f_0707160.stream(), this.f_8066889.stream());
+        return this.f_0707160.keySet().stream();
     }
 
     public void m_2728050(long l, ServerPlayerEntity serverPlayerEntity, boolean bl) {
-        (bl ? this.f_8066889 : this.f_0707160).add(serverPlayerEntity);
+        this.f_0707160.put(serverPlayerEntity, bl);
     }
 
     public void m_2915508(long l, ServerPlayerEntity serverPlayerEntity) {
-        this.f_0707160.remove(serverPlayerEntity);
-        this.f_8066889.remove(serverPlayerEntity);
+        this.f_0707160.removeBoolean(serverPlayerEntity);
     }
 
     public void m_9994339(ServerPlayerEntity serverPlayerEntity) {
-        this.f_8066889.add(serverPlayerEntity);
-        this.f_0707160.remove(serverPlayerEntity);
+        this.f_0707160.replace(serverPlayerEntity, true);
     }
 
     public void m_7826886(ServerPlayerEntity serverPlayerEntity) {
-        this.f_8066889.remove(serverPlayerEntity);
-        this.f_0707160.add(serverPlayerEntity);
+        this.f_0707160.replace(serverPlayerEntity, false);
+    }
+
+    public boolean m_6622982(ServerPlayerEntity serverPlayerEntity) {
+        return this.f_0707160.getOrDefault(serverPlayerEntity, true);
     }
 
     public boolean m_3925509(ServerPlayerEntity serverPlayerEntity) {
-        return !this.f_0707160.contains(serverPlayerEntity);
+        return this.f_0707160.getBoolean(serverPlayerEntity);
     }
 
     public void m_1047081(long l, long m, ServerPlayerEntity serverPlayerEntity) {

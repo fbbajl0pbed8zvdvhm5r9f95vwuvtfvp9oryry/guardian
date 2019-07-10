@@ -26,5 +26,10 @@ public class LocalHandshakeNetworkHandler implements ServerHandshakePacketHandle
     @Override
     public void onDisconnect(Text text) {
     }
+
+    @Override
+    public Connection getConnection() {
+        return this.connection;
+    }
 }
 

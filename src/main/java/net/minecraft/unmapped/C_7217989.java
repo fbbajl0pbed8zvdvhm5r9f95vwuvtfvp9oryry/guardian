@@ -45,6 +45,7 @@ public class C_7217989 extends C_9624354<C_7217989> {
     public final boolean f_3987028;
     public final int f_1068398;
     public final int f_2700040;
+    public final int f_3508222;
     public final long f_9488544;
     public final int f_9445835;
     public final int f_8002583;
@@ -65,6 +66,7 @@ public class C_7217989 extends C_9624354<C_7217989> {
         this.f_3987028 = this.m_7192667("enable-command-block", false);
         this.f_1068398 = this.m_3532266("spawn-protection", 16);
         this.f_2700040 = this.m_3532266("op-permission-level", 4);
+        this.f_3508222 = this.m_3532266("function-permission-level", 2);
         this.f_9488544 = this.m_5343429("max-tick-time", TimeUnit.MINUTES.toMillis(1L));
         this.f_9445835 = this.m_3532266("view-distance", 10);
         this.f_8002583 = this.m_3532266("max-players", 20);
