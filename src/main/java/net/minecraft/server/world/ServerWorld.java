@@ -781,11 +781,16 @@ public class ServerWorld extends World {
         Object2IntMap<EntityCategory> object2IntMap = new Object2IntOpenHashMap<>();
 
         for (Entity entity : this.entitiesById.values()) {
-            if (!(entity instanceof MobEntity) || !((MobEntity)entity).isPersistent()) {
-                EntityCategory entityCategory = entity.getType().getCategory();
-                if (entityCategory != EntityCategory.MISC && this.method_14178().method_20727(entity)) {
-                    object2IntMap.mergeInt(entityCategory, 1, Integer::sum);
+            if (entity instanceof MobEntity) {
+                MobEntity mobEntity = (MobEntity)entity;
+                if (mobEntity.isPersistent() || mobEntity.cannotDespawn()) {
+                    continue;
                 }
+            }
+
+            EntityCategory entityCategory = entity.getType().getCategory();
+            if (entityCategory != EntityCategory.MISC && this.method_14178().method_20727(entity)) {
+                object2IntMap.mergeInt(entityCategory, 1, Integer::sum);
             }
         }
 
@@ -1360,17 +1365,23 @@ public class ServerWorld extends World {
         Path path3 = path.resolve("entities.csv");
 
         try (Writer writer4 = Files.newBufferedWriter(path3)) {
-            this.exportEntities(writer4);
+            exportEntities(writer4, this.entitiesById.values());
         }
 
-        Path path4 = path.resolve("block_entities.csv");
+        Path path4 = path.resolve("global_entities.csv");
 
         try (Writer writer5 = Files.newBufferedWriter(path4)) {
-            this.exportBlockEntities(writer5);
+            exportEntities(writer5, this.globalEntities);
+        }
+
+        Path path5 = path.resolve("block_entities.csv");
+
+        try (Writer writer6 = Files.newBufferedWriter(path5)) {
+            this.exportBlockEntities(writer6);
         }
     }
 
-    private void exportEntities(Writer writer) throws IOException {
+    private static void exportEntities(Writer writer, Iterable<Entity> iterable) throws IOException {
         CsvWriter csvWriter = CsvWriter.makeHeader()
             .addColumn("x")
             .addColumn("y")
@@ -1378,11 +1389,13 @@ public class ServerWorld extends World {
             .addColumn("uuid")
             .addColumn("type")
             .addColumn("alive")
+            .addColumn("display_name")
             .addColumn("custom_name")
             .startBody(writer);
 
-        for (Entity entity : this.entitiesById.values()) {
+        for (Entity entity : iterable) {
             Text text = entity.getCustomName();
+            Text text2 = entity.getDisplayName();
             csvWriter.printRow(
                 entity.x,
                 entity.y,
@@ -1390,6 +1403,7 @@ public class ServerWorld extends World {
                 entity.getUuid(),
                 Registry.ENTITY_TYPE.getId(entity.getType()),
                 entity.isAlive(),
+                text2.getString(),
                 text != null ? text.getString() : null
             );
         }

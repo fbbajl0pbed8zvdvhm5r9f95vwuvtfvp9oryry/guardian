@@ -81,7 +81,7 @@ public class PlayerListHud extends DrawableHelper {
             o++;
         }
 
-        boolean bl = this.client.isInSingleplayer() || this.client.getNetworkHandler().getClientConnection().isEncrypted();
+        boolean bl = this.client.isInSingleplayer() || this.client.getNetworkHandler().getConnection().isEncrypted();
         int p;
         if (scoreboardObjective != null) {
             if (scoreboardObjective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {

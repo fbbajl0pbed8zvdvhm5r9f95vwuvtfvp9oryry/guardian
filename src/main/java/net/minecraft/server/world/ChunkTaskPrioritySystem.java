@@ -149,15 +149,17 @@ public class ChunkTaskPrioritySystem implements AutoCloseable, ChunkHolder.Level
     @VisibleForTesting
     public String method_21680() {
         return this.queues
-            .entrySet()
-            .stream()
-            .map(
-                entry -> entry.getKey().getName()
-                    + "=["
-                    + entry.getValue().method_21679().stream().map(long_ -> long_ + ":" + new ChunkPos(long_)).collect(Collectors.joining(","))
-                    + "]"
-            )
-            .collect(Collectors.joining(","));
+                .entrySet()
+                .stream()
+                .map(
+                    entry -> entry.getKey().getName()
+                        + "=["
+                        + entry.getValue().method_21679().stream().map(long_ -> long_ + ":" + new ChunkPos(long_)).collect(Collectors.joining(","))
+                        + "]"
+                )
+                .collect(Collectors.joining(","))
+            + ", s="
+            + this.actors.size();
     }
 
     @Override
