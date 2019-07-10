@@ -1447,7 +1447,7 @@ public class C_39394311 extends AnimalEntity {
                         this.f_65192964 = livingEntity;
                         this.f_88374482 = livingEntity.getAttacker();
                         int i = livingEntity.getLastAttackedTime();
-                        return i != this.f_68071096 && this.canTarget(this.f_88374482, C_33411697.f_36661685);
+                        return i != this.f_68071096 && this.canTarget(this.f_88374482, this.targetFilter);
                     }
                 }
             }

@@ -28,6 +28,8 @@ import net.minecraft.unmapped.C_94348168;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.Utils;
 import net.minecraft.util.WeightedPicker;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
@@ -263,7 +265,17 @@ public abstract class Biome {
 
         for (C_62232938<?> c_62232938 : this.features.get(decoration)) {
             worldGenRandom.setFeatureSeed(l, i, decoration.ordinal());
-            c_62232938.m_81244591(worldAccess, abstractChunkGenerator, worldGenRandom, blockPos);
+
+            try {
+                c_62232938.m_81244591(worldAccess, abstractChunkGenerator, worldGenRandom, blockPos);
+            } catch (Exception exception) {
+                CrashReport crashReport = CrashReport.of(exception, "Feature placement");
+                crashReport.addCategory("Feature")
+                    .add("Id", Registry.FEATURE.getKey(c_62232938.f_72759072))
+                    .add("Description", c_62232938.f_72759072::toString);
+                throw new CrashException(crashReport);
+            }
+
             i++;
         }
     }

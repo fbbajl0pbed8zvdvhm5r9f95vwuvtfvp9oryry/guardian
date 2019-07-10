@@ -170,6 +170,23 @@ public abstract class PlayerEntity extends LivingEntity {
         this.rotationOffset = 180.0F;
     }
 
+    public boolean m_05915060(World world, BlockPos blockPos, GameMode gameMode) {
+        if (!gameMode.restrictsWorldModification()) {
+            return false;
+        }
+
+        if (gameMode == GameMode.SPECTATOR) {
+            return true;
+        }
+
+        if (this.canModifyWorld()) {
+            return false;
+        }
+
+        ItemStack itemStack = this.getItemInMainHand();
+        return itemStack.isEmpty() || !itemStack.hasMineBlockOverride(world.getTagManager(), new BlockPointer(world, blockPos, false));
+    }
+
     @Override
     protected void initAttributes() {
         super.initAttributes();

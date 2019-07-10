@@ -25,6 +25,11 @@ public class ServerQueryNetworkHandler implements ServerQueryPacketHandler {
     }
 
     @Override
+    public Connection getConnection() {
+        return this.connection;
+    }
+
+    @Override
     public void handleServerStatus(ServerStatusC2SPacket serverStatusC2SPacket) {
         if (this.hasStatusRequest) {
             this.connection.disconnect(DISCONNECT_REASON);

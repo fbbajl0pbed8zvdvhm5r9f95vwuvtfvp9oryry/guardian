@@ -36,7 +36,6 @@ public class ForceLoadCommand {
                 .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
                 .then(
                     CommandManager.literal("add")
-                        .requires(commandSourceStack -> commandSourceStack.hasPermissions(4))
                         .then(
                             CommandManager.argument("from", ColumnPosArgument.columnPos())
                                 .executes(
@@ -62,7 +61,6 @@ public class ForceLoadCommand {
                 )
                 .then(
                     CommandManager.literal("remove")
-                        .requires(commandSourceStack -> commandSourceStack.hasPermissions(4))
                         .then(
                             CommandManager.argument("from", ColumnPosArgument.columnPos())
                                 .executes(

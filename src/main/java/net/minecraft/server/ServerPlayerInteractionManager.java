@@ -5,16 +5,16 @@ import net.minecraft.block.CommandBlock;
 import net.minecraft.block.JigsawBlock;
 import net.minecraft.block.StructureBlock;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.NamedMenuProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUseContext;
-import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
+import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.unmapped.C_36919255;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockHitResult;
@@ -23,19 +23,22 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ServerPlayerInteractionManager {
+    private static final Logger f_31313393 = LogManager.getLogger();
     public ServerWorld world;
     public ServerPlayerEntity player;
     private GameMode gameMode = GameMode.NOT_SET;
     private boolean isMiningBlock;
-    private int miningStartTime;
-    private BlockPos target = BlockPos.ORIGIN;
+    private int f_99704957;
+    private BlockPos f_75934369 = BlockPos.ORIGIN;
     private int ticks;
-    private boolean wasMiningBlock;
-    private BlockPos prevTarget = BlockPos.ORIGIN;
-    private int prevMiningStartTime;
-    private int prevMiningProgress = -1;
+    private boolean f_68406456;
+    private BlockPos f_77828350 = BlockPos.ORIGIN;
+    private int f_69885724;
+    private int f_54666226 = -1;
 
     public ServerPlayerInteractionManager(ServerWorld serverWorld) {
         this.world = serverWorld;
@@ -71,122 +74,128 @@ public class ServerPlayerInteractionManager {
 
     public void tick() {
         this.ticks++;
-        if (this.wasMiningBlock) {
-            int i = this.ticks - this.prevMiningStartTime;
-            BlockState blockState = this.world.getBlockState(this.prevTarget);
+        if (this.f_68406456) {
+            BlockState blockState = this.world.getBlockState(this.f_77828350);
             if (blockState.isAir()) {
-                this.wasMiningBlock = false;
+                this.f_68406456 = false;
             } else {
-                float f = blockState.getMiningSpeed(this.player, this.player.world, this.prevTarget) * (i + 1);
-                int j = (int)(f * 10.0F);
-                if (j != this.prevMiningProgress) {
-                    this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.prevTarget, j);
-                    this.prevMiningProgress = j;
-                }
-
+                float f = this.m_89969984(blockState, this.f_77828350);
                 if (f >= 1.0F) {
-                    this.wasMiningBlock = false;
-                    this.tryMineBlock(this.prevTarget);
+                    this.f_68406456 = false;
+                    this.tryMineBlock(this.f_77828350);
                 }
             }
         } else if (this.isMiningBlock) {
-            BlockState blockState2 = this.world.getBlockState(this.target);
+            BlockState blockState2 = this.world.getBlockState(this.f_75934369);
             if (blockState2.isAir()) {
-                this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.target, -1);
-                this.prevMiningProgress = -1;
+                this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.f_75934369, -1);
+                this.f_54666226 = -1;
                 this.isMiningBlock = false;
             } else {
-                int k = this.ticks - this.miningStartTime;
-                float g = blockState2.getMiningSpeed(this.player, this.player.world, this.prevTarget) * (k + 1);
-                int l = (int)(g * 10.0F);
-                if (l != this.prevMiningProgress) {
-                    this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.target, l);
-                    this.prevMiningProgress = l;
-                }
+                this.m_89969984(blockState2, this.f_75934369);
             }
         }
     }
 
-    public void startMiningBlock(BlockPos blockPos, Direction direction) {
-        if (this.isCreative()) {
-            if (!this.world.extinguishFire(null, blockPos, direction)) {
-                this.tryMineBlock(blockPos);
-            }
+    private float m_89969984(BlockState blockState, BlockPos blockPos) {
+        int i = this.ticks - this.f_69885724;
+        float f = blockState.getMiningSpeed(this.player, this.player.world, blockPos) * (i + 1);
+        int j = (int)(f * 10.0F);
+        if (j != this.f_54666226) {
+            this.world.updateBlockMiningProgress(this.player.getNetworkId(), blockPos, j);
+            this.f_54666226 = j;
+        }
+
+        return f;
+    }
+
+    public void startMiningBlock(BlockPos blockPos, PlayerHandActionC2SPacket.Action action, Direction direction, int i) {
+        double d = this.player.x - (blockPos.getX() + 0.5);
+        double e = this.player.y - (blockPos.getY() + 0.5) + 1.5;
+        double f = this.player.z - (blockPos.getZ() + 0.5);
+        double g = d * d + e * e + f * f;
+        if (g > 36.0) {
+            this.player.networkHandler.sendPacket(new C_36919255(blockPos, this.world.getBlockState(blockPos), action, false));
+        } else if (blockPos.getY() >= i) {
+            this.player.networkHandler.sendPacket(new C_36919255(blockPos, this.world.getBlockState(blockPos), action, false));
         } else {
-            if (this.gameMode.restrictsWorldModification()) {
-                if (this.gameMode == GameMode.SPECTATOR) {
+            if (action == PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK) {
+                if (!this.world.canModify(this.player, blockPos)) {
+                    this.player.networkHandler.sendPacket(new C_36919255(blockPos, this.world.getBlockState(blockPos), action, false));
                     return;
                 }
 
-                if (!this.player.canModifyWorld()) {
-                    ItemStack itemStack = this.player.getItemInMainHand();
-                    if (itemStack.isEmpty()) {
-                        return;
+                if (this.isCreative()) {
+                    if (!this.world.extinguishFire(null, blockPos, direction)) {
+                        this.m_71904187(blockPos, action);
+                    } else {
+                        this.player.networkHandler.sendPacket(new C_36919255(blockPos, this.world.getBlockState(blockPos), action, true));
                     }
 
-                    BlockPointer blockPointer = new BlockPointer(this.world, blockPos, false);
-                    if (!itemStack.hasMineBlockOverride(this.world.getTagManager(), blockPointer)) {
-                        return;
+                    return;
+                }
+
+                if (this.player.m_05915060(this.world, blockPos, this.gameMode)) {
+                    this.player.networkHandler.sendPacket(new C_36919255(blockPos, this.world.getBlockState(blockPos), action, false));
+                    return;
+                }
+
+                this.world.extinguishFire(null, blockPos, direction);
+                this.f_99704957 = this.ticks;
+                float h = 1.0F;
+                BlockState blockState = this.world.getBlockState(blockPos);
+                if (!blockState.isAir()) {
+                    blockState.startMining(this.world, blockPos, this.player);
+                    h = blockState.getMiningSpeed(this.player, this.player.world, blockPos);
+                }
+
+                if (!blockState.isAir() && h >= 1.0F) {
+                    this.m_71904187(blockPos, action);
+                } else {
+                    this.isMiningBlock = true;
+                    this.f_75934369 = blockPos;
+                    int j = (int)(h * 10.0F);
+                    this.world.updateBlockMiningProgress(this.player.getNetworkId(), blockPos, j);
+                    this.player.networkHandler.sendPacket(new C_36919255(blockPos, this.world.getBlockState(blockPos), action, true));
+                    this.f_54666226 = j;
+                }
+            } else if (action == PlayerHandActionC2SPacket.Action.STOP_DESTROY_BLOCK) {
+                if (blockPos.equals(this.f_75934369)) {
+                    int k = this.ticks - this.f_99704957;
+                    BlockState blockState2 = this.world.getBlockState(blockPos);
+                    if (!blockState2.isAir()) {
+                        float l = blockState2.getMiningSpeed(this.player, this.player.world, blockPos) * (k + 1);
+                        if (l >= 0.7F) {
+                            this.isMiningBlock = false;
+                            this.world.updateBlockMiningProgress(this.player.getNetworkId(), blockPos, -1);
+                            this.m_71904187(blockPos, action);
+                            return;
+                        }
+
+                        if (!this.f_68406456) {
+                            this.isMiningBlock = false;
+                            this.f_68406456 = true;
+                            this.f_77828350 = blockPos;
+                            this.f_69885724 = this.f_99704957;
+                        }
                     }
                 }
-            }
 
-            this.world.extinguishFire(null, blockPos, direction);
-            this.miningStartTime = this.ticks;
-            float f = 1.0F;
-            BlockState blockState = this.world.getBlockState(blockPos);
-            if (!blockState.isAir()) {
-                blockState.startMining(this.world, blockPos, this.player);
-                f = blockState.getMiningSpeed(this.player, this.player.world, blockPos);
-            }
-
-            if (!blockState.isAir() && f >= 1.0F) {
-                this.tryMineBlock(blockPos);
-            } else {
-                this.isMiningBlock = true;
-                this.target = blockPos;
-                int i = (int)(f * 10.0F);
-                this.world.updateBlockMiningProgress(this.player.getNetworkId(), blockPos, i);
-                this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(this.world, blockPos));
-                this.prevMiningProgress = i;
+                this.player.networkHandler.sendPacket(new C_36919255(blockPos, this.world.getBlockState(blockPos), action, true));
+            } else if (action == PlayerHandActionC2SPacket.Action.ABORT_DESTROY_BLOCK) {
+                this.isMiningBlock = false;
+                this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.f_75934369, -1);
+                this.player.networkHandler.sendPacket(new C_36919255(blockPos, this.world.getBlockState(blockPos), action, true));
             }
         }
     }
 
-    public void finishMiningBlock(BlockPos blockPos) {
-        if (blockPos.equals(this.target)) {
-            int i = this.ticks - this.miningStartTime;
-            BlockState blockState = this.world.getBlockState(blockPos);
-            if (!blockState.isAir()) {
-                float f = blockState.getMiningSpeed(this.player, this.player.world, blockPos) * (i + 1);
-                if (f >= 0.7F) {
-                    this.isMiningBlock = false;
-                    this.world.updateBlockMiningProgress(this.player.getNetworkId(), blockPos, -1);
-                    this.tryMineBlock(blockPos);
-                } else if (!this.wasMiningBlock) {
-                    this.isMiningBlock = false;
-                    this.wasMiningBlock = true;
-                    this.prevTarget = blockPos;
-                    this.prevMiningStartTime = this.miningStartTime;
-                }
-            }
+    public void m_71904187(BlockPos blockPos, PlayerHandActionC2SPacket.Action action) {
+        if (this.tryMineBlock(blockPos)) {
+            this.player.networkHandler.sendPacket(new C_36919255(blockPos, this.world.getBlockState(blockPos), action, true));
+        } else {
+            this.player.networkHandler.sendPacket(new C_36919255(blockPos, this.world.getBlockState(blockPos), action, false));
         }
-    }
-
-    public void stopMiningBlock() {
-        this.isMiningBlock = false;
-        this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.target, -1);
-    }
-
-    private boolean mineBlock(BlockPos blockPos) {
-        BlockState blockState = this.world.getBlockState(blockPos);
-        blockState.getBlock().beforeMinedByPlayer(this.world, blockPos, blockState, this.player);
-        boolean bl = this.world.removeBlock(blockPos, false);
-        if (bl) {
-            blockState.getBlock().onBroken(this.world, blockPos, blockState);
-        }
-
-        return bl;
     }
 
     public boolean tryMineBlock(BlockPos blockPos) {
@@ -202,36 +211,29 @@ public class ServerPlayerInteractionManager {
             return false;
         }
 
-        if (this.gameMode.restrictsWorldModification()) {
-            if (this.gameMode == GameMode.SPECTATOR) {
-                return false;
-            }
-
-            if (!this.player.canModifyWorld()) {
-                ItemStack itemStack = this.player.getItemInMainHand();
-                if (itemStack.isEmpty()) {
-                    return false;
-                }
-
-                BlockPointer blockPointer = new BlockPointer(this.world, blockPos, false);
-                if (!itemStack.hasMineBlockOverride(this.world.getTagManager(), blockPointer)) {
-                    return false;
-                }
-            }
+        if (this.player.m_05915060(this.world, blockPos, this.gameMode)) {
+            return false;
         }
 
-        boolean bl = this.mineBlock(blockPos);
-        if (!this.isCreative()) {
-            ItemStack itemStack2 = this.player.getItemInMainHand();
-            boolean bl2 = this.player.canMineBlock(blockState);
-            itemStack2.mineBlock(this.world, blockState, blockPos, this.player);
-            if (bl && bl2) {
-                ItemStack itemStack3 = itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2.copy();
-                blockState.getBlock().afterMinedByPlayer(this.world, this.player, blockPos, blockState, blockEntity, itemStack3);
-            }
+        block.beforeMinedByPlayer(this.world, blockPos, blockState, this.player);
+        boolean bl = this.world.removeBlock(blockPos, false);
+        if (bl) {
+            block.onBroken(this.world, blockPos, blockState);
         }
 
-        return bl;
+        if (this.isCreative()) {
+            return true;
+        }
+
+        ItemStack itemStack = this.player.getItemInMainHand();
+        boolean bl2 = this.player.canMineBlock(blockState);
+        itemStack.mineBlock(this.world, blockState, blockPos, this.player);
+        if (bl && bl2) {
+            ItemStack itemStack2 = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
+            block.afterMinedByPlayer(this.world, this.player, blockPos, blockState, blockEntity, itemStack2);
+        }
+
+        return true;
     }
 
     public InteractionResult useItem(PlayerEntity playerEntity, World world, ItemStack itemStack, InteractionHand interactionHand) {

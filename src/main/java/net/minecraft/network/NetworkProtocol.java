@@ -144,6 +144,7 @@ import net.minecraft.unmapped.C_06708326;
 import net.minecraft.unmapped.C_08834914;
 import net.minecraft.unmapped.C_20420733;
 import net.minecraft.unmapped.C_24077952;
+import net.minecraft.unmapped.C_36919255;
 import net.minecraft.unmapped.C_42092314;
 import net.minecraft.unmapped.C_58202347;
 import net.minecraft.unmapped.C_64420968;
@@ -251,6 +252,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, EntityStatusEffectS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, RecipesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, TagsS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, C_36919255.class);
             this.register(PacketFlow.SERVERBOUND, AcceptTeleportC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, QueryBlockEntityNbtC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, C_42092314.class);

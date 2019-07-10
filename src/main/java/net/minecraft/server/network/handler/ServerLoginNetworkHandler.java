@@ -69,6 +69,11 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler {
         }
     }
 
+    @Override
+    public Connection getConnection() {
+        return this.connection;
+    }
+
     public void disconnect(Text text) {
         try {
             LOGGER.info("Disconnecting {}: {}", this.getConnectionInfo(), text.getString());

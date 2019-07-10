@@ -155,6 +155,11 @@ public class MultiplayerServerListPinger {
                         MultiplayerServerListPinger.this.ping(serverListEntry);
                     }
                 }
+
+                @Override
+                public Connection getConnection() {
+                    return connection;
+                }
             }
         );
 

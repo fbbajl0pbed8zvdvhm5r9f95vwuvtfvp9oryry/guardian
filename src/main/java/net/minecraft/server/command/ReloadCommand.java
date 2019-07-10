@@ -8,7 +8,7 @@ import net.minecraft.text.TranslatableText;
 public class ReloadCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
-            CommandManager.literal("reload").requires(commandSourceStack -> commandSourceStack.hasPermissions(3)).executes(commandContext -> {
+            CommandManager.literal("reload").requires(commandSourceStack -> commandSourceStack.hasPermissions(2)).executes(commandContext -> {
                 commandContext.getSource().sendSuccess(new TranslatableText("commands.reload.success"), true);
                 commandContext.getSource().getServer().reloadResources();
                 return 0;

@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.control;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ai.pathing.NodeEvaluator;
@@ -7,6 +8,7 @@ import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -102,9 +104,13 @@ public class MovementControl {
             this.mob.setSpeed((float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get()));
             BlockPos blockPos = new BlockPos(this.mob);
             BlockState blockState = this.mob.world.getBlockState(blockPos);
+            Block block = blockState.getBlock();
             VoxelShape voxelShape = blockState.getCollisionShape(this.mob.world, blockPos);
             if (o > this.mob.stepHeight && d * d + e * e < Math.max(1.0F, this.mob.m_64705399())
-                || !voxelShape.isEmpty() && this.mob.y < voxelShape.max(Direction.Axis.Y) + blockPos.getY()) {
+                || !voxelShape.isEmpty()
+                    && this.mob.y < voxelShape.max(Direction.Axis.Y) + blockPos.getY()
+                    && !block.is(BlockTags.DOORS)
+                    && !block.is(BlockTags.FENCES)) {
                 this.mob.getJumpControl().setActive();
                 this.operation = MovementControl.Operation.JUMPING;
             }

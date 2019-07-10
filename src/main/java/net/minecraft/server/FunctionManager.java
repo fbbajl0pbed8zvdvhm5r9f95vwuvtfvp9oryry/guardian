@@ -188,7 +188,9 @@ public class FunctionManager implements C_75610005 {
     }
 
     public CommandSourceStack m_90242354() {
-        return new CommandSourceStack(CommandSource.f_36556011, Vec3d.ZERO, Vec2f.ZERO, null, 4, "", new LiteralText(""), this.server, null);
+        return new CommandSourceStack(
+            CommandSource.f_36556011, Vec3d.ZERO, Vec2f.ZERO, null, this.server.m_80724457(), "", new LiteralText(""), this.server, null
+        );
     }
 
     public TagCollection<CommandFunction> getFunctionTags() {

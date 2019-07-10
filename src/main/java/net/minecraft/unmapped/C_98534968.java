@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import java.util.Objects;
 import java.util.Optional;
@@ -50,6 +51,9 @@ public class C_98534968 extends C_87953623<LivingEntity> {
     @Override
     protected void m_71030287(ServerWorld serverWorld, LivingEntity livingEntity, long l) {
         if (l > this.f_19856225) {
+            livingEntity.m_14073201()
+                .m_82945195(C_72847347.OPENED_DOORS)
+                .ifPresent(set -> C_19178216.m_43734274(serverWorld, ImmutableList.of(), 0, livingEntity, livingEntity.m_14073201()));
             livingEntity.startSleeping(livingEntity.m_14073201().m_82945195(C_72847347.HOME).get().m_98408279());
         }
     }

@@ -2,6 +2,7 @@ package net.minecraft.server;
 
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
@@ -67,24 +68,12 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     }
 
     @Override
-    public void startMiningBlock(BlockPos blockPos, Direction direction) {
+    public void startMiningBlock(BlockPos blockPos, PlayerHandActionC2SPacket.Action action, Direction direction, int i) {
         if (this.demoEnded) {
             this.sendDemoReminder();
         } else {
-            super.startMiningBlock(blockPos, direction);
+            super.startMiningBlock(blockPos, action, direction, i);
         }
-    }
-
-    @Override
-    public void finishMiningBlock(BlockPos blockPos) {
-        if (!this.demoEnded) {
-            super.finishMiningBlock(blockPos);
-        }
-    }
-
-    @Override
-    public boolean tryMineBlock(BlockPos blockPos) {
-        return this.demoEnded ? false : super.tryMineBlock(blockPos);
     }
 
     @Override

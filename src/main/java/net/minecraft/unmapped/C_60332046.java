@@ -793,7 +793,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
 
     void m_59659283(ServerPlayerEntity serverPlayerEntity, boolean bl) {
         boolean bl2 = this.m_53230987(serverPlayerEntity);
-        boolean bl3 = this.f_42345225.m_09273060(serverPlayerEntity);
+        boolean bl3 = this.f_42345225.m_10564652(serverPlayerEntity);
         int i = MathHelper.floor(serverPlayerEntity.x) >> 4;
         int j = MathHelper.floor(serverPlayerEntity.z) >> 4;
         if (bl) {

@@ -9,8 +9,11 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.unmapped.C_58640458;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
@@ -98,7 +101,18 @@ public abstract class AbstractChunkGenerator<C extends BaseChunkGeneratorSetting
         long m = worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), k, l);
 
         for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
-            biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
+            try {
+                biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
+            } catch (Exception exception) {
+                CrashReport crashReport = CrashReport.of(exception, "Biome decoration");
+                crashReport.addCategory("Generation")
+                    .add("CenterX", i)
+                    .add("CenterZ", j)
+                    .add("Step", decoration)
+                    .add("Seed", m)
+                    .add("Biome", Registry.BIOME.getKey(biome));
+                throw new CrashException(crashReport);
+            }
         }
     }
 

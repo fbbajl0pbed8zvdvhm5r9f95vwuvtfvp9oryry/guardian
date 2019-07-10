@@ -146,9 +146,11 @@ public class FallingBlockEntity extends Entity {
                     if (blockState.getBlock() != Blocks.MOVING_BLOCK) {
                         this.remove();
                         if (!this.brokeAnvil) {
-                            if (bl2
-                                || blockState.canBeReplaced(new ShulkerBoxPlaceContext(this.world, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP))
-                                    && this.state.canSurvive(this.world, blockPos2)) {
+                            boolean bl3 = blockState.canBeReplaced(
+                                new ShulkerBoxPlaceContext(this.world, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP)
+                            );
+                            boolean bl4 = this.state.canSurvive(this.world, blockPos2);
+                            if (bl3 && bl4) {
                                 if (this.state.m_32529332(Properties.WATERLOGGED) && this.world.getFluidState(blockPos2).getFluid() == Fluids.WATER) {
                                     this.state = this.state.set(Properties.WATERLOGGED, true);
                                 }

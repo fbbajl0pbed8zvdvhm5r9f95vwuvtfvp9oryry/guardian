@@ -1,12 +1,13 @@
 package net.minecraft.client;
 
+import com.mojang.datafixers.util.Pair;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.CommandBlock;
 import net.minecraft.block.JigsawBlock;
 import net.minecraft.block.StructureBlock;
-import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.crafting.ClientRecipeBook;
@@ -34,6 +35,7 @@ import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.stat.PlayerStats;
+import net.minecraft.unmapped.C_51819416;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -45,9 +47,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientPlayerInteractionManager {
+    private static final Logger f_85803820 = LogManager.getLogger();
     private final Minecraft minecraft;
     private final ClientPlayNetworkHandler networkHandler;
     private BlockPos target = new BlockPos(-1, -1, -1);
@@ -57,6 +62,7 @@ public class ClientPlayerInteractionManager {
     private int miningCooldown;
     private boolean isMiningBlock;
     private GameMode gameMode = GameMode.SURVIVAL;
+    private final Object2ObjectLinkedOpenHashMap<Pair<BlockPos, PlayerHandActionC2SPacket.Action>, C_51819416> f_78955381 = new Object2ObjectLinkedOpenHashMap<>();
     private int selectedHotbarSlot;
 
     public ClientPlayerInteractionManager(Minecraft minecraft, ClientPlayNetworkHandler clientPlayNetworkHandler) {
@@ -86,22 +92,8 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean finishMiningBlock(BlockPos blockPos) {
-        if (this.gameMode.restrictsWorldModification()) {
-            if (this.gameMode == GameMode.SPECTATOR) {
-                return false;
-            }
-
-            if (!this.minecraft.player.canModifyWorld()) {
-                ItemStack itemStack = this.minecraft.player.getItemInMainHand();
-                if (itemStack.isEmpty()) {
-                    return false;
-                }
-
-                BlockPointer blockPointer = new BlockPointer(this.minecraft.world, blockPos, false);
-                if (!itemStack.hasMineBlockOverride(this.minecraft.world.getTagManager(), blockPointer)) {
-                    return false;
-                }
-            }
+        if (this.minecraft.player.m_05915060(this.minecraft.world, blockPos, this.gameMode)) {
+            return false;
         }
 
         World world = this.minecraft.world;
@@ -131,22 +123,8 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean startMiningBlock(BlockPos blockPos, Direction direction) {
-        if (this.gameMode.restrictsWorldModification()) {
-            if (this.gameMode == GameMode.SPECTATOR) {
-                return false;
-            }
-
-            if (!this.minecraft.player.canModifyWorld()) {
-                ItemStack itemStack = this.minecraft.player.getItemInMainHand();
-                if (itemStack.isEmpty()) {
-                    return false;
-                }
-
-                BlockPointer blockPointer = new BlockPointer(this.minecraft.world, blockPos, false);
-                if (!itemStack.hasMineBlockOverride(this.minecraft.world.getTagManager(), blockPointer)) {
-                    return false;
-                }
-            }
+        if (this.minecraft.player.m_05915060(this.minecraft.world, blockPos, this.gameMode)) {
+            return false;
         }
 
         if (!this.minecraft.world.getWorldBorder().contains(blockPos)) {
@@ -155,17 +133,17 @@ public class ClientPlayerInteractionManager {
 
         if (this.gameMode.isCreative()) {
             this.minecraft.getTutorial().onMineBlock(this.minecraft.world, blockPos, this.minecraft.world.getBlockState(blockPos), 1.0F);
-            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK, blockPos, direction));
+            this.m_84218003(PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK, blockPos, direction);
             instaMineBlock(this.minecraft, this, blockPos, direction);
             this.miningCooldown = 5;
         } else if (!this.isMiningBlock || !this.isMiningBlock(blockPos)) {
             if (this.isMiningBlock) {
-                this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.ABORT_DESTROY_BLOCK, this.target, direction));
+                this.m_84218003(PlayerHandActionC2SPacket.Action.ABORT_DESTROY_BLOCK, this.target, direction);
             }
 
             BlockState blockState = this.minecraft.world.getBlockState(blockPos);
             this.minecraft.getTutorial().onMineBlock(this.minecraft.world, blockPos, blockState, 0.0F);
-            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK, blockPos, direction));
+            this.m_84218003(PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK, blockPos, direction);
             boolean bl = !blockState.isAir();
             if (bl && this.miningProgress == 0.0F) {
                 blockState.startMining(this.minecraft.world, blockPos, this.minecraft.player);
@@ -189,7 +167,7 @@ public class ClientPlayerInteractionManager {
     public void stopMiningBlock() {
         if (this.isMiningBlock) {
             this.minecraft.getTutorial().onMineBlock(this.minecraft.world, this.target, this.minecraft.world.getBlockState(this.target), -1.0F);
-            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.ABORT_DESTROY_BLOCK, this.target, Direction.DOWN));
+            this.m_84218003(PlayerHandActionC2SPacket.Action.ABORT_DESTROY_BLOCK, this.target, Direction.DOWN);
             this.isMiningBlock = false;
             this.miningProgress = 0.0F;
             this.minecraft.world.updateBlockMiningProgress(this.minecraft.player.getNetworkId(), this.target, -1);
@@ -207,7 +185,7 @@ public class ClientPlayerInteractionManager {
         if (this.gameMode.isCreative() && this.minecraft.world.getWorldBorder().contains(blockPos)) {
             this.miningCooldown = 5;
             this.minecraft.getTutorial().onMineBlock(this.minecraft.world, blockPos, this.minecraft.world.getBlockState(blockPos), 1.0F);
-            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK, blockPos, direction));
+            this.m_84218003(PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK, blockPos, direction);
             instaMineBlock(this.minecraft, this, blockPos, direction);
             return true;
         }
@@ -235,7 +213,7 @@ public class ClientPlayerInteractionManager {
             this.minecraft.getTutorial().onMineBlock(this.minecraft.world, blockPos, blockState, MathHelper.clamp(this.miningProgress, 0.0F, 1.0F));
             if (this.miningProgress >= 1.0F) {
                 this.isMiningBlock = false;
-                this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.STOP_DESTROY_BLOCK, blockPos, direction));
+                this.m_84218003(PlayerHandActionC2SPacket.Action.STOP_DESTROY_BLOCK, blockPos, direction);
                 this.finishMiningBlock(blockPos);
                 this.miningProgress = 0.0F;
                 this.miningSoundTimer = 0.0F;
@@ -438,6 +416,30 @@ public class ClientPlayerInteractionManager {
 
     public void pickItem(int i) {
         this.networkHandler.sendPacket(new PickItemC2SPacket(i));
+    }
+
+    private void m_84218003(PlayerHandActionC2SPacket.Action action, BlockPos blockPos, Direction direction) {
+        LocalClientPlayerEntity localClientPlayerEntity = this.minecraft.player;
+        this.f_78955381
+            .put(Pair.of(blockPos, action), new C_51819416(localClientPlayerEntity.m_91583273(), localClientPlayerEntity.pitch, localClientPlayerEntity.yaw));
+        this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(action, blockPos, direction));
+    }
+
+    public void m_43434596(ClientWorld clientWorld, BlockPos blockPos, BlockState blockState, PlayerHandActionC2SPacket.Action action, boolean bl) {
+        C_51819416 c_51819416 = this.f_78955381.remove(Pair.of(blockPos, action));
+        if (c_51819416 == null || !bl || action != PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK && clientWorld.getBlockState(blockPos) != blockState) {
+            clientWorld.setBlockStateFromPacket(blockPos, blockState);
+            if (c_51819416 != null) {
+                Vec3d vec3d = c_51819416.m_90456232();
+                this.minecraft.player.updatePositionAndAngles(vec3d.x, vec3d.y, vec3d.z, c_51819416.m_94525333(), c_51819416.m_41083670());
+            }
+        }
+
+        while (this.f_78955381.size() >= 50) {
+            Pair<BlockPos, PlayerHandActionC2SPacket.Action> pair = this.f_78955381.firstKey();
+            this.f_78955381.removeFirst();
+            f_85803820.error("Too many unacked block actions, dropping " + pair);
+        }
     }
 }
 

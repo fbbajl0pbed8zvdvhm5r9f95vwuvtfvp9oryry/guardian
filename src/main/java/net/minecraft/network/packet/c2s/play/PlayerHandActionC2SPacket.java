@@ -20,7 +20,7 @@ public class PlayerHandActionC2SPacket implements Packet<ServerPlayPacketHandler
     @Environment(EnvType.CLIENT)
     public PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action action, BlockPos blockPos, Direction direction) {
         this.action = action;
-        this.pos = blockPos;
+        this.pos = blockPos.immutable();
         this.face = direction;
     }
 

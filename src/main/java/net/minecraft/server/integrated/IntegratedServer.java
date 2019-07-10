@@ -296,6 +296,11 @@ public class IntegratedServer extends MinecraftServer {
         return 2;
     }
 
+    @Override
+    public int m_80724457() {
+        return 2;
+    }
+
     public void setLocalPlayerUuid(UUID uUID) {
         this.localPlayerUuid = uUID;
     }
