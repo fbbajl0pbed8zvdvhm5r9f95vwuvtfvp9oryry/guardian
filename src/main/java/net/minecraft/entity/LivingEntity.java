@@ -2687,7 +2687,7 @@ public abstract class LivingEntity extends Entity {
         return this.field_6239;
     }
 
-    public boolean method_6086() {
+    public boolean isAffectedBySplashPotions() {
         return true;
     }
 

@@ -458,7 +458,7 @@ public class ServerWorld extends World {
                             blockState.onRandomTick(this, blockPos4, this.random);
                         }
 
-                        FluidState fluidState = chunkSection.getFluidState(blockPos4.getX() - j, blockPos4.getY() - l, blockPos4.getZ() - k);
+                        FluidState fluidState = blockState.getFluidState();
                         if (fluidState.hasRandomTicks()) {
                             fluidState.onRandomTick(this, blockPos4, this.random);
                         }
