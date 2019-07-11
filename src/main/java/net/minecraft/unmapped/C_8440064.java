@@ -28,5 +28,9 @@ public interface C_8440064 {
     }
 
     String m_0734266();
+
+    static String m_8454210(String string) {
+        return string.replace('\u001e', '.');
+    }
 }
 

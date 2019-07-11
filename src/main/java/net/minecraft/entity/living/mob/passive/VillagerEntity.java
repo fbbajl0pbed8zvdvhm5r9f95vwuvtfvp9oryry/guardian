@@ -104,6 +104,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     private int f_5691135;
     private long f_2179112;
     private int f_8078774;
+    private long f_1111176;
     private static final ImmutableList<C_9625670<?>> f_4269743 = ImmutableList.of(
         C_9625670.f_7187062,
         C_9625670.f_0201124,
@@ -349,8 +350,9 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     }
 
     public void m_6377127() {
+        this.m_8888878();
+
         for (TradeOffer tradeOffer : this.getOffers()) {
-            tradeOffer.m_0791875();
             tradeOffer.m_2240940();
         }
 
@@ -377,11 +379,35 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     }
 
     public boolean m_7087546() {
-        if (this.world.getTime() > this.f_2179112 + 12000L) {
+        long l = this.f_2179112 + 12000L;
+        boolean bl = this.world.getTime() > l;
+        long m = this.world.getTimeOfDay();
+        if (this.f_1111176 > 0L) {
+            long n = this.f_1111176 / 24000L;
+            long o = m / 24000L;
+            bl |= o > n;
+        }
+
+        this.f_1111176 = m;
+        if (bl) {
             this.m_0774498();
         }
 
         return this.m_7114195() && this.m_1752445();
+    }
+
+    private void m_4159227() {
+        int i = 2 - this.f_8078774;
+
+        for (int j = 0; j < i; j++) {
+            this.m_8888878();
+        }
+    }
+
+    private void m_8888878() {
+        for (TradeOffer tradeOffer : this.getOffers()) {
+            tradeOffer.m_0791875();
+        }
     }
 
     private void m_2513949(PlayerEntity playerEntity) {
@@ -907,6 +933,7 @@ public class VillagerEntity extends C_3178861 implements C_6360047, C_5665176 {
     }
 
     private void m_0774498() {
+        this.m_4159227();
         this.f_8078774 = 0;
     }
 

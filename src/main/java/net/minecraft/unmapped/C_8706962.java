@@ -46,13 +46,13 @@ public class C_8706962 implements C_8440064 {
         long n = this.f_8434054.getOrDefault(string, 0L);
         List<C_0774272> list = Lists.newArrayList();
         if (!string.isEmpty()) {
-            string = string + ".";
+            string = string + '\u001e';
         }
 
         long o = 0L;
 
         for (String string3 : this.f_7826224.keySet()) {
-            if (string3.length() > string.length() && string3.startsWith(string) && string3.indexOf(".", string.length() + 1) < 0) {
+            if (string3.length() > string.length() && string3.startsWith(string) && string3.indexOf(30, string.length() + 1) < 0) {
                 o += this.f_7826224.get(string3);
             }
         }
@@ -70,7 +70,7 @@ public class C_8706962 implements C_8440064 {
         set.addAll(this.f_8434054.keySet());
 
         for (String string4 : set) {
-            if (string4.length() > string.length() && string4.startsWith(string) && string4.indexOf(".", string.length() + 1) < 0) {
+            if (string4.length() > string.length() && string4.startsWith(string) && string4.indexOf(30, string.length() + 1) < 0) {
                 long p = this.f_7826224.getOrDefault(string4, 0L);
                 double d = p * 100.0 / o;
                 double e = p * 100.0 / l;
@@ -181,7 +181,7 @@ public class C_8706962 implements C_8440064 {
                     .append("%\n");
                 if (!"unspecified".equals(c_0774272.f_5852321)) {
                     try {
-                        this.m_3994933(i + 1, string + "." + c_0774272.f_5852321, stringBuilder);
+                        this.m_3994933(i + 1, string + '\u001e' + c_0774272.f_5852321, stringBuilder);
                     } catch (Exception exception) {
                         stringBuilder.append("[[ EXCEPTION ").append(exception).append(" ]]");
                     }

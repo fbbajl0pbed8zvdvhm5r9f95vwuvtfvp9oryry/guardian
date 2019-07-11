@@ -53,6 +53,10 @@ public class TradeOffer {
     }
 
     public TradeOffer(ItemStack itemStack, ItemStack itemStack2, ItemStack itemStack3, int i, int j, int k, float f) {
+        this(itemStack, itemStack2, itemStack3, i, j, k, f, 0);
+    }
+
+    public TradeOffer(ItemStack itemStack, ItemStack itemStack2, ItemStack itemStack3, int i, int j, int k, float f, int l) {
         this.primaryPayment = itemStack;
         this.secondaryPayment = itemStack2;
         this.result = itemStack3;
@@ -60,6 +64,7 @@ public class TradeOffer {
         this.maxUses = j;
         this.f_6226296 = k;
         this.f_5464698 = f;
+        this.f_7884953 = l;
     }
 
     public ItemStack getPrimaryPayment() {
@@ -104,6 +109,10 @@ public class TradeOffer {
 
     public void use() {
         this.uses++;
+    }
+
+    public int m_0401542() {
+        return this.f_7884953;
     }
 
     public void increaseMaxUses(int i) {

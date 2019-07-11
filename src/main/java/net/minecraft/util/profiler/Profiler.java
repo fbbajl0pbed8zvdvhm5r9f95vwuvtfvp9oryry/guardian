@@ -57,7 +57,10 @@ public class Profiler implements C_7843277 {
             this.pop();
             this.isProfiling = false;
             if (!this.currentLocation.isEmpty()) {
-                LOGGER.error("Profiler tick ended before path was fully popped (remainder: '{}'). Mismatched push/pop?", this.currentLocation);
+                LOGGER.error(
+                    "Profiler tick ended before path was fully popped (remainder: '{}'). Mismatched push/pop?",
+                    new org.apache.logging.log4j.util.Supplier[]{() -> C_8440064.m_8454210(this.currentLocation)}
+                );
             }
         }
     }
@@ -68,7 +71,7 @@ public class Profiler implements C_7843277 {
             LOGGER.error("Cannot push '{}' to profiler if profiler tick hasn't started - missing startTick()?", string);
         } else {
             if (!this.currentLocation.isEmpty()) {
-                this.currentLocation = this.currentLocation + ".";
+                this.currentLocation = this.currentLocation + '\u001e';
             }
 
             this.currentLocation = this.currentLocation + string;
@@ -96,7 +99,7 @@ public class Profiler implements C_7843277 {
             this.timesByLocation.put(this.currentLocation, this.timesByLocation.getLong(this.currentLocation) + n);
             this.f_1399097.put(this.currentLocation, this.f_1399097.getLong(this.currentLocation) + 1L);
             if (n > TIME_THRESHOLD) {
-                LOGGER.warn("Something's taking too long! '{}' took aprox {} ms", this.currentLocation, n / 1000000.0);
+                LOGGER.warn("Something's taking too long! '{}' took aprox {} ms", () -> C_8440064.m_8454210(this.currentLocation), () -> n / 1000000.0);
             }
 
             this.currentLocation = this.locations.isEmpty() ? "" : this.locations.get(this.locations.size() - 1);
