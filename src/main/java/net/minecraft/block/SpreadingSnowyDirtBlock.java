@@ -35,7 +35,7 @@ public abstract class SpreadingSnowyDirtBlock extends PodzolBlock {
         if (!world.isClient) {
             if (!canBeGrass(blockState, world, blockPos)) {
                 world.setBlockState(blockPos, Blocks.DIRT.defaultState());
-            } else if (world.getRawBrightness(blockPos.up()) >= 4) {
+            } else {
                 if (world.getRawBrightness(blockPos.up()) >= 9) {
                     BlockState blockState2 = this.defaultState();
 

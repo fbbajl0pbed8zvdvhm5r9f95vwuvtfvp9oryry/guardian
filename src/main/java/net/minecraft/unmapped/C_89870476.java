@@ -33,25 +33,47 @@ public class C_89870476 extends C_87953623<VillagerEntity> {
         this.f_36552616 = k;
     }
 
+    private void m_87744342(VillagerEntity villagerEntity, long l) {
+        C_51222497<?> c_51222497 = villagerEntity.m_14073201();
+        villagerEntity.m_68296443(this.f_51917923);
+        c_51222497.m_23697047(this.f_51917923);
+        c_51222497.m_67864849(C_72847347.CANT_REACH_WALK_TARGET_SINCE, l);
+    }
+
     protected void m_85237502(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         C_51222497<?> c_51222497 = villagerEntity.m_14073201();
-        c_51222497.m_82945195(this.f_51917923).ifPresent(c_64984079 -> {
-            if (this.m_79790481(serverWorld, villagerEntity)) {
-                villagerEntity.m_68296443(this.f_51917923);
-                c_51222497.m_23697047(this.f_51917923);
-                c_51222497.m_67864849(C_72847347.CANT_REACH_WALK_TARGET_SINCE, l);
-            } else if (this.m_49081134(serverWorld, villagerEntity, c_64984079)) {
-                Vec3d vec3d = null;
+        c_51222497.m_82945195(this.f_51917923)
+            .ifPresent(
+                c_64984079 -> {
+                    if (this.m_79790481(serverWorld, villagerEntity)) {
+                        this.m_87744342(villagerEntity, l);
+                    } else if (this.m_49081134(serverWorld, villagerEntity, c_64984079)) {
+                        Vec3d vec3d = null;
+                        int i = 0;
+                        int j = 1000;
 
-                while (vec3d == null || this.m_49081134(serverWorld, villagerEntity, C_64984079.m_49106864(villagerEntity.dimension, new BlockPos(vec3d)))) {
-                    vec3d = TargetFinder.getTargetAwayFromPosition(villagerEntity, 15, 7, new Vec3d(c_64984079.m_98408279()));
+                        while (
+                            i < 1000
+                                && (
+                                    vec3d == null
+                                        || this.m_49081134(serverWorld, villagerEntity, C_64984079.m_49106864(villagerEntity.dimension, new BlockPos(vec3d)))
+                                )
+                        ) {
+                            vec3d = TargetFinder.getTargetAwayFromPosition(villagerEntity, 15, 7, new Vec3d(c_64984079.m_98408279()));
+                            i++;
+                        }
+
+                        if (i == 1000) {
+                            this.m_87744342(villagerEntity, l);
+                            return;
+                        }
+
+                        c_51222497.m_67864849(C_72847347.WALK_TARGET, new C_13556111(vec3d, this.f_90319153, this.f_34077609));
+                    } else if (!this.m_40189327(serverWorld, villagerEntity, c_64984079)) {
+                        c_51222497.m_67864849(C_72847347.WALK_TARGET, new C_13556111(c_64984079.m_98408279(), this.f_90319153, this.f_34077609));
+                    }
                 }
-
-                c_51222497.m_67864849(C_72847347.WALK_TARGET, new C_13556111(vec3d, this.f_90319153, this.f_34077609));
-            } else if (!this.m_40189327(serverWorld, villagerEntity, c_64984079)) {
-                c_51222497.m_67864849(C_72847347.WALK_TARGET, new C_13556111(c_64984079.m_98408279(), this.f_90319153, this.f_34077609));
-            }
-        });
+            );
     }
 
     private boolean m_79790481(ServerWorld serverWorld, VillagerEntity villagerEntity) {

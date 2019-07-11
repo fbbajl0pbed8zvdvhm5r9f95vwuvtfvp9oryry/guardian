@@ -55,6 +55,7 @@ public class TradeOffers extends ArrayList<TradeOffer> {
             packetByteBuf.writeInt(tradeOffer.m_38277586());
             packetByteBuf.writeInt(tradeOffer.m_38016539());
             packetByteBuf.writeFloat(tradeOffer.m_95281353());
+            packetByteBuf.writeInt(tradeOffer.m_36271262());
         }
     }
 
@@ -76,7 +77,8 @@ public class TradeOffers extends ArrayList<TradeOffer> {
             int m = packetByteBuf.readInt();
             int n = packetByteBuf.readInt();
             float f = packetByteBuf.readFloat();
-            TradeOffer tradeOffer = new TradeOffer(itemStack, itemStack3, itemStack2, k, l, m, f);
+            int o = packetByteBuf.readInt();
+            TradeOffer tradeOffer = new TradeOffer(itemStack, itemStack3, itemStack2, k, l, m, f, o);
             if (bl) {
                 tradeOffer.clearUses();
             }

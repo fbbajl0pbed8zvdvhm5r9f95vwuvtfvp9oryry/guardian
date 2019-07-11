@@ -29,6 +29,16 @@ public class DirectConnectScreen extends Screen {
     }
 
     @Override
+    public boolean keyPressed(int i, int j, int k) {
+        if (this.m_47978329() != this.serverField || i != 257 && i != 335) {
+            return super.keyPressed(i, j, k);
+        }
+
+        this.m_93307596();
+        return true;
+    }
+
+    @Override
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.f_57492814 = this.addButton(
