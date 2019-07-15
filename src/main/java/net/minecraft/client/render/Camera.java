@@ -56,8 +56,6 @@ public class Camera {
             Direction direction = ((LivingEntity)entity).m_2490600();
             this.m_3704627(direction != null ? direction.getRotation() - 180.0F : 0.0F, 0.0F);
             this.m_0175504(0.0, 0.3, 0.0);
-        } else {
-            this.m_0175504(-0.05F, 0.0, 0.0);
         }
 
         GlStateManager.rotatef(this.f_9069983, 1.0F, 0.0F, 0.0F);

@@ -75,6 +75,10 @@ public class ChunkHolder {
         return completableFuture == null ? f_8524750 : completableFuture;
     }
 
+    public CompletableFuture<Either<ChunkAccess, ChunkHolder.C_7867660>> m_4715833(ChunkStatus chunkStatus) {
+        return m_6605507(this.f_6764509).isAtLeast(chunkStatus) ? this.m_3248288(chunkStatus) : f_8524750;
+    }
+
     public CompletableFuture<Either<WorldChunk, ChunkHolder.C_7867660>> m_5038132() {
         return this.f_9142248;
     }

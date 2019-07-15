@@ -79,6 +79,7 @@ import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
@@ -278,6 +279,7 @@ import net.minecraft.unmapped.C_9202718;
 import net.minecraft.unmapped.C_9625057;
 import net.minecraft.unmapped.C_9856223;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.IPosition;
 import net.minecraft.util.math.MathHelper;
@@ -778,11 +780,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(forgetWorldChunkS2CPacket, this, this.minecraft);
         int i = forgetWorldChunkS2CPacket.getChunkX();
         int j = forgetWorldChunkS2CPacket.getChunkZ();
-        this.world.getChunkSource().unloadChunk(i, j);
+        ClientChunkCache clientChunkCache = this.world.getChunkSource();
+        clientChunkCache.unloadChunk(i, j);
+        C_5079592 c_5079592 = clientChunkCache.m_4366730();
 
         for (int k = 0; k < 16; k++) {
             this.world.m_0936974(i, k, j);
+            c_5079592.m_3567210(SectionPos.of(i, k, j), true);
         }
+
+        c_5079592.m_0306347(new ChunkPos(i, j), false);
     }
 
     @Override

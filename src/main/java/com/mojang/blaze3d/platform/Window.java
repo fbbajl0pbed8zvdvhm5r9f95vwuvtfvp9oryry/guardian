@@ -424,9 +424,7 @@ public final class Window implements AutoCloseable {
     }
 
     public void m_4304206(boolean bl) {
-        if (InputConstants.m_1448685()) {
-            GLFW.glfwSetInputMode(this.window, 208901, bl ? 1 : 0);
-        }
+        InputConstants.m_0771913(this.window, bl);
     }
 }
 

@@ -23,6 +23,10 @@ public interface EntityView {
 
     <T extends Entity> List<T> m_1263396(Class<? extends T> class_, Box box, @Nullable Predicate<? super T> predicate);
 
+    default <T extends Entity> List<T> m_7956022(Class<? extends T> class_, Box box, @Nullable Predicate<? super T> predicate) {
+        return this.m_1263396(class_, box, predicate);
+    }
+
     List<? extends PlayerEntity> m_2450655();
 
     default List<Entity> getEntities(@Nullable Entity entity, Box box) {
@@ -40,6 +44,10 @@ public interface EntityView {
 
     default <T extends Entity> List<T> m_8025410(Class<? extends T> class_, Box box) {
         return this.m_1263396(class_, box, EntityFilter.NOT_SPECTATOR);
+    }
+
+    default <T extends Entity> List<T> m_1512148(Class<? extends T> class_, Box box) {
+        return this.m_7956022(class_, box, EntityFilter.NOT_SPECTATOR);
     }
 
     default Stream<VoxelShape> m_8918388(@Nullable Entity entity, Box box, Set<Entity> set) {
@@ -134,10 +142,17 @@ public interface EntityView {
     }
 
     @Nullable
-    default <T extends LivingEntity> T m_0229661(
+    default <T extends LivingEntity> T m_2529724(
         Class<? extends T> class_, C_8688443 c_8688443, @Nullable LivingEntity livingEntity, double d, double e, double f, Box box
     ) {
         return this.m_7730881(this.m_1263396(class_, box, null), c_8688443, livingEntity, d, e, f);
+    }
+
+    @Nullable
+    default <T extends LivingEntity> T m_6596905(
+        Class<? extends T> class_, C_8688443 c_8688443, @Nullable LivingEntity livingEntity, double d, double e, double f, Box box
+    ) {
+        return this.m_7730881(this.m_7956022(class_, box, null), c_8688443, livingEntity, d, e, f);
     }
 
     @Nullable

@@ -51,7 +51,7 @@ public abstract class C_1166271 {
 
     protected C_1166271(Executor executor, Executor executor2) {
         C_6600273<Runnable> c_6600273 = C_6600273.m_8092147("player ticket throttler", executor2::execute);
-        C_5409725 c_5409725 = new C_5409725(ImmutableList.of(c_6600273), executor, 15);
+        C_5409725 c_5409725 = new C_5409725(ImmutableList.of(c_6600273), executor, 4);
         this.f_3354077 = c_5409725;
         this.f_3105043 = c_5409725.m_0163845(c_6600273, true);
         this.f_3293377 = c_5409725.m_4668090(c_6600273);
@@ -378,7 +378,13 @@ public abstract class C_1166271 {
                     int i = this.f_9311497.get(l);
                     int j = this.m_3448744(l);
                     if (i != j) {
-                        C_1166271.this.f_3354077.m_4439678(new ChunkPos(l), () -> this.f_9311497.get(l), j, ix -> this.f_9311497.put(l, ix));
+                        C_1166271.this.f_3354077.m_4439678(new ChunkPos(l), () -> this.f_9311497.get(l), j, ix -> {
+                            if (ix >= this.f_9311497.defaultReturnValue()) {
+                                this.f_9311497.remove(l);
+                            } else {
+                                this.f_9311497.put(l, ix);
+                            }
+                        });
                         this.m_0286217(l, j, this.m_6340369(i), this.m_6340369(j));
                     }
                 }
