@@ -136,7 +136,7 @@ public class SplashScreen extends Overlay {
             DefaultResourcePack defaultResourcePack = minecraftClient.getResourcePackDownloader().getPack();
 
             try (InputStream inputStream = defaultResourcePack.open(ResourceType.CLIENT_RESOURCES, SplashScreen.LOGO)) {
-                return new ResourceTexture.TextureData(null, NativeImage.fromInputStream(inputStream));
+                return new ResourceTexture.TextureData(null, NativeImage.read(inputStream));
             } catch (IOException iOException) {
                 return new ResourceTexture.TextureData(iOException);
             }

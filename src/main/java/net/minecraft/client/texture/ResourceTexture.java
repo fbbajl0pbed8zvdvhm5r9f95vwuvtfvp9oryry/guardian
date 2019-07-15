@@ -64,7 +64,7 @@ public class ResourceTexture extends AbstractTexture {
 
         public static ResourceTexture.TextureData load(ResourceManager resourceManager, Identifier identifier) {
             try (Resource resource = resourceManager.getResource(identifier)) {
-                NativeImage nativeImage = NativeImage.fromInputStream(resource.getInputStream());
+                NativeImage nativeImage = NativeImage.read(resource.getInputStream());
                 TextureResourceMetadata textureResourceMetadata = null;
 
                 try {

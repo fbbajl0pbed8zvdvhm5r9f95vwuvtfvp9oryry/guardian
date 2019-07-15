@@ -35,7 +35,7 @@ public class ClientResourcePackContainer extends ResourcePackContainer {
         NativeImage nativeImage = null;
 
         try (InputStream inputStream = resourcePack.openRoot("pack.png")) {
-            nativeImage = NativeImage.fromInputStream(inputStream);
+            nativeImage = NativeImage.read(inputStream);
         } catch (IOException | IllegalArgumentException var21) {
         }
 

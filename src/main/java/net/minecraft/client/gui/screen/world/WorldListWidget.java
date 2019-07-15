@@ -412,7 +412,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             boolean bl = this.iconFile != null && this.iconFile.isFile();
             if (bl) {
                 try (InputStream inputStream = new FileInputStream(this.iconFile)) {
-                    NativeImage nativeImage = NativeImage.fromInputStream(inputStream);
+                    NativeImage nativeImage = NativeImage.read(inputStream);
                     Validate.validState(nativeImage.getWidth() == 64, "Must be 64 pixels wide");
                     Validate.validState(nativeImage.getHeight() == 64, "Must be 64 pixels high");
                     NativeImageBackedTexture nativeImageBackedTexture = new NativeImageBackedTexture(nativeImage);

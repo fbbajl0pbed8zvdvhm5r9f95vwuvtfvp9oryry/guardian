@@ -28,7 +28,7 @@ public class IronGolemLookGoal extends Goal {
 
         this.targetVillager = this.golem
             .world
-            .getClosestEntity(
+            .method_21726(
                 VillagerEntity.class,
                 CLOSE_VILLAGER_PREDICATE,
                 this.golem,

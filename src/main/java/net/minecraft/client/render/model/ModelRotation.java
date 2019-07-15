@@ -6,10 +6,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.util.math.Quaternion;
 import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Quaternion;
 
 @Environment(EnvType.CLIENT)
 public enum ModelRotation implements ModelBakeSettings {
@@ -45,7 +45,7 @@ public enum ModelRotation implements ModelBakeSettings {
     ModelRotation(int i, int j) {
         this.index = getIndex(i, j);
         Quaternion quaternion = new Quaternion(new Vector3f(0.0F, 1.0F, 0.0F), -j, true);
-        quaternion.method_4925(new Quaternion(new Vector3f(1.0F, 0.0F, 0.0F), -i, true));
+        quaternion.copyFrom(new Quaternion(new Vector3f(1.0F, 0.0F, 0.0F), -i, true));
         this.quaternion = quaternion;
         this.xRotations = MathHelper.abs(i / 90);
         this.yRotations = MathHelper.abs(j / 90);

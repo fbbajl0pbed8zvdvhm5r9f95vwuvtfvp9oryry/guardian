@@ -31,7 +31,7 @@ public class BannerTexture extends AbstractTexture {
     public void load(ResourceManager resourceManager) throws IOException {
         try (
             Resource resource = resourceManager.getResource(this.filename);
-            NativeImage nativeImage = NativeImage.fromInputStream(resource.getInputStream());
+            NativeImage nativeImage = NativeImage.read(resource.getInputStream());
             NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth(), nativeImage.getHeight(), false);
         ) {
             nativeImage2.copyFrom(nativeImage);
@@ -41,7 +41,7 @@ public class BannerTexture extends AbstractTexture {
                 if (string != null) {
                     try (
                         Resource resource2 = resourceManager.getResource(new Identifier(string));
-                        NativeImage nativeImage3 = NativeImage.fromInputStream(resource2.getInputStream());
+                        NativeImage nativeImage3 = NativeImage.read(resource2.getInputStream());
                     ) {
                         int j = this.dyes.get(i).getColorSwapped();
                         if (nativeImage3.getWidth() == nativeImage2.getWidth() && nativeImage3.getHeight() == nativeImage2.getHeight()) {
