@@ -28,7 +28,7 @@ public class IronGolemLookGoal extends Goal {
 
         this.villager = this.golem
             .world
-            .m_51778944(VillagerEntity.class, f_75011960, this.golem, this.golem.x, this.golem.y, this.golem.z, this.golem.getShape().grown(6.0, 2.0, 6.0));
+            .m_06295903(VillagerEntity.class, f_75011960, this.golem, this.golem.x, this.golem.y, this.golem.z, this.golem.getShape().grown(6.0, 2.0, 6.0));
         return this.villager != null;
     }
 

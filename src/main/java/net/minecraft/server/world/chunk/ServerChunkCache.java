@@ -110,6 +110,18 @@ public class ServerChunkCache extends ChunkSource {
         return this.f_66201429.m_79453447();
     }
 
+    private void m_85589428(long l, ChunkAccess chunkAccess, ChunkStatus chunkStatus) {
+        for (int i = 3; i > 0; i--) {
+            this.f_29215210[i] = this.f_29215210[i - 1];
+            this.f_85832170[i] = this.f_85832170[i - 1];
+            this.f_64459168[i] = this.f_64459168[i - 1];
+        }
+
+        this.f_29215210[0] = l;
+        this.f_85832170[0] = chunkStatus;
+        this.f_64459168[0] = chunkAccess;
+    }
+
     @Nullable
     @Override
     public ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
@@ -137,17 +149,45 @@ public class ServerChunkCache extends ChunkSource {
                 return null;
             }
         });
+        this.m_85589428(l, chunkAccess2, chunkStatus);
+        return chunkAccess2;
+    }
 
-        for (int m = 3; m > 0; m--) {
-            this.f_29215210[m] = this.f_29215210[m - 1];
-            this.f_85832170[m] = this.f_85832170[m - 1];
-            this.f_64459168[m] = this.f_64459168[m - 1];
+    @Nullable
+    @Override
+    public WorldChunk m_52120779(int i, int j) {
+        if (Thread.currentThread() != this.f_50264301) {
+            return null;
         }
 
-        this.f_29215210[0] = l;
-        this.f_85832170[0] = chunkStatus;
-        this.f_64459168[0] = chunkAccess2;
-        return chunkAccess2;
+        long l = ChunkPos.toLong(i, j);
+
+        for (int k = 0; k < 4; k++) {
+            if (l == this.f_29215210[k] && this.f_85832170[k] == ChunkStatus.FULL_CHUNK) {
+                ChunkAccess chunkAccess = this.f_64459168[k];
+                return chunkAccess instanceof WorldChunk ? (WorldChunk)chunkAccess : null;
+            }
+        }
+
+        ChunkHolder chunkHolder = this.m_59150326(l);
+        if (chunkHolder == null) {
+            return null;
+        }
+
+        Either<ChunkAccess, ChunkHolder.C_79647026> either = chunkHolder.m_63280540(ChunkStatus.FULL_CHUNK).getNow(null);
+        if (either == null) {
+            return null;
+        }
+
+        ChunkAccess chunkAccess2 = either.left().orElse(null);
+        if (chunkAccess2 != null) {
+            this.m_85589428(l, chunkAccess2, ChunkStatus.FULL_CHUNK);
+            if (chunkAccess2 instanceof WorldChunk) {
+                return (WorldChunk)chunkAccess2;
+            }
+        }
+
+        return null;
     }
 
     private void m_06150295() {

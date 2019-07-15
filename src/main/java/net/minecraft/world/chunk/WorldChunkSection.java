@@ -115,28 +115,22 @@ public class WorldChunkSection {
         this.nonAirBlockCount = 0;
         this.randomTickingBlockCount = 0;
         this.randomTickingFluidCount = 0;
-
-        for (int i = 0; i < 16; i++) {
-            for (int j = 0; j < 16; j++) {
-                for (int k = 0; k < 16; k++) {
-                    BlockState blockState = this.getBlockState(i, j, k);
-                    FluidState fluidState = blockState.getFluidState();
-                    if (!blockState.isAir()) {
-                        this.nonAirBlockCount++;
-                        if (blockState.ticksRandomly()) {
-                            this.randomTickingBlockCount++;
-                        }
-                    }
-
-                    if (!fluidState.isEmpty()) {
-                        this.nonAirBlockCount++;
-                        if (fluidState.ticksRandomly()) {
-                            this.randomTickingFluidCount++;
-                        }
-                    }
+        this.blockStates.m_08247258((blockState, i) -> {
+            FluidState fluidState = blockState.getFluidState();
+            if (!blockState.isAir()) {
+                this.nonAirBlockCount = (short)(this.nonAirBlockCount + i);
+                if (blockState.ticksRandomly()) {
+                    this.randomTickingBlockCount = (short)(this.randomTickingBlockCount + i);
                 }
             }
-        }
+
+            if (!fluidState.isEmpty()) {
+                this.nonAirBlockCount = (short)(this.nonAirBlockCount + i);
+                if (fluidState.ticksRandomly()) {
+                    this.randomTickingFluidCount = (short)(this.randomTickingFluidCount + i);
+                }
+            }
+        });
     }
 
     public PalettedContainer<BlockState> getBlockStateStorage() {

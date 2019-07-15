@@ -50,7 +50,7 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
         if (this.targetType != PlayerEntity.class && this.targetType != ServerPlayerEntity.class) {
             this.target = this.mob
                 .world
-                .m_51778944(
+                .m_12722414(
                     this.targetType,
                     this.targetFilter,
                     this.mob,

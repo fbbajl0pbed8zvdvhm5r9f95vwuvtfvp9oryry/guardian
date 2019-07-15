@@ -47,5 +47,10 @@ public class C_51819416 {
     public int hashCode() {
         return Objects.hash(this.f_88307566, this.f_04077275, this.f_20300763);
     }
+
+    @Override
+    public String toString() {
+        return "PosAndRot[" + this.f_88307566 + " (" + this.f_04077275 + ", " + this.f_20300763 + ")]";
+    }
 }
 

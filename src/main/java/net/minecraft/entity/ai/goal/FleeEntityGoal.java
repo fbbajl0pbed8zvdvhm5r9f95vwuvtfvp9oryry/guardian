@@ -57,7 +57,7 @@ public class FleeEntityGoal<T extends LivingEntity> extends Goal {
     public boolean canStart() {
         this.target = this.mob
             .world
-            .m_51778944(this.targetType, this.f_20262232, this.mob, this.mob.x, this.mob.y, this.mob.z, this.mob.getShape().grown(this.range, 3.0, this.range));
+            .m_12722414(this.targetType, this.f_20262232, this.mob, this.mob.x, this.mob.y, this.mob.z, this.mob.getShape().grown(this.range, 3.0, this.range));
         if (this.target == null) {
             return false;
         }

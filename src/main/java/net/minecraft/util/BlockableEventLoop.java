@@ -128,7 +128,8 @@ public abstract class BlockableEventLoop<R extends Runnable> implements C_701780
     }
 
     protected void waitForTasks() {
-        LockSupport.parkNanos("waiting for tasks", 1000L);
+        Thread.yield();
+        LockSupport.parkNanos("waiting for tasks", 100000L);
     }
 
     protected void runTask(R runnable) {

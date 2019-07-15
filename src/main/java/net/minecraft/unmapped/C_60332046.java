@@ -378,7 +378,7 @@ public class C_60332046 extends C_25820614 implements ChunkHolder.C_15003952 {
         }
 
         Runnable runnable;
-        while (booleanSupplier.getAsBoolean() && (runnable = this.f_47127543.poll()) != null) {
+        while ((booleanSupplier.getAsBoolean() || this.f_47127543.size() > 2000) && (runnable = this.f_47127543.poll()) != null) {
             runnable.run();
         }
     }

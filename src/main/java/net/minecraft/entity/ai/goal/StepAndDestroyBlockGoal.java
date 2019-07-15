@@ -17,6 +17,8 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.chunk.ChunkStatus;
 
 public class StepAndDestroyBlockGoal extends GoToBlockGoal {
     private final Block f_29631119;
@@ -46,9 +48,7 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
     }
 
     private boolean m_07639882() {
-        return this.target != null && this.entity.world.isChunkLoaded(this.target) && this.isValidTarget(this.entity.world, this.target)
-            ? true
-            : this.findNearestBlock();
+        return this.target != null && this.isValidTarget(this.entity.world, this.target) ? true : this.findNearestBlock();
     }
 
     @Override
@@ -143,8 +143,12 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
 
     @Override
     protected boolean isValidTarget(WorldView worldView, BlockPos blockPos) {
-        Block block = worldView.getBlockState(blockPos).getBlock();
-        return block == this.f_29631119 && worldView.getBlockState(blockPos.up()).isAir() && worldView.getBlockState(blockPos.up(2)).isAir();
+        ChunkAccess chunkAccess = worldView.m_62555072(blockPos.getX() >> 4, blockPos.getZ() >> 4, ChunkStatus.FULL_CHUNK, false);
+        return chunkAccess == null
+            ? false
+            : chunkAccess.getBlockState(blockPos).getBlock() == this.f_29631119
+                && chunkAccess.getBlockState(blockPos.up()).isAir()
+                && chunkAccess.getBlockState(blockPos.up(2)).isAir();
     }
 }
 

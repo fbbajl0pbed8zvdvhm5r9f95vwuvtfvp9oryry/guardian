@@ -54,7 +54,7 @@ public class LookAtEntityGoal extends Goal {
         } else {
             this.targetEntity = this.mob
                 .world
-                .m_51778944(
+                .m_12722414(
                     this.tagetType,
                     this.f_16017866,
                     this.mob,

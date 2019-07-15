@@ -27,7 +27,7 @@ public class C_01279039 extends Screen {
     @Override
     protected void init() {
         this.f_02686120 = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25);
-        if (InputConstants.m_62022325()) {
+        if (InputConstants.m_14967319()) {
             this.f_02686120.m_91865538(Stream.concat(Arrays.stream(f_48967957), Stream.of(Option.RAW_MOUSE_INPUT)).toArray(Option[]::new));
         } else {
             this.f_02686120.m_91865538(f_48967957);

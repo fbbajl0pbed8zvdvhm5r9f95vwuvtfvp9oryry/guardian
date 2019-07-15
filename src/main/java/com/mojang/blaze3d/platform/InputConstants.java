@@ -3,6 +3,10 @@ package com.mojang.blaze3d.platform;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.lang.invoke.MethodHandles.Lookup;
 import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -17,7 +21,10 @@ import org.lwjgl.glfw.GLFWScrollCallbackI;
 
 @Environment(EnvType.CLIENT)
 public class InputConstants {
-    public static final InputConstants.Key UNKNOWN = InputConstants.Type.KEYSYM.getOrCreate(-1);
+    @Nullable
+    private static final MethodHandle f_87947861;
+    private static final int f_12592287;
+    public static final InputConstants.Key UNKNOWN;
 
     public static InputConstants.Key getKey(int i, int j) {
         return i == -1 ? InputConstants.Type.SCANCODE.getOrCreate(j) : InputConstants.Type.KEYSYM.getOrCreate(i);
@@ -60,8 +67,18 @@ public class InputConstants {
         GLFW.glfwSetInputMode(l, 208897, i);
     }
 
-    public static boolean m_62022325() {
-        return GLFW.glfwRawMouseMotionSupported();
+    public static boolean m_14967319() {
+        try {
+            return f_87947861 != null && (boolean)f_87947861.invokeExact();
+        } catch (Throwable throwable) {
+            throw new RuntimeException(throwable);
+        }
+    }
+
+    public static void m_78473853(long l, boolean bl) {
+        if (m_14967319()) {
+            GLFW.glfwSetInputMode(l, f_12592287, bl ? 1 : 0);
+        }
     }
 
     @Nullable
@@ -72,6 +89,26 @@ public class InputConstants {
     @Nullable
     public static String m_10205125(int i) {
         return GLFW.glfwGetKeyName(-1, i);
+    }
+
+    static {
+        Lookup lookup = MethodHandles.lookup();
+        MethodType methodType = MethodType.methodType(boolean.class);
+        MethodHandle methodHandle = null;
+        int i = 0;
+
+        try {
+            methodHandle = lookup.findStatic(GLFW.class, "glfwRawMouseMotionSupported", methodType);
+            MethodHandle methodHandle2 = lookup.findStaticGetter(GLFW.class, "GLFW_RAW_MOUSE_MOTION", int.class);
+            i = (int)methodHandle2.invokeExact();
+        } catch (NoSuchMethodException | NoSuchFieldException var5) {
+        } catch (Throwable throwable) {
+            throw new RuntimeException(throwable);
+        }
+
+        f_87947861 = methodHandle;
+        f_12592287 = i;
+        UNKNOWN = InputConstants.Type.KEYSYM.getOrCreate(-1);
     }
 
     @Environment(EnvType.CLIENT)

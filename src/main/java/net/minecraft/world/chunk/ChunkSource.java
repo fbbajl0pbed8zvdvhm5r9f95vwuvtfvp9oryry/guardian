@@ -19,6 +19,11 @@ public abstract class ChunkSource implements C_23010493, AutoCloseable {
     }
 
     @Nullable
+    public WorldChunk m_52120779(int i, int j) {
+        return this.m_67323892(i, j, false);
+    }
+
+    @Nullable
     @Override
     public BlockView m_16648713(int i, int j) {
         return this.getChunk(i, j, ChunkStatus.EMPTY, false);

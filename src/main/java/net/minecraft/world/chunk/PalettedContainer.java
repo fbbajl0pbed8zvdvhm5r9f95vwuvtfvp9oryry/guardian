@@ -1,5 +1,7 @@
 package net.minecraft.world.chunk;
 
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.concurrent.locks.ReentrantLock;
@@ -219,6 +221,17 @@ public class PalettedContainer<T> implements PaletteResizer<T> {
 
     public boolean m_01645882(T object) {
         return this.palette.m_45603063(object);
+    }
+
+    public void m_08247258(PalettedContainer.C_22624582<T> c_22624582) {
+        Int2IntMap int2IntMap = new Int2IntOpenHashMap();
+        this.storage.m_63716671(i -> int2IntMap.put(i, int2IntMap.get(i) + 1));
+        int2IntMap.int2IntEntrySet().forEach(entry -> c_22624582.m_18979584(this.palette.valueFor(entry.getIntKey()), entry.getIntValue()));
+    }
+
+    @FunctionalInterface
+    public interface C_22624582<T> {
+        void m_18979584(T object, int i);
     }
 }
 
