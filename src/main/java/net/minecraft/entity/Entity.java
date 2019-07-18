@@ -1960,7 +1960,7 @@ public abstract class Entity implements Nameable, CommandSource {
 
         for (Direction direction2 : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.UP}) {
             mutable.set(blockPos).move(direction2);
-            if (!Block.isShapeFullBlock(this.world.getBlockState(mutable).getCollisionShape(this.world, mutable))) {
+            if (!this.world.getBlockState(mutable).m_07795277(this.world, mutable)) {
                 double h = vec3d.m_06705660(direction2.getAxis());
                 double i = direction2.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0 - h : h;
                 if (i < g) {

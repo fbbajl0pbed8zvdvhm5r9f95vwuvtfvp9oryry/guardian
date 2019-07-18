@@ -272,14 +272,12 @@ public class Block implements ItemLike {
 
     @Deprecated
     public boolean isSolid(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.getMaterial().isSolidBlocking()
-            && isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos))
-            && !blockState.isSignalSource();
+        return blockState.getMaterial().isSolidBlocking() && blockState.m_07795277(blockView, blockPos) && !blockState.isSignalSource();
     }
 
     @Deprecated
     public boolean m_20883305(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return this.material.blocksMovement() && isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos));
+        return this.material.blocksMovement() && blockState.m_07795277(blockView, blockPos);
     }
 
     @Deprecated
@@ -292,11 +290,11 @@ public class Block implements ItemLike {
     public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityNavigationType entityNavigationType) {
         switch (entityNavigationType) {
             case LAND:
-                return !isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos));
+                return !blockState.m_07795277(blockView, blockPos);
             case WATER:
                 return blockView.getFluidState(blockPos).is(FluidTags.WATER);
             case AIR:
-                return !isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos));
+                return !blockState.m_07795277(blockView, blockPos);
             default:
                 return false;
         }
@@ -697,7 +695,7 @@ public class Block implements ItemLike {
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos)) ? 0.2F : 1.0F;
+        return blockState.m_07795277(blockView, blockPos) ? 0.2F : 1.0F;
     }
 
     public void beforeCollision(BlockView blockView, Entity entity) {

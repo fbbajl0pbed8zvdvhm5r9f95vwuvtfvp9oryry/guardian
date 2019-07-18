@@ -901,7 +901,7 @@ public class GameRenderer implements AutoCloseable, C_75610005 {
                 if (blockPos2.getY() <= blockPos.getY() + 10
                     && blockPos2.getY() >= blockPos.getY() - 10
                     && biome.getPrecipitation() == Biome.Precipitation.RAIN
-                    && biome.getTemperature(blockPos2) >= 0.15F) {
+                    && biome.m_82656228(blockPos2) >= 0.15F) {
                     double h = this.random.nextDouble();
                     double m = this.random.nextDouble();
                     BlockState blockState = worldView.getBlockState(blockPos3);
@@ -1014,7 +1014,7 @@ public class GameRenderer implements AutoCloseable, C_75610005 {
                         if (v != w) {
                             this.random.setSeed(q * q * 3121 + q * 45238971 ^ p * p * 418711 + p * 13761);
                             mutable.set(q, v, p);
-                            float y = biome.getTemperature(mutable);
+                            float y = biome.m_82656228(mutable);
                             if (y >= 0.15F) {
                                 if (n != 0) {
                                     if (n >= 0) {

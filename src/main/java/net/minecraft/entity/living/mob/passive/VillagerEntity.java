@@ -402,6 +402,11 @@ public class VillagerEntity extends C_35862624 implements C_34806117, C_79834421
 
     private void m_04370943() {
         int i = 2 - this.f_06359014;
+        if (i > 0) {
+            for (TradeOffer tradeOffer : this.getOffers()) {
+                tradeOffer.m_93071611();
+            }
+        }
 
         for (int j = 0; j < i; j++) {
             this.m_78926533();

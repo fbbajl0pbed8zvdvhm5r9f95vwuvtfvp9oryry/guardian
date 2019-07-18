@@ -1855,6 +1855,9 @@ public class Minecraft extends C_08114195<Runnable> implements SnooperPopulator,
                     return i;
                 }
             }
+
+            f_08985350 = MathHelper.clamp(GlStateManager.getInteger(3379), 1024, 16384);
+            LOGGER.info("Failed to determine maximum texture size by probing, trying GL_MAX_TEXTURE_SIZE = {}", f_08985350);
         }
 
         return f_08985350;

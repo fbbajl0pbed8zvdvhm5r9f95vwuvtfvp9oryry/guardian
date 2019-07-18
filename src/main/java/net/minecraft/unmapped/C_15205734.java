@@ -71,7 +71,7 @@ public class C_15205734 {
                         4,
                         new C_15205734.C_45502249[]{
                             new C_15205734.C_12385629(Blocks.CAKE, 1, 1, 12, 15),
-                            new C_15205734.C_87012579(StatusEffects.SPEED, 160, 15),
+                            new C_15205734.C_87012579(StatusEffects.NIGHT_VISION, 100, 15),
                             new C_15205734.C_87012579(StatusEffects.JUMP_BOOST, 160, 15),
                             new C_15205734.C_87012579(StatusEffects.WEAKNESS, 140, 15),
                             new C_15205734.C_87012579(StatusEffects.BLINDNESS, 120, 15),

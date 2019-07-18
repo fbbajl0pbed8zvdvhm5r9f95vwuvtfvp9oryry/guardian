@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BaseCoralWallFanBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Fertilizable;
 import net.minecraft.block.state.BlockState;
@@ -81,7 +80,7 @@ public class BoneMealItem extends Item {
                     for (int j = 0; j < i / 16; j++) {
                         blockPos2 = blockPos2.add(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
                         biome = world.getBiome(blockPos2);
-                        if (Block.isShapeFullBlock(world.getBlockState(blockPos2).getCollisionShape(world, blockPos2))) {
+                        if (world.getBlockState(blockPos2).m_07795277(world, blockPos2)) {
                             continue label79;
                         }
                     }

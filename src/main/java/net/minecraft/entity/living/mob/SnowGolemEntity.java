@@ -86,7 +86,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
                 this.takeDamage(DamageSource.DROWN, 1.0F);
             }
 
-            if (this.world.getBiome(new BlockPos(i, 0, k)).getTemperature(new BlockPos(i, j, k)) > 1.0F) {
+            if (this.world.getBiome(new BlockPos(i, 0, k)).m_82656228(new BlockPos(i, j, k)) > 1.0F) {
                 this.takeDamage(DamageSource.ON_FIRE, 1.0F);
             }
 
@@ -102,7 +102,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
                 k = MathHelper.floor(this.z + (l / 2 % 2 * 2 - 1) * 0.25F);
                 BlockPos blockPos = new BlockPos(i, j, k);
                 if (this.world.getBlockState(blockPos).isAir()
-                    && this.world.getBiome(blockPos).getTemperature(blockPos) < 0.8F
+                    && this.world.getBiome(blockPos).m_82656228(blockPos) < 0.8F
                     && blockState.canSurvive(this.world, blockPos)) {
                     this.world.setBlockState(blockPos, blockState);
                 }

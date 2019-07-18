@@ -68,7 +68,7 @@ public class DeepFrozenOceanBiome extends Biome {
     }
 
     @Override
-    public float getTemperature(BlockPos blockPos) {
+    protected float getTemperature(BlockPos blockPos) {
         float f = this.getTemperature();
         double d = FROZEN_TEMPERATURE_NOISE.getValue(blockPos.getX() * 0.05, blockPos.getZ() * 0.05);
         double e = FOLIAGE_NOISE.getValue(blockPos.getX() * 0.2, blockPos.getZ() * 0.2);

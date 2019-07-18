@@ -80,7 +80,7 @@ public class StructureTemplate {
                         nbtCompound.remove("y");
                         nbtCompound.remove("z");
                         list2.add(new StructureTemplate.StructureBlock(blockPos7, blockState, nbtCompound));
-                    } else if (!blockState.isSolidRender(world, blockPos6) && !Block.isShapeFullBlock(blockState.getCollisionShape(world, blockPos6))) {
+                    } else if (!blockState.isSolidRender(world, blockPos6) && !blockState.m_07795277(world, blockPos6)) {
                         list3.add(new StructureTemplate.StructureBlock(blockPos7, blockState, null));
                     } else {
                         list.add(new StructureTemplate.StructureBlock(blockPos7, blockState, null));

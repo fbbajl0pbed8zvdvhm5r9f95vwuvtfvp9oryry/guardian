@@ -283,7 +283,9 @@ public class TextFieldWidget extends ButtonWidget implements Widget, GuiEventLis
             switch (i) {
                 case 259:
                     if (this.editable) {
+                        this.f_91319341 = false;
                         this.m_84923596(-1);
+                        this.f_91319341 = Screen.isShiftDown();
                     }
 
                     return true;
@@ -296,7 +298,9 @@ public class TextFieldWidget extends ButtonWidget implements Widget, GuiEventLis
                     return false;
                 case 261:
                     if (this.editable) {
+                        this.f_91319341 = false;
                         this.m_84923596(1);
+                        this.f_91319341 = Screen.isShiftDown();
                     }
 
                     return true;

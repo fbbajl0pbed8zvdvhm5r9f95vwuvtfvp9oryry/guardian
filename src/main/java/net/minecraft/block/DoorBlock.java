@@ -172,10 +172,10 @@ public class DoorBlock extends Block {
         BlockState blockState3 = blockView.getBlockState(blockPos5);
         BlockPos blockPos6 = blockPos2.offset(direction3);
         BlockState blockState4 = blockView.getBlockState(blockPos6);
-        int i = (isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos3)) ? -1 : 0)
-            + (isShapeFullBlock(blockState2.getCollisionShape(blockView, blockPos4)) ? -1 : 0)
-            + (isShapeFullBlock(blockState3.getCollisionShape(blockView, blockPos5)) ? 1 : 0)
-            + (isShapeFullBlock(blockState4.getCollisionShape(blockView, blockPos6)) ? 1 : 0);
+        int i = (blockState.m_07795277(blockView, blockPos3) ? -1 : 0)
+            + (blockState2.m_07795277(blockView, blockPos4) ? -1 : 0)
+            + (blockState3.m_07795277(blockView, blockPos5) ? 1 : 0)
+            + (blockState4.m_07795277(blockView, blockPos6) ? 1 : 0);
         boolean bl = blockState.getBlock() == this && blockState.get(HALF) == Half.LOWER;
         boolean bl2 = blockState3.getBlock() == this && blockState3.get(HALF) == Half.LOWER;
         if ((!bl || bl2) && i <= 0) {
