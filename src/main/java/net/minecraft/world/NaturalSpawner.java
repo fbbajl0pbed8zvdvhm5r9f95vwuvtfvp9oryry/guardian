@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -173,7 +172,7 @@ public final class NaturalSpawner {
     }
 
     public static boolean canSpawnInside(BlockView blockView, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (Block.isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos))) {
+        if (blockState.m_5000366(blockView, blockPos)) {
             return false;
         } else if (blockState.isSignalSource()) {
             return false;

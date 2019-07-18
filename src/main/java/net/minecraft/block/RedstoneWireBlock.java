@@ -168,7 +168,7 @@ public class RedstoneWireBlock extends Block {
         if (!blockState2.isSolid(blockView, blockPos3)) {
             boolean bl = blockState.m_7924424(blockView, blockPos2, Direction.UP) || blockState.getBlock() == Blocks.HOPPER;
             if (bl && shouldConnectTo(blockView.getBlockState(blockPos2.up()))) {
-                if (isShapeFullBlock(blockState.getCollisionShape(blockView, blockPos2))) {
+                if (blockState.m_5000366(blockView, blockPos2)) {
                     return ConnectionSide.UP;
                 }
 

@@ -334,6 +334,10 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.f_0343748 != null ? this.f_0343748.f_6946263[direction.ordinal()] : Block.m_2291999(this, blockView, blockPos, direction);
     }
 
+    public boolean m_5000366(BlockView blockView, BlockPos blockPos) {
+        return this.f_0343748 != null ? this.f_0343748.f_3331174 : Block.isShapeFullBlock(this.getCollisionShape(blockView, blockPos));
+    }
+
     public static <T> Dynamic<T> m_0532093(DynamicOps<T> dynamicOps, BlockState blockState) {
         ImmutableMap<Property<?>, Comparable<?>> immutableMap = blockState.values();
         T object;
@@ -392,6 +396,7 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         private final VoxelShape f_0781972;
         private final boolean f_3476036;
         private final boolean[] f_6946263;
+        private final boolean f_3331174;
 
         private C_1470089(BlockState blockState) {
             Block block = blockState.getBlock();
@@ -417,6 +422,8 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
             for (Direction direction2 : f_1517694) {
                 this.f_6946263[direction2.ordinal()] = Block.m_2291999(blockState, C_1379403.f_4875439, BlockPos.ORIGIN, direction2);
             }
+
+            this.f_3331174 = Block.isShapeFullBlock(blockState.getCollisionShape(C_1379403.f_4875439, BlockPos.ORIGIN));
         }
     }
 }

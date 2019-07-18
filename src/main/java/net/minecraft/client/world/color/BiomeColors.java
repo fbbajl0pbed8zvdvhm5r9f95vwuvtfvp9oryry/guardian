@@ -3,6 +3,7 @@ package net.minecraft.client.world.color;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.unmapped.C_4589341;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockBiomeView;
 import net.minecraft.world.biome.Biome;
@@ -19,12 +20,19 @@ public class BiomeColors {
         int j = 0;
         int k = 0;
         int l = Minecraft.getInstance().options.biomeBlendRadius;
-        int m = (l * 2 + 1) * (l * 2 + 1);
+        if (l == 0) {
+            return colorProvider.getColor(blockBiomeView.getBiome(blockPos), blockPos);
+        }
 
-        for (BlockPos blockPos2 : BlockPos.iterateRegion(
+        int m = (l * 2 + 1) * (l * 2 + 1);
+        C_4589341 c_4589341 = new C_4589341(
             blockPos.getX() - l, blockPos.getY(), blockPos.getZ() - l, blockPos.getX() + l, blockPos.getY(), blockPos.getZ() + l
-        )) {
-            int n = colorProvider.getColor(blockBiomeView.getBiome(blockPos2), blockPos2);
+        );
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+        while (c_4589341.m_4681456()) {
+            mutable.set(c_4589341.m_0557017(), c_4589341.m_8887246(), c_4589341.m_9170752());
+            int n = colorProvider.getColor(blockBiomeView.getBiome(mutable), mutable);
             i += (n & 0xFF0000) >> 16;
             j += (n & 0xFF00) >> 8;
             k += n & 0xFF;

@@ -84,7 +84,7 @@ public class DefaultSurfaceBuilder extends SurfaceBuilder<BaseSurfaceBuilderConf
                     }
 
                     if (q < l && (blockState6 == null || blockState6.isAir())) {
-                        if (biome.getTemperature(mutable.set(i, q, j)) < 0.15F) {
+                        if (biome.m_9051901(mutable.set(i, q, j)) < 0.15F) {
                             blockState6 = Blocks.ICE.defaultState();
                         } else {
                             blockState6 = blockState2;

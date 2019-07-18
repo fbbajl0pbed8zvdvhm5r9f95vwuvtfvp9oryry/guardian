@@ -69,7 +69,7 @@ public class C_3982444 {
                         4,
                         new C_3982444.C_6431897[]{
                             new C_3982444.C_5867065(Blocks.CAKE, 1, 1, 12, 15),
-                            new C_3982444.C_3082853(StatusEffects.SPEED, 160, 15),
+                            new C_3982444.C_3082853(StatusEffects.NIGHT_VISION, 100, 15),
                             new C_3982444.C_3082853(StatusEffects.JUMP_BOOST, 160, 15),
                             new C_3982444.C_3082853(StatusEffects.WEAKNESS, 140, 15),
                             new C_3982444.C_3082853(StatusEffects.BLINDNESS, 120, 15),

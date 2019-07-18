@@ -9,7 +9,6 @@ import java.util.Deque;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.pattern.BlockPointer;
@@ -261,8 +260,7 @@ public class CloneCommand {
                                 NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
                                 list2.add(new CloneCommand.ClonedBlock(blockPos7, blockState, nbtCompound));
                                 deque.addLast(blockPos6);
-                            } else if (!blockState.isSolidRender(serverWorld, blockPos6)
-                                && !Block.isShapeFullBlock(blockState.getCollisionShape(serverWorld, blockPos6))) {
+                            } else if (!blockState.isSolidRender(serverWorld, blockPos6) && !blockState.m_5000366(serverWorld, blockPos6)) {
                                 list3.add(new CloneCommand.ClonedBlock(blockPos7, blockState, null));
                                 deque.addFirst(blockPos6);
                             } else {
