@@ -3,6 +3,7 @@ package net.minecraft.world.biome;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -81,6 +82,15 @@ public abstract class Biome {
     protected final List<ConfiguredFeature<?>> flowerFeatures = Lists.newArrayList();
     protected final Map<StructureFeature<?>, FeatureConfig> structureFeatures = Maps.newHashMap();
     private final Map<EntityCategory, List<Biome.SpawnEntry>> spawns = Maps.newHashMap();
+    private final ThreadLocal<Long2FloatLinkedOpenHashMap> field_20335 = ThreadLocal.withInitial(() -> SystemUtil.get(() -> {
+        Long2FloatLinkedOpenHashMap long2FloatLinkedOpenHashMap = new Long2FloatLinkedOpenHashMap(1024, 0.25F) {
+            @Override
+            protected void rehash(int i) {
+            }
+        };
+        long2FloatLinkedOpenHashMap.defaultReturnValue(Float.NaN);
+        return long2FloatLinkedOpenHashMap;
+    }));
 
     @Nullable
     public static Biome getParentBiome(Biome biome) {
@@ -162,7 +172,7 @@ public abstract class Biome {
         return 0.1F;
     }
 
-    public float getTemperature(BlockPos blockPos) {
+    protected float getTemperature(BlockPos blockPos) {
         if (blockPos.getY() > 64) {
             float f = (float)(TEMPERATURE_NOISE.sample(blockPos.getX() / 8.0F, blockPos.getZ() / 8.0F) * 4.0);
             return this.getTemperature() - (f + blockPos.getY() - 64.0F) * 0.05F / 30.0F;
@@ -171,12 +181,29 @@ public abstract class Biome {
         }
     }
 
+    public final float method_21740(BlockPos blockPos) {
+        long l = blockPos.asLong();
+        Long2FloatLinkedOpenHashMap long2FloatLinkedOpenHashMap = this.field_20335.get();
+        float f = long2FloatLinkedOpenHashMap.get(l);
+        if (!Float.isNaN(f)) {
+            return f;
+        }
+
+        float g = this.getTemperature(blockPos);
+        if (long2FloatLinkedOpenHashMap.size() == 1024) {
+            long2FloatLinkedOpenHashMap.removeFirstFloat();
+        }
+
+        long2FloatLinkedOpenHashMap.put(l, g);
+        return g;
+    }
+
     public boolean canSetSnow(ViewableWorld viewableWorld, BlockPos blockPos) {
         return this.canSetSnow(viewableWorld, blockPos, true);
     }
 
     public boolean canSetSnow(ViewableWorld viewableWorld, BlockPos blockPos, boolean bl) {
-        if (this.getTemperature(blockPos) >= 0.15F) {
+        if (this.method_21740(blockPos) >= 0.15F) {
             return false;
         }
 
@@ -202,7 +229,7 @@ public abstract class Biome {
     }
 
     public boolean canSetIce(ViewableWorld viewableWorld, BlockPos blockPos) {
-        if (this.getTemperature(blockPos) >= 0.15F) {
+        if (this.method_21740(blockPos) >= 0.15F) {
             return false;
         }
 
@@ -280,23 +307,23 @@ public abstract class Biome {
         }
     }
 
+    public void buildSurface(Random random, Chunk chunk, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, long m) {
+        this.surfaceBuilder.initSeed(m);
+        this.surfaceBuilder.generate(random, chunk, this, i, j, k, d, blockState, blockState2, l, m);
+    }
+
     @Environment(EnvType.CLIENT)
     public int getGrassColorAt(BlockPos blockPos) {
-        double d = MathHelper.clamp(this.getTemperature(blockPos), 0.0F, 1.0F);
+        double d = MathHelper.clamp(this.method_21740(blockPos), 0.0F, 1.0F);
         double e = MathHelper.clamp(this.getRainfall(), 0.0F, 1.0F);
         return GrassColors.getColor(d, e);
     }
 
     @Environment(EnvType.CLIENT)
     public int getFoliageColorAt(BlockPos blockPos) {
-        double d = MathHelper.clamp(this.getTemperature(blockPos), 0.0F, 1.0F);
+        double d = MathHelper.clamp(this.method_21740(blockPos), 0.0F, 1.0F);
         double e = MathHelper.clamp(this.getRainfall(), 0.0F, 1.0F);
         return FoliageColors.getColor(d, e);
-    }
-
-    public void buildSurface(Random random, Chunk chunk, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, long m) {
-        this.surfaceBuilder.initSeed(m);
-        this.surfaceBuilder.generate(random, chunk, this, i, j, k, d, blockState, blockState2, l, m);
     }
 
     public Biome.TemperatureGroup getTemperatureGroup() {
@@ -317,17 +344,17 @@ public abstract class Biome {
         return this.downfall;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Text getName() {
-        return new TranslatableText(this.getTranslationKey());
-    }
-
     public String getTranslationKey() {
         if (this.translationKey == null) {
             this.translationKey = SystemUtil.createTranslationKey("biome", Registry.BIOME.getId(this));
         }
 
         return this.translationKey;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Text getName() {
+        return new TranslatableText(this.getTranslationKey());
     }
 
     public final float getScale() {

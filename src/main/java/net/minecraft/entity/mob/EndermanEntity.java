@@ -429,7 +429,7 @@ public class EndermanEntity extends HostileEntity {
         ) {
             return blockState2.isAir()
                 && !blockState3.isAir()
-                && Block.isShapeFullCube(blockState3.getCollisionShape(viewableWorld, blockPos2))
+                && blockState3.method_21743(viewableWorld, blockPos2)
                 && blockState.canPlaceAt(viewableWorld, blockPos);
         }
     }
