@@ -1,0 +1,23 @@
+package net.minecraft.advancements.critereon;
+
+import net.minecraft.advancements.CriterionTriggerInstance;
+import net.minecraft.resources.ResourceLocation;
+
+public class AbstractCriterionTriggerInstance implements CriterionTriggerInstance {
+    private final ResourceLocation criterion;
+
+    public AbstractCriterionTriggerInstance(ResourceLocation resourceLocation) {
+        this.criterion = resourceLocation;
+    }
+
+    @Override
+    public ResourceLocation getCriterion() {
+        return this.criterion;
+    }
+
+    @Override
+    public String toString() {
+        return "AbstractCriterionInstance{criterion=" + this.criterion + '}';
+    }
+}
+

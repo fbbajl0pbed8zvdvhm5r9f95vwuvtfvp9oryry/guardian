@@ -1,0 +1,22 @@
+{
+    size: [2, 4, 1],
+    data: [
+        {pos: [1, 0, 0], state: "minecraft:jigsaw{facing:down}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:spruce_fence", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 0, 0], state: "minecraft:air"},
+        {pos: [0, 1, 0], state: "minecraft:air"},
+        {pos: [1, 1, 0], state: "minecraft:spruce_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},
+        {pos: [0, 2, 0], state: "minecraft:lantern{hanging:true}"},
+        {pos: [1, 2, 0], state: "minecraft:spruce_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},
+        {pos: [0, 3, 0], state: "minecraft:spruce_fence{east:true,waterlogged:false,south:false,north:false,west:false}"},
+        {pos: [1, 3, 0], state: "minecraft:spruce_fence{east:false,waterlogged:false,south:false,north:false,west:true}"}
+    ],
+    entities: [],
+    palette: [
+        "minecraft:jigsaw{facing:down}",
+        "minecraft:air",
+        "minecraft:spruce_fence{east:false,waterlogged:false,south:false,north:false,west:false}",
+        "minecraft:lantern{hanging:true}",
+        "minecraft:spruce_fence{east:true,waterlogged:false,south:false,north:false,west:false}",
+        "minecraft:spruce_fence{east:false,waterlogged:false,south:false,north:false,west:true}"
+    ]
+}

@@ -1,0 +1,15 @@
+{
+    size: [1, 3, 1],
+    data: [
+        {pos: [0, 0, 0], state: "minecraft:jigsaw{facing:down}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:hay_block", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 1, 0], state: "minecraft:air"},
+        {pos: [0, 2, 0], state: "minecraft:air"}
+    ],
+    entities: [
+        {blockPos: [0, 1, 0], pos: [0.3232421875d, 1.0d, 0.6767578125d], nbt: {AbsorptionAmount: 0.0f, Age: 0, Air: 300s, ArmorDropChances: [0.085f, 0.085f, 0.085f, 0.085f], ArmorItems: [{}, {}, {}, {}], Attributes: [{Base: 19.0d, Name: "generic.maxHealth"}, {Base: 0.0d, Name: "generic.knockbackResistance"}, {Base: 0.26228120303964536d, Name: "generic.movementSpeed"}, {Base: 0.0d, Name: "generic.armor"}, {Base: 0.0d, Name: "generic.armorToughness"}, {Base: 16.0d, Modifiers: [{Amount: 0.010975439041230035d, Name: "Random spawn bonus", Operation: 1, UUIDLeast: -6638272507271754273L, UUIDMost: -1678710233891320255L}], Name: "generic.followRange"}, {Base: 0.0d, Name: "generic.attackKnockback"}, {Base: 0.6683554450629531d, Name: "horse.jumpStrength"}], Bred: 0b, CanPickUpLoot: 0b, DeathTime: 0s, Dimension: 0, EatingHaystack: 0b, FallDistance: 0.0f, FallFlying: 0b, Fire: -1s, ForcedAge: 0, HandDropChances: [0.085f, 0.085f], HandItems: [{}, {}], Health: 19.0f, HurtByTimestamp: 0, HurtTime: 0s, InLove: 0, Invulnerable: 0b, Leashed: 0b, LeftHanded: 0b, Motion: [0.0d, -0.0784000015258789d, 0.0d], OnGround: 1b, PersistenceRequired: 1b, PortalCooldown: 0, Pos: [-1725.6767578125d, 4.0d, 507.6767578125d], Rotation: [164.32266f, 0.0f], Tame: 0b, Temper: 0, UUIDLeast: -5493507278741709519L, UUIDMost: -5525503260371367321L, Variant: 515, id: "minecraft:horse"}}
+    ],
+    palette: [
+        "minecraft:jigsaw{facing:down}",
+        "minecraft:air"
+    ]
+}
