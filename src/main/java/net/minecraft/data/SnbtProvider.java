@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import net.minecraft.class_2463$class_4460;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.StringNbtReader;
@@ -20,13 +21,13 @@ import org.apache.logging.log4j.Logger;
 public class SnbtProvider implements DataProvider {
     private static final Logger LOGGER = LogManager.getLogger();
     private final DataGenerator root;
-    private final List<SnbtProvider.class_4460> field_20309 = Lists.newArrayList();
+    private final List<class_2463$class_4460> field_20309 = Lists.newArrayList();
 
     public SnbtProvider(DataGenerator dataGenerator) {
         this.root = dataGenerator;
     }
 
-    public SnbtProvider method_21672(SnbtProvider.class_4460 lvt1) {
+    public SnbtProvider method_21672(class_2463$class_4460 lvt1) {
         this.field_20309.add(lvt1);
         return this;
     }
@@ -34,7 +35,7 @@ public class SnbtProvider implements DataProvider {
     private CompoundTag method_21673(String string, CompoundTag compoundTag) {
         CompoundTag compoundTag2 = compoundTag;
 
-        for (SnbtProvider.class_4460 lvt5 : this.field_20309) {
+        for (class_2463$class_4460 lvt5 : this.field_20309) {
             compoundTag2 = lvt5.method_21674(string, compoundTag2);
         }
 
@@ -86,11 +87,6 @@ public class SnbtProvider implements DataProvider {
         } catch (IOException iOException) {
             LOGGER.error("Couldn't convert {} from SNBT to NBT at {}", string, path, iOException);
         }
-    }
-
-    @FunctionalInterface
-    public interface class_4460 {
-        CompoundTag method_21674(String string, CompoundTag compoundTag);
     }
 }
 

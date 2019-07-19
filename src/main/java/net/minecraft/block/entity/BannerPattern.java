@@ -62,21 +62,21 @@ public enum BannerPattern {
     private final String[] recipePattern = new String[3];
     private ItemStack baseStack = ItemStack.EMPTY;
 
-    BannerPattern(String string, String string2) {
-        this.name = string;
-        this.id = string2;
+    BannerPattern(String name, String id) {
+        this.name = name;
+        this.id = id;
     }
 
-    BannerPattern(String string, String string2, ItemStack itemStack) {
-        this(string, string2);
-        this.baseStack = itemStack;
+    BannerPattern(String name, String id, ItemStack baseStack) {
+        this(name, id);
+        this.baseStack = baseStack;
     }
 
-    BannerPattern(String string, String string2, String string3, String string4, String string5) {
-        this(string, string2);
-        this.recipePattern[0] = string3;
-        this.recipePattern[1] = string4;
-        this.recipePattern[2] = string5;
+    BannerPattern(String name, String id, String recipePattern0, String recipePattern1, String recipePattern2) {
+        this(name, id);
+        this.recipePattern[0] = recipePattern0;
+        this.recipePattern[1] = recipePattern1;
+        this.recipePattern[2] = recipePattern2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -90,9 +90,9 @@ public enum BannerPattern {
 
     @Nullable
     @Environment(EnvType.CLIENT)
-    public static BannerPattern byId(String string) {
+    public static BannerPattern byId(String id) {
         for (BannerPattern bannerPattern : values()) {
-            if (bannerPattern.id.equals(string)) {
+            if (bannerPattern.id.equals(id)) {
                 return bannerPattern;
             }
         }
@@ -103,8 +103,8 @@ public enum BannerPattern {
     public static class Builder {
         private final List<Pair<BannerPattern, DyeColor>> patterns = Lists.newArrayList();
 
-        public BannerPattern.Builder with(BannerPattern bannerPattern, DyeColor dyeColor) {
-            this.patterns.add(Pair.of(bannerPattern, dyeColor));
+        public BannerPattern.Builder with(BannerPattern pattern, DyeColor dyeColor) {
+            this.patterns.add(Pair.of(pattern, dyeColor));
             return this;
         }
 

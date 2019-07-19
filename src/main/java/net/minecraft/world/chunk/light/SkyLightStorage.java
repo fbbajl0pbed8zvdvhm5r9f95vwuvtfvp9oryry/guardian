@@ -11,11 +11,11 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkNibbleArray;
 import net.minecraft.world.chunk.ChunkProvider;
+import net.minecraft.world.chunk.ChunkToNibbleArrayMap;
 import net.minecraft.world.chunk.ColumnChunkNibbleArray;
-import net.minecraft.world.chunk.WorldNibbleStorage;
 
 public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
-    private static final Direction[] DIRECTIONS_SKYLIGHT = new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
+    private static final Direction[] LIGHT_REDUCTION_DIRECTIONS = new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
     private final LongSet field_15820 = new LongOpenHashSet();
     private final LongSet field_15815 = new LongOpenHashSet();
     private final LongSet field_15816 = new LongOpenHashSet();
@@ -27,31 +27,31 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
     }
 
     @Override
-    protected int getLight(long l) {
-        long m = ChunkSectionPos.toChunkLong(l);
-        int i = ChunkSectionPos.unpackLongY(m);
-        SkyLightStorage.Data data = this.dataStorageUncached;
-        int j = data.heightMap.get(ChunkSectionPos.toLightStorageIndex(m));
+    protected int getLight(long blockPos) {
+        long l = ChunkSectionPos.fromGlobalPos(blockPos);
+        int i = ChunkSectionPos.getY(l);
+        SkyLightStorage.Data data = this.uncachedLightArrays;
+        int j = data.heightMap.get(ChunkSectionPos.withZeroZ(l));
         if (j != data.defaultHeight && i < j) {
-            ChunkNibbleArray chunkNibbleArray = this.getDataForChunk(data, m);
+            ChunkNibbleArray chunkNibbleArray = this.getLightArray(data, l);
             if (chunkNibbleArray == null) {
-                l = BlockPos.removeChunkSectionLocalY(l);
+                blockPos = BlockPos.removeChunkSectionLocalY(blockPos);
 
                 while (chunkNibbleArray == null) {
-                    m = ChunkSectionPos.offsetPacked(m, Direction.UP);
+                    l = ChunkSectionPos.offset(l, Direction.UP);
                     if (++i >= j) {
                         return 15;
                     }
 
-                    l = BlockPos.add(l, 0, 16, 0);
-                    chunkNibbleArray = this.getDataForChunk(data, m);
+                    blockPos = BlockPos.add(blockPos, 0, 16, 0);
+                    chunkNibbleArray = this.getLightArray(data, l);
                 }
             }
 
             return chunkNibbleArray.get(
-                ChunkSectionPos.toLocalCoord(BlockPos.unpackLongX(l)),
-                ChunkSectionPos.toLocalCoord(BlockPos.unpackLongY(l)),
-                ChunkSectionPos.toLocalCoord(BlockPos.unpackLongZ(l))
+                ChunkSectionPos.getLocalCoord(BlockPos.unpackLongX(blockPos)),
+                ChunkSectionPos.getLocalCoord(BlockPos.unpackLongY(blockPos)),
+                ChunkSectionPos.getLocalCoord(BlockPos.unpackLongZ(blockPos))
             );
         } else {
             return 15;
@@ -59,22 +59,22 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
     }
 
     @Override
-    protected void method_15523(long l) {
-        int i = ChunkSectionPos.unpackLongY(l);
-        if (this.dataStorage.defaultHeight > i) {
-            this.dataStorage.defaultHeight = i;
-            this.dataStorage.heightMap.defaultReturnValue(this.dataStorage.defaultHeight);
+    protected void onLightArrayCreated(long blockPos) {
+        int i = ChunkSectionPos.getY(blockPos);
+        if (this.lightArrays.defaultHeight > i) {
+            this.lightArrays.defaultHeight = i;
+            this.lightArrays.heightMap.defaultReturnValue(this.lightArrays.defaultHeight);
         }
 
-        long m = ChunkSectionPos.toLightStorageIndex(l);
-        int j = this.dataStorage.heightMap.get(m);
+        long l = ChunkSectionPos.withZeroZ(blockPos);
+        int j = this.lightArrays.heightMap.get(l);
         if (j < i + 1) {
-            this.dataStorage.heightMap.put(m, i + 1);
-            if (this.field_15817.contains(m)) {
-                this.method_20810(l);
-                if (j > this.dataStorage.defaultHeight) {
-                    long n = ChunkSectionPos.asLong(ChunkSectionPos.unpackLongX(l), j - 1, ChunkSectionPos.unpackLongZ(l));
-                    this.method_20809(n);
+            this.lightArrays.heightMap.put(l, i + 1);
+            if (this.field_15817.contains(l)) {
+                this.method_20810(blockPos);
+                if (j > this.lightArrays.defaultHeight) {
+                    long m = ChunkSectionPos.asLong(ChunkSectionPos.getX(blockPos), j - 1, ChunkSectionPos.getZ(blockPos));
+                    this.method_20809(m);
                 }
 
                 this.checkForUpdates();
@@ -98,26 +98,26 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
 
     @Override
     protected void onChunkRemoved(long l) {
-        long m = ChunkSectionPos.toLightStorageIndex(l);
+        long m = ChunkSectionPos.withZeroZ(l);
         boolean bl = this.field_15817.contains(m);
         if (bl) {
             this.method_20809(l);
         }
 
-        int i = ChunkSectionPos.unpackLongY(l);
-        if (this.dataStorage.heightMap.get(m) == i + 1) {
+        int i = ChunkSectionPos.getY(l);
+        if (this.lightArrays.heightMap.get(m) == i + 1) {
             long n;
-            for (n = l; !this.hasChunk(n) && this.isAboveMinimumHeight(i); n = ChunkSectionPos.offsetPacked(n, Direction.DOWN)) {
+            for (n = l; !this.hasLight(n) && this.isAboveMinimumHeight(i); n = ChunkSectionPos.offset(n, Direction.DOWN)) {
                 i--;
             }
 
-            if (this.hasChunk(n)) {
-                this.dataStorage.heightMap.put(m, i + 1);
+            if (this.hasLight(n)) {
+                this.lightArrays.heightMap.put(m, i + 1);
                 if (bl) {
                     this.method_20810(n);
                 }
             } else {
-                this.dataStorage.heightMap.remove(m);
+                this.lightArrays.heightMap.remove(m);
             }
         }
 
@@ -129,9 +129,9 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
     @Override
     protected void method_15535(long l, boolean bl) {
         if (bl && this.field_15817.add(l)) {
-            int i = this.dataStorage.heightMap.get(l);
-            if (i != this.dataStorage.defaultHeight) {
-                long m = ChunkSectionPos.asLong(ChunkSectionPos.unpackLongX(l), i - 1, ChunkSectionPos.unpackLongZ(l));
+            int i = this.lightArrays.heightMap.get(l);
+            if (i != this.lightArrays.defaultHeight) {
+                long m = ChunkSectionPos.asLong(ChunkSectionPos.getX(l), i - 1, ChunkSectionPos.getZ(l));
                 this.method_20810(m);
                 this.checkForUpdates();
             }
@@ -146,18 +146,18 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
     }
 
     @Override
-    protected ChunkNibbleArray getDataForChunk(long l) {
-        ChunkNibbleArray chunkNibbleArray = this.toUpdate.get(l);
+    protected ChunkNibbleArray createLightArray(long pos) {
+        ChunkNibbleArray chunkNibbleArray = this.lightArraysToAdd.get(pos);
         if (chunkNibbleArray != null) {
             return chunkNibbleArray;
         }
 
-        long m = ChunkSectionPos.offsetPacked(l, Direction.UP);
-        int i = this.dataStorage.heightMap.get(ChunkSectionPos.toLightStorageIndex(l));
-        if (i != this.dataStorage.defaultHeight && ChunkSectionPos.unpackLongY(m) < i) {
+        long l = ChunkSectionPos.offset(pos, Direction.UP);
+        int i = this.lightArrays.heightMap.get(ChunkSectionPos.withZeroZ(pos));
+        if (i != this.lightArrays.defaultHeight && ChunkSectionPos.getY(l) < i) {
             ChunkNibbleArray chunkNibbleArray2;
-            while ((chunkNibbleArray2 = this.getDataForChunk(m, true)) == null) {
-                m = ChunkSectionPos.offsetPacked(m, Direction.UP);
+            while ((chunkNibbleArray2 = this.getLightArray(l, true)) == null) {
+                l = ChunkSectionPos.offset(l, Direction.UP);
             }
 
             return new ChunkNibbleArray(new ColumnChunkNibbleArray(chunkNibbleArray2, 0).asByteArray());
@@ -167,27 +167,27 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
     }
 
     @Override
-    protected void processUpdates(ChunkLightProvider<SkyLightStorage.Data, ?> chunkLightProvider, boolean bl, boolean bl2) {
-        super.processUpdates(chunkLightProvider, bl, bl2);
-        if (bl) {
+    protected void updateLightArrays(ChunkLightProvider<SkyLightStorage.Data, ?> lightProvider, boolean doSkylight, boolean skipEdgeLightPropagation) {
+        super.updateLightArrays(lightProvider, doSkylight, skipEdgeLightPropagation);
+        if (doSkylight) {
             if (!this.field_15815.isEmpty()) {
                 for (long l : this.field_15815) {
                     int i = this.getLevel(l);
                     if (i != 2 && !this.field_15816.contains(l) && this.field_15820.add(l)) {
                         if (i == 1) {
-                            this.removeChunkData(chunkLightProvider, l);
+                            this.removeChunkData(lightProvider, l);
                             if (this.field_15802.add(l)) {
-                                this.dataStorage.cloneChunkData(l);
+                                this.lightArrays.replaceWithCopy(l);
                             }
 
-                            Arrays.fill(this.getDataForChunk(l, true).asByteArray(), (byte)-1);
-                            int j = ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongX(l));
-                            int k = ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongY(l));
-                            int m = ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongZ(l));
+                            Arrays.fill(this.getLightArray(l, true).asByteArray(), (byte)-1);
+                            int j = ChunkSectionPos.getWorldCoord(ChunkSectionPos.getX(l));
+                            int k = ChunkSectionPos.getWorldCoord(ChunkSectionPos.getY(l));
+                            int m = ChunkSectionPos.getWorldCoord(ChunkSectionPos.getZ(l));
 
-                            for (Direction direction : DIRECTIONS_SKYLIGHT) {
-                                long n = ChunkSectionPos.offsetPacked(l, direction);
-                                if ((this.field_15816.contains(n) || !this.field_15820.contains(n) && !this.field_15815.contains(n)) && this.hasChunk(n)) {
+                            for (Direction direction : LIGHT_REDUCTION_DIRECTIONS) {
+                                long n = ChunkSectionPos.offset(l, direction);
+                                if ((this.field_15816.contains(n) || !this.field_15820.contains(n) && !this.field_15815.contains(n)) && this.hasLight(n)) {
                                     for (int o = 0; o < 16; o++) {
                                         for (int p = 0; p < 16; p++) {
                                             long q;
@@ -210,7 +210,7 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
                                                     r = BlockPos.asLong(j + 16, k + o, m + p);
                                             }
 
-                                            chunkLightProvider.update(q, r, chunkLightProvider.getPropagatedLevel(q, r, 0), true);
+                                            lightProvider.updateLevel(q, r, lightProvider.getPropagatedLevel(q, r, 0), true);
                                         }
                                     }
                                 }
@@ -219,27 +219,27 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
                             for (int y = 0; y < 16; y++) {
                                 for (int z = 0; z < 16; z++) {
                                     long ab = BlockPos.asLong(
-                                        ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongX(l)) + y,
-                                        ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongY(l)),
-                                        ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongZ(l)) + z
+                                        ChunkSectionPos.getWorldCoord(ChunkSectionPos.getX(l)) + y,
+                                        ChunkSectionPos.getWorldCoord(ChunkSectionPos.getY(l)),
+                                        ChunkSectionPos.getWorldCoord(ChunkSectionPos.getZ(l)) + z
                                     );
                                     long bb = BlockPos.asLong(
-                                        ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongX(l)) + y,
-                                        ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongY(l)) - 1,
-                                        ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongZ(l)) + z
+                                        ChunkSectionPos.getWorldCoord(ChunkSectionPos.getX(l)) + y,
+                                        ChunkSectionPos.getWorldCoord(ChunkSectionPos.getY(l)) - 1,
+                                        ChunkSectionPos.getWorldCoord(ChunkSectionPos.getZ(l)) + z
                                     );
-                                    chunkLightProvider.update(ab, bb, chunkLightProvider.getPropagatedLevel(ab, bb, 0), true);
+                                    lightProvider.updateLevel(ab, bb, lightProvider.getPropagatedLevel(ab, bb, 0), true);
                                 }
                             }
                         } else {
                             for (int cb = 0; cb < 16; cb++) {
                                 for (int db = 0; db < 16; db++) {
                                     long eb = BlockPos.asLong(
-                                        ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongX(l)) + cb,
-                                        ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongY(l)) + 16 - 1,
-                                        ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongZ(l)) + db
+                                        ChunkSectionPos.getWorldCoord(ChunkSectionPos.getX(l)) + cb,
+                                        ChunkSectionPos.getWorldCoord(ChunkSectionPos.getY(l)) + 16 - 1,
+                                        ChunkSectionPos.getWorldCoord(ChunkSectionPos.getZ(l)) + db
                                     );
-                                    chunkLightProvider.update(Long.MAX_VALUE, eb, 0, true);
+                                    lightProvider.updateLevel(Long.MAX_VALUE, eb, 0, true);
                                 }
                             }
                         }
@@ -250,15 +250,15 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
             this.field_15815.clear();
             if (!this.field_15816.isEmpty()) {
                 for (long fb : this.field_15816) {
-                    if (this.field_15820.remove(fb) && this.hasChunk(fb)) {
+                    if (this.field_15820.remove(fb) && this.hasLight(fb)) {
                         for (int gb = 0; gb < 16; gb++) {
                             for (int hb = 0; hb < 16; hb++) {
                                 long ib = BlockPos.asLong(
-                                    ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongX(fb)) + gb,
-                                    ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongY(fb)) + 16 - 1,
-                                    ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongZ(fb)) + hb
+                                    ChunkSectionPos.getWorldCoord(ChunkSectionPos.getX(fb)) + gb,
+                                    ChunkSectionPos.getWorldCoord(ChunkSectionPos.getY(fb)) + 16 - 1,
+                                    ChunkSectionPos.getWorldCoord(ChunkSectionPos.getZ(fb)) + hb
                                 );
-                                chunkLightProvider.update(Long.MAX_VALUE, ib, 15, false);
+                                lightProvider.updateLevel(Long.MAX_VALUE, ib, 15, false);
                             }
                         }
                     }
@@ -270,8 +270,8 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
         }
     }
 
-    protected boolean isAboveMinimumHeight(int i) {
-        return i >= this.dataStorage.defaultHeight;
+    protected boolean isAboveMinimumHeight(int blockY) {
+        return blockY >= this.lightArrays.defaultHeight;
     }
 
     protected boolean method_15565(long l) {
@@ -280,28 +280,28 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
             return false;
         }
 
-        long m = ChunkSectionPos.toChunkLong(l);
-        long n = ChunkSectionPos.toLightStorageIndex(m);
+        long m = ChunkSectionPos.fromGlobalPos(l);
+        long n = ChunkSectionPos.withZeroZ(m);
         if (!this.field_15817.contains(n)) {
             return false;
         }
 
-        int j = this.dataStorage.heightMap.get(n);
-        return ChunkSectionPos.fromChunkCoord(j) == i + 16;
+        int j = this.lightArrays.heightMap.get(n);
+        return ChunkSectionPos.getWorldCoord(j) == i + 16;
     }
 
     protected boolean method_15568(long l) {
-        long m = ChunkSectionPos.toLightStorageIndex(l);
-        int i = this.dataStorage.heightMap.get(m);
-        return i == this.dataStorage.defaultHeight || ChunkSectionPos.unpackLongY(l) >= i;
+        long m = ChunkSectionPos.withZeroZ(l);
+        int i = this.lightArrays.heightMap.get(m);
+        return i == this.lightArrays.defaultHeight || ChunkSectionPos.getY(l) >= i;
     }
 
     protected boolean method_15566(long l) {
-        long m = ChunkSectionPos.toLightStorageIndex(l);
+        long m = ChunkSectionPos.withZeroZ(l);
         return this.field_15817.contains(m);
     }
 
-    public static final class Data extends WorldNibbleStorage<SkyLightStorage.Data> {
+    public static final class Data extends ChunkToNibbleArrayMap<SkyLightStorage.Data> {
         private int defaultHeight;
         private final Long2IntOpenHashMap heightMap;
 
@@ -312,8 +312,8 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
             this.defaultHeight = i;
         }
 
-        public SkyLightStorage.Data method_15572() {
-            return new SkyLightStorage.Data(this.arraysByChunk.clone(), this.heightMap.clone(), this.defaultHeight);
+        public SkyLightStorage.Data copy() {
+            return new SkyLightStorage.Data(this.arrays.clone(), this.heightMap.clone(), this.defaultHeight);
         }
     }
 }

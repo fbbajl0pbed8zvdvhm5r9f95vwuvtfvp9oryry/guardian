@@ -17,10 +17,10 @@ public interface DataProvider {
 
     String getName();
 
-    static void writeToPath(Gson gson, DataCache dataCache, JsonElement jsonElement, Path path) throws IOException {
-        String string = gson.toJson(jsonElement);
+    static void writeToPath(Gson gson, DataCache cache, JsonElement output, Path path) throws IOException {
+        String string = gson.toJson(output);
         String string2 = SHA1.hashUnencodedChars(string).toString();
-        if (!Objects.equals(dataCache.getOldSha1(path), string2) || !Files.exists(path)) {
+        if (!Objects.equals(cache.getOldSha1(path), string2) || !Files.exists(path)) {
             Files.createDirectories(path.getParent());
 
             try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
@@ -28,7 +28,7 @@ public interface DataProvider {
             }
         }
 
-        dataCache.updateSha1(path, string2);
+        cache.updateSha1(path, string2);
     }
 }
 

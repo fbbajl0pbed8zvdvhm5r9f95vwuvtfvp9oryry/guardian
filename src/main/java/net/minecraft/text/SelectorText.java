@@ -16,15 +16,15 @@ public class SelectorText extends BaseText implements ParsableText {
     @Nullable
     private final EntitySelector selector;
 
-    public SelectorText(String string) {
-        this.pattern = string;
+    public SelectorText(String pattern) {
+        this.pattern = pattern;
         EntitySelector entitySelector = null;
 
         try {
-            EntitySelectorReader entitySelectorReader = new EntitySelectorReader(new StringReader(string));
+            EntitySelectorReader entitySelectorReader = new EntitySelectorReader(new StringReader(pattern));
             entitySelector = entitySelectorReader.read();
         } catch (CommandSyntaxException commandSyntaxException) {
-            LOGGER.warn("Invalid selector component: {}", string, commandSyntaxException.getMessage());
+            LOGGER.warn("Invalid selector component: {}", pattern, commandSyntaxException.getMessage());
         }
 
         this.selector = entitySelector;
@@ -35,10 +35,8 @@ public class SelectorText extends BaseText implements ParsableText {
     }
 
     @Override
-    public Text parse(@Nullable ServerCommandSource serverCommandSource, @Nullable Entity entity, int i) throws CommandSyntaxException {
-        return serverCommandSource != null && this.selector != null
-            ? EntitySelector.getNames(this.selector.getEntities(serverCommandSource))
-            : new LiteralText("");
+    public Text parse(@Nullable ServerCommandSource source, @Nullable Entity sender, int depth) throws CommandSyntaxException {
+        return source != null && this.selector != null ? EntitySelector.getNames(this.selector.getEntities(source)) : new LiteralText("");
     }
 
     @Override
@@ -46,22 +44,22 @@ public class SelectorText extends BaseText implements ParsableText {
         return this.pattern;
     }
 
-    public SelectorText method_10931() {
+    public SelectorText copy() {
         return new SelectorText(this.pattern);
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
 
-        if (!(object instanceof SelectorText)) {
+        if (!(o instanceof SelectorText)) {
             return false;
         }
 
-        SelectorText selectorText = (SelectorText)object;
-        return this.pattern.equals(selectorText.pattern) && super.equals(object);
+        SelectorText selectorText = (SelectorText)o;
+        return this.pattern.equals(selectorText.pattern) && super.equals(o);
     }
 
     @Override

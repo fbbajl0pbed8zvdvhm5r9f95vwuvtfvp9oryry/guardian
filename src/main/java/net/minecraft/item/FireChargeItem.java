@@ -16,13 +16,13 @@ public class FireChargeItem extends Item {
     }
 
     @Override
-    public ActionResult useOnBlock(ItemUsageContext itemUsageContext) {
-        World world = itemUsageContext.getWorld();
+    public ActionResult useOnBlock(ItemUsageContext context) {
+        World world = context.getWorld();
         if (world.isClient) {
             return ActionResult.SUCCESS;
         }
 
-        BlockPos blockPos = itemUsageContext.getBlockPos();
+        BlockPos blockPos = context.getBlockPos();
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() == Blocks.CAMPFIRE) {
             if (!blockState.get(CampfireBlock.LIT) && !blockState.get(CampfireBlock.WATERLOGGED)) {
@@ -30,19 +30,19 @@ public class FireChargeItem extends Item {
                 world.setBlockState(blockPos, blockState.with(CampfireBlock.LIT, true));
             }
         } else {
-            blockPos = blockPos.offset(itemUsageContext.getSide());
+            blockPos = blockPos.offset(context.getSide());
             if (world.getBlockState(blockPos).isAir()) {
                 this.playUseSound(world, blockPos);
                 world.setBlockState(blockPos, ((FireBlock)Blocks.FIRE).getStateForPosition(world, blockPos));
             }
         }
 
-        itemUsageContext.getStack().decrement(1);
+        context.getStack().decrement(1);
         return ActionResult.SUCCESS;
     }
 
-    private void playUseSound(World world, BlockPos blockPos) {
-        world.playSound(null, blockPos, SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.BLOCKS, 1.0F, (RANDOM.nextFloat() - RANDOM.nextFloat()) * 0.2F + 1.0F);
+    private void playUseSound(World world, BlockPos pos) {
+        world.playSound(null, pos, SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.BLOCKS, 1.0F, (RANDOM.nextFloat() - RANDOM.nextFloat()) * 0.2F + 1.0F);
     }
 }
 

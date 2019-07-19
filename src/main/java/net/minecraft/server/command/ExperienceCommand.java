@@ -20,8 +20,8 @@ public class ExperienceCommand {
         new TranslatableText("commands.experience.set.points.invalid")
     );
 
-    public static void register(CommandDispatcher<ServerCommandSource> commandDispatcher) {
-        LiteralCommandNode<ServerCommandSource> literalCommandNode = commandDispatcher.register(
+    public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
+        LiteralCommandNode<ServerCommandSource> literalCommandNode = dispatcher.register(
             CommandManager.literal("experience")
                 .requires(serverCommandSource -> serverCommandSource.hasPermissionLevel(2))
                 .then(
@@ -129,63 +129,59 @@ public class ExperienceCommand {
                         )
                 )
         );
-        commandDispatcher.register(
+        dispatcher.register(
             CommandManager.literal("xp").requires(serverCommandSource -> serverCommandSource.hasPermissionLevel(2)).redirect(literalCommandNode)
         );
     }
 
-    private static int executeQuery(ServerCommandSource serverCommandSource, ServerPlayerEntity serverPlayerEntity, ExperienceCommand.Component component) {
-        int i = component.getter.applyAsInt(serverPlayerEntity);
-        serverCommandSource.sendFeedback(new TranslatableText("commands.experience.query." + component.name, serverPlayerEntity.getDisplayName(), i), false);
+    private static int executeQuery(ServerCommandSource source, ServerPlayerEntity player, ExperienceCommand.Component component) {
+        int i = component.getter.applyAsInt(player);
+        source.sendFeedback(new TranslatableText("commands.experience.query." + component.name, player.getDisplayName(), i), false);
         return i;
     }
 
     private static int executeAdd(
-        ServerCommandSource serverCommandSource, Collection<? extends ServerPlayerEntity> collection, int i, ExperienceCommand.Component component
+        ServerCommandSource source, Collection<? extends ServerPlayerEntity> targets, int amount, ExperienceCommand.Component component
     ) {
-        for (ServerPlayerEntity serverPlayerEntity : collection) {
-            component.adder.accept(serverPlayerEntity, i);
+        for (ServerPlayerEntity serverPlayerEntity : targets) {
+            component.adder.accept(serverPlayerEntity, amount);
         }
 
-        if (collection.size() == 1) {
-            serverCommandSource.sendFeedback(
-                new TranslatableText("commands.experience.add." + component.name + ".success.single", i, collection.iterator().next().getDisplayName()), true
+        if (targets.size() == 1) {
+            source.sendFeedback(
+                new TranslatableText("commands.experience.add." + component.name + ".success.single", amount, targets.iterator().next().getDisplayName()), true
             );
         } else {
-            serverCommandSource.sendFeedback(
-                new TranslatableText("commands.experience.add." + component.name + ".success.multiple", i, collection.size()), true
-            );
+            source.sendFeedback(new TranslatableText("commands.experience.add." + component.name + ".success.multiple", amount, targets.size()), true);
         }
 
-        return collection.size();
+        return targets.size();
     }
 
     private static int executeSet(
-        ServerCommandSource serverCommandSource, Collection<? extends ServerPlayerEntity> collection, int i, ExperienceCommand.Component component
+        ServerCommandSource source, Collection<? extends ServerPlayerEntity> targets, int amount, ExperienceCommand.Component component
     ) throws CommandSyntaxException {
-        int j = 0;
+        int i = 0;
 
-        for (ServerPlayerEntity serverPlayerEntity : collection) {
-            if (component.setter.test(serverPlayerEntity, i)) {
-                j++;
+        for (ServerPlayerEntity serverPlayerEntity : targets) {
+            if (component.setter.test(serverPlayerEntity, amount)) {
+                i++;
             }
         }
 
-        if (j == 0) {
+        if (i == 0) {
             throw SET_POINT_INVALID_EXCEPTION.create();
         }
 
-        if (collection.size() == 1) {
-            serverCommandSource.sendFeedback(
-                new TranslatableText("commands.experience.set." + component.name + ".success.single", i, collection.iterator().next().getDisplayName()), true
+        if (targets.size() == 1) {
+            source.sendFeedback(
+                new TranslatableText("commands.experience.set." + component.name + ".success.single", amount, targets.iterator().next().getDisplayName()), true
             );
         } else {
-            serverCommandSource.sendFeedback(
-                new TranslatableText("commands.experience.set." + component.name + ".success.multiple", i, collection.size()), true
-            );
+            source.sendFeedback(new TranslatableText("commands.experience.set." + component.name + ".success.multiple", amount, targets.size()), true);
         }
 
-        return collection.size();
+        return targets.size();
     }
 
     enum Component {
@@ -208,15 +204,15 @@ public class ExperienceCommand {
         private final ToIntFunction<ServerPlayerEntity> getter;
 
         Component(
-            String string,
-            BiConsumer<ServerPlayerEntity, Integer> biConsumer,
-            BiPredicate<ServerPlayerEntity, Integer> biPredicate,
-            ToIntFunction<ServerPlayerEntity> toIntFunction
+            String name,
+            BiConsumer<ServerPlayerEntity, Integer> adder,
+            BiPredicate<ServerPlayerEntity, Integer> setter,
+            ToIntFunction<ServerPlayerEntity> getter
         ) {
-            this.adder = biConsumer;
-            this.name = string;
-            this.setter = biPredicate;
-            this.getter = toIntFunction;
+            this.adder = adder;
+            this.name = name;
+            this.setter = setter;
+            this.getter = getter;
         }
     }
 }

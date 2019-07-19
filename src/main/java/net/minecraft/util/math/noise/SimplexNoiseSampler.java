@@ -23,83 +23,83 @@ public class SimplexNoiseSampler {
         {0, -1, -1}
     };
     private static final double sqrt3 = Math.sqrt(3.0);
-    private static final double field_15768 = 0.5 * (sqrt3 - 1.0);
-    private static final double field_15767 = (3.0 - sqrt3) / 6.0;
-    private final int[] field_15765 = new int[512];
-    public final double field_15763;
-    public final double field_15762;
-    public final double field_15761;
+    private static final double SKEW_FACTOR_2D = 0.5 * (sqrt3 - 1.0);
+    private static final double UNSKEW_FACTOR_2D = (3.0 - sqrt3) / 6.0;
+    private final int[] permutations = new int[512];
+    public final double originX;
+    public final double originY;
+    public final double originZ;
 
     public SimplexNoiseSampler(Random random) {
-        this.field_15763 = random.nextDouble() * 256.0;
-        this.field_15762 = random.nextDouble() * 256.0;
-        this.field_15761 = random.nextDouble() * 256.0;
+        this.originX = random.nextDouble() * 256.0;
+        this.originY = random.nextDouble() * 256.0;
+        this.originZ = random.nextDouble() * 256.0;
         int i = 0;
 
         while (i < 256) {
-            this.field_15765[i] = i++;
+            this.permutations[i] = i++;
         }
 
         for (int j = 0; j < 256; j++) {
             int k = random.nextInt(256 - j);
-            int l = this.field_15765[j];
-            this.field_15765[j] = this.field_15765[k + j];
-            this.field_15765[k + j] = l;
+            int l = this.permutations[j];
+            this.permutations[j] = this.permutations[k + j];
+            this.permutations[k + j] = l;
         }
     }
 
-    private int method_16456(int i) {
-        return this.field_15765[i & 0xFF];
+    private int getGradient(int hash) {
+        return this.permutations[hash & 0xFF];
     }
 
-    protected static double dot(int[] is, double d, double e, double f) {
-        return is[0] * d + is[1] * e + is[2] * f;
+    protected static double dot(int[] gArr, double x, double y, double z) {
+        return gArr[0] * x + gArr[1] * y + gArr[2] * z;
     }
 
-    private double method_16455(int i, double d, double e, double f, double g) {
-        double h = g - d * d - e * e - f * f;
-        double j;
-        if (h < 0.0) {
-            j = 0.0;
+    private double grad(int hash, double x, double y, double z, double d) {
+        double e = d - x * x - y * y - z * z;
+        double f;
+        if (e < 0.0) {
+            f = 0.0;
         } else {
-            h *= h;
-            j = h * h * dot(gradients[i], d, e, f);
+            e *= e;
+            f = e * e * dot(gradients[hash], x, y, z);
         }
 
-        return j;
+        return f;
     }
 
-    public double sample(double d, double e) {
-        double f = (d + e) * field_15768;
-        int i = MathHelper.floor(d + f);
-        int j = MathHelper.floor(e + f);
-        double g = (i + j) * field_15767;
-        double h = i - g;
-        double k = j - g;
-        double l = d - h;
-        double m = e - k;
-        int n;
-        int o;
-        if (l > m) {
-            n = 1;
-            o = 0;
+    public double sample(double x, double y) {
+        double d = (x + y) * SKEW_FACTOR_2D;
+        int i = MathHelper.floor(x + d);
+        int j = MathHelper.floor(y + d);
+        double e = (i + j) * UNSKEW_FACTOR_2D;
+        double f = i - e;
+        double g = j - e;
+        double h = x - f;
+        double k = y - g;
+        int l;
+        int m;
+        if (h > k) {
+            l = 1;
+            m = 0;
         } else {
-            n = 0;
-            o = 1;
+            l = 0;
+            m = 1;
         }
 
-        double r = l - n + field_15767;
-        double s = m - o + field_15767;
-        double t = l - 1.0 + 2.0 * field_15767;
-        double u = m - 1.0 + 2.0 * field_15767;
-        int v = i & 0xFF;
-        int w = j & 0xFF;
-        int x = this.method_16456(v + this.method_16456(w)) % 12;
-        int y = this.method_16456(v + n + this.method_16456(w + o)) % 12;
-        int z = this.method_16456(v + 1 + this.method_16456(w + 1)) % 12;
-        double ab = this.method_16455(x, l, m, 0.0, 0.5);
-        double bb = this.method_16455(y, r, s, 0.0, 0.5);
-        double cb = this.method_16455(z, t, u, 0.0, 0.5);
+        double p = h - l + UNSKEW_FACTOR_2D;
+        double q = k - m + UNSKEW_FACTOR_2D;
+        double r = h - 1.0 + 2.0 * UNSKEW_FACTOR_2D;
+        double s = k - 1.0 + 2.0 * UNSKEW_FACTOR_2D;
+        int t = i & 0xFF;
+        int u = j & 0xFF;
+        int v = this.getGradient(t + this.getGradient(u)) % 12;
+        int w = this.getGradient(t + l + this.getGradient(u + m)) % 12;
+        int z = this.getGradient(t + 1 + this.getGradient(u + 1)) % 12;
+        double ab = this.grad(v, h, k, 0.0, 0.5);
+        double bb = this.grad(w, p, q, 0.0, 0.5);
+        double cb = this.grad(z, r, s, 0.0, 0.5);
         return 70.0 * (ab + bb + cb);
     }
 }

@@ -35,7 +35,7 @@ public class LowercaseMap<V> implements Map<String, V> {
         return this.delegate.get(object.toString().toLowerCase(Locale.ROOT));
     }
 
-    public V method_15304(String string, V object) {
+    public V put(String string, V object) {
         return this.delegate.put(string.toLowerCase(Locale.ROOT), object);
     }
 
@@ -47,7 +47,7 @@ public class LowercaseMap<V> implements Map<String, V> {
     @Override
     public void putAll(Map<? extends String, ? extends V> map) {
         for (Entry<? extends String, ? extends V> entry : map.entrySet()) {
-            this.method_15304(entry.getKey(), (V)entry.getValue());
+            this.put(entry.getKey(), (V)entry.getValue());
         }
     }
 

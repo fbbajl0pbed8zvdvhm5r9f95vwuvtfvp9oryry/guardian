@@ -34,7 +34,7 @@ public class Language {
                 this.translations.put(entry.getKey(), string);
             }
 
-            this.timeLoaded = SystemUtil.getMeasuringTimeMs();
+            this.timeLoaded = Util.getMeasuringTimeMs();
         } catch (IOException | JsonParseException exception) {
             LOGGER.error("Couldn't read strings from /assets/minecraft/lang/en_us.json", exception);
         }
@@ -48,7 +48,7 @@ public class Language {
     public static synchronized void load(Map<String, String> map) {
         INSTANCE.translations.clear();
         INSTANCE.translations.putAll(map);
-        INSTANCE.timeLoaded = SystemUtil.getMeasuringTimeMs();
+        INSTANCE.timeLoaded = Util.getMeasuringTimeMs();
     }
 
     public synchronized String translate(String string) {

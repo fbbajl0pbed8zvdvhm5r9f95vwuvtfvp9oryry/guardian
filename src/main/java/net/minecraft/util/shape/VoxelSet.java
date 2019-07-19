@@ -2,6 +2,8 @@ package net.minecraft.util.shape;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_251$class_252;
+import net.minecraft.class_251$class_253;
 import net.minecraft.util.math.AxisCycleDirection;
 import net.minecraft.util.math.Direction;
 
@@ -11,39 +13,33 @@ public abstract class VoxelSet {
     protected final int ySize;
     protected final int zSize;
 
-    protected VoxelSet(int i, int j, int k) {
-        this.xSize = i;
-        this.ySize = j;
-        this.zSize = k;
+    protected VoxelSet(int xSize, int ySize, int zSize) {
+        this.xSize = xSize;
+        this.ySize = ySize;
+        this.zSize = zSize;
     }
 
-    public boolean inBoundsAndContains(AxisCycleDirection axisCycleDirection, int i, int j, int k) {
+    public boolean inBoundsAndContains(AxisCycleDirection cycle, int x, int y, int z) {
         return this.inBoundsAndContains(
-            axisCycleDirection.choose(i, j, k, Direction.Axis.X),
-            axisCycleDirection.choose(i, j, k, Direction.Axis.Y),
-            axisCycleDirection.choose(i, j, k, Direction.Axis.Z)
+            cycle.choose(x, y, z, Direction.Axis.X), cycle.choose(x, y, z, Direction.Axis.Y), cycle.choose(x, y, z, Direction.Axis.Z)
         );
     }
 
-    public boolean inBoundsAndContains(int i, int j, int k) {
-        if (i < 0 || j < 0 || k < 0) {
+    public boolean inBoundsAndContains(int x, int y, int z) {
+        if (x < 0 || y < 0 || z < 0) {
             return false;
         } else {
-            return i < this.xSize && j < this.ySize && k < this.zSize ? this.contains(i, j, k) : false;
+            return x < this.xSize && y < this.ySize && z < this.zSize ? this.contains(x, y, z) : false;
         }
     }
 
-    public boolean contains(AxisCycleDirection axisCycleDirection, int i, int j, int k) {
-        return this.contains(
-            axisCycleDirection.choose(i, j, k, Direction.Axis.X),
-            axisCycleDirection.choose(i, j, k, Direction.Axis.Y),
-            axisCycleDirection.choose(i, j, k, Direction.Axis.Z)
-        );
+    public boolean contains(AxisCycleDirection cycle, int x, int y, int z) {
+        return this.contains(cycle.choose(x, y, z, Direction.Axis.X), cycle.choose(x, y, z, Direction.Axis.Y), cycle.choose(x, y, z, Direction.Axis.Z));
     }
 
-    public abstract boolean contains(int i, int j, int k);
+    public abstract boolean contains(int x, int y, int z);
 
-    public abstract void set(int i, int j, int k, boolean bl, boolean bl2);
+    public abstract void set(int x, int y, int z, boolean resize, boolean included);
 
     public boolean isEmpty() {
         for (Direction.Axis axis : AXES) {
@@ -124,18 +120,18 @@ public abstract class VoxelSet {
     }
 
     @Environment(EnvType.CLIENT)
-    public void forEachEdge(VoxelSet.class_253 lvt1, boolean bl) {
+    public void forEachEdge(class_251$class_253 lvt1, boolean bl) {
         this.forEachEdge(lvt1, AxisCycleDirection.NONE, bl);
         this.forEachEdge(lvt1, AxisCycleDirection.FORWARD, bl);
         this.forEachEdge(lvt1, AxisCycleDirection.BACKWARD, bl);
     }
 
     @Environment(EnvType.CLIENT)
-    private void forEachEdge(VoxelSet.class_253 lvt1, AxisCycleDirection axisCycleDirection, boolean bl) {
-        AxisCycleDirection axisCycleDirection2 = axisCycleDirection.opposite();
-        int i = this.getSize(axisCycleDirection2.cycle(Direction.Axis.X));
-        int j = this.getSize(axisCycleDirection2.cycle(Direction.Axis.Y));
-        int k = this.getSize(axisCycleDirection2.cycle(Direction.Axis.Z));
+    private void forEachEdge(class_251$class_253 lvt1, AxisCycleDirection direction, boolean bl) {
+        AxisCycleDirection axisCycleDirection = direction.opposite();
+        int i = this.getSize(axisCycleDirection.cycle(Direction.Axis.X));
+        int j = this.getSize(axisCycleDirection.cycle(Direction.Axis.Y));
+        int k = this.getSize(axisCycleDirection.cycle(Direction.Axis.Z));
 
         for (int l = 0; l <= i; l++) {
             for (int m = 0; m <= j; m++) {
@@ -147,7 +143,7 @@ public abstract class VoxelSet {
 
                     for (int r = 0; r <= 1; r++) {
                         for (int s = 0; s <= 1; s++) {
-                            if (this.inBoundsAndContains(axisCycleDirection2, l + r - 1, m + s - 1, o)) {
+                            if (this.inBoundsAndContains(axisCycleDirection, l + r - 1, m + s - 1, o)) {
                                 p++;
                                 q ^= r ^ s;
                             }
@@ -161,22 +157,22 @@ public abstract class VoxelSet {
                             }
                         } else {
                             lvt1.consume(
-                                axisCycleDirection2.choose(l, m, o, Direction.Axis.X),
-                                axisCycleDirection2.choose(l, m, o, Direction.Axis.Y),
-                                axisCycleDirection2.choose(l, m, o, Direction.Axis.Z),
-                                axisCycleDirection2.choose(l, m, o + 1, Direction.Axis.X),
-                                axisCycleDirection2.choose(l, m, o + 1, Direction.Axis.Y),
-                                axisCycleDirection2.choose(l, m, o + 1, Direction.Axis.Z)
+                                axisCycleDirection.choose(l, m, o, Direction.Axis.X),
+                                axisCycleDirection.choose(l, m, o, Direction.Axis.Y),
+                                axisCycleDirection.choose(l, m, o, Direction.Axis.Z),
+                                axisCycleDirection.choose(l, m, o + 1, Direction.Axis.X),
+                                axisCycleDirection.choose(l, m, o + 1, Direction.Axis.Y),
+                                axisCycleDirection.choose(l, m, o + 1, Direction.Axis.Z)
                             );
                         }
                     } else if (n != -1) {
                         lvt1.consume(
-                            axisCycleDirection2.choose(l, m, n, Direction.Axis.X),
-                            axisCycleDirection2.choose(l, m, n, Direction.Axis.Y),
-                            axisCycleDirection2.choose(l, m, n, Direction.Axis.Z),
-                            axisCycleDirection2.choose(l, m, o, Direction.Axis.X),
-                            axisCycleDirection2.choose(l, m, o, Direction.Axis.Y),
-                            axisCycleDirection2.choose(l, m, o, Direction.Axis.Z)
+                            axisCycleDirection.choose(l, m, n, Direction.Axis.X),
+                            axisCycleDirection.choose(l, m, n, Direction.Axis.Y),
+                            axisCycleDirection.choose(l, m, n, Direction.Axis.Z),
+                            axisCycleDirection.choose(l, m, o, Direction.Axis.X),
+                            axisCycleDirection.choose(l, m, o, Direction.Axis.Y),
+                            axisCycleDirection.choose(l, m, o, Direction.Axis.Z)
                         );
                         n = -1;
                     }
@@ -185,9 +181,9 @@ public abstract class VoxelSet {
         }
     }
 
-    protected boolean isColumnFull(int i, int j, int k, int l) {
-        for (int m = i; m < j; m++) {
-            if (!this.inBoundsAndContains(k, l, m)) {
+    protected boolean isColumnFull(int minZ, int maxZ, int x, int y) {
+        for (int i = minZ; i < maxZ; i++) {
+            if (!this.inBoundsAndContains(x, y, i)) {
                 return false;
             }
         }
@@ -195,15 +191,15 @@ public abstract class VoxelSet {
         return true;
     }
 
-    protected void setColumn(int i, int j, int k, int l, boolean bl) {
-        for (int m = i; m < j; m++) {
-            this.set(k, l, m, false, bl);
+    protected void setColumn(int minZ, int maxZ, int x, int y, boolean included) {
+        for (int i = minZ; i < maxZ; i++) {
+            this.set(x, y, i, false, included);
         }
     }
 
-    protected boolean isRectangleFull(int i, int j, int k, int l, int m) {
-        for (int n = i; n < j; n++) {
-            if (!this.isColumnFull(k, l, n, m)) {
+    protected boolean isRectangleFull(int minX, int maxX, int minZ, int maxZ, int y) {
+        for (int i = minX; i < maxX; i++) {
+            if (!this.isColumnFull(minZ, maxZ, i, y)) {
                 return false;
             }
         }
@@ -211,7 +207,7 @@ public abstract class VoxelSet {
         return true;
     }
 
-    public void forEachBox(VoxelSet.class_253 lvt1, boolean bl) {
+    public void forEachBox(class_251$class_253 consumer, boolean largest) {
         VoxelSet voxelSet = new BitSetVoxelSet(this);
 
         for (int i = 0; i <= this.xSize; i++) {
@@ -220,12 +216,12 @@ public abstract class VoxelSet {
 
                 for (int l = 0; l <= this.zSize; l++) {
                     if (voxelSet.inBoundsAndContains(i, j, l)) {
-                        if (bl) {
+                        if (largest) {
                             if (k == -1) {
                                 k = l;
                             }
                         } else {
-                            lvt1.consume(i, j, l, i + 1, j + 1, l + 1);
+                            consumer.consume(i, j, l, i + 1, j + 1, l + 1);
                         }
                     } else if (k != -1) {
                         int m = i;
@@ -260,7 +256,7 @@ public abstract class VoxelSet {
                             p++;
                         }
 
-                        lvt1.consume(m, o, k, n + 1, p + 1, l);
+                        consumer.consume(m, o, k, n + 1, p + 1, l);
                         k = -1;
                     }
                 }
@@ -268,13 +264,13 @@ public abstract class VoxelSet {
         }
     }
 
-    public void method_1046(VoxelSet.class_252 lvt1) {
+    public void method_1046(class_251$class_252 lvt1) {
         this.method_1061(lvt1, AxisCycleDirection.NONE);
         this.method_1061(lvt1, AxisCycleDirection.FORWARD);
         this.method_1061(lvt1, AxisCycleDirection.BACKWARD);
     }
 
-    private void method_1061(VoxelSet.class_252 lvt1, AxisCycleDirection axisCycleDirection) {
+    private void method_1061(class_251$class_252 lvt1, AxisCycleDirection axisCycleDirection) {
         AxisCycleDirection axisCycleDirection2 = axisCycleDirection.opposite();
         Direction.Axis axis = axisCycleDirection2.cycle(Direction.Axis.Z);
         int i = this.getSize(axisCycleDirection2.cycle(Direction.Axis.X));
@@ -311,14 +307,6 @@ public abstract class VoxelSet {
                 }
             }
         }
-    }
-
-    public interface class_252 {
-        void consume(Direction direction, int i, int j, int k);
-    }
-
-    public interface class_253 {
-        void consume(int i, int j, int k, int l, int m, int n);
     }
 }
 

@@ -13,8 +13,8 @@ public class GenerationStep {
             .collect(Collectors.toMap(GenerationStep.Carver::getName, carver -> (GenerationStep.Carver)carver));
         private final String name;
 
-        Carver(String string) {
-            this.name = string;
+        Carver(String name) {
+            this.name = name;
         }
 
         public String getName() {
@@ -36,8 +36,8 @@ public class GenerationStep {
             .collect(Collectors.toMap(GenerationStep.Feature::getName, feature -> (GenerationStep.Feature)feature));
         private final String name;
 
-        Feature(String string) {
-            this.name = string;
+        Feature(String name) {
+            this.name = name;
         }
 
         public String getName() {

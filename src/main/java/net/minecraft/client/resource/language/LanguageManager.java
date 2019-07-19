@@ -49,13 +49,13 @@ public class LanguageManager implements SynchronousResourceReloadListener {
     }
 
     @Override
-    public void apply(ResourceManager resourceManager) {
+    public void apply(ResourceManager manager) {
         List<String> list = Lists.newArrayList("en_us");
         if (!"en_us".equals(this.currentLanguageCode)) {
             list.add(this.currentLanguageCode);
         }
 
-        STORAGE.load(resourceManager, list);
+        STORAGE.load(manager, list);
         Language.load(STORAGE.translations);
     }
 
@@ -76,8 +76,8 @@ public class LanguageManager implements SynchronousResourceReloadListener {
         return Sets.newTreeSet(this.languageDefs.values());
     }
 
-    public LanguageDefinition getLanguage(String string) {
-        return this.languageDefs.get(string);
+    public LanguageDefinition getLanguage(String code) {
+        return this.languageDefs.get(code);
     }
 }
 

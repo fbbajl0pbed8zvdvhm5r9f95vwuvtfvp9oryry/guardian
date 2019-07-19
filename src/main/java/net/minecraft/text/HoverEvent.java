@@ -8,9 +8,9 @@ public class HoverEvent {
     private final HoverEvent.Action action;
     private final Text value;
 
-    public HoverEvent(HoverEvent.Action action, Text text) {
+    public HoverEvent(HoverEvent.Action action, Text value) {
         this.action = action;
-        this.value = text;
+        this.value = value;
     }
 
     public HoverEvent.Action getAction() {
@@ -22,13 +22,13 @@ public class HoverEvent {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object obj) {
+        if (this == obj) {
             return true;
         }
 
-        if (object != null && this.getClass() == object.getClass()) {
-            HoverEvent hoverEvent = (HoverEvent)object;
+        if (obj != null && this.getClass() == obj.getClass()) {
+            HoverEvent hoverEvent = (HoverEvent)obj;
             if (this.action != hoverEvent.action) {
                 return false;
             } else {
@@ -56,13 +56,13 @@ public class HoverEvent {
         SHOW_ENTITY("show_entity", true);
 
         private static final Map<String, HoverEvent.Action> BY_NAME = Arrays.stream(values())
-            .collect(Collectors.toMap(HoverEvent.Action::getName, action -> (HoverEvent.Action)action));
+            .collect(Collectors.toMap(HoverEvent.Action::getName, a -> (HoverEvent.Action)a));
         private final boolean userDefinable;
         private final String name;
 
-        Action(String string, boolean bl) {
-            this.name = string;
-            this.userDefinable = bl;
+        Action(String name, boolean userDefinable) {
+            this.name = name;
+            this.userDefinable = userDefinable;
         }
 
         public boolean isUserDefinable() {
@@ -73,8 +73,8 @@ public class HoverEvent {
             return this.name;
         }
 
-        public static HoverEvent.Action byName(String string) {
-            return BY_NAME.get(string);
+        public static HoverEvent.Action byName(String name) {
+            return BY_NAME.get(name);
         }
     }
 }

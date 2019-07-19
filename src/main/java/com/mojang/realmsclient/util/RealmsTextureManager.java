@@ -1,0 +1,189 @@
+package com.mojang.realmsclient.util;
+
+import com.mojang.authlib.minecraft.MinecraftProfileTexture;
+import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
+import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.util.UUIDTypeAdapter;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.Buffer;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.IntBuffer;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import javax.imageio.ImageIO;
+import javax.xml.bind.DatatypeConverter;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.realms.Realms;
+import net.minecraft.realms.RealmsScreen;
+import org.apache.commons.codec.binary.Base64;
+import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+@Environment(EnvType.CLIENT)
+public class RealmsTextureManager {
+    private static final Map<String, RealmsTextureManager.RealmsTexture> textures = new HashMap<>();
+    private static final Map<String, Boolean> skinFetchStatus = new HashMap<>();
+    private static final Map<String, String> fetchedSkins = new HashMap<>();
+    private static final Logger LOGGER = LogManager.getLogger();
+
+    public static void bindWorldTemplate(String id, String image) {
+        if (image == null) {
+            RealmsScreen.bind("textures/gui/presets/isles.png");
+        } else {
+            int i = getTextureId(id, image);
+            GlStateManager.bindTexture(i);
+        }
+    }
+
+    public static void withBoundFace(String uuid, Runnable r) {
+        GLX.withTextureRestore(() -> {
+            bindFace(uuid);
+            r.run();
+        });
+    }
+
+    private static void bindDefaultFace(UUID uuid) {
+        RealmsScreen.bind((uuid.hashCode() & 1) == 1 ? "minecraft:textures/entity/alex.png" : "minecraft:textures/entity/steve.png");
+    }
+
+    private static void bindFace(final String uuid) {
+        UUID uUID = UUIDTypeAdapter.fromString(uuid);
+        if (textures.containsKey(uuid)) {
+            GlStateManager.bindTexture(textures.get(uuid).textureId);
+        } else if (skinFetchStatus.containsKey(uuid)) {
+            if (!skinFetchStatus.get(uuid)) {
+                bindDefaultFace(uUID);
+            } else if (fetchedSkins.containsKey(uuid)) {
+                int i = getTextureId(uuid, fetchedSkins.get(uuid));
+                GlStateManager.bindTexture(i);
+            } else {
+                bindDefaultFace(uUID);
+            }
+        } else {
+            skinFetchStatus.put(uuid, false);
+            bindDefaultFace(uUID);
+            Thread thread = new Thread("Realms Texture Downloader") {
+                @Override
+                public void run() {
+                    Map<Type, MinecraftProfileTexture> map = RealmsUtil.getTextures(uuid);
+                    if (map.containsKey(Type.SKIN)) {
+                        MinecraftProfileTexture minecraftProfileTexture = map.get(Type.SKIN);
+                        String string = minecraftProfileTexture.getUrl();
+                        HttpURLConnection httpURLConnection = null;
+                        RealmsTextureManager.LOGGER.debug("Downloading http texture from {}", string);
+
+                        try {
+                            try {
+                                httpURLConnection = (HttpURLConnection)new URL(string).openConnection(Realms.getProxy());
+                                httpURLConnection.setDoInput(true);
+                                httpURLConnection.setDoOutput(false);
+                                httpURLConnection.connect();
+                                if (httpURLConnection.getResponseCode() / 100 != 2) {
+                                    RealmsTextureManager.skinFetchStatus.remove(uuid);
+                                    return;
+                                }
+
+                                BufferedImage bufferedImage;
+                                try {
+                                    bufferedImage = ImageIO.read(httpURLConnection.getInputStream());
+                                } catch (Exception exception) {
+                                    RealmsTextureManager.skinFetchStatus.remove(uuid);
+                                    return;
+                                } finally {
+                                    IOUtils.closeQuietly(httpURLConnection.getInputStream());
+                                }
+
+                                bufferedImage = new SkinProcessor().process(bufferedImage);
+                                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                                ImageIO.write(bufferedImage, "png", byteArrayOutputStream);
+                                RealmsTextureManager.fetchedSkins.put(uuid, DatatypeConverter.printBase64Binary(byteArrayOutputStream.toByteArray()));
+                                RealmsTextureManager.skinFetchStatus.put(uuid, true);
+                            } catch (Exception exception2) {
+                                RealmsTextureManager.LOGGER.error("Couldn't download http texture", exception2);
+                                RealmsTextureManager.skinFetchStatus.remove(uuid);
+                            }
+                        } finally {
+                            if (httpURLConnection != null) {
+                                httpURLConnection.disconnect();
+                            }
+                        }
+                    } else {
+                        RealmsTextureManager.skinFetchStatus.put(uuid, true);
+                    }
+                }
+            };
+            thread.setDaemon(true);
+            thread.start();
+        }
+    }
+
+    private static int getTextureId(String id, String image) {
+        int i;
+        if (textures.containsKey(id)) {
+            RealmsTextureManager.RealmsTexture realmsTexture = textures.get(id);
+            if (realmsTexture.image.equals(image)) {
+                return realmsTexture.textureId;
+            }
+
+            GlStateManager.deleteTexture(realmsTexture.textureId);
+            i = realmsTexture.textureId;
+        } else {
+            i = GlStateManager.genTexture();
+        }
+
+        IntBuffer intBuffer = null;
+        int k = 0;
+        int l = 0;
+
+        try {
+            InputStream inputStream = new ByteArrayInputStream(new Base64().decode(image));
+
+            BufferedImage bufferedImage;
+            try {
+                bufferedImage = ImageIO.read(inputStream);
+            } finally {
+                IOUtils.closeQuietly(inputStream);
+            }
+
+            k = bufferedImage.getWidth();
+            l = bufferedImage.getHeight();
+            int[] is = new int[k * l];
+            bufferedImage.getRGB(0, 0, k, l, is, 0, k);
+            intBuffer = ByteBuffer.allocateDirect(4 * k * l).order(ByteOrder.nativeOrder()).asIntBuffer();
+            intBuffer.put(is);
+            ((Buffer)intBuffer).flip();
+        } catch (IOException iOException) {
+            iOException.printStackTrace();
+        }
+
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
+        GlStateManager.bindTexture(i);
+        TextureUtil.initTexture(intBuffer, k, l);
+        textures.put(id, new RealmsTextureManager.RealmsTexture(image, i));
+        return i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class RealmsTexture {
+        String image;
+        int textureId;
+
+        public RealmsTexture(String image, int textureId) {
+            this.image = image;
+            this.textureId = textureId;
+        }
+    }
+}
+

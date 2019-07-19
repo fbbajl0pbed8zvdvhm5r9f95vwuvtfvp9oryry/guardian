@@ -13,30 +13,26 @@ public class ItemPlacementContext extends ItemUsageContext {
     private final BlockPos placementPos;
     protected boolean canReplaceExisting = true;
 
-    public ItemPlacementContext(ItemUsageContext itemUsageContext) {
-        this(itemUsageContext.getWorld(), itemUsageContext.getPlayer(), itemUsageContext.getHand(), itemUsageContext.getStack(), itemUsageContext.hit);
+    public ItemPlacementContext(ItemUsageContext context) {
+        this(context.getWorld(), context.getPlayer(), context.getHand(), context.getStack(), context.hit);
     }
 
-    protected ItemPlacementContext(World world, @Nullable PlayerEntity playerEntity, Hand hand, ItemStack itemStack, BlockHitResult blockHitResult) {
-        super(world, playerEntity, hand, itemStack, blockHitResult);
+    protected ItemPlacementContext(World world, @Nullable PlayerEntity player, Hand hand, ItemStack itemStack, BlockHitResult blockHitResult) {
+        super(world, player, hand, itemStack, blockHitResult);
         this.placementPos = blockHitResult.getBlockPos().offset(blockHitResult.getSide());
         this.canReplaceExisting = world.getBlockState(blockHitResult.getBlockPos()).canReplace(this);
     }
 
-    public static ItemPlacementContext offset(ItemPlacementContext itemPlacementContext, BlockPos blockPos, Direction direction) {
+    public static ItemPlacementContext offset(ItemPlacementContext context, BlockPos pos, Direction side) {
         return new ItemPlacementContext(
-            itemPlacementContext.getWorld(),
-            itemPlacementContext.getPlayer(),
-            itemPlacementContext.getHand(),
-            itemPlacementContext.getStack(),
+            context.getWorld(),
+            context.getPlayer(),
+            context.getHand(),
+            context.getStack(),
             new BlockHitResult(
-                new Vec3d(
-                    blockPos.getX() + 0.5 + direction.getOffsetX() * 0.5,
-                    blockPos.getY() + 0.5 + direction.getOffsetY() * 0.5,
-                    blockPos.getZ() + 0.5 + direction.getOffsetZ() * 0.5
-                ),
-                direction,
-                blockPos,
+                new Vec3d(pos.getX() + 0.5 + side.getOffsetX() * 0.5, pos.getY() + 0.5 + side.getOffsetY() * 0.5, pos.getZ() + 0.5 + side.getOffsetZ() * 0.5),
+                side,
+                pos,
                 false
             )
         );

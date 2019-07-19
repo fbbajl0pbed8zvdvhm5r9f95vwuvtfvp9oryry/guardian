@@ -15,22 +15,22 @@ public class PistonHandler {
     private final BlockPos posFrom;
     private final boolean field_12247;
     private final BlockPos posTo;
-    private final Direction direction;
+    private final Direction motionDirection;
     private final List<BlockPos> movedBlocks = Lists.newArrayList();
     private final List<BlockPos> brokenBlocks = Lists.newArrayList();
     private final Direction field_12248;
 
-    public PistonHandler(World world, BlockPos blockPos, Direction direction, boolean bl) {
+    public PistonHandler(World world, BlockPos pos, Direction dir, boolean retracted) {
         this.world = world;
-        this.posFrom = blockPos;
-        this.field_12248 = direction;
-        this.field_12247 = bl;
-        if (bl) {
-            this.direction = direction;
-            this.posTo = blockPos.offset(direction);
+        this.posFrom = pos;
+        this.field_12248 = dir;
+        this.field_12247 = retracted;
+        if (retracted) {
+            this.motionDirection = dir;
+            this.posTo = pos.offset(dir);
         } else {
-            this.direction = direction.getOpposite();
-            this.posTo = blockPos.offset(direction, 2);
+            this.motionDirection = dir.getOpposite();
+            this.posTo = pos.offset(dir, 2);
         }
     }
 
@@ -38,7 +38,7 @@ public class PistonHandler {
         this.movedBlocks.clear();
         this.brokenBlocks.clear();
         BlockState blockState = this.world.getBlockState(this.posTo);
-        if (!PistonBlock.isMovable(blockState, this.world, this.posTo, this.direction, false, this.field_12248)) {
+        if (!PistonBlock.isMovable(blockState, this.world, this.posTo, this.motionDirection, false, this.field_12248)) {
             if (this.field_12247 && blockState.getPistonBehavior() == PistonBehavior.DESTROY) {
                 this.brokenBlocks.add(this.posTo);
                 return true;
@@ -46,7 +46,7 @@ public class PistonHandler {
                 return false;
             }
         } else {
-            if (!this.tryMove(this.posTo, this.direction)) {
+            if (!this.tryMove(this.posTo, this.motionDirection)) {
                 return false;
             }
 
@@ -61,22 +61,22 @@ public class PistonHandler {
         }
     }
 
-    private boolean tryMove(BlockPos blockPos, Direction direction) {
-        BlockState blockState = this.world.getBlockState(blockPos);
+    private boolean tryMove(BlockPos pos, Direction dir) {
+        BlockState blockState = this.world.getBlockState(pos);
         Block block = blockState.getBlock();
         if (blockState.isAir()) {
             return true;
         }
 
-        if (!PistonBlock.isMovable(blockState, this.world, blockPos, this.direction, false, direction)) {
+        if (!PistonBlock.isMovable(blockState, this.world, pos, this.motionDirection, false, dir)) {
             return true;
         }
 
-        if (blockPos.equals(this.posFrom)) {
+        if (pos.equals(this.posFrom)) {
             return true;
         }
 
-        if (this.movedBlocks.contains(blockPos)) {
+        if (this.movedBlocks.contains(pos)) {
             return true;
         }
 
@@ -86,12 +86,12 @@ public class PistonHandler {
         }
 
         while (block == Blocks.SLIME_BLOCK) {
-            BlockPos blockPos2 = blockPos.offset(this.direction.getOpposite(), i);
-            blockState = this.world.getBlockState(blockPos2);
+            BlockPos blockPos = pos.offset(this.motionDirection.getOpposite(), i);
+            blockState = this.world.getBlockState(blockPos);
             block = blockState.getBlock();
             if (blockState.isAir()
-                || !PistonBlock.isMovable(blockState, this.world, blockPos2, this.direction, false, this.direction.getOpposite())
-                || blockPos2.equals(this.posFrom)) {
+                || !PistonBlock.isMovable(blockState, this.world, blockPos, this.motionDirection, false, this.motionDirection.getOpposite())
+                || blockPos.equals(this.posFrom)) {
                 break;
             }
 
@@ -103,21 +103,21 @@ public class PistonHandler {
         int j = 0;
 
         for (int k = i - 1; k >= 0; k--) {
-            this.movedBlocks.add(blockPos.offset(this.direction.getOpposite(), k));
+            this.movedBlocks.add(pos.offset(this.motionDirection.getOpposite(), k));
             j++;
         }
 
         int l = 1;
 
         while (true) {
-            BlockPos blockPos3 = blockPos.offset(this.direction, l);
-            int m = this.movedBlocks.indexOf(blockPos3);
+            BlockPos blockPos2 = pos.offset(this.motionDirection, l);
+            int m = this.movedBlocks.indexOf(blockPos2);
             if (m > -1) {
                 this.method_11539(j, m);
 
                 for (int n = 0; n <= m + j; n++) {
-                    BlockPos blockPos4 = this.movedBlocks.get(n);
-                    if (this.world.getBlockState(blockPos4).getBlock() == Blocks.SLIME_BLOCK && !this.method_11538(blockPos4)) {
+                    BlockPos blockPos3 = this.movedBlocks.get(n);
+                    if (this.world.getBlockState(blockPos3).getBlock() == Blocks.SLIME_BLOCK && !this.method_11538(blockPos3)) {
                         return false;
                     }
                 }
@@ -125,17 +125,17 @@ public class PistonHandler {
                 return true;
             }
 
-            blockState = this.world.getBlockState(blockPos3);
+            blockState = this.world.getBlockState(blockPos2);
             if (blockState.isAir()) {
                 return true;
             }
 
-            if (!PistonBlock.isMovable(blockState, this.world, blockPos3, this.direction, true, this.direction) || blockPos3.equals(this.posFrom)) {
+            if (!PistonBlock.isMovable(blockState, this.world, blockPos2, this.motionDirection, true, this.motionDirection) || blockPos2.equals(this.posFrom)) {
                 return false;
             }
 
             if (blockState.getPistonBehavior() == PistonBehavior.DESTROY) {
-                this.brokenBlocks.add(blockPos3);
+                this.brokenBlocks.add(blockPos2);
                 return true;
             }
 
@@ -143,7 +143,7 @@ public class PistonHandler {
                 return false;
             }
 
-            this.movedBlocks.add(blockPos3);
+            this.movedBlocks.add(blockPos2);
             j++;
             l++;
         }
@@ -164,7 +164,7 @@ public class PistonHandler {
 
     private boolean method_11538(BlockPos blockPos) {
         for (Direction direction : Direction.values()) {
-            if (direction.getAxis() != this.direction.getAxis() && !this.tryMove(blockPos.offset(direction), direction)) {
+            if (direction.getAxis() != this.motionDirection.getAxis() && !this.tryMove(blockPos.offset(direction), direction)) {
                 return false;
             }
         }

@@ -21,62 +21,62 @@ public abstract class BillboardParticle extends Particle {
     }
 
     @Override
-    public void buildGeometry(BufferBuilder bufferBuilder, Camera camera, float f, float g, float h, float i, float j, float k) {
-        float l = this.getSize(f);
-        float m = this.getMinU();
-        float n = this.getMaxU();
-        float o = this.getMinV();
-        float p = this.getMaxV();
-        float q = (float)(MathHelper.lerp(f, this.prevPosX, this.x) - cameraX);
-        float r = (float)(MathHelper.lerp(f, this.prevPosY, this.y) - cameraY);
-        float s = (float)(MathHelper.lerp(f, this.prevPosZ, this.z) - cameraZ);
-        int t = this.getColorMultiplier(f);
-        int u = t >> 16 & 65535;
-        int v = t & 65535;
+    public void buildGeometry(BufferBuilder bufferBuilder, Camera camera, float tickDelta, float f, float g, float h, float i, float j) {
+        float k = this.getSize(tickDelta);
+        float l = this.getMinU();
+        float m = this.getMaxU();
+        float n = this.getMinV();
+        float o = this.getMaxV();
+        float p = (float)(MathHelper.lerp(tickDelta, this.prevPosX, this.x) - cameraX);
+        float q = (float)(MathHelper.lerp(tickDelta, this.prevPosY, this.y) - cameraY);
+        float r = (float)(MathHelper.lerp(tickDelta, this.prevPosZ, this.z) - cameraZ);
+        int s = this.getColorMultiplier(tickDelta);
+        int t = s >> 16 & 65535;
+        int u = s & 65535;
         Vec3d[] vec3ds = new Vec3d[]{
-            new Vec3d(-g * l - j * l, -h * l, -i * l - k * l),
-            new Vec3d(-g * l + j * l, h * l, -i * l + k * l),
-            new Vec3d(g * l + j * l, h * l, i * l + k * l),
-            new Vec3d(g * l - j * l, -h * l, i * l - k * l)
+            new Vec3d(-f * k - i * k, -g * k, -h * k - j * k),
+            new Vec3d(-f * k + i * k, g * k, -h * k + j * k),
+            new Vec3d(f * k + i * k, g * k, h * k + j * k),
+            new Vec3d(f * k - i * k, -g * k, h * k - j * k)
         };
         if (this.angle != 0.0F) {
-            float w = MathHelper.lerp(f, this.prevAngle, this.angle);
-            float x = MathHelper.cos(w * 0.5F);
-            float y = (float)(MathHelper.sin(w * 0.5F) * camera.getHorizontalPlane().x);
-            float z = (float)(MathHelper.sin(w * 0.5F) * camera.getHorizontalPlane().y);
-            float ab = (float)(MathHelper.sin(w * 0.5F) * camera.getHorizontalPlane().z);
-            Vec3d vec3d = new Vec3d(y, z, ab);
+            float v = MathHelper.lerp(tickDelta, this.prevAngle, this.angle);
+            float w = MathHelper.cos(v * 0.5F);
+            float x = (float)(MathHelper.sin(v * 0.5F) * camera.getHorizontalPlane().x);
+            float y = (float)(MathHelper.sin(v * 0.5F) * camera.getHorizontalPlane().y);
+            float z = (float)(MathHelper.sin(v * 0.5F) * camera.getHorizontalPlane().z);
+            Vec3d vec3d = new Vec3d(x, y, z);
 
-            for (int bb = 0; bb < 4; bb++) {
-                vec3ds[bb] = vec3d.multiply(2.0 * vec3ds[bb].dotProduct(vec3d))
-                    .add(vec3ds[bb].multiply(x * x - vec3d.dotProduct(vec3d)))
-                    .add(vec3d.crossProduct(vec3ds[bb]).multiply(2.0F * x));
+            for (int ab = 0; ab < 4; ab++) {
+                vec3ds[ab] = vec3d.multiply(2.0 * vec3ds[ab].dotProduct(vec3d))
+                    .add(vec3ds[ab].multiply(w * w - vec3d.dotProduct(vec3d)))
+                    .add(vec3d.crossProduct(vec3ds[ab]).multiply(2.0F * w));
             }
         }
 
-        bufferBuilder.vertex(q + vec3ds[0].x, r + vec3ds[0].y, s + vec3ds[0].z)
-            .texture(n, p)
-            .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
-            .texture(u, v)
-            .next();
-        bufferBuilder.vertex(q + vec3ds[1].x, r + vec3ds[1].y, s + vec3ds[1].z)
-            .texture(n, o)
-            .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
-            .texture(u, v)
-            .next();
-        bufferBuilder.vertex(q + vec3ds[2].x, r + vec3ds[2].y, s + vec3ds[2].z)
+        bufferBuilder.vertex(p + vec3ds[0].x, q + vec3ds[0].y, r + vec3ds[0].z)
             .texture(m, o)
             .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
-            .texture(u, v)
+            .texture(t, u)
             .next();
-        bufferBuilder.vertex(q + vec3ds[3].x, r + vec3ds[3].y, s + vec3ds[3].z)
-            .texture(m, p)
+        bufferBuilder.vertex(p + vec3ds[1].x, q + vec3ds[1].y, r + vec3ds[1].z)
+            .texture(m, n)
             .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
-            .texture(u, v)
+            .texture(t, u)
+            .next();
+        bufferBuilder.vertex(p + vec3ds[2].x, q + vec3ds[2].y, r + vec3ds[2].z)
+            .texture(l, n)
+            .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
+            .texture(t, u)
+            .next();
+        bufferBuilder.vertex(p + vec3ds[3].x, q + vec3ds[3].y, r + vec3ds[3].z)
+            .texture(l, o)
+            .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
+            .texture(t, u)
             .next();
     }
 
-    public float getSize(float f) {
+    public float getSize(float tickDelta) {
         return this.scale;
     }
 

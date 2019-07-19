@@ -7,11 +7,11 @@ public interface EntityInteraction {
     EntityInteraction VILLAGER_KILLED = create("villager_killed");
     EntityInteraction TRADE = create("trade");
 
-    static EntityInteraction create(final String string) {
+    static EntityInteraction create(final String key) {
         return new EntityInteraction() {
             @Override
             public String toString() {
-                return string;
+                return key;
             }
         };
     }

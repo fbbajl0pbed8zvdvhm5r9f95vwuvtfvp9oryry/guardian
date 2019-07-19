@@ -4,14 +4,14 @@ public enum ResourceType {
     CLIENT_RESOURCES("assets"),
     SERVER_DATA("data");
 
-    private final String name;
+    private final String directory;
 
-    ResourceType(String string) {
-        this.name = string;
+    ResourceType(String name) {
+        this.directory = name;
     }
 
-    public String getName() {
-        return this.name;
+    public String getDirectory() {
+        return this.directory;
     }
 }
 

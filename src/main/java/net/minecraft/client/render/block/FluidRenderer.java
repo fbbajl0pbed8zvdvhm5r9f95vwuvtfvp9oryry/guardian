@@ -21,8 +21,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.BlockRenderView;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.ExtendedBlockView;
 
 @Environment(EnvType.CLIENT)
 public class FluidRenderer {
@@ -32,17 +32,17 @@ public class FluidRenderer {
 
     protected void onResourceReload() {
         SpriteAtlasTexture spriteAtlasTexture = MinecraftClient.getInstance().getSpriteAtlas();
-        this.lavaSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockStateMaps().getModel(Blocks.LAVA.getDefaultState()).getSprite();
+        this.lavaSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.LAVA.getDefaultState()).getSprite();
         this.lavaSprites[1] = spriteAtlasTexture.getSprite(ModelLoader.LAVA_FLOW);
-        this.waterSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockStateMaps().getModel(Blocks.WATER.getDefaultState()).getSprite();
+        this.waterSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.WATER.getDefaultState()).getSprite();
         this.waterSprites[1] = spriteAtlasTexture.getSprite(ModelLoader.WATER_FLOW);
         this.waterOverlaySprite = spriteAtlasTexture.getSprite(ModelLoader.WATER_OVERLAY);
     }
 
-    private static boolean isSameFluid(BlockView blockView, BlockPos blockPos, Direction direction, FluidState fluidState) {
-        BlockPos blockPos2 = blockPos.offset(direction);
-        FluidState fluidState2 = blockView.getFluidState(blockPos2);
-        return fluidState2.getFluid().matchesType(fluidState.getFluid());
+    private static boolean isSameFluid(BlockView world, BlockPos pos, Direction side, FluidState state) {
+        BlockPos blockPos = pos.offset(side);
+        FluidState fluidState = world.getFluidState(blockPos);
+        return fluidState.getFluid().matchesType(state.getFluid());
     }
 
     private static boolean method_3344(BlockView blockView, BlockPos blockPos, Direction direction, float f) {
@@ -50,27 +50,26 @@ public class FluidRenderer {
         BlockState blockState = blockView.getBlockState(blockPos2);
         if (blockState.isOpaque()) {
             VoxelShape voxelShape = VoxelShapes.cuboid(0.0, 0.0, 0.0, 1.0, f, 1.0);
-            VoxelShape voxelShape2 = blockState.method_11615(blockView, blockPos2);
+            VoxelShape voxelShape2 = blockState.getCullingShape(blockView, blockPos2);
             return VoxelShapes.method_1083(voxelShape, voxelShape2, direction);
         } else {
             return false;
         }
     }
 
-    public boolean tesselate(ExtendedBlockView extendedBlockView, BlockPos blockPos, BufferBuilder bufferBuilder, FluidState fluidState) {
-        boolean bl = fluidState.matches(FluidTags.LAVA);
+    public boolean tesselate(BlockRenderView world, BlockPos pos, BufferBuilder bufferBuilder, FluidState state) {
+        boolean bl = state.matches(FluidTags.LAVA);
         Sprite[] sprites = bl ? this.lavaSprites : this.waterSprites;
-        int i = bl ? 16777215 : BiomeColors.getWaterColor(extendedBlockView, blockPos);
+        int i = bl ? 16777215 : BiomeColors.getWaterColor(world, pos);
         float f = (i >> 16 & 0xFF) / 255.0F;
         float g = (i >> 8 & 0xFF) / 255.0F;
         float h = (i & 0xFF) / 255.0F;
-        boolean bl2 = !isSameFluid(extendedBlockView, blockPos, Direction.UP, fluidState);
-        boolean bl3 = !isSameFluid(extendedBlockView, blockPos, Direction.DOWN, fluidState)
-            && !method_3344(extendedBlockView, blockPos, Direction.DOWN, 0.8888889F);
-        boolean bl4 = !isSameFluid(extendedBlockView, blockPos, Direction.NORTH, fluidState);
-        boolean bl5 = !isSameFluid(extendedBlockView, blockPos, Direction.SOUTH, fluidState);
-        boolean bl6 = !isSameFluid(extendedBlockView, blockPos, Direction.WEST, fluidState);
-        boolean bl7 = !isSameFluid(extendedBlockView, blockPos, Direction.EAST, fluidState);
+        boolean bl2 = !isSameFluid(world, pos, Direction.UP, state);
+        boolean bl3 = !isSameFluid(world, pos, Direction.DOWN, state) && !method_3344(world, pos, Direction.DOWN, 0.8888889F);
+        boolean bl4 = !isSameFluid(world, pos, Direction.NORTH, state);
+        boolean bl5 = !isSameFluid(world, pos, Direction.SOUTH, state);
+        boolean bl6 = !isSameFluid(world, pos, Direction.WEST, state);
+        boolean bl7 = !isSameFluid(world, pos, Direction.EAST, state);
         if (!bl2 && !bl3 && !bl7 && !bl6 && !bl4 && !bl5) {
             return false;
         }
@@ -80,21 +79,21 @@ public class FluidRenderer {
         float k = 1.0F;
         float l = 0.8F;
         float m = 0.6F;
-        float n = this.getNorthWestCornerFluidHeight(extendedBlockView, blockPos, fluidState.getFluid());
-        float o = this.getNorthWestCornerFluidHeight(extendedBlockView, blockPos.south(), fluidState.getFluid());
-        float p = this.getNorthWestCornerFluidHeight(extendedBlockView, blockPos.east().south(), fluidState.getFluid());
-        float q = this.getNorthWestCornerFluidHeight(extendedBlockView, blockPos.east(), fluidState.getFluid());
-        double d = blockPos.getX();
-        double e = blockPos.getY();
-        double r = blockPos.getZ();
+        float n = this.getNorthWestCornerFluidHeight(world, pos, state.getFluid());
+        float o = this.getNorthWestCornerFluidHeight(world, pos.south(), state.getFluid());
+        float p = this.getNorthWestCornerFluidHeight(world, pos.east().south(), state.getFluid());
+        float q = this.getNorthWestCornerFluidHeight(world, pos.east(), state.getFluid());
+        double d = pos.getX();
+        double e = pos.getY();
+        double r = pos.getZ();
         float s = 0.001F;
-        if (bl2 && !method_3344(extendedBlockView, blockPos, Direction.UP, Math.min(Math.min(n, o), Math.min(p, q)))) {
+        if (bl2 && !method_3344(world, pos, Direction.UP, Math.min(Math.min(n, o), Math.min(p, q)))) {
             bl8 = true;
             n -= 0.001F;
             o -= 0.001F;
             p -= 0.001F;
             q -= 0.001F;
-            Vec3d vec3d = fluidState.getVelocity(extendedBlockView, blockPos);
+            Vec3d vec3d = state.getVelocity(world, pos);
             float t;
             float v;
             float x;
@@ -105,11 +104,11 @@ public class FluidRenderer {
             float ab;
             if (vec3d.x == 0.0 && vec3d.z == 0.0) {
                 Sprite sprite = sprites[0];
-                t = sprite.getU(0.0);
-                u = sprite.getV(0.0);
+                t = sprite.getFrameU(0.0);
+                u = sprite.getFrameV(0.0);
                 v = t;
-                w = sprite.getV(16.0);
-                x = sprite.getU(16.0);
+                w = sprite.getFrameV(16.0);
+                x = sprite.getFrameU(16.0);
                 y = w;
                 z = x;
                 ab = u;
@@ -119,14 +118,14 @@ public class FluidRenderer {
                 float cb = MathHelper.sin(bb) * 0.25F;
                 float db = MathHelper.cos(bb) * 0.25F;
                 float eb = 8.0F;
-                t = sprite2.getU(8.0F + (-db - cb) * 16.0F);
-                u = sprite2.getV(8.0F + (-db + cb) * 16.0F);
-                v = sprite2.getU(8.0F + (-db + cb) * 16.0F);
-                w = sprite2.getV(8.0F + (db + cb) * 16.0F);
-                x = sprite2.getU(8.0F + (db + cb) * 16.0F);
-                y = sprite2.getV(8.0F + (db - cb) * 16.0F);
-                z = sprite2.getU(8.0F + (db - cb) * 16.0F);
-                ab = sprite2.getV(8.0F + (-db - cb) * 16.0F);
+                t = sprite2.getFrameU(8.0F + (-db - cb) * 16.0F);
+                u = sprite2.getFrameV(8.0F + (-db + cb) * 16.0F);
+                v = sprite2.getFrameU(8.0F + (-db + cb) * 16.0F);
+                w = sprite2.getFrameV(8.0F + (db + cb) * 16.0F);
+                x = sprite2.getFrameU(8.0F + (db + cb) * 16.0F);
+                y = sprite2.getFrameV(8.0F + (db - cb) * 16.0F);
+                z = sprite2.getFrameU(8.0F + (db - cb) * 16.0F);
+                ab = sprite2.getFrameV(8.0F + (-db - cb) * 16.0F);
             }
 
             float nb = (t + v + x + z) / 4.0F;
@@ -142,7 +141,7 @@ public class FluidRenderer {
             w = MathHelper.lerp(rb, w, ob);
             y = MathHelper.lerp(rb, y, ob);
             ab = MathHelper.lerp(rb, ab, ob);
-            int sb = this.method_3343(extendedBlockView, blockPos);
+            int sb = this.method_3343(world, pos);
             int tb = sb >> 16 & 65535;
             int ub = sb & 65535;
             float vb = 1.0F * f;
@@ -152,7 +151,7 @@ public class FluidRenderer {
             bufferBuilder.vertex(d + 0.0, e + o, r + 1.0).color(vb, wb, xb, 1.0F).texture(v, w).texture(tb, ub).next();
             bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(vb, wb, xb, 1.0F).texture(x, y).texture(tb, ub).next();
             bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(vb, wb, xb, 1.0F).texture(z, ab).texture(tb, ub).next();
-            if (fluidState.method_15756(extendedBlockView, blockPos.up())) {
+            if (state.method_15756(world, pos.up())) {
                 bufferBuilder.vertex(d + 0.0, e + n, r + 0.0).color(vb, wb, xb, 1.0F).texture(t, u).texture(tb, ub).next();
                 bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(vb, wb, xb, 1.0F).texture(z, ab).texture(tb, ub).next();
                 bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(vb, wb, xb, 1.0F).texture(x, y).texture(tb, ub).next();
@@ -165,7 +164,7 @@ public class FluidRenderer {
             float zb = sprites[0].getMaxU();
             float ac = sprites[0].getMinV();
             float bc = sprites[0].getMaxV();
-            int cc = this.method_3343(extendedBlockView, blockPos.down());
+            int cc = this.method_3343(world, pos.down());
             int dc = cc >> 16 & 65535;
             int ec = cc & 65535;
             float fc = 0.5F * f;
@@ -225,23 +224,23 @@ public class FluidRenderer {
                 bl9 = bl7;
             }
 
-            if (bl9 && !method_3344(extendedBlockView, blockPos, direction, Math.max(jc, kc))) {
+            if (bl9 && !method_3344(world, pos, direction, Math.max(jc, kc))) {
                 bl8 = true;
-                BlockPos blockPos2 = blockPos.offset(direction);
+                BlockPos blockPos = pos.offset(direction);
                 Sprite sprite3 = sprites[1];
                 if (!bl) {
-                    Block block = extendedBlockView.getBlockState(blockPos2).getBlock();
+                    Block block = world.getBlockState(blockPos).getBlock();
                     if (block == Blocks.GLASS || block instanceof StainedGlassBlock) {
                         sprite3 = this.waterOverlaySprite;
                     }
                 }
 
-                float hd = sprite3.getU(0.0);
-                float id = sprite3.getU(8.0);
-                float jd = sprite3.getV((1.0F - jc) * 16.0F * 0.5F);
-                float kd = sprite3.getV((1.0F - kc) * 16.0F * 0.5F);
-                float ld = sprite3.getV(8.0);
-                int md = this.method_3343(extendedBlockView, blockPos2);
+                float hd = sprite3.getFrameU(0.0);
+                float id = sprite3.getFrameU(8.0);
+                float jd = sprite3.getFrameV((1.0F - jc) * 16.0F * 0.5F);
+                float kd = sprite3.getFrameV((1.0F - kc) * 16.0F * 0.5F);
+                float ld = sprite3.getFrameV(8.0);
+                int md = this.method_3343(world, blockPos);
                 int nd = md >> 16 & 65535;
                 int od = md & 65535;
                 float pd = ic < 2 ? 0.8F : 0.6F;
@@ -264,9 +263,9 @@ public class FluidRenderer {
         return bl8;
     }
 
-    private int method_3343(ExtendedBlockView extendedBlockView, BlockPos blockPos) {
-        int i = extendedBlockView.getLightmapIndex(blockPos, 0);
-        int j = extendedBlockView.getLightmapIndex(blockPos.up(), 0);
+    private int method_3343(BlockRenderView blockRenderView, BlockPos blockPos) {
+        int i = blockRenderView.getLightmapIndex(blockPos, 0);
+        int j = blockRenderView.getLightmapIndex(blockPos.up(), 0);
         int k = i & 0xFF;
         int l = j & 0xFF;
         int m = i >> 16 & 0xFF;
@@ -274,19 +273,19 @@ public class FluidRenderer {
         return (k > l ? k : l) | (m > n ? m : n) << 16;
     }
 
-    private float getNorthWestCornerFluidHeight(BlockView blockView, BlockPos blockPos, Fluid fluid) {
+    private float getNorthWestCornerFluidHeight(BlockView world, BlockPos pos, Fluid fluid) {
         int i = 0;
         float f = 0.0F;
 
         for (int j = 0; j < 4; j++) {
-            BlockPos blockPos2 = blockPos.add(-(j & 1), 0, -(j >> 1 & 1));
-            if (blockView.getFluidState(blockPos2.up()).getFluid().matchesType(fluid)) {
+            BlockPos blockPos = pos.add(-(j & 1), 0, -(j >> 1 & 1));
+            if (world.getFluidState(blockPos.up()).getFluid().matchesType(fluid)) {
                 return 1.0F;
             }
 
-            FluidState fluidState = blockView.getFluidState(blockPos2);
+            FluidState fluidState = world.getFluidState(blockPos);
             if (fluidState.getFluid().matchesType(fluid)) {
-                float g = fluidState.getHeight(blockView, blockPos2);
+                float g = fluidState.getHeight(world, blockPos);
                 if (g >= 0.8F) {
                     f += g * 10.0F;
                     i += 10;
@@ -294,7 +293,7 @@ public class FluidRenderer {
                     f += g;
                     i++;
                 }
-            } else if (!blockView.getBlockState(blockPos2).getMaterial().isSolid()) {
+            } else if (!world.getBlockState(blockPos).getMaterial().isSolid()) {
                 i++;
             }
         }

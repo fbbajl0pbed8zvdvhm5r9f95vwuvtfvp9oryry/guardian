@@ -10,6 +10,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.PageTurnWidget;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
@@ -20,10 +21,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.server.network.packet.BookUpdateC2SPacket;
+import net.minecraft.network.packet.c2s.play.BookUpdateC2SPacket;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -40,12 +41,12 @@ public class BookEditScreen extends Screen {
     private int highlightTo;
     private long lastClickTime;
     private int lastClickIndex = -1;
-    private PageTurnWidget buttonPreviousPage;
-    private PageTurnWidget buttonNextPage;
-    private ButtonWidget buttonDone;
-    private ButtonWidget buttonSign;
-    private ButtonWidget buttonFinalize;
-    private ButtonWidget buttonCancel;
+    private PageTurnWidget nextPageButton;
+    private PageTurnWidget previousPageButton;
+    private ButtonWidget doneButton;
+    private ButtonWidget signButton;
+    private ButtonWidget finalizeButton;
+    private ButtonWidget cancelButton;
     private final Hand hand;
 
     public BookEditScreen(PlayerEntity playerEntity, ItemStack itemStack, Hand hand) {
@@ -55,7 +56,7 @@ public class BookEditScreen extends Screen {
         this.hand = hand;
         CompoundTag compoundTag = itemStack.getTag();
         if (compoundTag != null) {
-            ListTag listTag = compoundTag.getList("pages", 8).method_10612();
+            ListTag listTag = compoundTag.getList("pages", 8).copy();
 
             for (int i = 0; i < listTag.size(); i++) {
                 this.pages.add(listTag.getString(i));
@@ -80,21 +81,21 @@ public class BookEditScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.keyboard.enableRepeatEvents(true);
-        this.buttonSign = this.addButton(new ButtonWidget(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.signButton"), buttonWidget -> {
+        this.signButton = this.addButton(new ButtonWidget(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.signButton"), buttonWidget -> {
             this.signing = true;
             this.updateButtons();
         }));
-        this.buttonDone = this.addButton(new ButtonWidget(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.done"), buttonWidget -> {
+        this.doneButton = this.addButton(new ButtonWidget(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.done"), buttonWidget -> {
             this.minecraft.openScreen(null);
             this.finalizeBook(false);
         }));
-        this.buttonFinalize = this.addButton(new ButtonWidget(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.finalizeButton"), buttonWidget -> {
+        this.finalizeButton = this.addButton(new ButtonWidget(this.width / 2 - 100, 196, 98, 20, I18n.translate("book.finalizeButton"), buttonWidget -> {
             if (this.signing) {
                 this.finalizeBook(true);
                 this.minecraft.openScreen(null);
             }
         }));
-        this.buttonCancel = this.addButton(new ButtonWidget(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.cancel"), buttonWidget -> {
+        this.cancelButton = this.addButton(new ButtonWidget(this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.cancel"), buttonWidget -> {
             if (this.signing) {
                 this.signing = false;
             }
@@ -103,8 +104,8 @@ public class BookEditScreen extends Screen {
         }));
         int i = (this.width - 192) / 2;
         int j = 2;
-        this.buttonPreviousPage = this.addButton(new PageTurnWidget(i + 116, 159, true, buttonWidget -> this.openNextPage(), true));
-        this.buttonNextPage = this.addButton(new PageTurnWidget(i + 43, 159, false, buttonWidget -> this.openPreviousPage(), true));
+        this.nextPageButton = this.addButton(new PageTurnWidget(i + 116, 159, true, buttonWidget -> this.openNextPage(), true));
+        this.previousPageButton = this.addButton(new PageTurnWidget(i + 43, 159, false, buttonWidget -> this.openPreviousPage(), true));
         this.updateButtons();
     }
 
@@ -154,13 +155,13 @@ public class BookEditScreen extends Screen {
     }
 
     private void updateButtons() {
-        this.buttonNextPage.visible = !this.signing && this.currentPage > 0;
-        this.buttonPreviousPage.visible = !this.signing;
-        this.buttonDone.visible = !this.signing;
-        this.buttonSign.visible = !this.signing;
-        this.buttonCancel.visible = this.signing;
-        this.buttonFinalize.visible = this.signing;
-        this.buttonFinalize.active = !this.title.trim().isEmpty();
+        this.previousPageButton.visible = !this.signing && this.currentPage > 0;
+        this.nextPageButton.visible = !this.signing;
+        this.doneButton.visible = !this.signing;
+        this.signButton.visible = !this.signing;
+        this.cancelButton.visible = this.signing;
+        this.finalizeButton.visible = this.signing;
+        this.finalizeButton.active = !this.title.trim().isEmpty();
     }
 
     private void removeEmptyPages() {
@@ -171,7 +172,7 @@ public class BookEditScreen extends Screen {
         }
     }
 
-    private void finalizeBook(boolean bl) {
+    private void finalizeBook(boolean signBook) {
         if (this.dirty) {
             this.removeEmptyPages();
             ListTag listTag = new ListTag();
@@ -180,12 +181,12 @@ public class BookEditScreen extends Screen {
                 this.itemStack.putSubTag("pages", listTag);
             }
 
-            if (bl) {
+            if (signBook) {
                 this.itemStack.putSubTag("author", new StringTag(this.player.getGameProfile().getName()));
                 this.itemStack.putSubTag("title", new StringTag(this.title.trim()));
             }
 
-            this.minecraft.getNetworkHandler().sendPacket(new BookUpdateC2SPacket(this.itemStack, bl, this.hand));
+            this.minecraft.getNetworkHandler().sendPacket(new BookUpdateC2SPacket(this.itemStack, signBook, this.hand));
         }
     }
 
@@ -197,63 +198,63 @@ public class BookEditScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (super.keyPressed(i, j, k)) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (super.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
         } else {
-            return this.signing ? this.keyPressedSignMode(i, j, k) : this.keyPressedEditMode(i, j, k);
+            return this.signing ? this.keyPressedSignMode(keyCode, scanCode, modifiers) : this.keyPressedEditMode(keyCode, scanCode, modifiers);
         }
     }
 
     @Override
-    public boolean charTyped(char c, int i) {
-        if (super.charTyped(c, i)) {
+    public boolean charTyped(char chr, int keyCode) {
+        if (super.charTyped(chr, keyCode)) {
             return true;
         }
 
         if (this.signing) {
-            if (this.title.length() < 16 && SharedConstants.isValidChar(c)) {
-                this.title = this.title + Character.toString(c);
+            if (this.title.length() < 16 && SharedConstants.isValidChar(chr)) {
+                this.title = this.title + Character.toString(chr);
                 this.updateButtons();
                 this.dirty = true;
                 return true;
             } else {
                 return false;
             }
-        } else if (SharedConstants.isValidChar(c)) {
-            this.writeString(Character.toString(c));
+        } else if (SharedConstants.isValidChar(chr)) {
+            this.writeString(Character.toString(chr));
             return true;
         } else {
             return false;
         }
     }
 
-    private boolean keyPressedEditMode(int i, int j, int k) {
+    private boolean keyPressedEditMode(int keyCode, int scanCode, int modifiers) {
         String string = this.getCurrentPageContent();
-        if (Screen.isSelectAll(i)) {
+        if (Screen.isSelectAll(keyCode)) {
             this.highlightTo = 0;
             this.cursorIndex = string.length();
             return true;
         }
 
-        if (Screen.isCopy(i)) {
+        if (Screen.isCopy(keyCode)) {
             this.minecraft.keyboard.setClipboard(this.getHighlightedText());
             return true;
         }
 
-        if (Screen.isPaste(i)) {
+        if (Screen.isPaste(keyCode)) {
             this.writeString(this.stripFromatting(Formatting.strip(this.minecraft.keyboard.getClipboard().replaceAll("\\r", ""))));
             this.highlightTo = this.cursorIndex;
             return true;
         }
 
-        if (Screen.isCut(i)) {
+        if (Screen.isCut(keyCode)) {
             this.minecraft.keyboard.setClipboard(this.getHighlightedText());
             this.removeHighlightedText();
             return true;
         }
 
-        switch (i) {
+        switch (keyCode) {
             case 257:
             case 335:
                 this.writeString("\n");
@@ -277,10 +278,10 @@ public class BookEditScreen extends Screen {
                 this.applyUpArrowKey(string);
                 return true;
             case 266:
-                this.buttonNextPage.onPress();
+                this.previousPageButton.onPress();
                 return true;
             case 267:
-                this.buttonPreviousPage.onPress();
+                this.nextPageButton.onPress();
                 return true;
             case 268:
                 this.moveCursorToTop(string);
@@ -293,34 +294,34 @@ public class BookEditScreen extends Screen {
         }
     }
 
-    private void applyBackspaceKey(String string) {
-        if (!string.isEmpty()) {
+    private void applyBackspaceKey(String content) {
+        if (!content.isEmpty()) {
             if (this.highlightTo != this.cursorIndex) {
                 this.removeHighlightedText();
             } else if (this.cursorIndex > 0) {
-                String string2 = new StringBuilder(string).deleteCharAt(Math.max(0, this.cursorIndex - 1)).toString();
-                this.setPageContent(string2);
+                String string = new StringBuilder(content).deleteCharAt(Math.max(0, this.cursorIndex - 1)).toString();
+                this.setPageContent(string);
                 this.cursorIndex = Math.max(0, this.cursorIndex - 1);
                 this.highlightTo = this.cursorIndex;
             }
         }
     }
 
-    private void applyDeleteKey(String string) {
-        if (!string.isEmpty()) {
+    private void applyDeleteKey(String content) {
+        if (!content.isEmpty()) {
             if (this.highlightTo != this.cursorIndex) {
                 this.removeHighlightedText();
-            } else if (this.cursorIndex < string.length()) {
-                String string2 = new StringBuilder(string).deleteCharAt(Math.max(0, this.cursorIndex)).toString();
-                this.setPageContent(string2);
+            } else if (this.cursorIndex < content.length()) {
+                String string = new StringBuilder(content).deleteCharAt(Math.max(0, this.cursorIndex)).toString();
+                this.setPageContent(string);
             }
         }
     }
 
-    private void applyLeftArrowKey(String string) {
+    private void applyLeftArrowKey(String content) {
         int i = this.font.isRightToLeft() ? 1 : -1;
         if (Screen.hasControlDown()) {
-            this.cursorIndex = this.font.findWordEdge(string, i, this.cursorIndex, true);
+            this.cursorIndex = this.font.findWordEdge(content, i, this.cursorIndex, true);
         } else {
             this.cursorIndex = Math.max(0, this.cursorIndex + i);
         }
@@ -330,12 +331,12 @@ public class BookEditScreen extends Screen {
         }
     }
 
-    private void applyRightArrowKey(String string) {
+    private void applyRightArrowKey(String content) {
         int i = this.font.isRightToLeft() ? -1 : 1;
         if (Screen.hasControlDown()) {
-            this.cursorIndex = this.font.findWordEdge(string, i, this.cursorIndex, true);
+            this.cursorIndex = this.font.findWordEdge(content, i, this.cursorIndex, true);
         } else {
-            this.cursorIndex = Math.min(string.length(), this.cursorIndex + i);
+            this.cursorIndex = Math.min(content.length(), this.cursorIndex + i);
         }
 
         if (!Screen.hasShiftDown()) {
@@ -343,9 +344,9 @@ public class BookEditScreen extends Screen {
         }
     }
 
-    private void applyUpArrowKey(String string) {
-        if (!string.isEmpty()) {
-            BookEditScreen.Position position = this.getCursorPositionForIndex(string, this.cursorIndex);
+    private void applyUpArrowKey(String content) {
+        if (!content.isEmpty()) {
+            BookEditScreen.Position position = this.getCursorPositionForIndex(content, this.cursorIndex);
             if (position.y == 0) {
                 this.cursorIndex = 0;
                 if (!Screen.hasShiftDown()) {
@@ -353,7 +354,7 @@ public class BookEditScreen extends Screen {
                 }
             } else {
                 int i = this.getCharacterCountInFrontOfCursor(
-                    string, new BookEditScreen.Position(position.x + this.getCharWidthInString(string, this.cursorIndex) / 3, position.y - 9)
+                    content, new BookEditScreen.Position(position.x + this.getCharWidthInString(content, this.cursorIndex) / 3, position.y - 9)
                 );
                 if (i >= 0) {
                     this.cursorIndex = i;
@@ -365,18 +366,18 @@ public class BookEditScreen extends Screen {
         }
     }
 
-    private void applyDownArrowKey(String string) {
-        if (!string.isEmpty()) {
-            BookEditScreen.Position position = this.getCursorPositionForIndex(string, this.cursorIndex);
-            int i = this.font.getStringBoundedHeight(string + "" + Formatting.BLACK + "_", 114);
+    private void applyDownArrowKey(String content) {
+        if (!content.isEmpty()) {
+            BookEditScreen.Position position = this.getCursorPositionForIndex(content, this.cursorIndex);
+            int i = this.font.getStringBoundedHeight(content + "" + Formatting.BLACK + "_", 114);
             if (position.y + 9 == i) {
-                this.cursorIndex = string.length();
+                this.cursorIndex = content.length();
                 if (!Screen.hasShiftDown()) {
                     this.highlightTo = this.cursorIndex;
                 }
             } else {
                 int j = this.getCharacterCountInFrontOfCursor(
-                    string, new BookEditScreen.Position(position.x + this.getCharWidthInString(string, this.cursorIndex) / 3, position.y + 9)
+                    content, new BookEditScreen.Position(position.x + this.getCharWidthInString(content, this.cursorIndex) / 3, position.y + 9)
                 );
                 if (j >= 0) {
                     this.cursorIndex = j;
@@ -388,18 +389,18 @@ public class BookEditScreen extends Screen {
         }
     }
 
-    private void moveCursorToTop(String string) {
+    private void moveCursorToTop(String content) {
         this.cursorIndex = this.getCharacterCountInFrontOfCursor(
-            string, new BookEditScreen.Position(0, this.getCursorPositionForIndex(string, this.cursorIndex).y)
+            content, new BookEditScreen.Position(0, this.getCursorPositionForIndex(content, this.cursorIndex).y)
         );
         if (!Screen.hasShiftDown()) {
             this.highlightTo = this.cursorIndex;
         }
     }
 
-    private void moveCursorToBottom(String string) {
+    private void moveCursorToBottom(String content) {
         this.cursorIndex = this.getCharacterCountInFrontOfCursor(
-            string, new BookEditScreen.Position(113, this.getCursorPositionForIndex(string, this.cursorIndex).y)
+            content, new BookEditScreen.Position(113, this.getCursorPositionForIndex(content, this.cursorIndex).y)
         );
         if (!Screen.hasShiftDown()) {
             this.highlightTo = this.cursorIndex;
@@ -418,12 +419,12 @@ public class BookEditScreen extends Screen {
         }
     }
 
-    private int getCharWidthInString(String string, int i) {
-        return (int)this.font.getCharWidth(string.charAt(MathHelper.clamp(i, 0, string.length() - 1)));
+    private int getCharWidthInString(String string, int index) {
+        return (int)this.font.getCharWidth(string.charAt(MathHelper.clamp(index, 0, string.length() - 1)));
     }
 
-    private boolean keyPressedSignMode(int i, int j, int k) {
-        switch (i) {
+    private boolean keyPressedSignMode(int keyCode, int scanCode, int modifiers) {
+        switch (keyCode) {
             case 257:
             case 335:
                 if (!this.title.isEmpty()) {
@@ -448,9 +449,9 @@ public class BookEditScreen extends Screen {
         return this.currentPage >= 0 && this.currentPage < this.pages.size() ? this.pages.get(this.currentPage) : "";
     }
 
-    private void setPageContent(String string) {
+    private void setPageContent(String newContent) {
         if (this.currentPage >= 0 && this.currentPage < this.pages.size()) {
-            this.pages.set(this.currentPage, string);
+            this.pages.set(this.currentPage, newContent);
             this.dirty = true;
         }
     }
@@ -471,14 +472,14 @@ public class BookEditScreen extends Screen {
     }
 
     @Override
-    public void render(int i, int j, float f) {
+    public void render(int mouseX, int mouseY, float delta) {
         this.renderBackground();
         this.setFocused(null);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bindTexture(BookScreen.BOOK_TEXTURE);
-        int k = (this.width - 192) / 2;
-        int l = 2;
-        this.blit(k, 2, 0, 0, 192, 192);
+        int i = (this.width - 192) / 2;
+        int j = 2;
+        this.blit(i, 2, 0, 0, 192, 192);
         if (this.signing) {
             String string = this.title;
             if (this.tickCounter / 6 % 2 == 0) {
@@ -488,21 +489,21 @@ public class BookEditScreen extends Screen {
             }
 
             String string2 = I18n.translate("book.editTitle");
-            int m = this.getStringWidth(string2);
-            this.font.draw(string2, k + 36 + (114 - m) / 2, 34.0F, 0);
-            int n = this.getStringWidth(string);
-            this.font.draw(string, k + 36 + (114 - n) / 2, 50.0F, 0);
+            int k = this.getStringWidth(string2);
+            this.font.draw(string2, i + 36 + (114 - k) / 2, 34.0F, 0);
+            int l = this.getStringWidth(string);
+            this.font.draw(string, i + 36 + (114 - l) / 2, 50.0F, 0);
             String string3 = I18n.translate("book.byAuthor", this.player.getName().getString());
-            int o = this.getStringWidth(string3);
-            this.font.draw(Formatting.DARK_GRAY + string3, k + 36 + (114 - o) / 2, 60.0F, 0);
+            int m = this.getStringWidth(string3);
+            this.font.draw(Formatting.DARK_GRAY + string3, i + 36 + (114 - m) / 2, 60.0F, 0);
             String string4 = I18n.translate("book.finalizeWarning");
-            this.font.drawStringBounded(string4, k + 36, 82, 114, 0);
+            this.font.drawTrimmed(string4, i + 36, 82, 114, 0);
         } else {
             String string5 = I18n.translate("book.pageIndicator", this.currentPage + 1, this.countPages());
             String string6 = this.getCurrentPageContent();
-            int p = this.getStringWidth(string5);
-            this.font.draw(string5, k - p + 192 - 44, 18.0F, 0);
-            this.font.drawStringBounded(string6, k + 36, 32, 114, 0);
+            int n = this.getStringWidth(string5);
+            this.font.draw(string5, i - n + 192 - 44, 18.0F, 0);
+            this.font.drawTrimmed(string6, i + 36, 32, 114, 0);
             this.drawHighlight(string6);
             if (this.tickCounter / 6 % 2 == 0) {
                 BookEditScreen.Position position = this.getCursorPositionForIndex(string6, this.cursorIndex);
@@ -520,15 +521,15 @@ public class BookEditScreen extends Screen {
             }
         }
 
-        super.render(i, j, f);
+        super.render(mouseX, mouseY, delta);
     }
 
-    private int getStringWidth(String string) {
-        return this.font.getStringWidth(this.font.isRightToLeft() ? this.font.mirror(string) : string);
+    private int getStringWidth(String text) {
+        return this.font.getStringWidth(this.font.isRightToLeft() ? this.font.mirror(text) : text);
     }
 
-    private int getCharacterCountForWidth(String string, int i) {
-        return this.font.getCharacterCountForWidth(string, i);
+    private int getCharacterCountForWidth(String text, int width) {
+        return this.font.getCharacterCountForWidth(text, width);
     }
 
     private String getHighlightedText() {
@@ -538,31 +539,31 @@ public class BookEditScreen extends Screen {
         return string.substring(i, j);
     }
 
-    private void drawHighlight(String string) {
+    private void drawHighlight(String content) {
         if (this.highlightTo != this.cursorIndex) {
             int i = Math.min(this.cursorIndex, this.highlightTo);
             int j = Math.max(this.cursorIndex, this.highlightTo);
-            String string2 = string.substring(i, j);
-            int k = this.font.findWordEdge(string, 1, j, true);
-            String string3 = string.substring(i, k);
-            BookEditScreen.Position position = this.getCursorPositionForIndex(string, i);
+            String string = content.substring(i, j);
+            int k = this.font.findWordEdge(content, 1, j, true);
+            String string2 = content.substring(i, k);
+            BookEditScreen.Position position = this.getCursorPositionForIndex(content, i);
             BookEditScreen.Position position2 = new BookEditScreen.Position(position.x, position.y + 9);
 
-            while (!string2.isEmpty()) {
-                int l = this.getCharacterCountForWidth(string3, 114 - position.x);
-                if (string2.length() <= l) {
-                    position2.x = position.x + this.getStringWidth(string2);
+            while (!string.isEmpty()) {
+                int l = this.getCharacterCountForWidth(string2, 114 - position.x);
+                if (string.length() <= l) {
+                    position2.x = position.x + this.getStringWidth(string);
                     this.drawHighlightRect(position, position2);
                     break;
                 }
 
-                l = Math.min(l, string2.length() - 1);
-                String string4 = string2.substring(0, l);
-                char c = string2.charAt(l);
+                l = Math.min(l, string.length() - 1);
+                String string3 = string.substring(0, l);
+                char c = string.charAt(l);
                 boolean bl = c == ' ' || c == '\n';
-                string2 = Formatting.getFormatAtEnd(string4) + string2.substring(l + (bl ? 1 : 0));
-                string3 = Formatting.getFormatAtEnd(string4) + string3.substring(l + (bl ? 1 : 0));
-                position2.x = position.x + this.getStringWidth(string4 + " ");
+                string = Formatting.getFormatAtEnd(string3) + string.substring(l + (bl ? 1 : 0));
+                string2 = Formatting.getFormatAtEnd(string3) + string2.substring(l + (bl ? 1 : 0));
+                position2.x = position.x + this.getStringWidth(string3 + " ");
                 this.drawHighlightRect(position, position2);
                 position.x = 0;
                 position.y = position.y + 9;
@@ -571,56 +572,56 @@ public class BookEditScreen extends Screen {
         }
     }
 
-    private void drawHighlightRect(BookEditScreen.Position position, BookEditScreen.Position position2) {
-        BookEditScreen.Position position3 = new BookEditScreen.Position(position.x, position.y);
-        BookEditScreen.Position position4 = new BookEditScreen.Position(position2.x, position2.y);
+    private void drawHighlightRect(BookEditScreen.Position position1, BookEditScreen.Position position2) {
+        BookEditScreen.Position position = new BookEditScreen.Position(position1.x, position1.y);
+        BookEditScreen.Position position3 = new BookEditScreen.Position(position2.x, position2.y);
         if (this.font.isRightToLeft()) {
+            this.localizePosition(position);
             this.localizePosition(position3);
-            this.localizePosition(position4);
-            int i = position4.x;
-            position4.x = position3.x;
-            position3.x = i;
+            int i = position3.x;
+            position3.x = position.x;
+            position.x = i;
         }
 
+        this.translateRelativePositionToGlPosition(position);
         this.translateRelativePositionToGlPosition(position3);
-        this.translateRelativePositionToGlPosition(position4);
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         GlStateManager.color4f(0.0F, 0.0F, 255.0F, 255.0F);
         GlStateManager.disableTexture();
         GlStateManager.enableColorLogicOp();
         GlStateManager.logicOp(GlStateManager.LogicOp.OR_REVERSE);
         bufferBuilder.begin(7, VertexFormats.POSITION);
-        bufferBuilder.vertex(position3.x, position4.y, 0.0).next();
-        bufferBuilder.vertex(position4.x, position4.y, 0.0).next();
-        bufferBuilder.vertex(position4.x, position3.y, 0.0).next();
+        bufferBuilder.vertex(position.x, position3.y, 0.0).next();
         bufferBuilder.vertex(position3.x, position3.y, 0.0).next();
+        bufferBuilder.vertex(position3.x, position.y, 0.0).next();
+        bufferBuilder.vertex(position.x, position.y, 0.0).next();
         tessellator.draw();
         GlStateManager.disableColorLogicOp();
         GlStateManager.enableTexture();
     }
 
-    private BookEditScreen.Position getCursorPositionForIndex(String string, int i) {
+    private BookEditScreen.Position getCursorPositionForIndex(String content, int index) {
         BookEditScreen.Position position = new BookEditScreen.Position();
+        int i = 0;
         int j = 0;
-        int k = 0;
 
-        for (String string2 = string; !string2.isEmpty(); k = j) {
-            int l = this.getCharacterCountForWidth(string2, 114);
-            if (string2.length() <= l) {
-                String string3 = string2.substring(0, Math.min(Math.max(i - k, 0), string2.length()));
-                position.x = position.x + this.getStringWidth(string3);
+        for (String string = content; !string.isEmpty(); j = i) {
+            int k = this.getCharacterCountForWidth(string, 114);
+            if (string.length() <= k) {
+                String string2 = string.substring(0, Math.min(Math.max(index - j, 0), string.length()));
+                position.x = position.x + this.getStringWidth(string2);
                 break;
             }
 
-            String string4 = string2.substring(0, l);
-            char c = string2.charAt(l);
+            String string3 = string.substring(0, k);
+            char c = string.charAt(k);
             boolean bl = c == ' ' || c == '\n';
-            string2 = Formatting.getFormatAtEnd(string4) + string2.substring(l + (bl ? 1 : 0));
-            j += string4.length() + (bl ? 1 : 0);
-            if (j - 1 >= i) {
-                String string5 = string4.substring(0, Math.min(Math.max(i - k, 0), string4.length()));
-                position.x = position.x + this.getStringWidth(string5);
+            string = Formatting.getFormatAtEnd(string3) + string.substring(k + (bl ? 1 : 0));
+            i += string3.length() + (bl ? 1 : 0);
+            if (i - 1 >= index) {
+                String string4 = string3.substring(0, Math.min(Math.max(index - j, 0), string3.length()));
+                position.x = position.x + this.getStringWidth(string4);
                 break;
             }
 
@@ -646,8 +647,8 @@ public class BookEditScreen extends Screen {
         position.y = position.y + 32;
     }
 
-    private int getCharacterCountForStringWidth(String string, int i) {
-        if (i < 0) {
+    private int getCharacterCountForStringWidth(String string, int width) {
+        if (width < 0) {
             return 0;
         }
 
@@ -655,11 +656,11 @@ public class BookEditScreen extends Screen {
         boolean bl = false;
         String string2 = string + " ";
 
-        for (int j = 0; j < string2.length(); j++) {
-            char c = string2.charAt(j);
+        for (int i = 0; i < string2.length(); i++) {
+            char c = string2.charAt(i);
             float g = this.font.getCharWidth(c);
-            if (c == 167 && j < string2.length() - 1) {
-                c = string2.charAt(++j);
+            if (c == 167 && i < string2.length() - 1) {
+                c = string2.charAt(++i);
                 if (c == 'l' || c == 'L') {
                     bl = true;
                 } else if (c == 'r' || c == 'R') {
@@ -675,17 +676,17 @@ public class BookEditScreen extends Screen {
                 f++;
             }
 
-            if (i >= h && i < f) {
-                return j;
+            if (width >= h && width < f) {
+                return i;
             }
         }
 
-        return i >= f ? string2.length() - 1 : -1;
+        return width >= f ? string2.length() - 1 : -1;
     }
 
-    private int getCharacterCountInFrontOfCursor(String string, BookEditScreen.Position position) {
+    private int getCharacterCountInFrontOfCursor(String content, BookEditScreen.Position cursorPosition) {
         int i = 16 * 9;
-        if (position.y > i) {
+        if (cursorPosition.y > i) {
             return -1;
         }
 
@@ -693,78 +694,78 @@ public class BookEditScreen extends Screen {
         int k = 9;
         int l = 0;
 
-        for (String string2 = string; !string2.isEmpty() && j < i; k += 9) {
-            int m = this.getCharacterCountForWidth(string2, 114);
-            if (m < string2.length()) {
-                String string3 = string2.substring(0, m);
-                if (position.y >= j && position.y < k) {
-                    int n = this.getCharacterCountForStringWidth(string3, position.x);
+        for (String string = content; !string.isEmpty() && j < i; k += 9) {
+            int m = this.getCharacterCountForWidth(string, 114);
+            if (m < string.length()) {
+                String string2 = string.substring(0, m);
+                if (cursorPosition.y >= j && cursorPosition.y < k) {
+                    int n = this.getCharacterCountForStringWidth(string2, cursorPosition.x);
                     return n < 0 ? -1 : l + n;
                 }
 
-                char c = string2.charAt(m);
+                char c = string.charAt(m);
                 boolean bl = c == ' ' || c == '\n';
-                string2 = Formatting.getFormatAtEnd(string3) + string2.substring(m + (bl ? 1 : 0));
-                l += string3.length() + (bl ? 1 : 0);
-            } else if (position.y >= j && position.y < k) {
-                int o = this.getCharacterCountForStringWidth(string2, position.x);
+                string = Formatting.getFormatAtEnd(string2) + string.substring(m + (bl ? 1 : 0));
+                l += string2.length() + (bl ? 1 : 0);
+            } else if (cursorPosition.y >= j && cursorPosition.y < k) {
+                int o = this.getCharacterCountForStringWidth(string, cursorPosition.x);
                 return o < 0 ? -1 : l + o;
             }
 
             j = k;
         }
 
-        return string.length();
+        return content.length();
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (i == 0) {
-            long l = SystemUtil.getMeasuringTimeMs();
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            long l = Util.getMeasuringTimeMs();
             String string = this.getCurrentPageContent();
             if (!string.isEmpty()) {
-                BookEditScreen.Position position = new BookEditScreen.Position((int)d, (int)e);
+                BookEditScreen.Position position = new BookEditScreen.Position((int)mouseX, (int)mouseY);
                 this.translateGlPositionToRelativePosition(position);
                 this.localizePosition(position);
-                int j = this.getCharacterCountInFrontOfCursor(string, position);
-                if (j >= 0) {
-                    if (j != this.lastClickIndex || l - this.lastClickTime >= 250L) {
-                        this.cursorIndex = j;
+                int i = this.getCharacterCountInFrontOfCursor(string, position);
+                if (i >= 0) {
+                    if (i != this.lastClickIndex || l - this.lastClickTime >= 250L) {
+                        this.cursorIndex = i;
                         if (!Screen.hasShiftDown()) {
                             this.highlightTo = this.cursorIndex;
                         }
                     } else if (this.highlightTo == this.cursorIndex) {
-                        this.highlightTo = this.font.findWordEdge(string, -1, j, false);
-                        this.cursorIndex = this.font.findWordEdge(string, 1, j, false);
+                        this.highlightTo = this.font.findWordEdge(string, -1, i, false);
+                        this.cursorIndex = this.font.findWordEdge(string, 1, i, false);
                     } else {
                         this.highlightTo = 0;
                         this.cursorIndex = this.getCurrentPageContent().length();
                     }
                 }
 
-                this.lastClickIndex = j;
+                this.lastClickIndex = i;
             }
 
             this.lastClickTime = l;
         }
 
-        return super.mouseClicked(d, e, i);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        if (i == 0 && this.currentPage >= 0 && this.currentPage < this.pages.size()) {
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (button == 0 && this.currentPage >= 0 && this.currentPage < this.pages.size()) {
             String string = this.pages.get(this.currentPage);
-            BookEditScreen.Position position = new BookEditScreen.Position((int)d, (int)e);
+            BookEditScreen.Position position = new BookEditScreen.Position((int)mouseX, (int)mouseY);
             this.translateGlPositionToRelativePosition(position);
             this.localizePosition(position);
-            int j = this.getCharacterCountInFrontOfCursor(string, position);
-            if (j >= 0) {
-                this.cursorIndex = j;
+            int i = this.getCharacterCountInFrontOfCursor(string, position);
+            if (i >= 0) {
+                this.cursorIndex = i;
             }
         }
 
-        return super.mouseDragged(d, e, i, f, g);
+        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
     }
 
     @Environment(EnvType.CLIENT)

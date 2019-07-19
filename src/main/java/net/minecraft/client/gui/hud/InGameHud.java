@@ -19,12 +19,12 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.ClientChatListener;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.GameInfoChatListener;
-import net.minecraft.client.gui.screen.ingame.AbstractContainerScreen;
+import net.minecraft.client.gui.screen.ingame.ContainerScreen;
 import net.minecraft.client.options.AttackIndicator;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.GuiLighting;
+import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.item.ItemRenderer;
@@ -33,7 +33,7 @@ import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.StatusEffectSpriteManager;
 import net.minecraft.client.util.NarratorManager;
-import net.minecraft.container.NameableContainerProvider;
+import net.minecraft.container.NameableContainerFactory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -56,7 +56,7 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.ChatUtil;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -101,26 +101,26 @@ public class InGameHud extends DrawableHelper {
     private int scaledHeight;
     private final Map<MessageType, List<ClientChatListener>> listeners = Maps.newHashMap();
 
-    public InGameHud(MinecraftClient minecraftClient) {
-        this.client = minecraftClient;
-        this.itemRenderer = minecraftClient.getItemRenderer();
-        this.debugHud = new DebugHud(minecraftClient);
-        this.spectatorHud = new SpectatorHud(minecraftClient);
-        this.chatHud = new ChatHud(minecraftClient);
-        this.playerListHud = new PlayerListHud(minecraftClient, this);
-        this.bossBarHud = new BossBarHud(minecraftClient);
-        this.subtitlesHud = new SubtitlesHud(minecraftClient);
+    public InGameHud(MinecraftClient client) {
+        this.client = client;
+        this.itemRenderer = client.getItemRenderer();
+        this.debugHud = new DebugHud(client);
+        this.spectatorHud = new SpectatorHud(client);
+        this.chatHud = new ChatHud(client);
+        this.playerListHud = new PlayerListHud(client, this);
+        this.bossBarHud = new BossBarHud(client);
+        this.subtitlesHud = new SubtitlesHud(client);
 
         for (MessageType messageType : MessageType.values()) {
             this.listeners.put(messageType, Lists.newArrayList());
         }
 
         ClientChatListener clientChatListener = NarratorManager.INSTANCE;
-        this.listeners.get(MessageType.CHAT).add(new ChatListenerHud(minecraftClient));
+        this.listeners.get(MessageType.CHAT).add(new ChatListenerHud(client));
         this.listeners.get(MessageType.CHAT).add(clientChatListener);
-        this.listeners.get(MessageType.SYSTEM).add(new ChatListenerHud(minecraftClient));
+        this.listeners.get(MessageType.SYSTEM).add(new ChatListenerHud(client));
         this.listeners.get(MessageType.SYSTEM).add(clientChatListener);
-        this.listeners.get(MessageType.GAME_INFO).add(new GameInfoChatListener(minecraftClient));
+        this.listeners.get(MessageType.GAME_INFO).add(new GameInfoChatListener(client));
         this.setDefaultTitleFade();
     }
 
@@ -130,7 +130,7 @@ public class InGameHud extends DrawableHelper {
         this.titleFadeOutTicks = 20;
     }
 
-    public void render(float f) {
+    public void render(float tickDelta) {
         this.scaledWidth = this.client.window.getScaledWidth();
         this.scaledHeight = this.client.window.getScaledHeight();
         TextRenderer textRenderer = this.getFontRenderer();
@@ -153,16 +153,16 @@ public class InGameHud extends DrawableHelper {
         }
 
         if (!this.client.player.hasStatusEffect(StatusEffects.NAUSEA)) {
-            float g = MathHelper.lerp(f, this.client.player.lastNauseaStrength, this.client.player.nextNauseaStrength);
-            if (g > 0.0F) {
-                this.renderPortalOverlay(g);
+            float f = MathHelper.lerp(tickDelta, this.client.player.lastNauseaStrength, this.client.player.nextNauseaStrength);
+            if (f > 0.0F) {
+                this.renderPortalOverlay(f);
             }
         }
 
         if (this.client.interactionManager.getCurrentGameMode() == GameMode.SPECTATOR) {
-            this.spectatorHud.render(f);
+            this.spectatorHud.render(tickDelta);
         } else if (!this.client.options.hudHidden) {
-            this.renderHotbar(f);
+            this.renderHotbar(tickDelta);
         }
 
         if (!this.client.options.hudHidden) {
@@ -206,14 +206,14 @@ public class InGameHud extends DrawableHelper {
             this.client.getProfiler().push("sleep");
             GlStateManager.disableDepthTest();
             GlStateManager.disableAlphaTest();
-            float h = this.client.player.getSleepTimer();
-            float j = h / 100.0F;
-            if (j > 1.0F) {
-                j = 1.0F - (h - 100.0F) / 10.0F;
+            float g = this.client.player.getSleepTimer();
+            float h = g / 100.0F;
+            if (h > 1.0F) {
+                h = 1.0F - (g - 100.0F) / 10.0F;
             }
 
-            int k = (int)(220.0F * j) << 24 | 1052704;
-            fill(0, 0, this.scaledWidth, this.scaledHeight, k);
+            int j = (int)(220.0F * h) << 24 | 1052704;
+            fill(0, 0, this.scaledWidth, this.scaledHeight, j);
             GlStateManager.enableAlphaTest();
             GlStateManager.enableDepthTest();
             this.client.getProfiler().pop();
@@ -232,13 +232,13 @@ public class InGameHud extends DrawableHelper {
         if (!this.client.options.hudHidden) {
             if (this.overlayRemaining > 0) {
                 this.client.getProfiler().push("overlayMessage");
-                float l = this.overlayRemaining - f;
-                int m = (int)(l * 255.0F / 20.0F);
-                if (m > 255) {
-                    m = 255;
+                float k = this.overlayRemaining - tickDelta;
+                int l = (int)(k * 255.0F / 20.0F);
+                if (l > 255) {
+                    l = 255;
                 }
 
-                if (m > 8) {
+                if (l > 8) {
                     GlStateManager.pushMatrix();
                     GlStateManager.translatef(this.scaledWidth / 2, this.scaledHeight - 68, 0.0F);
                     GlStateManager.enableBlend();
@@ -248,14 +248,14 @@ public class InGameHud extends DrawableHelper {
                         GlStateManager.SourceFactor.ONE,
                         GlStateManager.DestFactor.ZERO
                     );
-                    int n = 16777215;
+                    int m = 16777215;
                     if (this.overlayTinted) {
-                        n = MathHelper.hsvToRgb(l / 50.0F, 0.7F, 0.6F) & 16777215;
+                        m = MathHelper.hsvToRgb(k / 50.0F, 0.7F, 0.6F) & 16777215;
                     }
 
-                    int o = m << 24 & 0xFF000000;
+                    int n = l << 24 & 0xFF000000;
                     this.method_19346(textRenderer, -4, textRenderer.getStringWidth(this.overlayMessage));
-                    textRenderer.draw(this.overlayMessage, -textRenderer.getStringWidth(this.overlayMessage) / 2, -4.0F, n | o);
+                    textRenderer.draw(this.overlayMessage, -textRenderer.getStringWidth(this.overlayMessage) / 2, -4.0F, m | n);
                     GlStateManager.disableBlend();
                     GlStateManager.popMatrix();
                 }
@@ -265,19 +265,19 @@ public class InGameHud extends DrawableHelper {
 
             if (this.titleTotalTicks > 0) {
                 this.client.getProfiler().push("titleAndSubtitle");
-                float p = this.titleTotalTicks - f;
-                int q = 255;
+                float o = this.titleTotalTicks - tickDelta;
+                int p = 255;
                 if (this.titleTotalTicks > this.titleFadeOutTicks + this.titleRemainTicks) {
-                    float r = this.titleFadeInTicks + this.titleRemainTicks + this.titleFadeOutTicks - p;
-                    q = (int)(r * 255.0F / this.titleFadeInTicks);
+                    float q = this.titleFadeInTicks + this.titleRemainTicks + this.titleFadeOutTicks - o;
+                    p = (int)(q * 255.0F / this.titleFadeInTicks);
                 }
 
                 if (this.titleTotalTicks <= this.titleFadeOutTicks) {
-                    q = (int)(p * 255.0F / this.titleFadeOutTicks);
+                    p = (int)(o * 255.0F / this.titleFadeOutTicks);
                 }
 
-                q = MathHelper.clamp(q, 0, 255);
-                if (q > 8) {
+                p = MathHelper.clamp(p, 0, 255);
+                if (p > 8) {
                     GlStateManager.pushMatrix();
                     GlStateManager.translatef(this.scaledWidth / 2, this.scaledHeight / 2, 0.0F);
                     GlStateManager.enableBlend();
@@ -289,17 +289,17 @@ public class InGameHud extends DrawableHelper {
                     );
                     GlStateManager.pushMatrix();
                     GlStateManager.scalef(4.0F, 4.0F, 4.0F);
-                    int s = q << 24 & 0xFF000000;
-                    int t = textRenderer.getStringWidth(this.title);
-                    this.method_19346(textRenderer, -10, t);
-                    textRenderer.drawWithShadow(this.title, -t / 2, -10.0F, 16777215 | s);
+                    int r = p << 24 & 0xFF000000;
+                    int s = textRenderer.getStringWidth(this.title);
+                    this.method_19346(textRenderer, -10, s);
+                    textRenderer.drawWithShadow(this.title, -s / 2, -10.0F, 16777215 | r);
                     GlStateManager.popMatrix();
                     if (!this.subtitle.isEmpty()) {
                         GlStateManager.pushMatrix();
                         GlStateManager.scalef(2.0F, 2.0F, 2.0F);
-                        int u = textRenderer.getStringWidth(this.subtitle);
-                        this.method_19346(textRenderer, 5, u);
-                        textRenderer.drawWithShadow(this.subtitle, -u / 2, 5.0F, 16777215 | s);
+                        int t = textRenderer.getStringWidth(this.subtitle);
+                        this.method_19346(textRenderer, 5, t);
+                        textRenderer.drawWithShadow(this.subtitle, -t / 2, 5.0F, 16777215 | r);
                         GlStateManager.popMatrix();
                     }
 
@@ -315,9 +315,9 @@ public class InGameHud extends DrawableHelper {
             ScoreboardObjective scoreboardObjective = null;
             Team team = scoreboard.getPlayerTeam(this.client.player.getEntityName());
             if (team != null) {
-                int v = team.getColor().getColorIndex();
-                if (v >= 0) {
-                    scoreboardObjective = scoreboard.getObjectiveForSlot(3 + v);
+                int u = team.getColor().getColorIndex();
+                if (u >= 0) {
+                    scoreboardObjective = scoreboard.getObjectiveForSlot(3 + u);
                 }
             }
 
@@ -366,7 +366,7 @@ public class InGameHud extends DrawableHelper {
     private void renderCrosshair() {
         GameOptions gameOptions = this.client.options;
         if (gameOptions.perspective == 0) {
-            if (this.client.interactionManager.getCurrentGameMode() != GameMode.SPECTATOR || this.shouldRenderSpectatorCrosshair(this.client.hitResult)) {
+            if (this.client.interactionManager.getCurrentGameMode() != GameMode.SPECTATOR || this.shouldRenderSpectatorCrosshair(this.client.crosshairTarget)) {
                 if (gameOptions.debugEnabled && !gameOptions.hudHidden && !this.client.player.getReducedDebugInfo() && !gameOptions.reducedDebugInfo) {
                     GlStateManager.pushMatrix();
                     GlStateManager.translatef(this.scaledWidth / 2, this.scaledHeight / 2, this.blitOffset);
@@ -412,11 +412,11 @@ public class InGameHud extends DrawableHelper {
         if (hitResult == null) {
             return false;
         } else if (hitResult.getType() == HitResult.Type.ENTITY) {
-            return ((EntityHitResult)hitResult).getEntity() instanceof NameableContainerProvider;
+            return ((EntityHitResult)hitResult).getEntity() instanceof NameableContainerFactory;
         } else if (hitResult.getType() == HitResult.Type.BLOCK) {
             BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
             World world = this.client.world;
-            return world.getBlockState(blockPos).createContainerProvider(world, blockPos) != null;
+            return world.getBlockState(blockPos).createContainerFactory(world, blockPos) != null;
         } else {
             return false;
         }
@@ -430,7 +430,7 @@ public class InGameHud extends DrawableHelper {
             int j = 0;
             StatusEffectSpriteManager statusEffectSpriteManager = this.client.getStatusEffectSpriteManager();
             List<Runnable> list = Lists.newArrayListWithExpectedSize(collection.size());
-            this.client.getTextureManager().bindTexture(AbstractContainerScreen.BACKGROUND_TEXTURE);
+            this.client.getTextureManager().bindTexture(ContainerScreen.BACKGROUND_TEXTURE);
 
             for (StatusEffectInstance statusEffectInstance : Ordering.natural().reverse().sortedCopy(collection)) {
                 StatusEffect statusEffect = statusEffectInstance.getEffectType();
@@ -511,7 +511,7 @@ public class InGameHud extends DrawableHelper {
                 GlStateManager.SourceFactor.ONE,
                 GlStateManager.DestFactor.ZERO
             );
-            GuiLighting.enableForItems();
+            DiffuseLighting.enableForItems();
 
             for (int m = 0; m < 9; m++) {
                 int n = i - 90 + m * 20 + 2;
@@ -545,7 +545,7 @@ public class InGameHud extends DrawableHelper {
                 }
             }
 
-            GuiLighting.disable();
+            DiffuseLighting.disable();
             GlStateManager.disableRescaleNormal();
             GlStateManager.disableBlend();
         }
@@ -722,7 +722,7 @@ public class InGameHud extends DrawableHelper {
 
     private int method_1744(LivingEntity livingEntity) {
         if (livingEntity != null && livingEntity.isLiving()) {
-            float f = livingEntity.getHealthMaximum();
+            float f = livingEntity.getMaximumHealth();
             int i = (int)(f + 0.5F) / 2;
             if (i > 30) {
                 i = 30;
@@ -743,7 +743,7 @@ public class InGameHud extends DrawableHelper {
         if (playerEntity != null) {
             int i = MathHelper.ceil(playerEntity.getHealth());
             boolean bl = this.field_2032 > this.ticks && (this.field_2032 - this.ticks) / 3L % 2L == 1L;
-            long l = SystemUtil.getMeasuringTimeMs();
+            long l = Util.getMeasuringTimeMs();
             if (i < this.field_2014 && playerEntity.timeUntilRegen > 0) {
                 this.field_2012 = l;
                 this.field_2032 = this.ticks + 20;
@@ -893,8 +893,8 @@ public class InGameHud extends DrawableHelper {
             }
 
             this.client.getProfiler().swap("air");
-            int mb = playerEntity.getBreath();
-            int nb = playerEntity.getMaxBreath();
+            int mb = playerEntity.getAir();
+            int nb = playerEntity.getMaxAir();
             if (playerEntity.isInFluid(FluidTags.WATER) || mb < nb) {
                 int ob = this.method_1733(gb) - 1;
                 t -= ob * 10;
@@ -965,8 +965,8 @@ public class InGameHud extends DrawableHelper {
         GlStateManager.disableAlphaTest();
         this.client.getTextureManager().bindTexture(PUMPKIN_BLUR);
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        bufferBuilder.begin(7, VertexFormats.POSITION_UV);
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
         bufferBuilder.vertex(0.0, this.scaledHeight, -90.0).texture(0.0, 1.0).next();
         bufferBuilder.vertex(this.scaledWidth, this.scaledHeight, -90.0).texture(1.0, 1.0).next();
         bufferBuilder.vertex(this.scaledWidth, 0.0, -90.0).texture(1.0, 0.0).next();
@@ -987,7 +987,7 @@ public class InGameHud extends DrawableHelper {
 
     private void renderVignetteOverlay(Entity entity) {
         WorldBorder worldBorder = this.client.world.getWorldBorder();
-        float f = (float)worldBorder.contains(entity);
+        float f = (float)worldBorder.getDistanceInsideBorder(entity);
         double d = Math.min(
             worldBorder.getShrinkingSpeed() * worldBorder.getWarningTime() * 1000.0, Math.abs(worldBorder.getTargetSize() - worldBorder.getSize())
         );
@@ -1011,8 +1011,8 @@ public class InGameHud extends DrawableHelper {
 
         this.client.getTextureManager().bindTexture(VIGNETTE_TEX);
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        bufferBuilder.begin(7, VertexFormats.POSITION_UV);
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
         bufferBuilder.vertex(0.0, this.scaledHeight, -90.0).texture(0.0, 1.0).next();
         bufferBuilder.vertex(this.scaledWidth, this.scaledHeight, -90.0).texture(1.0, 1.0).next();
         bufferBuilder.vertex(this.scaledWidth, 0.0, -90.0).texture(1.0, 0.0).next();
@@ -1053,8 +1053,8 @@ public class InGameHud extends DrawableHelper {
         float i = sprite.getMaxU();
         float j = sprite.getMaxV();
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        bufferBuilder.begin(7, VertexFormats.POSITION_UV);
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
         bufferBuilder.vertex(0.0, this.scaledHeight, -90.0).texture(g, j).next();
         bufferBuilder.vertex(this.scaledWidth, this.scaledHeight, -90.0).texture(i, j).next();
         bufferBuilder.vertex(this.scaledWidth, 0.0, -90.0).texture(i, h).next();
@@ -1182,7 +1182,7 @@ public class InGameHud extends DrawableHelper {
         return this.client.textRenderer;
     }
 
-    public SpectatorHud getSpectatorWidget() {
+    public SpectatorHud getSpectatorHud() {
         return this.spectatorHud;
     }
 

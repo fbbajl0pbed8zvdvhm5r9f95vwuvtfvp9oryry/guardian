@@ -9,7 +9,7 @@ import net.minecraft.fluid.FluidState;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.world.ViewableWorld;
+import net.minecraft.world.CollisionView;
 
 @Environment(EnvType.CLIENT)
 public class WaterDebugRenderer implements DebugRenderer.Renderer {
@@ -26,7 +26,7 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
         double e = camera.getPos().y;
         double f = camera.getPos().z;
         BlockPos blockPos = this.client.player.getBlockPos();
-        ViewableWorld viewableWorld = this.client.player.world;
+        CollisionView collisionView = this.client.player.world;
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,
@@ -39,9 +39,9 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
         GlStateManager.lineWidth(6.0F);
 
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
-            FluidState fluidState = viewableWorld.getFluidState(blockPos2);
+            FluidState fluidState = collisionView.getFluidState(blockPos2);
             if (fluidState.matches(FluidTags.WATER)) {
-                double g = blockPos2.getY() + fluidState.getHeight(viewableWorld, blockPos2);
+                double g = blockPos2.getY() + fluidState.getHeight(collisionView, blockPos2);
                 DebugRenderer.method_19695(
                     new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, g, blockPos2.getZ() + 0.99F)
                         .offset(-d, -e, -f),
@@ -54,12 +54,12 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
         }
 
         for (BlockPos blockPos3 : BlockPos.iterate(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
-            FluidState fluidState2 = viewableWorld.getFluidState(blockPos3);
+            FluidState fluidState2 = collisionView.getFluidState(blockPos3);
             if (fluidState2.matches(FluidTags.WATER)) {
                 DebugRenderer.method_3714(
                     String.valueOf(fluidState2.getLevel()),
                     blockPos3.getX() + 0.5,
-                    blockPos3.getY() + fluidState2.getHeight(viewableWorld, blockPos3),
+                    blockPos3.getY() + fluidState2.getHeight(collisionView, blockPos3),
                     blockPos3.getZ() + 0.5,
                     -16777216
                 );

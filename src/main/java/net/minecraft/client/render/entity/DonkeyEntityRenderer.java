@@ -23,7 +23,7 @@ public class DonkeyEntityRenderer<T extends AbstractDonkeyEntity> extends HorseB
         super(entityRenderDispatcher, new DonkeyEntityModel<>(0.0F), f);
     }
 
-    protected Identifier method_3894(T abstractDonkeyEntity) {
+    protected Identifier getTexture(T abstractDonkeyEntity) {
         return TEXTURES.get(abstractDonkeyEntity.getClass());
     }
 }

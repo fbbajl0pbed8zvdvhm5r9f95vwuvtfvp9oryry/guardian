@@ -65,7 +65,7 @@ public final class FrozenOceanBiome extends Biome {
     }
 
     @Override
-    protected float getTemperature(BlockPos blockPos) {
+    protected float computeTemperature(BlockPos blockPos) {
         float f = this.getTemperature();
         double d = field_9487.sample(blockPos.getX() * 0.05, blockPos.getZ() * 0.05);
         double e = FOLIAGE_NOISE.sample(blockPos.getX() * 0.2, blockPos.getZ() * 0.2);

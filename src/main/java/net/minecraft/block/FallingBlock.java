@@ -8,8 +8,8 @@ import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.CollisionView;
 import net.minecraft.world.IWorld;
-import net.minecraft.world.ViewableWorld;
 import net.minecraft.world.World;
 
 public class FallingBlock extends Block {
@@ -18,73 +18,69 @@ public class FallingBlock extends Block {
     }
 
     @Override
-    public void onBlockAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        world.getBlockTickScheduler().schedule(blockPos, this, this.getTickRate(world));
+    public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean moved) {
+        world.getBlockTickScheduler().schedule(pos, this, this.getTickRate(world));
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(
-        BlockState blockState, Direction direction, BlockState blockState2, IWorld iWorld, BlockPos blockPos, BlockPos blockPos2
-    ) {
-        iWorld.getBlockTickScheduler().schedule(blockPos, this, this.getTickRate(iWorld));
-        return super.getStateForNeighborUpdate(blockState, direction, blockState2, iWorld, blockPos, blockPos2);
+    public BlockState getStateForNeighborUpdate(BlockState state, Direction facing, BlockState neighborState, IWorld world, BlockPos pos, BlockPos neighborPos) {
+        world.getBlockTickScheduler().schedule(pos, this, this.getTickRate(world));
+        return super.getStateForNeighborUpdate(state, facing, neighborState, world, pos, neighborPos);
     }
 
     @Override
-    public void onScheduledTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+    public void onScheduledTick(BlockState state, World world, BlockPos pos, Random random) {
         if (!world.isClient) {
-            this.tryStartFalling(world, blockPos);
+            this.tryStartFalling(world, pos);
         }
     }
 
-    private void tryStartFalling(World world, BlockPos blockPos) {
-        if (canFallThrough(world.getBlockState(blockPos.down())) && blockPos.getY() >= 0) {
+    private void tryStartFalling(World world, BlockPos pos) {
+        if (canFallThrough(world.getBlockState(pos.down())) && pos.getY() >= 0) {
             if (!world.isClient) {
-                FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(
-                    world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, world.getBlockState(blockPos)
-                );
+                FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, world.getBlockState(pos));
                 this.configureFallingBlockEntity(fallingBlockEntity);
                 world.spawnEntity(fallingBlockEntity);
             }
         }
     }
 
-    protected void configureFallingBlockEntity(FallingBlockEntity fallingBlockEntity) {
+    protected void configureFallingBlockEntity(FallingBlockEntity entity) {
     }
 
     @Override
-    public int getTickRate(ViewableWorld viewableWorld) {
+    public int getTickRate(CollisionView world) {
         return 2;
     }
 
-    public static boolean canFallThrough(BlockState blockState) {
-        Block block = blockState.getBlock();
-        Material material = blockState.getMaterial();
-        return blockState.isAir() || block == Blocks.FIRE || material.isLiquid() || material.isReplaceable();
+    public static boolean canFallThrough(BlockState state) {
+        Block block = state.getBlock();
+        Material material = state.getMaterial();
+        return state.isAir() || block == Blocks.FIRE || material.isLiquid() || material.isReplaceable();
     }
 
-    public void onLanding(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
+    public void onLanding(World world, BlockPos pos, BlockState fallingBlockState, BlockState currentStateInPos) {
     }
 
-    public void onDestroyedOnLanding(World world, BlockPos blockPos) {
+    public void onDestroyedOnLanding(World world, BlockPos pos) {
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         if (random.nextInt(16) == 0) {
-            BlockPos blockPos2 = blockPos.down();
-            if (canFallThrough(world.getBlockState(blockPos2))) {
-                double d = blockPos.getX() + random.nextFloat();
-                double e = blockPos.getY() - 0.05;
-                double f = blockPos.getZ() + random.nextFloat();
-                world.addParticle(new BlockStateParticleEffect(ParticleTypes.FALLING_DUST, blockState), d, e, f, 0.0, 0.0, 0.0);
+            BlockPos blockPos = pos.down();
+            if (canFallThrough(world.getBlockState(blockPos))) {
+                double d = pos.getX() + random.nextFloat();
+                double e = pos.getY() - 0.05;
+                double f = pos.getZ() + random.nextFloat();
+                world.addParticle(new BlockStateParticleEffect(ParticleTypes.FALLING_DUST, state), d, e, f, 0.0, 0.0, 0.0);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public int getColor(BlockState blockState) {
+    public int getColor(BlockState state) {
         return -16777216;
     }
 }

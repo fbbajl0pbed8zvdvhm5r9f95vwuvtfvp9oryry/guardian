@@ -15,7 +15,7 @@ public class CountHeight64Decorator extends Decorator<CountDecoratorConfig> {
         super(function);
     }
 
-    public Stream<BlockPos> method_15912(
+    public Stream<BlockPos> getPositions(
         IWorld iWorld,
         ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator,
         Random random,

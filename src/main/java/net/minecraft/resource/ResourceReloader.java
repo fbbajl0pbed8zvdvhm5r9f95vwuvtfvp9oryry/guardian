@@ -10,8 +10,8 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.SystemUtil;
 import net.minecraft.util.Unit;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiler.DummyProfiler;
 
 public class ResourceReloader<S> implements ResourceReloadMonitor {
@@ -26,67 +26,74 @@ public class ResourceReloader<S> implements ResourceReloadMonitor {
     private final AtomicInteger preparedCount = new AtomicInteger();
 
     public static ResourceReloader<Void> create(
-        ResourceManager resourceManager, List<ResourceReloadListener> list, Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture
+        ResourceManager manager, List<ResourceReloadListener> listeners, Executor prepareExecutor, Executor applyExecutor, CompletableFuture<Unit> initialStage
     ) {
         return new ResourceReloader<>(
-            executor,
-            executor2,
-            resourceManager,
-            list,
-            (synchronizer, resourceManagerx, resourceReloadListener, executor2x, executor3) -> resourceReloadListener.reload(
-                synchronizer, resourceManagerx, DummyProfiler.INSTANCE, DummyProfiler.INSTANCE, executor, executor3
+            prepareExecutor,
+            applyExecutor,
+            manager,
+            listeners,
+            (synchronizer, resourceManager, resourceReloadListener, executor2, executor3) -> resourceReloadListener.reload(
+                synchronizer, resourceManager, DummyProfiler.INSTANCE, DummyProfiler.INSTANCE, prepareExecutor, executor3
             ),
-            completableFuture
+            initialStage
         );
     }
 
     protected ResourceReloader(
-        Executor executor,
-        final Executor executor2,
-        ResourceManager resourceManager,
-        List<ResourceReloadListener> list,
-        ResourceReloader.Factory<S> factory,
-        CompletableFuture<Unit> completableFuture
+        Executor prepareExecutor,
+        final Executor applyExecutor,
+        ResourceManager manager,
+        List<ResourceReloadListener> listeners,
+        ResourceReloader.Factory<S> creator,
+        CompletableFuture<Unit> initialStage
     ) {
-        this.manager = resourceManager;
-        this.listenerCount = list.size();
+        this.manager = manager;
+        this.listenerCount = listeners.size();
         this.preparingCount.incrementAndGet();
-        completableFuture.thenRun(this.preparedCount::incrementAndGet);
-        List<CompletableFuture<S>> list2 = new ArrayList<>();
-        CompletableFuture<?> completableFuture2 = completableFuture;
-        this.waitingListeners = Sets.newHashSet(list);
+        initialStage.thenRun(this.preparedCount::incrementAndGet);
+        List<CompletableFuture<S>> list = new ArrayList<>();
+        CompletableFuture<?> completableFuture = initialStage;
+        this.waitingListeners = Sets.newHashSet(listeners);
 
-        for (final ResourceReloadListener resourceReloadListener : list) {
-            final CompletableFuture<?> completableFuture3 = completableFuture2;
-            CompletableFuture<S> completableFuture4 = factory.create(new ResourceReloadListener.Synchronizer() {
-                @Override
-                public <T> CompletableFuture<T> whenPrepared(T object) {
-                    executor2.execute(() -> {
-                        ResourceReloader.this.waitingListeners.remove(resourceReloadListener);
-                        if (ResourceReloader.this.waitingListeners.isEmpty()) {
-                            ResourceReloader.this.prepareStageFuture.complete(Unit.INSTANCE);
-                        }
+        for (final ResourceReloadListener resourceReloadListener : listeners) {
+            final CompletableFuture<?> completableFuture2 = completableFuture;
+            CompletableFuture<S> completableFuture3 = creator.create(
+                new ResourceReloadListener.Synchronizer() {
+                    @Override
+                    public <T> CompletableFuture<T> whenPrepared(T preparedObject) {
+                        applyExecutor.execute(() -> {
+                            ResourceReloader.this.waitingListeners.remove(resourceReloadListener);
+                            if (ResourceReloader.this.waitingListeners.isEmpty()) {
+                                ResourceReloader.this.prepareStageFuture.complete(Unit.INSTANCE);
+                            }
+                        });
+                        return ResourceReloader.this.prepareStageFuture
+                            .thenCombine((CompletionStage<? extends T>)completableFuture2, (unit, object2) -> preparedObject);
+                    }
+                },
+                manager,
+                resourceReloadListener,
+                runnable -> {
+                    this.preparingCount.incrementAndGet();
+                    prepareExecutor.execute(() -> {
+                        runnable.run();
+                        this.preparedCount.incrementAndGet();
                     });
-                    return ResourceReloader.this.prepareStageFuture.thenCombine((CompletionStage<? extends T>)completableFuture3, (unit, object2) -> object);
+                },
+                runnable -> {
+                    this.applyingCount++;
+                    applyExecutor.execute(() -> {
+                        runnable.run();
+                        this.appliedCount++;
+                    });
                 }
-            }, resourceManager, resourceReloadListener, runnable -> {
-                this.preparingCount.incrementAndGet();
-                executor.execute(() -> {
-                    runnable.run();
-                    this.preparedCount.incrementAndGet();
-                });
-            }, runnable -> {
-                this.applyingCount++;
-                executor2.execute(() -> {
-                    runnable.run();
-                    this.appliedCount++;
-                });
-            });
-            list2.add(completableFuture4);
-            completableFuture2 = completableFuture4;
+            );
+            list.add(completableFuture3);
+            completableFuture = completableFuture3;
         }
 
-        this.applyStageFuture = SystemUtil.thenCombine(list2);
+        this.applyStageFuture = Util.combine(list);
     }
 
     @Override
@@ -105,7 +112,7 @@ public class ResourceReloader<S> implements ResourceReloadMonitor {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isLoadStageComplete() {
+    public boolean isPrepareStageComplete() {
         return this.prepareStageFuture.isDone();
     }
 
@@ -125,11 +132,11 @@ public class ResourceReloader<S> implements ResourceReloadMonitor {
 
     public interface Factory<S> {
         CompletableFuture<S> create(
-            ResourceReloadListener.Synchronizer synchronizer,
-            ResourceManager resourceManager,
-            ResourceReloadListener resourceReloadListener,
-            Executor executor,
-            Executor executor2
+            ResourceReloadListener.Synchronizer helper,
+            ResourceManager manager,
+            ResourceReloadListener listener,
+            Executor prepareExecutor,
+            Executor applyExecutor
         );
     }
 }

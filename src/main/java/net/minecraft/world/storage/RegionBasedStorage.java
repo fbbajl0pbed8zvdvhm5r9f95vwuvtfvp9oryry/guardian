@@ -14,12 +14,12 @@ public abstract class RegionBasedStorage implements AutoCloseable {
     protected final Long2ObjectLinkedOpenHashMap<RegionFile> cachedRegionFiles = new Long2ObjectLinkedOpenHashMap<>();
     private final File directory;
 
-    protected RegionBasedStorage(File file) {
-        this.directory = file;
+    protected RegionBasedStorage(File directory) {
+        this.directory = directory;
     }
 
-    private RegionFile getRegionFile(ChunkPos chunkPos) throws IOException {
-        long l = ChunkPos.toLong(chunkPos.getRegionX(), chunkPos.getRegionZ());
+    private RegionFile getRegionFile(ChunkPos pos) throws IOException {
+        long l = ChunkPos.toLong(pos.getRegionX(), pos.getRegionZ());
         RegionFile regionFile = this.cachedRegionFiles.getAndMoveToFirst(l);
         if (regionFile != null) {
             return regionFile;
@@ -33,26 +33,26 @@ public abstract class RegionBasedStorage implements AutoCloseable {
             this.directory.mkdirs();
         }
 
-        File file = new File(this.directory, "r." + chunkPos.getRegionX() + "." + chunkPos.getRegionZ() + ".mca");
+        File file = new File(this.directory, "r." + pos.getRegionX() + "." + pos.getRegionZ() + ".mca");
         RegionFile regionFile2 = new RegionFile(file);
         this.cachedRegionFiles.putAndMoveToFirst(l, regionFile2);
         return regionFile2;
     }
 
     @Nullable
-    public CompoundTag getTagAt(ChunkPos chunkPos) throws IOException {
-        RegionFile regionFile = this.getRegionFile(chunkPos);
+    public CompoundTag getTagAt(ChunkPos pos) throws IOException {
+        RegionFile regionFile = this.getRegionFile(pos);
 
-        try (DataInputStream dataInputStream = regionFile.getChunkDataInputStream(chunkPos)) {
+        try (DataInputStream dataInputStream = regionFile.getChunkDataInputStream(pos)) {
             return dataInputStream == null ? null : NbtIo.read(dataInputStream);
         }
     }
 
-    protected void setTagAt(ChunkPos chunkPos, CompoundTag compoundTag) throws IOException {
-        RegionFile regionFile = this.getRegionFile(chunkPos);
+    protected void setTagAt(ChunkPos pos, CompoundTag tag) throws IOException {
+        RegionFile regionFile = this.getRegionFile(pos);
 
-        try (DataOutputStream dataOutputStream = regionFile.getChunkDataOutputStream(chunkPos)) {
-            NbtIo.write(compoundTag, dataOutputStream);
+        try (DataOutputStream dataOutputStream = regionFile.getChunkDataOutputStream(pos)) {
+            NbtIo.write(tag, dataOutputStream);
         }
     }
 

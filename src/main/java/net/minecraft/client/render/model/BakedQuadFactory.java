@@ -3,6 +3,7 @@ package net.minecraft.client.render.model;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_796$class_797;
 import net.minecraft.client.render.model.json.ModelElementFace;
 import net.minecraft.client.render.model.json.ModelElementTexture;
 import net.minecraft.client.texture.Sprite;
@@ -17,26 +18,26 @@ import net.minecraft.util.math.Vec3i;
 public class BakedQuadFactory {
     private static final float field_4260 = 1.0F / (float)Math.cos((float) (Math.PI / 8)) - 1.0F;
     private static final float field_4259 = 1.0F / (float)Math.cos((float) (Math.PI / 4)) - 1.0F;
-    private static final BakedQuadFactory.class_797[] field_4264 = new BakedQuadFactory.class_797[ModelRotation.values().length * Direction.values().length];
-    private static final BakedQuadFactory.class_797 field_4258 = new BakedQuadFactory.class_797() {
+    private static final class_796$class_797[] field_4264 = new class_796$class_797[ModelRotation.values().length * Direction.values().length];
+    private static final class_796$class_797 field_4258 = new class_796$class_797() {
         @Override
         ModelElementTexture method_3470(float f, float g, float h, float i) {
             return new ModelElementTexture(new float[]{f, g, h, i}, 0);
         }
     };
-    private static final BakedQuadFactory.class_797 field_4261 = new BakedQuadFactory.class_797() {
+    private static final class_796$class_797 field_4261 = new class_796$class_797() {
         @Override
         ModelElementTexture method_3470(float f, float g, float h, float i) {
             return new ModelElementTexture(new float[]{i, 16.0F - f, g, 16.0F - h}, 270);
         }
     };
-    private static final BakedQuadFactory.class_797 field_4262 = new BakedQuadFactory.class_797() {
+    private static final class_796$class_797 field_4262 = new class_796$class_797() {
         @Override
         ModelElementTexture method_3470(float f, float g, float h, float i) {
             return new ModelElementTexture(new float[]{16.0F - f, 16.0F - g, 16.0F - h, 16.0F - i}, 0);
         }
     };
-    private static final BakedQuadFactory.class_797 field_4263 = new BakedQuadFactory.class_797() {
+    private static final class_796$class_797 field_4263 = new class_796$class_797() {
         @Override
         ModelElementTexture method_3470(float f, float g, float h, float i) {
             return new ModelElementTexture(new float[]{16.0F - g, h, 16.0F - i, f}, 90);
@@ -44,24 +45,24 @@ public class BakedQuadFactory {
     };
 
     public BakedQuad bake(
-        Vector3f vector3f,
-        Vector3f vector3f2,
-        ModelElementFace modelElementFace,
-        Sprite sprite,
-        Direction direction,
-        ModelBakeSettings modelBakeSettings,
-        @Nullable net.minecraft.client.render.model.json.ModelRotation modelRotation,
-        boolean bl
+        Vector3f from,
+        Vector3f to,
+        ModelElementFace face,
+        Sprite texture,
+        Direction side,
+        ModelBakeSettings settings,
+        @Nullable net.minecraft.client.render.model.json.ModelRotation rotation,
+        boolean shade
     ) {
-        ModelElementTexture modelElementTexture = modelElementFace.textureData;
-        if (modelBakeSettings.isUvLocked()) {
-            modelElementTexture = this.uvLock(modelElementFace.textureData, direction, modelBakeSettings.getRotation());
+        ModelElementTexture modelElementTexture = face.textureData;
+        if (settings.isShaded()) {
+            modelElementTexture = this.uvLock(face.textureData, side, settings.getRotation());
         }
 
         float[] fs = new float[modelElementTexture.uvs.length];
         System.arraycopy(modelElementTexture.uvs, 0, fs, 0, fs.length);
-        float f = sprite.getWidth() / (sprite.getMaxU() - sprite.getMinU());
-        float g = sprite.getHeight() / (sprite.getMaxV() - sprite.getMinV());
+        float f = texture.getWidth() / (texture.getMaxU() - texture.getMinU());
+        float g = texture.getHeight() / (texture.getMaxV() - texture.getMinV());
         float h = 4.0F / Math.max(g, f);
         float i = (modelElementTexture.uvs[0] + modelElementTexture.uvs[0] + modelElementTexture.uvs[2] + modelElementTexture.uvs[2]) / 4.0F;
         float j = (modelElementTexture.uvs[1] + modelElementTexture.uvs[1] + modelElementTexture.uvs[3] + modelElementTexture.uvs[3]) / 4.0F;
@@ -69,16 +70,14 @@ public class BakedQuadFactory {
         modelElementTexture.uvs[2] = MathHelper.lerp(h, modelElementTexture.uvs[2], i);
         modelElementTexture.uvs[1] = MathHelper.lerp(h, modelElementTexture.uvs[1], j);
         modelElementTexture.uvs[3] = MathHelper.lerp(h, modelElementTexture.uvs[3], j);
-        int[] is = this.method_3458(
-            modelElementTexture, sprite, direction, this.method_3459(vector3f, vector3f2), modelBakeSettings.getRotation(), modelRotation, bl
-        );
-        Direction direction2 = method_3467(is);
+        int[] is = this.method_3458(modelElementTexture, texture, side, this.method_3459(from, to), settings.getRotation(), rotation, shade);
+        Direction direction = method_3467(is);
         System.arraycopy(fs, 0, modelElementTexture.uvs, 0, fs.length);
-        if (modelRotation == null) {
-            this.method_3462(is, direction2);
+        if (rotation == null) {
+            this.method_3462(is, direction);
         }
 
-        return new BakedQuad(is, modelElementFace.tintIndex, direction2, sprite);
+        return new BakedQuad(is, face.tintIndex, direction, texture);
     }
 
     private ModelElementTexture uvLock(ModelElementTexture modelElementTexture, Direction direction, ModelRotation modelRotation) {
@@ -163,8 +162,8 @@ public class BakedQuadFactory {
         is[l + 1] = Float.floatToRawIntBits(vector3f.getY());
         is[l + 2] = Float.floatToRawIntBits(vector3f.getZ());
         is[l + 3] = k;
-        is[l + 4] = Float.floatToRawIntBits(sprite.getU(modelElementTexture.getU(j)));
-        is[l + 4 + 1] = Float.floatToRawIntBits(sprite.getV(modelElementTexture.getV(j)));
+        is[l + 4] = Float.floatToRawIntBits(sprite.getFrameU(modelElementTexture.getU(j)));
+        is[l + 4 + 1] = Float.floatToRawIntBits(sprite.getFrameV(modelElementTexture.getV(j)));
     }
 
     private void method_3463(Vector3f vector3f, @Nullable net.minecraft.client.render.model.json.ModelRotation modelRotation) {
@@ -217,7 +216,7 @@ public class BakedQuadFactory {
     private void method_3464(Vector3f vector3f, Vector3f vector3f2, Quaternion quaternion, Vector3f vector3f3) {
         Vector4f vector4f = new Vector4f(vector3f.getX() - vector3f2.getX(), vector3f.getY() - vector3f2.getY(), vector3f.getZ() - vector3f2.getZ(), 1.0F);
         vector4f.method_4959(quaternion);
-        vector4f.multiply(vector3f3);
+        vector4f.multiplyComponentwise(vector3f3);
         vector3f.set(vector4f.getX() + vector3f2.getX(), vector4f.getY() + vector3f2.getY(), vector4f.getZ() + vector3f2.getZ());
     }
 
@@ -306,7 +305,7 @@ public class BakedQuadFactory {
                 float r = Float.intBitsToFloat(js[q]);
                 float s = Float.intBitsToFloat(js[q + 1]);
                 float t = Float.intBitsToFloat(js[q + 2]);
-                if (MathHelper.equalsApproximate(m, r) && MathHelper.equalsApproximate(n, s) && MathHelper.equalsApproximate(o, t)) {
+                if (MathHelper.approximatelyEquals(m, r) && MathHelper.approximatelyEquals(n, s) && MathHelper.approximatelyEquals(o, t)) {
                     is[l + 4] = js[q + 4];
                     is[l + 4 + 1] = js[q + 4 + 1];
                 }
@@ -314,7 +313,7 @@ public class BakedQuadFactory {
         }
     }
 
-    private static void method_3466(ModelRotation modelRotation, Direction direction, BakedQuadFactory.class_797 lvt2) {
+    private static void method_3466(ModelRotation modelRotation, Direction direction, class_796$class_797 lvt2) {
         field_4264[method_3465(modelRotation, direction)] = lvt2;
     }
 
@@ -419,22 +418,6 @@ public class BakedQuadFactory {
         method_3466(ModelRotation.X270_Y270, Direction.NORTH, field_4263);
         method_3466(ModelRotation.X270_Y270, Direction.SOUTH, field_4263);
         method_3466(ModelRotation.X270_Y270, Direction.WEST, field_4263);
-    }
-
-    @Environment(EnvType.CLIENT)
-    abstract static class class_797 {
-        private class_797() {
-        }
-
-        public ModelElementTexture method_3469(ModelElementTexture modelElementTexture) {
-            float f = modelElementTexture.getU(modelElementTexture.method_3414(0));
-            float g = modelElementTexture.getV(modelElementTexture.method_3414(0));
-            float h = modelElementTexture.getU(modelElementTexture.method_3414(2));
-            float i = modelElementTexture.getV(modelElementTexture.method_3414(2));
-            return this.method_3470(f, g, h, i);
-        }
-
-        abstract ModelElementTexture method_3470(float f, float g, float h, float i);
     }
 }
 

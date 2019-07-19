@@ -33,26 +33,26 @@ public final class Ingredient implements Predicate<ItemStack> {
     private static final Predicate<? super Ingredient.Entry> NON_EMPTY = entry -> !entry.getStacks().stream().allMatch(ItemStack::isEmpty);
     public static final Ingredient EMPTY = new Ingredient(Stream.empty());
     private final Ingredient.Entry[] entries;
-    private ItemStack[] stackArray;
+    private ItemStack[] matchingStacks;
     private IntList ids;
 
-    private Ingredient(Stream<? extends Ingredient.Entry> stream) {
-        this.entries = stream.filter(NON_EMPTY).toArray(Ingredient.Entry[]::new);
+    private Ingredient(Stream<? extends Ingredient.Entry> entries) {
+        this.entries = entries.filter(NON_EMPTY).toArray(Ingredient.Entry[]::new);
     }
 
     @Environment(EnvType.CLIENT)
-    public ItemStack[] getStackArray() {
-        this.createStackArray();
-        return this.stackArray;
+    public ItemStack[] getMatchingStacksClient() {
+        this.cacheMatchingStacks();
+        return this.matchingStacks;
     }
 
-    private void createStackArray() {
-        if (this.stackArray == null) {
-            this.stackArray = Arrays.stream(this.entries).flatMap(entry -> entry.getStacks().stream()).distinct().toArray(ItemStack[]::new);
+    private void cacheMatchingStacks() {
+        if (this.matchingStacks == null) {
+            this.matchingStacks = Arrays.stream(this.entries).flatMap(entry -> entry.getStacks().stream()).distinct().toArray(ItemStack[]::new);
         }
     }
 
-    public boolean method_8093(@Nullable ItemStack itemStack) {
+    public boolean test(@Nullable ItemStack itemStack) {
         if (itemStack == null) {
             return false;
         }
@@ -61,9 +61,9 @@ public final class Ingredient implements Predicate<ItemStack> {
             return itemStack.isEmpty();
         }
 
-        this.createStackArray();
+        this.cacheMatchingStacks();
 
-        for (ItemStack itemStack2 : this.stackArray) {
+        for (ItemStack itemStack2 : this.matchingStacks) {
             if (itemStack2.getItem() == itemStack.getItem()) {
                 return true;
             }
@@ -74,10 +74,10 @@ public final class Ingredient implements Predicate<ItemStack> {
 
     public IntList getIds() {
         if (this.ids == null) {
-            this.createStackArray();
-            this.ids = new IntArrayList(this.stackArray.length);
+            this.cacheMatchingStacks();
+            this.ids = new IntArrayList(this.matchingStacks.length);
 
-            for (ItemStack itemStack : this.stackArray) {
+            for (ItemStack itemStack : this.matchingStacks) {
                 this.ids.add(RecipeFinder.getItemId(itemStack));
             }
 
@@ -87,12 +87,12 @@ public final class Ingredient implements Predicate<ItemStack> {
         return this.ids;
     }
 
-    public void write(PacketByteBuf packetByteBuf) {
-        this.createStackArray();
-        packetByteBuf.writeVarInt(this.stackArray.length);
+    public void write(PacketByteBuf buf) {
+        this.cacheMatchingStacks();
+        buf.writeVarInt(this.matchingStacks.length);
 
-        for (int i = 0; i < this.stackArray.length; i++) {
-            packetByteBuf.writeItemStack(this.stackArray[i]);
+        for (int i = 0; i < this.matchingStacks.length; i++) {
+            buf.writeItemStack(this.matchingStacks[i]);
         }
     }
 
@@ -111,48 +111,48 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     public boolean isEmpty() {
-        return this.entries.length == 0 && (this.stackArray == null || this.stackArray.length == 0) && (this.ids == null || this.ids.isEmpty());
+        return this.entries.length == 0 && (this.matchingStacks == null || this.matchingStacks.length == 0) && (this.ids == null || this.ids.isEmpty());
     }
 
-    private static Ingredient ofEntries(Stream<? extends Ingredient.Entry> stream) {
-        Ingredient ingredient = new Ingredient(stream);
+    private static Ingredient ofEntries(Stream<? extends Ingredient.Entry> entries) {
+        Ingredient ingredient = new Ingredient(entries);
         return ingredient.entries.length == 0 ? EMPTY : ingredient;
     }
 
-    public static Ingredient ofItems(ItemConvertible... itemConvertibles) {
-        return ofEntries(Arrays.stream(itemConvertibles).map(itemConvertible -> new Ingredient.StackEntry(new ItemStack(itemConvertible))));
+    public static Ingredient ofItems(ItemConvertible... items) {
+        return ofEntries(Arrays.stream(items).map(itemConvertible -> new Ingredient.StackEntry(new ItemStack(itemConvertible))));
     }
 
     @Environment(EnvType.CLIENT)
-    public static Ingredient ofStacks(ItemStack... itemStacks) {
-        return ofEntries(Arrays.stream(itemStacks).map(itemStack -> new Ingredient.StackEntry(itemStack)));
+    public static Ingredient ofStacks(ItemStack... stacks) {
+        return ofEntries(Arrays.stream(stacks).map(itemStack -> new Ingredient.StackEntry(itemStack)));
     }
 
     public static Ingredient fromTag(Tag<Item> tag) {
         return ofEntries(Stream.of(new Ingredient.TagEntry(tag)));
     }
 
-    public static Ingredient fromPacket(PacketByteBuf packetByteBuf) {
-        int i = packetByteBuf.readVarInt();
-        return ofEntries(Stream.<Ingredient.Entry>generate(() -> new Ingredient.StackEntry(packetByteBuf.readItemStack())).limit(i));
+    public static Ingredient fromPacket(PacketByteBuf buf) {
+        int i = buf.readVarInt();
+        return ofEntries(Stream.<Ingredient.Entry>generate(() -> new Ingredient.StackEntry(buf.readItemStack())).limit(i));
     }
 
-    public static Ingredient fromJson(@Nullable JsonElement jsonElement) {
-        if (jsonElement == null || jsonElement.isJsonNull()) {
+    public static Ingredient fromJson(@Nullable JsonElement json) {
+        if (json == null || json.isJsonNull()) {
             throw new JsonSyntaxException("Item cannot be null");
         }
 
-        if (jsonElement.isJsonObject()) {
-            return ofEntries(Stream.of(entryFromJson(jsonElement.getAsJsonObject())));
+        if (json.isJsonObject()) {
+            return ofEntries(Stream.of(entryFromJson(json.getAsJsonObject())));
         }
 
-        if (jsonElement.isJsonArray()) {
-            JsonArray jsonArray = jsonElement.getAsJsonArray();
+        if (json.isJsonArray()) {
+            JsonArray jsonArray = json.getAsJsonArray();
             if (jsonArray.size() == 0) {
                 throw new JsonSyntaxException("Item array cannot be empty, at least one item must be defined");
             } else {
                 return ofEntries(
-                    StreamSupport.stream(jsonArray.spliterator(), false).map(jsonElementx -> entryFromJson(JsonHelper.asObject(jsonElementx, "item")))
+                    StreamSupport.stream(jsonArray.spliterator(), false).map(jsonElement -> entryFromJson(JsonHelper.asObject(jsonElement, "item")))
                 );
             }
         } else {
@@ -160,19 +160,19 @@ public final class Ingredient implements Predicate<ItemStack> {
         }
     }
 
-    public static Ingredient.Entry entryFromJson(JsonObject jsonObject) {
-        if (jsonObject.has("item") && jsonObject.has("tag")) {
+    public static Ingredient.Entry entryFromJson(JsonObject json) {
+        if (json.has("item") && json.has("tag")) {
             throw new JsonParseException("An ingredient entry is either a tag or an item, not both");
         }
 
-        if (jsonObject.has("item")) {
-            Identifier identifier = new Identifier(JsonHelper.getString(jsonObject, "item"));
+        if (json.has("item")) {
+            Identifier identifier = new Identifier(JsonHelper.getString(json, "item"));
             Item item = Registry.ITEM.getOrEmpty(identifier).orElseThrow(() -> new JsonSyntaxException("Unknown item '" + identifier + "'"));
             return new Ingredient.StackEntry(new ItemStack(item));
         }
 
-        if (jsonObject.has("tag")) {
-            Identifier identifier2 = new Identifier(JsonHelper.getString(jsonObject, "tag"));
+        if (json.has("tag")) {
+            Identifier identifier2 = new Identifier(JsonHelper.getString(json, "tag"));
             Tag<Item> tag = ItemTags.getContainer().get(identifier2);
             if (tag == null) {
                 throw new JsonSyntaxException("Unknown item tag '" + identifier2 + "'");

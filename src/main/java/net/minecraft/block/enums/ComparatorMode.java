@@ -8,8 +8,8 @@ public enum ComparatorMode implements StringIdentifiable {
 
     private final String name;
 
-    ComparatorMode(String string) {
-        this.name = string;
+    ComparatorMode(String name) {
+        this.name = name;
     }
 
     @Override

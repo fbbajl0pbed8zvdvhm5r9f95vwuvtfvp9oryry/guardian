@@ -23,7 +23,7 @@ import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.widget.AbstractButtonWidget;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.GuiLighting;
+import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.item.ItemRenderer;
@@ -36,7 +36,7 @@ import net.minecraft.text.ClickEvent;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -59,8 +59,8 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     protected TextRenderer font;
     private URI clickedLink;
 
-    protected Screen(Text text) {
-        this.title = text;
+    protected Screen(Text title) {
+        this.title = title;
     }
 
     public Text getTitle() {
@@ -72,20 +72,20 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     @Override
-    public void render(int i, int j, float f) {
-        for (int k = 0; k < this.buttons.size(); k++) {
-            this.buttons.get(k).render(i, j, f);
+    public void render(int mouseX, int mouseY, float delta) {
+        for (int i = 0; i < this.buttons.size(); i++) {
+            this.buttons.get(i).render(mouseX, mouseY, delta);
         }
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (i == 256 && this.shouldCloseOnEsc()) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == 256 && this.shouldCloseOnEsc()) {
             this.onClose();
             return true;
         }
 
-        if (i == 258) {
+        if (keyCode == 258) {
             boolean bl = !hasShiftDown();
             if (!this.changeFocus(bl)) {
                 this.changeFocus(bl);
@@ -93,7 +93,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
 
             return true;
         } else {
-            return super.keyPressed(i, j, k);
+            return super.keyPressed(keyCode, scanCode, modifiers);
         }
     }
 
@@ -105,18 +105,18 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.minecraft.openScreen(null);
     }
 
-    protected <T extends AbstractButtonWidget> T addButton(T abstractButtonWidget) {
-        this.buttons.add(abstractButtonWidget);
-        this.children.add(abstractButtonWidget);
-        return abstractButtonWidget;
+    protected <T extends AbstractButtonWidget> T addButton(T button) {
+        this.buttons.add(button);
+        this.children.add(button);
+        return button;
     }
 
-    protected void renderTooltip(ItemStack itemStack, int i, int j) {
-        this.renderTooltip(this.getTooltipFromItem(itemStack), i, j);
+    protected void renderTooltip(ItemStack stack, int x, int y) {
+        this.renderTooltip(this.getTooltipFromItem(stack), x, y);
     }
 
-    public List<String> getTooltipFromItem(ItemStack itemStack) {
-        List<Text> list = itemStack.getTooltip(
+    public List<String> getTooltipFromItem(ItemStack stack) {
+        List<Text> list = stack.getTooltip(
             this.minecraft.player, this.minecraft.options.advancedItemTooltips ? TooltipContext.Default.ADVANCED : TooltipContext.Default.NORMAL
         );
         List<String> list2 = Lists.newArrayList();
@@ -128,78 +128,78 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return list2;
     }
 
-    public void renderTooltip(String string, int i, int j) {
-        this.renderTooltip(Arrays.asList(string), i, j);
+    public void renderTooltip(String text, int x, int y) {
+        this.renderTooltip(Arrays.asList(text), x, y);
     }
 
-    public void renderTooltip(List<String> list, int i, int j) {
-        if (!list.isEmpty()) {
+    public void renderTooltip(List<String> text, int x, int y) {
+        if (!text.isEmpty()) {
             GlStateManager.disableRescaleNormal();
-            GuiLighting.disable();
+            DiffuseLighting.disable();
             GlStateManager.disableLighting();
             GlStateManager.disableDepthTest();
-            int k = 0;
+            int i = 0;
 
-            for (String string : list) {
-                int l = this.font.getStringWidth(string);
-                if (l > k) {
-                    k = l;
+            for (String string : text) {
+                int j = this.font.getStringWidth(string);
+                if (j > i) {
+                    i = j;
                 }
             }
 
-            int m = i + 12;
-            int n = j - 12;
-            int o = k;
-            int p = 8;
-            if (list.size() > 1) {
-                p += 2 + (list.size() - 1) * 10;
+            int k = x + 12;
+            int l = y - 12;
+            int m = i;
+            int n = 8;
+            if (text.size() > 1) {
+                n += 2 + (text.size() - 1) * 10;
             }
 
-            if (m + k > this.width) {
-                m -= 28 + k;
+            if (k + i > this.width) {
+                k -= 28 + i;
             }
 
-            if (n + p + 6 > this.height) {
-                n = this.height - p - 6;
+            if (l + n + 6 > this.height) {
+                l = this.height - n - 6;
             }
 
             this.blitOffset = 300;
             this.itemRenderer.zOffset = 300.0F;
-            int q = -267386864;
-            this.fillGradient(m - 3, n - 4, m + o + 3, n - 3, -267386864, -267386864);
-            this.fillGradient(m - 3, n + p + 3, m + o + 3, n + p + 4, -267386864, -267386864);
-            this.fillGradient(m - 3, n - 3, m + o + 3, n + p + 3, -267386864, -267386864);
-            this.fillGradient(m - 4, n - 3, m - 3, n + p + 3, -267386864, -267386864);
-            this.fillGradient(m + o + 3, n - 3, m + o + 4, n + p + 3, -267386864, -267386864);
-            int r = 1347420415;
-            int s = 1344798847;
-            this.fillGradient(m - 3, n - 3 + 1, m - 3 + 1, n + p + 3 - 1, 1347420415, 1344798847);
-            this.fillGradient(m + o + 2, n - 3 + 1, m + o + 3, n + p + 3 - 1, 1347420415, 1344798847);
-            this.fillGradient(m - 3, n - 3, m + o + 3, n - 3 + 1, 1347420415, 1347420415);
-            this.fillGradient(m - 3, n + p + 2, m + o + 3, n + p + 3, 1344798847, 1344798847);
+            int o = -267386864;
+            this.fillGradient(k - 3, l - 4, k + m + 3, l - 3, -267386864, -267386864);
+            this.fillGradient(k - 3, l + n + 3, k + m + 3, l + n + 4, -267386864, -267386864);
+            this.fillGradient(k - 3, l - 3, k + m + 3, l + n + 3, -267386864, -267386864);
+            this.fillGradient(k - 4, l - 3, k - 3, l + n + 3, -267386864, -267386864);
+            this.fillGradient(k + m + 3, l - 3, k + m + 4, l + n + 3, -267386864, -267386864);
+            int p = 1347420415;
+            int q = 1344798847;
+            this.fillGradient(k - 3, l - 3 + 1, k - 3 + 1, l + n + 3 - 1, 1347420415, 1344798847);
+            this.fillGradient(k + m + 2, l - 3 + 1, k + m + 3, l + n + 3 - 1, 1347420415, 1344798847);
+            this.fillGradient(k - 3, l - 3, k + m + 3, l - 3 + 1, 1347420415, 1347420415);
+            this.fillGradient(k - 3, l + n + 2, k + m + 3, l + n + 3, 1344798847, 1344798847);
 
-            for (int t = 0; t < list.size(); t++) {
-                String string2 = list.get(t);
-                this.font.drawWithShadow(string2, m, n, -1);
-                if (t == 0) {
-                    n += 2;
+            for (int r = 0; r < text.size(); r++) {
+                String string2 = text.get(r);
+                this.font.drawWithShadow(string2, k, l, -1);
+                if (r == 0) {
+                    l += 2;
                 }
 
-                n += 10;
+                l += 10;
             }
 
             this.blitOffset = 0;
             this.itemRenderer.zOffset = 0.0F;
             GlStateManager.enableLighting();
             GlStateManager.enableDepthTest();
-            GuiLighting.enable();
+            DiffuseLighting.enable();
             GlStateManager.enableRescaleNormal();
         }
     }
 
-    protected void renderComponentHoverEffect(Text text, int i, int j) {
-        if (text != null && text.getStyle().getHoverEvent() != null) {
-            HoverEvent hoverEvent = text.getStyle().getHoverEvent();
+    protected void renderComponentHoverEffect(Text component, int x, int y) {
+        if (component != null && component.getStyle().getHoverEvent() != null) {
+            HoverEvent hoverEvent = component.getStyle().getHoverEvent();
             if (hoverEvent.getAction() == HoverEvent.Action.SHOW_ITEM) {
                 ItemStack itemStack = ItemStack.EMPTY;
 
@@ -212,34 +212,34 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
                 }
 
                 if (itemStack.isEmpty()) {
-                    this.renderTooltip(Formatting.RED + "Invalid Item!", i, j);
+                    this.renderTooltip(Formatting.RED + "Invalid Item!", x, y);
                 } else {
-                    this.renderTooltip(itemStack, i, j);
+                    this.renderTooltip(itemStack, x, y);
                 }
             } else if (hoverEvent.getAction() == HoverEvent.Action.SHOW_ENTITY) {
                 if (this.minecraft.options.advancedItemTooltips) {
                     try {
                         CompoundTag compoundTag = StringNbtReader.parse(hoverEvent.getValue().getString());
                         List<String> list = Lists.newArrayList();
-                        Text text2 = Text.Serializer.fromJson(compoundTag.getString("name"));
-                        if (text2 != null) {
-                            list.add(text2.asFormattedString());
+                        Text text = Text.Serializer.fromJson(compoundTag.getString("name"));
+                        if (text != null) {
+                            list.add(text.asFormattedString());
                         }
 
-                        if (compoundTag.containsKey("type", 8)) {
+                        if (compoundTag.contains("type", 8)) {
                             String string = compoundTag.getString("type");
                             list.add("Type: " + string);
                         }
 
                         list.add(compoundTag.getString("id"));
-                        this.renderTooltip(list, i, j);
+                        this.renderTooltip(list, x, y);
                     } catch (JsonSyntaxException | CommandSyntaxException exception) {
-                        this.renderTooltip(Formatting.RED + "Invalid Entity!", i, j);
+                        this.renderTooltip(Formatting.RED + "Invalid Entity!", x, y);
                     }
                 }
             } else if (hoverEvent.getAction() == HoverEvent.Action.SHOW_TEXT) {
                 this.renderTooltip(
-                    this.minecraft.textRenderer.wrapStringToWidthAsList(hoverEvent.getValue().asFormattedString(), Math.max(this.width / 2, 200)), i, j
+                    this.minecraft.textRenderer.wrapStringToWidthAsList(hoverEvent.getValue().asFormattedString(), Math.max(this.width / 2, 200)), x, y
                 );
             }
 
@@ -247,7 +247,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         }
     }
 
-    protected void insertText(String string, boolean bl) {
+    protected void insertText(String text, boolean override) {
     }
 
     public boolean handleComponentClicked(Text text) {
@@ -303,33 +303,33 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return false;
     }
 
-    public void sendMessage(String string) {
-        this.sendMessage(string, true);
+    public void sendMessage(String message) {
+        this.sendMessage(message, true);
     }
 
-    public void sendMessage(String string, boolean bl) {
-        if (bl) {
-            this.minecraft.inGameHud.getChatHud().addToMessageHistory(string);
+    public void sendMessage(String message, boolean toHud) {
+        if (toHud) {
+            this.minecraft.inGameHud.getChatHud().addToMessageHistory(message);
         }
 
-        this.minecraft.player.sendChatMessage(string);
+        this.minecraft.player.sendChatMessage(message);
     }
 
-    public void init(MinecraftClient minecraftClient, int i, int j) {
-        this.minecraft = minecraftClient;
-        this.itemRenderer = minecraftClient.getItemRenderer();
-        this.font = minecraftClient.textRenderer;
-        this.width = i;
-        this.height = j;
+    public void init(MinecraftClient client, int width, int height) {
+        this.minecraft = client;
+        this.itemRenderer = client.getItemRenderer();
+        this.font = client.textRenderer;
+        this.width = width;
+        this.height = height;
         this.buttons.clear();
         this.children.clear();
         this.setFocused(null);
         this.init();
     }
 
-    public void setSize(int i, int j) {
-        this.width = i;
-        this.height = j;
+    public void setSize(int width, int height) {
+        this.width = width;
+        this.height = height;
     }
 
     @Override
@@ -350,27 +350,27 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.renderBackground(0);
     }
 
-    public void renderBackground(int i) {
+    public void renderBackground(int alpha) {
         if (this.minecraft.world != null) {
             this.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
         } else {
-            this.renderDirtBackground(i);
+            this.renderDirtBackground(alpha);
         }
     }
 
-    public void renderDirtBackground(int i) {
+    public void renderDirtBackground(int alpha) {
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         this.minecraft.getTextureManager().bindTexture(BACKGROUND_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
-        bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-        bufferBuilder.vertex(0.0, this.height, 0.0).texture(0.0, this.height / 32.0F + i).color(64, 64, 64, 255).next();
-        bufferBuilder.vertex(this.width, this.height, 0.0).texture(this.width / 32.0F, this.height / 32.0F + i).color(64, 64, 64, 255).next();
-        bufferBuilder.vertex(this.width, 0.0, 0.0).texture(this.width / 32.0F, i).color(64, 64, 64, 255).next();
-        bufferBuilder.vertex(0.0, 0.0, 0.0).texture(0.0, i).color(64, 64, 64, 255).next();
+        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+        bufferBuilder.vertex(0.0, this.height, 0.0).texture(0.0, this.height / 32.0F + alpha).color(64, 64, 64, 255).next();
+        bufferBuilder.vertex(this.width, this.height, 0.0).texture(this.width / 32.0F, this.height / 32.0F + alpha).color(64, 64, 64, 255).next();
+        bufferBuilder.vertex(this.width, 0.0, 0.0).texture(this.width / 32.0F, alpha).color(64, 64, 64, 255).next();
+        bufferBuilder.vertex(0.0, 0.0, 0.0).texture(0.0, alpha).color(64, 64, 64, 255).next();
         tessellator.draw();
     }
 
@@ -378,8 +378,8 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return true;
     }
 
-    private void confirmLink(boolean bl) {
-        if (bl) {
+    private void confirmLink(boolean open) {
+        if (open) {
             this.openLink(this.clickedLink);
         }
 
@@ -387,8 +387,8 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.minecraft.openScreen(this);
     }
 
-    private void openLink(URI uRI) {
-        SystemUtil.getOperatingSystem().open(uRI);
+    private void openLink(URI link) {
+        Util.getOperatingSystem().open(link);
     }
 
     public static boolean hasControlDown() {
@@ -409,49 +409,51 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
             || InputUtil.isKeyPressed(MinecraftClient.getInstance().window.getHandle(), 346);
     }
 
-    public static boolean isCut(int i) {
-        return i == 88 && hasControlDown() && !hasShiftDown() && !hasAltDown();
+    public static boolean isCut(int code) {
+        return code == 88 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
-    public static boolean isPaste(int i) {
-        return i == 86 && hasControlDown() && !hasShiftDown() && !hasAltDown();
+    public static boolean isPaste(int code) {
+        return code == 86 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
-    public static boolean isCopy(int i) {
-        return i == 67 && hasControlDown() && !hasShiftDown() && !hasAltDown();
+    public static boolean isCopy(int code) {
+        return code == 67 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
-    public static boolean isSelectAll(int i) {
-        return i == 65 && hasControlDown() && !hasShiftDown() && !hasAltDown();
+    public static boolean isSelectAll(int code) {
+        return code == 65 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
-    public void resize(MinecraftClient minecraftClient, int i, int j) {
-        this.init(minecraftClient, i, j);
+    public void resize(MinecraftClient client, int width, int height) {
+        this.init(client, width, height);
     }
 
-    public static void wrapScreenError(Runnable runnable, String string, String string2) {
+    public static void wrapScreenError(Runnable task, String errorTitle, String screenName) {
         try {
-            runnable.run();
+            task.run();
         } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.create(throwable, string);
+            CrashReport crashReport = CrashReport.create(throwable, errorTitle);
             CrashReportSection crashReportSection = crashReport.addElement("Affected screen");
-            crashReportSection.add("Screen name", () -> string2);
+            crashReportSection.add("Screen name", () -> screenName);
             throw new CrashException(crashReport);
         }
     }
 
-    protected boolean isValidCharacterForName(String string, char c, int i) {
-        int j = string.indexOf(58);
-        int k = string.indexOf(47);
-        if (c == ':') {
-            return (k == -1 || i <= k) && j == -1;
+    protected boolean isValidCharacterForName(String name, char character, int cursorPos) {
+        int i = name.indexOf(58);
+        int j = name.indexOf(47);
+        if (character == ':') {
+            return (j == -1 || cursorPos <= j) && i == -1;
         } else {
-            return c == '/' ? i > j : c == '_' || c == '-' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.';
+            return character == '/'
+                ? cursorPos > i
+                : character == '_' || character == '-' || character >= 'a' && character <= 'z' || character >= '0' && character <= '9' || character == '.';
         }
     }
 
     @Override
-    public boolean isMouseOver(double d, double e) {
+    public boolean isMouseOver(double mouseX, double mouseY) {
         return true;
     }
 }

@@ -25,24 +25,24 @@ public class EndPortalBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockView blockView) {
+    public BlockEntity createBlockEntity(BlockView view) {
         return new EndPortalBlockEntity();
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityContext entityContext) {
+    public VoxelShape getOutlineShape(BlockState state, BlockView view, BlockPos pos, EntityContext context) {
         return SHAPE;
     }
 
     @Override
-    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
+    public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
         if (!world.isClient
             && !entity.hasVehicle()
             && !entity.hasPassengers()
             && entity.canUsePortals()
             && VoxelShapes.matchesAnywhere(
-                VoxelShapes.cuboid(entity.getBoundingBox().offset(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ())),
-                blockState.getOutlineShape(world, blockPos),
+                VoxelShapes.cuboid(entity.getBoundingBox().offset(-pos.getX(), -pos.getY(), -pos.getZ())),
+                state.getOutlineShape(world, pos),
                 BooleanBiFunction.AND
             )) {
             entity.changeDimension(world.dimension.getType() == DimensionType.THE_END ? DimensionType.OVERWORLD : DimensionType.THE_END);
@@ -51,10 +51,10 @@ public class EndPortalBlock extends BlockWithEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        double d = blockPos.getX() + random.nextFloat();
-        double e = blockPos.getY() + 0.8F;
-        double f = blockPos.getZ() + random.nextFloat();
+    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+        double d = pos.getX() + random.nextFloat();
+        double e = pos.getY() + 0.8F;
+        double f = pos.getZ() + random.nextFloat();
         double g = 0.0;
         double h = 0.0;
         double i = 0.0;
@@ -63,7 +63,7 @@ public class EndPortalBlock extends BlockWithEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public ItemStack getPickStack(BlockView blockView, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getPickStack(BlockView world, BlockPos pos, BlockState state) {
         return ItemStack.EMPTY;
     }
 }

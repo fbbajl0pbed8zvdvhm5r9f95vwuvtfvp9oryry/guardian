@@ -23,14 +23,14 @@ public abstract class TrackTargetGoal extends Goal {
     protected LivingEntity target;
     protected int maxTimeWithoutVisibility = 60;
 
-    public TrackTargetGoal(MobEntity mobEntity, boolean bl) {
-        this(mobEntity, bl, false);
+    public TrackTargetGoal(MobEntity mob, boolean checkVisibility) {
+        this(mob, checkVisibility, false);
     }
 
-    public TrackTargetGoal(MobEntity mobEntity, boolean bl, boolean bl2) {
-        this.mob = mobEntity;
-        this.checkVisibility = bl;
-        this.checkCanNavigate = bl2;
+    public TrackTargetGoal(MobEntity mob, boolean checkVisibility, boolean checkNavigable) {
+        this.mob = mob;
+        this.checkVisibility = checkVisibility;
+        this.checkCanNavigate = checkNavigable;
     }
 
     @Override
@@ -93,16 +93,16 @@ public abstract class TrackTargetGoal extends Goal {
         this.target = null;
     }
 
-    protected boolean canTrack(@Nullable LivingEntity livingEntity, TargetPredicate targetPredicate) {
-        if (livingEntity == null) {
+    protected boolean canTrack(@Nullable LivingEntity target, TargetPredicate targetPredicate) {
+        if (target == null) {
             return false;
         }
 
-        if (!targetPredicate.test(this.mob, livingEntity)) {
+        if (!targetPredicate.test(this.mob, target)) {
             return false;
         }
 
-        if (!this.mob.isInWalkTargetRange(new BlockPos(livingEntity))) {
+        if (!this.mob.isInWalkTargetRange(new BlockPos(target))) {
             return false;
         }
 
@@ -112,7 +112,7 @@ public abstract class TrackTargetGoal extends Goal {
             }
 
             if (this.canNavigateFlag == 0) {
-                this.canNavigateFlag = this.canNavigateToEntity(livingEntity) ? 1 : 2;
+                this.canNavigateFlag = this.canNavigateToEntity(target) ? 1 : 2;
             }
 
             if (this.canNavigateFlag == 2) {
@@ -123,9 +123,9 @@ public abstract class TrackTargetGoal extends Goal {
         return true;
     }
 
-    private boolean canNavigateToEntity(LivingEntity livingEntity) {
-        this.checkCanNavigateCooldown = 10 + this.mob.getRand().nextInt(5);
-        Path path = this.mob.getNavigation().findPathTo(livingEntity, 0);
+    private boolean canNavigateToEntity(LivingEntity entity) {
+        this.checkCanNavigateCooldown = 10 + this.mob.getRandom().nextInt(5);
+        Path path = this.mob.getNavigation().findPathTo(entity, 0);
         if (path == null) {
             return false;
         }
@@ -135,13 +135,13 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        int i = pathNode.x - MathHelper.floor(livingEntity.x);
-        int j = pathNode.z - MathHelper.floor(livingEntity.z);
+        int i = pathNode.x - MathHelper.floor(entity.x);
+        int j = pathNode.z - MathHelper.floor(entity.z);
         return i * i + j * j <= 2.25;
     }
 
-    public TrackTargetGoal setMaxTimeWithoutVisibility(int i) {
-        this.maxTimeWithoutVisibility = i;
+    public TrackTargetGoal setMaxTimeWithoutVisibility(int time) {
+        this.maxTimeWithoutVisibility = time;
         return this;
     }
 }

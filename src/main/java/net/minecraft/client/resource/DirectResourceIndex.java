@@ -18,8 +18,8 @@ import net.minecraft.util.Identifier;
 public class DirectResourceIndex extends ResourceIndex {
     private final File assetDir;
 
-    public DirectResourceIndex(File file) {
-        this.assetDir = file;
+    public DirectResourceIndex(File assetDir) {
+        this.assetDir = assetDir;
     }
 
     @Override
@@ -28,25 +28,25 @@ public class DirectResourceIndex extends ResourceIndex {
     }
 
     @Override
-    public File findFile(String string) {
-        return new File(this.assetDir, string);
+    public File findFile(String path) {
+        return new File(this.assetDir, path);
     }
 
     @Override
-    public Collection<String> getFilesRecursively(String string, int i, Predicate<String> predicate) {
+    public Collection<String> getFilesRecursively(String namespace, int maxDepth, Predicate<String> filter) {
         Path path = this.assetDir.toPath().resolve("minecraft/");
 
-        try (Stream<Path> stream = Files.walk(path.resolve(string), i)) {
+        try (Stream<Path> stream = Files.walk(path.resolve(namespace), maxDepth)) {
             return stream.filter(pathx -> Files.isRegularFile(pathx))
                 .filter(pathx -> !pathx.endsWith(".mcmeta"))
                 .map(path::relativize)
                 .map(Object::toString)
-                .map(stringx -> stringx.replaceAll("\\\\", "/"))
-                .filter(predicate)
+                .map(string -> string.replaceAll("\\\\", "/"))
+                .filter(filter)
                 .collect(Collectors.toList());
         } catch (NoSuchFileException var20) {
         } catch (IOException iOException) {
-            LOGGER.warn("Unable to getFiles on {}", string, iOException);
+            LOGGER.warn("Unable to getFiles on {}", namespace, iOException);
         }
 
         return Collections.emptyList();

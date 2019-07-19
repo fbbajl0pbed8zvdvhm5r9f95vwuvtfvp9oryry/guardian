@@ -11,8 +11,8 @@ public enum Arm {
 
     private final Text optionName;
 
-    Arm(Text text) {
-        this.optionName = text;
+    Arm(Text optionName) {
+        this.optionName = optionName;
     }
 
     @Environment(EnvType.CLIENT)

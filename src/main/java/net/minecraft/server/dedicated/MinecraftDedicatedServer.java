@@ -38,10 +38,10 @@ import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.JsonHelper;
-import net.minecraft.util.SystemUtil;
 import net.minecraft.util.UncaughtExceptionHandler;
 import net.minecraft.util.UncaughtExceptionLogger;
 import net.minecraft.util.UserCache;
+import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -199,7 +199,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         }
 
         this.setPlayerManager(new DedicatedPlayerManager(this));
-        long l = SystemUtil.getMeasuringTimeNano();
+        long l = Util.getMeasuringTimeNano();
         String string = serverPropertiesHandler.levelSeed;
         String string2 = serverPropertiesHandler.generatorSettings;
         long m = new Random().nextLong();
@@ -228,7 +228,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         }
 
         this.loadWorld(this.getLevelName(), this.getLevelName(), m, levelGeneratorType, jsonObject);
-        long o = SystemUtil.getMeasuringTimeNano() - l;
+        long o = Util.getMeasuringTimeNano() - l;
         String string3 = String.format(Locale.ROOT, "%.3fs", o / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\"", string3);
         if (serverPropertiesHandler.announcePlayerAchievements != null) {
@@ -362,8 +362,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     public void addSnooperInfo(Snooper snooper) {
-        snooper.addInfo("whitelist_enabled", this.method_13949().isWhitelistEnabled());
-        snooper.addInfo("whitelist_count", this.method_13949().getWhitelistedNames().length);
+        snooper.addInfo("whitelist_enabled", this.getPlayerManager().isWhitelistEnabled());
+        snooper.addInfo("whitelist_count", this.getPlayerManager().getWhitelistedNames().length);
         super.addSnooperInfo(snooper);
     }
 
@@ -388,7 +388,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         return this.getProperties().useNativeTransport;
     }
 
-    public DedicatedPlayerManager method_13949() {
+    public DedicatedPlayerManager getPlayerManager() {
         return (DedicatedPlayerManager)super.getPlayerManager();
     }
 
@@ -424,7 +424,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public boolean openToLan(GameMode gameMode, boolean bl, int i) {
+    public boolean openToLan(GameMode gameMode, boolean cheatsAllowed, int port) {
         return false;
     }
 
@@ -444,11 +444,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
             return false;
         }
 
-        if (this.method_13949().getOpList().isEmpty()) {
+        if (this.getPlayerManager().getOpList().isEmpty()) {
             return false;
         }
 
-        if (this.method_13949().isOperator(playerEntity.getGameProfile())) {
+        if (this.getPlayerManager().isOperator(playerEntity.getGameProfile())) {
             return false;
         }
 
@@ -474,9 +474,9 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public void setPlayerIdleTimeout(int i) {
-        super.setPlayerIdleTimeout(i);
-        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.playerIdleTimeout.set(i));
+    public void setPlayerIdleTimeout(int playerIdleTimeout) {
+        super.setPlayerIdleTimeout(playerIdleTimeout);
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.playerIdleTimeout.set(playerIdleTimeout));
     }
 
     @Override
@@ -577,7 +577,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     @Override
     public String executeRconCommand(String string) {
         this.rconCommandOutput.clear();
-        this.executeSync(() -> this.getCommandManager().execute(this.rconCommandOutput.createReconCommandSource(), string));
+        this.submitAndJoin(() -> this.getCommandManager().execute(this.rconCommandOutput.createReconCommandSource(), string));
         return this.rconCommandOutput.asString();
     }
 
@@ -588,11 +588,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     @Override
     public void shutdown() {
         super.shutdown();
-        SystemUtil.shutdownServerWorkerExecutor();
+        Util.shutdownServerWorkerExecutor();
     }
 
     @Override
-    public boolean isOwner(GameProfile gameProfile) {
+    public boolean isOwner(GameProfile profile) {
         return false;
     }
 }

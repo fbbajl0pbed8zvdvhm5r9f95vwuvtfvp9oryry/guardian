@@ -17,9 +17,9 @@ public enum RailShape implements StringIdentifiable {
     private final int id;
     private final String name;
 
-    RailShape(int i, String string) {
-        this.id = i;
-        this.name = string;
+    RailShape(int id, String name) {
+        this.id = id;
+        this.name = name;
     }
 
     public int getId() {

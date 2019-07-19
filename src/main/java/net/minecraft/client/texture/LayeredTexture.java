@@ -18,8 +18,8 @@ public class LayeredTexture extends AbstractTexture {
     private static final Logger LOGGER = LogManager.getLogger();
     public final List<String> locations;
 
-    public LayeredTexture(String... strings) {
-        this.locations = Lists.newArrayList(strings);
+    public LayeredTexture(String... locations) {
+        this.locations = Lists.newArrayList(locations);
         if (this.locations.isEmpty()) {
             throw new IllegalStateException("Layered texture with no layers.");
         }
@@ -49,7 +49,7 @@ public class LayeredTexture extends AbstractTexture {
                     ) {
                         for (int i = 0; i < nativeImage2.getHeight(); i++) {
                             for (int j = 0; j < nativeImage2.getWidth(); j++) {
-                                nativeImage.blendPixel(j, i, nativeImage2.getPixelRGBA(j, i));
+                                nativeImage.blendPixel(j, i, nativeImage2.getPixelRgba(j, i));
                             }
                         }
                     }
