@@ -1,0 +1,150 @@
+package net.minecraft.client;
+
+import com.google.common.collect.HashBasedTable;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Table;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
+import net.minecraft.stats.RecipeBook;
+import net.minecraft.world.inventory.BlastFurnaceMenu;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.FurnaceMenu;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.RecipeBookMenu;
+import net.minecraft.world.inventory.SmokerMenu;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
+
+@Environment(EnvType.CLIENT)
+public class ClientRecipeBook extends RecipeBook {
+    private final RecipeManager recipes;
+    private final Map<RecipeBookCategories, List<RecipeCollection>> collectionsByTab = Maps.newHashMap();
+    private final List<RecipeCollection> collections = Lists.newArrayList();
+
+    public ClientRecipeBook(RecipeManager recipeManager) {
+        this.recipes = recipeManager;
+    }
+
+    public void setupCollections() {
+        this.collections.clear();
+        this.collectionsByTab.clear();
+        Table<RecipeBookCategories, String, RecipeCollection> table = HashBasedTable.create();
+        Iterator var2 = this.recipes.getRecipes().iterator();
+
+        while(var2.hasNext()) {
+            Recipe<?> recipe = (Recipe)var2.next();
+            if (!recipe.isSpecial()) {
+                RecipeBookCategories recipeBookCategories = getCategory(recipe);
+                String string = recipe.getGroup();
+                RecipeCollection recipeCollection2;
+                if (string.isEmpty()) {
+                    recipeCollection2 = this.createCollection(recipeBookCategories);
+                } else {
+                    recipeCollection2 = (RecipeCollection)table.get(recipeBookCategories, string);
+                    if (recipeCollection2 == null) {
+                        recipeCollection2 = this.createCollection(recipeBookCategories);
+                        table.put(recipeBookCategories, string, recipeCollection2);
+                    }
+                }
+
+                recipeCollection2.add(recipe);
+            }
+        }
+
+    }
+
+    private RecipeCollection createCollection(RecipeBookCategories recipeBookCategories) {
+        RecipeCollection recipeCollection = new RecipeCollection();
+        this.collections.add(recipeCollection);
+        ((List)this.collectionsByTab.computeIfAbsent(recipeBookCategories, (recipeBookCategoriesx) -> {
+            return Lists.newArrayList();
+        })).add(recipeCollection);
+        if (recipeBookCategories != RecipeBookCategories.FURNACE_BLOCKS && recipeBookCategories != RecipeBookCategories.FURNACE_FOOD && recipeBookCategories != RecipeBookCategories.FURNACE_MISC) {
+            if (recipeBookCategories != RecipeBookCategories.BLAST_FURNACE_BLOCKS && recipeBookCategories != RecipeBookCategories.BLAST_FURNACE_MISC) {
+                if (recipeBookCategories == RecipeBookCategories.SMOKER_FOOD) {
+                    this.addToCollection(RecipeBookCategories.SMOKER_SEARCH, recipeCollection);
+                } else if (recipeBookCategories == RecipeBookCategories.STONECUTTER) {
+                    this.addToCollection(RecipeBookCategories.STONECUTTER, recipeCollection);
+                } else if (recipeBookCategories == RecipeBookCategories.CAMPFIRE) {
+                    this.addToCollection(RecipeBookCategories.CAMPFIRE, recipeCollection);
+                } else {
+                    this.addToCollection(RecipeBookCategories.SEARCH, recipeCollection);
+                }
+            } else {
+                this.addToCollection(RecipeBookCategories.BLAST_FURNACE_SEARCH, recipeCollection);
+            }
+        } else {
+            this.addToCollection(RecipeBookCategories.FURNACE_SEARCH, recipeCollection);
+        }
+
+        return recipeCollection;
+    }
+
+    private void addToCollection(RecipeBookCategories recipeBookCategories, RecipeCollection recipeCollection) {
+        ((List)this.collectionsByTab.computeIfAbsent(recipeBookCategories, (recipeBookCategoriesx) -> {
+            return Lists.newArrayList();
+        })).add(recipeCollection);
+    }
+
+    private static RecipeBookCategories getCategory(Recipe<?> recipe) {
+        RecipeType<?> recipeType = recipe.getType();
+        if (recipeType == RecipeType.SMELTING) {
+            if (recipe.getResultItem().getItem().isEdible()) {
+                return RecipeBookCategories.FURNACE_FOOD;
+            } else {
+                return recipe.getResultItem().getItem() instanceof BlockItem ? RecipeBookCategories.FURNACE_BLOCKS : RecipeBookCategories.FURNACE_MISC;
+            }
+        } else if (recipeType == RecipeType.BLASTING) {
+            return recipe.getResultItem().getItem() instanceof BlockItem ? RecipeBookCategories.BLAST_FURNACE_BLOCKS : RecipeBookCategories.BLAST_FURNACE_MISC;
+        } else if (recipeType == RecipeType.SMOKING) {
+            return RecipeBookCategories.SMOKER_FOOD;
+        } else if (recipeType == RecipeType.STONECUTTING) {
+            return RecipeBookCategories.STONECUTTER;
+        } else if (recipeType == RecipeType.CAMPFIRE_COOKING) {
+            return RecipeBookCategories.CAMPFIRE;
+        } else {
+            ItemStack itemStack = recipe.getResultItem();
+            CreativeModeTab creativeModeTab = itemStack.getItem().getItemCategory();
+            if (creativeModeTab == CreativeModeTab.TAB_BUILDING_BLOCKS) {
+                return RecipeBookCategories.BUILDING_BLOCKS;
+            } else if (creativeModeTab != CreativeModeTab.TAB_TOOLS && creativeModeTab != CreativeModeTab.TAB_COMBAT) {
+                return creativeModeTab == CreativeModeTab.TAB_REDSTONE ? RecipeBookCategories.REDSTONE : RecipeBookCategories.MISC;
+            } else {
+                return RecipeBookCategories.EQUIPMENT;
+            }
+        }
+    }
+
+    public static List<RecipeBookCategories> getCategories(RecipeBookMenu<?> recipeBookMenu) {
+        if (!(recipeBookMenu instanceof CraftingMenu) && !(recipeBookMenu instanceof InventoryMenu)) {
+            if (recipeBookMenu instanceof FurnaceMenu) {
+                return Lists.newArrayList((Object[])(RecipeBookCategories.FURNACE_SEARCH, RecipeBookCategories.FURNACE_FOOD, RecipeBookCategories.FURNACE_BLOCKS, RecipeBookCategories.FURNACE_MISC));
+            } else if (recipeBookMenu instanceof BlastFurnaceMenu) {
+                return Lists.newArrayList((Object[])(RecipeBookCategories.BLAST_FURNACE_SEARCH, RecipeBookCategories.BLAST_FURNACE_BLOCKS, RecipeBookCategories.BLAST_FURNACE_MISC));
+            } else {
+                return recipeBookMenu instanceof SmokerMenu ? Lists.newArrayList((Object[])(RecipeBookCategories.SMOKER_SEARCH, RecipeBookCategories.SMOKER_FOOD)) : Lists.newArrayList();
+            }
+        } else {
+            return Lists.newArrayList((Object[])(RecipeBookCategories.SEARCH, RecipeBookCategories.EQUIPMENT, RecipeBookCategories.BUILDING_BLOCKS, RecipeBookCategories.MISC, RecipeBookCategories.REDSTONE));
+        }
+    }
+
+    public List<RecipeCollection> getCollections() {
+        return this.collections;
+    }
+
+    public List<RecipeCollection> getCollection(RecipeBookCategories recipeBookCategories) {
+        return (List)this.collectionsByTab.getOrDefault(recipeBookCategories, Collections.emptyList());
+    }
+}
+

@@ -1,0 +1,39 @@
+package net.minecraft.server.commands;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.Collection;
+import java.util.Iterator;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.world.entity.Entity;
+
+public class KillCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("kill").requires((commandSourceStack) -> {
+            return commandSourceStack.hasPermission(2);
+        })).then(Commands.argument("targets", EntityArgument.entities()).executes((commandContext) -> {
+            return kill((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"));
+        })));
+    }
+
+    private static int kill(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection) {
+        Iterator var2 = collection.iterator();
+
+        while(var2.hasNext()) {
+            Entity entity = (Entity)var2.next();
+            entity.kill();
+        }
+
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.kill.success.single", new Object[]{((Entity)collection.iterator().next()).getDisplayName()}), true);
+        } else {
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.kill.success.multiple", new Object[]{collection.size()}), true);
+        }
+
+        return collection.size();
+    }
+}
+

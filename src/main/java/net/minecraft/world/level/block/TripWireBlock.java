@@ -1,0 +1,202 @@
+package net.minecraft.world.level.block;
+
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockPlaceContext;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.BlockLayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class TripWireBlock extends Block {
+    public static final BooleanProperty POWERED;
+    public static final BooleanProperty ATTACHED;
+    public static final BooleanProperty DISARMED;
+    public static final BooleanProperty NORTH;
+    public static final BooleanProperty EAST;
+    public static final BooleanProperty SOUTH;
+    public static final BooleanProperty WEST;
+    private static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION;
+    protected static final VoxelShape AABB;
+    protected static final VoxelShape NOT_ATTACHED_AABB;
+    private final TripWireHookBlock hook;
+
+    public TripWireBlock(TripWireHookBlock tripWireHookBlock, Block.Properties properties) {
+        super(properties);
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(POWERED, false)).setValue(ATTACHED, false)).setValue(DISARMED, false)).setValue(NORTH, false)).setValue(EAST, false)).setValue(SOUTH, false)).setValue(WEST, false));
+        this.hook = tripWireHookBlock;
+    }
+
+    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+        return (Boolean)blockState.getValue(ATTACHED) ? AABB : NOT_ATTACHED_AABB;
+    }
+
+    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+        BlockGetter blockGetter = blockPlaceContext.getLevel();
+        BlockPos blockPos = blockPlaceContext.getClickedPos();
+        return (BlockState)((BlockState)((BlockState)((BlockState)this.defaultBlockState().setValue(NORTH, this.shouldConnectTo(blockGetter.getBlockState(blockPos.north()), Direction.NORTH))).setValue(EAST, this.shouldConnectTo(blockGetter.getBlockState(blockPos.east()), Direction.EAST))).setValue(SOUTH, this.shouldConnectTo(blockGetter.getBlockState(blockPos.south()), Direction.SOUTH))).setValue(WEST, this.shouldConnectTo(blockGetter.getBlockState(blockPos.west()), Direction.WEST));
+    }
+
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
+        return direction.getAxis().isHorizontal() ? (BlockState)blockState.setValue((Property)PROPERTY_BY_DIRECTION.get(direction), this.shouldConnectTo(blockState2, direction)) : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
+    }
+
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.TRANSLUCENT;
+    }
+
+    public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        if (blockState2.getBlock() != blockState.getBlock()) {
+            this.updateSource(level, blockPos, blockState);
+        }
+    }
+
+    public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        if (!bl && blockState.getBlock() != blockState2.getBlock()) {
+            this.updateSource(level, blockPos, (BlockState)blockState.setValue(POWERED, true));
+        }
+    }
+
+    public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
+        if (!level.isClientSide && !player.getMainHandItem().isEmpty() && player.getMainHandItem().getItem() == Items.SHEARS) {
+            level.setBlock(blockPos, (BlockState)blockState.setValue(DISARMED, true), 4);
+        }
+
+        super.playerWillDestroy(level, blockPos, blockState, player);
+    }
+
+    private void updateSource(Level level, BlockPos blockPos, BlockState blockState) {
+        Direction[] var4 = new Direction[]{Direction.SOUTH, Direction.WEST};
+        int var5 = var4.length;
+
+        for(int var6 = 0; var6 < var5; ++var6) {
+            Direction direction = var4[var6];
+
+            for(int i = 1; i < 42; ++i) {
+                BlockPos blockPos2 = blockPos.relative(direction, i);
+                BlockState blockState2 = level.getBlockState(blockPos2);
+                if (blockState2.getBlock() == this.hook) {
+                    if (blockState2.getValue(TripWireHookBlock.FACING) == direction.getOpposite()) {
+                        this.hook.calculateState(level, blockPos2, blockState2, false, true, i, blockState);
+                    }
+                    break;
+                }
+
+                if (blockState2.getBlock() != this) {
+                    break;
+                }
+            }
+        }
+
+    }
+
+    public void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
+        if (!level.isClientSide) {
+            if (!(Boolean)blockState.getValue(POWERED)) {
+                this.checkPressed(level, blockPos);
+            }
+        }
+    }
+
+    public void tick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
+        if (!level.isClientSide) {
+            if ((Boolean)level.getBlockState(blockPos).getValue(POWERED)) {
+                this.checkPressed(level, blockPos);
+            }
+        }
+    }
+
+    private void checkPressed(Level level, BlockPos blockPos) {
+        BlockState blockState = level.getBlockState(blockPos);
+        boolean bl = (Boolean)blockState.getValue(POWERED);
+        boolean bl2 = false;
+        List<? extends Entity> list = level.getEntities((Entity)null, blockState.getShape(level, blockPos).bounds().move(blockPos));
+        if (!list.isEmpty()) {
+            Iterator var7 = list.iterator();
+
+            while(var7.hasNext()) {
+                Entity entity = (Entity)var7.next();
+                if (!entity.isIgnoringBlockTriggers()) {
+                    bl2 = true;
+                    break;
+                }
+            }
+        }
+
+        if (bl2 != bl) {
+            blockState = (BlockState)blockState.setValue(POWERED, bl2);
+            level.setBlock(blockPos, blockState, 3);
+            this.updateSource(level, blockPos, blockState);
+        }
+
+        if (bl2) {
+            level.getBlockTicks().scheduleTick(new BlockPos(blockPos), this, this.getTickDelay(level));
+        }
+
+    }
+
+    public boolean shouldConnectTo(BlockState blockState, Direction direction) {
+        Block block = blockState.getBlock();
+        if (block == this.hook) {
+            return blockState.getValue(TripWireHookBlock.FACING) == direction.getOpposite();
+        } else {
+            return block == this;
+        }
+    }
+
+    public BlockState rotate(BlockState blockState, Rotation rotation) {
+        switch (rotation) {
+            case CLOCKWISE_180:
+                return (BlockState)((BlockState)((BlockState)((BlockState)blockState.setValue(NORTH, blockState.getValue(SOUTH))).setValue(EAST, blockState.getValue(WEST))).setValue(SOUTH, blockState.getValue(NORTH))).setValue(WEST, blockState.getValue(EAST));
+            case COUNTERCLOCKWISE_90:
+                return (BlockState)((BlockState)((BlockState)((BlockState)blockState.setValue(NORTH, blockState.getValue(EAST))).setValue(EAST, blockState.getValue(SOUTH))).setValue(SOUTH, blockState.getValue(WEST))).setValue(WEST, blockState.getValue(NORTH));
+            case CLOCKWISE_90:
+                return (BlockState)((BlockState)((BlockState)((BlockState)blockState.setValue(NORTH, blockState.getValue(WEST))).setValue(EAST, blockState.getValue(NORTH))).setValue(SOUTH, blockState.getValue(EAST))).setValue(WEST, blockState.getValue(SOUTH));
+            default:
+                return blockState;
+        }
+    }
+
+    public BlockState mirror(BlockState blockState, Mirror mirror) {
+        switch (mirror) {
+            case LEFT_RIGHT:
+                return (BlockState)((BlockState)blockState.setValue(NORTH, blockState.getValue(SOUTH))).setValue(SOUTH, blockState.getValue(NORTH));
+            case FRONT_BACK:
+                return (BlockState)((BlockState)blockState.setValue(EAST, blockState.getValue(WEST))).setValue(WEST, blockState.getValue(EAST));
+            default:
+                return super.mirror(blockState, mirror);
+        }
+    }
+
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(POWERED, ATTACHED, DISARMED, NORTH, EAST, WEST, SOUTH);
+    }
+
+    static {
+        POWERED = BlockStateProperties.POWERED;
+        ATTACHED = BlockStateProperties.ATTACHED;
+        DISARMED = BlockStateProperties.DISARMED;
+        NORTH = PipeBlock.NORTH;
+        EAST = PipeBlock.EAST;
+        SOUTH = PipeBlock.SOUTH;
+        WEST = PipeBlock.WEST;
+        PROPERTY_BY_DIRECTION = CrossCollisionBlock.PROPERTY_BY_DIRECTION;
+        AABB = Block.box(0.0, 1.0, 0.0, 16.0, 2.5, 16.0);
+        NOT_ATTACHED_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
+    }
+}
+

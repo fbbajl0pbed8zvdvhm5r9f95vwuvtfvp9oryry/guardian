@@ -1,0 +1,39 @@
+package net.minecraft.world.entity.ai.goal;
+
+import java.util.Iterator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.PathfinderMob;
+
+public class TryFindWaterGoal extends Goal {
+    private final PathfinderMob mob;
+
+    public TryFindWaterGoal(PathfinderMob pathfinderMob) {
+        this.mob = pathfinderMob;
+    }
+
+    public boolean canUse() {
+        return this.mob.onGround && !this.mob.level.getFluidState(new BlockPos(this.mob)).is(FluidTags.WATER);
+    }
+
+    public void start() {
+        BlockPos blockPos = null;
+        Iterable<BlockPos> iterable = BlockPos.betweenClosed(Mth.floor(this.mob.x - 2.0), Mth.floor(this.mob.y - 2.0), Mth.floor(this.mob.z - 2.0), Mth.floor(this.mob.x + 2.0), Mth.floor(this.mob.y), Mth.floor(this.mob.z + 2.0));
+        Iterator var3 = iterable.iterator();
+
+        while(var3.hasNext()) {
+            BlockPos blockPos2 = (BlockPos)var3.next();
+            if (this.mob.level.getFluidState(blockPos2).is(FluidTags.WATER)) {
+                blockPos = blockPos2;
+                break;
+            }
+        }
+
+        if (blockPos != null) {
+            this.mob.getMoveControl().setWantedPosition((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), 1.0);
+        }
+
+    }
+}
+

@@ -1,0 +1,215 @@
+package net.minecraft.server.level;
+
+import com.mojang.datafixers.util.Pair;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectList;
+import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.IntSupplier;
+import javax.annotation.Nullable;
+import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.util.thread.ProcessorHandle;
+import net.minecraft.util.thread.ProcessorMailbox;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.DataLayer;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.LightChunkGetter;
+import net.minecraft.world.level.lighting.LevelLightEngine;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCloseable {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private final ProcessorMailbox<Runnable> taskMailbox;
+    private final ObjectList<Pair<TaskType, Runnable>> lightTasks = new ObjectArrayList();
+    private final ChunkMap chunkMap;
+    private final ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<Runnable>> sorterMailbox;
+    private volatile int taskPerBatch = 5;
+    private final AtomicBoolean scheduled = new AtomicBoolean();
+
+    public ThreadedLevelLightEngine(LightChunkGetter lightChunkGetter, ChunkMap chunkMap, boolean bl, ProcessorMailbox<Runnable> processorMailbox, ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<Runnable>> processorHandle) {
+        super(lightChunkGetter, true, bl);
+        this.chunkMap = chunkMap;
+        this.sorterMailbox = processorHandle;
+        this.taskMailbox = processorMailbox;
+    }
+
+    public void close() {
+    }
+
+    public int runUpdates(int i, boolean bl, boolean bl2) {
+        throw new UnsupportedOperationException("Ran authomatically on a different thread!");
+    }
+
+    public void onBlockEmissionIncrease(BlockPos blockPos, int i) {
+        throw new UnsupportedOperationException("Ran authomatically on a different thread!");
+    }
+
+    public void checkBlock(BlockPos blockPos) {
+        BlockPos blockPos2 = blockPos.immutable();
+        this.addTask(blockPos.getX() >> 4, blockPos.getZ() >> 4, ThreadedLevelLightEngine.TaskType.POST_UPDATE, Util.name(() -> {
+            super.checkBlock(blockPos2);
+        }, () -> {
+            return "checkBlock " + blockPos2;
+        }));
+    }
+
+    protected void updateChunkStatus(ChunkPos chunkPos) {
+        this.addTask(chunkPos.x, chunkPos.z, () -> {
+            return 0;
+        }, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
+            super.retainData(chunkPos, false);
+            super.enableLightSources(chunkPos, false);
+
+            int j;
+            for(j = -1; j < 17; ++j) {
+                super.queueSectionData(LightLayer.BLOCK, SectionPos.of(chunkPos, j), (DataLayer)null);
+                super.queueSectionData(LightLayer.SKY, SectionPos.of(chunkPos, j), (DataLayer)null);
+            }
+
+            for(j = 0; j < 16; ++j) {
+                super.updateSectionStatus(SectionPos.of(chunkPos, j), true);
+            }
+
+        }, () -> {
+            return "updateChunkStatus " + chunkPos + " " + true;
+        }));
+    }
+
+    public void updateSectionStatus(SectionPos sectionPos, boolean bl) {
+        this.addTask(sectionPos.x(), sectionPos.z(), () -> {
+            return 0;
+        }, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
+            super.updateSectionStatus(sectionPos, bl);
+        }, () -> {
+            return "updateSectionStatus " + sectionPos + " " + bl;
+        }));
+    }
+
+    public void enableLightSources(ChunkPos chunkPos, boolean bl) {
+        this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
+            super.enableLightSources(chunkPos, bl);
+        }, () -> {
+            return "enableLight " + chunkPos + " " + bl;
+        }));
+    }
+
+    public void queueSectionData(LightLayer lightLayer, SectionPos sectionPos, @Nullable DataLayer dataLayer) {
+        this.addTask(sectionPos.x(), sectionPos.z(), () -> {
+            return 0;
+        }, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
+            super.queueSectionData(lightLayer, sectionPos, dataLayer);
+        }, () -> {
+            return "queueData " + sectionPos;
+        }));
+    }
+
+    private void addTask(int i, int j, TaskType taskType, Runnable runnable) {
+        this.addTask(i, j, this.chunkMap.getChunkQueueLevel(ChunkPos.asLong(i, j)), taskType, runnable);
+    }
+
+    private void addTask(int i, int j, IntSupplier intSupplier, TaskType taskType, Runnable runnable) {
+        this.sorterMailbox.tell(ChunkTaskPriorityQueueSorter.message(() -> {
+            this.lightTasks.add(Pair.of(taskType, runnable));
+            if (this.lightTasks.size() >= this.taskPerBatch) {
+                this.runUpdate();
+            }
+
+        }, ChunkPos.asLong(i, j), intSupplier));
+    }
+
+    public void retainData(ChunkPos chunkPos, boolean bl) {
+        this.addTask(chunkPos.x, chunkPos.z, () -> {
+            return 0;
+        }, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
+            super.retainData(chunkPos, bl);
+        }, () -> {
+            return "retainData " + chunkPos;
+        }));
+    }
+
+    public CompletableFuture<ChunkAccess> lightChunk(ChunkAccess chunkAccess, boolean bl) {
+        ChunkPos chunkPos = chunkAccess.getPos();
+        chunkAccess.setLightCorrect(false);
+        this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
+            LevelChunkSection[] levelChunkSections = chunkAccess.getSections();
+
+            for(int i = 0; i < 16; ++i) {
+                LevelChunkSection levelChunkSection = levelChunkSections[i];
+                if (!LevelChunkSection.isEmpty(levelChunkSection)) {
+                    super.updateSectionStatus(SectionPos.of(chunkPos, i), false);
+                }
+            }
+
+            super.enableLightSources(chunkPos, true);
+            if (!bl) {
+                chunkAccess.getLights().forEach((blockPos) -> {
+                    super.onBlockEmissionIncrease(blockPos, chunkAccess.getLightEmission(blockPos));
+                });
+            }
+
+            this.chunkMap.releaseLightTicket(chunkPos);
+        }, () -> {
+            return "lightChunk " + chunkPos + " " + bl;
+        }));
+        return CompletableFuture.supplyAsync(() -> {
+            chunkAccess.setLightCorrect(true);
+            super.retainData(chunkPos, false);
+            return chunkAccess;
+        }, (runnable) -> {
+            this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, runnable);
+        });
+    }
+
+    public void tryScheduleUpdate() {
+        if ((!this.lightTasks.isEmpty() || super.hasLightWork()) && this.scheduled.compareAndSet(false, true)) {
+            this.taskMailbox.tell(() -> {
+                this.runUpdate();
+                this.scheduled.set(false);
+            });
+        }
+
+    }
+
+    private void runUpdate() {
+        int i = Math.min(this.lightTasks.size(), this.taskPerBatch);
+        ObjectListIterator<Pair<TaskType, Runnable>> objectListIterator = this.lightTasks.iterator();
+
+        int j;
+        Pair pair2;
+        for(j = 0; objectListIterator.hasNext() && j < i; ++j) {
+            pair2 = (Pair)objectListIterator.next();
+            if (pair2.getFirst() == ThreadedLevelLightEngine.TaskType.PRE_UPDATE) {
+                ((Runnable)pair2.getSecond()).run();
+            }
+        }
+
+        objectListIterator.back(j);
+        super.runUpdates(Integer.MAX_VALUE, true, true);
+
+        for(j = 0; objectListIterator.hasNext() && j < i; ++j) {
+            pair2 = (Pair)objectListIterator.next();
+            if (pair2.getFirst() == ThreadedLevelLightEngine.TaskType.POST_UPDATE) {
+                ((Runnable)pair2.getSecond()).run();
+            }
+
+            objectListIterator.remove();
+        }
+
+    }
+
+    public void setTaskPerBatch(int i) {
+        this.taskPerBatch = i;
+    }
+
+    static enum TaskType {
+        PRE_UPDATE,
+        POST_UPDATE;
+    }
+}
+

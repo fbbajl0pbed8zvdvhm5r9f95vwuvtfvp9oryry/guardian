@@ -1,0 +1,143 @@
+package net.minecraft.world.level;
+
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.EmptyLevelChunk;
+import net.minecraft.world.level.dimension.Dimension;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class PathNavigationRegion implements LevelReader {
+    protected final int centerX;
+    protected final int centerZ;
+    protected final ChunkAccess[][] chunks;
+    protected boolean allEmpty;
+    protected final Level level;
+
+    public PathNavigationRegion(Level level, BlockPos blockPos, BlockPos blockPos2) {
+        this.level = level;
+        this.centerX = blockPos.getX() >> 4;
+        this.centerZ = blockPos.getZ() >> 4;
+        int i = blockPos2.getX() >> 4;
+        int j = blockPos2.getZ() >> 4;
+        this.chunks = new ChunkAccess[i - this.centerX + 1][j - this.centerZ + 1];
+        this.allEmpty = true;
+
+        int m;
+        int n;
+        for(m = this.centerX; m <= i; ++m) {
+            for(n = this.centerZ; n <= j; ++n) {
+                this.chunks[m - this.centerX][n - this.centerZ] = level.getChunk(m, n, ChunkStatus.FULL, false);
+            }
+        }
+
+        for(m = blockPos.getX() >> 4; m <= blockPos2.getX() >> 4; ++m) {
+            for(n = blockPos.getZ() >> 4; n <= blockPos2.getZ() >> 4; ++n) {
+                ChunkAccess chunkAccess = this.chunks[m - this.centerX][n - this.centerZ];
+                if (chunkAccess != null && !chunkAccess.isYSpaceEmpty(blockPos.getY(), blockPos2.getY())) {
+                    this.allEmpty = false;
+                    return;
+                }
+            }
+        }
+
+    }
+
+    public int getRawBrightness(BlockPos blockPos, int i) {
+        return this.level.getRawBrightness(blockPos, i);
+    }
+
+    @Nullable
+    public ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
+        int k = i - this.centerX;
+        int l = j - this.centerZ;
+        if (k >= 0 && k < this.chunks.length && l >= 0 && l < this.chunks[k].length) {
+            ChunkAccess chunkAccess = this.chunks[k][l];
+            return (ChunkAccess)(chunkAccess != null ? chunkAccess : new EmptyLevelChunk(this.level, new ChunkPos(i, j)));
+        } else {
+            return new EmptyLevelChunk(this.level, new ChunkPos(i, j));
+        }
+    }
+
+    public boolean hasChunk(int i, int j) {
+        int k = i - this.centerX;
+        int l = j - this.centerZ;
+        return k >= 0 && k < this.chunks.length && l >= 0 && l < this.chunks[k].length;
+    }
+
+    public BlockPos getHeightmapPos(Heightmap.Types types, BlockPos blockPos) {
+        return this.level.getHeightmapPos(types, blockPos);
+    }
+
+    public int getHeight(Heightmap.Types types, int i, int j) {
+        return this.level.getHeight(types, i, j);
+    }
+
+    public int getSkyDarken() {
+        return this.level.getSkyDarken();
+    }
+
+    public WorldBorder getWorldBorder() {
+        return this.level.getWorldBorder();
+    }
+
+    public boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape) {
+        return true;
+    }
+
+    public boolean isClientSide() {
+        return false;
+    }
+
+    public int getSeaLevel() {
+        return this.level.getSeaLevel();
+    }
+
+    public Dimension getDimension() {
+        return this.level.getDimension();
+    }
+
+    @Nullable
+    public BlockEntity getBlockEntity(BlockPos blockPos) {
+        ChunkAccess chunkAccess = this.getChunk(blockPos);
+        return chunkAccess.getBlockEntity(blockPos);
+    }
+
+    public BlockState getBlockState(BlockPos blockPos) {
+        if (Level.isOutsideBuildHeight(blockPos)) {
+            return Blocks.AIR.defaultBlockState();
+        } else {
+            ChunkAccess chunkAccess = this.getChunk(blockPos);
+            return chunkAccess.getBlockState(blockPos);
+        }
+    }
+
+    public FluidState getFluidState(BlockPos blockPos) {
+        if (Level.isOutsideBuildHeight(blockPos)) {
+            return Fluids.EMPTY.defaultFluidState();
+        } else {
+            ChunkAccess chunkAccess = this.getChunk(blockPos);
+            return chunkAccess.getFluidState(blockPos);
+        }
+    }
+
+    public Biome getBiome(BlockPos blockPos) {
+        ChunkAccess chunkAccess = this.getChunk(blockPos);
+        return chunkAccess.getBiome(blockPos);
+    }
+
+    public int getBrightness(LightLayer lightLayer, BlockPos blockPos) {
+        return this.level.getBrightness(lightLayer, blockPos);
+    }
+}
+

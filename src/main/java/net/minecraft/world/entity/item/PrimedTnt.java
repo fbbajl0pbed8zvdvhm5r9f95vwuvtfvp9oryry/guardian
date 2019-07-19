@@ -1,0 +1,133 @@
+package net.minecraft.world.entity.item;
+
+import javax.annotation.Nullable;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.Level;
+
+public class PrimedTnt extends Entity {
+    private static final EntityDataAccessor<Integer> DATA_FUSE_ID;
+    @Nullable
+    private LivingEntity owner;
+    private int life;
+
+    public PrimedTnt(EntityType<? extends PrimedTnt> entityType, Level level) {
+        super(entityType, level);
+        this.life = 80;
+        this.blocksBuilding = true;
+    }
+
+    public PrimedTnt(Level level, double d, double e, double f, @Nullable LivingEntity livingEntity) {
+        this(EntityType.TNT, level);
+        this.setPos(d, e, f);
+        double g = level.random.nextDouble() * 6.2831854820251465;
+        this.setDeltaMovement(-Math.sin(g) * 0.02, 0.20000000298023224, -Math.cos(g) * 0.02);
+        this.setFuse(80);
+        this.xo = d;
+        this.yo = e;
+        this.zo = f;
+        this.owner = livingEntity;
+    }
+
+    protected void defineSynchedData() {
+        this.entityData.define(DATA_FUSE_ID, 80);
+    }
+
+    protected boolean makeStepSound() {
+        return false;
+    }
+
+    public boolean isPickable() {
+        return !this.removed;
+    }
+
+    public void tick() {
+        this.xo = this.x;
+        this.yo = this.y;
+        this.zo = this.z;
+        if (!this.isNoGravity()) {
+            this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04, 0.0));
+        }
+
+        this.move(MoverType.SELF, this.getDeltaMovement());
+        this.setDeltaMovement(this.getDeltaMovement().scale(0.98));
+        if (this.onGround) {
+            this.setDeltaMovement(this.getDeltaMovement().multiply(0.7, -0.5, 0.7));
+        }
+
+        --this.life;
+        if (this.life <= 0) {
+            this.remove();
+            if (!this.level.isClientSide) {
+                this.explode();
+            }
+        } else {
+            this.updateInWaterState();
+            this.level.addParticle(ParticleTypes.SMOKE, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
+        }
+
+    }
+
+    private void explode() {
+        float f = 4.0F;
+        this.level.explode(this, this.x, this.y + (double)(this.getBbHeight() / 16.0F), this.z, 4.0F, Explosion.BlockInteraction.BREAK);
+    }
+
+    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+        compoundTag.putShort("Fuse", (short)this.getLife());
+    }
+
+    protected void readAdditionalSaveData(CompoundTag compoundTag) {
+        this.setFuse(compoundTag.getShort("Fuse"));
+    }
+
+    @Nullable
+    public LivingEntity getOwner() {
+        return this.owner;
+    }
+
+    protected float getEyeHeight(Pose pose, EntityDimensions entityDimensions) {
+        return 0.0F;
+    }
+
+    public void setFuse(int i) {
+        this.entityData.set(DATA_FUSE_ID, i);
+        this.life = i;
+    }
+
+    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
+        if (DATA_FUSE_ID.equals(entityDataAccessor)) {
+            this.life = this.getFuse();
+        }
+
+    }
+
+    public int getFuse() {
+        return (Integer)this.entityData.get(DATA_FUSE_ID);
+    }
+
+    public int getLife() {
+        return this.life;
+    }
+
+    public Packet<?> getAddEntityPacket() {
+        return new ClientboundAddEntityPacket(this);
+    }
+
+    static {
+        DATA_FUSE_ID = SynchedEntityData.defineId(PrimedTnt.class, EntityDataSerializers.INT);
+    }
+}
+

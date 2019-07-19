@@ -1,0 +1,49 @@
+package net.minecraft.world.level.saveddata.maps;
+
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import java.util.Iterator;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.saveddata.SavedData;
+
+public class MapIndex extends SavedData {
+    private final Object2IntMap<String> usedAuxIds = new Object2IntOpenHashMap();
+
+    public MapIndex() {
+        super("idcounts");
+        this.usedAuxIds.defaultReturnValue(-1);
+    }
+
+    public void load(CompoundTag compoundTag) {
+        this.usedAuxIds.clear();
+        Iterator var2 = compoundTag.getAllKeys().iterator();
+
+        while(var2.hasNext()) {
+            String string = (String)var2.next();
+            if (compoundTag.contains(string, 99)) {
+                this.usedAuxIds.put(string, compoundTag.getInt(string));
+            }
+        }
+
+    }
+
+    public CompoundTag save(CompoundTag compoundTag) {
+        ObjectIterator var2 = this.usedAuxIds.object2IntEntrySet().iterator();
+
+        while(var2.hasNext()) {
+            Object2IntMap.Entry<String> entry = (Object2IntMap.Entry)var2.next();
+            compoundTag.putInt((String)entry.getKey(), entry.getIntValue());
+        }
+
+        return compoundTag;
+    }
+
+    public int getFreeAuxValueForMap() {
+        int i = this.usedAuxIds.getInt("map") + 1;
+        this.usedAuxIds.put("map", i);
+        this.setDirty();
+        return i;
+    }
+}
+

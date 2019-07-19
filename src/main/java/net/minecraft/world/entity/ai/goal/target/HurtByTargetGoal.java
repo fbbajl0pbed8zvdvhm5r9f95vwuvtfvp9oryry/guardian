@@ -1,0 +1,113 @@
+package net.minecraft.world.entity.ai.goal.target;
+
+import java.util.EnumSet;
+import java.util.Iterator;
+import java.util.List;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.phys.AABB;
+
+public class HurtByTargetGoal extends TargetGoal {
+    private static final TargetingConditions HURT_BY_TARGETING = (new TargetingConditions()).allowUnseeable().ignoreInvisibilityTesting();
+    private boolean alertSameType;
+    private int timestamp;
+    private final Class<?>[] toIgnoreDamage;
+    private Class<?>[] toIgnoreAlert;
+
+    public HurtByTargetGoal(PathfinderMob pathfinderMob, Class<?>... classs) {
+        super(pathfinderMob, true);
+        this.toIgnoreDamage = classs;
+        this.setFlags(EnumSet.of(Goal.Flag.TARGET));
+    }
+
+    public boolean canUse() {
+        int i = this.mob.getLastHurtByMobTimestamp();
+        LivingEntity livingEntity = this.mob.getLastHurtByMob();
+        if (i != this.timestamp && livingEntity != null) {
+            Class[] var3 = this.toIgnoreDamage;
+            int var4 = var3.length;
+
+            for(int var5 = 0; var5 < var4; ++var5) {
+                Class<?> class_ = var3[var5];
+                if (class_.isAssignableFrom(livingEntity.getClass())) {
+                    return false;
+                }
+            }
+
+            return this.canAttack(livingEntity, HURT_BY_TARGETING);
+        } else {
+            return false;
+        }
+    }
+
+    public HurtByTargetGoal setAlertOthers(Class<?>... classs) {
+        this.alertSameType = true;
+        this.toIgnoreAlert = classs;
+        return this;
+    }
+
+    public void start() {
+        this.mob.setTarget(this.mob.getLastHurtByMob());
+        this.targetMob = this.mob.getTarget();
+        this.timestamp = this.mob.getLastHurtByMobTimestamp();
+        this.unseenMemoryTicks = 300;
+        if (this.alertSameType) {
+            this.alertOthers();
+        }
+
+        super.start();
+    }
+
+    protected void alertOthers() {
+        double d = this.getFollowDistance();
+        List<Mob> list = this.mob.level.getLoadedEntitiesOfClass(this.mob.getClass(), (new AABB(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0)).inflate(d, 10.0, d));
+        Iterator var4 = list.iterator();
+
+        while(true) {
+            Mob mob;
+            boolean bl;
+            do {
+                do {
+                    do {
+                        do {
+                            do {
+                                if (!var4.hasNext()) {
+                                    return;
+                                }
+
+                                mob = (Mob)var4.next();
+                            } while(this.mob == mob);
+                        } while(mob.getTarget() != null);
+                    } while(this.mob instanceof TamableAnimal && ((TamableAnimal)this.mob).getOwner() != ((TamableAnimal)mob).getOwner());
+                } while(mob.isAlliedTo(this.mob.getLastHurtByMob()));
+
+                if (this.toIgnoreAlert == null) {
+                    break;
+                }
+
+                bl = false;
+                Class[] var7 = this.toIgnoreAlert;
+                int var8 = var7.length;
+
+                for(int var9 = 0; var9 < var8; ++var9) {
+                    Class<?> class_ = var7[var9];
+                    if (mob.getClass() == class_) {
+                        bl = true;
+                        break;
+                    }
+                }
+            } while(bl);
+
+            this.alertOther(mob, this.mob.getLastHurtByMob());
+        }
+    }
+
+    protected void alertOther(Mob mob, LivingEntity livingEntity) {
+        mob.setTarget(livingEntity);
+    }
+}
+

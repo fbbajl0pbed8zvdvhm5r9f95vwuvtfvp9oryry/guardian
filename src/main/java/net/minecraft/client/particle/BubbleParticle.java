@@ -1,0 +1,60 @@
+package net.minecraft.client.particle;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.Level;
+
+@Environment(EnvType.CLIENT)
+public class BubbleParticle extends TextureSheetParticle {
+    private BubbleParticle(Level level, double d, double e, double f, double g, double h, double i) {
+        super(level, d, e, f);
+        this.setSize(0.02F, 0.02F);
+        this.quadSize *= this.random.nextFloat() * 0.6F + 0.2F;
+        this.xd = g * 0.20000000298023224 + (Math.random() * 2.0 - 1.0) * 0.019999999552965164;
+        this.yd = h * 0.20000000298023224 + (Math.random() * 2.0 - 1.0) * 0.019999999552965164;
+        this.zd = i * 0.20000000298023224 + (Math.random() * 2.0 - 1.0) * 0.019999999552965164;
+        this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
+    }
+
+    public void tick() {
+        this.xo = this.x;
+        this.yo = this.y;
+        this.zo = this.z;
+        if (this.lifetime-- <= 0) {
+            this.remove();
+        } else {
+            this.yd += 0.002;
+            this.move(this.xd, this.yd, this.zd);
+            this.xd *= 0.8500000238418579;
+            this.yd *= 0.8500000238418579;
+            this.zd *= 0.8500000238418579;
+            if (!this.level.getFluidState(new BlockPos(this.x, this.y, this.z)).is(FluidTags.WATER)) {
+                this.remove();
+            }
+
+        }
+    }
+
+    public ParticleRenderType getRenderType() {
+        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Provider implements ParticleProvider<SimpleParticleType> {
+        private final SpriteSet sprite;
+
+        public Provider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
+        }
+
+        public Particle createParticle(SimpleParticleType simpleParticleType, Level level, double d, double e, double f, double g, double h, double i) {
+            BubbleParticle bubbleParticle = new BubbleParticle(level, d, e, f, g, h, i);
+            bubbleParticle.pickSprite(this.sprite);
+            return bubbleParticle;
+        }
+    }
+}
+

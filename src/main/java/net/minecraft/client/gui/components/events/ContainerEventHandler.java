@@ -1,0 +1,134 @@
+package net.minecraft.client.gui.components.events;
+
+import java.util.Iterator;
+import java.util.List;
+import java.util.ListIterator;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+@Environment(EnvType.CLIENT)
+public interface ContainerEventHandler extends GuiEventListener {
+    List<? extends GuiEventListener> children();
+
+    default Optional<GuiEventListener> getChildAt(double d, double e) {
+        Iterator var5 = this.children().iterator();
+
+        GuiEventListener guiEventListener;
+        do {
+            if (!var5.hasNext()) {
+                return Optional.empty();
+            }
+
+            guiEventListener = (GuiEventListener)var5.next();
+        } while(!guiEventListener.isMouseOver(d, e));
+
+        return Optional.of(guiEventListener);
+    }
+
+    default boolean mouseClicked(double d, double e, int i) {
+        Iterator var6 = this.children().iterator();
+
+        GuiEventListener guiEventListener;
+        do {
+            if (!var6.hasNext()) {
+                return false;
+            }
+
+            guiEventListener = (GuiEventListener)var6.next();
+        } while(!guiEventListener.mouseClicked(d, e, i));
+
+        this.setFocused(guiEventListener);
+        if (i == 0) {
+            this.setDragging(true);
+        }
+
+        return true;
+    }
+
+    default boolean mouseReleased(double d, double e, int i) {
+        this.setDragging(false);
+        return this.getChildAt(d, e).filter((guiEventListener) -> {
+            return guiEventListener.mouseReleased(d, e, i);
+        }).isPresent();
+    }
+
+    default boolean mouseDragged(double d, double e, int i, double f, double g) {
+        return this.getFocused() != null && this.isDragging() && i == 0 ? this.getFocused().mouseDragged(d, e, i, f, g) : false;
+    }
+
+    boolean isDragging();
+
+    void setDragging(boolean var1);
+
+    default boolean mouseScrolled(double d, double e, double f) {
+        return this.getChildAt(d, e).filter((guiEventListener) -> {
+            return guiEventListener.mouseScrolled(d, e, f);
+        }).isPresent();
+    }
+
+    default boolean keyPressed(int i, int j, int k) {
+        return this.getFocused() != null && this.getFocused().keyPressed(i, j, k);
+    }
+
+    default boolean keyReleased(int i, int j, int k) {
+        return this.getFocused() != null && this.getFocused().keyReleased(i, j, k);
+    }
+
+    default boolean charTyped(char c, int i) {
+        return this.getFocused() != null && this.getFocused().charTyped(c, i);
+    }
+
+    @Nullable
+    GuiEventListener getFocused();
+
+    void setFocused(@Nullable GuiEventListener var1);
+
+    default void setInitialFocus(@Nullable GuiEventListener guiEventListener) {
+        this.setFocused(guiEventListener);
+    }
+
+    default void magicalSpecialHackyFocus(@Nullable GuiEventListener guiEventListener) {
+        this.setFocused(guiEventListener);
+    }
+
+    default boolean changeFocus(boolean bl) {
+        GuiEventListener guiEventListener = this.getFocused();
+        boolean bl2 = guiEventListener != null;
+        if (bl2 && guiEventListener.changeFocus(bl)) {
+            return true;
+        } else {
+            List<? extends GuiEventListener> list = this.children();
+            int i = list.indexOf(guiEventListener);
+            int l;
+            if (bl2 && i >= 0) {
+                l = i + (bl ? 1 : 0);
+            } else if (bl) {
+                l = 0;
+            } else {
+                l = list.size();
+            }
+
+            ListIterator<? extends GuiEventListener> listIterator = list.listIterator(l);
+            BooleanSupplier booleanSupplier = bl ? listIterator::hasNext : listIterator::hasPrevious;
+            Supplier<? extends GuiEventListener> supplier = bl ? listIterator::next : listIterator::previous;
+
+            GuiEventListener guiEventListener2;
+            do {
+                if (!booleanSupplier.getAsBoolean()) {
+                    this.setFocused((GuiEventListener)null);
+                    return false;
+                }
+
+                guiEventListener2 = (GuiEventListener)supplier.get();
+            } while(!guiEventListener2.changeFocus(bl));
+
+            this.setFocused(guiEventListener2);
+            return true;
+        }
+    }
+}
+

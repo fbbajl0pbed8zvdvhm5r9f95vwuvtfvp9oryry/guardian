@@ -1,0 +1,102 @@
+package net.minecraft.world.level.block;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.DaylightDetectorBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class DaylightDetectorBlock extends BaseEntityBlock {
+    public static final IntegerProperty POWER;
+    public static final BooleanProperty INVERTED;
+    protected static final VoxelShape SHAPE;
+
+    public DaylightDetectorBlock(Block.Properties properties) {
+        super(properties);
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(POWER, 0)).setValue(INVERTED, false));
+    }
+
+    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+        return SHAPE;
+    }
+
+    public boolean useShapeForLightOcclusion(BlockState blockState) {
+        return true;
+    }
+
+    public int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
+        return (Integer)blockState.getValue(POWER);
+    }
+
+    public static void updateSignalStrength(BlockState blockState, Level level, BlockPos blockPos) {
+        if (level.dimension.isHasSkyLight()) {
+            int i = level.getBrightness(LightLayer.SKY, blockPos) - level.getSkyDarken();
+            float f = level.getSunAngle(1.0F);
+            boolean bl = (Boolean)blockState.getValue(INVERTED);
+            if (bl) {
+                i = 15 - i;
+            } else if (i > 0) {
+                float g = f < 3.1415927F ? 0.0F : 6.2831855F;
+                f += (g - f) * 0.2F;
+                i = Math.round((float)i * Mth.cos(f));
+            }
+
+            i = Mth.clamp(i, 0, 15);
+            if ((Integer)blockState.getValue(POWER) != i) {
+                level.setBlock(blockPos, (BlockState)blockState.setValue(POWER, i), 3);
+            }
+
+        }
+    }
+
+    public boolean use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+        if (player.mayBuild()) {
+            if (level.isClientSide) {
+                return true;
+            } else {
+                BlockState blockState2 = (BlockState)blockState.cycle(INVERTED);
+                level.setBlock(blockPos, blockState2, 4);
+                updateSignalStrength(blockState2, level, blockPos);
+                return true;
+            }
+        } else {
+            return super.use(blockState, level, blockPos, player, interactionHand, blockHitResult);
+        }
+    }
+
+    public RenderShape getRenderShape(BlockState blockState) {
+        return RenderShape.MODEL;
+    }
+
+    public boolean isSignalSource(BlockState blockState) {
+        return true;
+    }
+
+    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
+        return new DaylightDetectorBlockEntity();
+    }
+
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(POWER, INVERTED);
+    }
+
+    static {
+        POWER = BlockStateProperties.POWER;
+        INVERTED = BlockStateProperties.INVERTED;
+        SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 6.0, 16.0);
+    }
+}
+

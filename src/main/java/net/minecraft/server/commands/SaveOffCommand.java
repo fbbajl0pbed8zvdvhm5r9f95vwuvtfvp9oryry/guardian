@@ -1,0 +1,40 @@
+package net.minecraft.server.commands;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Iterator;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.server.level.ServerLevel;
+
+public class SaveOffCommand {
+    private static final SimpleCommandExceptionType ERROR_ALREADY_OFF = new SimpleCommandExceptionType(new TranslatableComponent("commands.save.alreadyOff", new Object[0]));
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("save-off").requires((commandSourceStack) -> {
+            return commandSourceStack.hasPermission(4);
+        })).executes((commandContext) -> {
+            CommandSourceStack commandSourceStack = (CommandSourceStack)commandContext.getSource();
+            boolean bl = false;
+            Iterator var3 = commandSourceStack.getServer().getAllLevels().iterator();
+
+            while(var3.hasNext()) {
+                ServerLevel serverLevel = (ServerLevel)var3.next();
+                if (serverLevel != null && !serverLevel.noSave) {
+                    serverLevel.noSave = true;
+                    bl = true;
+                }
+            }
+
+            if (!bl) {
+                throw ERROR_ALREADY_OFF.create();
+            } else {
+                commandSourceStack.sendSuccess(new TranslatableComponent("commands.save.disabled", new Object[0]), true);
+                return 1;
+            }
+        }));
+    }
+}
+

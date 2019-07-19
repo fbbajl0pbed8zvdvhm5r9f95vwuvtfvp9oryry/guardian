@@ -1,0 +1,57 @@
+package net.minecraft.core;
+
+import java.util.Random;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import net.minecraft.resources.ResourceLocation;
+
+public class DefaultedRegistry<T> extends MappedRegistry<T> {
+    private final ResourceLocation defaultKey;
+    private T defaultValue;
+
+    public DefaultedRegistry(String string) {
+        this.defaultKey = new ResourceLocation(string);
+    }
+
+    public <V extends T> V registerMapping(int i, ResourceLocation resourceLocation, V object) {
+        if (this.defaultKey.equals(resourceLocation)) {
+            this.defaultValue = object;
+        }
+
+        return super.registerMapping(i, resourceLocation, object);
+    }
+
+    public int getId(@Nullable T object) {
+        int i = super.getId(object);
+        return i == -1 ? super.getId(this.defaultValue) : i;
+    }
+
+    @Nonnull
+    public ResourceLocation getKey(T object) {
+        ResourceLocation resourceLocation = super.getKey(object);
+        return resourceLocation == null ? this.defaultKey : resourceLocation;
+    }
+
+    @Nonnull
+    public T get(@Nullable ResourceLocation resourceLocation) {
+        T object = super.get(resourceLocation);
+        return object == null ? this.defaultValue : object;
+    }
+
+    @Nonnull
+    public T byId(int i) {
+        T object = super.byId(i);
+        return object == null ? this.defaultValue : object;
+    }
+
+    @Nonnull
+    public T getRandom(Random random) {
+        T object = super.getRandom(random);
+        return object == null ? this.defaultValue : object;
+    }
+
+    public ResourceLocation getDefaultKey() {
+        return this.defaultKey;
+    }
+}
+

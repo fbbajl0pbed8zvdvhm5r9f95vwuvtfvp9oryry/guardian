@@ -1,0 +1,39 @@
+package net.minecraft.util.profiling;
+
+import java.util.function.Supplier;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+public class InactiveProfiler implements ProfileCollector {
+    public static final InactiveProfiler INACTIVE = new InactiveProfiler();
+
+    private InactiveProfiler() {
+    }
+
+    public void startTick() {
+    }
+
+    public void endTick() {
+    }
+
+    public void push(String string) {
+    }
+
+    public void push(Supplier<String> supplier) {
+    }
+
+    public void pop() {
+    }
+
+    public void popPush(String string) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void popPush(Supplier<String> supplier) {
+    }
+
+    public ProfileResults getResults() {
+        return EmptyProfileResults.EMPTY;
+    }
+}
+

@@ -1,0 +1,48 @@
+package net.minecraft.client.gui.font.providers;
+
+import com.google.common.collect.Maps;
+import com.google.gson.JsonObject;
+import java.util.Map;
+import java.util.function.Function;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.Util;
+
+@Environment(EnvType.CLIENT)
+public enum GlyphProviderBuilderType {
+    BITMAP("bitmap", BitmapProvider.Builder::fromJson),
+    TTF("ttf", TrueTypeGlyphProviderBuilder::fromJson),
+    LEGACY_UNICODE("legacy_unicode", LegacyUnicodeBitmapsProvider.Builder::fromJson);
+
+    private static final Map<String, GlyphProviderBuilderType> BY_NAME = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
+        GlyphProviderBuilderType[] var1 = values();
+        int var2 = var1.length;
+
+        for(int var3 = 0; var3 < var2; ++var3) {
+            GlyphProviderBuilderType glyphProviderBuilderType = var1[var3];
+            hashMap.put(glyphProviderBuilderType.name, glyphProviderBuilderType);
+        }
+
+    });
+    private final String name;
+    private final Function<JsonObject, GlyphProviderBuilder> factory;
+
+    private GlyphProviderBuilderType(String string, Function function) {
+        this.name = string;
+        this.factory = function;
+    }
+
+    public static GlyphProviderBuilderType byName(String string) {
+        GlyphProviderBuilderType glyphProviderBuilderType = (GlyphProviderBuilderType)BY_NAME.get(string);
+        if (glyphProviderBuilderType == null) {
+            throw new IllegalArgumentException("Invalid type: " + string);
+        } else {
+            return glyphProviderBuilderType;
+        }
+    }
+
+    public GlyphProviderBuilder create(JsonObject jsonObject) {
+        return (GlyphProviderBuilder)this.factory.apply(jsonObject);
+    }
+}
+

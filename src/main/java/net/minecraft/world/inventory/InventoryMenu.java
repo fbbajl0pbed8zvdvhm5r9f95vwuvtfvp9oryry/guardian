@@ -1,0 +1,196 @@
+package net.minecraft.world.inventory;
+
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.StackedContents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+
+public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
+    private static final String[] TEXTURE_EMPTY_SLOTS = new String[]{"item/empty_armor_slot_boots", "item/empty_armor_slot_leggings", "item/empty_armor_slot_chestplate", "item/empty_armor_slot_helmet"};
+    private static final EquipmentSlot[] SLOT_IDS;
+    private final CraftingContainer craftSlots = new CraftingContainer(this, 2, 2);
+    private final ResultContainer resultSlots = new ResultContainer();
+    public final boolean active;
+    private final Player owner;
+
+    public InventoryMenu(Inventory inventory, boolean bl, Player player) {
+        super((MenuType)null, 0);
+        this.active = bl;
+        this.owner = player;
+        this.addSlot(new ResultSlot(inventory.player, this.craftSlots, this.resultSlots, 0, 154, 28));
+
+        int n;
+        int m;
+        for(n = 0; n < 2; ++n) {
+            for(m = 0; m < 2; ++m) {
+                this.addSlot(new Slot(this.craftSlots, m + n * 2, 98 + m * 18, 18 + n * 18));
+            }
+        }
+
+        for(n = 0; n < 4; ++n) {
+            final EquipmentSlot equipmentSlot = SLOT_IDS[n];
+            this.addSlot(new Slot(inventory, 39 - n, 8, 8 + n * 18) {
+                public int getMaxStackSize() {
+                    return 1;
+                }
+
+                public boolean mayPlace(ItemStack itemStack) {
+                    return equipmentSlot == Mob.getEquipmentSlotForItem(itemStack);
+                }
+
+                public boolean mayPickup(Player player) {
+                    ItemStack itemStack = this.getItem();
+                    return !itemStack.isEmpty() && !player.isCreative() && EnchantmentHelper.hasBindingCurse(itemStack) ? false : super.mayPickup(player);
+                }
+
+                @Nullable
+                @Environment(EnvType.CLIENT)
+                public String getNoItemIcon() {
+                    return InventoryMenu.TEXTURE_EMPTY_SLOTS[equipmentSlot.getIndex()];
+                }
+            });
+        }
+
+        for(n = 0; n < 3; ++n) {
+            for(m = 0; m < 9; ++m) {
+                this.addSlot(new Slot(inventory, m + (n + 1) * 9, 8 + m * 18, 84 + n * 18));
+            }
+        }
+
+        for(n = 0; n < 9; ++n) {
+            this.addSlot(new Slot(inventory, n, 8 + n * 18, 142));
+        }
+
+        this.addSlot(new Slot(inventory, 40, 77, 62) {
+            @Nullable
+            @Environment(EnvType.CLIENT)
+            public String getNoItemIcon() {
+                return "item/empty_armor_slot_shield";
+            }
+        });
+    }
+
+    public void fillCraftSlotsStackedContents(StackedContents stackedContents) {
+        this.craftSlots.fillStackedContents(stackedContents);
+    }
+
+    public void clearCraftingContent() {
+        this.resultSlots.clearContent();
+        this.craftSlots.clearContent();
+    }
+
+    public boolean recipeMatches(Recipe<? super CraftingContainer> recipe) {
+        return recipe.matches(this.craftSlots, this.owner.level);
+    }
+
+    public void slotsChanged(Container container) {
+        CraftingMenu.slotChangedCraftingGrid(this.containerId, this.owner.level, this.owner, this.craftSlots, this.resultSlots);
+    }
+
+    public void removed(Player player) {
+        super.removed(player);
+        this.resultSlots.clearContent();
+        if (!player.level.isClientSide) {
+            this.clearContainer(player, player.level, this.craftSlots);
+        }
+    }
+
+    public boolean stillValid(Player player) {
+        return true;
+    }
+
+    public ItemStack quickMoveStack(Player player, int i) {
+        ItemStack itemStack = ItemStack.EMPTY;
+        Slot slot = (Slot)this.slots.get(i);
+        if (slot != null && slot.hasItem()) {
+            ItemStack itemStack2 = slot.getItem();
+            itemStack = itemStack2.copy();
+            EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(itemStack);
+            if (i == 0) {
+                if (!this.moveItemStackTo(itemStack2, 9, 45, true)) {
+                    return ItemStack.EMPTY;
+                }
+
+                slot.onQuickCraft(itemStack2, itemStack);
+            } else if (i >= 1 && i < 5) {
+                if (!this.moveItemStackTo(itemStack2, 9, 45, false)) {
+                    return ItemStack.EMPTY;
+                }
+            } else if (i >= 5 && i < 9) {
+                if (!this.moveItemStackTo(itemStack2, 9, 45, false)) {
+                    return ItemStack.EMPTY;
+                }
+            } else if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR && !((Slot)this.slots.get(8 - equipmentSlot.getIndex())).hasItem()) {
+                int j = 8 - equipmentSlot.getIndex();
+                if (!this.moveItemStackTo(itemStack2, j, j + 1, false)) {
+                    return ItemStack.EMPTY;
+                }
+            } else if (equipmentSlot == EquipmentSlot.OFFHAND && !((Slot)this.slots.get(45)).hasItem()) {
+                if (!this.moveItemStackTo(itemStack2, 45, 46, false)) {
+                    return ItemStack.EMPTY;
+                }
+            } else if (i >= 9 && i < 36) {
+                if (!this.moveItemStackTo(itemStack2, 36, 45, false)) {
+                    return ItemStack.EMPTY;
+                }
+            } else if (i >= 36 && i < 45) {
+                if (!this.moveItemStackTo(itemStack2, 9, 36, false)) {
+                    return ItemStack.EMPTY;
+                }
+            } else if (!this.moveItemStackTo(itemStack2, 9, 45, false)) {
+                return ItemStack.EMPTY;
+            }
+
+            if (itemStack2.isEmpty()) {
+                slot.set(ItemStack.EMPTY);
+            } else {
+                slot.setChanged();
+            }
+
+            if (itemStack2.getCount() == itemStack.getCount()) {
+                return ItemStack.EMPTY;
+            }
+
+            ItemStack itemStack3 = slot.onTake(player, itemStack2);
+            if (i == 0) {
+                player.drop(itemStack3, false);
+            }
+        }
+
+        return itemStack;
+    }
+
+    public boolean canTakeItemForPickAll(ItemStack itemStack, Slot slot) {
+        return slot.container != this.resultSlots && super.canTakeItemForPickAll(itemStack, slot);
+    }
+
+    public int getResultSlotIndex() {
+        return 0;
+    }
+
+    public int getGridWidth() {
+        return this.craftSlots.getWidth();
+    }
+
+    public int getGridHeight() {
+        return this.craftSlots.getHeight();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getSize() {
+        return 5;
+    }
+
+    static {
+        SLOT_IDS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    }
+}
+

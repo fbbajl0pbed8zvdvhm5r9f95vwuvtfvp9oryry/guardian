@@ -1,0 +1,104 @@
+package net.minecraft.client.resources.sounds;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.sounds.SoundEngine;
+import net.minecraft.client.sounds.Weighted;
+import net.minecraft.resources.ResourceLocation;
+
+@Environment(EnvType.CLIENT)
+public class Sound implements Weighted<Sound> {
+    private final ResourceLocation location;
+    private final float volume;
+    private final float pitch;
+    private final int weight;
+    private final Type type;
+    private final boolean stream;
+    private final boolean preload;
+    private final int attenuationDistance;
+
+    public Sound(String string, float f, float g, int i, Type type, boolean bl, boolean bl2, int j) {
+        this.location = new ResourceLocation(string);
+        this.volume = f;
+        this.pitch = g;
+        this.weight = i;
+        this.type = type;
+        this.stream = bl;
+        this.preload = bl2;
+        this.attenuationDistance = j;
+    }
+
+    public ResourceLocation getLocation() {
+        return this.location;
+    }
+
+    public ResourceLocation getPath() {
+        return new ResourceLocation(this.location.getNamespace(), "sounds/" + this.location.getPath() + ".ogg");
+    }
+
+    public float getVolume() {
+        return this.volume;
+    }
+
+    public float getPitch() {
+        return this.pitch;
+    }
+
+    public int getWeight() {
+        return this.weight;
+    }
+
+    public Sound getSound() {
+        return this;
+    }
+
+    public void preloadIfRequired(SoundEngine soundEngine) {
+        if (this.preload) {
+            soundEngine.requestPreload(this);
+        }
+
+    }
+
+    public Type getType() {
+        return this.type;
+    }
+
+    public boolean shouldStream() {
+        return this.stream;
+    }
+
+    public boolean shouldPreload() {
+        return this.preload;
+    }
+
+    public int getAttenuationDistance() {
+        return this.attenuationDistance;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static enum Type {
+        FILE("file"),
+        SOUND_EVENT("event");
+
+        private final String name;
+
+        private Type(String string) {
+            this.name = string;
+        }
+
+        public static Type getByName(String string) {
+            Type[] var1 = values();
+            int var2 = var1.length;
+
+            for(int var3 = 0; var3 < var2; ++var3) {
+                Type type = var1[var3];
+                if (type.name.equals(string)) {
+                    return type;
+                }
+            }
+
+            return null;
+        }
+    }
+}
+

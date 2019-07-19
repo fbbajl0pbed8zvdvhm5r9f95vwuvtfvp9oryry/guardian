@@ -1,0 +1,13 @@
+package net.minecraft.client.renderer.culling;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.phys.AABB;
+
+@Environment(EnvType.CLIENT)
+public interface Culler {
+    boolean isVisible(AABB var1);
+
+    void prepare(double var1, double var3, double var5);
+}
+

@@ -1,0 +1,144 @@
+package net.minecraft.server.packs.resources;
+
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.Pack;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.util.Unit;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class SimpleReloadableResourceManager implements ReloadableResourceManager {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private final Map<String, FallbackResourceManager> namespacedPacks = Maps.newHashMap();
+    private final List<PreparableReloadListener> listeners = Lists.newArrayList();
+    private final List<PreparableReloadListener> recentlyRegistered = Lists.newArrayList();
+    private final Set<String> namespaces = Sets.newLinkedHashSet();
+    private final PackType type;
+    private final Thread mainThread;
+
+    public SimpleReloadableResourceManager(PackType packType, Thread thread) {
+        this.type = packType;
+        this.mainThread = thread;
+    }
+
+    public void add(Pack pack) {
+        FallbackResourceManager fallbackResourceManager;
+        for(Iterator var2 = pack.getNamespaces(this.type).iterator(); var2.hasNext(); fallbackResourceManager.add(pack)) {
+            String string = (String)var2.next();
+            this.namespaces.add(string);
+            fallbackResourceManager = (FallbackResourceManager)this.namespacedPacks.get(string);
+            if (fallbackResourceManager == null) {
+                fallbackResourceManager = new FallbackResourceManager(this.type);
+                this.namespacedPacks.put(string, fallbackResourceManager);
+            }
+        }
+
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Set<String> getNamespaces() {
+        return this.namespaces;
+    }
+
+    public Resource getResource(ResourceLocation resourceLocation) throws IOException {
+        ResourceManager resourceManager = (ResourceManager)this.namespacedPacks.get(resourceLocation.getNamespace());
+        if (resourceManager != null) {
+            return resourceManager.getResource(resourceLocation);
+        } else {
+            throw new FileNotFoundException(resourceLocation.toString());
+        }
+    }
+
+    public List<Resource> getResources(ResourceLocation resourceLocation) throws IOException {
+        ResourceManager resourceManager = (ResourceManager)this.namespacedPacks.get(resourceLocation.getNamespace());
+        if (resourceManager != null) {
+            return resourceManager.getResources(resourceLocation);
+        } else {
+            throw new FileNotFoundException(resourceLocation.toString());
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasResource(ResourceLocation resourceLocation) {
+        ResourceManager resourceManager = (ResourceManager)this.namespacedPacks.get(resourceLocation.getNamespace());
+        return resourceManager != null ? resourceManager.hasResource(resourceLocation) : false;
+    }
+
+    public Collection<ResourceLocation> listResources(String string, Predicate<String> predicate) {
+        Set<ResourceLocation> set = Sets.newHashSet();
+        Iterator var4 = this.namespacedPacks.values().iterator();
+
+        while(var4.hasNext()) {
+            FallbackResourceManager fallbackResourceManager = (FallbackResourceManager)var4.next();
+            set.addAll(fallbackResourceManager.listResources(string, predicate));
+        }
+
+        List<ResourceLocation> list = Lists.newArrayList((Iterable)set);
+        Collections.sort(list);
+        return list;
+    }
+
+    private void clear() {
+        this.namespacedPacks.clear();
+        this.namespaces.clear();
+    }
+
+    public CompletableFuture<Unit> reload(Executor executor, Executor executor2, List<Pack> list, CompletableFuture<Unit> completableFuture) {
+        ReloadInstance reloadInstance = this.createFullReload(executor, executor2, completableFuture, list);
+        return reloadInstance.done();
+    }
+
+    public void registerReloadListener(PreparableReloadListener preparableReloadListener) {
+        this.listeners.add(preparableReloadListener);
+        this.recentlyRegistered.add(preparableReloadListener);
+    }
+
+    protected ReloadInstance createReload(Executor executor, Executor executor2, List<PreparableReloadListener> list, CompletableFuture<Unit> completableFuture) {
+        Object reloadInstance2;
+        if (LOGGER.isDebugEnabled()) {
+            reloadInstance2 = new ProfiledReloadInstance(this, new ArrayList(list), executor, executor2, completableFuture);
+        } else {
+            reloadInstance2 = SimpleReloadInstance.of(this, new ArrayList(list), executor, executor2, completableFuture);
+        }
+
+        this.recentlyRegistered.clear();
+        return (ReloadInstance)reloadInstance2;
+    }
+
+    public ReloadInstance createFullReload(Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture, List<Pack> list) {
+        this.clear();
+        LOGGER.info("Reloading ResourceManager: {}", list.stream().map(Pack::getName).collect(Collectors.joining(", ")));
+        Iterator var5 = list.iterator();
+
+        while(var5.hasNext()) {
+            Pack pack = (Pack)var5.next();
+            this.add(pack);
+        }
+
+        return this.createReload(executor, executor2, this.listeners, completableFuture);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ReloadInstance createQueuedReload(Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture) {
+        return this.createReload(executor, executor2, this.recentlyRegistered, completableFuture);
+    }
+}
+

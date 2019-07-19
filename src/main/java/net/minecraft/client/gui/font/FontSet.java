@@ -1,0 +1,162 @@
+package net.minecraft.client.gui.font;
+
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
+import com.mojang.blaze3d.font.GlyphInfo;
+import com.mojang.blaze3d.font.GlyphProvider;
+import com.mojang.blaze3d.font.RawGlyph;
+import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
+import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.chars.CharArrayList;
+import it.unimi.dsi.fastutil.chars.CharList;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+import java.util.stream.Stream;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.font.glyphs.BakedGlyph;
+import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
+import net.minecraft.client.gui.font.glyphs.MissingGlyph;
+import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.texture.TextureObject;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+@Environment(EnvType.CLIENT)
+public class FontSet implements AutoCloseable {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final EmptyGlyph SPACE_GLYPH = new EmptyGlyph();
+    private static final GlyphInfo SPACE_INFO = () -> {
+        return 4.0F;
+    };
+    private static final Random RANDOM = new Random();
+    private final TextureManager textureManager;
+    private final ResourceLocation name;
+    private BakedGlyph missingGlyph;
+    private final List<GlyphProvider> providers = Lists.newArrayList();
+    private final Char2ObjectMap<BakedGlyph> glyphs = new Char2ObjectOpenHashMap();
+    private final Char2ObjectMap<GlyphInfo> glyphInfos = new Char2ObjectOpenHashMap();
+    private final Int2ObjectMap<CharList> glyphsByWidth = new Int2ObjectOpenHashMap();
+    private final List<FontTexture> textures = Lists.newArrayList();
+
+    public FontSet(TextureManager textureManager, ResourceLocation resourceLocation) {
+        this.textureManager = textureManager;
+        this.name = resourceLocation;
+    }
+
+    public void reload(List<GlyphProvider> list) {
+        Iterator var2 = this.providers.iterator();
+
+        while(var2.hasNext()) {
+            GlyphProvider glyphProvider = (GlyphProvider)var2.next();
+            glyphProvider.close();
+        }
+
+        this.providers.clear();
+        this.closeTextures();
+        this.textures.clear();
+        this.glyphs.clear();
+        this.glyphInfos.clear();
+        this.glyphsByWidth.clear();
+        this.missingGlyph = this.stitch(MissingGlyph.INSTANCE);
+        Set<GlyphProvider> set = Sets.newHashSet();
+
+        for(char c = 0; c < '\uffff'; ++c) {
+            Iterator var4 = list.iterator();
+
+            while(var4.hasNext()) {
+                GlyphProvider glyphProvider2 = (GlyphProvider)var4.next();
+                GlyphInfo glyphInfo = c == ' ' ? SPACE_INFO : glyphProvider2.getGlyph(c);
+                if (glyphInfo != null) {
+                    set.add(glyphProvider2);
+                    if (glyphInfo != MissingGlyph.INSTANCE) {
+                        ((CharList)this.glyphsByWidth.computeIfAbsent(Mth.ceil(((GlyphInfo)glyphInfo).getAdvance(false)), (i) -> {
+                            return new CharArrayList();
+                        })).add(c);
+                    }
+                    break;
+                }
+            }
+        }
+
+        Stream var10000 = list.stream();
+        set.getClass();
+        var10000 = var10000.filter(set::contains);
+        List var10001 = this.providers;
+        var10000.forEach(var10001::add);
+    }
+
+    public void close() {
+        this.closeTextures();
+    }
+
+    public void closeTextures() {
+        Iterator var1 = this.textures.iterator();
+
+        while(var1.hasNext()) {
+            FontTexture fontTexture = (FontTexture)var1.next();
+            fontTexture.close();
+        }
+
+    }
+
+    public GlyphInfo getGlyphInfo(char c) {
+        return (GlyphInfo)this.glyphInfos.computeIfAbsent(c, (i) -> {
+            return (GlyphInfo)(i == 32 ? SPACE_INFO : this.getRaw((char)i));
+        });
+    }
+
+    private RawGlyph getRaw(char c) {
+        Iterator var2 = this.providers.iterator();
+
+        RawGlyph rawGlyph;
+        do {
+            if (!var2.hasNext()) {
+                return MissingGlyph.INSTANCE;
+            }
+
+            GlyphProvider glyphProvider = (GlyphProvider)var2.next();
+            rawGlyph = glyphProvider.getGlyph(c);
+        } while(rawGlyph == null);
+
+        return rawGlyph;
+    }
+
+    public BakedGlyph getGlyph(char c) {
+        return (BakedGlyph)this.glyphs.computeIfAbsent(c, (i) -> {
+            return (BakedGlyph)(i == 32 ? SPACE_GLYPH : this.stitch(this.getRaw((char)i)));
+        });
+    }
+
+    private BakedGlyph stitch(RawGlyph rawGlyph) {
+        Iterator var2 = this.textures.iterator();
+
+        BakedGlyph bakedGlyph;
+        do {
+            if (!var2.hasNext()) {
+                FontTexture fontTexture2 = new FontTexture(new ResourceLocation(this.name.getNamespace(), this.name.getPath() + "/" + this.textures.size()), rawGlyph.isColored());
+                this.textures.add(fontTexture2);
+                this.textureManager.register((ResourceLocation)fontTexture2.getName(), (TextureObject)fontTexture2);
+                BakedGlyph bakedGlyph2 = fontTexture2.add(rawGlyph);
+                return bakedGlyph2 == null ? this.missingGlyph : bakedGlyph2;
+            }
+
+            FontTexture fontTexture = (FontTexture)var2.next();
+            bakedGlyph = fontTexture.add(rawGlyph);
+        } while(bakedGlyph == null);
+
+        return bakedGlyph;
+    }
+
+    public BakedGlyph getRandomGlyph(GlyphInfo glyphInfo) {
+        CharList charList = (CharList)this.glyphsByWidth.get(Mth.ceil(glyphInfo.getAdvance(false)));
+        return charList != null && !charList.isEmpty() ? this.getGlyph(charList.get(RANDOM.nextInt(charList.size()))) : this.missingGlyph;
+    }
+}
+

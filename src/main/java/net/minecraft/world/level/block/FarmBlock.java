@@ -1,0 +1,122 @@
+package net.minecraft.world.level.block;
+
+import java.util.Iterator;
+import java.util.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class FarmBlock extends Block {
+    public static final IntegerProperty MOISTURE;
+    protected static final VoxelShape SHAPE;
+
+    protected FarmBlock(Block.Properties properties) {
+        super(properties);
+        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(MOISTURE, 0));
+    }
+
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
+        if (direction == Direction.UP && !blockState.canSurvive(levelAccessor, blockPos)) {
+            levelAccessor.getBlockTicks().scheduleTick(blockPos, this, 1);
+        }
+
+        return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
+    }
+
+    public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
+        BlockState blockState2 = levelReader.getBlockState(blockPos.above());
+        return !blockState2.getMaterial().isSolid() || blockState2.getBlock() instanceof FenceGateBlock;
+    }
+
+    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+        return !this.defaultBlockState().canSurvive(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos()) ? Blocks.DIRT.defaultBlockState() : super.getStateForPlacement(blockPlaceContext);
+    }
+
+    public boolean useShapeForLightOcclusion(BlockState blockState) {
+        return true;
+    }
+
+    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+        return SHAPE;
+    }
+
+    public void tick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
+        if (!blockState.canSurvive(level, blockPos)) {
+            turnToDirt(blockState, level, blockPos);
+        } else {
+            int i = (Integer)blockState.getValue(MOISTURE);
+            if (!isNearWater(level, blockPos) && !level.isRainingAt(blockPos.above())) {
+                if (i > 0) {
+                    level.setBlock(blockPos, (BlockState)blockState.setValue(MOISTURE, i - 1), 2);
+                } else if (!isUnderCrops(level, blockPos)) {
+                    turnToDirt(blockState, level, blockPos);
+                }
+            } else if (i < 7) {
+                level.setBlock(blockPos, (BlockState)blockState.setValue(MOISTURE, 7), 2);
+            }
+
+        }
+    }
+
+    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
+        if (!level.isClientSide && level.random.nextFloat() < f - 0.5F && entity instanceof LivingEntity && (entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512F) {
+            turnToDirt(level.getBlockState(blockPos), level, blockPos);
+        }
+
+        super.fallOn(level, blockPos, entity, f);
+    }
+
+    public static void turnToDirt(BlockState blockState, Level level, BlockPos blockPos) {
+        level.setBlockAndUpdate(blockPos, pushEntitiesUp(blockState, Blocks.DIRT.defaultBlockState(), level, blockPos));
+    }
+
+    private static boolean isUnderCrops(BlockGetter blockGetter, BlockPos blockPos) {
+        Block block = blockGetter.getBlockState(blockPos.above()).getBlock();
+        return block instanceof CropBlock || block instanceof StemBlock || block instanceof AttachedStemBlock;
+    }
+
+    private static boolean isNearWater(LevelReader levelReader, BlockPos blockPos) {
+        Iterator var2 = BlockPos.betweenClosed(blockPos.offset(-4, 0, -4), blockPos.offset(4, 1, 4)).iterator();
+
+        BlockPos blockPos2;
+        do {
+            if (!var2.hasNext()) {
+                return false;
+            }
+
+            blockPos2 = (BlockPos)var2.next();
+        } while(!levelReader.getFluidState(blockPos2).is(FluidTags.WATER));
+
+        return true;
+    }
+
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(MOISTURE);
+    }
+
+    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
+        return false;
+    }
+
+    static {
+        MOISTURE = BlockStateProperties.MOISTURE;
+        SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 15.0, 16.0);
+    }
+}
+

@@ -1,0 +1,180 @@
+package net.minecraft.world.entity.boss.enderdragon.phases;
+
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.DragonFireball;
+import net.minecraft.world.level.pathfinder.Node;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.Vec3;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private int fireballCharge;
+    private Path currentPath;
+    private Vec3 targetLocation;
+    private LivingEntity attackTarget;
+    private boolean holdingPatternClockwise;
+
+    public DragonStrafePlayerPhase(EnderDragon enderDragon) {
+        super(enderDragon);
+    }
+
+    public void doServerTick() {
+        if (this.attackTarget == null) {
+            LOGGER.warn("Skipping player strafe phase because no player was found");
+            this.dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
+        } else {
+            double j;
+            double k;
+            double n;
+            if (this.currentPath != null && this.currentPath.isDone()) {
+                j = this.attackTarget.x;
+                k = this.attackTarget.z;
+                double f = j - this.dragon.x;
+                double g = k - this.dragon.z;
+                n = (double)Mth.sqrt(f * f + g * g);
+                double i = Math.min(0.4000000059604645 + n / 80.0 - 1.0, 10.0);
+                this.targetLocation = new Vec3(j, this.attackTarget.y + i, k);
+            }
+
+            j = this.targetLocation == null ? 0.0 : this.targetLocation.distanceToSqr(this.dragon.x, this.dragon.y, this.dragon.z);
+            if (j < 100.0 || j > 22500.0) {
+                this.findNewTarget();
+            }
+
+            k = 64.0;
+            if (this.attackTarget.distanceToSqr(this.dragon) < 4096.0) {
+                if (this.dragon.canSee(this.attackTarget)) {
+                    ++this.fireballCharge;
+                    Vec3 vec3 = (new Vec3(this.attackTarget.x - this.dragon.x, 0.0, this.attackTarget.z - this.dragon.z)).normalize();
+                    Vec3 vec32 = (new Vec3((double)Mth.sin(this.dragon.yRot * 0.017453292F), 0.0, (double)(-Mth.cos(this.dragon.yRot * 0.017453292F)))).normalize();
+                    float l = (float)vec32.dot(vec3);
+                    float m = (float)(Math.acos((double)l) * 57.2957763671875);
+                    m += 0.5F;
+                    if (this.fireballCharge >= 5 && m >= 0.0F && m < 10.0F) {
+                        n = 1.0;
+                        Vec3 vec33 = this.dragon.getViewVector(1.0F);
+                        double o = this.dragon.head.x - vec33.x * 1.0;
+                        double p = this.dragon.head.y + (double)(this.dragon.head.getBbHeight() / 2.0F) + 0.5;
+                        double q = this.dragon.head.z - vec33.z * 1.0;
+                        double r = this.attackTarget.x - o;
+                        double s = this.attackTarget.y + (double)(this.attackTarget.getBbHeight() / 2.0F) - (p + (double)(this.dragon.head.getBbHeight() / 2.0F));
+                        double t = this.attackTarget.z - q;
+                        this.dragon.level.levelEvent((Player)null, 1017, new BlockPos(this.dragon), 0);
+                        DragonFireball dragonFireball = new DragonFireball(this.dragon.level, this.dragon, r, s, t);
+                        dragonFireball.moveTo(o, p, q, 0.0F, 0.0F);
+                        this.dragon.level.addFreshEntity(dragonFireball);
+                        this.fireballCharge = 0;
+                        if (this.currentPath != null) {
+                            while(!this.currentPath.isDone()) {
+                                this.currentPath.next();
+                            }
+                        }
+
+                        this.dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
+                    }
+                } else if (this.fireballCharge > 0) {
+                    --this.fireballCharge;
+                }
+            } else if (this.fireballCharge > 0) {
+                --this.fireballCharge;
+            }
+
+        }
+    }
+
+    private void findNewTarget() {
+        if (this.currentPath == null || this.currentPath.isDone()) {
+            int i = this.dragon.findClosestNode();
+            int j = i;
+            if (this.dragon.getRandom().nextInt(8) == 0) {
+                this.holdingPatternClockwise = !this.holdingPatternClockwise;
+                j = i + 6;
+            }
+
+            if (this.holdingPatternClockwise) {
+                ++j;
+            } else {
+                --j;
+            }
+
+            if (this.dragon.getDragonFight() != null && this.dragon.getDragonFight().getCrystalsAlive() > 0) {
+                j %= 12;
+                if (j < 0) {
+                    j += 12;
+                }
+            } else {
+                j -= 12;
+                j &= 7;
+                j += 12;
+            }
+
+            this.currentPath = this.dragon.findPath(i, j, (Node)null);
+            if (this.currentPath != null) {
+                this.currentPath.next();
+            }
+        }
+
+        this.navigateToNextPathNode();
+    }
+
+    private void navigateToNextPathNode() {
+        if (this.currentPath != null && !this.currentPath.isDone()) {
+            Vec3 vec3 = this.currentPath.currentPos();
+            this.currentPath.next();
+            double d = vec3.x;
+            double e = vec3.z;
+
+            double f;
+            do {
+                f = vec3.y + (double)(this.dragon.getRandom().nextFloat() * 20.0F);
+            } while(f < vec3.y);
+
+            this.targetLocation = new Vec3(d, f, e);
+        }
+
+    }
+
+    public void begin() {
+        this.fireballCharge = 0;
+        this.targetLocation = null;
+        this.currentPath = null;
+        this.attackTarget = null;
+    }
+
+    public void setTarget(LivingEntity livingEntity) {
+        this.attackTarget = livingEntity;
+        int i = this.dragon.findClosestNode();
+        int j = this.dragon.findClosestNode(this.attackTarget.x, this.attackTarget.y, this.attackTarget.z);
+        int k = Mth.floor(this.attackTarget.x);
+        int l = Mth.floor(this.attackTarget.z);
+        double d = (double)k - this.dragon.x;
+        double e = (double)l - this.dragon.z;
+        double f = (double)Mth.sqrt(d * d + e * e);
+        double g = Math.min(0.4000000059604645 + f / 80.0 - 1.0, 10.0);
+        int m = Mth.floor(this.attackTarget.y + g);
+        Node node = new Node(k, m, l);
+        this.currentPath = this.dragon.findPath(i, j, node);
+        if (this.currentPath != null) {
+            this.currentPath.next();
+            this.navigateToNextPathNode();
+        }
+
+    }
+
+    @Nullable
+    public Vec3 getFlyTargetLocation() {
+        return this.targetLocation;
+    }
+
+    public EnderDragonPhase<DragonStrafePlayerPhase> getPhase() {
+        return EnderDragonPhase.STRAFE_PLAYER;
+    }
+}
+

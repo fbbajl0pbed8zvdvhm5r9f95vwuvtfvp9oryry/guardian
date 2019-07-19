@@ -1,0 +1,207 @@
+package net.minecraft.world.level.block;
+
+import java.util.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BlockPlaceContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.BlockLayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.TickPriority;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public abstract class DiodeBlock extends HorizontalDirectionalBlock {
+    protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
+    public static final BooleanProperty POWERED;
+
+    protected DiodeBlock(Block.Properties properties) {
+        super(properties);
+    }
+
+    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+        return SHAPE;
+    }
+
+    public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
+        return canSupportRigidBlock(levelReader, blockPos.below());
+    }
+
+    public void tick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
+        if (!this.isLocked(level, blockPos, blockState)) {
+            boolean bl = (Boolean)blockState.getValue(POWERED);
+            boolean bl2 = this.shouldTurnOn(level, blockPos, blockState);
+            if (bl && !bl2) {
+                level.setBlock(blockPos, (BlockState)blockState.setValue(POWERED, false), 2);
+            } else if (!bl) {
+                level.setBlock(blockPos, (BlockState)blockState.setValue(POWERED, true), 2);
+                if (!bl2) {
+                    level.getBlockTicks().scheduleTick(blockPos, this, this.getDelay(blockState), TickPriority.HIGH);
+                }
+            }
+
+        }
+    }
+
+    public int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
+        return blockState.getSignal(blockGetter, blockPos, direction);
+    }
+
+    public int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
+        if (!(Boolean)blockState.getValue(POWERED)) {
+            return 0;
+        } else {
+            return blockState.getValue(FACING) == direction ? this.getOutputSignal(blockGetter, blockPos, blockState) : 0;
+        }
+    }
+
+    public void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
+        if (blockState.canSurvive(level, blockPos)) {
+            this.checkTickOnNeighbor(level, blockPos, blockState);
+        } else {
+            BlockEntity blockEntity = this.isEntityBlock() ? level.getBlockEntity(blockPos) : null;
+            dropResources(blockState, level, blockPos, blockEntity);
+            level.removeBlock(blockPos, false);
+            Direction[] var8 = Direction.values();
+            int var9 = var8.length;
+
+            for(int var10 = 0; var10 < var9; ++var10) {
+                Direction direction = var8[var10];
+                level.updateNeighborsAt(blockPos.relative(direction), this);
+            }
+
+        }
+    }
+
+    protected void checkTickOnNeighbor(Level level, BlockPos blockPos, BlockState blockState) {
+        if (!this.isLocked(level, blockPos, blockState)) {
+            boolean bl = (Boolean)blockState.getValue(POWERED);
+            boolean bl2 = this.shouldTurnOn(level, blockPos, blockState);
+            if (bl != bl2 && !level.getBlockTicks().willTickThisTick(blockPos, this)) {
+                TickPriority tickPriority = TickPriority.HIGH;
+                if (this.shouldPrioritize(level, blockPos, blockState)) {
+                    tickPriority = TickPriority.EXTREMELY_HIGH;
+                } else if (bl) {
+                    tickPriority = TickPriority.VERY_HIGH;
+                }
+
+                level.getBlockTicks().scheduleTick(blockPos, this, this.getDelay(blockState), tickPriority);
+            }
+
+        }
+    }
+
+    public boolean isLocked(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+        return false;
+    }
+
+    protected boolean shouldTurnOn(Level level, BlockPos blockPos, BlockState blockState) {
+        return this.getInputSignal(level, blockPos, blockState) > 0;
+    }
+
+    protected int getInputSignal(Level level, BlockPos blockPos, BlockState blockState) {
+        Direction direction = (Direction)blockState.getValue(FACING);
+        BlockPos blockPos2 = blockPos.relative(direction);
+        int i = level.getSignal(blockPos2, direction);
+        if (i >= 15) {
+            return i;
+        } else {
+            BlockState blockState2 = level.getBlockState(blockPos2);
+            return Math.max(i, blockState2.getBlock() == Blocks.REDSTONE_WIRE ? (Integer)blockState2.getValue(RedStoneWireBlock.POWER) : 0);
+        }
+    }
+
+    protected int getAlternateSignal(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+        Direction direction = (Direction)blockState.getValue(FACING);
+        Direction direction2 = direction.getClockWise();
+        Direction direction3 = direction.getCounterClockWise();
+        return Math.max(this.getAlternateSignalAt(levelReader, blockPos.relative(direction2), direction2), this.getAlternateSignalAt(levelReader, blockPos.relative(direction3), direction3));
+    }
+
+    protected int getAlternateSignalAt(LevelReader levelReader, BlockPos blockPos, Direction direction) {
+        BlockState blockState = levelReader.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        if (this.isAlternateInput(blockState)) {
+            if (block == Blocks.REDSTONE_BLOCK) {
+                return 15;
+            } else {
+                return block == Blocks.REDSTONE_WIRE ? (Integer)blockState.getValue(RedStoneWireBlock.POWER) : levelReader.getDirectSignal(blockPos, direction);
+            }
+        } else {
+            return 0;
+        }
+    }
+
+    public boolean isSignalSource(BlockState blockState) {
+        return true;
+    }
+
+    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+        return (BlockState)this.defaultBlockState().setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+    }
+
+    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
+        if (this.shouldTurnOn(level, blockPos, blockState)) {
+            level.getBlockTicks().scheduleTick(blockPos, this, 1);
+        }
+
+    }
+
+    public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        this.updateNeighborsInFront(level, blockPos, blockState);
+    }
+
+    public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        if (!bl && blockState.getBlock() != blockState2.getBlock()) {
+            super.onRemove(blockState, level, blockPos, blockState2, bl);
+            this.updateNeighborsInFront(level, blockPos, blockState);
+        }
+    }
+
+    protected void updateNeighborsInFront(Level level, BlockPos blockPos, BlockState blockState) {
+        Direction direction = (Direction)blockState.getValue(FACING);
+        BlockPos blockPos2 = blockPos.relative(direction.getOpposite());
+        level.neighborChanged(blockPos2, this, blockPos);
+        level.updateNeighborsAtExceptFromFacing(blockPos2, this, direction);
+    }
+
+    protected boolean isAlternateInput(BlockState blockState) {
+        return blockState.isSignalSource();
+    }
+
+    protected int getOutputSignal(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
+        return 15;
+    }
+
+    public static boolean isDiode(BlockState blockState) {
+        return blockState.getBlock() instanceof DiodeBlock;
+    }
+
+    public boolean shouldPrioritize(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
+        Direction direction = ((Direction)blockState.getValue(FACING)).getOpposite();
+        BlockState blockState2 = blockGetter.getBlockState(blockPos.relative(direction));
+        return isDiode(blockState2) && blockState2.getValue(FACING) != direction;
+    }
+
+    protected abstract int getDelay(BlockState var1);
+
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
+    }
+
+    public boolean canOcclude(BlockState blockState) {
+        return true;
+    }
+
+    static {
+        POWERED = BlockStateProperties.POWERED;
+    }
+}
+

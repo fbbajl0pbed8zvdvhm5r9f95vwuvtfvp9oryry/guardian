@@ -1,0 +1,97 @@
+package net.minecraft.world.level.chunk;
+
+import java.util.function.Function;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.core.IdMapper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.FriendlyByteBuf;
+import org.apache.commons.lang3.ArrayUtils;
+
+public class LinearPalette<T> implements Palette<T> {
+    private final IdMapper<T> registry;
+    private final T[] values;
+    private final PaletteResize<T> resizeHandler;
+    private final Function<CompoundTag, T> reader;
+    private final int bits;
+    private int size;
+
+    public LinearPalette(IdMapper<T> idMapper, int i, PaletteResize<T> paletteResize, Function<CompoundTag, T> function) {
+        this.registry = idMapper;
+        this.values = (Object[])(new Object[1 << i]);
+        this.bits = i;
+        this.resizeHandler = paletteResize;
+        this.reader = function;
+    }
+
+    public int idFor(T object) {
+        int j;
+        for(j = 0; j < this.size; ++j) {
+            if (this.values[j] == object) {
+                return j;
+            }
+        }
+
+        j = this.size;
+        if (j < this.values.length) {
+            this.values[j] = object;
+            ++this.size;
+            return j;
+        } else {
+            return this.resizeHandler.onResize(this.bits + 1, object);
+        }
+    }
+
+    public boolean maybeHas(T object) {
+        return ArrayUtils.contains(this.values, object);
+    }
+
+    @Nullable
+    public T valueFor(int i) {
+        return i >= 0 && i < this.size ? this.values[i] : null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void read(FriendlyByteBuf friendlyByteBuf) {
+        this.size = friendlyByteBuf.readVarInt();
+
+        for(int i = 0; i < this.size; ++i) {
+            this.values[i] = this.registry.byId(friendlyByteBuf.readVarInt());
+        }
+
+    }
+
+    public void write(FriendlyByteBuf friendlyByteBuf) {
+        friendlyByteBuf.writeVarInt(this.size);
+
+        for(int i = 0; i < this.size; ++i) {
+            friendlyByteBuf.writeVarInt(this.registry.getId(this.values[i]));
+        }
+
+    }
+
+    public int getSerializedSize() {
+        int i = FriendlyByteBuf.getVarIntSize(this.getSize());
+
+        for(int j = 0; j < this.getSize(); ++j) {
+            i += FriendlyByteBuf.getVarIntSize(this.registry.getId(this.values[j]));
+        }
+
+        return i;
+    }
+
+    public int getSize() {
+        return this.size;
+    }
+
+    public void read(ListTag listTag) {
+        for(int i = 0; i < listTag.size(); ++i) {
+            this.values[i] = this.reader.apply(listTag.getCompound(i));
+        }
+
+        this.size = listTag.size();
+    }
+}
+
