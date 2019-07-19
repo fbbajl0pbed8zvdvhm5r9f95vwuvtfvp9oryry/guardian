@@ -1,0 +1,10 @@
+{
+    size: [1, 1, 1],
+    data: [
+        {pos: [0, 0, 0], state: "minecraft:jigsaw{facing:down}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:campfire[lit=true,signal_fire=false]", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}}
+    ],
+    entities: [],
+    palette: [
+        "minecraft:jigsaw{facing:down}"
+    ]
+}

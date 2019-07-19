@@ -1,0 +1,278 @@
+package net.minecraft.world.level.block;
+
+import java.util.Optional;
+import java.util.Random;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.BlockPlaceContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CampfireCookingRecipe;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.BlockLayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+    protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 7.0, 16.0);
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    public static final BooleanProperty SIGNAL_FIRE = BlockStateProperties.SIGNAL_FIRE;
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+    public CampfireBlock(Block.Properties properties) {
+        super(properties);
+        this.registerDefaultState(
+            this.stateDefinition.any().setValue(LIT, true).setValue(SIGNAL_FIRE, false).setValue(WATERLOGGED, false).setValue(FACING, Direction.NORTH)
+        );
+    }
+
+    @Override
+    public boolean use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+        if (blockState.getValue(LIT)) {
+            BlockEntity blockEntity = level.getBlockEntity(blockPos);
+            if (blockEntity instanceof CampfireBlockEntity) {
+                CampfireBlockEntity campfireBlockEntity = (CampfireBlockEntity)blockEntity;
+                ItemStack itemStack = player.getItemInHand(interactionHand);
+                Optional<CampfireCookingRecipe> optional = campfireBlockEntity.getCookableRecipe(itemStack);
+                if (optional.isPresent()) {
+                    if (!level.isClientSide
+                        && campfireBlockEntity.placeFood(player.abilities.instabuild ? itemStack.copy() : itemStack, optional.get().getCookingTime())) {
+                        player.awardStat(Stats.INTERACT_WITH_CAMPFIRE);
+                    }
+
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    public void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
+        if (!entity.fireImmune() && blockState.getValue(LIT) && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity)entity)) {
+            entity.hurt(DamageSource.IN_FIRE, 1.0F);
+        }
+
+        super.entityInside(blockState, level, blockPos, entity);
+    }
+
+    @Override
+    public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            BlockEntity blockEntity = level.getBlockEntity(blockPos);
+            if (blockEntity instanceof CampfireBlockEntity) {
+                Containers.dropContents(level, blockPos, ((CampfireBlockEntity)blockEntity).getItems());
+            }
+
+            super.onRemove(blockState, level, blockPos, blockState2, bl);
+        }
+    }
+
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+        LevelAccessor levelAccessor = blockPlaceContext.getLevel();
+        BlockPos blockPos = blockPlaceContext.getClickedPos();
+        boolean bl = levelAccessor.getFluidState(blockPos).getType() == Fluids.WATER;
+        return this.defaultBlockState()
+            .setValue(WATERLOGGED, bl)
+            .setValue(SIGNAL_FIRE, this.isSmokeSource(levelAccessor.getBlockState(blockPos.below())))
+            .setValue(LIT, !bl)
+            .setValue(FACING, blockPlaceContext.getHorizontalDirection());
+    }
+
+    @Override
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        if (blockState.getValue(WATERLOGGED)) {
+            levelAccessor.getLiquidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+        }
+
+        return direction == Direction.DOWN
+            ? blockState.setValue(SIGNAL_FIRE, this.isSmokeSource(blockState2))
+            : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
+    }
+
+    private boolean isSmokeSource(BlockState blockState) {
+        return blockState.getBlock() == Blocks.HAY_BLOCK;
+    }
+
+    @Override
+    public int getLightEmission(BlockState blockState) {
+        return blockState.getValue(LIT) ? super.getLightEmission(blockState) : 0;
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+        return SHAPE;
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState blockState) {
+        return RenderShape.MODEL;
+    }
+
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
+        if (blockState.getValue(LIT)) {
+            if (random.nextInt(10) == 0) {
+                level.playLocalSound(
+                    blockPos.getX() + 0.5F,
+                    blockPos.getY() + 0.5F,
+                    blockPos.getZ() + 0.5F,
+                    SoundEvents.CAMPFIRE_CRACKLE,
+                    SoundSource.BLOCKS,
+                    0.5F + random.nextFloat(),
+                    random.nextFloat() * 0.7F + 0.6F,
+                    false
+                );
+            }
+
+            if (random.nextInt(5) == 0) {
+                for (int i = 0; i < random.nextInt(1) + 1; i++) {
+                    level.addParticle(
+                        ParticleTypes.LAVA,
+                        blockPos.getX() + 0.5F,
+                        blockPos.getY() + 0.5F,
+                        blockPos.getZ() + 0.5F,
+                        random.nextFloat() / 2.0F,
+                        5.0E-5,
+                        random.nextFloat() / 2.0F
+                    );
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+        if (!blockState.getValue(BlockStateProperties.WATERLOGGED) && fluidState.getType() == Fluids.WATER) {
+            boolean bl = blockState.getValue(LIT);
+            if (bl) {
+                if (levelAccessor.isClientSide()) {
+                    for (int i = 0; i < 20; i++) {
+                        makeParticles(levelAccessor.getLevel(), blockPos, blockState.getValue(SIGNAL_FIRE), true);
+                    }
+                } else {
+                    levelAccessor.playSound(null, blockPos, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                }
+
+                BlockEntity blockEntity = levelAccessor.getBlockEntity(blockPos);
+                if (blockEntity instanceof CampfireBlockEntity) {
+                    ((CampfireBlockEntity)blockEntity).dowse();
+                }
+            }
+
+            levelAccessor.setBlock(blockPos, blockState.setValue(WATERLOGGED, true).setValue(LIT, false), 3);
+            levelAccessor.getLiquidTicks().scheduleTick(blockPos, fluidState.getType(), fluidState.getType().getTickDelay(levelAccessor));
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
+        if (!level.isClientSide && entity instanceof AbstractArrow) {
+            AbstractArrow abstractArrow = (AbstractArrow)entity;
+            if (abstractArrow.isOnFire() && !blockState.getValue(LIT) && !blockState.getValue(WATERLOGGED)) {
+                BlockPos blockPos = blockHitResult.getBlockPos();
+                level.setBlock(blockPos, blockState.setValue(BlockStateProperties.LIT, true), 11);
+            }
+        }
+    }
+
+    public static void makeParticles(Level level, BlockPos blockPos, boolean bl, boolean bl2) {
+        Random random = level.getRandom();
+        SimpleParticleType simpleParticleType = bl ? ParticleTypes.CAMPFIRE_SIGNAL_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE;
+        level.addAlwaysVisibleParticle(
+            simpleParticleType,
+            true,
+            blockPos.getX() + 0.5 + random.nextDouble() / 3.0 * (random.nextBoolean() ? 1 : -1),
+            blockPos.getY() + random.nextDouble() + random.nextDouble(),
+            blockPos.getZ() + 0.5 + random.nextDouble() / 3.0 * (random.nextBoolean() ? 1 : -1),
+            0.0,
+            0.07,
+            0.0
+        );
+        if (bl2) {
+            level.addParticle(
+                ParticleTypes.SMOKE,
+                blockPos.getX() + 0.25 + random.nextDouble() / 2.0 * (random.nextBoolean() ? 1 : -1),
+                blockPos.getY() + 0.4,
+                blockPos.getZ() + 0.25 + random.nextDouble() / 2.0 * (random.nextBoolean() ? 1 : -1),
+                0.0,
+                0.005,
+                0.0
+            );
+        }
+    }
+
+    @Override
+    public FluidState getFluidState(BlockState blockState) {
+        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Rotation rotation) {
+        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Mirror mirror) {
+        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LIT, SIGNAL_FIRE, WATERLOGGED, FACING);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
+        return new CampfireBlockEntity();
+    }
+
+    @Override
+    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
+        return false;
+    }
+}
+

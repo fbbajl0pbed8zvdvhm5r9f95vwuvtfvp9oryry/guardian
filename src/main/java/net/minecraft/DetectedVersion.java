@@ -1,0 +1,104 @@
+package net.minecraft;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.mojang.bridge.game.GameVersion;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.time.ZonedDateTime;
+import java.util.Date;
+import java.util.UUID;
+import net.minecraft.util.GsonHelper;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class DetectedVersion implements GameVersion {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private final String id;
+    private final String name;
+    private final boolean stable;
+    private final int worldVersion;
+    private final int protocolVersion;
+    private final int packVersion;
+    private final Date buildTime;
+    private final String releaseTarget;
+
+    public DetectedVersion() {
+        this.id = UUID.randomUUID().toString().replaceAll("-", "");
+        this.name = "1.14.4";
+        this.stable = true;
+        this.worldVersion = 1976;
+        this.protocolVersion = 498;
+        this.packVersion = 4;
+        this.buildTime = new Date();
+        this.releaseTarget = "1.14.4";
+    }
+
+    protected DetectedVersion(JsonObject jsonObject) {
+        this.id = GsonHelper.getAsString(jsonObject, "id");
+        this.name = GsonHelper.getAsString(jsonObject, "name");
+        this.releaseTarget = GsonHelper.getAsString(jsonObject, "release_target");
+        this.stable = GsonHelper.getAsBoolean(jsonObject, "stable");
+        this.worldVersion = GsonHelper.getAsInt(jsonObject, "world_version");
+        this.protocolVersion = GsonHelper.getAsInt(jsonObject, "protocol_version");
+        this.packVersion = GsonHelper.getAsInt(jsonObject, "pack_version");
+        this.buildTime = Date.from(ZonedDateTime.parse(GsonHelper.getAsString(jsonObject, "build_time")).toInstant());
+    }
+
+    public static GameVersion tryDetectVersion() {
+        try (InputStream inputStream = DetectedVersion.class.getResourceAsStream("/version.json")) {
+            if (inputStream == null) {
+                LOGGER.warn("Missing version information!");
+                return new DetectedVersion();
+            }
+
+            try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream)) {
+                return new DetectedVersion(GsonHelper.parse(inputStreamReader));
+            }
+        } catch (IOException | JsonParseException exception) {
+            throw new IllegalStateException("Game version information is corrupt", exception);
+        }
+    }
+
+    @Override
+    public String getId() {
+        return this.id;
+    }
+
+    @Override
+    public String getName() {
+        return this.name;
+    }
+
+    @Override
+    public String getReleaseTarget() {
+        return this.releaseTarget;
+    }
+
+    @Override
+    public int getWorldVersion() {
+        return this.worldVersion;
+    }
+
+    @Override
+    public int getProtocolVersion() {
+        return this.protocolVersion;
+    }
+
+    @Override
+    public int getPackVersion() {
+        return this.packVersion;
+    }
+
+    @Override
+    public Date getBuildTime() {
+        return this.buildTime;
+    }
+
+    @Override
+    public boolean isStable() {
+        return this.stable;
+    }
+}
+
