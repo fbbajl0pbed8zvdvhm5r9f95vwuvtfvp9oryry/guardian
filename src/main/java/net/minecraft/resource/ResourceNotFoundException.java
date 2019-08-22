@@ -4,8 +4,8 @@ import java.io.File;
 import java.io.FileNotFoundException;
 
 public class ResourceNotFoundException extends FileNotFoundException {
-    public ResourceNotFoundException(File packSource, String resource) {
-        super(String.format("'%s' in ResourcePack '%s'", resource, packSource));
+    public ResourceNotFoundException(File file, String string) {
+        super(String.format("'%s' in ResourcePack '%s'", string, file));
     }
 }
 

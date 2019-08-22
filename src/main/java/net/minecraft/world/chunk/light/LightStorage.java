@@ -8,16 +8,16 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import javax.annotation.Nullable;
-import net.minecraft.util.SectionDistanceLevelPropagator;
+import net.minecraft.util.SectionRelativeLevelPropagator;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkNibbleArray;
 import net.minecraft.world.chunk.ChunkProvider;
-import net.minecraft.world.chunk.ChunkToNibbleArrayMap;
+import net.minecraft.world.chunk.WorldNibbleStorage;
 
-public abstract class LightStorage<M extends ChunkToNibbleArrayMap<M>> extends SectionDistanceLevelPropagator {
+public abstract class LightStorage<M extends WorldNibbleStorage<M>> extends SectionRelativeLevelPropagator {
     protected static final ChunkNibbleArray EMPTY = new ChunkNibbleArray();
     private static final Direction[] DIRECTIONS = Direction.values();
     private final LightType lightType;
@@ -25,152 +25,152 @@ public abstract class LightStorage<M extends ChunkToNibbleArrayMap<M>> extends S
     protected final LongSet field_15808 = new LongOpenHashSet();
     protected final LongSet field_15797 = new LongOpenHashSet();
     protected final LongSet field_15804 = new LongOpenHashSet();
-    protected volatile M uncachedLightArrays;
-    protected final M lightArrays;
+    protected volatile M dataStorageUncached;
+    protected final M dataStorage;
     protected final LongSet field_15802 = new LongOpenHashSet();
-    protected final LongSet dirtySections = new LongOpenHashSet();
-    protected final Long2ObjectMap<ChunkNibbleArray> lightArraysToAdd = new Long2ObjectOpenHashMap<>();
+    protected final LongSet toNotify = new LongOpenHashSet();
+    protected final Long2ObjectMap<ChunkNibbleArray> toUpdate = new Long2ObjectOpenHashMap<>();
     private final LongSet field_19342 = new LongOpenHashSet();
-    private final LongSet lightArraysToRemove = new LongOpenHashSet();
+    private final LongSet toRemove = new LongOpenHashSet();
     protected volatile boolean hasLightUpdates;
 
-    protected LightStorage(LightType lightType, ChunkProvider chunkProvider, M lightData) {
+    protected LightStorage(LightType lightType, ChunkProvider chunkProvider, M worldNibbleStorage) {
         super(3, 16, 256);
         this.lightType = lightType;
         this.chunkProvider = chunkProvider;
-        this.lightArrays = lightData;
-        this.uncachedLightArrays = lightData.copy();
-        this.uncachedLightArrays.disableCache();
+        this.dataStorage = worldNibbleStorage;
+        this.dataStorageUncached = worldNibbleStorage.copy();
+        this.dataStorageUncached.disableCache();
     }
 
-    protected boolean hasLight(long sectionPos) {
-        return this.getLightArray(sectionPos, true) != null;
-    }
-
-    @Nullable
-    protected ChunkNibbleArray getLightArray(long sectionPos, boolean cached) {
-        return this.getLightArray(cached ? this.lightArrays : this.uncachedLightArrays, sectionPos);
+    protected boolean hasChunk(long l) {
+        return this.getDataForChunk(l, true) != null;
     }
 
     @Nullable
-    protected ChunkNibbleArray getLightArray(M storage, long sectionPos) {
-        return storage.get(sectionPos);
+    protected ChunkNibbleArray getDataForChunk(long l, boolean bl) {
+        return this.getDataForChunk(bl ? this.dataStorage : this.dataStorageUncached, l);
+    }
+
+    @Nullable
+    protected ChunkNibbleArray getDataForChunk(M worldNibbleStorage, long l) {
+        return worldNibbleStorage.getDataForChunk(l);
     }
 
     @Nullable
     public ChunkNibbleArray method_20533(long l) {
-        ChunkNibbleArray chunkNibbleArray = this.lightArraysToAdd.get(l);
-        return chunkNibbleArray != null ? chunkNibbleArray : this.getLightArray(l, false);
+        ChunkNibbleArray chunkNibbleArray = this.toUpdate.get(l);
+        return chunkNibbleArray != null ? chunkNibbleArray : this.getDataForChunk(l, false);
     }
 
-    protected abstract int getLight(long blockPos);
+    protected abstract int getLight(long l);
 
-    protected int get(long blockPos) {
-        long l = ChunkSectionPos.fromGlobalPos(blockPos);
-        ChunkNibbleArray chunkNibbleArray = this.getLightArray(l, true);
+    protected int get(long l) {
+        long m = ChunkSectionPos.toChunkLong(l);
+        ChunkNibbleArray chunkNibbleArray = this.getDataForChunk(m, true);
         return chunkNibbleArray.get(
-            ChunkSectionPos.getLocalCoord(BlockPos.unpackLongX(blockPos)),
-            ChunkSectionPos.getLocalCoord(BlockPos.unpackLongY(blockPos)),
-            ChunkSectionPos.getLocalCoord(BlockPos.unpackLongZ(blockPos))
+            ChunkSectionPos.toLocalCoord(BlockPos.unpackLongX(l)),
+            ChunkSectionPos.toLocalCoord(BlockPos.unpackLongY(l)),
+            ChunkSectionPos.toLocalCoord(BlockPos.unpackLongZ(l))
         );
     }
 
-    protected void set(long blockPos, int value) {
-        long l = ChunkSectionPos.fromGlobalPos(blockPos);
-        if (this.field_15802.add(l)) {
-            this.lightArrays.replaceWithCopy(l);
+    protected void set(long l, int i) {
+        long m = ChunkSectionPos.toChunkLong(l);
+        if (this.field_15802.add(m)) {
+            this.dataStorage.cloneChunkData(m);
         }
 
-        ChunkNibbleArray chunkNibbleArray = this.getLightArray(l, true);
+        ChunkNibbleArray chunkNibbleArray = this.getDataForChunk(m, true);
         chunkNibbleArray.set(
-            ChunkSectionPos.getLocalCoord(BlockPos.unpackLongX(blockPos)),
-            ChunkSectionPos.getLocalCoord(BlockPos.unpackLongY(blockPos)),
-            ChunkSectionPos.getLocalCoord(BlockPos.unpackLongZ(blockPos)),
-            value
+            ChunkSectionPos.toLocalCoord(BlockPos.unpackLongX(l)),
+            ChunkSectionPos.toLocalCoord(BlockPos.unpackLongY(l)),
+            ChunkSectionPos.toLocalCoord(BlockPos.unpackLongZ(l)),
+            i
         );
 
-        for (int i = -1; i <= 1; i++) {
-            for (int j = -1; j <= 1; j++) {
-                for (int k = -1; k <= 1; k++) {
-                    this.dirtySections.add(ChunkSectionPos.fromGlobalPos(BlockPos.add(blockPos, j, k, i)));
+        for (int j = -1; j <= 1; j++) {
+            for (int k = -1; k <= 1; k++) {
+                for (int n = -1; n <= 1; n++) {
+                    this.toNotify.add(ChunkSectionPos.toChunkLong(BlockPos.add(l, k, n, j)));
                 }
             }
         }
     }
 
     @Override
-    protected int getLevel(long id) {
-        if (id == Long.MAX_VALUE) {
+    protected int getLevel(long l) {
+        if (l == Long.MAX_VALUE) {
             return 2;
-        } else if (this.field_15808.contains(id)) {
+        } else if (this.field_15808.contains(l)) {
             return 0;
         } else {
-            return !this.lightArraysToRemove.contains(id) && this.lightArrays.containsKey(id) ? 1 : 2;
+            return !this.toRemove.contains(l) && this.dataStorage.hasChunk(l) ? 1 : 2;
         }
     }
 
     @Override
-    protected int getInitialLevel(long id) {
-        if (this.field_15797.contains(id)) {
+    protected int getInitialLevel(long l) {
+        if (this.field_15797.contains(l)) {
             return 2;
         } else {
-            return !this.field_15808.contains(id) && !this.field_15804.contains(id) ? 2 : 0;
+            return !this.field_15808.contains(l) && !this.field_15804.contains(l) ? 2 : 0;
         }
     }
 
     @Override
-    protected void setLevel(long id, int level) {
-        int i = this.getLevel(id);
-        if (i != 0 && level == 0) {
-            this.field_15808.add(id);
-            this.field_15804.remove(id);
+    protected void setLevel(long l, int i) {
+        int j = this.getLevel(l);
+        if (j != 0 && i == 0) {
+            this.field_15808.add(l);
+            this.field_15804.remove(l);
         }
 
-        if (i == 0 && level != 0) {
-            this.field_15808.remove(id);
-            this.field_15797.remove(id);
+        if (j == 0 && i != 0) {
+            this.field_15808.remove(l);
+            this.field_15797.remove(l);
         }
 
-        if (i >= 2 && level != 2) {
-            if (this.lightArraysToRemove.contains(id)) {
-                this.lightArraysToRemove.remove(id);
+        if (j >= 2 && i != 2) {
+            if (this.toRemove.contains(l)) {
+                this.toRemove.remove(l);
             } else {
-                this.lightArrays.put(id, this.createLightArray(id));
-                this.field_15802.add(id);
-                this.onLightArrayCreated(id);
+                this.dataStorage.addForChunk(l, this.getDataForChunk(l));
+                this.field_15802.add(l);
+                this.method_15523(l);
 
-                for (int j = -1; j <= 1; j++) {
-                    for (int k = -1; k <= 1; k++) {
-                        for (int l = -1; l <= 1; l++) {
-                            this.dirtySections.add(ChunkSectionPos.fromGlobalPos(BlockPos.add(id, k, l, j)));
+                for (int k = -1; k <= 1; k++) {
+                    for (int m = -1; m <= 1; m++) {
+                        for (int n = -1; n <= 1; n++) {
+                            this.toNotify.add(ChunkSectionPos.toChunkLong(BlockPos.add(l, m, n, k)));
                         }
                     }
                 }
             }
         }
 
-        if (i != 2 && level >= 2) {
-            this.lightArraysToRemove.add(id);
+        if (j != 2 && i >= 2) {
+            this.toRemove.add(l);
         }
 
-        this.hasLightUpdates = !this.lightArraysToRemove.isEmpty();
+        this.hasLightUpdates = !this.toRemove.isEmpty();
     }
 
-    protected ChunkNibbleArray createLightArray(long pos) {
-        ChunkNibbleArray chunkNibbleArray = this.lightArraysToAdd.get(pos);
+    protected ChunkNibbleArray getDataForChunk(long l) {
+        ChunkNibbleArray chunkNibbleArray = this.toUpdate.get(l);
         return chunkNibbleArray != null ? chunkNibbleArray : new ChunkNibbleArray();
     }
 
-    protected void removeChunkData(ChunkLightProvider<?, ?> storage, long blockChunkPos) {
-        int i = ChunkSectionPos.getWorldCoord(ChunkSectionPos.getX(blockChunkPos));
-        int j = ChunkSectionPos.getWorldCoord(ChunkSectionPos.getY(blockChunkPos));
-        int k = ChunkSectionPos.getWorldCoord(ChunkSectionPos.getZ(blockChunkPos));
+    protected void removeChunkData(ChunkLightProvider<?, ?> chunkLightProvider, long l) {
+        int i = ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongX(l));
+        int j = ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongY(l));
+        int k = ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongZ(l));
 
-        for (int l = 0; l < 16; l++) {
-            for (int m = 0; m < 16; m++) {
-                for (int n = 0; n < 16; n++) {
-                    long o = BlockPos.asLong(i + l, j + m, k + n);
-                    storage.removePendingUpdate(o);
+        for (int m = 0; m < 16; m++) {
+            for (int n = 0; n < 16; n++) {
+                for (int o = 0; o < 16; o++) {
+                    long p = BlockPos.asLong(i + m, j + n, k + o);
+                    chunkLightProvider.remove(p);
                 }
             }
         }
@@ -180,53 +180,53 @@ public abstract class LightStorage<M extends ChunkToNibbleArrayMap<M>> extends S
         return this.hasLightUpdates;
     }
 
-    protected void updateLightArrays(ChunkLightProvider<M, ?> lightProvider, boolean doSkylight, boolean skipEdgeLightPropagation) {
-        if (this.hasLightUpdates() || !this.lightArraysToAdd.isEmpty()) {
-            for (long l : this.lightArraysToRemove) {
-                this.removeChunkData(lightProvider, l);
-                ChunkNibbleArray chunkNibbleArray = this.lightArraysToAdd.remove(l);
-                ChunkNibbleArray chunkNibbleArray2 = this.lightArrays.removeChunk(l);
-                if (this.field_19342.contains(ChunkSectionPos.withZeroZ(l))) {
+    protected void processUpdates(ChunkLightProvider<M, ?> chunkLightProvider, boolean bl, boolean bl2) {
+        if (this.hasLightUpdates() || !this.toUpdate.isEmpty()) {
+            for (long l : this.toRemove) {
+                this.removeChunkData(chunkLightProvider, l);
+                ChunkNibbleArray chunkNibbleArray = this.toUpdate.remove(l);
+                ChunkNibbleArray chunkNibbleArray2 = this.dataStorage.removeChunk(l);
+                if (this.field_19342.contains(ChunkSectionPos.toLightStorageIndex(l))) {
                     if (chunkNibbleArray != null) {
-                        this.lightArraysToAdd.put(l, chunkNibbleArray);
+                        this.toUpdate.put(l, chunkNibbleArray);
                     } else if (chunkNibbleArray2 != null) {
-                        this.lightArraysToAdd.put(l, chunkNibbleArray2);
+                        this.toUpdate.put(l, chunkNibbleArray2);
                     }
                 }
             }
 
-            this.lightArrays.clearCache();
+            this.dataStorage.clearCache();
 
-            for (long m : this.lightArraysToRemove) {
+            for (long m : this.toRemove) {
                 this.onChunkRemoved(m);
             }
 
-            this.lightArraysToRemove.clear();
+            this.toRemove.clear();
             this.hasLightUpdates = false;
 
-            for (Entry<ChunkNibbleArray> entry : this.lightArraysToAdd.long2ObjectEntrySet()) {
+            for (Entry<ChunkNibbleArray> entry : this.toUpdate.long2ObjectEntrySet()) {
                 long n = entry.getLongKey();
-                if (this.hasLight(n)) {
+                if (this.hasChunk(n)) {
                     ChunkNibbleArray chunkNibbleArray3 = entry.getValue();
-                    if (this.lightArrays.get(n) != chunkNibbleArray3) {
-                        this.removeChunkData(lightProvider, n);
-                        this.lightArrays.put(n, chunkNibbleArray3);
+                    if (this.dataStorage.getDataForChunk(n) != chunkNibbleArray3) {
+                        this.removeChunkData(chunkLightProvider, n);
+                        this.dataStorage.addForChunk(n, chunkNibbleArray3);
                         this.field_15802.add(n);
                     }
                 }
             }
 
-            this.lightArrays.clearCache();
-            if (!skipEdgeLightPropagation) {
-                for (long o : this.lightArraysToAdd.keySet()) {
-                    if (this.hasLight(o)) {
-                        int i = ChunkSectionPos.getWorldCoord(ChunkSectionPos.getX(o));
-                        int j = ChunkSectionPos.getWorldCoord(ChunkSectionPos.getY(o));
-                        int k = ChunkSectionPos.getWorldCoord(ChunkSectionPos.getZ(o));
+            this.dataStorage.clearCache();
+            if (!bl2) {
+                for (long o : this.toUpdate.keySet()) {
+                    if (this.hasChunk(o)) {
+                        int i = ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongX(o));
+                        int j = ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongY(o));
+                        int k = ChunkSectionPos.fromChunkCoord(ChunkSectionPos.unpackLongZ(o));
 
                         for (Direction direction : DIRECTIONS) {
-                            long p = ChunkSectionPos.offset(o, direction);
-                            if (!this.lightArraysToAdd.containsKey(p) && this.hasLight(p)) {
+                            long p = ChunkSectionPos.offsetPacked(o, direction);
+                            if (!this.toUpdate.containsKey(p) && this.hasChunk(p)) {
                                 for (int q = 0; q < 16; q++) {
                                     for (int r = 0; r < 16; r++) {
                                         long s;
@@ -257,8 +257,8 @@ public abstract class LightStorage<M extends ChunkToNibbleArrayMap<M>> extends S
                                                 t = BlockPos.asLong(i + 16, j + q, k + r);
                                         }
 
-                                        lightProvider.updateLevel(s, t, lightProvider.getPropagatedLevel(s, t, lightProvider.getLevel(s)), false);
-                                        lightProvider.updateLevel(t, s, lightProvider.getPropagatedLevel(t, s, lightProvider.getLevel(t)), false);
+                                        chunkLightProvider.update(s, t, chunkLightProvider.getPropagatedLevel(s, t, chunkLightProvider.getLevel(s)), false);
+                                        chunkLightProvider.update(t, s, chunkLightProvider.getPropagatedLevel(t, s, chunkLightProvider.getLevel(t)), false);
                                     }
                                 }
                             }
@@ -267,19 +267,19 @@ public abstract class LightStorage<M extends ChunkToNibbleArrayMap<M>> extends S
                 }
             }
 
-            ObjectIterator<Entry<ChunkNibbleArray>> objectIterator = this.lightArraysToAdd.long2ObjectEntrySet().iterator();
+            ObjectIterator<Entry<ChunkNibbleArray>> objectIterator = this.toUpdate.long2ObjectEntrySet().iterator();
 
             while (objectIterator.hasNext()) {
                 Entry<ChunkNibbleArray> entry2 = objectIterator.next();
                 long eb = entry2.getLongKey();
-                if (this.hasLight(eb)) {
+                if (this.hasChunk(eb)) {
                     objectIterator.remove();
                 }
             }
         }
     }
 
-    protected void onLightArrayCreated(long blockPos) {
+    protected void method_15523(long l) {
     }
 
     protected void onChunkRemoved(long l) {
@@ -296,50 +296,50 @@ public abstract class LightStorage<M extends ChunkToNibbleArrayMap<M>> extends S
         }
     }
 
-    protected void setLightArray(long pos, @Nullable ChunkNibbleArray array) {
-        if (array != null) {
-            this.lightArraysToAdd.put(pos, array);
+    protected void scheduleToUpdate(long l, @Nullable ChunkNibbleArray chunkNibbleArray) {
+        if (chunkNibbleArray != null) {
+            this.toUpdate.put(l, chunkNibbleArray);
         } else {
-            this.lightArraysToAdd.remove(pos);
+            this.toUpdate.remove(l);
         }
     }
 
-    protected void updateSectionStatus(long pos, boolean empty) {
-        boolean bl = this.field_15808.contains(pos);
-        if (!bl && !empty) {
-            this.field_15804.add(pos);
-            this.updateLevel(Long.MAX_VALUE, pos, 0, true);
+    protected void scheduleChunkLightUpdate(long l, boolean bl) {
+        boolean bl2 = this.field_15808.contains(l);
+        if (!bl2 && !bl) {
+            this.field_15804.add(l);
+            this.update(Long.MAX_VALUE, l, 0, true);
         }
 
-        if (bl && empty) {
-            this.field_15797.add(pos);
-            this.updateLevel(Long.MAX_VALUE, pos, 2, false);
+        if (bl2 && bl) {
+            this.field_15797.add(l);
+            this.update(Long.MAX_VALUE, l, 2, false);
         }
     }
 
     protected void updateAll() {
-        if (this.hasPendingUpdates()) {
-            this.applyPendingUpdates(Integer.MAX_VALUE);
+        if (this.hasLevelUpdates()) {
+            this.updateAllRecursively(Integer.MAX_VALUE);
         }
     }
 
     protected void notifyChunkProvider() {
         if (!this.field_15802.isEmpty()) {
-            M chunkToNibbleArrayMap = this.lightArrays.copy();
-            chunkToNibbleArrayMap.disableCache();
-            this.uncachedLightArrays = chunkToNibbleArrayMap;
+            M worldNibbleStorage = this.dataStorage.copy();
+            worldNibbleStorage.disableCache();
+            this.dataStorageUncached = worldNibbleStorage;
             this.field_15802.clear();
         }
 
-        if (!this.dirtySections.isEmpty()) {
-            LongIterator longIterator = this.dirtySections.iterator();
+        if (!this.toNotify.isEmpty()) {
+            LongIterator longIterator = this.toNotify.iterator();
 
             while (longIterator.hasNext()) {
                 long l = longIterator.nextLong();
                 this.chunkProvider.onLightUpdate(this.lightType, ChunkSectionPos.from(l));
             }
 
-            this.dirtySections.clear();
+            this.toNotify.clear();
         }
     }
 }

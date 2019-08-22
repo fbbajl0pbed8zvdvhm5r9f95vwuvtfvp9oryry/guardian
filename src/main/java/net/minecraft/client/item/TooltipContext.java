@@ -14,8 +14,8 @@ public interface TooltipContext {
 
         private final boolean advanced;
 
-        Default(boolean advanced) {
-            this.advanced = advanced;
+        Default(boolean bl) {
+            this.advanced = bl;
         }
 
         @Override

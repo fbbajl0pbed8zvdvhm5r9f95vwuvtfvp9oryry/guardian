@@ -17,18 +17,18 @@ public class TypeFilterableList<T> extends AbstractCollection<T> {
     private final Class<T> elementType;
     private final List<T> allElements = Lists.newArrayList();
 
-    public TypeFilterableList(Class<T> elementType) {
-        this.elementType = elementType;
-        this.elementsByType.put(elementType, this.allElements);
+    public TypeFilterableList(Class<T> class_) {
+        this.elementType = class_;
+        this.elementsByType.put(class_, this.allElements);
     }
 
     @Override
-    public boolean add(T e) {
+    public boolean add(T object) {
         boolean bl = false;
 
         for (Entry<Class<?>, List<T>> entry : this.elementsByType.entrySet()) {
-            if (entry.getKey().isInstance(e)) {
-                bl |= entry.getValue().add(e);
+            if (entry.getKey().isInstance(object)) {
+                bl |= entry.getValue().add(object);
             }
         }
 
@@ -36,13 +36,13 @@ public class TypeFilterableList<T> extends AbstractCollection<T> {
     }
 
     @Override
-    public boolean remove(Object o) {
+    public boolean remove(Object object) {
         boolean bl = false;
 
         for (Entry<Class<?>, List<T>> entry : this.elementsByType.entrySet()) {
-            if (entry.getKey().isInstance(o)) {
+            if (entry.getKey().isInstance(object)) {
                 List<T> list = entry.getValue();
-                bl |= list.remove(o);
+                bl |= list.remove(object);
             }
         }
 
@@ -50,16 +50,17 @@ public class TypeFilterableList<T> extends AbstractCollection<T> {
     }
 
     @Override
-    public boolean contains(Object o) {
-        return this.getAllOfType(o.getClass()).contains(o);
+    public boolean contains(Object object) {
+        return this.getAllOfType(object.getClass()).contains(object);
     }
 
-    public <S> Collection<S> getAllOfType(Class<S> type) {
-        if (!this.elementType.isAssignableFrom(type)) {
-            throw new IllegalArgumentException("Don't know how to search for " + type);
+    public <S> Collection<S> getAllOfType(Class<S> class_) {
+        if (!this.elementType.isAssignableFrom(class_)) {
+            throw new IllegalArgumentException("Don't know how to search for " + class_);
         }
 
-        List<T> list = this.elementsByType.computeIfAbsent(type, class_ -> this.allElements.stream().filter(class_::isInstance).collect(Collectors.toList()));
+        List<T> list = this.elementsByType
+            .computeIfAbsent(class_, class_x -> this.allElements.stream().filter(class_x::isInstance).collect(Collectors.toList()));
         return (Collection<S>)Collections.unmodifiableCollection(list);
     }
 

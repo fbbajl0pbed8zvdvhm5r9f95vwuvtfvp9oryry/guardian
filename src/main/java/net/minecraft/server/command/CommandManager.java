@@ -12,9 +12,10 @@ import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import java.util.Map;
 import java.util.function.Predicate;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.network.packet.CommandTreeS2CPacket;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.suggestion.SuggestionProviders;
-import net.minecraft.network.packet.s2c.play.CommandTreeS2CPacket;
 import net.minecraft.server.dedicated.command.BanCommand;
 import net.minecraft.server.dedicated.command.BanIpCommand;
 import net.minecraft.server.dedicated.command.BanListCommand;
@@ -36,6 +37,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.SystemUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -43,7 +45,7 @@ public class CommandManager {
     private static final Logger LOGGER = LogManager.getLogger();
     private final CommandDispatcher<ServerCommandSource> dispatcher = new CommandDispatcher<>();
 
-    public CommandManager(boolean isDedicatedServer) {
+    public CommandManager(boolean bl) {
         AdvancementCommand.register(this.dispatcher);
         ExecuteCommand.register(this.dispatcher);
         BossBarCommand.register(this.dispatcher);
@@ -97,7 +99,11 @@ public class CommandManager {
         TriggerCommand.register(this.dispatcher);
         WeatherCommand.register(this.dispatcher);
         WorldBorderCommand.register(this.dispatcher);
-        if (isDedicatedServer) {
+        if (SharedConstants.isDevelopment) {
+            TestCommand.register(this.dispatcher);
+        }
+
+        if (bl) {
             BanIpCommand.register(this.dispatcher);
             BanListCommand.register(this.dispatcher);
             BanCommand.register(this.dispatcher);
@@ -122,29 +128,29 @@ public class CommandManager {
                     collection
                 )
             );
-        this.dispatcher.setConsumer((commandContext, bl, i) -> commandContext.getSource().onCommandComplete(commandContext, bl, i));
+        this.dispatcher.setConsumer((commandContext, blx, i) -> commandContext.getSource().onCommandComplete(commandContext, blx, i));
     }
 
-    public int execute(ServerCommandSource commandSource, String command) {
-        StringReader stringReader = new StringReader(command);
+    public int execute(ServerCommandSource serverCommandSource, String string) {
+        StringReader stringReader = new StringReader(string);
         if (stringReader.canRead() && stringReader.peek() == '/') {
             stringReader.skip();
         }
 
-        commandSource.getMinecraftServer().getProfiler().push(command);
+        serverCommandSource.getMinecraftServer().getProfiler().push(string);
 
         try {
-            return this.dispatcher.execute(stringReader, commandSource);
+            return this.dispatcher.execute(stringReader, serverCommandSource);
         } catch (CommandException commandException) {
-            commandSource.sendError(commandException.getTextMessage());
+            serverCommandSource.sendError(commandException.getMessageText());
             return 0;
         } catch (CommandSyntaxException commandSyntaxException) {
-            commandSource.sendError(Texts.toText(commandSyntaxException.getRawMessage()));
+            serverCommandSource.sendError(Texts.toText(commandSyntaxException.getRawMessage()));
             if (commandSyntaxException.getInput() != null && commandSyntaxException.getCursor() >= 0) {
                 int i = Math.min(commandSyntaxException.getInput().length(), commandSyntaxException.getCursor());
                 Text text = new LiteralText("")
                     .formatted(Formatting.GRAY)
-                    .styled(style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command)));
+                    .styled(style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, string)));
                 if (i > 10) {
                     text.append("...");
                 }
@@ -156,13 +162,14 @@ public class CommandManager {
                 }
 
                 text.append(new TranslatableText("command.context.here").formatted(Formatting.RED, Formatting.ITALIC));
-                commandSource.sendError(text);
+                serverCommandSource.sendError(text);
             }
 
             return 0;
         } catch (Exception exception) {
             Text text3 = new LiteralText(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
             if (LOGGER.isDebugEnabled()) {
+                LOGGER.error("Command exception: {}", string, exception);
                 StackTraceElement[] stackTraceElements = exception.getStackTrace();
 
                 for (int j = 0; j < Math.min(stackTraceElements.length, 3); j++) {
@@ -175,32 +182,37 @@ public class CommandManager {
                 }
             }
 
-            commandSource.sendError(
+            serverCommandSource.sendError(
                 new TranslatableText("command.failed").styled(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text3)))
             );
+            if (SharedConstants.isDevelopment) {
+                serverCommandSource.sendError(new LiteralText(SystemUtil.method_22321(exception)));
+                LOGGER.error("'" + string + "' threw an exception", exception);
+            }
+
             return 0;
         } finally {
-            commandSource.getMinecraftServer().getProfiler().pop();
+            serverCommandSource.getMinecraftServer().getProfiler().pop();
         }
     }
 
-    public void sendCommandTree(ServerPlayerEntity player) {
+    public void sendCommandTree(ServerPlayerEntity serverPlayerEntity) {
         Map<CommandNode<ServerCommandSource>, CommandNode<CommandSource>> map = Maps.newHashMap();
         RootCommandNode<CommandSource> rootCommandNode = new RootCommandNode<>();
         map.put(this.dispatcher.getRoot(), rootCommandNode);
-        this.makeTreeForSource(this.dispatcher.getRoot(), rootCommandNode, player.getCommandSource(), map);
-        player.networkHandler.sendPacket(new CommandTreeS2CPacket(rootCommandNode));
+        this.makeTreeForSource(this.dispatcher.getRoot(), rootCommandNode, serverPlayerEntity.getCommandSource(), map);
+        serverPlayerEntity.networkHandler.sendPacket(new CommandTreeS2CPacket(rootCommandNode));
     }
 
     private void makeTreeForSource(
-        CommandNode<ServerCommandSource> tree,
-        CommandNode<CommandSource> result,
-        ServerCommandSource source,
-        Map<CommandNode<ServerCommandSource>, CommandNode<CommandSource>> resultNodes
+        CommandNode<ServerCommandSource> commandNode,
+        CommandNode<CommandSource> commandNode2,
+        ServerCommandSource serverCommandSource,
+        Map<CommandNode<ServerCommandSource>, CommandNode<CommandSource>> map
     ) {
-        for (CommandNode<ServerCommandSource> commandNode : tree.getChildren()) {
-            if (commandNode.canUse(source)) {
-                ArgumentBuilder<CommandSource, ?> argumentBuilder = commandNode.createBuilder();
+        for (CommandNode<ServerCommandSource> commandNode3 : commandNode.getChildren()) {
+            if (commandNode3.canUse(serverCommandSource)) {
+                ArgumentBuilder<CommandSource, ?> argumentBuilder = commandNode3.createBuilder();
                 argumentBuilder.requires(commandSource -> true);
                 if (argumentBuilder.getCommand() != null) {
                     argumentBuilder.executes(commandContext -> 0);
@@ -214,14 +226,14 @@ public class CommandManager {
                 }
 
                 if (argumentBuilder.getRedirect() != null) {
-                    argumentBuilder.redirect(resultNodes.get(argumentBuilder.getRedirect()));
+                    argumentBuilder.redirect(map.get(argumentBuilder.getRedirect()));
                 }
 
-                CommandNode<CommandSource> commandNode2 = argumentBuilder.build();
-                resultNodes.put(commandNode, commandNode2);
-                result.addChild(commandNode2);
-                if (!commandNode.getChildren().isEmpty()) {
-                    this.makeTreeForSource(commandNode, commandNode2, source, resultNodes);
+                CommandNode<CommandSource> commandNode4 = argumentBuilder.build();
+                map.put(commandNode3, commandNode4);
+                commandNode2.addChild(commandNode4);
+                if (!commandNode3.getChildren().isEmpty()) {
+                    this.makeTreeForSource(commandNode3, commandNode4, serverCommandSource, map);
                 }
             }
         }
@@ -231,8 +243,8 @@ public class CommandManager {
         return LiteralArgumentBuilder.literal(string);
     }
 
-    public static <T> RequiredArgumentBuilder<ServerCommandSource, T> argument(String name, ArgumentType<T> type) {
-        return RequiredArgumentBuilder.argument(name, type);
+    public static <T> RequiredArgumentBuilder<ServerCommandSource, T> argument(String string, ArgumentType<T> argumentType) {
+        return RequiredArgumentBuilder.argument(string, argumentType);
     }
 
     public static Predicate<String> getCommandValidator(CommandManager.CommandParser commandParser) {

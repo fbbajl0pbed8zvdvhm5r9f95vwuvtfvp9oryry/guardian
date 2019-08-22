@@ -1,11 +1,11 @@
 package net.minecraft.client.texture;
 
-import com.mojang.blaze3d.platform.TextureUtil;
 import java.io.Closeable;
 import java.io.IOException;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4536;
 import net.minecraft.client.resource.metadata.TextureResourceMetadata;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
@@ -18,8 +18,8 @@ public class ResourceTexture extends AbstractTexture {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final Identifier location;
 
-    public ResourceTexture(Identifier location) {
-        this.location = location;
+    public ResourceTexture(Identifier identifier) {
+        this.location = identifier;
     }
 
     @Override
@@ -35,7 +35,7 @@ public class ResourceTexture extends AbstractTexture {
             }
 
             this.bindTexture();
-            TextureUtil.prepareImage(this.getGlId(), 0, textureData.getImage().getWidth(), textureData.getImage().getHeight());
+            class_4536.prepareImage(this.getGlId(), 0, textureData.getImage().getWidth(), textureData.getImage().getHeight());
             textureData.getImage().upload(0, 0, 0, 0, 0, textureData.getImage().getWidth(), textureData.getImage().getHeight(), bl, bl2, false);
         }
     }
@@ -50,16 +50,16 @@ public class ResourceTexture extends AbstractTexture {
         private final NativeImage image;
         private final IOException exception;
 
-        public TextureData(IOException exception) {
-            this.exception = exception;
+        public TextureData(IOException iOException) {
+            this.exception = iOException;
             this.metadata = null;
             this.image = null;
         }
 
-        public TextureData(@Nullable TextureResourceMetadata metadata, NativeImage image) {
+        public TextureData(@Nullable TextureResourceMetadata textureResourceMetadata, NativeImage nativeImage) {
             this.exception = null;
-            this.metadata = metadata;
-            this.image = image;
+            this.metadata = textureResourceMetadata;
+            this.image = nativeImage;
         }
 
         public static ResourceTexture.TextureData load(ResourceManager resourceManager, Identifier identifier) {

@@ -14,9 +14,9 @@ public class RealmsDefaultUncaughtExceptionHandler implements UncaughtExceptionH
     }
 
     @Override
-    public void uncaughtException(Thread t, Throwable e) {
+    public void uncaughtException(Thread thread, Throwable throwable) {
         this.logger.error("Caught previously unhandled exception :");
-        this.logger.error(e);
+        this.logger.error(throwable);
     }
 }
 

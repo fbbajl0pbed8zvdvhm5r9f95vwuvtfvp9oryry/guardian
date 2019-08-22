@@ -11,23 +11,23 @@ public abstract class Sensor<E extends LivingEntity> {
     private final int senseInterval;
     private long lastSenseTime;
 
-    public Sensor(int senseInterval) {
-        this.senseInterval = senseInterval;
-        this.lastSenseTime = RANDOM.nextInt(senseInterval);
+    public Sensor(int i) {
+        this.senseInterval = i;
+        this.lastSenseTime = RANDOM.nextInt(i);
     }
 
     public Sensor() {
         this(20);
     }
 
-    public final void canSense(ServerWorld serverWorld, E entity) {
+    public final void canSense(ServerWorld serverWorld, E livingEntity) {
         if (--this.lastSenseTime <= 0L) {
             this.lastSenseTime = this.senseInterval;
-            this.sense(serverWorld, entity);
+            this.sense(serverWorld, livingEntity);
         }
     }
 
-    protected abstract void sense(ServerWorld world, E entity);
+    protected abstract void sense(ServerWorld serverWorld, E livingEntity);
 
     public abstract Set<MemoryModuleType<?>> getOutputMemoryModules();
 }

@@ -11,9 +11,11 @@ public class SittingScanningPhase extends AbstractSittingPhase {
     private final TargetPredicate CLOSE_PLAYER_PREDICATE;
     private int ticks;
 
-    public SittingScanningPhase(EnderDragonEntity dragon) {
-        super(dragon);
-        this.CLOSE_PLAYER_PREDICATE = new TargetPredicate().setBaseMaxDistance(20.0).setPredicate(livingEntity -> Math.abs(livingEntity.y - dragon.y) <= 10.0);
+    public SittingScanningPhase(EnderDragonEntity enderDragonEntity) {
+        super(enderDragonEntity);
+        this.CLOSE_PLAYER_PREDICATE = new TargetPredicate()
+            .setBaseMaxDistance(20.0)
+            .setPredicate(livingEntity -> Math.abs(livingEntity.y - enderDragonEntity.y) <= 10.0);
     }
 
     @Override
@@ -37,15 +39,15 @@ public class SittingScanningPhase extends AbstractSittingPhase {
                     double h = MathHelper.clamp(
                         MathHelper.wrapDegrees(180.0 - MathHelper.atan2(d, e) * 180.0F / (float)Math.PI - this.dragon.yaw), -100.0, 100.0
                     );
-                    this.dragon.field_6267 *= 0.8F;
+                    this.dragon.turningSpeed *= 0.8F;
                     float i = MathHelper.sqrt(d * d + e * e) + 1.0F;
                     float j = i;
                     if (i > 40.0F) {
                         i = 40.0F;
                     }
 
-                    this.dragon.field_6267 = (float)(this.dragon.field_6267 + h * (0.7F / i / j));
-                    this.dragon.yaw = this.dragon.yaw + this.dragon.field_6267;
+                    this.dragon.turningSpeed = (float)(this.dragon.turningSpeed + h * (0.7F / i / j));
+                    this.dragon.yaw = this.dragon.yaw + this.dragon.turningSpeed;
                 }
             }
         } else if (this.ticks >= 100) {

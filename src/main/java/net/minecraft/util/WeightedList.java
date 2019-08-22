@@ -50,8 +50,8 @@ public class WeightedList<U> {
             return this.shuffledOrder;
         }
 
-        public void setShuffledOrder(float random) {
-            this.shuffledOrder = -Math.pow(random, 1.0F / this.weight);
+        public void setShuffledOrder(float f) {
+            this.shuffledOrder = -Math.pow(f, 1.0F / this.weight);
         }
 
         public T getElement() {

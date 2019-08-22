@@ -13,9 +13,9 @@ import net.fabricmc.api.Environment;
 public interface ParentElement extends Element {
     List<? extends Element> children();
 
-    default Optional<Element> hoveredElement(double mouseX, double mouseY) {
+    default Optional<Element> hoveredElement(double d, double e) {
         for (Element element : this.children()) {
-            if (element.isMouseOver(mouseX, mouseY)) {
+            if (element.isMouseOver(d, e)) {
                 return Optional.of(element);
             }
         }
@@ -24,11 +24,11 @@ public interface ParentElement extends Element {
     }
 
     @Override
-    default boolean mouseClicked(double mouseX, double mouseY, int button) {
+    default boolean mouseClicked(double d, double e, int i) {
         for (Element element : this.children()) {
-            if (element.mouseClicked(mouseX, mouseY, button)) {
+            if (element.mouseClicked(d, e, i)) {
                 this.setFocused(element);
-                if (button == 0) {
+                if (i == 0) {
                     this.setDragging(true);
                 }
 
@@ -40,44 +40,44 @@ public interface ParentElement extends Element {
     }
 
     @Override
-    default boolean mouseReleased(double mouseX, double mouseY, int button) {
+    default boolean mouseReleased(double d, double e, int i) {
         this.setDragging(false);
-        return this.hoveredElement(mouseX, mouseY).filter(element -> element.mouseReleased(mouseX, mouseY, button)).isPresent();
+        return this.hoveredElement(d, e).filter(element -> element.mouseReleased(d, e, i)).isPresent();
     }
 
     @Override
-    default boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        return this.getFocused() != null && this.isDragging() && button == 0 ? this.getFocused().mouseDragged(mouseX, mouseY, button, deltaX, deltaY) : false;
+    default boolean mouseDragged(double d, double e, int i, double f, double g) {
+        return this.getFocused() != null && this.isDragging() && i == 0 ? this.getFocused().mouseDragged(d, e, i, f, g) : false;
     }
 
     boolean isDragging();
 
-    void setDragging(boolean dragging);
+    void setDragging(boolean bl);
 
     @Override
-    default boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        return this.hoveredElement(mouseX, mouseY).filter(element -> element.mouseScrolled(mouseX, mouseY, amount)).isPresent();
+    default boolean mouseScrolled(double d, double e, double f) {
+        return this.hoveredElement(d, e).filter(element -> element.mouseScrolled(d, e, f)).isPresent();
     }
 
     @Override
-    default boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return this.getFocused() != null && this.getFocused().keyPressed(keyCode, scanCode, modifiers);
+    default boolean keyPressed(int i, int j, int k) {
+        return this.getFocused() != null && this.getFocused().keyPressed(i, j, k);
     }
 
     @Override
-    default boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        return this.getFocused() != null && this.getFocused().keyReleased(keyCode, scanCode, modifiers);
+    default boolean keyReleased(int i, int j, int k) {
+        return this.getFocused() != null && this.getFocused().keyReleased(i, j, k);
     }
 
     @Override
-    default boolean charTyped(char chr, int keyCode) {
-        return this.getFocused() != null && this.getFocused().charTyped(chr, keyCode);
+    default boolean charTyped(char c, int i) {
+        return this.getFocused() != null && this.getFocused().charTyped(c, i);
     }
 
     @Nullable
     Element getFocused();
 
-    void setFocused(@Nullable Element focused);
+    void setFocused(@Nullable Element element);
 
     default void setInitialFocus(@Nullable Element element) {
         this.setFocused(element);
@@ -88,31 +88,31 @@ public interface ParentElement extends Element {
     }
 
     @Override
-    default boolean changeFocus(boolean lookForwards) {
+    default boolean changeFocus(boolean bl) {
         Element element = this.getFocused();
-        boolean bl = element != null;
-        if (bl && element.changeFocus(lookForwards)) {
+        boolean bl2 = element != null;
+        if (bl2 && element.changeFocus(bl)) {
             return true;
         }
 
         List<? extends Element> list = this.children();
         int i = list.indexOf(element);
         int j;
-        if (bl && i >= 0) {
-            j = i + (lookForwards ? 1 : 0);
-        } else if (lookForwards) {
+        if (bl2 && i >= 0) {
+            j = i + (bl ? 1 : 0);
+        } else if (bl) {
             j = 0;
         } else {
             j = list.size();
         }
 
         ListIterator<? extends Element> listIterator = list.listIterator(j);
-        BooleanSupplier booleanSupplier = lookForwards ? listIterator::hasNext : listIterator::hasPrevious;
-        Supplier<? extends Element> supplier = lookForwards ? listIterator::next : listIterator::previous;
+        BooleanSupplier booleanSupplier = bl ? listIterator::hasNext : listIterator::hasPrevious;
+        Supplier<? extends Element> supplier = bl ? listIterator::next : listIterator::previous;
 
         while (booleanSupplier.getAsBoolean()) {
             Element element2 = supplier.get();
-            if (element2.changeFocus(lookForwards)) {
+            if (element2.changeFocus(bl)) {
                 this.setFocused(element2);
                 return true;
             }

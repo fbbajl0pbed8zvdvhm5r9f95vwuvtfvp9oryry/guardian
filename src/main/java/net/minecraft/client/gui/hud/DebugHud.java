@@ -2,8 +2,7 @@ package net.minecraft.client.gui.hud;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.GLX;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.DataFixUtils;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
@@ -19,6 +18,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_4494;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
@@ -33,7 +33,7 @@ import net.minecraft.state.property.Property;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.MetricsData;
-import net.minecraft.util.Util;
+import net.minecraft.util.SystemUtil;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
@@ -52,7 +52,7 @@ import net.minecraft.world.dimension.DimensionType;
 
 @Environment(EnvType.CLIENT)
 public class DebugHud extends DrawableHelper {
-    private static final Map<Heightmap.Type, String> HEIGHT_MAP_TYPES = Util.make(new EnumMap<>(Heightmap.Type.class), enumMap -> {
+    private static final Map<Heightmap.Type, String> HEIGHT_MAP_TYPES = SystemUtil.consume(new EnumMap<>(Heightmap.Type.class), enumMap -> {
         enumMap.put(Heightmap.Type.WORLD_SURFACE_WG, "SW");
         enumMap.put(Heightmap.Type.WORLD_SURFACE, "S");
         enumMap.put(Heightmap.Type.OCEAN_FLOOR_WG, "OW");
@@ -71,9 +71,9 @@ public class DebugHud extends DrawableHelper {
     @Nullable
     private CompletableFuture<WorldChunk> chunkFuture;
 
-    public DebugHud(MinecraftClient client) {
-        this.client = client;
-        this.fontRenderer = client.textRenderer;
+    public DebugHud(MinecraftClient minecraftClient) {
+        this.client = minecraftClient;
+        this.fontRenderer = minecraftClient.textRenderer;
     }
 
     public void resetChunk() {
@@ -83,13 +83,13 @@ public class DebugHud extends DrawableHelper {
 
     public void render() {
         this.client.getProfiler().push("debug");
-        GlStateManager.pushMatrix();
+        RenderSystem.pushMatrix();
         Entity entity = this.client.getCameraEntity();
         this.blockHit = entity.rayTrace(20.0, 0.0F, false);
         this.fluidHit = entity.rayTrace(20.0, 0.0F, true);
         this.renderLeftText();
         this.renderRightText();
-        GlStateManager.popMatrix();
+        RenderSystem.popMatrix();
         if (this.client.options.debugTpsEnabled) {
             int i = this.client.window.getScaledWidth();
             this.drawMetricsData(this.client.getMetricsData(), 0, i / 2, true);
@@ -156,7 +156,7 @@ public class DebugHud extends DrawableHelper {
             string = String.format("\"%s\" server, %.0f tx, %.0f rx", this.client.player.getServerBrand(), f, g);
         }
 
-        BlockPos blockPos = new BlockPos(this.client.getCameraEntity().x, this.client.getCameraEntity().getBoundingBox().y1, this.client.getCameraEntity().z);
+        BlockPos blockPos = new BlockPos(this.client.getCameraEntity().x, this.client.getCameraEntity().getBoundingBox().minY, this.client.getCameraEntity().z);
         if (this.client.hasReducedDebugInfo()) {
             return Lists.newArrayList(
                 "Minecraft "
@@ -171,7 +171,7 @@ public class DebugHud extends DrawableHelper {
                 this.client.worldRenderer.getChunksDebugString(),
                 this.client.worldRenderer.getEntitiesDebugString(),
                 "P: " + this.client.particleManager.getDebugString() + ". T: " + this.client.world.getRegularEntityCount(),
-                this.client.world.getDebugString(),
+                this.client.world.getChunkProviderStatus(),
                 "",
                 String.format("Chunk-relative: %d %d %d", blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15)
             );
@@ -219,7 +219,7 @@ public class DebugHud extends DrawableHelper {
             this.client.worldRenderer.getChunksDebugString(),
             this.client.worldRenderer.getEntitiesDebugString(),
             "P: " + this.client.particleManager.getDebugString() + ". T: " + this.client.world.getRegularEntityCount(),
-            this.client.world.getDebugString()
+            this.client.world.getChunkProviderStatus()
         );
         String string8 = this.method_20603();
         if (string8 != null) {
@@ -233,7 +233,7 @@ public class DebugHud extends DrawableHelper {
                 Locale.ROOT,
                 "XYZ: %.3f / %.5f / %.3f",
                 this.client.getCameraEntity().x,
-                this.client.getCameraEntity().getBoundingBox().y1,
+                this.client.getCameraEntity().getBoundingBox().minY,
                 this.client.getCameraEntity().z
             )
         );
@@ -361,7 +361,7 @@ public class DebugHud extends DrawableHelper {
         if (integratedServer != null) {
             ServerWorld serverWorld = integratedServer.getWorld(this.client.world.getDimension().getType());
             if (serverWorld != null) {
-                return serverWorld.getDebugString();
+                return serverWorld.getChunkProviderStatus();
             }
         }
 
@@ -382,7 +382,7 @@ public class DebugHud extends DrawableHelper {
             if (integratedServer != null) {
                 ServerWorld serverWorld = integratedServer.getWorld(this.client.world.dimension.getType());
                 if (serverWorld != null) {
-                    this.chunkFuture = serverWorld.getChunkManager()
+                    this.chunkFuture = serverWorld.method_14178()
                         .getChunkFutureSyncOnMainThread(this.pos.x, this.pos.z, ChunkStatus.FULL, false)
                         .thenApply(either -> either.map(chunk -> (WorldChunk)chunk, unloaded -> null));
                 }
@@ -398,7 +398,7 @@ public class DebugHud extends DrawableHelper {
 
     private WorldChunk getClientChunk() {
         if (this.chunk == null) {
-            this.chunk = this.client.world.getChunk(this.pos.x, this.pos.z);
+            this.chunk = this.client.world.method_8497(this.pos.x, this.pos.z);
         }
 
         return this.chunk;
@@ -414,16 +414,16 @@ public class DebugHud extends DrawableHelper {
             String.format("Mem: % 2d%% %03d/%03dMB", o * 100L / l, method_1838(o), method_1838(l)),
             String.format("Allocated: % 2d%% %03dMB", m * 100L / l, method_1838(m)),
             "",
-            String.format("CPU: %s", GLX.getCpuInfo()),
+            String.format("CPU: %s", class_4494.method_22089()),
             "",
             String.format(
                 "Display: %dx%d (%s)",
                 MinecraftClient.getInstance().window.getFramebufferWidth(),
                 MinecraftClient.getInstance().window.getFramebufferHeight(),
-                GLX.getVendor()
+                class_4494.method_22088()
             ),
-            GLX.getRenderer(),
-            GLX.getOpenGLVersion()
+            class_4494.method_22090(),
+            class_4494.method_22091()
         );
         if (this.client.hasReducedDebugInfo()) {
             return list;
@@ -471,10 +471,10 @@ public class DebugHud extends DrawableHelper {
         return list;
     }
 
-    private String propertyToString(Entry<Property<?>, Comparable<?>> propEntry) {
-        Property<?> property = propEntry.getKey();
-        Comparable<?> comparable = propEntry.getValue();
-        String string = Util.getValueAsString(property, comparable);
+    private String propertyToString(Entry<Property<?>, Comparable<?>> entry) {
+        Property<?> property = entry.getKey();
+        Comparable<?> comparable = entry.getValue();
+        String string = SystemUtil.getValueAsString(property, comparable);
         if (Boolean.TRUE.equals(comparable)) {
             string = Formatting.GREEN + string;
         } else if (Boolean.FALSE.equals(comparable)) {
@@ -484,86 +484,86 @@ public class DebugHud extends DrawableHelper {
         return property.getName() + ": " + string;
     }
 
-    private void drawMetricsData(MetricsData metricsData, int startY, int firstSample, boolean isClient) {
-        GlStateManager.disableDepthTest();
-        int i = metricsData.getStartIndex();
-        int j = metricsData.getCurrentIndex();
+    private void drawMetricsData(MetricsData metricsData, int i, int j, boolean bl) {
+        RenderSystem.disableDepthTest();
+        int k = metricsData.getStartIndex();
+        int l = metricsData.getCurrentIndex();
         long[] ls = metricsData.getSamples();
-        int k = i;
-        int l = startY;
-        int m = Math.max(0, ls.length - firstSample);
-        int n = ls.length - m;
-        k = metricsData.wrapIndex(k + m);
-        long o = 0L;
-        int p = Integer.MAX_VALUE;
-        int q = Integer.MIN_VALUE;
+        int m = k;
+        int n = i;
+        int o = Math.max(0, ls.length - j);
+        int p = ls.length - o;
+        m = metricsData.wrapIndex(m + o);
+        long q = 0L;
+        int r = Integer.MAX_VALUE;
+        int s = Integer.MIN_VALUE;
 
-        for (int r = 0; r < n; r++) {
-            int s = (int)(ls[metricsData.wrapIndex(k + r)] / 1000000L);
-            p = Math.min(p, s);
-            q = Math.max(q, s);
-            o += s;
+        for (int t = 0; t < p; t++) {
+            int u = (int)(ls[metricsData.wrapIndex(m + t)] / 1000000L);
+            r = Math.min(r, u);
+            s = Math.max(s, u);
+            q += u;
         }
 
-        int t = this.client.window.getScaledHeight();
-        fill(startY, t - 60, startY + n, t, -1873784752);
+        int v = this.client.window.getScaledHeight();
+        fill(i, v - 60, i + p, v, -1873784752);
 
-        while (k != j) {
-            int u = metricsData.method_15248(ls[k], isClient ? 30 : 60, isClient ? 60 : 20);
-            int v = isClient ? 100 : 60;
-            int w = this.method_1833(MathHelper.clamp(u, 0, v), 0, v / 2, v);
-            this.vLine(l, t, t - u, w);
-            l++;
-            k = metricsData.wrapIndex(k + 1);
+        while (m != l) {
+            int w = metricsData.method_15248(ls[m], bl ? 30 : 60, bl ? 60 : 20);
+            int x = bl ? 100 : 60;
+            int y = this.method_1833(MathHelper.clamp(w, 0, x), 0, x / 2, x);
+            this.vLine(n, v, v - w, y);
+            n++;
+            m = metricsData.wrapIndex(m + 1);
         }
 
-        if (isClient) {
-            fill(startY + 1, t - 30 + 1, startY + 14, t - 30 + 10, -1873784752);
-            this.fontRenderer.draw("60 FPS", startY + 2, t - 30 + 2, 14737632);
-            this.hLine(startY, startY + n - 1, t - 30, -1);
-            fill(startY + 1, t - 60 + 1, startY + 14, t - 60 + 10, -1873784752);
-            this.fontRenderer.draw("30 FPS", startY + 2, t - 60 + 2, 14737632);
-            this.hLine(startY, startY + n - 1, t - 60, -1);
+        if (bl) {
+            fill(i + 1, v - 30 + 1, i + 14, v - 30 + 10, -1873784752);
+            this.fontRenderer.draw("60 FPS", i + 2, v - 30 + 2, 14737632);
+            this.hLine(i, i + p - 1, v - 30, -1);
+            fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
+            this.fontRenderer.draw("30 FPS", i + 2, v - 60 + 2, 14737632);
+            this.hLine(i, i + p - 1, v - 60, -1);
         } else {
-            fill(startY + 1, t - 60 + 1, startY + 14, t - 60 + 10, -1873784752);
-            this.fontRenderer.draw("20 TPS", startY + 2, t - 60 + 2, 14737632);
-            this.hLine(startY, startY + n - 1, t - 60, -1);
+            fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
+            this.fontRenderer.draw("20 TPS", i + 2, v - 60 + 2, 14737632);
+            this.hLine(i, i + p - 1, v - 60, -1);
         }
 
-        this.hLine(startY, startY + n - 1, t - 1, -1);
-        this.vLine(startY, t - 60, t, -1);
-        this.vLine(startY + n - 1, t - 60, t, -1);
-        if (isClient && this.client.options.maxFps > 0 && this.client.options.maxFps <= 250) {
-            this.hLine(startY, startY + n - 1, t - 1 - (int)(1800.0 / this.client.options.maxFps), -16711681);
+        this.hLine(i, i + p - 1, v - 1, -1);
+        this.vLine(i, v - 60, v, -1);
+        this.vLine(i + p - 1, v - 60, v, -1);
+        if (bl && this.client.options.maxFps > 0 && this.client.options.maxFps <= 250) {
+            this.hLine(i, i + p - 1, v - 1 - (int)(1800.0 / this.client.options.maxFps), -16711681);
         }
 
-        String string = p + " ms min";
-        String string2 = o / n + " ms avg";
-        String string3 = q + " ms max";
-        this.fontRenderer.drawWithShadow(string, startY + 2, t - 60 - 9, 14737632);
-        this.fontRenderer.drawWithShadow(string2, startY + n / 2 - this.fontRenderer.getStringWidth(string2) / 2, t - 60 - 9, 14737632);
-        this.fontRenderer.drawWithShadow(string3, startY + n - this.fontRenderer.getStringWidth(string3), t - 60 - 9, 14737632);
-        GlStateManager.enableDepthTest();
+        String string = r + " ms min";
+        String string2 = q / p + " ms avg";
+        String string3 = s + " ms max";
+        this.fontRenderer.drawWithShadow(string, i + 2, v - 60 - 9, 14737632);
+        this.fontRenderer.drawWithShadow(string2, i + p / 2 - this.fontRenderer.getStringWidth(string2) / 2, v - 60 - 9, 14737632);
+        this.fontRenderer.drawWithShadow(string3, i + p - this.fontRenderer.getStringWidth(string3), v - 60 - 9, 14737632);
+        RenderSystem.enableDepthTest();
     }
 
     private int method_1833(int i, int j, int k, int l) {
         return i < k ? this.interpolateColor(-16711936, -256, (float)i / k) : this.interpolateColor(-256, -65536, (float)(i - k) / (l - k));
     }
 
-    private int interpolateColor(int color1, int color2, float dt) {
-        int i = color1 >> 24 & 0xFF;
-        int j = color1 >> 16 & 0xFF;
-        int k = color1 >> 8 & 0xFF;
-        int l = color1 & 0xFF;
-        int m = color2 >> 24 & 0xFF;
-        int n = color2 >> 16 & 0xFF;
-        int o = color2 >> 8 & 0xFF;
-        int p = color2 & 0xFF;
-        int q = MathHelper.clamp((int)MathHelper.lerp(dt, i, m), 0, 255);
-        int r = MathHelper.clamp((int)MathHelper.lerp(dt, j, n), 0, 255);
-        int s = MathHelper.clamp((int)MathHelper.lerp(dt, k, o), 0, 255);
-        int t = MathHelper.clamp((int)MathHelper.lerp(dt, l, p), 0, 255);
-        return q << 24 | r << 16 | s << 8 | t;
+    private int interpolateColor(int i, int j, float f) {
+        int k = i >> 24 & 0xFF;
+        int l = i >> 16 & 0xFF;
+        int m = i >> 8 & 0xFF;
+        int n = i & 0xFF;
+        int o = j >> 24 & 0xFF;
+        int p = j >> 16 & 0xFF;
+        int q = j >> 8 & 0xFF;
+        int r = j & 0xFF;
+        int s = MathHelper.clamp((int)MathHelper.lerp(f, k, o), 0, 255);
+        int t = MathHelper.clamp((int)MathHelper.lerp(f, l, p), 0, 255);
+        int u = MathHelper.clamp((int)MathHelper.lerp(f, m, q), 0, 255);
+        int v = MathHelper.clamp((int)MathHelper.lerp(f, n, r), 0, 255);
+        return s << 24 | t << 16 | u << 8 | v;
     }
 
     private static long method_1838(long l) {

@@ -1,7 +1,6 @@
 package net.minecraft.client.render;
 
-import com.mojang.blaze3d.platform.GLX;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -23,9 +22,9 @@ public class LightmapTextureManager implements AutoCloseable {
     private final GameRenderer worldRenderer;
     private final MinecraftClient client;
 
-    public LightmapTextureManager(GameRenderer worldRenderer) {
-        this.worldRenderer = worldRenderer;
-        this.client = worldRenderer.getClient();
+    public LightmapTextureManager(GameRenderer gameRenderer) {
+        this.worldRenderer = gameRenderer;
+        this.client = gameRenderer.getClient();
         this.texture = new NativeImageBackedTexture(16, 16, false);
         this.textureIdentifier = this.client.getTextureManager().registerDynamicTexture("light_map", this.texture);
         this.image = this.texture.getImage();
@@ -44,96 +43,92 @@ public class LightmapTextureManager implements AutoCloseable {
     }
 
     public void disable() {
-        GlStateManager.activeTexture(GLX.GL_TEXTURE1);
-        GlStateManager.disableTexture();
-        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
+        RenderSystem.activeTexture(33985);
+        RenderSystem.disableTexture();
+        RenderSystem.activeTexture(33984);
     }
 
     public void enable() {
-        GlStateManager.activeTexture(GLX.GL_TEXTURE1);
-        GlStateManager.matrixMode(5890);
-        GlStateManager.loadIdentity();
+        RenderSystem.activeTexture(33985);
+        RenderSystem.matrixMode(5890);
+        RenderSystem.loadIdentity();
         float f = 0.00390625F;
-        GlStateManager.scalef(0.00390625F, 0.00390625F, 0.00390625F);
-        GlStateManager.translatef(8.0F, 8.0F, 8.0F);
-        GlStateManager.matrixMode(5888);
+        RenderSystem.scalef(0.00390625F, 0.00390625F, 0.00390625F);
+        RenderSystem.translatef(8.0F, 8.0F, 8.0F);
+        RenderSystem.matrixMode(5888);
         this.client.getTextureManager().bindTexture(this.textureIdentifier);
-        GlStateManager.texParameter(3553, 10241, 9729);
-        GlStateManager.texParameter(3553, 10240, 9729);
-        GlStateManager.texParameter(3553, 10242, 10496);
-        GlStateManager.texParameter(3553, 10243, 10496);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.enableTexture();
-        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
+        RenderSystem.texParameter(3553, 10241, 9729);
+        RenderSystem.texParameter(3553, 10240, 9729);
+        RenderSystem.texParameter(3553, 10242, 10496);
+        RenderSystem.texParameter(3553, 10243, 10496);
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.enableTexture();
+        RenderSystem.activeTexture(33984);
     }
 
-    public void update(float delta) {
+    public void update(float f) {
         if (this.isDirty) {
             this.client.getProfiler().push("lightTex");
             World world = this.client.world;
             if (world != null) {
-                float f = world.getAmbientLight(1.0F);
-                float g = f * 0.95F + 0.05F;
-                float h = this.client.player.method_3140();
-                float i;
+                float g = world.getAmbientLight(1.0F);
+                float h = g * 0.95F + 0.05F;
+                float i = this.client.player.method_3140();
+                float j;
                 if (this.client.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-                    i = this.worldRenderer.getNightVisionStrength(this.client.player, delta);
-                } else if (h > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
-                    i = h;
+                    j = this.worldRenderer.getNightVisionStrength(this.client.player, f);
+                } else if (i > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
+                    j = i;
                 } else {
-                    i = 0.0F;
+                    j = 0.0F;
                 }
 
-                for (int l = 0; l < 16; l++) {
-                    for (int m = 0; m < 16; m++) {
-                        float n = world.dimension.getLightLevelToBrightness()[l] * g;
-                        float o = world.dimension.getLightLevelToBrightness()[m] * (this.prevFlicker * 0.1F + 1.5F);
+                for (int m = 0; m < 16; m++) {
+                    for (int n = 0; n < 16; n++) {
+                        float o = world.dimension.getLightLevelToBrightness()[m] * h;
+                        float p = world.dimension.getLightLevelToBrightness()[n] * (this.prevFlicker * 0.1F + 1.5F);
                         if (world.getTicksSinceLightning() > 0) {
-                            n = world.dimension.getLightLevelToBrightness()[l];
+                            o = world.dimension.getLightLevelToBrightness()[m];
                         }
 
-                        float p = n * (f * 0.65F + 0.35F);
-                        float q = n * (f * 0.65F + 0.35F);
-                        float r = n;
+                        float q = o * (g * 0.65F + 0.35F);
+                        float r = o * (g * 0.65F + 0.35F);
                         float s = o;
-                        float t = o * ((o * 0.6F + 0.4F) * 0.6F + 0.4F);
-                        float u = o * (o * o * 0.6F + 0.4F);
-                        float v = p + s;
+                        float t = p;
+                        float u = p * ((p * 0.6F + 0.4F) * 0.6F + 0.4F);
+                        float v = p * (p * p * 0.6F + 0.4F);
                         float w = q + t;
                         float x = r + u;
-                        v = v * 0.96F + 0.03F;
+                        float y = s + v;
                         w = w * 0.96F + 0.03F;
                         x = x * 0.96F + 0.03F;
-                        if (this.worldRenderer.getSkyDarkness(delta) > 0.0F) {
-                            float y = this.worldRenderer.getSkyDarkness(delta);
-                            v = v * (1.0F - y) + v * 0.7F * y;
-                            w = w * (1.0F - y) + w * 0.6F * y;
-                            x = x * (1.0F - y) + x * 0.6F * y;
+                        y = y * 0.96F + 0.03F;
+                        if (this.worldRenderer.getSkyDarkness(f) > 0.0F) {
+                            float z = this.worldRenderer.getSkyDarkness(f);
+                            w = w * (1.0F - z) + w * 0.7F * z;
+                            x = x * (1.0F - z) + x * 0.6F * z;
+                            y = y * (1.0F - z) + y * 0.6F * z;
                         }
 
                         if (world.dimension.getType() == DimensionType.THE_END) {
-                            v = 0.22F + s * 0.75F;
-                            w = 0.28F + t * 0.75F;
-                            x = 0.25F + u * 0.75F;
+                            w = 0.22F + t * 0.75F;
+                            x = 0.28F + u * 0.75F;
+                            y = 0.25F + v * 0.75F;
                         }
 
-                        if (i > 0.0F) {
-                            float z = 1.0F / v;
-                            if (z > 1.0F / w) {
-                                z = 1.0F / w;
+                        if (j > 0.0F) {
+                            float ab = 1.0F / w;
+                            if (ab > 1.0F / x) {
+                                ab = 1.0F / x;
                             }
 
-                            if (z > 1.0F / x) {
-                                z = 1.0F / x;
+                            if (ab > 1.0F / y) {
+                                ab = 1.0F / y;
                             }
 
-                            v = v * (1.0F - i) + v * z * i;
-                            w = w * (1.0F - i) + w * z * i;
-                            x = x * (1.0F - i) + x * z * i;
-                        }
-
-                        if (v > 1.0F) {
-                            v = 1.0F;
+                            w = w * (1.0F - j) + w * ab * j;
+                            x = x * (1.0F - j) + x * ab * j;
+                            y = y * (1.0F - j) + y * ab * j;
                         }
 
                         if (w > 1.0F) {
@@ -144,23 +139,23 @@ public class LightmapTextureManager implements AutoCloseable {
                             x = 1.0F;
                         }
 
-                        float ab = (float)this.client.options.gamma;
-                        float bb = 1.0F - v;
+                        if (y > 1.0F) {
+                            y = 1.0F;
+                        }
+
+                        float bb = (float)this.client.options.gamma;
                         float cb = 1.0F - w;
                         float db = 1.0F - x;
-                        bb = 1.0F - bb * bb * bb * bb;
+                        float eb = 1.0F - y;
                         cb = 1.0F - cb * cb * cb * cb;
                         db = 1.0F - db * db * db * db;
-                        v = v * (1.0F - ab) + bb * ab;
-                        w = w * (1.0F - ab) + cb * ab;
-                        x = x * (1.0F - ab) + db * ab;
-                        v = v * 0.96F + 0.03F;
+                        eb = 1.0F - eb * eb * eb * eb;
+                        w = w * (1.0F - bb) + cb * bb;
+                        x = x * (1.0F - bb) + db * bb;
+                        y = y * (1.0F - bb) + eb * bb;
                         w = w * 0.96F + 0.03F;
                         x = x * 0.96F + 0.03F;
-                        if (v > 1.0F) {
-                            v = 1.0F;
-                        }
-
+                        y = y * 0.96F + 0.03F;
                         if (w > 1.0F) {
                             w = 1.0F;
                         }
@@ -169,8 +164,8 @@ public class LightmapTextureManager implements AutoCloseable {
                             x = 1.0F;
                         }
 
-                        if (v < 0.0F) {
-                            v = 0.0F;
+                        if (y > 1.0F) {
+                            y = 1.0F;
                         }
 
                         if (w < 0.0F) {
@@ -181,11 +176,15 @@ public class LightmapTextureManager implements AutoCloseable {
                             x = 0.0F;
                         }
 
-                        int eb = 255;
-                        int fb = (int)(v * 255.0F);
+                        if (y < 0.0F) {
+                            y = 0.0F;
+                        }
+
+                        int fb = 255;
                         int gb = (int)(w * 255.0F);
                         int hb = (int)(x * 255.0F);
-                        this.image.setPixelRgba(m, l, 0xFF000000 | hb << 16 | gb << 8 | fb);
+                        int ib = (int)(y * 255.0F);
+                        this.image.setPixelRGBA(n, m, 0xFF000000 | ib << 16 | hb << 8 | gb);
                     }
                 }
 

@@ -14,20 +14,20 @@ public enum ResourcePackCompatibility {
     private final Text notification;
     private final Text confirmMessage;
 
-    ResourcePackCompatibility(String translationSuffix) {
-        this.notification = new TranslatableText("resourcePack.incompatible." + translationSuffix);
-        this.confirmMessage = new TranslatableText("resourcePack.incompatible.confirm." + translationSuffix);
+    ResourcePackCompatibility(String string) {
+        this.notification = new TranslatableText("resourcePack.incompatible." + string);
+        this.confirmMessage = new TranslatableText("resourcePack.incompatible.confirm." + string);
     }
 
     public boolean isCompatible() {
         return this == COMPATIBLE;
     }
 
-    public static ResourcePackCompatibility from(int packVersion) {
-        if (packVersion < SharedConstants.getGameVersion().getPackVersion()) {
+    public static ResourcePackCompatibility from(int i) {
+        if (i < SharedConstants.getGameVersion().getPackVersion()) {
             return TOO_OLD;
         } else {
-            return packVersion > SharedConstants.getGameVersion().getPackVersion() ? TOO_NEW : COMPATIBLE;
+            return i > SharedConstants.getGameVersion().getPackVersion() ? TOO_NEW : COMPATIBLE;
         }
     }
 

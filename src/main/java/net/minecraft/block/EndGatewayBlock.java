@@ -17,30 +17,30 @@ public class EndGatewayBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockView view) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new EndGatewayBlockEntity();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-        BlockEntity blockEntity = world.getBlockEntity(pos);
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof EndGatewayBlockEntity) {
             int i = ((EndGatewayBlockEntity)blockEntity).getDrawnSidesCount();
 
             for (int j = 0; j < i; j++) {
-                double d = pos.getX() + random.nextFloat();
-                double e = pos.getY() + random.nextFloat();
-                double f = pos.getZ() + random.nextFloat();
+                double d = blockPos.getX() + random.nextFloat();
+                double e = blockPos.getY() + random.nextFloat();
+                double f = blockPos.getZ() + random.nextFloat();
                 double g = (random.nextFloat() - 0.5) * 0.5;
                 double h = (random.nextFloat() - 0.5) * 0.5;
                 double k = (random.nextFloat() - 0.5) * 0.5;
                 int l = random.nextInt(2) * 2 - 1;
                 if (random.nextBoolean()) {
-                    f = pos.getZ() + 0.5 + 0.25 * l;
+                    f = blockPos.getZ() + 0.5 + 0.25 * l;
                     k = random.nextFloat() * 2.0F * l;
                 } else {
-                    d = pos.getX() + 0.5 + 0.25 * l;
+                    d = blockPos.getX() + 0.5 + 0.25 * l;
                     g = random.nextFloat() * 2.0F * l;
                 }
 
@@ -51,7 +51,7 @@ public class EndGatewayBlock extends BlockWithEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public ItemStack getPickStack(BlockView world, BlockPos pos, BlockState state) {
+    public ItemStack getPickStack(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;
     }
 }

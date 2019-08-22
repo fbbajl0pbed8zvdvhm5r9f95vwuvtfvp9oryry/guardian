@@ -25,7 +25,7 @@ public class LowercaseEnumTypeAdapterFactory implements TypeAdapterFactory {
         final Map<String, T> map = Maps.newHashMap();
 
         for (T object : class_.getEnumConstants()) {
-            map.put(this.getKey(object), object);
+            map.put(this.toString(object), object);
         }
 
         return new TypeAdapter<T>() {
@@ -34,7 +34,7 @@ public class LowercaseEnumTypeAdapterFactory implements TypeAdapterFactory {
                 if (object == null) {
                     jsonWriter.nullValue();
                 } else {
-                    jsonWriter.value(LowercaseEnumTypeAdapterFactory.this.getKey(object));
+                    jsonWriter.value(LowercaseEnumTypeAdapterFactory.this.toString(object));
                 }
             }
 
@@ -51,8 +51,8 @@ public class LowercaseEnumTypeAdapterFactory implements TypeAdapterFactory {
         };
     }
 
-    private String getKey(Object o) {
-        return o instanceof Enum ? ((Enum)o).name().toLowerCase(Locale.ROOT) : o.toString().toLowerCase(Locale.ROOT);
+    private String toString(Object object) {
+        return object instanceof Enum ? ((Enum)object).name().toLowerCase(Locale.ROOT) : object.toString().toLowerCase(Locale.ROOT);
     }
 }
 

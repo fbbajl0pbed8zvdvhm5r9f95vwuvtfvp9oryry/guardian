@@ -38,8 +38,8 @@ public class RealmsVertexFormatElement {
     }
 
     @Override
-    public boolean equals(Object o) {
-        return this.v.equals(o);
+    public boolean equals(Object object) {
+        return this.v.equals(object);
     }
 
     @Override

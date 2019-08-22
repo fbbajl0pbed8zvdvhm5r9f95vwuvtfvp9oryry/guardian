@@ -10,8 +10,8 @@ public enum StructureBlockMode implements StringIdentifiable {
 
     private final String name;
 
-    StructureBlockMode(String name) {
-        this.name = name;
+    StructureBlockMode(String string) {
+        this.name = string;
     }
 
     @Override

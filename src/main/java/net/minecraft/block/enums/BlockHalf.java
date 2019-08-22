@@ -8,8 +8,8 @@ public enum BlockHalf implements StringIdentifiable {
 
     private final String name;
 
-    BlockHalf(String name) {
-        this.name = name;
+    BlockHalf(String string) {
+        this.name = string;
     }
 
     @Override

@@ -14,24 +14,24 @@ public class AnimatedParticle extends SpriteBillboardParticle {
     private float targetColorBlue;
     private boolean changesColor;
 
-    protected AnimatedParticle(World world, double x, double y, double z, SpriteProvider spriteProvider, float upwardsAcceleration) {
-        super(world, x, y, z);
+    protected AnimatedParticle(World world, double d, double e, double f, SpriteProvider spriteProvider, float g) {
+        super(world, d, e, f);
         this.spriteProvider = spriteProvider;
-        this.upwardsAcceleration = upwardsAcceleration;
+        this.upwardsAcceleration = g;
     }
 
-    public void setColor(int rgbHex) {
-        float f = ((rgbHex & 0xFF0000) >> 16) / 255.0F;
-        float g = ((rgbHex & 0xFF00) >> 8) / 255.0F;
-        float h = ((rgbHex & 0xFF) >> 0) / 255.0F;
-        float i = 1.0F;
+    public void setColor(int i) {
+        float f = ((i & 0xFF0000) >> 16) / 255.0F;
+        float g = ((i & 0xFF00) >> 8) / 255.0F;
+        float h = ((i & 0xFF) >> 0) / 255.0F;
+        float j = 1.0F;
         this.setColor(f * 1.0F, g * 1.0F, h * 1.0F);
     }
 
-    public void setTargetColor(int rgbHex) {
-        this.targetColorRed = ((rgbHex & 0xFF0000) >> 16) / 255.0F;
-        this.targetColorGreen = ((rgbHex & 0xFF00) >> 8) / 255.0F;
-        this.targetColorBlue = ((rgbHex & 0xFF) >> 0) / 255.0F;
+    public void setTargetColor(int i) {
+        this.targetColorRed = ((i & 0xFF0000) >> 16) / 255.0F;
+        this.targetColorGreen = ((i & 0xFF00) >> 8) / 255.0F;
+        this.targetColorBlue = ((i & 0xFF) >> 0) / 255.0F;
         this.changesColor = true;
     }
 
@@ -71,12 +71,12 @@ public class AnimatedParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public int getColorMultiplier(float tint) {
+    public int getColorMultiplier(float f) {
         return 15728880;
     }
 
-    protected void setResistance(float resistance) {
-        this.resistance = resistance;
+    protected void setResistance(float f) {
+        this.resistance = f;
     }
 }
 

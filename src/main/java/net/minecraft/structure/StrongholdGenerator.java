@@ -4,8 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.class_3421$class_3427;
-import net.minecraft.class_3421$class_3466;
 import net.minecraft.block.AbstractButtonBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -22,39 +20,39 @@ import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.enums.SlabType;
 import net.minecraft.entity.EntityType;
-import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.world.IWorld;
+import net.minecraft.world.loot.LootTables;
 
 public class StrongholdGenerator {
-    private static final class_3421$class_3427[] field_15265 = new class_3421$class_3427[]{
-        new class_3421$class_3427(StrongholdGenerator.Corridor.class, 40, 0),
-        new class_3421$class_3427(StrongholdGenerator.PrisonHall.class, 5, 5),
-        new class_3421$class_3427(StrongholdGenerator.LeftTurn.class, 20, 0),
-        new class_3421$class_3427(StrongholdGenerator.RightTurn.class, 20, 0),
-        new class_3421$class_3427(StrongholdGenerator.SquareRoom.class, 10, 6),
-        new class_3421$class_3427(StrongholdGenerator.Stairs.class, 5, 5),
-        new class_3421$class_3427(StrongholdGenerator.SpiralStaircase.class, 5, 5),
-        new class_3421$class_3427(StrongholdGenerator.FiveWayCrossing.class, 5, 4),
-        new class_3421$class_3427(StrongholdGenerator.ChestCorridor.class, 5, 4),
-        new class_3421$class_3427(StrongholdGenerator.Library.class, 10, 2) {
+    private static final StrongholdGenerator.class_3427[] field_15265 = new StrongholdGenerator.class_3427[]{
+        new StrongholdGenerator.class_3427(StrongholdGenerator.Corridor.class, 40, 0),
+        new StrongholdGenerator.class_3427(StrongholdGenerator.PrisonHall.class, 5, 5),
+        new StrongholdGenerator.class_3427(StrongholdGenerator.LeftTurn.class, 20, 0),
+        new StrongholdGenerator.class_3427(StrongholdGenerator.RightTurn.class, 20, 0),
+        new StrongholdGenerator.class_3427(StrongholdGenerator.SquareRoom.class, 10, 6),
+        new StrongholdGenerator.class_3427(StrongholdGenerator.Stairs.class, 5, 5),
+        new StrongholdGenerator.class_3427(StrongholdGenerator.SpiralStaircase.class, 5, 5),
+        new StrongholdGenerator.class_3427(StrongholdGenerator.FiveWayCrossing.class, 5, 4),
+        new StrongholdGenerator.class_3427(StrongholdGenerator.ChestCorridor.class, 5, 4),
+        new StrongholdGenerator.class_3427(StrongholdGenerator.Library.class, 10, 2) {
             @Override
             public boolean method_14862(int i) {
                 return super.method_14862(i) && i > 4;
             }
         },
-        new class_3421$class_3427(StrongholdGenerator.PortalRoom.class, 20, 1) {
+        new StrongholdGenerator.class_3427(StrongholdGenerator.PortalRoom.class, 20, 1) {
             @Override
             public boolean method_14862(int i) {
                 return super.method_14862(i) && i > 5;
             }
         }
     };
-    private static List<class_3421$class_3427> field_15267;
+    private static List<StrongholdGenerator.class_3427> field_15267;
     private static Class<? extends StrongholdGenerator.Piece> field_15266;
     private static int field_15264;
     private static final StrongholdGenerator.StoneBrickRandomizer field_15263 = new StrongholdGenerator.StoneBrickRandomizer();
@@ -62,7 +60,7 @@ public class StrongholdGenerator {
     public static void method_14855() {
         field_15267 = Lists.newArrayList();
 
-        for (class_3421$class_3427 lvt3 : field_15265) {
+        for (StrongholdGenerator.class_3427 lvt3 : field_15265) {
             lvt3.field_15277 = 0;
             field_15267.add(lvt3);
         }
@@ -74,7 +72,7 @@ public class StrongholdGenerator {
         boolean bl = false;
         field_15264 = 0;
 
-        for (class_3421$class_3427 lvt2 : field_15267) {
+        for (StrongholdGenerator.class_3427 lvt2 : field_15267) {
             if (lvt2.field_15275 > 0 && lvt2.field_15277 < lvt2.field_15275) {
                 bl = true;
             }
@@ -137,7 +135,7 @@ public class StrongholdGenerator {
             m++;
             int n = random.nextInt(field_15264);
 
-            for (class_3421$class_3427 lvt11 : field_15267) {
+            for (StrongholdGenerator.class_3427 lvt11 : field_15267) {
                 n -= lvt11.field_15278;
                 if (n < 0) {
                     if (!lvt11.method_14862(l) || lvt11 == start.field_15284) {
@@ -158,8 +156,10 @@ public class StrongholdGenerator {
             }
         }
 
-        BlockBox blockBox = StrongholdGenerator.SmallCorridor.method_14857(list, random, i, j, k, direction);
-        return blockBox != null && blockBox.minY > 1 ? new StrongholdGenerator.SmallCorridor(l, blockBox, direction) : null;
+        MutableIntBoundingBox mutableIntBoundingBox = StrongholdGenerator.SmallCorridor.method_14857(list, random, i, j, k, direction);
+        return mutableIntBoundingBox != null && mutableIntBoundingBox.minY > 1
+            ? new StrongholdGenerator.SmallCorridor(l, mutableIntBoundingBox, direction)
+            : null;
     }
 
     private static StructurePiece method_14854(
@@ -185,22 +185,22 @@ public class StrongholdGenerator {
     public static class ChestCorridor extends StrongholdGenerator.Piece {
         private boolean chestGenerated;
 
-        public ChestCorridor(int i, Random random, BlockBox blockBox, Direction direction) {
-            super(StructurePieceType.STRONGHOLD_CHEST_CORRIDOR, i);
+        public ChestCorridor(int i, Random random, MutableIntBoundingBox mutableIntBoundingBox, Direction direction) {
+            super(StructurePieceType.SHCC, i);
             this.setOrientation(direction);
             this.entryDoor = this.getRandomEntrance(random);
-            this.boundingBox = blockBox;
+            this.boundingBox = mutableIntBoundingBox;
         }
 
         public ChestCorridor(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_CHEST_CORRIDOR, compoundTag);
+            super(StructurePieceType.SHCC, compoundTag);
             this.chestGenerated = compoundTag.getBoolean("Chest");
         }
 
         @Override
-        protected void toNbt(CompoundTag tag) {
-            super.toNbt(tag);
-            tag.putBoolean("Chest", this.chestGenerated);
+        protected void toNbt(CompoundTag compoundTag) {
+            super.toNbt(compoundTag);
+            compoundTag.putBoolean("Chest", this.chestGenerated);
         }
 
         @Override
@@ -209,30 +209,33 @@ public class StrongholdGenerator {
         }
 
         public static StrongholdGenerator.ChestCorridor method_14856(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
-            BlockBox blockBox = BlockBox.rotated(i, j, k, -1, -1, 0, 5, 5, 7, direction);
-            return method_14871(blockBox) && StructurePiece.method_14932(list, blockBox) == null
-                ? new StrongholdGenerator.ChestCorridor(l, random, blockBox, direction)
+            MutableIntBoundingBox mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -1, -1, 0, 5, 5, 7, direction);
+            return method_14871(mutableIntBoundingBox) && StructurePiece.method_14932(list, mutableIntBoundingBox) == null
+                ? new StrongholdGenerator.ChestCorridor(l, random, mutableIntBoundingBox, direction)
                 : null;
         }
 
         @Override
-        public boolean generate(IWorld world, Random random, BlockBox boundingBox, ChunkPos pos) {
-            this.fillWithOutline(world, boundingBox, 0, 0, 0, 4, 4, 6, true, random, StrongholdGenerator.field_15263);
-            this.generateEntrance(world, random, boundingBox, this.entryDoor, 1, 1, 0);
-            this.generateEntrance(world, random, boundingBox, StrongholdGenerator.Piece.EntranceType.OPENING, 1, 1, 6);
-            this.fillWithOutline(world, boundingBox, 3, 1, 2, 3, 1, 4, Blocks.STONE_BRICKS.getDefaultState(), Blocks.STONE_BRICKS.getDefaultState(), false);
-            this.addBlock(world, Blocks.STONE_BRICK_SLAB.getDefaultState(), 3, 1, 1, boundingBox);
-            this.addBlock(world, Blocks.STONE_BRICK_SLAB.getDefaultState(), 3, 1, 5, boundingBox);
-            this.addBlock(world, Blocks.STONE_BRICK_SLAB.getDefaultState(), 3, 2, 2, boundingBox);
-            this.addBlock(world, Blocks.STONE_BRICK_SLAB.getDefaultState(), 3, 2, 4, boundingBox);
+        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 4, 6, true, random, StrongholdGenerator.field_15263);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, this.entryDoor, 1, 1, 0);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, StrongholdGenerator.Piece.EntranceType.OPENING, 1, 1, 6);
+            this.fillWithOutline(
+                iWorld, mutableIntBoundingBox, 3, 1, 2, 3, 1, 4, Blocks.STONE_BRICKS.getDefaultState(), Blocks.STONE_BRICKS.getDefaultState(), false
+            );
+            this.addBlock(iWorld, Blocks.STONE_BRICK_SLAB.getDefaultState(), 3, 1, 1, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.STONE_BRICK_SLAB.getDefaultState(), 3, 1, 5, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.STONE_BRICK_SLAB.getDefaultState(), 3, 2, 2, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.STONE_BRICK_SLAB.getDefaultState(), 3, 2, 4, mutableIntBoundingBox);
 
             for (int i = 2; i <= 4; i++) {
-                this.addBlock(world, Blocks.STONE_BRICK_SLAB.getDefaultState(), 2, 1, i, boundingBox);
+                this.addBlock(iWorld, Blocks.STONE_BRICK_SLAB.getDefaultState(), 2, 1, i, mutableIntBoundingBox);
             }
 
-            if (!this.chestGenerated && boundingBox.contains(new BlockPos(this.applyXTransform(3, 3), this.applyYTransform(2), this.applyZTransform(3, 3)))) {
+            if (!this.chestGenerated
+                && mutableIntBoundingBox.contains(new BlockPos(this.applyXTransform(3, 3), this.applyYTransform(2), this.applyZTransform(3, 3)))) {
                 this.chestGenerated = true;
-                this.addChest(world, boundingBox, random, 3, 2, 3, LootTables.STRONGHOLD_CORRIDOR_CHEST);
+                this.addChest(iWorld, mutableIntBoundingBox, random, 3, 2, 3, LootTables.STRONGHOLD_CORRIDOR_CHEST);
             }
 
             return true;
@@ -243,26 +246,26 @@ public class StrongholdGenerator {
         private final boolean leftExitExists;
         private final boolean rightExitExixts;
 
-        public Corridor(int i, Random random, BlockBox blockBox, Direction direction) {
-            super(StructurePieceType.STRONGHOLD_CORRIDOR, i);
+        public Corridor(int i, Random random, MutableIntBoundingBox mutableIntBoundingBox, Direction direction) {
+            super(StructurePieceType.SHS, i);
             this.setOrientation(direction);
             this.entryDoor = this.getRandomEntrance(random);
-            this.boundingBox = blockBox;
+            this.boundingBox = mutableIntBoundingBox;
             this.leftExitExists = random.nextInt(2) == 0;
             this.rightExitExixts = random.nextInt(2) == 0;
         }
 
         public Corridor(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_CORRIDOR, compoundTag);
+            super(StructurePieceType.SHS, compoundTag);
             this.leftExitExists = compoundTag.getBoolean("Left");
             this.rightExitExixts = compoundTag.getBoolean("Right");
         }
 
         @Override
-        protected void toNbt(CompoundTag tag) {
-            super.toNbt(tag);
-            tag.putBoolean("Left", this.leftExitExists);
-            tag.putBoolean("Right", this.rightExitExixts);
+        protected void toNbt(CompoundTag compoundTag) {
+            super.toNbt(compoundTag);
+            compoundTag.putBoolean("Left", this.leftExitExists);
+            compoundTag.putBoolean("Right", this.rightExitExixts);
         }
 
         @Override
@@ -278,29 +281,29 @@ public class StrongholdGenerator {
         }
 
         public static StrongholdGenerator.Corridor method_14867(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
-            BlockBox blockBox = BlockBox.rotated(i, j, k, -1, -1, 0, 5, 5, 7, direction);
-            return method_14871(blockBox) && StructurePiece.method_14932(list, blockBox) == null
-                ? new StrongholdGenerator.Corridor(l, random, blockBox, direction)
+            MutableIntBoundingBox mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -1, -1, 0, 5, 5, 7, direction);
+            return method_14871(mutableIntBoundingBox) && StructurePiece.method_14932(list, mutableIntBoundingBox) == null
+                ? new StrongholdGenerator.Corridor(l, random, mutableIntBoundingBox, direction)
                 : null;
         }
 
         @Override
-        public boolean generate(IWorld world, Random random, BlockBox boundingBox, ChunkPos pos) {
-            this.fillWithOutline(world, boundingBox, 0, 0, 0, 4, 4, 6, true, random, StrongholdGenerator.field_15263);
-            this.generateEntrance(world, random, boundingBox, this.entryDoor, 1, 1, 0);
-            this.generateEntrance(world, random, boundingBox, StrongholdGenerator.Piece.EntranceType.OPENING, 1, 1, 6);
+        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 4, 6, true, random, StrongholdGenerator.field_15263);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, this.entryDoor, 1, 1, 0);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, StrongholdGenerator.Piece.EntranceType.OPENING, 1, 1, 6);
             BlockState blockState = Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.EAST);
             BlockState blockState2 = Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.WEST);
-            this.addBlockWithRandomThreshold(world, boundingBox, random, 0.1F, 1, 2, 1, blockState);
-            this.addBlockWithRandomThreshold(world, boundingBox, random, 0.1F, 3, 2, 1, blockState2);
-            this.addBlockWithRandomThreshold(world, boundingBox, random, 0.1F, 1, 2, 5, blockState);
-            this.addBlockWithRandomThreshold(world, boundingBox, random, 0.1F, 3, 2, 5, blockState2);
+            this.addBlockWithRandomThreshold(iWorld, mutableIntBoundingBox, random, 0.1F, 1, 2, 1, blockState);
+            this.addBlockWithRandomThreshold(iWorld, mutableIntBoundingBox, random, 0.1F, 3, 2, 1, blockState2);
+            this.addBlockWithRandomThreshold(iWorld, mutableIntBoundingBox, random, 0.1F, 1, 2, 5, blockState);
+            this.addBlockWithRandomThreshold(iWorld, mutableIntBoundingBox, random, 0.1F, 3, 2, 5, blockState2);
             if (this.leftExitExists) {
-                this.fillWithOutline(world, boundingBox, 0, 1, 2, 0, 3, 4, AIR, AIR, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 1, 2, 0, 3, 4, AIR, AIR, false);
             }
 
             if (this.rightExitExixts) {
-                this.fillWithOutline(world, boundingBox, 4, 1, 2, 4, 3, 4, AIR, AIR, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 1, 2, 4, 3, 4, AIR, AIR, false);
             }
 
             return true;
@@ -313,11 +316,11 @@ public class StrongholdGenerator {
         private final boolean lowerRightExists;
         private final boolean upperRightExists;
 
-        public FiveWayCrossing(int i, Random random, BlockBox blockBox, Direction direction) {
-            super(StructurePieceType.STRONGHOLD_FIVE_WAY_CROSSING, i);
+        public FiveWayCrossing(int i, Random random, MutableIntBoundingBox mutableIntBoundingBox, Direction direction) {
+            super(StructurePieceType.SH5C, i);
             this.setOrientation(direction);
             this.entryDoor = this.getRandomEntrance(random);
-            this.boundingBox = blockBox;
+            this.boundingBox = mutableIntBoundingBox;
             this.lowerLeftExists = random.nextBoolean();
             this.upperLeftExists = random.nextBoolean();
             this.lowerRightExists = random.nextBoolean();
@@ -325,7 +328,7 @@ public class StrongholdGenerator {
         }
 
         public FiveWayCrossing(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_FIVE_WAY_CROSSING, compoundTag);
+            super(StructurePieceType.SH5C, compoundTag);
             this.lowerLeftExists = compoundTag.getBoolean("leftLow");
             this.upperLeftExists = compoundTag.getBoolean("leftHigh");
             this.lowerRightExists = compoundTag.getBoolean("rightLow");
@@ -333,12 +336,12 @@ public class StrongholdGenerator {
         }
 
         @Override
-        protected void toNbt(CompoundTag tag) {
-            super.toNbt(tag);
-            tag.putBoolean("leftLow", this.lowerLeftExists);
-            tag.putBoolean("leftHigh", this.upperLeftExists);
-            tag.putBoolean("rightLow", this.lowerRightExists);
-            tag.putBoolean("rightHigh", this.upperRightExists);
+        protected void toNbt(CompoundTag compoundTag) {
+            super.toNbt(compoundTag);
+            compoundTag.putBoolean("leftLow", this.lowerLeftExists);
+            compoundTag.putBoolean("leftHigh", this.upperLeftExists);
+            compoundTag.putBoolean("rightLow", this.lowerRightExists);
+            compoundTag.putBoolean("rightHigh", this.upperRightExists);
         }
 
         @Override
@@ -372,60 +375,60 @@ public class StrongholdGenerator {
         public static StrongholdGenerator.FiveWayCrossing method_14858(
             List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l
         ) {
-            BlockBox blockBox = BlockBox.rotated(i, j, k, -4, -3, 0, 10, 9, 11, direction);
-            return method_14871(blockBox) && StructurePiece.method_14932(list, blockBox) == null
-                ? new StrongholdGenerator.FiveWayCrossing(l, random, blockBox, direction)
+            MutableIntBoundingBox mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -4, -3, 0, 10, 9, 11, direction);
+            return method_14871(mutableIntBoundingBox) && StructurePiece.method_14932(list, mutableIntBoundingBox) == null
+                ? new StrongholdGenerator.FiveWayCrossing(l, random, mutableIntBoundingBox, direction)
                 : null;
         }
 
         @Override
-        public boolean generate(IWorld world, Random random, BlockBox boundingBox, ChunkPos pos) {
-            this.fillWithOutline(world, boundingBox, 0, 0, 0, 9, 8, 10, true, random, StrongholdGenerator.field_15263);
-            this.generateEntrance(world, random, boundingBox, this.entryDoor, 4, 3, 0);
+        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 9, 8, 10, true, random, StrongholdGenerator.field_15263);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, this.entryDoor, 4, 3, 0);
             if (this.lowerLeftExists) {
-                this.fillWithOutline(world, boundingBox, 0, 3, 1, 0, 5, 3, AIR, AIR, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 1, 0, 5, 3, AIR, AIR, false);
             }
 
             if (this.lowerRightExists) {
-                this.fillWithOutline(world, boundingBox, 9, 3, 1, 9, 5, 3, AIR, AIR, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 9, 3, 1, 9, 5, 3, AIR, AIR, false);
             }
 
             if (this.upperLeftExists) {
-                this.fillWithOutline(world, boundingBox, 0, 5, 7, 0, 7, 9, AIR, AIR, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 5, 7, 0, 7, 9, AIR, AIR, false);
             }
 
             if (this.upperRightExists) {
-                this.fillWithOutline(world, boundingBox, 9, 5, 7, 9, 7, 9, AIR, AIR, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 9, 5, 7, 9, 7, 9, AIR, AIR, false);
             }
 
-            this.fillWithOutline(world, boundingBox, 5, 1, 10, 7, 3, 10, AIR, AIR, false);
-            this.fillWithOutline(world, boundingBox, 1, 2, 1, 8, 2, 6, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 4, 1, 5, 4, 4, 9, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 8, 1, 5, 8, 4, 9, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 1, 4, 7, 3, 4, 9, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 1, 3, 5, 3, 3, 6, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 1, 10, 7, 3, 10, AIR, AIR, false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 2, 1, 8, 2, 6, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 1, 5, 4, 4, 9, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 8, 1, 5, 8, 4, 9, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 4, 7, 3, 4, 9, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 3, 5, 3, 3, 6, false, random, StrongholdGenerator.field_15263);
             this.fillWithOutline(
-                world, boundingBox, 1, 3, 4, 3, 3, 4, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), Blocks.SMOOTH_STONE_SLAB.getDefaultState(), false
+                iWorld, mutableIntBoundingBox, 1, 3, 4, 3, 3, 4, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), Blocks.SMOOTH_STONE_SLAB.getDefaultState(), false
             );
             this.fillWithOutline(
-                world, boundingBox, 1, 4, 6, 3, 4, 6, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), Blocks.SMOOTH_STONE_SLAB.getDefaultState(), false
+                iWorld, mutableIntBoundingBox, 1, 4, 6, 3, 4, 6, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), Blocks.SMOOTH_STONE_SLAB.getDefaultState(), false
             );
-            this.fillWithOutline(world, boundingBox, 5, 1, 7, 7, 1, 8, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 1, 7, 7, 1, 8, false, random, StrongholdGenerator.field_15263);
             this.fillWithOutline(
-                world, boundingBox, 5, 1, 9, 7, 1, 9, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), Blocks.SMOOTH_STONE_SLAB.getDefaultState(), false
-            );
-            this.fillWithOutline(
-                world, boundingBox, 5, 2, 7, 7, 2, 7, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), Blocks.SMOOTH_STONE_SLAB.getDefaultState(), false
+                iWorld, mutableIntBoundingBox, 5, 1, 9, 7, 1, 9, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), Blocks.SMOOTH_STONE_SLAB.getDefaultState(), false
             );
             this.fillWithOutline(
-                world, boundingBox, 4, 5, 7, 4, 5, 9, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), Blocks.SMOOTH_STONE_SLAB.getDefaultState(), false
+                iWorld, mutableIntBoundingBox, 5, 2, 7, 7, 2, 7, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), Blocks.SMOOTH_STONE_SLAB.getDefaultState(), false
             );
             this.fillWithOutline(
-                world, boundingBox, 8, 5, 7, 8, 5, 9, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), Blocks.SMOOTH_STONE_SLAB.getDefaultState(), false
+                iWorld, mutableIntBoundingBox, 4, 5, 7, 4, 5, 9, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), Blocks.SMOOTH_STONE_SLAB.getDefaultState(), false
             );
             this.fillWithOutline(
-                world,
-                boundingBox,
+                iWorld, mutableIntBoundingBox, 8, 5, 7, 8, 5, 9, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), Blocks.SMOOTH_STONE_SLAB.getDefaultState(), false
+            );
+            this.fillWithOutline(
+                iWorld,
+                mutableIntBoundingBox,
                 5,
                 5,
                 7,
@@ -436,21 +439,21 @@ public class StrongholdGenerator {
                 Blocks.SMOOTH_STONE_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.DOUBLE),
                 false
             );
-            this.addBlock(world, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.SOUTH), 6, 5, 6, boundingBox);
+            this.addBlock(iWorld, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.SOUTH), 6, 5, 6, mutableIntBoundingBox);
             return true;
         }
     }
 
-    public static class LeftTurn extends class_3421$class_3466 {
-        public LeftTurn(int i, Random random, BlockBox blockBox, Direction direction) {
-            super(StructurePieceType.STRONGHOLD_LEFT_TURN, i);
+    public static class LeftTurn extends StrongholdGenerator.class_3466 {
+        public LeftTurn(int i, Random random, MutableIntBoundingBox mutableIntBoundingBox, Direction direction) {
+            super(StructurePieceType.SHLT, i);
             this.setOrientation(direction);
             this.entryDoor = this.getRandomEntrance(random);
-            this.boundingBox = blockBox;
+            this.boundingBox = mutableIntBoundingBox;
         }
 
         public LeftTurn(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_LEFT_TURN, compoundTag);
+            super(StructurePieceType.SHLT, compoundTag);
         }
 
         @Override
@@ -464,21 +467,21 @@ public class StrongholdGenerator {
         }
 
         public static StrongholdGenerator.LeftTurn method_14859(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
-            BlockBox blockBox = BlockBox.rotated(i, j, k, -1, -1, 0, 5, 5, 5, direction);
-            return method_14871(blockBox) && StructurePiece.method_14932(list, blockBox) == null
-                ? new StrongholdGenerator.LeftTurn(l, random, blockBox, direction)
+            MutableIntBoundingBox mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -1, -1, 0, 5, 5, 5, direction);
+            return method_14871(mutableIntBoundingBox) && StructurePiece.method_14932(list, mutableIntBoundingBox) == null
+                ? new StrongholdGenerator.LeftTurn(l, random, mutableIntBoundingBox, direction)
                 : null;
         }
 
         @Override
-        public boolean generate(IWorld world, Random random, BlockBox boundingBox, ChunkPos pos) {
-            this.fillWithOutline(world, boundingBox, 0, 0, 0, 4, 4, 4, true, random, StrongholdGenerator.field_15263);
-            this.generateEntrance(world, random, boundingBox, this.entryDoor, 1, 1, 0);
+        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 4, 4, true, random, StrongholdGenerator.field_15263);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, this.entryDoor, 1, 1, 0);
             Direction direction = this.getFacing();
             if (direction != Direction.NORTH && direction != Direction.EAST) {
-                this.fillWithOutline(world, boundingBox, 4, 1, 1, 4, 3, 3, AIR, AIR, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 1, 1, 4, 3, 3, AIR, AIR, false);
             } else {
-                this.fillWithOutline(world, boundingBox, 0, 1, 1, 0, 3, 3, AIR, AIR, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 1, 1, 0, 3, 3, AIR, AIR, false);
             }
 
             return true;
@@ -488,155 +491,204 @@ public class StrongholdGenerator {
     public static class Library extends StrongholdGenerator.Piece {
         private final boolean tall;
 
-        public Library(int i, Random random, BlockBox blockBox, Direction direction) {
-            super(StructurePieceType.STRONGHOLD_LIBRARY, i);
+        public Library(int i, Random random, MutableIntBoundingBox mutableIntBoundingBox, Direction direction) {
+            super(StructurePieceType.SHLI, i);
             this.setOrientation(direction);
             this.entryDoor = this.getRandomEntrance(random);
-            this.boundingBox = blockBox;
-            this.tall = blockBox.getBlockCountY() > 6;
+            this.boundingBox = mutableIntBoundingBox;
+            this.tall = mutableIntBoundingBox.getBlockCountY() > 6;
         }
 
         public Library(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_LIBRARY, compoundTag);
+            super(StructurePieceType.SHLI, compoundTag);
             this.tall = compoundTag.getBoolean("Tall");
         }
 
         @Override
-        protected void toNbt(CompoundTag tag) {
-            super.toNbt(tag);
-            tag.putBoolean("Tall", this.tall);
+        protected void toNbt(CompoundTag compoundTag) {
+            super.toNbt(compoundTag);
+            compoundTag.putBoolean("Tall", this.tall);
         }
 
         public static StrongholdGenerator.Library method_14860(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
-            BlockBox blockBox = BlockBox.rotated(i, j, k, -4, -1, 0, 14, 11, 15, direction);
-            if (!method_14871(blockBox) || StructurePiece.method_14932(list, blockBox) != null) {
-                blockBox = BlockBox.rotated(i, j, k, -4, -1, 0, 14, 6, 15, direction);
-                if (!method_14871(blockBox) || StructurePiece.method_14932(list, blockBox) != null) {
+            MutableIntBoundingBox mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -4, -1, 0, 14, 11, 15, direction);
+            if (!method_14871(mutableIntBoundingBox) || StructurePiece.method_14932(list, mutableIntBoundingBox) != null) {
+                mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -4, -1, 0, 14, 6, 15, direction);
+                if (!method_14871(mutableIntBoundingBox) || StructurePiece.method_14932(list, mutableIntBoundingBox) != null) {
                     return null;
                 }
             }
 
-            return new StrongholdGenerator.Library(l, random, blockBox, direction);
+            return new StrongholdGenerator.Library(l, random, mutableIntBoundingBox, direction);
         }
 
         @Override
-        public boolean generate(IWorld world, Random random, BlockBox boundingBox, ChunkPos pos) {
+        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
             int i = 11;
             if (!this.tall) {
                 i = 6;
             }
 
-            this.fillWithOutline(world, boundingBox, 0, 0, 0, 13, i - 1, 14, true, random, StrongholdGenerator.field_15263);
-            this.generateEntrance(world, random, boundingBox, this.entryDoor, 4, 1, 0);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 13, i - 1, 14, true, random, StrongholdGenerator.field_15263);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, this.entryDoor, 4, 1, 0);
             this.fillWithOutlineUnderSealevel(
-                world, boundingBox, random, 0.07F, 2, 1, 1, 11, 4, 13, Blocks.COBWEB.getDefaultState(), Blocks.COBWEB.getDefaultState(), false, false
+                iWorld,
+                mutableIntBoundingBox,
+                random,
+                0.07F,
+                2,
+                1,
+                1,
+                11,
+                4,
+                13,
+                Blocks.COBWEB.getDefaultState(),
+                Blocks.COBWEB.getDefaultState(),
+                false,
+                false
             );
             int j = 1;
             int k = 12;
 
             for (int l = 1; l <= 13; l++) {
                 if ((l - 1) % 4 == 0) {
-                    this.fillWithOutline(world, boundingBox, 1, 1, l, 1, 4, l, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false);
                     this.fillWithOutline(
-                        world, boundingBox, 12, 1, l, 12, 4, l, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false
+                        iWorld, mutableIntBoundingBox, 1, 1, l, 1, 4, l, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false
                     );
-                    this.addBlock(world, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.EAST), 2, 3, l, boundingBox);
-                    this.addBlock(world, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.WEST), 11, 3, l, boundingBox);
+                    this.fillWithOutline(
+                        iWorld, mutableIntBoundingBox, 12, 1, l, 12, 4, l, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false
+                    );
+                    this.addBlock(iWorld, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.EAST), 2, 3, l, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.WEST), 11, 3, l, mutableIntBoundingBox);
                     if (this.tall) {
                         this.fillWithOutline(
-                            world, boundingBox, 1, 6, l, 1, 9, l, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false
+                            iWorld, mutableIntBoundingBox, 1, 6, l, 1, 9, l, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false
                         );
                         this.fillWithOutline(
-                            world, boundingBox, 12, 6, l, 12, 9, l, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false
+                            iWorld, mutableIntBoundingBox, 12, 6, l, 12, 9, l, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false
                         );
                     }
                 } else {
-                    this.fillWithOutline(world, boundingBox, 1, 1, l, 1, 4, l, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false);
-                    this.fillWithOutline(world, boundingBox, 12, 1, l, 12, 4, l, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false);
+                    this.fillWithOutline(
+                        iWorld, mutableIntBoundingBox, 1, 1, l, 1, 4, l, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false
+                    );
+                    this.fillWithOutline(
+                        iWorld, mutableIntBoundingBox, 12, 1, l, 12, 4, l, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false
+                    );
                     if (this.tall) {
                         this.fillWithOutline(
-                            world, boundingBox, 1, 6, l, 1, 9, l, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false
+                            iWorld, mutableIntBoundingBox, 1, 6, l, 1, 9, l, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false
                         );
                         this.fillWithOutline(
-                            world, boundingBox, 12, 6, l, 12, 9, l, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false
+                            iWorld, mutableIntBoundingBox, 12, 6, l, 12, 9, l, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false
                         );
                     }
                 }
             }
 
             for (int m = 3; m < 12; m += 2) {
-                this.fillWithOutline(world, boundingBox, 3, 1, m, 4, 3, m, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false);
-                this.fillWithOutline(world, boundingBox, 6, 1, m, 7, 3, m, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false);
-                this.fillWithOutline(world, boundingBox, 9, 1, m, 10, 3, m, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false);
+                this.fillWithOutline(
+                    iWorld, mutableIntBoundingBox, 3, 1, m, 4, 3, m, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false
+                );
+                this.fillWithOutline(
+                    iWorld, mutableIntBoundingBox, 6, 1, m, 7, 3, m, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false
+                );
+                this.fillWithOutline(
+                    iWorld, mutableIntBoundingBox, 9, 1, m, 10, 3, m, Blocks.BOOKSHELF.getDefaultState(), Blocks.BOOKSHELF.getDefaultState(), false
+                );
             }
 
             if (this.tall) {
-                this.fillWithOutline(world, boundingBox, 1, 5, 1, 3, 5, 13, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false);
-                this.fillWithOutline(world, boundingBox, 10, 5, 1, 12, 5, 13, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false);
-                this.fillWithOutline(world, boundingBox, 4, 5, 1, 9, 5, 2, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false);
-                this.fillWithOutline(world, boundingBox, 4, 5, 12, 9, 5, 13, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false);
-                this.addBlock(world, Blocks.OAK_PLANKS.getDefaultState(), 9, 5, 11, boundingBox);
-                this.addBlock(world, Blocks.OAK_PLANKS.getDefaultState(), 8, 5, 11, boundingBox);
-                this.addBlock(world, Blocks.OAK_PLANKS.getDefaultState(), 9, 5, 10, boundingBox);
+                this.fillWithOutline(
+                    iWorld, mutableIntBoundingBox, 1, 5, 1, 3, 5, 13, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false
+                );
+                this.fillWithOutline(
+                    iWorld, mutableIntBoundingBox, 10, 5, 1, 12, 5, 13, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false
+                );
+                this.fillWithOutline(
+                    iWorld, mutableIntBoundingBox, 4, 5, 1, 9, 5, 2, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false
+                );
+                this.fillWithOutline(
+                    iWorld, mutableIntBoundingBox, 4, 5, 12, 9, 5, 13, Blocks.OAK_PLANKS.getDefaultState(), Blocks.OAK_PLANKS.getDefaultState(), false
+                );
+                this.addBlock(iWorld, Blocks.OAK_PLANKS.getDefaultState(), 9, 5, 11, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.OAK_PLANKS.getDefaultState(), 8, 5, 11, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.OAK_PLANKS.getDefaultState(), 9, 5, 10, mutableIntBoundingBox);
                 BlockState blockState = Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.WEST, true).with(FenceBlock.EAST, true);
                 BlockState blockState2 = Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.SOUTH, true);
-                this.fillWithOutline(world, boundingBox, 3, 6, 3, 3, 6, 11, blockState2, blockState2, false);
-                this.fillWithOutline(world, boundingBox, 10, 6, 3, 10, 6, 9, blockState2, blockState2, false);
-                this.fillWithOutline(world, boundingBox, 4, 6, 2, 9, 6, 2, blockState, blockState, false);
-                this.fillWithOutline(world, boundingBox, 4, 6, 12, 7, 6, 12, blockState, blockState, false);
-                this.addBlock(world, Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.EAST, true), 3, 6, 2, boundingBox);
-                this.addBlock(world, Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.SOUTH, true).with(FenceBlock.EAST, true), 3, 6, 12, boundingBox);
-                this.addBlock(world, Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.WEST, true), 10, 6, 2, boundingBox);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 3, 6, 3, 3, 6, 11, blockState2, blockState2, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 10, 6, 3, 10, 6, 9, blockState2, blockState2, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 6, 2, 9, 6, 2, blockState, blockState, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 6, 12, 7, 6, 12, blockState, blockState, false);
+                this.addBlock(
+                    iWorld, Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.EAST, true), 3, 6, 2, mutableIntBoundingBox
+                );
+                this.addBlock(
+                    iWorld, Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.SOUTH, true).with(FenceBlock.EAST, true), 3, 6, 12, mutableIntBoundingBox
+                );
+                this.addBlock(
+                    iWorld, Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.WEST, true), 10, 6, 2, mutableIntBoundingBox
+                );
 
                 for (int n = 0; n <= 2; n++) {
                     this.addBlock(
-                        world, Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.SOUTH, true).with(FenceBlock.WEST, true), 8 + n, 6, 12 - n, boundingBox
+                        iWorld,
+                        Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.SOUTH, true).with(FenceBlock.WEST, true),
+                        8 + n,
+                        6,
+                        12 - n,
+                        mutableIntBoundingBox
                     );
                     if (n != 2) {
                         this.addBlock(
-                            world, Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.EAST, true), 8 + n, 6, 11 - n, boundingBox
+                            iWorld,
+                            Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.NORTH, true).with(FenceBlock.EAST, true),
+                            8 + n,
+                            6,
+                            11 - n,
+                            mutableIntBoundingBox
                         );
                     }
                 }
 
                 BlockState blockState3 = Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, Direction.SOUTH);
-                this.addBlock(world, blockState3, 10, 1, 13, boundingBox);
-                this.addBlock(world, blockState3, 10, 2, 13, boundingBox);
-                this.addBlock(world, blockState3, 10, 3, 13, boundingBox);
-                this.addBlock(world, blockState3, 10, 4, 13, boundingBox);
-                this.addBlock(world, blockState3, 10, 5, 13, boundingBox);
-                this.addBlock(world, blockState3, 10, 6, 13, boundingBox);
-                this.addBlock(world, blockState3, 10, 7, 13, boundingBox);
+                this.addBlock(iWorld, blockState3, 10, 1, 13, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState3, 10, 2, 13, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState3, 10, 3, 13, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState3, 10, 4, 13, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState3, 10, 5, 13, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState3, 10, 6, 13, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState3, 10, 7, 13, mutableIntBoundingBox);
                 int o = 7;
                 int p = 7;
                 BlockState blockState4 = Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.EAST, true);
-                this.addBlock(world, blockState4, 6, 9, 7, boundingBox);
+                this.addBlock(iWorld, blockState4, 6, 9, 7, mutableIntBoundingBox);
                 BlockState blockState5 = Blocks.OAK_FENCE.getDefaultState().with(FenceBlock.WEST, true);
-                this.addBlock(world, blockState5, 7, 9, 7, boundingBox);
-                this.addBlock(world, blockState4, 6, 8, 7, boundingBox);
-                this.addBlock(world, blockState5, 7, 8, 7, boundingBox);
+                this.addBlock(iWorld, blockState5, 7, 9, 7, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState4, 6, 8, 7, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState5, 7, 8, 7, mutableIntBoundingBox);
                 BlockState blockState6 = blockState2.with(FenceBlock.WEST, true).with(FenceBlock.EAST, true);
-                this.addBlock(world, blockState6, 6, 7, 7, boundingBox);
-                this.addBlock(world, blockState6, 7, 7, 7, boundingBox);
-                this.addBlock(world, blockState4, 5, 7, 7, boundingBox);
-                this.addBlock(world, blockState5, 8, 7, 7, boundingBox);
-                this.addBlock(world, blockState4.with(FenceBlock.NORTH, true), 6, 7, 6, boundingBox);
-                this.addBlock(world, blockState4.with(FenceBlock.SOUTH, true), 6, 7, 8, boundingBox);
-                this.addBlock(world, blockState5.with(FenceBlock.NORTH, true), 7, 7, 6, boundingBox);
-                this.addBlock(world, blockState5.with(FenceBlock.SOUTH, true), 7, 7, 8, boundingBox);
+                this.addBlock(iWorld, blockState6, 6, 7, 7, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState6, 7, 7, 7, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState4, 5, 7, 7, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState5, 8, 7, 7, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState4.with(FenceBlock.NORTH, true), 6, 7, 6, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState4.with(FenceBlock.SOUTH, true), 6, 7, 8, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState5.with(FenceBlock.NORTH, true), 7, 7, 6, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState5.with(FenceBlock.SOUTH, true), 7, 7, 8, mutableIntBoundingBox);
                 BlockState blockState7 = Blocks.TORCH.getDefaultState();
-                this.addBlock(world, blockState7, 5, 8, 7, boundingBox);
-                this.addBlock(world, blockState7, 8, 8, 7, boundingBox);
-                this.addBlock(world, blockState7, 6, 8, 6, boundingBox);
-                this.addBlock(world, blockState7, 6, 8, 8, boundingBox);
-                this.addBlock(world, blockState7, 7, 8, 6, boundingBox);
-                this.addBlock(world, blockState7, 7, 8, 8, boundingBox);
+                this.addBlock(iWorld, blockState7, 5, 8, 7, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState7, 8, 8, 7, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState7, 6, 8, 6, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState7, 6, 8, 8, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState7, 7, 8, 6, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState7, 7, 8, 8, mutableIntBoundingBox);
             }
 
-            this.addChest(world, boundingBox, random, 3, 3, 5, LootTables.STRONGHOLD_LIBRARY_CHEST);
+            this.addChest(iWorld, mutableIntBoundingBox, random, 3, 3, 5, LootTables.STRONGHOLD_LIBRARY_CHEST);
             if (this.tall) {
-                this.addBlock(world, AIR, 12, 9, 1, boundingBox);
-                this.addChest(world, boundingBox, random, 12, 8, 1, LootTables.STRONGHOLD_LIBRARY_CHEST);
+                this.addBlock(iWorld, AIR, 12, 9, 1, mutableIntBoundingBox);
+                this.addChest(iWorld, mutableIntBoundingBox, random, 12, 8, 1, LootTables.STRONGHOLD_LIBRARY_CHEST);
             }
 
             return true;
@@ -656,52 +708,82 @@ public class StrongholdGenerator {
         }
 
         @Override
-        protected void toNbt(CompoundTag tag) {
-            tag.putString("EntryDoor", this.entryDoor.name());
+        protected void toNbt(CompoundTag compoundTag) {
+            compoundTag.putString("EntryDoor", this.entryDoor.name());
         }
 
-        protected void generateEntrance(IWorld world, Random random, BlockBox boundingBox, StrongholdGenerator.Piece.EntranceType type, int x, int y, int z) {
-            switch (type) {
+        protected void generateEntrance(
+            IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, StrongholdGenerator.Piece.EntranceType entranceType, int i, int j, int k
+        ) {
+            switch (entranceType) {
                 case OPENING:
-                    this.fillWithOutline(world, boundingBox, x, y, z, x + 3 - 1, y + 3 - 1, z, AIR, AIR, false);
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, i, j, k, i + 3 - 1, j + 3 - 1, k, AIR, AIR, false);
                     break;
                 case WOOD_DOOR:
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x, y, z, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x, y + 1, z, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x, y + 2, z, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x + 1, y + 2, z, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x + 2, y + 2, z, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x + 2, y + 1, z, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x + 2, y, z, boundingBox);
-                    this.addBlock(world, Blocks.OAK_DOOR.getDefaultState(), x + 1, y, z, boundingBox);
-                    this.addBlock(world, Blocks.OAK_DOOR.getDefaultState().with(DoorBlock.HALF, DoubleBlockHalf.UPPER), x + 1, y + 1, z, boundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i, j, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i, j + 1, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i, j + 2, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i + 1, j + 2, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i + 2, j + 2, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i + 2, j + 1, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i + 2, j, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.OAK_DOOR.getDefaultState(), i + 1, j, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.OAK_DOOR.getDefaultState().with(DoorBlock.HALF, DoubleBlockHalf.UPPER), i + 1, j + 1, k, mutableIntBoundingBox);
                     break;
                 case GRATES:
-                    this.addBlock(world, Blocks.CAVE_AIR.getDefaultState(), x + 1, y, z, boundingBox);
-                    this.addBlock(world, Blocks.CAVE_AIR.getDefaultState(), x + 1, y + 1, z, boundingBox);
-                    this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.WEST, true), x, y, z, boundingBox);
-                    this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.WEST, true), x, y + 1, z, boundingBox);
-                    this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.EAST, true).with(PaneBlock.WEST, true), x, y + 2, z, boundingBox);
-                    this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.EAST, true).with(PaneBlock.WEST, true), x + 1, y + 2, z, boundingBox);
-                    this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.EAST, true).with(PaneBlock.WEST, true), x + 2, y + 2, z, boundingBox);
-                    this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.EAST, true), x + 2, y + 1, z, boundingBox);
-                    this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.EAST, true), x + 2, y, z, boundingBox);
-                    break;
-                case IRON_DOOR:
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x, y, z, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x, y + 1, z, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x, y + 2, z, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x + 1, y + 2, z, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x + 2, y + 2, z, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x + 2, y + 1, z, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), x + 2, y, z, boundingBox);
-                    this.addBlock(world, Blocks.IRON_DOOR.getDefaultState(), x + 1, y, z, boundingBox);
-                    this.addBlock(world, Blocks.IRON_DOOR.getDefaultState().with(DoorBlock.HALF, DoubleBlockHalf.UPPER), x + 1, y + 1, z, boundingBox);
+                    this.addBlock(iWorld, Blocks.CAVE_AIR.getDefaultState(), i + 1, j, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.CAVE_AIR.getDefaultState(), i + 1, j + 1, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.WEST, true), i, j, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.WEST, true), i, j + 1, k, mutableIntBoundingBox);
                     this.addBlock(
-                        world, Blocks.STONE_BUTTON.getDefaultState().with(AbstractButtonBlock.FACING, Direction.NORTH), x + 2, y + 1, z + 1, boundingBox
+                        iWorld, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.EAST, true).with(PaneBlock.WEST, true), i, j + 2, k, mutableIntBoundingBox
                     );
                     this.addBlock(
-                        world, Blocks.STONE_BUTTON.getDefaultState().with(AbstractButtonBlock.FACING, Direction.SOUTH), x + 2, y + 1, z - 1, boundingBox
+                        iWorld,
+                        Blocks.IRON_BARS.getDefaultState().with(PaneBlock.EAST, true).with(PaneBlock.WEST, true),
+                        i + 1,
+                        j + 2,
+                        k,
+                        mutableIntBoundingBox
+                    );
+                    this.addBlock(
+                        iWorld,
+                        Blocks.IRON_BARS.getDefaultState().with(PaneBlock.EAST, true).with(PaneBlock.WEST, true),
+                        i + 2,
+                        j + 2,
+                        k,
+                        mutableIntBoundingBox
+                    );
+                    this.addBlock(iWorld, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.EAST, true), i + 2, j + 1, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.EAST, true), i + 2, j, k, mutableIntBoundingBox);
+                    break;
+                case IRON_DOOR:
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i, j, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i, j + 1, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i, j + 2, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i + 1, j + 2, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i + 2, j + 2, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i + 2, j + 1, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), i + 2, j, k, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.IRON_DOOR.getDefaultState(), i + 1, j, k, mutableIntBoundingBox);
+                    this.addBlock(
+                        iWorld, Blocks.IRON_DOOR.getDefaultState().with(DoorBlock.HALF, DoubleBlockHalf.UPPER), i + 1, j + 1, k, mutableIntBoundingBox
+                    );
+                    this.addBlock(
+                        iWorld,
+                        Blocks.STONE_BUTTON.getDefaultState().with(AbstractButtonBlock.FACING, Direction.NORTH),
+                        i + 2,
+                        j + 1,
+                        k + 1,
+                        mutableIntBoundingBox
+                    );
+                    this.addBlock(
+                        iWorld,
+                        Blocks.STONE_BUTTON.getDefaultState().with(AbstractButtonBlock.FACING, Direction.SOUTH),
+                        i + 2,
+                        j + 1,
+                        k - 1,
+                        mutableIntBoundingBox
                     );
             }
         }
@@ -887,8 +969,8 @@ public class StrongholdGenerator {
             return null;
         }
 
-        protected static boolean method_14871(BlockBox blockBox) {
-            return blockBox != null && blockBox.minY > 10;
+        protected static boolean method_14871(MutableIntBoundingBox mutableIntBoundingBox) {
+            return mutableIntBoundingBox != null && mutableIntBoundingBox.minY > 10;
         }
 
         public enum EntranceType {
@@ -902,21 +984,21 @@ public class StrongholdGenerator {
     public static class PortalRoom extends StrongholdGenerator.Piece {
         private boolean spawnerPlaced;
 
-        public PortalRoom(int i, BlockBox blockBox, Direction direction) {
-            super(StructurePieceType.STRONGHOLD_PORTAL_ROOM, i);
+        public PortalRoom(int i, MutableIntBoundingBox mutableIntBoundingBox, Direction direction) {
+            super(StructurePieceType.SHPR, i);
             this.setOrientation(direction);
-            this.boundingBox = blockBox;
+            this.boundingBox = mutableIntBoundingBox;
         }
 
         public PortalRoom(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_PORTAL_ROOM, compoundTag);
+            super(StructurePieceType.SHPR, compoundTag);
             this.spawnerPlaced = compoundTag.getBoolean("Mob");
         }
 
         @Override
-        protected void toNbt(CompoundTag tag) {
-            super.toNbt(tag);
-            tag.putBoolean("Mob", this.spawnerPlaced);
+        protected void toNbt(CompoundTag compoundTag) {
+            super.toNbt(compoundTag);
+            compoundTag.putBoolean("Mob", this.spawnerPlaced);
         }
 
         @Override
@@ -927,48 +1009,48 @@ public class StrongholdGenerator {
         }
 
         public static StrongholdGenerator.PortalRoom method_14863(List<StructurePiece> list, int i, int j, int k, Direction direction, int l) {
-            BlockBox blockBox = BlockBox.rotated(i, j, k, -4, -1, 0, 11, 8, 16, direction);
-            return method_14871(blockBox) && StructurePiece.method_14932(list, blockBox) == null
-                ? new StrongholdGenerator.PortalRoom(l, blockBox, direction)
+            MutableIntBoundingBox mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -4, -1, 0, 11, 8, 16, direction);
+            return method_14871(mutableIntBoundingBox) && StructurePiece.method_14932(list, mutableIntBoundingBox) == null
+                ? new StrongholdGenerator.PortalRoom(l, mutableIntBoundingBox, direction)
                 : null;
         }
 
         @Override
-        public boolean generate(IWorld world, Random random, BlockBox boundingBox, ChunkPos pos) {
-            this.fillWithOutline(world, boundingBox, 0, 0, 0, 10, 7, 15, false, random, StrongholdGenerator.field_15263);
-            this.generateEntrance(world, random, boundingBox, StrongholdGenerator.Piece.EntranceType.GRATES, 4, 1, 0);
+        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 10, 7, 15, false, random, StrongholdGenerator.field_15263);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, StrongholdGenerator.Piece.EntranceType.GRATES, 4, 1, 0);
             int i = 6;
-            this.fillWithOutline(world, boundingBox, 1, i, 1, 1, i, 14, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 9, i, 1, 9, i, 14, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 2, i, 1, 8, i, 2, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 2, i, 14, 8, i, 14, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 1, 1, 1, 2, 1, 4, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 8, 1, 1, 9, 1, 4, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 1, 1, 1, 1, 1, 3, Blocks.LAVA.getDefaultState(), Blocks.LAVA.getDefaultState(), false);
-            this.fillWithOutline(world, boundingBox, 9, 1, 1, 9, 1, 3, Blocks.LAVA.getDefaultState(), Blocks.LAVA.getDefaultState(), false);
-            this.fillWithOutline(world, boundingBox, 3, 1, 8, 7, 1, 12, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 4, 1, 9, 6, 1, 11, Blocks.LAVA.getDefaultState(), Blocks.LAVA.getDefaultState(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, i, 1, 1, i, 14, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 9, i, 1, 9, i, 14, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, i, 1, 8, i, 2, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, i, 14, 8, i, 14, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 1, 1, 2, 1, 4, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 8, 1, 1, 9, 1, 4, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 1, 1, 1, 1, 3, Blocks.LAVA.getDefaultState(), Blocks.LAVA.getDefaultState(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 9, 1, 1, 9, 1, 3, Blocks.LAVA.getDefaultState(), Blocks.LAVA.getDefaultState(), false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 3, 1, 8, 7, 1, 12, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 1, 9, 6, 1, 11, Blocks.LAVA.getDefaultState(), Blocks.LAVA.getDefaultState(), false);
             BlockState blockState = Blocks.IRON_BARS.getDefaultState().with(PaneBlock.NORTH, true).with(PaneBlock.SOUTH, true);
             BlockState blockState2 = Blocks.IRON_BARS.getDefaultState().with(PaneBlock.WEST, true).with(PaneBlock.EAST, true);
 
             for (int j = 3; j < 14; j += 2) {
-                this.fillWithOutline(world, boundingBox, 0, 3, j, 0, 4, j, blockState, blockState, false);
-                this.fillWithOutline(world, boundingBox, 10, 3, j, 10, 4, j, blockState, blockState, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, j, 0, 4, j, blockState, blockState, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 10, 3, j, 10, 4, j, blockState, blockState, false);
             }
 
             for (int k = 2; k < 9; k += 2) {
-                this.fillWithOutline(world, boundingBox, k, 3, 15, k, 4, 15, blockState2, blockState2, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, k, 3, 15, k, 4, 15, blockState2, blockState2, false);
             }
 
             BlockState blockState3 = Blocks.STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH);
-            this.fillWithOutline(world, boundingBox, 4, 1, 5, 6, 1, 7, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 4, 2, 6, 6, 2, 7, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 4, 3, 7, 6, 3, 7, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 1, 5, 6, 1, 7, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 2, 6, 6, 2, 7, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 3, 7, 6, 3, 7, false, random, StrongholdGenerator.field_15263);
 
             for (int l = 4; l <= 6; l++) {
-                this.addBlock(world, blockState3, l, 1, 4, boundingBox);
-                this.addBlock(world, blockState3, l, 2, 5, boundingBox);
-                this.addBlock(world, blockState3, l, 3, 6, boundingBox);
+                this.addBlock(iWorld, blockState3, l, 1, 4, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState3, l, 2, 5, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState3, l, 3, 6, mutableIntBoundingBox);
             }
 
             BlockState blockState4 = Blocks.END_PORTAL_FRAME.getDefaultState().with(EndPortalFrameBlock.FACING, Direction.NORTH);
@@ -983,38 +1065,38 @@ public class StrongholdGenerator {
                 bl &= bls[m];
             }
 
-            this.addBlock(world, blockState4.with(EndPortalFrameBlock.EYE, bls[0]), 4, 3, 8, boundingBox);
-            this.addBlock(world, blockState4.with(EndPortalFrameBlock.EYE, bls[1]), 5, 3, 8, boundingBox);
-            this.addBlock(world, blockState4.with(EndPortalFrameBlock.EYE, bls[2]), 6, 3, 8, boundingBox);
-            this.addBlock(world, blockState5.with(EndPortalFrameBlock.EYE, bls[3]), 4, 3, 12, boundingBox);
-            this.addBlock(world, blockState5.with(EndPortalFrameBlock.EYE, bls[4]), 5, 3, 12, boundingBox);
-            this.addBlock(world, blockState5.with(EndPortalFrameBlock.EYE, bls[5]), 6, 3, 12, boundingBox);
-            this.addBlock(world, blockState6.with(EndPortalFrameBlock.EYE, bls[6]), 3, 3, 9, boundingBox);
-            this.addBlock(world, blockState6.with(EndPortalFrameBlock.EYE, bls[7]), 3, 3, 10, boundingBox);
-            this.addBlock(world, blockState6.with(EndPortalFrameBlock.EYE, bls[8]), 3, 3, 11, boundingBox);
-            this.addBlock(world, blockState7.with(EndPortalFrameBlock.EYE, bls[9]), 7, 3, 9, boundingBox);
-            this.addBlock(world, blockState7.with(EndPortalFrameBlock.EYE, bls[10]), 7, 3, 10, boundingBox);
-            this.addBlock(world, blockState7.with(EndPortalFrameBlock.EYE, bls[11]), 7, 3, 11, boundingBox);
+            this.addBlock(iWorld, blockState4.with(EndPortalFrameBlock.EYE, bls[0]), 4, 3, 8, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState4.with(EndPortalFrameBlock.EYE, bls[1]), 5, 3, 8, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState4.with(EndPortalFrameBlock.EYE, bls[2]), 6, 3, 8, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState5.with(EndPortalFrameBlock.EYE, bls[3]), 4, 3, 12, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState5.with(EndPortalFrameBlock.EYE, bls[4]), 5, 3, 12, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState5.with(EndPortalFrameBlock.EYE, bls[5]), 6, 3, 12, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState6.with(EndPortalFrameBlock.EYE, bls[6]), 3, 3, 9, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState6.with(EndPortalFrameBlock.EYE, bls[7]), 3, 3, 10, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState6.with(EndPortalFrameBlock.EYE, bls[8]), 3, 3, 11, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState7.with(EndPortalFrameBlock.EYE, bls[9]), 7, 3, 9, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState7.with(EndPortalFrameBlock.EYE, bls[10]), 7, 3, 10, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState7.with(EndPortalFrameBlock.EYE, bls[11]), 7, 3, 11, mutableIntBoundingBox);
             if (bl) {
                 BlockState blockState8 = Blocks.END_PORTAL.getDefaultState();
-                this.addBlock(world, blockState8, 4, 3, 9, boundingBox);
-                this.addBlock(world, blockState8, 5, 3, 9, boundingBox);
-                this.addBlock(world, blockState8, 6, 3, 9, boundingBox);
-                this.addBlock(world, blockState8, 4, 3, 10, boundingBox);
-                this.addBlock(world, blockState8, 5, 3, 10, boundingBox);
-                this.addBlock(world, blockState8, 6, 3, 10, boundingBox);
-                this.addBlock(world, blockState8, 4, 3, 11, boundingBox);
-                this.addBlock(world, blockState8, 5, 3, 11, boundingBox);
-                this.addBlock(world, blockState8, 6, 3, 11, boundingBox);
+                this.addBlock(iWorld, blockState8, 4, 3, 9, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState8, 5, 3, 9, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState8, 6, 3, 9, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState8, 4, 3, 10, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState8, 5, 3, 10, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState8, 6, 3, 10, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState8, 4, 3, 11, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState8, 5, 3, 11, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState8, 6, 3, 11, mutableIntBoundingBox);
             }
 
             if (!this.spawnerPlaced) {
                 i = this.applyYTransform(3);
                 BlockPos blockPos = new BlockPos(this.applyXTransform(5, 6), i, this.applyZTransform(5, 6));
-                if (boundingBox.contains(blockPos)) {
+                if (mutableIntBoundingBox.contains(blockPos)) {
                     this.spawnerPlaced = true;
-                    world.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), 2);
-                    BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                    iWorld.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), 2);
+                    BlockEntity blockEntity = iWorld.getBlockEntity(blockPos);
                     if (blockEntity instanceof MobSpawnerBlockEntity) {
                         ((MobSpawnerBlockEntity)blockEntity).getLogic().setEntityId(EntityType.SILVERFISH);
                     }
@@ -1026,15 +1108,15 @@ public class StrongholdGenerator {
     }
 
     public static class PrisonHall extends StrongholdGenerator.Piece {
-        public PrisonHall(int i, Random random, BlockBox blockBox, Direction direction) {
-            super(StructurePieceType.STRONGHOLD_PRISON_HALL, i);
+        public PrisonHall(int i, Random random, MutableIntBoundingBox mutableIntBoundingBox, Direction direction) {
+            super(StructurePieceType.SHPH, i);
             this.setOrientation(direction);
             this.entryDoor = this.getRandomEntrance(random);
-            this.boundingBox = blockBox;
+            this.boundingBox = mutableIntBoundingBox;
         }
 
         public PrisonHall(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_PRISON_HALL, compoundTag);
+            super(StructurePieceType.SHPH, compoundTag);
         }
 
         @Override
@@ -1043,60 +1125,64 @@ public class StrongholdGenerator {
         }
 
         public static StrongholdGenerator.PrisonHall method_14864(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
-            BlockBox blockBox = BlockBox.rotated(i, j, k, -1, -1, 0, 9, 5, 11, direction);
-            return method_14871(blockBox) && StructurePiece.method_14932(list, blockBox) == null
-                ? new StrongholdGenerator.PrisonHall(l, random, blockBox, direction)
+            MutableIntBoundingBox mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -1, -1, 0, 9, 5, 11, direction);
+            return method_14871(mutableIntBoundingBox) && StructurePiece.method_14932(list, mutableIntBoundingBox) == null
+                ? new StrongholdGenerator.PrisonHall(l, random, mutableIntBoundingBox, direction)
                 : null;
         }
 
         @Override
-        public boolean generate(IWorld world, Random random, BlockBox boundingBox, ChunkPos pos) {
-            this.fillWithOutline(world, boundingBox, 0, 0, 0, 8, 4, 10, true, random, StrongholdGenerator.field_15263);
-            this.generateEntrance(world, random, boundingBox, this.entryDoor, 1, 1, 0);
-            this.fillWithOutline(world, boundingBox, 1, 1, 10, 3, 3, 10, AIR, AIR, false);
-            this.fillWithOutline(world, boundingBox, 4, 1, 1, 4, 3, 1, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 4, 1, 3, 4, 3, 3, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 4, 1, 7, 4, 3, 7, false, random, StrongholdGenerator.field_15263);
-            this.fillWithOutline(world, boundingBox, 4, 1, 9, 4, 3, 9, false, random, StrongholdGenerator.field_15263);
+        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 8, 4, 10, true, random, StrongholdGenerator.field_15263);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, this.entryDoor, 1, 1, 0);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 1, 10, 3, 3, 10, AIR, AIR, false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 1, 1, 4, 3, 1, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 1, 3, 4, 3, 3, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 1, 7, 4, 3, 7, false, random, StrongholdGenerator.field_15263);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 1, 9, 4, 3, 9, false, random, StrongholdGenerator.field_15263);
 
             for (int i = 1; i <= 3; i++) {
-                this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.NORTH, true).with(PaneBlock.SOUTH, true), 4, i, 4, boundingBox);
                 this.addBlock(
-                    world,
+                    iWorld, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.NORTH, true).with(PaneBlock.SOUTH, true), 4, i, 4, mutableIntBoundingBox
+                );
+                this.addBlock(
+                    iWorld,
                     Blocks.IRON_BARS.getDefaultState().with(PaneBlock.NORTH, true).with(PaneBlock.SOUTH, true).with(PaneBlock.EAST, true),
                     4,
                     i,
                     5,
-                    boundingBox
+                    mutableIntBoundingBox
                 );
-                this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.NORTH, true).with(PaneBlock.SOUTH, true), 4, i, 6, boundingBox);
-                this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.WEST, true).with(PaneBlock.EAST, true), 5, i, 5, boundingBox);
-                this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.WEST, true).with(PaneBlock.EAST, true), 6, i, 5, boundingBox);
-                this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.WEST, true).with(PaneBlock.EAST, true), 7, i, 5, boundingBox);
+                this.addBlock(
+                    iWorld, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.NORTH, true).with(PaneBlock.SOUTH, true), 4, i, 6, mutableIntBoundingBox
+                );
+                this.addBlock(iWorld, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.WEST, true).with(PaneBlock.EAST, true), 5, i, 5, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.WEST, true).with(PaneBlock.EAST, true), 6, i, 5, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.WEST, true).with(PaneBlock.EAST, true), 7, i, 5, mutableIntBoundingBox);
             }
 
-            this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.NORTH, true).with(PaneBlock.SOUTH, true), 4, 3, 2, boundingBox);
-            this.addBlock(world, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.NORTH, true).with(PaneBlock.SOUTH, true), 4, 3, 8, boundingBox);
+            this.addBlock(iWorld, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.NORTH, true).with(PaneBlock.SOUTH, true), 4, 3, 2, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.IRON_BARS.getDefaultState().with(PaneBlock.NORTH, true).with(PaneBlock.SOUTH, true), 4, 3, 8, mutableIntBoundingBox);
             BlockState blockState = Blocks.IRON_DOOR.getDefaultState().with(DoorBlock.FACING, Direction.WEST);
             BlockState blockState2 = Blocks.IRON_DOOR.getDefaultState().with(DoorBlock.FACING, Direction.WEST).with(DoorBlock.HALF, DoubleBlockHalf.UPPER);
-            this.addBlock(world, blockState, 4, 1, 2, boundingBox);
-            this.addBlock(world, blockState2, 4, 2, 2, boundingBox);
-            this.addBlock(world, blockState, 4, 1, 8, boundingBox);
-            this.addBlock(world, blockState2, 4, 2, 8, boundingBox);
+            this.addBlock(iWorld, blockState, 4, 1, 2, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState2, 4, 2, 2, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState, 4, 1, 8, mutableIntBoundingBox);
+            this.addBlock(iWorld, blockState2, 4, 2, 8, mutableIntBoundingBox);
             return true;
         }
     }
 
-    public static class RightTurn extends class_3421$class_3466 {
-        public RightTurn(int i, Random random, BlockBox blockBox, Direction direction) {
-            super(StructurePieceType.STRONGHOLD_RIGHT_TURN, i);
+    public static class RightTurn extends StrongholdGenerator.class_3466 {
+        public RightTurn(int i, Random random, MutableIntBoundingBox mutableIntBoundingBox, Direction direction) {
+            super(StructurePieceType.SHRT, i);
             this.setOrientation(direction);
             this.entryDoor = this.getRandomEntrance(random);
-            this.boundingBox = blockBox;
+            this.boundingBox = mutableIntBoundingBox;
         }
 
         public RightTurn(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_RIGHT_TURN, compoundTag);
+            super(StructurePieceType.SHRT, compoundTag);
         }
 
         @Override
@@ -1110,21 +1196,21 @@ public class StrongholdGenerator {
         }
 
         public static StrongholdGenerator.RightTurn method_16652(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
-            BlockBox blockBox = BlockBox.rotated(i, j, k, -1, -1, 0, 5, 5, 5, direction);
-            return method_14871(blockBox) && StructurePiece.method_14932(list, blockBox) == null
-                ? new StrongholdGenerator.RightTurn(l, random, blockBox, direction)
+            MutableIntBoundingBox mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -1, -1, 0, 5, 5, 5, direction);
+            return method_14871(mutableIntBoundingBox) && StructurePiece.method_14932(list, mutableIntBoundingBox) == null
+                ? new StrongholdGenerator.RightTurn(l, random, mutableIntBoundingBox, direction)
                 : null;
         }
 
         @Override
-        public boolean generate(IWorld world, Random random, BlockBox boundingBox, ChunkPos pos) {
-            this.fillWithOutline(world, boundingBox, 0, 0, 0, 4, 4, 4, true, random, StrongholdGenerator.field_15263);
-            this.generateEntrance(world, random, boundingBox, this.entryDoor, 1, 1, 0);
+        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 4, 4, true, random, StrongholdGenerator.field_15263);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, this.entryDoor, 1, 1, 0);
             Direction direction = this.getFacing();
             if (direction != Direction.NORTH && direction != Direction.EAST) {
-                this.fillWithOutline(world, boundingBox, 0, 1, 1, 0, 3, 3, AIR, AIR, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 1, 1, 0, 3, 3, AIR, AIR, false);
             } else {
-                this.fillWithOutline(world, boundingBox, 4, 1, 1, 4, 3, 3, AIR, AIR, false);
+                this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 1, 1, 4, 3, 3, AIR, AIR, false);
             }
 
             return true;
@@ -1134,37 +1220,39 @@ public class StrongholdGenerator {
     public static class SmallCorridor extends StrongholdGenerator.Piece {
         private final int length;
 
-        public SmallCorridor(int i, BlockBox blockBox, Direction direction) {
-            super(StructurePieceType.STRONGHOLD_SMALL_CORRIDOR, i);
+        public SmallCorridor(int i, MutableIntBoundingBox mutableIntBoundingBox, Direction direction) {
+            super(StructurePieceType.SHFC, i);
             this.setOrientation(direction);
-            this.boundingBox = blockBox;
-            this.length = direction != Direction.NORTH && direction != Direction.SOUTH ? blockBox.getBlockCountX() : blockBox.getBlockCountZ();
+            this.boundingBox = mutableIntBoundingBox;
+            this.length = direction != Direction.NORTH && direction != Direction.SOUTH
+                ? mutableIntBoundingBox.getBlockCountX()
+                : mutableIntBoundingBox.getBlockCountZ();
         }
 
         public SmallCorridor(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_SMALL_CORRIDOR, compoundTag);
+            super(StructurePieceType.SHFC, compoundTag);
             this.length = compoundTag.getInt("Steps");
         }
 
         @Override
-        protected void toNbt(CompoundTag tag) {
-            super.toNbt(tag);
-            tag.putInt("Steps", this.length);
+        protected void toNbt(CompoundTag compoundTag) {
+            super.toNbt(compoundTag);
+            compoundTag.putInt("Steps", this.length);
         }
 
-        public static BlockBox method_14857(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {
+        public static MutableIntBoundingBox method_14857(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {
             int l = 3;
-            BlockBox blockBox = BlockBox.rotated(i, j, k, -1, -1, 0, 5, 5, 4, direction);
-            StructurePiece structurePiece = StructurePiece.method_14932(list, blockBox);
+            MutableIntBoundingBox mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -1, -1, 0, 5, 5, 4, direction);
+            StructurePiece structurePiece = StructurePiece.method_14932(list, mutableIntBoundingBox);
             if (structurePiece == null) {
                 return null;
             }
 
-            if (structurePiece.getBoundingBox().minY == blockBox.minY) {
+            if (structurePiece.getBoundingBox().minY == mutableIntBoundingBox.minY) {
                 for (int m = 3; m >= 1; m--) {
-                    blockBox = BlockBox.rotated(i, j, k, -1, -1, 0, 5, 5, m - 1, direction);
-                    if (!structurePiece.getBoundingBox().intersects(blockBox)) {
-                        return BlockBox.rotated(i, j, k, -1, -1, 0, 5, 5, m, direction);
+                    mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -1, -1, 0, 5, 5, m - 1, direction);
+                    if (!structurePiece.getBoundingBox().intersects(mutableIntBoundingBox)) {
+                        return MutableIntBoundingBox.createRotated(i, j, k, -1, -1, 0, 5, 5, m, direction);
                     }
                 }
             }
@@ -1173,27 +1261,27 @@ public class StrongholdGenerator {
         }
 
         @Override
-        public boolean generate(IWorld world, Random random, BlockBox boundingBox, ChunkPos pos) {
+        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
             for (int i = 0; i < this.length; i++) {
-                this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 0, 0, i, boundingBox);
-                this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 1, 0, i, boundingBox);
-                this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 2, 0, i, boundingBox);
-                this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 3, 0, i, boundingBox);
-                this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 4, 0, i, boundingBox);
+                this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 0, 0, i, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 1, 0, i, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 2, 0, i, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 3, 0, i, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 4, 0, i, mutableIntBoundingBox);
 
                 for (int j = 1; j <= 3; j++) {
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 0, j, i, boundingBox);
-                    this.addBlock(world, Blocks.CAVE_AIR.getDefaultState(), 1, j, i, boundingBox);
-                    this.addBlock(world, Blocks.CAVE_AIR.getDefaultState(), 2, j, i, boundingBox);
-                    this.addBlock(world, Blocks.CAVE_AIR.getDefaultState(), 3, j, i, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 4, j, i, boundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 0, j, i, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.CAVE_AIR.getDefaultState(), 1, j, i, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.CAVE_AIR.getDefaultState(), 2, j, i, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.CAVE_AIR.getDefaultState(), 3, j, i, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 4, j, i, mutableIntBoundingBox);
                 }
 
-                this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 0, 4, i, boundingBox);
-                this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 1, 4, i, boundingBox);
-                this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 2, 4, i, boundingBox);
-                this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 3, 4, i, boundingBox);
-                this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 4, 4, i, boundingBox);
+                this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 0, 4, i, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 1, 4, i, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 2, 4, i, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 3, 4, i, mutableIntBoundingBox);
+                this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 4, 4, i, mutableIntBoundingBox);
             }
 
             return true;
@@ -1209,18 +1297,18 @@ public class StrongholdGenerator {
             this.setOrientation(Direction.Type.HORIZONTAL.random(random));
             this.entryDoor = StrongholdGenerator.Piece.EntranceType.OPENING;
             if (this.getFacing().getAxis() == Direction.Axis.Z) {
-                this.boundingBox = new BlockBox(j, 64, k, j + 5 - 1, 74, k + 5 - 1);
+                this.boundingBox = new MutableIntBoundingBox(j, 64, k, j + 5 - 1, 74, k + 5 - 1);
             } else {
-                this.boundingBox = new BlockBox(j, 64, k, j + 5 - 1, 74, k + 5 - 1);
+                this.boundingBox = new MutableIntBoundingBox(j, 64, k, j + 5 - 1, 74, k + 5 - 1);
             }
         }
 
-        public SpiralStaircase(int i, Random random, BlockBox blockBox, Direction direction) {
-            super(StructurePieceType.STRONGHOLD_SPIRAL_STAIRCASE, i);
+        public SpiralStaircase(int i, Random random, MutableIntBoundingBox mutableIntBoundingBox, Direction direction) {
+            super(StructurePieceType.SHSD, i);
             this.isStructureStart = false;
             this.setOrientation(direction);
             this.entryDoor = this.getRandomEntrance(random);
-            this.boundingBox = blockBox;
+            this.boundingBox = mutableIntBoundingBox;
         }
 
         public SpiralStaircase(StructurePieceType structurePieceType, CompoundTag compoundTag) {
@@ -1229,13 +1317,13 @@ public class StrongholdGenerator {
         }
 
         public SpiralStaircase(StructureManager structureManager, CompoundTag compoundTag) {
-            this(StructurePieceType.STRONGHOLD_SPIRAL_STAIRCASE, compoundTag);
+            this(StructurePieceType.SHSD, compoundTag);
         }
 
         @Override
-        protected void toNbt(CompoundTag tag) {
-            super.toNbt(tag);
-            tag.putBoolean("Source", this.isStructureStart);
+        protected void toNbt(CompoundTag compoundTag) {
+            super.toNbt(compoundTag);
+            compoundTag.putBoolean("Source", this.isStructureStart);
         }
 
         @Override
@@ -1250,34 +1338,34 @@ public class StrongholdGenerator {
         public static StrongholdGenerator.SpiralStaircase method_14866(
             List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l
         ) {
-            BlockBox blockBox = BlockBox.rotated(i, j, k, -1, -7, 0, 5, 11, 5, direction);
-            return method_14871(blockBox) && StructurePiece.method_14932(list, blockBox) == null
-                ? new StrongholdGenerator.SpiralStaircase(l, random, blockBox, direction)
+            MutableIntBoundingBox mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -1, -7, 0, 5, 11, 5, direction);
+            return method_14871(mutableIntBoundingBox) && StructurePiece.method_14932(list, mutableIntBoundingBox) == null
+                ? new StrongholdGenerator.SpiralStaircase(l, random, mutableIntBoundingBox, direction)
                 : null;
         }
 
         @Override
-        public boolean generate(IWorld world, Random random, BlockBox boundingBox, ChunkPos pos) {
-            this.fillWithOutline(world, boundingBox, 0, 0, 0, 4, 10, 4, true, random, StrongholdGenerator.field_15263);
-            this.generateEntrance(world, random, boundingBox, this.entryDoor, 1, 7, 0);
-            this.generateEntrance(world, random, boundingBox, StrongholdGenerator.Piece.EntranceType.OPENING, 1, 1, 4);
-            this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 2, 6, 1, boundingBox);
-            this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 1, 5, 1, boundingBox);
-            this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 1, 6, 1, boundingBox);
-            this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 1, 5, 2, boundingBox);
-            this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 1, 4, 3, boundingBox);
-            this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 1, 5, 3, boundingBox);
-            this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 2, 4, 3, boundingBox);
-            this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 3, 3, 3, boundingBox);
-            this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 3, 4, 3, boundingBox);
-            this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 3, 3, 2, boundingBox);
-            this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 3, 2, 1, boundingBox);
-            this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 3, 3, 1, boundingBox);
-            this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 2, 2, 1, boundingBox);
-            this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 1, 1, 1, boundingBox);
-            this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 1, 2, 1, boundingBox);
-            this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 1, 1, 2, boundingBox);
-            this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 1, 1, 3, boundingBox);
+        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 10, 4, true, random, StrongholdGenerator.field_15263);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, this.entryDoor, 1, 7, 0);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, StrongholdGenerator.Piece.EntranceType.OPENING, 1, 1, 4);
+            this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 2, 6, 1, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 1, 5, 1, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 1, 6, 1, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 1, 5, 2, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 1, 4, 3, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 1, 5, 3, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 2, 4, 3, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 3, 3, 3, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 3, 4, 3, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 3, 3, 2, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 3, 2, 1, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 3, 3, 1, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 2, 2, 1, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 1, 1, 1, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 1, 2, 1, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 1, 1, 2, mutableIntBoundingBox);
+            this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 1, 1, 3, mutableIntBoundingBox);
             return true;
         }
     }
@@ -1285,23 +1373,23 @@ public class StrongholdGenerator {
     public static class SquareRoom extends StrongholdGenerator.Piece {
         protected final int roomType;
 
-        public SquareRoom(int i, Random random, BlockBox blockBox, Direction direction) {
-            super(StructurePieceType.STRONGHOLD_SQUARE_ROOM, i);
+        public SquareRoom(int i, Random random, MutableIntBoundingBox mutableIntBoundingBox, Direction direction) {
+            super(StructurePieceType.SHRC, i);
             this.setOrientation(direction);
             this.entryDoor = this.getRandomEntrance(random);
-            this.boundingBox = blockBox;
+            this.boundingBox = mutableIntBoundingBox;
             this.roomType = random.nextInt(5);
         }
 
         public SquareRoom(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_SQUARE_ROOM, compoundTag);
+            super(StructurePieceType.SHRC, compoundTag);
             this.roomType = compoundTag.getInt("Type");
         }
 
         @Override
-        protected void toNbt(CompoundTag tag) {
-            super.toNbt(tag);
-            tag.putInt("Type", this.roomType);
+        protected void toNbt(CompoundTag compoundTag) {
+            super.toNbt(compoundTag);
+            compoundTag.putInt("Type", this.roomType);
         }
 
         @Override
@@ -1312,97 +1400,97 @@ public class StrongholdGenerator {
         }
 
         public static StrongholdGenerator.SquareRoom method_14865(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
-            BlockBox blockBox = BlockBox.rotated(i, j, k, -4, -1, 0, 11, 7, 11, direction);
-            return method_14871(blockBox) && StructurePiece.method_14932(list, blockBox) == null
-                ? new StrongholdGenerator.SquareRoom(l, random, blockBox, direction)
+            MutableIntBoundingBox mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -4, -1, 0, 11, 7, 11, direction);
+            return method_14871(mutableIntBoundingBox) && StructurePiece.method_14932(list, mutableIntBoundingBox) == null
+                ? new StrongholdGenerator.SquareRoom(l, random, mutableIntBoundingBox, direction)
                 : null;
         }
 
         @Override
-        public boolean generate(IWorld world, Random random, BlockBox boundingBox, ChunkPos pos) {
-            this.fillWithOutline(world, boundingBox, 0, 0, 0, 10, 6, 10, true, random, StrongholdGenerator.field_15263);
-            this.generateEntrance(world, random, boundingBox, this.entryDoor, 4, 1, 0);
-            this.fillWithOutline(world, boundingBox, 4, 1, 10, 6, 3, 10, AIR, AIR, false);
-            this.fillWithOutline(world, boundingBox, 0, 1, 4, 0, 3, 6, AIR, AIR, false);
-            this.fillWithOutline(world, boundingBox, 10, 1, 4, 10, 3, 6, AIR, AIR, false);
+        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 10, 6, 10, true, random, StrongholdGenerator.field_15263);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, this.entryDoor, 4, 1, 0);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 4, 1, 10, 6, 3, 10, AIR, AIR, false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 1, 4, 0, 3, 6, AIR, AIR, false);
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 10, 1, 4, 10, 3, 6, AIR, AIR, false);
             switch (this.roomType) {
                 case 0:
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 5, 1, 5, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 5, 2, 5, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 5, 3, 5, boundingBox);
-                    this.addBlock(world, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.WEST), 4, 3, 5, boundingBox);
-                    this.addBlock(world, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.EAST), 6, 3, 5, boundingBox);
-                    this.addBlock(world, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.SOUTH), 5, 3, 4, boundingBox);
-                    this.addBlock(world, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.NORTH), 5, 3, 6, boundingBox);
-                    this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 4, 1, 4, boundingBox);
-                    this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 4, 1, 5, boundingBox);
-                    this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 4, 1, 6, boundingBox);
-                    this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 6, 1, 4, boundingBox);
-                    this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 6, 1, 5, boundingBox);
-                    this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 6, 1, 6, boundingBox);
-                    this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 5, 1, 4, boundingBox);
-                    this.addBlock(world, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 5, 1, 6, boundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 5, 1, 5, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 5, 2, 5, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 5, 3, 5, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.WEST), 4, 3, 5, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.EAST), 6, 3, 5, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.SOUTH), 5, 3, 4, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.NORTH), 5, 3, 6, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 4, 1, 4, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 4, 1, 5, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 4, 1, 6, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 6, 1, 4, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 6, 1, 5, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 6, 1, 6, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 5, 1, 4, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.SMOOTH_STONE_SLAB.getDefaultState(), 5, 1, 6, mutableIntBoundingBox);
                     break;
                 case 1:
                     for (int i = 0; i < 5; i++) {
-                        this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 3, 1, 3 + i, boundingBox);
-                        this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 7, 1, 3 + i, boundingBox);
-                        this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 3 + i, 1, 3, boundingBox);
-                        this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 3 + i, 1, 7, boundingBox);
+                        this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 3, 1, 3 + i, mutableIntBoundingBox);
+                        this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 7, 1, 3 + i, mutableIntBoundingBox);
+                        this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 3 + i, 1, 3, mutableIntBoundingBox);
+                        this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 3 + i, 1, 7, mutableIntBoundingBox);
                     }
 
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 5, 1, 5, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 5, 2, 5, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 5, 3, 5, boundingBox);
-                    this.addBlock(world, Blocks.WATER.getDefaultState(), 5, 4, 5, boundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 5, 1, 5, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 5, 2, 5, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 5, 3, 5, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.WATER.getDefaultState(), 5, 4, 5, mutableIntBoundingBox);
                     break;
                 case 2:
                     for (int j = 1; j <= 9; j++) {
-                        this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 1, 3, j, boundingBox);
-                        this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 9, 3, j, boundingBox);
+                        this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 1, 3, j, mutableIntBoundingBox);
+                        this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 9, 3, j, mutableIntBoundingBox);
                     }
 
                     for (int k = 1; k <= 9; k++) {
-                        this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), k, 3, 1, boundingBox);
-                        this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), k, 3, 9, boundingBox);
+                        this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), k, 3, 1, mutableIntBoundingBox);
+                        this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), k, 3, 9, mutableIntBoundingBox);
                     }
 
-                    this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 5, 1, 4, boundingBox);
-                    this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 5, 1, 6, boundingBox);
-                    this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 5, 3, 4, boundingBox);
-                    this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 5, 3, 6, boundingBox);
-                    this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 4, 1, 5, boundingBox);
-                    this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 6, 1, 5, boundingBox);
-                    this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 4, 3, 5, boundingBox);
-                    this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 6, 3, 5, boundingBox);
+                    this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 5, 1, 4, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 5, 1, 6, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 5, 3, 4, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 5, 3, 6, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 4, 1, 5, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 6, 1, 5, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 4, 3, 5, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 6, 3, 5, mutableIntBoundingBox);
 
                     for (int l = 1; l <= 3; l++) {
-                        this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 4, l, 4, boundingBox);
-                        this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 6, l, 4, boundingBox);
-                        this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 4, l, 6, boundingBox);
-                        this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 6, l, 6, boundingBox);
+                        this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 4, l, 4, mutableIntBoundingBox);
+                        this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 6, l, 4, mutableIntBoundingBox);
+                        this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 4, l, 6, mutableIntBoundingBox);
+                        this.addBlock(iWorld, Blocks.COBBLESTONE.getDefaultState(), 6, l, 6, mutableIntBoundingBox);
                     }
 
-                    this.addBlock(world, Blocks.TORCH.getDefaultState(), 5, 3, 5, boundingBox);
+                    this.addBlock(iWorld, Blocks.TORCH.getDefaultState(), 5, 3, 5, mutableIntBoundingBox);
 
                     for (int m = 2; m <= 8; m++) {
-                        this.addBlock(world, Blocks.OAK_PLANKS.getDefaultState(), 2, 3, m, boundingBox);
-                        this.addBlock(world, Blocks.OAK_PLANKS.getDefaultState(), 3, 3, m, boundingBox);
+                        this.addBlock(iWorld, Blocks.OAK_PLANKS.getDefaultState(), 2, 3, m, mutableIntBoundingBox);
+                        this.addBlock(iWorld, Blocks.OAK_PLANKS.getDefaultState(), 3, 3, m, mutableIntBoundingBox);
                         if (m <= 3 || m >= 7) {
-                            this.addBlock(world, Blocks.OAK_PLANKS.getDefaultState(), 4, 3, m, boundingBox);
-                            this.addBlock(world, Blocks.OAK_PLANKS.getDefaultState(), 5, 3, m, boundingBox);
-                            this.addBlock(world, Blocks.OAK_PLANKS.getDefaultState(), 6, 3, m, boundingBox);
+                            this.addBlock(iWorld, Blocks.OAK_PLANKS.getDefaultState(), 4, 3, m, mutableIntBoundingBox);
+                            this.addBlock(iWorld, Blocks.OAK_PLANKS.getDefaultState(), 5, 3, m, mutableIntBoundingBox);
+                            this.addBlock(iWorld, Blocks.OAK_PLANKS.getDefaultState(), 6, 3, m, mutableIntBoundingBox);
                         }
 
-                        this.addBlock(world, Blocks.OAK_PLANKS.getDefaultState(), 7, 3, m, boundingBox);
-                        this.addBlock(world, Blocks.OAK_PLANKS.getDefaultState(), 8, 3, m, boundingBox);
+                        this.addBlock(iWorld, Blocks.OAK_PLANKS.getDefaultState(), 7, 3, m, mutableIntBoundingBox);
+                        this.addBlock(iWorld, Blocks.OAK_PLANKS.getDefaultState(), 8, 3, m, mutableIntBoundingBox);
                     }
 
                     BlockState blockState = Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, Direction.WEST);
-                    this.addBlock(world, blockState, 9, 1, 3, boundingBox);
-                    this.addBlock(world, blockState, 9, 2, 3, boundingBox);
-                    this.addBlock(world, blockState, 9, 3, 3, boundingBox);
-                    this.addChest(world, boundingBox, random, 3, 4, 8, LootTables.STRONGHOLD_CROSSING_CHEST);
+                    this.addBlock(iWorld, blockState, 9, 1, 3, mutableIntBoundingBox);
+                    this.addBlock(iWorld, blockState, 9, 2, 3, mutableIntBoundingBox);
+                    this.addBlock(iWorld, blockState, 9, 3, 3, mutableIntBoundingBox);
+                    this.addChest(iWorld, mutableIntBoundingBox, random, 3, 4, 8, LootTables.STRONGHOLD_CROSSING_CHEST);
             }
 
             return true;
@@ -1410,15 +1498,15 @@ public class StrongholdGenerator {
     }
 
     public static class Stairs extends StrongholdGenerator.Piece {
-        public Stairs(int i, Random random, BlockBox blockBox, Direction direction) {
-            super(StructurePieceType.STRONGHOLD_STAIRS, i);
+        public Stairs(int i, Random random, MutableIntBoundingBox mutableIntBoundingBox, Direction direction) {
+            super(StructurePieceType.SHSSD, i);
             this.setOrientation(direction);
             this.entryDoor = this.getRandomEntrance(random);
-            this.boundingBox = blockBox;
+            this.boundingBox = mutableIntBoundingBox;
         }
 
         public Stairs(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_STAIRS, compoundTag);
+            super(StructurePieceType.SHSSD, compoundTag);
         }
 
         @Override
@@ -1427,27 +1515,27 @@ public class StrongholdGenerator {
         }
 
         public static StrongholdGenerator.Stairs method_14868(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
-            BlockBox blockBox = BlockBox.rotated(i, j, k, -1, -7, 0, 5, 11, 8, direction);
-            return method_14871(blockBox) && StructurePiece.method_14932(list, blockBox) == null
-                ? new StrongholdGenerator.Stairs(l, random, blockBox, direction)
+            MutableIntBoundingBox mutableIntBoundingBox = MutableIntBoundingBox.createRotated(i, j, k, -1, -7, 0, 5, 11, 8, direction);
+            return method_14871(mutableIntBoundingBox) && StructurePiece.method_14932(list, mutableIntBoundingBox) == null
+                ? new StrongholdGenerator.Stairs(l, random, mutableIntBoundingBox, direction)
                 : null;
         }
 
         @Override
-        public boolean generate(IWorld world, Random random, BlockBox boundingBox, ChunkPos pos) {
-            this.fillWithOutline(world, boundingBox, 0, 0, 0, 4, 10, 7, true, random, StrongholdGenerator.field_15263);
-            this.generateEntrance(world, random, boundingBox, this.entryDoor, 1, 7, 0);
-            this.generateEntrance(world, random, boundingBox, StrongholdGenerator.Piece.EntranceType.OPENING, 1, 1, 7);
+        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 0, 0, 4, 10, 7, true, random, StrongholdGenerator.field_15263);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, this.entryDoor, 1, 7, 0);
+            this.generateEntrance(iWorld, random, mutableIntBoundingBox, StrongholdGenerator.Piece.EntranceType.OPENING, 1, 1, 7);
             BlockState blockState = Blocks.COBBLESTONE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH);
 
             for (int i = 0; i < 6; i++) {
-                this.addBlock(world, blockState, 1, 6 - i, 1 + i, boundingBox);
-                this.addBlock(world, blockState, 2, 6 - i, 1 + i, boundingBox);
-                this.addBlock(world, blockState, 3, 6 - i, 1 + i, boundingBox);
+                this.addBlock(iWorld, blockState, 1, 6 - i, 1 + i, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState, 2, 6 - i, 1 + i, mutableIntBoundingBox);
+                this.addBlock(iWorld, blockState, 3, 6 - i, 1 + i, mutableIntBoundingBox);
                 if (i < 5) {
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 1, 5 - i, 1 + i, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 2, 5 - i, 1 + i, boundingBox);
-                    this.addBlock(world, Blocks.STONE_BRICKS.getDefaultState(), 3, 5 - i, 1 + i, boundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 1, 5 - i, 1 + i, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 2, 5 - i, 1 + i, mutableIntBoundingBox);
+                    this.addBlock(iWorld, Blocks.STONE_BRICKS.getDefaultState(), 3, 5 - i, 1 + i, mutableIntBoundingBox);
                 }
             }
 
@@ -1456,17 +1544,17 @@ public class StrongholdGenerator {
     }
 
     public static class Start extends StrongholdGenerator.SpiralStaircase {
-        public class_3421$class_3427 field_15284;
+        public StrongholdGenerator.class_3427 field_15284;
         @Nullable
         public StrongholdGenerator.PortalRoom field_15283;
         public final List<StructurePiece> field_15282 = Lists.newArrayList();
 
         public Start(Random random, int i, int j) {
-            super(StructurePieceType.STRONGHOLD_START, 0, random, i, j);
+            super(StructurePieceType.SHSTART, 0, random, i, j);
         }
 
         public Start(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_START, compoundTag);
+            super(StructurePieceType.SHSTART, compoundTag);
         }
     }
 
@@ -1475,8 +1563,8 @@ public class StrongholdGenerator {
         }
 
         @Override
-        public void setBlock(Random random, int x, int y, int z, boolean placeBlock) {
-            if (placeBlock) {
+        public void setBlock(Random random, int i, int j, int k, boolean bl) {
+            if (bl) {
                 float f = random.nextFloat();
                 if (f < 0.2F) {
                     this.block = Blocks.CRACKED_STONE_BRICKS.getDefaultState();
@@ -1490,6 +1578,37 @@ public class StrongholdGenerator {
             } else {
                 this.block = Blocks.CAVE_AIR.getDefaultState();
             }
+        }
+    }
+
+    static class class_3427 {
+        public final Class<? extends StrongholdGenerator.Piece> field_15276;
+        public final int field_15278;
+        public int field_15277;
+        public final int field_15275;
+
+        public class_3427(Class<? extends StrongholdGenerator.Piece> class_, int i, int j) {
+            this.field_15276 = class_;
+            this.field_15278 = i;
+            this.field_15275 = j;
+        }
+
+        public boolean method_14862(int i) {
+            return this.field_15275 == 0 || this.field_15277 < this.field_15275;
+        }
+
+        public boolean method_14861() {
+            return this.field_15275 == 0 || this.field_15277 < this.field_15275;
+        }
+    }
+
+    public abstract static class class_3466 extends StrongholdGenerator.Piece {
+        protected class_3466(StructurePieceType structurePieceType, int i) {
+            super(structurePieceType, i);
+        }
+
+        public class_3466(StructurePieceType structurePieceType, CompoundTag compoundTag) {
+            super(structurePieceType, compoundTag);
         }
     }
 }

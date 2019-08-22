@@ -7,10 +7,10 @@ import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 @Environment(EnvType.CLIENT)
 public abstract class RealmListEntry extends AlwaysSelectedEntryListWidget.Entry<RealmListEntry> {
     @Override
-    public abstract void render(int index, int y, int x, int width, int height, int mouseX, int mouseY, boolean hovering, float delta);
+    public abstract void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f);
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(double d, double e, int i) {
         return false;
     }
 }

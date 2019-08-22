@@ -1,7 +1,7 @@
 package net.minecraft.util;
 
+import com.google.common.collect.Lists;
 import java.util.AbstractList;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nonnull;
@@ -16,48 +16,48 @@ public class DefaultedList<E> extends AbstractList<E> {
         return new DefaultedList<>();
     }
 
-    public static <E> DefaultedList<E> ofSize(int size, E defaultValue) {
-        Validate.notNull(defaultValue);
-        Object[] objects = new Object[size];
-        Arrays.fill(objects, defaultValue);
-        return new DefaultedList<>(Arrays.asList((E[])objects), defaultValue);
+    public static <E> DefaultedList<E> ofSize(int i, E object) {
+        Validate.notNull(object);
+        Object[] objects = new Object[i];
+        Arrays.fill(objects, object);
+        return new DefaultedList<>(Arrays.asList((E[])objects), object);
     }
 
     @SafeVarargs
-    public static <E> DefaultedList<E> copyOf(E defaultValue, E... values) {
-        return new DefaultedList<>(Arrays.asList(values), defaultValue);
+    public static <E> DefaultedList<E> copyOf(E object, E... objects) {
+        return new DefaultedList<>(Arrays.asList(objects), object);
     }
 
     protected DefaultedList() {
-        this(new ArrayList<>(), null);
+        this(Lists.newArrayList(), null);
     }
 
-    protected DefaultedList(List<E> delegate, @Nullable E initialElement) {
-        this.delegate = delegate;
-        this.initialElement = initialElement;
+    protected DefaultedList(List<E> list, @Nullable E object) {
+        this.delegate = list;
+        this.initialElement = object;
     }
 
     @Nonnull
     @Override
-    public E get(int index) {
-        return this.delegate.get(index);
+    public E get(int i) {
+        return this.delegate.get(i);
     }
 
     @Override
-    public E set(int index, E element) {
-        Validate.notNull(element);
-        return this.delegate.set(index, element);
+    public E set(int i, E object) {
+        Validate.notNull(object);
+        return this.delegate.set(i, object);
     }
 
     @Override
-    public void add(int value, E element) {
-        Validate.notNull(element);
-        this.delegate.add(value, element);
+    public void add(int i, E object) {
+        Validate.notNull(object);
+        this.delegate.add(i, object);
     }
 
     @Override
-    public E remove(int index) {
-        return this.delegate.remove(index);
+    public E remove(int i) {
+        return this.delegate.remove(i);
     }
 
     @Override

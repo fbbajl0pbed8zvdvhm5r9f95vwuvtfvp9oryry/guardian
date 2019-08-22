@@ -9,8 +9,8 @@ public enum WallMountLocation implements StringIdentifiable {
 
     private final String name;
 
-    WallMountLocation(String name) {
-        this.name = name;
+    WallMountLocation(String string) {
+        this.name = string;
     }
 
     @Override

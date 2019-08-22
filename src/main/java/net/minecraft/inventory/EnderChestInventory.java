@@ -23,7 +23,7 @@ public class EnderChestInventory extends BasicInventory {
         }
 
         for (int j = 0; j < listTag.size(); j++) {
-            CompoundTag compoundTag = listTag.getCompound(j);
+            CompoundTag compoundTag = listTag.getCompoundTag(j);
             int k = compoundTag.getByte("Slot") & 255;
             if (k >= 0 && k < this.getInvSize()) {
                 this.setInvStack(k, ItemStack.fromTag(compoundTag));
@@ -48,26 +48,26 @@ public class EnderChestInventory extends BasicInventory {
     }
 
     @Override
-    public boolean canPlayerUseInv(PlayerEntity player) {
-        return this.currentBlockEntity != null && !this.currentBlockEntity.canPlayerUse(player) ? false : super.canPlayerUseInv(player);
+    public boolean canPlayerUseInv(PlayerEntity playerEntity) {
+        return this.currentBlockEntity != null && !this.currentBlockEntity.canPlayerUse(playerEntity) ? false : super.canPlayerUseInv(playerEntity);
     }
 
     @Override
-    public void onInvOpen(PlayerEntity player) {
+    public void onInvOpen(PlayerEntity playerEntity) {
         if (this.currentBlockEntity != null) {
             this.currentBlockEntity.onOpen();
         }
 
-        super.onInvOpen(player);
+        super.onInvOpen(playerEntity);
     }
 
     @Override
-    public void onInvClose(PlayerEntity player) {
+    public void onInvClose(PlayerEntity playerEntity) {
         if (this.currentBlockEntity != null) {
             this.currentBlockEntity.onClose();
         }
 
-        super.onInvClose(player);
+        super.onInvClose(playerEntity);
         this.currentBlockEntity = null;
     }
 }

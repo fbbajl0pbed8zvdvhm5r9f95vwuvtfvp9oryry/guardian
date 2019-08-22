@@ -32,8 +32,8 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
         .expireAfterWrite(5L, TimeUnit.MINUTES)
         .build(new EndSpikeFeature.SpikeCache());
 
-    public EndSpikeFeature(Function<Dynamic<?>, ? extends EndSpikeFeatureConfig> configFactory) {
-        super(configFactory);
+    public EndSpikeFeature(Function<Dynamic<?>, ? extends EndSpikeFeatureConfig> function) {
+        super(function);
     }
 
     public static List<EndSpikeFeature.Spike> getSpikes(IWorld iWorld) {
@@ -42,7 +42,7 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
         return CACHE.getUnchecked(l);
     }
 
-    public boolean generate(
+    public boolean method_15887(
         IWorld iWorld,
         ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator,
         Random random,
@@ -63,17 +63,19 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
         return true;
     }
 
-    private void generateSpike(IWorld world, Random random, EndSpikeFeatureConfig config, EndSpikeFeature.Spike spike) {
+    private void generateSpike(IWorld iWorld, Random random, EndSpikeFeatureConfig endSpikeFeatureConfig, EndSpikeFeature.Spike spike) {
         int i = spike.getRadius();
 
         for (BlockPos blockPos : BlockPos.iterate(
             new BlockPos(spike.getCenterX() - i, 0, spike.getCenterZ() - i),
             new BlockPos(spike.getCenterX() + i, spike.getHeight() + 10, spike.getCenterZ() + i)
         )) {
-            if (blockPos.isWithinDistance(new BlockPos(spike.getCenterX(), blockPos.getY(), spike.getCenterZ()), i) && blockPos.getY() < spike.getHeight()) {
-                this.setBlockState(world, blockPos, Blocks.OBSIDIAN.getDefaultState());
+            if (blockPos.getSquaredDistance(spike.getCenterX(), blockPos.getY(), spike.getCenterZ(), false) <= i * i + 1 && blockPos.getY() < spike.getHeight()
+                )
+             {
+                this.setBlockState(iWorld, blockPos, Blocks.OBSIDIAN.getDefaultState());
             } else if (blockPos.getY() > 65) {
-                this.setBlockState(world, blockPos, Blocks.AIR.getDefaultState());
+                this.setBlockState(iWorld, blockPos, Blocks.AIR.getDefaultState());
             }
         }
 
@@ -98,21 +100,19 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
                                 .with(PaneBlock.SOUTH, bl4 && n != 2)
                                 .with(PaneBlock.WEST, bl5 && m != -2)
                                 .with(PaneBlock.EAST, bl5 && m != 2);
-                            this.setBlockState(world, mutable.set(spike.getCenterX() + m, spike.getHeight() + o, spike.getCenterZ() + n), blockState);
+                            this.setBlockState(iWorld, mutable.set(spike.getCenterX() + m, spike.getHeight() + o, spike.getCenterZ() + n), blockState);
                         }
                     }
                 }
             }
         }
 
-        EnderCrystalEntity enderCrystalEntity = EntityType.END_CRYSTAL.create(world.getWorld());
-        enderCrystalEntity.setBeamTarget(config.getPos());
-        enderCrystalEntity.setInvulnerable(config.isCrystalInvulerable());
-        enderCrystalEntity.refreshPositionAndAngles(
-            spike.getCenterX() + 0.5F, spike.getHeight() + 1, spike.getCenterZ() + 0.5F, random.nextFloat() * 360.0F, 0.0F
-        );
-        world.spawnEntity(enderCrystalEntity);
-        this.setBlockState(world, new BlockPos(spike.getCenterX(), spike.getHeight(), spike.getCenterZ()), Blocks.BEDROCK.getDefaultState());
+        EnderCrystalEntity enderCrystalEntity = EntityType.END_CRYSTAL.create(iWorld.getWorld());
+        enderCrystalEntity.setBeamTarget(endSpikeFeatureConfig.getPos());
+        enderCrystalEntity.setInvulnerable(endSpikeFeatureConfig.isCrystalInvulerable());
+        enderCrystalEntity.setPositionAndAngles(spike.getCenterX() + 0.5F, spike.getHeight() + 1, spike.getCenterZ() + 0.5F, random.nextFloat() * 360.0F, 0.0F);
+        iWorld.spawnEntity(enderCrystalEntity);
+        this.setBlockState(iWorld, new BlockPos(spike.getCenterX(), spike.getHeight(), spike.getCenterZ()), Blocks.BEDROCK.getDefaultState());
     }
 
     public static class Spike {
@@ -123,17 +123,17 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
         private final boolean guarded;
         private final Box boundingBox;
 
-        public Spike(int centerX, int centerZ, int radius, int height, boolean bl) {
-            this.centerX = centerX;
-            this.centerZ = centerZ;
-            this.radius = radius;
-            this.height = height;
+        public Spike(int i, int j, int k, int l, boolean bl) {
+            this.centerX = i;
+            this.centerZ = j;
+            this.radius = k;
+            this.height = l;
             this.guarded = bl;
-            this.boundingBox = new Box(centerX - radius, 0.0, centerZ - radius, centerX + radius, 256.0, centerZ + radius);
+            this.boundingBox = new Box(i - k, 0.0, j - k, i + k, 256.0, j + k);
         }
 
-        public boolean isInChunk(BlockPos pos) {
-            return pos.getX() >> 4 == this.centerX >> 4 && pos.getZ() >> 4 == this.centerZ >> 4;
+        public boolean isInChunk(BlockPos blockPos) {
+            return blockPos.getX() >> 4 == this.centerX >> 4 && blockPos.getZ() >> 4 == this.centerZ >> 4;
         }
 
         public int getCenterX() {
@@ -185,7 +185,7 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
         private SpikeCache() {
         }
 
-        public List<EndSpikeFeature.Spike> load(Long long_) {
+        public List<EndSpikeFeature.Spike> method_14507(Long long_) {
             List<Integer> list = IntStream.range(0, 10).boxed().collect(Collectors.toList());
             Collections.shuffle(list, new Random(long_));
             List<EndSpikeFeature.Spike> list2 = Lists.newArrayList();

@@ -10,8 +10,8 @@ public enum AdvancementObtainedStatus {
 
     private final int spriteIndex;
 
-    AdvancementObtainedStatus(int spriteIndex) {
-        this.spriteIndex = spriteIndex;
+    AdvancementObtainedStatus(int i) {
+        this.spriteIndex = i;
     }
 
     public int getSpriteIndex() {

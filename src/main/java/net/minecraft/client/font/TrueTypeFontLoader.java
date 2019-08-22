@@ -4,13 +4,13 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.mojang.blaze3d.platform.TextureUtil;
 import java.io.IOException;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4536;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
@@ -28,20 +28,20 @@ public class TrueTypeFontLoader implements FontLoader {
     private final float shiftY;
     private final String excludedCharacters;
 
-    public TrueTypeFontLoader(Identifier filename, float size, float oversample, float shiftX, float shiftY, String excludedCharacters) {
-        this.filename = filename;
-        this.size = size;
-        this.oversample = oversample;
-        this.shiftX = shiftX;
-        this.shiftY = shiftY;
-        this.excludedCharacters = excludedCharacters;
+    public TrueTypeFontLoader(Identifier identifier, float f, float g, float h, float i, String string) {
+        this.filename = identifier;
+        this.size = f;
+        this.oversample = g;
+        this.shiftX = h;
+        this.shiftY = i;
+        this.excludedCharacters = string;
     }
 
-    public static FontLoader fromJson(JsonObject json) {
+    public static FontLoader fromJson(JsonObject jsonObject) {
         float f = 0.0F;
         float g = 0.0F;
-        if (json.has("shift")) {
-            JsonArray jsonArray = json.getAsJsonArray("shift");
+        if (jsonObject.has("shift")) {
+            JsonArray jsonArray = jsonObject.getAsJsonArray("shift");
             if (jsonArray.size() != 2) {
                 throw new JsonParseException("Expected 2 elements in 'shift', found " + jsonArray.size());
             }
@@ -51,8 +51,8 @@ public class TrueTypeFontLoader implements FontLoader {
         }
 
         StringBuilder stringBuilder = new StringBuilder();
-        if (json.has("skip")) {
-            JsonElement jsonElement = json.get("skip");
+        if (jsonObject.has("skip")) {
+            JsonElement jsonElement = jsonObject.get("skip");
             if (jsonElement.isJsonArray()) {
                 JsonArray jsonArray2 = JsonHelper.asArray(jsonElement, "skip");
 
@@ -65,9 +65,9 @@ public class TrueTypeFontLoader implements FontLoader {
         }
 
         return new TrueTypeFontLoader(
-            new Identifier(JsonHelper.getString(json, "file")),
-            JsonHelper.getFloat(json, "size", 11.0F),
-            JsonHelper.getFloat(json, "oversample", 1.0F),
+            new Identifier(JsonHelper.getString(jsonObject, "file")),
+            JsonHelper.getFloat(jsonObject, "size", 11.0F),
+            JsonHelper.getFloat(jsonObject, "oversample", 1.0F),
             f,
             g,
             stringBuilder.toString()
@@ -76,10 +76,10 @@ public class TrueTypeFontLoader implements FontLoader {
 
     @Nullable
     @Override
-    public Font load(ResourceManager manager) {
-        try (Resource resource = manager.getResource(new Identifier(this.filename.getNamespace(), "font/" + this.filename.getPath()))) {
+    public Font load(ResourceManager resourceManager) {
+        try (Resource resource = resourceManager.getResource(new Identifier(this.filename.getNamespace(), "font/" + this.filename.getPath()))) {
             LOGGER.info("Loading font");
-            ByteBuffer byteBuffer = TextureUtil.readResource(resource.getInputStream());
+            ByteBuffer byteBuffer = class_4536.readResource(resource.getInputStream());
             ((Buffer)byteBuffer).flip();
             LOGGER.info("Reading font");
             return new TrueTypeFont(TrueTypeFont.getSTBTTFontInfo(byteBuffer), this.size, this.oversample, this.shiftX, this.shiftY, this.excludedCharacters);

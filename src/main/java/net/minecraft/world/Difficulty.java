@@ -16,9 +16,9 @@ public enum Difficulty {
     private final int id;
     private final String name;
 
-    Difficulty(int id, String name) {
-        this.id = id;
-        this.name = name;
+    Difficulty(int i, String string) {
+        this.id = i;
+        this.name = string;
     }
 
     public int getId() {
@@ -29,14 +29,14 @@ public enum Difficulty {
         return new TranslatableText("options.difficulty." + this.name);
     }
 
-    public static Difficulty byOrdinal(int ordinal) {
-        return BY_NAME[ordinal % BY_NAME.length];
+    public static Difficulty byOrdinal(int i) {
+        return BY_NAME[i % BY_NAME.length];
     }
 
     @Nullable
-    public static Difficulty byName(String name) {
+    public static Difficulty byName(String string) {
         for (Difficulty difficulty : values()) {
-            if (difficulty.name.equals(name)) {
+            if (difficulty.name.equals(string)) {
                 return difficulty;
             }
         }

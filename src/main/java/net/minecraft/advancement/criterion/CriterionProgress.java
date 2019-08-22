@@ -54,14 +54,14 @@ public class CriterionProgress {
         return criterionProgress;
     }
 
-    public static CriterionProgress obtainedAt(String datetime) {
+    public static CriterionProgress obtainedAt(String string) {
         CriterionProgress criterionProgress = new CriterionProgress();
 
         try {
-            criterionProgress.obtained = FORMAT.parse(datetime);
+            criterionProgress.obtained = FORMAT.parse(string);
             return criterionProgress;
         } catch (ParseException parseException) {
-            throw new JsonSyntaxException("Invalid datetime: " + datetime, parseException);
+            throw new JsonSyntaxException("Invalid datetime: " + string, parseException);
         }
     }
 }

@@ -1,6 +1,5 @@
 package net.minecraft.world.storage;
 
-import com.google.common.collect.Lists;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
@@ -9,221 +8,220 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.RandomAccessFile;
-import java.util.List;
-import java.util.zip.DeflaterOutputStream;
-import java.util.zip.GZIPInputStream;
-import java.util.zip.InflaterInputStream;
+import java.nio.Buffer;
+import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import javax.annotation.Nullable;
-import net.minecraft.util.Util;
+import net.minecraft.class_4485;
+import net.minecraft.class_4486;
+import net.minecraft.util.SystemUtil;
 import net.minecraft.util.math.ChunkPos;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class RegionFile implements AutoCloseable {
-    private static final byte[] EMPTY_SECTOR = new byte[4096];
-    private final RandomAccessFile file;
-    private final int[] offsets = new int[1024];
-    private final int[] chunkTimestamps = new int[1024];
-    private final List<Boolean> sectorFree;
+    private static final Logger field_20434 = LogManager.getLogger();
+    private static final ByteBuffer field_20435 = ByteBuffer.allocateDirect(1);
+    private final FileChannel field_20436;
+    private final class_4486 field_20437;
+    private final ByteBuffer field_20438 = ByteBuffer.allocateDirect(8192);
+    private final IntBuffer field_20439;
+    private final IntBuffer field_20440;
+    private final class_4485 field_20441 = new class_4485();
 
     public RegionFile(File file) throws IOException {
-        this.file = new RandomAccessFile(file, "rw");
-        if (this.file.length() < 4096L) {
-            this.file.write(EMPTY_SECTOR);
-            this.file.write(EMPTY_SECTOR);
-        }
+        this(file.toPath(), class_4486.field_20443);
+    }
 
-        if ((this.file.length() & 4095L) != 0L) {
-            for (int i = 0; i < (this.file.length() & 4095L); i++) {
-                this.file.write(0);
+    public RegionFile(Path path, class_4486 lvt2) throws IOException {
+        this.field_20437 = lvt2;
+        this.field_20439 = this.field_20438.asIntBuffer();
+        ((Buffer)this.field_20439).limit(1024);
+        ((Buffer)this.field_20438).position(4096);
+        this.field_20440 = this.field_20438.asIntBuffer();
+        this.field_20436 = FileChannel.open(path, StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE);
+        this.field_20441.method_21868(0, 2);
+        ((Buffer)this.field_20438).position(0);
+        int i = this.field_20436.read(this.field_20438, 0L);
+        if (i != -1) {
+            if (i != 8192) {
+                field_20434.warn("Region file {} has truncated header: {}", path, i);
             }
-        }
 
-        int j = (int)this.file.length() / 4096;
-        this.sectorFree = Lists.newArrayListWithCapacity(j);
-
-        for (int k = 0; k < j; k++) {
-            this.sectorFree.add(true);
-        }
-
-        this.sectorFree.set(0, false);
-        this.sectorFree.set(1, false);
-        this.file.seek(0L);
-
-        for (int l = 0; l < 1024; l++) {
-            int m = this.file.readInt();
-            this.offsets[l] = m;
-            if (m != 0 && (m >> 8) + (m & 0xFF) <= this.sectorFree.size()) {
-                for (int n = 0; n < (m & 0xFF); n++) {
-                    this.sectorFree.set((m >> 8) + n, false);
+            for (int j = 0; j < 1024; j++) {
+                int k = this.field_20439.get(j);
+                if (k != 0) {
+                    int l = method_21878(k);
+                    int m = method_21871(k);
+                    this.field_20441.method_21868(l, m);
                 }
             }
-        }
-
-        for (int o = 0; o < 1024; o++) {
-            int p = this.file.readInt();
-            this.chunkTimestamps[o] = p;
         }
     }
 
     @Nullable
-    public synchronized DataInputStream getChunkDataInputStream(ChunkPos pos) throws IOException {
-        int i = this.getSectorData(pos);
+    public synchronized DataInputStream method_21873(ChunkPos chunkPos) throws IOException {
+        int i = this.getOffset(chunkPos);
         if (i == 0) {
             return null;
         } else {
-            int j = i >> 8;
-            int k = i & 0xFF;
-            if (j + k > this.sectorFree.size()) {
+            int j = method_21878(i);
+            int k = method_21871(i);
+            int l = k * 4096;
+            ByteBuffer byteBuffer = ByteBuffer.allocate(l);
+            this.field_20436.read(byteBuffer, j * 4096);
+            ((Buffer)byteBuffer).flip();
+            if (byteBuffer.remaining() < 5) {
+                field_20434.error("Chunk {} header is truncated: expected {} but read {}", chunkPos, l, byteBuffer.remaining());
                 return null;
             } else {
-                this.file.seek(j * 4096);
-                int l = this.file.readInt();
-                if (l > 4096 * k) {
-                    return null;
-                } else if (l <= 0) {
+                int m = byteBuffer.getInt();
+                byte b = byteBuffer.get();
+                if (m == 0) {
+                    field_20434.warn("Chunk {} is allocated, but stream is missing", chunkPos);
                     return null;
                 } else {
-                    byte b = this.file.readByte();
-                    if (b == 1) {
-                        byte[] bs = new byte[l - 1];
-                        this.file.read(bs);
-                        return new DataInputStream(new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(bs))));
-                    } else if (b == 2) {
-                        byte[] cs = new byte[l - 1];
-                        this.file.read(cs);
-                        return new DataInputStream(new BufferedInputStream(new InflaterInputStream(new ByteArrayInputStream(cs))));
-                    } else {
+                    int n = m - 1;
+                    if (n > byteBuffer.remaining()) {
+                        field_20434.error("Chunk {} stream is truncated: expected {} but read {}", chunkPos, n, byteBuffer.remaining());
                         return null;
+                    } else if (n < 0) {
+                        field_20434.error("Declared size {} of chunk {} is negative", m, chunkPos);
+                        return null;
+                    } else {
+                        class_4486 lvt10 = class_4486.method_21883(b);
+                        if (lvt10 == null) {
+                            field_20434.error("Chunk {} has invalid chunk stream version {}", chunkPos, b);
+                            return null;
+                        } else {
+                            return new DataInputStream(new BufferedInputStream(lvt10.method_21885(method_21876(byteBuffer, n))));
+                        }
                     }
                 }
             }
         }
     }
 
-    public boolean isChunkPresent(ChunkPos pos) {
-        int i = this.getSectorData(pos);
+    private static ByteArrayInputStream method_21876(ByteBuffer byteBuffer, int i) {
+        return new ByteArrayInputStream(byteBuffer.array(), byteBuffer.position(), i);
+    }
+
+    private int method_21872(int i, int j) {
+        return i << 8 | j;
+    }
+
+    private static int method_21871(int i) {
+        return i & 0xFF;
+    }
+
+    private static int method_21878(int i) {
+        return i >> 8;
+    }
+
+    private static int method_21880(int i) {
+        return (i + 4096 - 1) / 4096;
+    }
+
+    public boolean method_21879(ChunkPos chunkPos) {
+        int i = this.getOffset(chunkPos);
         if (i == 0) {
             return false;
         }
 
-        int j = i >> 8;
-        int k = i & 0xFF;
-        if (j + k > this.sectorFree.size()) {
-            return false;
-        }
+        int j = method_21878(i);
+        int k = method_21871(i);
+        ByteBuffer byteBuffer = ByteBuffer.allocate(5);
 
         try {
-            this.file.seek(j * 4096);
-            int l = this.file.readInt();
-            return l > 4096 * k ? false : l > 0;
+            this.field_20436.read(byteBuffer, j * 4096);
+            ((Buffer)byteBuffer).flip();
+            if (byteBuffer.remaining() != 5) {
+                return false;
+            }
+
+            int l = byteBuffer.getInt();
+            int m = byteBuffer.get();
+            if (!class_4486.method_21887(m)) {
+                return false;
+            }
+
+            if (l == 0) {
+                return false;
+            }
+
+            int n = l - 1;
+            return n >= 0 && n <= 4096 * k;
         } catch (IOException iOException) {
             return false;
         }
     }
 
-    public DataOutputStream getChunkDataOutputStream(ChunkPos chunkPos) {
-        return new DataOutputStream(new BufferedOutputStream(new DeflaterOutputStream(new RegionFile.ChunkBuffer(chunkPos))));
+    public DataOutputStream method_21881(ChunkPos chunkPos) throws IOException {
+        return new DataOutputStream(new BufferedOutputStream(this.field_20437.method_21886(new RegionFile.ChunkBuffer(chunkPos))));
     }
 
-    protected synchronized void write(ChunkPos chunkPos, byte[] bs, int i) throws IOException {
-        int j = this.getSectorData(chunkPos);
-        int k = j >> 8;
-        int l = j & 0xFF;
-        int m = (i + 5) / 4096 + 1;
+    protected synchronized void method_21874(ChunkPos chunkPos, ByteBuffer byteBuffer) throws IOException {
+        int i = getPackedRegionRelativePosition(chunkPos);
+        int j = this.field_20439.get(i);
+        int k = method_21878(j);
+        int l = method_21871(j);
+        int m = method_21880(byteBuffer.remaining());
         if (m >= 256) {
-            throw new RuntimeException(String.format("Too big to save, %d > 1048576", i));
+            throw new RuntimeException(String.format("Too big to save, %d > 1048576", byteBuffer.remaining()));
         }
 
-        if (k != 0 && l == m) {
-            this.write(k, bs, i);
-        } else {
-            for (int n = 0; n < l; n++) {
-                this.sectorFree.set(k + n, true);
-            }
-
-            int o = this.sectorFree.indexOf(true);
-            int p = 0;
-            if (o != -1) {
-                for (int q = o; q < this.sectorFree.size(); q++) {
-                    if (p != 0) {
-                        if (this.sectorFree.get(q)) {
-                            p++;
-                        } else {
-                            p = 0;
-                        }
-                    } else if (this.sectorFree.get(q)) {
-                        o = q;
-                        p = 1;
-                    }
-
-                    if (p >= m) {
-                        break;
-                    }
-                }
-            }
-
-            if (p >= m) {
-                k = o;
-                this.setOffset(chunkPos, k << 8 | m);
-
-                for (int r = 0; r < m; r++) {
-                    this.sectorFree.set(k + r, false);
-                }
-
-                this.write(k, bs, i);
-            } else {
-                this.file.seek(this.file.length());
-                k = this.sectorFree.size();
-
-                for (int s = 0; s < m; s++) {
-                    this.file.write(EMPTY_SECTOR);
-                    this.sectorFree.add(false);
-                }
-
-                this.write(k, bs, i);
-                this.setOffset(chunkPos, k << 8 | m);
-            }
+        int n = this.field_20441.method_21867(m);
+        this.field_20436.write(byteBuffer, n * 4096);
+        int o = (int)(SystemUtil.getEpochTimeMs() / 1000L);
+        this.field_20439.put(i, this.method_21872(n, m));
+        this.field_20440.put(i, o);
+        this.method_21870();
+        if (k != 0) {
+            this.field_20441.method_21869(k, l);
         }
-
-        this.setTimestamp(chunkPos, (int)(Util.getEpochTimeMs() / 1000L));
     }
 
-    private void write(int sectorNumber, byte[] data, int i) throws IOException {
-        this.file.seek(sectorNumber * 4096);
-        this.file.writeInt(i + 1);
-        this.file.writeByte(2);
-        this.file.write(data, 0, i);
+    private void method_21870() throws IOException {
+        ((Buffer)this.field_20438).position(0);
+        this.field_20436.write(this.field_20438, 0L);
     }
 
-    private int getSectorData(ChunkPos pos) {
-        return this.offsets[this.getIndex(pos)];
+    private int getOffset(ChunkPos chunkPos) {
+        return this.field_20439.get(getPackedRegionRelativePosition(chunkPos));
     }
 
-    public boolean hasChunk(ChunkPos pos) {
-        return this.getSectorData(pos) != 0;
+    public boolean hasChunk(ChunkPos chunkPos) {
+        return this.getOffset(chunkPos) != 0;
     }
 
-    private void setOffset(ChunkPos chunkPos, int i) throws IOException {
-        int j = this.getIndex(chunkPos);
-        this.offsets[j] = i;
-        this.file.seek(j * 4);
-        this.file.writeInt(i);
-    }
-
-    private int getIndex(ChunkPos pos) {
-        return pos.getRegionRelativeX() + pos.getRegionRelativeZ() * 32;
-    }
-
-    private void setTimestamp(ChunkPos chunkPos, int i) throws IOException {
-        int j = this.getIndex(chunkPos);
-        this.chunkTimestamps[j] = i;
-        this.file.seek(4096 + j * 4);
-        this.file.writeInt(i);
+    private static int getPackedRegionRelativePosition(ChunkPos chunkPos) {
+        return chunkPos.getRegionRelativeX() + chunkPos.getRegionRelativeZ() * 32;
     }
 
     @Override
     public void close() throws IOException {
-        this.file.close();
+        try {
+            this.method_21877();
+        } finally {
+            try {
+                this.method_21870();
+            } finally {
+                this.field_20436.close();
+            }
+        }
+    }
+
+    private void method_21877() throws IOException {
+        int i = (int)this.field_20436.size();
+        int j = method_21880(i) * 4096;
+        if (i != j) {
+            ByteBuffer byteBuffer = field_20435.duplicate();
+            ((Buffer)byteBuffer).position(0);
+            this.field_20436.write(byteBuffer, j - 1);
+        }
     }
 
     class ChunkBuffer extends ByteArrayOutputStream {
@@ -231,12 +229,19 @@ public class RegionFile implements AutoCloseable {
 
         public ChunkBuffer(ChunkPos chunkPos) {
             super(8096);
+            super.write(0);
+            super.write(0);
+            super.write(0);
+            super.write(0);
+            super.write(RegionFile.this.field_20437.method_21882());
             this.pos = chunkPos;
         }
 
         @Override
         public void close() throws IOException {
-            RegionFile.this.write(this.pos, this.buf, this.count);
+            ByteBuffer byteBuffer = ByteBuffer.wrap(this.buf, 0, this.count);
+            byteBuffer.putInt(0, this.count - 5 + 1);
+            RegionFile.this.method_21874(this.pos, byteBuffer);
         }
     }
 }

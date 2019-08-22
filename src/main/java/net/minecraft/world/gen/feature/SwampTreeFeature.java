@@ -8,8 +8,8 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.VineBlock;
 import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.ModifiableTestableWorld;
 
@@ -17,35 +17,37 @@ public class SwampTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
     private static final BlockState LOG = Blocks.OAK_LOG.getDefaultState();
     private static final BlockState LEAVES = Blocks.OAK_LEAVES.getDefaultState();
 
-    public SwampTreeFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> configFactory) {
-        super(configFactory, false);
+    public SwampTreeFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> function) {
+        super(function, false);
     }
 
     @Override
-    public boolean generate(Set<BlockPos> logPositions, ModifiableTestableWorld world, Random random, BlockPos pos, BlockBox blockBox) {
+    public boolean generate(
+        Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, Random random, BlockPos blockPos, MutableIntBoundingBox mutableIntBoundingBox
+    ) {
         int i = random.nextInt(4) + 5;
-        pos = world.getTopPosition(Heightmap.Type.OCEAN_FLOOR, pos);
+        blockPos = modifiableTestableWorld.getTopPosition(Heightmap.Type.OCEAN_FLOOR, blockPos);
         boolean bl = true;
-        if (pos.getY() >= 1 && pos.getY() + i + 1 <= 256) {
-            for (int j = pos.getY(); j <= pos.getY() + 1 + i; j++) {
+        if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 <= 256) {
+            for (int j = blockPos.getY(); j <= blockPos.getY() + 1 + i; j++) {
                 int k = 1;
-                if (j == pos.getY()) {
+                if (j == blockPos.getY()) {
                     k = 0;
                 }
 
-                if (j >= pos.getY() + 1 + i - 2) {
+                if (j >= blockPos.getY() + 1 + i - 2) {
                     k = 3;
                 }
 
                 BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                for (int l = pos.getX() - k; l <= pos.getX() + k && bl; l++) {
-                    for (int m = pos.getZ() - k; m <= pos.getZ() + k && bl; m++) {
+                for (int l = blockPos.getX() - k; l <= blockPos.getX() + k && bl; l++) {
+                    for (int m = blockPos.getZ() - k; m <= blockPos.getZ() + k && bl; m++) {
                         if (j >= 0 && j < 256) {
                             mutable.set(l, j, m);
-                            if (!isAirOrLeaves(world, mutable)) {
-                                if (isWater(world, mutable)) {
-                                    if (j > pos.getY()) {
+                            if (!isAirOrLeaves(modifiableTestableWorld, mutable)) {
+                                if (isWater(modifiableTestableWorld, mutable)) {
+                                    if (j > blockPos.getY()) {
                                         bl = false;
                                     }
                                 } else {
@@ -63,22 +65,22 @@ public class SwampTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
                 return false;
             }
 
-            if (isNaturalDirtOrGrass(world, pos.down()) && pos.getY() < 256 - i - 1) {
-                this.setToDirt(world, pos.down());
+            if (isNaturalDirtOrGrass(modifiableTestableWorld, blockPos.down()) && blockPos.getY() < 256 - i - 1) {
+                this.setToDirt(modifiableTestableWorld, blockPos.down());
 
-                for (int n = pos.getY() - 3 + i; n <= pos.getY() + i; n++) {
-                    int o = n - (pos.getY() + i);
+                for (int n = blockPos.getY() - 3 + i; n <= blockPos.getY() + i; n++) {
+                    int o = n - (blockPos.getY() + i);
                     int p = 2 - o / 2;
 
-                    for (int q = pos.getX() - p; q <= pos.getX() + p; q++) {
-                        int r = q - pos.getX();
+                    for (int q = blockPos.getX() - p; q <= blockPos.getX() + p; q++) {
+                        int r = q - blockPos.getX();
 
-                        for (int s = pos.getZ() - p; s <= pos.getZ() + p; s++) {
-                            int t = s - pos.getZ();
+                        for (int s = blockPos.getZ() - p; s <= blockPos.getZ() + p; s++) {
+                            int t = s - blockPos.getZ();
                             if (Math.abs(r) != p || Math.abs(t) != p || random.nextInt(2) != 0 && o != 0) {
-                                BlockPos blockPos = new BlockPos(q, n, s);
-                                if (isAirOrLeaves(world, blockPos) || isReplaceablePlant(world, blockPos)) {
-                                    this.setBlockState(logPositions, world, blockPos, LEAVES, blockBox);
+                                BlockPos blockPos2 = new BlockPos(q, n, s);
+                                if (isAirOrLeaves(modifiableTestableWorld, blockPos2) || isReplaceablePlant(modifiableTestableWorld, blockPos2)) {
+                                    this.setBlockState(set, modifiableTestableWorld, blockPos2, LEAVES, mutableIntBoundingBox);
                                 }
                             }
                         }
@@ -86,39 +88,39 @@ public class SwampTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
                 }
 
                 for (int u = 0; u < i; u++) {
-                    BlockPos blockPos2 = pos.up(u);
-                    if (isAirOrLeaves(world, blockPos2) || isWater(world, blockPos2)) {
-                        this.setBlockState(logPositions, world, blockPos2, LOG, blockBox);
+                    BlockPos blockPos3 = blockPos.up(u);
+                    if (isAirOrLeaves(modifiableTestableWorld, blockPos3) || isWater(modifiableTestableWorld, blockPos3)) {
+                        this.setBlockState(set, modifiableTestableWorld, blockPos3, LOG, mutableIntBoundingBox);
                     }
                 }
 
-                for (int v = pos.getY() - 3 + i; v <= pos.getY() + i; v++) {
-                    int w = v - (pos.getY() + i);
+                for (int v = blockPos.getY() - 3 + i; v <= blockPos.getY() + i; v++) {
+                    int w = v - (blockPos.getY() + i);
                     int x = 2 - w / 2;
                     BlockPos.Mutable mutable2 = new BlockPos.Mutable();
 
-                    for (int y = pos.getX() - x; y <= pos.getX() + x; y++) {
-                        for (int z = pos.getZ() - x; z <= pos.getZ() + x; z++) {
+                    for (int y = blockPos.getX() - x; y <= blockPos.getX() + x; y++) {
+                        for (int z = blockPos.getZ() - x; z <= blockPos.getZ() + x; z++) {
                             mutable2.set(y, v, z);
-                            if (isLeaves(world, mutable2)) {
-                                BlockPos blockPos3 = mutable2.west();
-                                BlockPos blockPos4 = mutable2.east();
-                                BlockPos blockPos5 = mutable2.north();
-                                BlockPos blockPos6 = mutable2.south();
-                                if (random.nextInt(4) == 0 && isAir(world, blockPos3)) {
-                                    this.makeVines(world, blockPos3, VineBlock.EAST);
+                            if (isLeaves(modifiableTestableWorld, mutable2)) {
+                                BlockPos blockPos4 = mutable2.west();
+                                BlockPos blockPos5 = mutable2.east();
+                                BlockPos blockPos6 = mutable2.north();
+                                BlockPos blockPos7 = mutable2.south();
+                                if (random.nextInt(4) == 0 && isAir(modifiableTestableWorld, blockPos4)) {
+                                    this.makeVines(modifiableTestableWorld, blockPos4, VineBlock.EAST);
                                 }
 
-                                if (random.nextInt(4) == 0 && isAir(world, blockPos4)) {
-                                    this.makeVines(world, blockPos4, VineBlock.WEST);
+                                if (random.nextInt(4) == 0 && isAir(modifiableTestableWorld, blockPos5)) {
+                                    this.makeVines(modifiableTestableWorld, blockPos5, VineBlock.WEST);
                                 }
 
-                                if (random.nextInt(4) == 0 && isAir(world, blockPos5)) {
-                                    this.makeVines(world, blockPos5, VineBlock.SOUTH);
+                                if (random.nextInt(4) == 0 && isAir(modifiableTestableWorld, blockPos6)) {
+                                    this.makeVines(modifiableTestableWorld, blockPos6, VineBlock.SOUTH);
                                 }
 
-                                if (random.nextInt(4) == 0 && isAir(world, blockPos6)) {
-                                    this.makeVines(world, blockPos6, VineBlock.NORTH);
+                                if (random.nextInt(4) == 0 && isAir(modifiableTestableWorld, blockPos7)) {
+                                    this.makeVines(modifiableTestableWorld, blockPos7, VineBlock.NORTH);
                                 }
                             }
                         }
@@ -134,13 +136,13 @@ public class SwampTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
         }
     }
 
-    private void makeVines(ModifiableTestableWorld world, BlockPos pos, BooleanProperty directionProperty) {
-        BlockState blockState = Blocks.VINE.getDefaultState().with(directionProperty, true);
-        this.setBlockState(world, pos, blockState);
+    private void makeVines(ModifiableTestableWorld modifiableTestableWorld, BlockPos blockPos, BooleanProperty booleanProperty) {
+        BlockState blockState = Blocks.VINE.getDefaultState().with(booleanProperty, true);
+        this.setBlockState(modifiableTestableWorld, blockPos, blockState);
         int i = 4;
 
-        for (BlockPos var6 = pos.down(); isAir(world, var6) && i > 0; i--) {
-            this.setBlockState(world, var6, blockState);
+        for (BlockPos var6 = blockPos.down(); isAir(modifiableTestableWorld, var6) && i > 0; i--) {
+            this.setBlockState(modifiableTestableWorld, var6, blockState);
             var6 = var6.down();
         }
     }

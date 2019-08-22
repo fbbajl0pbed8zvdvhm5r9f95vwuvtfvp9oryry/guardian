@@ -15,8 +15,8 @@ import net.minecraft.util.math.MathHelper;
 public class SelectionManager {
     private final MinecraftClient client;
     private final TextRenderer fontRenderer;
-    private final Supplier<String> stringGetter;
-    private final Consumer<String> stringSetter;
+    private final Supplier<String> stringSupplier;
+    private final Consumer<String> stringConsumer;
     private final int field_16455;
     private int selectionStart;
     private int selectionEnd;
@@ -24,8 +24,8 @@ public class SelectionManager {
     public SelectionManager(MinecraftClient minecraftClient, Supplier<String> supplier, Consumer<String> consumer, int i) {
         this.client = minecraftClient;
         this.fontRenderer = minecraftClient.textRenderer;
-        this.stringGetter = supplier;
-        this.stringSetter = consumer;
+        this.stringSupplier = supplier;
+        this.stringConsumer = consumer;
         this.field_16455 = i;
         this.moveCaretToEnd();
     }
@@ -43,78 +43,65 @@ public class SelectionManager {
             this.deleteSelectedText();
         }
 
-        String string2 = this.stringGetter.get();
+        String string2 = this.stringSupplier.get();
         this.selectionStart = MathHelper.clamp(this.selectionStart, 0, string2.length());
         String string3 = new StringBuilder(string2).insert(this.selectionStart, string).toString();
         if (this.fontRenderer.getStringWidth(string3) <= this.field_16455) {
-            this.stringSetter.accept(string3);
+            this.stringConsumer.accept(string3);
             this.selectionEnd = this.selectionStart = Math.min(string3.length(), this.selectionStart + string.length());
         }
     }
 
-    public boolean handleSpecialKey(int keyCode) {
-        String string = this.stringGetter.get();
-        if (Screen.isSelectAll(keyCode)) {
+    public boolean handleSpecialKey(int i) {
+        String string = this.stringSupplier.get();
+        if (Screen.isSelectAll(i)) {
             this.selectionEnd = 0;
             this.selectionStart = string.length();
             return true;
         }
 
-        if (Screen.isCopy(keyCode)) {
+        if (Screen.isCopy(i)) {
             this.client.keyboard.setClipboard(this.getSelectedText());
             return true;
         }
 
-        if (Screen.isPaste(keyCode)) {
+        if (Screen.isPaste(i)) {
             this.insert(SharedConstants.stripInvalidChars(Formatting.strip(this.client.keyboard.getClipboard().replaceAll("\\r", ""))));
             this.selectionEnd = this.selectionStart;
             return true;
         }
 
-        if (Screen.isCut(keyCode)) {
+        if (Screen.isCut(i)) {
             this.client.keyboard.setClipboard(this.getSelectedText());
             this.deleteSelectedText();
             return true;
         }
 
-        if (keyCode == 259) {
+        if (i == 259) {
             if (!string.isEmpty()) {
                 if (this.selectionEnd != this.selectionStart) {
                     this.deleteSelectedText();
                 } else if (this.selectionStart > 0) {
                     string = new StringBuilder(string).deleteCharAt(Math.max(0, this.selectionStart - 1)).toString();
                     this.selectionEnd = this.selectionStart = Math.max(0, this.selectionStart - 1);
-                    this.stringSetter.accept(string);
+                    this.stringConsumer.accept(string);
                 }
             }
 
             return true;
-        } else if (keyCode == 261) {
+        } else if (i == 261) {
             if (!string.isEmpty()) {
                 if (this.selectionEnd != this.selectionStart) {
                     this.deleteSelectedText();
                 } else if (this.selectionStart < string.length()) {
                     string = new StringBuilder(string).deleteCharAt(Math.max(0, this.selectionStart)).toString();
-                    this.stringSetter.accept(string);
+                    this.stringConsumer.accept(string);
                 }
             }
 
             return true;
-        } else if (keyCode == 263) {
-            int i = this.fontRenderer.isRightToLeft() ? 1 : -1;
-            if (Screen.hasControlDown()) {
-                this.selectionStart = this.fontRenderer.findWordEdge(string, i, this.selectionStart, true);
-            } else {
-                this.selectionStart = Math.max(0, Math.min(string.length(), this.selectionStart + i));
-            }
-
-            if (!Screen.hasShiftDown()) {
-                this.selectionEnd = this.selectionStart;
-            }
-
-            return true;
-        } else if (keyCode == 262) {
-            int j = this.fontRenderer.isRightToLeft() ? -1 : 1;
+        } else if (i == 263) {
+            int j = this.fontRenderer.isRightToLeft() ? 1 : -1;
             if (Screen.hasControlDown()) {
                 this.selectionStart = this.fontRenderer.findWordEdge(string, j, this.selectionStart, true);
             } else {
@@ -126,15 +113,28 @@ public class SelectionManager {
             }
 
             return true;
-        } else if (keyCode == 268) {
+        } else if (i == 262) {
+            int k = this.fontRenderer.isRightToLeft() ? -1 : 1;
+            if (Screen.hasControlDown()) {
+                this.selectionStart = this.fontRenderer.findWordEdge(string, k, this.selectionStart, true);
+            } else {
+                this.selectionStart = Math.max(0, Math.min(string.length(), this.selectionStart + k));
+            }
+
+            if (!Screen.hasShiftDown()) {
+                this.selectionEnd = this.selectionStart;
+            }
+
+            return true;
+        } else if (i == 268) {
             this.selectionStart = 0;
             if (!Screen.hasShiftDown()) {
                 this.selectionEnd = this.selectionStart;
             }
 
             return true;
-        } else if (keyCode == 269) {
-            this.selectionStart = this.stringGetter.get().length();
+        } else if (i == 269) {
+            this.selectionStart = this.stringSupplier.get().length();
             if (!Screen.hasShiftDown()) {
                 this.selectionEnd = this.selectionStart;
             }
@@ -146,7 +146,7 @@ public class SelectionManager {
     }
 
     private String getSelectedText() {
-        String string = this.stringGetter.get();
+        String string = this.stringSupplier.get();
         int i = Math.min(this.selectionStart, this.selectionEnd);
         int j = Math.max(this.selectionStart, this.selectionEnd);
         return string.substring(i, j);
@@ -154,18 +154,18 @@ public class SelectionManager {
 
     private void deleteSelectedText() {
         if (this.selectionEnd != this.selectionStart) {
-            String string = this.stringGetter.get();
+            String string = this.stringSupplier.get();
             int i = Math.min(this.selectionStart, this.selectionEnd);
             int j = Math.max(this.selectionStart, this.selectionEnd);
             String string2 = string.substring(0, i) + string.substring(j);
             this.selectionStart = i;
             this.selectionEnd = this.selectionStart;
-            this.stringSetter.accept(string2);
+            this.stringConsumer.accept(string2);
         }
     }
 
     public void moveCaretToEnd() {
-        this.selectionEnd = this.selectionStart = this.stringGetter.get().length();
+        this.selectionEnd = this.selectionStart = this.stringSupplier.get().length();
     }
 
     public int getSelectionStart() {

@@ -20,11 +20,11 @@ public enum PlayerModelPart {
     private final String name;
     private final Text optionName;
 
-    PlayerModelPart(int id, String name) {
-        this.id = id;
-        this.bitFlag = 1 << id;
-        this.name = name;
-        this.optionName = new TranslatableText("options.modelPart." + name);
+    PlayerModelPart(int i, String string) {
+        this.id = i;
+        this.bitFlag = 1 << i;
+        this.name = string;
+        this.optionName = new TranslatableText("options.modelPart." + string);
     }
 
     public int getBitFlag() {

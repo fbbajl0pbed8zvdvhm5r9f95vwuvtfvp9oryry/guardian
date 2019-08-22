@@ -8,8 +8,8 @@ public enum PistonType implements StringIdentifiable {
 
     private final String name;
 
-    PistonType(String name) {
-        this.name = name;
+    PistonType(String string) {
+        this.name = string;
     }
 
     @Override

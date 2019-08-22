@@ -13,17 +13,17 @@ public interface Tag {
     Formatting GOLD = Formatting.GOLD;
     Formatting RED = Formatting.RED;
 
-    void write(DataOutput output) throws IOException;
+    void write(DataOutput dataOutput) throws IOException;
 
-    void read(DataInput input, int depth, PositionTracker positionTracker) throws IOException;
+    void read(DataInput dataInput, int i, PositionTracker positionTracker) throws IOException;
 
     @Override
     String toString();
 
     byte getType();
 
-    static Tag createTag(byte id) {
-        switch (id) {
+    static Tag createTag(byte b) {
+        switch (b) {
             case 0:
                 return new EndTag();
             case 1:
@@ -55,8 +55,8 @@ public interface Tag {
         }
     }
 
-    static String idToString(int id) {
-        switch (id) {
+    static String idToString(int i) {
+        switch (i) {
             case 0:
                 return "TAG_End";
             case 1:
@@ -100,6 +100,6 @@ public interface Tag {
         return this.toText("", 0);
     }
 
-    Text toText(String indent, int depth);
+    Text toText(String string, int i);
 }
 

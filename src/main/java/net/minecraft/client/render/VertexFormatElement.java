@@ -13,8 +13,8 @@ public class VertexFormatElement {
     private final int index;
     private final int count;
 
-    public VertexFormatElement(int index, VertexFormatElement.Format format, VertexFormatElement.Type type, int count) {
-        if (this.isValidType(index, type)) {
+    public VertexFormatElement(int i, VertexFormatElement.Format format, VertexFormatElement.Type type, int j) {
+        if (this.isValidType(i, type)) {
             this.type = type;
         } else {
             LOGGER.warn("Multiple vertex elements of the same type other than UVs are not supported. Forcing type to UV.");
@@ -22,12 +22,12 @@ public class VertexFormatElement {
         }
 
         this.format = format;
-        this.index = index;
-        this.count = count;
+        this.index = i;
+        this.count = j;
     }
 
-    private final boolean isValidType(int index, VertexFormatElement.Type type) {
-        return index == 0 || type == VertexFormatElement.Type.UV;
+    private final boolean isValidType(int i, VertexFormatElement.Type type) {
+        return i == 0 || type == VertexFormatElement.Type.UV;
     }
 
     public final VertexFormatElement.Format getFormat() {
@@ -60,13 +60,13 @@ public class VertexFormatElement {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (o != null && this.getClass() == o.getClass()) {
-            VertexFormatElement vertexFormatElement = (VertexFormatElement)o;
+        if (object != null && this.getClass() == object.getClass()) {
+            VertexFormatElement vertexFormatElement = (VertexFormatElement)object;
             if (this.count != vertexFormatElement.count) {
                 return false;
             } else if (this.index != vertexFormatElement.index) {
@@ -101,10 +101,10 @@ public class VertexFormatElement {
         private final String name;
         private final int glId;
 
-        Format(int size, String name, int glId) {
-            this.size = size;
-            this.name = name;
-            this.glId = glId;
+        Format(int i, String string, int j) {
+            this.size = i;
+            this.name = string;
+            this.glId = j;
         }
 
         public int getSize() {
@@ -132,8 +132,8 @@ public class VertexFormatElement {
 
         private final String name;
 
-        Type(String name) {
-            this.name = name;
+        Type(String string) {
+            this.name = string;
         }
 
         public String getName() {

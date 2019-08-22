@@ -47,22 +47,22 @@ public class ZombieHorseEntity extends HorseBaseEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        super.getHurtSound(source);
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        super.getHurtSound(damageSource);
         return SoundEvents.ENTITY_ZOMBIE_HORSE_HURT;
     }
 
     @Nullable
     @Override
-    public PassiveEntity createChild(PassiveEntity mate) {
+    public PassiveEntity createChild(PassiveEntity passiveEntity) {
         return EntityType.ZOMBIE_HORSE.create(this.world);
     }
 
     @Override
-    public boolean interactMob(PlayerEntity player, Hand hand) {
-        ItemStack itemStack = player.getStackInHand(hand);
+    public boolean interactMob(PlayerEntity playerEntity, Hand hand) {
+        ItemStack itemStack = playerEntity.getStackInHand(hand);
         if (itemStack.getItem() instanceof SpawnEggItem) {
-            return super.interactMob(player, hand);
+            return super.interactMob(playerEntity, hand);
         }
 
         if (!this.isTame()) {
@@ -70,30 +70,30 @@ public class ZombieHorseEntity extends HorseBaseEntity {
         }
 
         if (this.isBaby()) {
-            return super.interactMob(player, hand);
+            return super.interactMob(playerEntity, hand);
         }
 
-        if (player.isSneaking()) {
-            this.openInventory(player);
+        if (playerEntity.method_21823()) {
+            this.openInventory(playerEntity);
             return true;
         }
 
         if (this.hasPassengers()) {
-            return super.interactMob(player, hand);
+            return super.interactMob(playerEntity, hand);
         }
 
         if (!itemStack.isEmpty()) {
             if (!this.isSaddled() && itemStack.getItem() == Items.SADDLE) {
-                this.openInventory(player);
+                this.openInventory(playerEntity);
                 return true;
             }
 
-            if (itemStack.useOnEntity(player, this, hand)) {
+            if (itemStack.useOnEntity(playerEntity, this, hand)) {
                 return true;
             }
         }
 
-        this.putPlayerOnBack(player);
+        this.putPlayerOnBack(playerEntity);
         return true;
     }
 

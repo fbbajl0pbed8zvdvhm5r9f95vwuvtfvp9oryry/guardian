@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.Util;
+import net.minecraft.util.SystemUtil;
 
 @Environment(EnvType.CLIENT)
 public enum FontType {
@@ -14,7 +14,7 @@ public enum FontType {
     TTF("ttf", TrueTypeFontLoader::fromJson),
     LEGACY_UNICODE("legacy_unicode", UnicodeTextureFont.Loader::fromJson);
 
-    private static final Map<String, FontType> REGISTRY = Util.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<String, FontType> REGISTRY = SystemUtil.consume(Maps.newHashMap(), hashMap -> {
         for (FontType fontType : values()) {
             hashMap.put(fontType.id, fontType);
         }
@@ -22,22 +22,22 @@ public enum FontType {
     private final String id;
     private final Function<JsonObject, FontLoader> loaderFactory;
 
-    FontType(String id, Function<JsonObject, FontLoader> factory) {
-        this.id = id;
-        this.loaderFactory = factory;
+    FontType(String string, Function<JsonObject, FontLoader> function) {
+        this.id = string;
+        this.loaderFactory = function;
     }
 
-    public static FontType byId(String id) {
-        FontType fontType = REGISTRY.get(id);
+    public static FontType byId(String string) {
+        FontType fontType = REGISTRY.get(string);
         if (fontType == null) {
-            throw new IllegalArgumentException("Invalid type: " + id);
+            throw new IllegalArgumentException("Invalid type: " + string);
         } else {
             return fontType;
         }
     }
 
-    public FontLoader createLoader(JsonObject json) {
-        return this.loaderFactory.apply(json);
+    public FontLoader createLoader(JsonObject jsonObject) {
+        return this.loaderFactory.apply(jsonObject);
     }
 }
 

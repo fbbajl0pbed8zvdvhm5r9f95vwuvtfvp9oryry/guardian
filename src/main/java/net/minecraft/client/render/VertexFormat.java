@@ -129,22 +129,22 @@ public class VertexFormat {
         return this.elements.size();
     }
 
-    public VertexFormatElement getElement(int index) {
-        return this.elements.get(index);
+    public VertexFormatElement getElement(int i) {
+        return this.elements.get(i);
     }
 
-    public int getElementOffset(int element) {
-        return this.offsets.get(element);
+    public int getElementOffset(int i) {
+        return this.offsets.get(i);
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (o != null && this.getClass() == o.getClass()) {
-            VertexFormat vertexFormat = (VertexFormat)o;
+        if (object != null && this.getClass() == object.getClass()) {
+            VertexFormat vertexFormat = (VertexFormat)object;
             if (this.size != vertexFormat.size) {
                 return false;
             } else {

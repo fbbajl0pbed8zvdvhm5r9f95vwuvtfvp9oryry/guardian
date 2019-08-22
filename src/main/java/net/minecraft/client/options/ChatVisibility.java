@@ -17,9 +17,9 @@ public enum ChatVisibility {
     private final int id;
     private final String key;
 
-    ChatVisibility(int id, String key) {
-        this.id = id;
-        this.key = key;
+    ChatVisibility(int i, String string) {
+        this.id = i;
+        this.key = string;
     }
 
     public int getId() {

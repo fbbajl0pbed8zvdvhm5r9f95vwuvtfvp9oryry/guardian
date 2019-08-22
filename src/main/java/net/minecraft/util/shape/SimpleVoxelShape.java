@@ -5,8 +5,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
 public final class SimpleVoxelShape extends VoxelShape {
-    protected SimpleVoxelShape(VoxelSet shape) {
-        super(shape);
+    protected SimpleVoxelShape(VoxelSet voxelSet) {
+        super(voxelSet);
     }
 
     @Override
@@ -15,9 +15,9 @@ public final class SimpleVoxelShape extends VoxelShape {
     }
 
     @Override
-    protected int getCoordIndex(Direction.Axis axis, double coord) {
+    protected int getCoordIndex(Direction.Axis axis, double d) {
         int i = this.voxels.getSize(axis);
-        return MathHelper.clamp(MathHelper.floor(coord * i), -1, i);
+        return MathHelper.clamp(MathHelper.floor(d * i), -1, i);
     }
 }
 

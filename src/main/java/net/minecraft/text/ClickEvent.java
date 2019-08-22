@@ -8,9 +8,9 @@ public class ClickEvent {
     private final ClickEvent.Action action;
     private final String value;
 
-    public ClickEvent(ClickEvent.Action action, String value) {
+    public ClickEvent(ClickEvent.Action action, String string) {
         this.action = action;
-        this.value = value;
+        this.value = string;
     }
 
     public ClickEvent.Action getAction() {
@@ -22,13 +22,13 @@ public class ClickEvent {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (obj != null && this.getClass() == obj.getClass()) {
-            ClickEvent clickEvent = (ClickEvent)obj;
+        if (object != null && this.getClass() == object.getClass()) {
+            ClickEvent clickEvent = (ClickEvent)object;
             if (this.action != clickEvent.action) {
                 return false;
             } else {
@@ -58,13 +58,13 @@ public class ClickEvent {
         CHANGE_PAGE("change_page", true);
 
         private static final Map<String, ClickEvent.Action> BY_NAME = Arrays.stream(values())
-            .collect(Collectors.toMap(ClickEvent.Action::getName, a -> (ClickEvent.Action)a));
+            .collect(Collectors.toMap(ClickEvent.Action::getName, action -> (ClickEvent.Action)action));
         private final boolean userDefinable;
         private final String name;
 
-        Action(String name, boolean userDefinable) {
-            this.name = name;
-            this.userDefinable = userDefinable;
+        Action(String string, boolean bl) {
+            this.name = string;
+            this.userDefinable = bl;
         }
 
         public boolean isUserDefinable() {
@@ -75,8 +75,8 @@ public class ClickEvent {
             return this.name;
         }
 
-        public static ClickEvent.Action byName(String name) {
-            return BY_NAME.get(name);
+        public static ClickEvent.Action byName(String string) {
+            return BY_NAME.get(string);
         }
     }
 }

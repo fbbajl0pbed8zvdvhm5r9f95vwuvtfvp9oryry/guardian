@@ -38,8 +38,8 @@ public class WorldBorderCommand {
         new TranslatableText("commands.worldborder.damage.amount.failed")
     );
 
-    public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        dispatcher.register(
+    public static void register(CommandDispatcher<ServerCommandSource> commandDispatcher) {
+        commandDispatcher.register(
             CommandManager.literal("worldborder")
                 .requires(serverCommandSource -> serverCommandSource.hasPermissionLevel(2))
                 .then(
@@ -144,101 +144,101 @@ public class WorldBorderCommand {
         );
     }
 
-    private static int executeBuffer(ServerCommandSource source, float distance) throws CommandSyntaxException {
-        WorldBorder worldBorder = source.getWorld().getWorldBorder();
-        if (worldBorder.getBuffer() == distance) {
+    private static int executeBuffer(ServerCommandSource serverCommandSource, float f) throws CommandSyntaxException {
+        WorldBorder worldBorder = serverCommandSource.getWorld().getWorldBorder();
+        if (worldBorder.getBuffer() == f) {
             throw DAMAGE_BUFFER_FAILED_EXCEPTION.create();
         }
 
-        worldBorder.setBuffer(distance);
-        source.sendFeedback(new TranslatableText("commands.worldborder.damage.buffer.success", String.format(Locale.ROOT, "%.2f", distance)), true);
-        return (int)distance;
+        worldBorder.setBuffer(f);
+        serverCommandSource.sendFeedback(new TranslatableText("commands.worldborder.damage.buffer.success", String.format(Locale.ROOT, "%.2f", f)), true);
+        return (int)f;
     }
 
-    private static int executeDamage(ServerCommandSource source, float damagePerBlock) throws CommandSyntaxException {
-        WorldBorder worldBorder = source.getWorld().getWorldBorder();
-        if (worldBorder.getDamagePerBlock() == damagePerBlock) {
+    private static int executeDamage(ServerCommandSource serverCommandSource, float f) throws CommandSyntaxException {
+        WorldBorder worldBorder = serverCommandSource.getWorld().getWorldBorder();
+        if (worldBorder.getDamagePerBlock() == f) {
             throw DAMAGE_AMOUNT_FAILED_EXCEPTION.create();
         }
 
-        worldBorder.setDamagePerBlock(damagePerBlock);
-        source.sendFeedback(new TranslatableText("commands.worldborder.damage.amount.success", String.format(Locale.ROOT, "%.2f", damagePerBlock)), true);
-        return (int)damagePerBlock;
+        worldBorder.setDamagePerBlock(f);
+        serverCommandSource.sendFeedback(new TranslatableText("commands.worldborder.damage.amount.success", String.format(Locale.ROOT, "%.2f", f)), true);
+        return (int)f;
     }
 
-    private static int executeWarningTime(ServerCommandSource source, int time) throws CommandSyntaxException {
-        WorldBorder worldBorder = source.getWorld().getWorldBorder();
-        if (worldBorder.getWarningTime() == time) {
+    private static int executeWarningTime(ServerCommandSource serverCommandSource, int i) throws CommandSyntaxException {
+        WorldBorder worldBorder = serverCommandSource.getWorld().getWorldBorder();
+        if (worldBorder.getWarningTime() == i) {
             throw WARNING_TIME_FAILED_EXCEPTION.create();
         }
 
-        worldBorder.setWarningTime(time);
-        source.sendFeedback(new TranslatableText("commands.worldborder.warning.time.success", time), true);
-        return time;
+        worldBorder.setWarningTime(i);
+        serverCommandSource.sendFeedback(new TranslatableText("commands.worldborder.warning.time.success", i), true);
+        return i;
     }
 
-    private static int executeWarningDistance(ServerCommandSource source, int distance) throws CommandSyntaxException {
-        WorldBorder worldBorder = source.getWorld().getWorldBorder();
-        if (worldBorder.getWarningBlocks() == distance) {
+    private static int executeWarningDistance(ServerCommandSource serverCommandSource, int i) throws CommandSyntaxException {
+        WorldBorder worldBorder = serverCommandSource.getWorld().getWorldBorder();
+        if (worldBorder.getWarningBlocks() == i) {
             throw WARNING_DISTANCE_FAILED_EXCEPTION.create();
         }
 
-        worldBorder.setWarningBlocks(distance);
-        source.sendFeedback(new TranslatableText("commands.worldborder.warning.distance.success", distance), true);
-        return distance;
+        worldBorder.setWarningBlocks(i);
+        serverCommandSource.sendFeedback(new TranslatableText("commands.worldborder.warning.distance.success", i), true);
+        return i;
     }
 
-    private static int executeGet(ServerCommandSource source) {
-        double d = source.getWorld().getWorldBorder().getSize();
-        source.sendFeedback(new TranslatableText("commands.worldborder.get", String.format(Locale.ROOT, "%.0f", d)), false);
+    private static int executeGet(ServerCommandSource serverCommandSource) {
+        double d = serverCommandSource.getWorld().getWorldBorder().getSize();
+        serverCommandSource.sendFeedback(new TranslatableText("commands.worldborder.get", String.format(Locale.ROOT, "%.0f", d)), false);
         return MathHelper.floor(d + 0.5);
     }
 
-    private static int executeCenter(ServerCommandSource source, Vec2f pos) throws CommandSyntaxException {
-        WorldBorder worldBorder = source.getWorld().getWorldBorder();
-        if (worldBorder.getCenterX() == pos.x && worldBorder.getCenterZ() == pos.y) {
+    private static int executeCenter(ServerCommandSource serverCommandSource, Vec2f vec2f) throws CommandSyntaxException {
+        WorldBorder worldBorder = serverCommandSource.getWorld().getWorldBorder();
+        if (worldBorder.getCenterX() == vec2f.x && worldBorder.getCenterZ() == vec2f.y) {
             throw CENTER_FAILED_EXCEPTION.create();
         }
 
-        worldBorder.setCenter(pos.x, pos.y);
-        source.sendFeedback(
-            new TranslatableText("commands.worldborder.center.success", String.format(Locale.ROOT, "%.2f", pos.x), String.format("%.2f", pos.y)), true
+        worldBorder.setCenter(vec2f.x, vec2f.y);
+        serverCommandSource.sendFeedback(
+            new TranslatableText("commands.worldborder.center.success", String.format(Locale.ROOT, "%.2f", vec2f.x), String.format("%.2f", vec2f.y)), true
         );
         return 0;
     }
 
-    private static int executeSet(ServerCommandSource source, double distance, long time) throws CommandSyntaxException {
-        WorldBorder worldBorder = source.getWorld().getWorldBorder();
-        double d = worldBorder.getSize();
-        if (d == distance) {
+    private static int executeSet(ServerCommandSource serverCommandSource, double d, long l) throws CommandSyntaxException {
+        WorldBorder worldBorder = serverCommandSource.getWorld().getWorldBorder();
+        double e = worldBorder.getSize();
+        if (e == d) {
             throw SET_FAILED_NOCHANGE_EXCEPTION.create();
         }
 
-        if (distance < 1.0) {
+        if (d < 1.0) {
             throw SET_FAILED_SMALL_EXCEPTION.create();
         }
 
-        if (distance > 6.0E7) {
+        if (d > 6.0E7) {
             throw SET_FAILED_BIG_EXCEPTION.create();
         }
 
-        if (time > 0L) {
-            worldBorder.interpolateSize(d, distance, time);
-            if (distance > d) {
-                source.sendFeedback(
-                    new TranslatableText("commands.worldborder.set.grow", String.format(Locale.ROOT, "%.1f", distance), Long.toString(time / 1000L)), true
+        if (l > 0L) {
+            worldBorder.interpolateSize(e, d, l);
+            if (d > e) {
+                serverCommandSource.sendFeedback(
+                    new TranslatableText("commands.worldborder.set.grow", String.format(Locale.ROOT, "%.1f", d), Long.toString(l / 1000L)), true
                 );
             } else {
-                source.sendFeedback(
-                    new TranslatableText("commands.worldborder.set.shrink", String.format(Locale.ROOT, "%.1f", distance), Long.toString(time / 1000L)), true
+                serverCommandSource.sendFeedback(
+                    new TranslatableText("commands.worldborder.set.shrink", String.format(Locale.ROOT, "%.1f", d), Long.toString(l / 1000L)), true
                 );
             }
         } else {
-            worldBorder.setSize(distance);
-            source.sendFeedback(new TranslatableText("commands.worldborder.set.immediate", String.format(Locale.ROOT, "%.1f", distance)), true);
+            worldBorder.setSize(d);
+            serverCommandSource.sendFeedback(new TranslatableText("commands.worldborder.set.immediate", String.format(Locale.ROOT, "%.1f", d)), true);
         }
 
-        return (int)(distance - d);
+        return (int)(d - e);
     }
 }
 

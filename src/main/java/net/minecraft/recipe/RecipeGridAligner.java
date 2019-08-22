@@ -4,55 +4,55 @@ import java.util.Iterator;
 import net.minecraft.util.math.MathHelper;
 
 public interface RecipeGridAligner<T> {
-    default void alignRecipeToGrid(int gridWidth, int gridHeight, int gridOutputSlot, Recipe<?> recipe, Iterator<T> inputs, int amount) {
-        int i = gridWidth;
-        int j = gridHeight;
+    default void alignRecipeToGrid(int i, int j, int k, Recipe<?> recipe, Iterator<T> iterator, int l) {
+        int m = i;
+        int n = j;
         if (recipe instanceof ShapedRecipe) {
             ShapedRecipe shapedRecipe = (ShapedRecipe)recipe;
-            i = shapedRecipe.getWidth();
-            j = shapedRecipe.getHeight();
+            m = shapedRecipe.getWidth();
+            n = shapedRecipe.getHeight();
         }
 
-        int k = 0;
+        int o = 0;
 
-        for (int l = 0; l < gridHeight; l++) {
-            if (k == gridOutputSlot) {
-                k++;
+        for (int p = 0; p < j; p++) {
+            if (o == k) {
+                o++;
             }
 
-            boolean bl = j < gridHeight / 2.0F;
-            int m = MathHelper.floor(gridHeight / 2.0F - j / 2.0F);
-            if (bl && m > l) {
-                k += gridWidth;
-                l++;
+            boolean bl = n < j / 2.0F;
+            int q = MathHelper.floor(j / 2.0F - n / 2.0F);
+            if (bl && q > p) {
+                o += i;
+                p++;
             }
 
-            for (int n = 0; n < gridWidth; n++) {
-                if (!inputs.hasNext()) {
+            for (int r = 0; r < i; r++) {
+                if (!iterator.hasNext()) {
                     return;
                 }
 
-                bl = i < gridWidth / 2.0F;
-                m = MathHelper.floor(gridWidth / 2.0F - i / 2.0F);
-                int o = i;
-                boolean bl2 = n < i;
+                bl = m < i / 2.0F;
+                q = MathHelper.floor(i / 2.0F - m / 2.0F);
+                int s = m;
+                boolean bl2 = r < m;
                 if (bl) {
-                    o = m + i;
-                    bl2 = m <= n && n < m + i;
+                    s = q + m;
+                    bl2 = q <= r && r < q + m;
                 }
 
                 if (bl2) {
-                    this.acceptAlignedInput(inputs, k, amount, l, n);
-                } else if (o == n) {
-                    k += gridWidth - n;
+                    this.acceptAlignedInput(iterator, o, l, p, r);
+                } else if (s == r) {
+                    o += i - r;
                     break;
                 }
 
-                k++;
+                o++;
             }
         }
     }
 
-    void acceptAlignedInput(Iterator<T> inputs, int slot, int amount, int gridX, int gridY);
+    void acceptAlignedInput(Iterator<T> iterator, int i, int j, int k, int l);
 }
 

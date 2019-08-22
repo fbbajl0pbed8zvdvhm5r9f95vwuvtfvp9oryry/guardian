@@ -3,7 +3,7 @@ package net.minecraft.entity.ai.goal;
 import java.util.EnumSet;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.entity.ai.TargetFinder;
+import net.minecraft.entity.ai.PathfindingUtil;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.mob.MobEntityWithAi;
 import net.minecraft.server.world.ServerWorld;
@@ -18,9 +18,9 @@ public class GoToVillageGoal extends Goal {
     @Nullable
     private BlockPos targetPosition;
 
-    public GoToVillageGoal(MobEntityWithAi mob, int searchRange) {
-        this.mob = mob;
-        this.searchRange = searchRange;
+    public GoToVillageGoal(MobEntityWithAi mobEntityWithAi, int i) {
+        this.mob = mobEntityWithAi;
+        this.searchRange = i;
         this.setControls(EnumSet.of(Goal.Control.MOVE));
     }
 
@@ -30,11 +30,11 @@ public class GoToVillageGoal extends Goal {
             return false;
         }
 
-        if (this.mob.world.isDay()) {
+        if (this.mob.world.isDaylight()) {
             return false;
         }
 
-        if (this.mob.getRandom().nextInt(this.searchRange) != 0) {
+        if (this.mob.getRand().nextInt(this.searchRange) != 0) {
             return false;
         }
 
@@ -44,7 +44,7 @@ public class GoToVillageGoal extends Goal {
             return false;
         }
 
-        Vec3d vec3d = TargetFinder.findGroundTarget(
+        Vec3d vec3d = PathfindingUtil.findTargetStraight(
             this.mob, 15, 7, blockPosx -> -serverWorld.getOccupiedPointOfInterestDistance(ChunkSectionPos.from(blockPosx))
         );
         this.targetPosition = vec3d == null ? null : new BlockPos(vec3d);
@@ -76,7 +76,7 @@ public class GoToVillageGoal extends Goal {
     }
 
     private void findOtherWaypoint() {
-        Random random = this.mob.getRandom();
+        Random random = this.mob.getRand();
         BlockPos blockPos = this.mob
             .world
             .getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(this.mob).add(-8 + random.nextInt(16), 0, -8 + random.nextInt(16)));

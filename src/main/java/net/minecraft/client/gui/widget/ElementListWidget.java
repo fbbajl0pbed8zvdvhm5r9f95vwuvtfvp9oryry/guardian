@@ -14,17 +14,17 @@ public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> ex
     }
 
     @Override
-    public boolean changeFocus(boolean lookForwards) {
-        boolean bl = super.changeFocus(lookForwards);
-        if (bl) {
+    public boolean changeFocus(boolean bl) {
+        boolean bl2 = super.changeFocus(bl);
+        if (bl2) {
             this.ensureVisible(this.getFocused());
         }
 
-        return bl;
+        return bl2;
     }
 
     @Override
-    protected boolean isSelectedItem(int index) {
+    protected boolean isSelectedItem(int i) {
         return false;
     }
 
@@ -40,13 +40,13 @@ public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> ex
         }
 
         @Override
-        public void setDragging(boolean dragging) {
-            this.dragging = dragging;
+        public void setDragging(boolean bl) {
+            this.dragging = bl;
         }
 
         @Override
-        public void setFocused(@Nullable Element focused) {
-            this.focused = focused;
+        public void setFocused(@Nullable Element element) {
+            this.focused = element;
         }
 
         @Nullable

@@ -19,11 +19,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public abstract class Container {
-    /**
-     * A list of item stacks that is used for tracking changes in {@link
-     */
-    private final DefaultedList<ItemStack> trackedStacks = DefaultedList.of();
-    public final List<Slot> slots = Lists.newArrayList();
+    private final DefaultedList<ItemStack> stackList = DefaultedList.of();
+    public final List<Slot> slotList = Lists.newArrayList();
     private final List<Property> properties = Lists.newArrayList();
     @Nullable
     private final ContainerType<?> type;
@@ -36,16 +33,16 @@ public abstract class Container {
     private final List<ContainerListener> listeners = Lists.newArrayList();
     private final Set<PlayerEntity> restrictedPlayers = Sets.newHashSet();
 
-    protected Container(@Nullable ContainerType<?> type, int syncId) {
-        this.type = type;
-        this.syncId = syncId;
+    protected Container(@Nullable ContainerType<?> containerType, int i) {
+        this.type = containerType;
+        this.syncId = i;
     }
 
-    protected static boolean canUse(BlockContext context, PlayerEntity player, Block block) {
-        return context.run(
+    protected static boolean canUse(BlockContext blockContext, PlayerEntity playerEntity, Block block) {
+        return blockContext.run(
             (world, blockPos) -> world.getBlockState(blockPos).getBlock() != block
                 ? false
-                : player.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
+                : playerEntity.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
             true
         );
     }
@@ -58,34 +55,24 @@ public abstract class Container {
         }
     }
 
-    /**
-     * Checks that the size of the provided inventory is at least as large as the {@code expectedSize}.
-     * 
-     * @throws IllegalArgumentException if the inventory size is smaller than {@code exceptedSize}
-     */
-    protected static void checkContainerSize(Inventory inventory, int expectedSize) {
-        int i = inventory.getInvSize();
-        if (i < expectedSize) {
-            throw new IllegalArgumentException("Container size " + i + " is smaller than expected " + expectedSize);
+    protected static void checkContainerSize(Inventory inventory, int i) {
+        int j = inventory.getInvSize();
+        if (j < i) {
+            throw new IllegalArgumentException("Container size " + j + " is smaller than expected " + i);
         }
     }
 
-    /**
-     * Checks that the size of the {@code data} is at least as large as the {@code exceptedCount}.
-     * 
-     * @throws IllegalArgumentException if the {@code data} has a smaller size than {@code exceptedCount}
-     */
-    protected static void checkContainerDataCount(PropertyDelegate data, int expectedCount) {
-        int i = data.size();
-        if (i < expectedCount) {
-            throw new IllegalArgumentException("Container data count " + i + " is smaller than expected " + expectedCount);
+    protected static void checkContainerDataCount(PropertyDelegate propertyDelegate, int i) {
+        int j = propertyDelegate.size();
+        if (j < i) {
+            throw new IllegalArgumentException("Container data count " + j + " is smaller than expected " + i);
         }
     }
 
     protected Slot addSlot(Slot slot) {
-        slot.id = this.slots.size();
-        this.slots.add(slot);
-        this.trackedStacks.add(ItemStack.EMPTY);
+        slot.id = this.slotList.size();
+        this.slotList.add(slot);
+        this.stackList.add(ItemStack.EMPTY);
         return slot;
     }
 
@@ -100,39 +87,36 @@ public abstract class Container {
         }
     }
 
-    public void addListener(ContainerListener listener) {
-        if (!this.listeners.contains(listener)) {
-            this.listeners.add(listener);
-            listener.onContainerRegistered(this, this.getStacks());
+    public void addListener(ContainerListener containerListener) {
+        if (!this.listeners.contains(containerListener)) {
+            this.listeners.add(containerListener);
+            containerListener.onContainerRegistered(this, this.getStacks());
             this.sendContentUpdates();
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public void removeListener(ContainerListener listener) {
-        this.listeners.remove(listener);
+    public void removeListener(ContainerListener containerListener) {
+        this.listeners.remove(containerListener);
     }
 
     public DefaultedList<ItemStack> getStacks() {
         DefaultedList<ItemStack> defaultedList = DefaultedList.of();
 
-        for (int i = 0; i < this.slots.size(); i++) {
-            defaultedList.add(this.slots.get(i).getStack());
+        for (int i = 0; i < this.slotList.size(); i++) {
+            defaultedList.add(this.slotList.get(i).getStack());
         }
 
         return defaultedList;
     }
 
-    /**
-     * Sends updates to listeners if any properties or slot stacks have changed.
-     */
     public void sendContentUpdates() {
-        for (int i = 0; i < this.slots.size(); i++) {
-            ItemStack itemStack = this.slots.get(i).getStack();
-            ItemStack itemStack2 = this.trackedStacks.get(i);
+        for (int i = 0; i < this.slotList.size(); i++) {
+            ItemStack itemStack = this.slotList.get(i).getStack();
+            ItemStack itemStack2 = this.stackList.get(i);
             if (!ItemStack.areEqualIgnoreDamage(itemStack2, itemStack)) {
                 itemStack2 = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
-                this.trackedStacks.set(i, itemStack2);
+                this.stackList.set(i, itemStack2);
 
                 for (ContainerListener containerListener : this.listeners) {
                     containerListener.onContainerSlotUpdate(this, i, itemStack2);
@@ -142,7 +126,7 @@ public abstract class Container {
 
         for (int j = 0; j < this.properties.size(); j++) {
             Property property = this.properties.get(j);
-            if (property.hasChanged()) {
+            if (property.detectChanges()) {
                 for (ContainerListener containerListener2 : this.listeners) {
                     containerListener2.onContainerPropertyUpdate(this, j, property.get());
                 }
@@ -150,31 +134,31 @@ public abstract class Container {
         }
     }
 
-    public boolean onButtonClick(PlayerEntity player, int id) {
+    public boolean onButtonClick(PlayerEntity playerEntity, int i) {
         return false;
     }
 
-    public Slot getSlot(int index) {
-        return this.slots.get(index);
+    public Slot getSlot(int i) {
+        return this.slotList.get(i);
     }
 
-    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
-        Slot slot = this.slots.get(invSlot);
+    public ItemStack transferSlot(PlayerEntity playerEntity, int i) {
+        Slot slot = this.slotList.get(i);
         return slot != null ? slot.getStack() : ItemStack.EMPTY;
     }
 
-    public ItemStack onSlotClick(int slotId, int clickData, SlotActionType actionType, PlayerEntity playerEntity) {
+    public ItemStack onSlotClick(int i, int j, SlotActionType slotActionType, PlayerEntity playerEntity) {
         ItemStack itemStack = ItemStack.EMPTY;
         PlayerInventory playerInventory = playerEntity.inventory;
-        if (actionType == SlotActionType.QUICK_CRAFT) {
-            int i = this.quickCraftButton;
-            this.quickCraftButton = unpackButtonId(clickData);
-            if ((i != 1 || this.quickCraftButton != 2) && i != this.quickCraftButton) {
+        if (slotActionType == SlotActionType.QUICK_CRAFT) {
+            int k = this.quickCraftButton;
+            this.quickCraftButton = unpackButtonId(j);
+            if ((k != 1 || this.quickCraftButton != 2) && k != this.quickCraftButton) {
                 this.endQuickCraft();
             } else if (playerInventory.getCursorStack().isEmpty()) {
                 this.endQuickCraft();
             } else if (this.quickCraftButton == 0) {
-                this.quickCraftStage = unpackQuickCraftStage(clickData);
+                this.quickCraftStage = unpackQuickCraftStage(j);
                 if (shouldQuickCraftContinue(this.quickCraftStage, playerEntity)) {
                     this.quickCraftButton = 1;
                     this.quickCraftSlots.clear();
@@ -182,7 +166,7 @@ public abstract class Container {
                     this.endQuickCraft();
                 }
             } else if (this.quickCraftButton == 1) {
-                Slot slot = this.slots.get(slotId);
+                Slot slot = this.slotList.get(i);
                 ItemStack itemStack2 = playerInventory.getCursorStack();
                 if (slot != null
                     && canInsertItemIntoSlot(slot, itemStack2, true)
@@ -194,7 +178,7 @@ public abstract class Container {
             } else if (this.quickCraftButton == 2) {
                 if (!this.quickCraftSlots.isEmpty()) {
                     ItemStack itemStack3 = playerInventory.getCursorStack().copy();
-                    int j = playerInventory.getCursorStack().getCount();
+                    int l = playerInventory.getCursorStack().getCount();
 
                     for (Slot slot2 : this.quickCraftSlots) {
                         ItemStack itemStack4 = playerInventory.getCursorStack();
@@ -204,19 +188,19 @@ public abstract class Container {
                             && (this.quickCraftStage == 2 || itemStack4.getCount() >= this.quickCraftSlots.size())
                             && this.canInsertIntoSlot(slot2)) {
                             ItemStack itemStack5 = itemStack3.copy();
-                            int k = slot2.hasStack() ? slot2.getStack().getCount() : 0;
-                            calculateStackSize(this.quickCraftSlots, this.quickCraftStage, itemStack5, k);
-                            int l = Math.min(itemStack5.getMaxCount(), slot2.getMaxStackAmount(itemStack5));
-                            if (itemStack5.getCount() > l) {
-                                itemStack5.setCount(l);
+                            int m = slot2.hasStack() ? slot2.getStack().getCount() : 0;
+                            calculateStackSize(this.quickCraftSlots, this.quickCraftStage, itemStack5, m);
+                            int n = Math.min(itemStack5.getMaxCount(), slot2.getMaxStackAmount(itemStack5));
+                            if (itemStack5.getCount() > n) {
+                                itemStack5.setCount(n);
                             }
 
-                            j -= itemStack5.getCount() - k;
+                            l -= itemStack5.getCount() - m;
                             slot2.setStack(itemStack5);
                         }
                     }
 
-                    itemStack3.setCount(j);
+                    itemStack3.setCount(l);
                     playerInventory.setCursorStack(itemStack3);
                 }
 
@@ -226,40 +210,40 @@ public abstract class Container {
             }
         } else if (this.quickCraftButton != 0) {
             this.endQuickCraft();
-        } else if ((actionType == SlotActionType.PICKUP || actionType == SlotActionType.QUICK_MOVE) && (clickData == 0 || clickData == 1)) {
-            if (slotId == -999) {
+        } else if ((slotActionType == SlotActionType.PICKUP || slotActionType == SlotActionType.QUICK_MOVE) && (j == 0 || j == 1)) {
+            if (i == -999) {
                 if (!playerInventory.getCursorStack().isEmpty()) {
-                    if (clickData == 0) {
+                    if (j == 0) {
                         playerEntity.dropItem(playerInventory.getCursorStack(), true);
                         playerInventory.setCursorStack(ItemStack.EMPTY);
                     }
 
-                    if (clickData == 1) {
+                    if (j == 1) {
                         playerEntity.dropItem(playerInventory.getCursorStack().split(1), true);
                     }
                 }
-            } else if (actionType == SlotActionType.QUICK_MOVE) {
-                if (slotId < 0) {
+            } else if (slotActionType == SlotActionType.QUICK_MOVE) {
+                if (i < 0) {
                     return ItemStack.EMPTY;
                 }
 
-                Slot slot3 = this.slots.get(slotId);
+                Slot slot3 = this.slotList.get(i);
                 if (slot3 == null || !slot3.canTakeItems(playerEntity)) {
                     return ItemStack.EMPTY;
                 }
 
-                for (ItemStack itemStack6 = this.transferSlot(playerEntity, slotId);
+                for (ItemStack itemStack6 = this.transferSlot(playerEntity, i);
                     !itemStack6.isEmpty() && ItemStack.areItemsEqualIgnoreDamage(slot3.getStack(), itemStack6);
-                    itemStack6 = this.transferSlot(playerEntity, slotId)
+                    itemStack6 = this.transferSlot(playerEntity, i)
                 ) {
                     itemStack = itemStack6.copy();
                 }
             } else {
-                if (slotId < 0) {
+                if (i < 0) {
                     return ItemStack.EMPTY;
                 }
 
-                Slot slot4 = this.slots.get(slotId);
+                Slot slot4 = this.slotList.get(i);
                 if (slot4 != null) {
                     ItemStack itemStack7 = slot4.getStack();
                     ItemStack itemStack8 = playerInventory.getCursorStack();
@@ -269,12 +253,12 @@ public abstract class Container {
 
                     if (itemStack7.isEmpty()) {
                         if (!itemStack8.isEmpty() && slot4.canInsert(itemStack8)) {
-                            int m = clickData == 0 ? itemStack8.getCount() : 1;
-                            if (m > slot4.getMaxStackAmount(itemStack8)) {
-                                m = slot4.getMaxStackAmount(itemStack8);
+                            int o = j == 0 ? itemStack8.getCount() : 1;
+                            if (o > slot4.getMaxStackAmount(itemStack8)) {
+                                o = slot4.getMaxStackAmount(itemStack8);
                             }
 
-                            slot4.setStack(itemStack8.split(m));
+                            slot4.setStack(itemStack8.split(o));
                         }
                     } else if (slot4.canTakeItems(playerEntity)) {
                         if (itemStack8.isEmpty()) {
@@ -282,8 +266,8 @@ public abstract class Container {
                                 slot4.setStack(ItemStack.EMPTY);
                                 playerInventory.setCursorStack(ItemStack.EMPTY);
                             } else {
-                                int n = clickData == 0 ? itemStack7.getCount() : (itemStack7.getCount() + 1) / 2;
-                                playerInventory.setCursorStack(slot4.takeStack(n));
+                                int p = j == 0 ? itemStack7.getCount() : (itemStack7.getCount() + 1) / 2;
+                                playerInventory.setCursorStack(slot4.takeStack(p));
                                 if (itemStack7.isEmpty()) {
                                     slot4.setStack(ItemStack.EMPTY);
                                 }
@@ -292,26 +276,26 @@ public abstract class Container {
                             }
                         } else if (slot4.canInsert(itemStack8)) {
                             if (canStacksCombine(itemStack7, itemStack8)) {
-                                int o = clickData == 0 ? itemStack8.getCount() : 1;
-                                if (o > slot4.getMaxStackAmount(itemStack8) - itemStack7.getCount()) {
-                                    o = slot4.getMaxStackAmount(itemStack8) - itemStack7.getCount();
+                                int q = j == 0 ? itemStack8.getCount() : 1;
+                                if (q > slot4.getMaxStackAmount(itemStack8) - itemStack7.getCount()) {
+                                    q = slot4.getMaxStackAmount(itemStack8) - itemStack7.getCount();
                                 }
 
-                                if (o > itemStack8.getMaxCount() - itemStack7.getCount()) {
-                                    o = itemStack8.getMaxCount() - itemStack7.getCount();
+                                if (q > itemStack8.getMaxCount() - itemStack7.getCount()) {
+                                    q = itemStack8.getMaxCount() - itemStack7.getCount();
                                 }
 
-                                itemStack8.decrement(o);
-                                itemStack7.increment(o);
+                                itemStack8.decrement(q);
+                                itemStack7.increment(q);
                             } else if (itemStack8.getCount() <= slot4.getMaxStackAmount(itemStack8)) {
                                 slot4.setStack(itemStack8);
                                 playerInventory.setCursorStack(itemStack7);
                             }
                         } else if (itemStack8.getMaxCount() > 1 && canStacksCombine(itemStack7, itemStack8) && !itemStack7.isEmpty()) {
-                            int p = itemStack7.getCount();
-                            if (p + itemStack8.getCount() <= itemStack8.getMaxCount()) {
-                                itemStack8.increment(p);
-                                itemStack7 = slot4.takeStack(p);
+                            int r = itemStack7.getCount();
+                            if (r + itemStack8.getCount() <= itemStack8.getMaxCount()) {
+                                itemStack8.increment(r);
+                                itemStack7 = slot4.takeStack(r);
                                 if (itemStack7.isEmpty()) {
                                     slot4.setStack(ItemStack.EMPTY);
                                 }
@@ -324,76 +308,76 @@ public abstract class Container {
                     slot4.markDirty();
                 }
             }
-        } else if (actionType == SlotActionType.SWAP && clickData >= 0 && clickData < 9) {
-            Slot slot5 = this.slots.get(slotId);
-            ItemStack itemStack9 = playerInventory.getInvStack(clickData);
+        } else if (slotActionType == SlotActionType.SWAP && j >= 0 && j < 9) {
+            Slot slot5 = this.slotList.get(i);
+            ItemStack itemStack9 = playerInventory.getInvStack(j);
             ItemStack itemStack10 = slot5.getStack();
             if (!itemStack9.isEmpty() || !itemStack10.isEmpty()) {
                 if (itemStack9.isEmpty()) {
                     if (slot5.canTakeItems(playerEntity)) {
-                        playerInventory.setInvStack(clickData, itemStack10);
+                        playerInventory.setInvStack(j, itemStack10);
                         slot5.onTake(itemStack10.getCount());
                         slot5.setStack(ItemStack.EMPTY);
                         slot5.onTakeItem(playerEntity, itemStack10);
                     }
                 } else if (itemStack10.isEmpty()) {
                     if (slot5.canInsert(itemStack9)) {
-                        int q = slot5.getMaxStackAmount(itemStack9);
-                        if (itemStack9.getCount() > q) {
-                            slot5.setStack(itemStack9.split(q));
+                        int s = slot5.getMaxStackAmount(itemStack9);
+                        if (itemStack9.getCount() > s) {
+                            slot5.setStack(itemStack9.split(s));
                         } else {
                             slot5.setStack(itemStack9);
-                            playerInventory.setInvStack(clickData, ItemStack.EMPTY);
+                            playerInventory.setInvStack(j, ItemStack.EMPTY);
                         }
                     }
                 } else if (slot5.canTakeItems(playerEntity) && slot5.canInsert(itemStack9)) {
-                    int r = slot5.getMaxStackAmount(itemStack9);
-                    if (itemStack9.getCount() > r) {
-                        slot5.setStack(itemStack9.split(r));
+                    int t = slot5.getMaxStackAmount(itemStack9);
+                    if (itemStack9.getCount() > t) {
+                        slot5.setStack(itemStack9.split(t));
                         slot5.onTakeItem(playerEntity, itemStack10);
                         if (!playerInventory.insertStack(itemStack10)) {
                             playerEntity.dropItem(itemStack10, true);
                         }
                     } else {
                         slot5.setStack(itemStack9);
-                        playerInventory.setInvStack(clickData, itemStack10);
+                        playerInventory.setInvStack(j, itemStack10);
                         slot5.onTakeItem(playerEntity, itemStack10);
                     }
                 }
             }
-        } else if (actionType == SlotActionType.CLONE && playerEntity.abilities.creativeMode && playerInventory.getCursorStack().isEmpty() && slotId >= 0) {
-            Slot slot6 = this.slots.get(slotId);
+        } else if (slotActionType == SlotActionType.CLONE && playerEntity.abilities.creativeMode && playerInventory.getCursorStack().isEmpty() && i >= 0) {
+            Slot slot6 = this.slotList.get(i);
             if (slot6 != null && slot6.hasStack()) {
                 ItemStack itemStack11 = slot6.getStack().copy();
                 itemStack11.setCount(itemStack11.getMaxCount());
                 playerInventory.setCursorStack(itemStack11);
             }
-        } else if (actionType == SlotActionType.THROW && playerInventory.getCursorStack().isEmpty() && slotId >= 0) {
-            Slot slot7 = this.slots.get(slotId);
+        } else if (slotActionType == SlotActionType.THROW && playerInventory.getCursorStack().isEmpty() && i >= 0) {
+            Slot slot7 = this.slotList.get(i);
             if (slot7 != null && slot7.hasStack() && slot7.canTakeItems(playerEntity)) {
-                ItemStack itemStack12 = slot7.takeStack(clickData == 0 ? 1 : slot7.getStack().getCount());
+                ItemStack itemStack12 = slot7.takeStack(j == 0 ? 1 : slot7.getStack().getCount());
                 slot7.onTakeItem(playerEntity, itemStack12);
                 playerEntity.dropItem(itemStack12, true);
             }
-        } else if (actionType == SlotActionType.PICKUP_ALL && slotId >= 0) {
-            Slot slot8 = this.slots.get(slotId);
+        } else if (slotActionType == SlotActionType.PICKUP_ALL && i >= 0) {
+            Slot slot8 = this.slotList.get(i);
             ItemStack itemStack13 = playerInventory.getCursorStack();
             if (!itemStack13.isEmpty() && (slot8 == null || !slot8.hasStack() || !slot8.canTakeItems(playerEntity))) {
-                int s = clickData == 0 ? 0 : this.slots.size() - 1;
-                int t = clickData == 0 ? 1 : -1;
+                int u = j == 0 ? 0 : this.slotList.size() - 1;
+                int v = j == 0 ? 1 : -1;
 
-                for (int u = 0; u < 2; u++) {
-                    for (int v = s; v >= 0 && v < this.slots.size() && itemStack13.getCount() < itemStack13.getMaxCount(); v += t) {
-                        Slot slot9 = this.slots.get(v);
+                for (int w = 0; w < 2; w++) {
+                    for (int x = u; x >= 0 && x < this.slotList.size() && itemStack13.getCount() < itemStack13.getMaxCount(); x += v) {
+                        Slot slot9 = this.slotList.get(x);
                         if (slot9.hasStack()
                             && canInsertItemIntoSlot(slot9, itemStack13, true)
                             && slot9.canTakeItems(playerEntity)
                             && this.canInsertIntoSlot(itemStack13, slot9)) {
                             ItemStack itemStack14 = slot9.getStack();
-                            if (u != 0 || itemStack14.getCount() != itemStack14.getMaxCount()) {
-                                int w = Math.min(itemStack13.getMaxCount() - itemStack13.getCount(), itemStack14.getCount());
-                                ItemStack itemStack15 = slot9.takeStack(w);
-                                itemStack13.increment(w);
+                            if (w != 0 || itemStack14.getCount() != itemStack14.getMaxCount()) {
+                                int y = Math.min(itemStack13.getMaxCount() - itemStack13.getCount(), itemStack14.getCount());
+                                ItemStack itemStack15 = slot9.takeStack(y);
+                                itemStack13.increment(y);
                                 if (itemStack15.isEmpty()) {
                                     slot9.setStack(ItemStack.EMPTY);
                                 }
@@ -411,30 +395,30 @@ public abstract class Container {
         return itemStack;
     }
 
-    public static boolean canStacksCombine(ItemStack first, ItemStack second) {
-        return first.getItem() == second.getItem() && ItemStack.areTagsEqual(first, second);
+    public static boolean canStacksCombine(ItemStack itemStack, ItemStack itemStack2) {
+        return itemStack.getItem() == itemStack2.getItem() && ItemStack.areTagsEqual(itemStack, itemStack2);
     }
 
-    public boolean canInsertIntoSlot(ItemStack stack, Slot slot) {
+    public boolean canInsertIntoSlot(ItemStack itemStack, Slot slot) {
         return true;
     }
 
-    public void close(PlayerEntity player) {
-        PlayerInventory playerInventory = player.inventory;
+    public void close(PlayerEntity playerEntity) {
+        PlayerInventory playerInventory = playerEntity.inventory;
         if (!playerInventory.getCursorStack().isEmpty()) {
-            player.dropItem(playerInventory.getCursorStack(), false);
+            playerEntity.dropItem(playerInventory.getCursorStack(), false);
             playerInventory.setCursorStack(ItemStack.EMPTY);
         }
     }
 
-    protected void dropInventory(PlayerEntity player, World world, Inventory inventory) {
-        if (!player.isAlive() || player instanceof ServerPlayerEntity && ((ServerPlayerEntity)player).method_14239()) {
+    protected void dropInventory(PlayerEntity playerEntity, World world, Inventory inventory) {
+        if (!playerEntity.isAlive() || playerEntity instanceof ServerPlayerEntity && ((ServerPlayerEntity)playerEntity).method_14239()) {
             for (int i = 0; i < inventory.getInvSize(); i++) {
-                player.dropItem(inventory.removeInvStack(i), false);
+                playerEntity.dropItem(inventory.removeInvStack(i), false);
             }
         } else {
             for (int j = 0; j < inventory.getInvSize(); j++) {
-                player.inventory.offerOrDrop(world, inventory.removeInvStack(j));
+                playerEntity.inventory.offerOrDrop(world, inventory.removeInvStack(j));
             }
         }
     }
@@ -443,23 +427,23 @@ public abstract class Container {
         this.sendContentUpdates();
     }
 
-    public void setStackInSlot(int slot, ItemStack stack) {
-        this.getSlot(slot).setStack(stack);
+    public void setStackInSlot(int i, ItemStack itemStack) {
+        this.getSlot(i).setStack(itemStack);
     }
 
     @Environment(EnvType.CLIENT)
-    public void updateSlotStacks(List<ItemStack> stacks) {
-        for (int i = 0; i < stacks.size(); i++) {
-            this.getSlot(i).setStack(stacks.get(i));
+    public void updateSlotStacks(List<ItemStack> list) {
+        for (int i = 0; i < list.size(); i++) {
+            this.getSlot(i).setStack(list.get(i));
         }
     }
 
-    public void setProperty(int id, int value) {
-        this.properties.get(id).set(value);
+    public void setProperties(int i, int j) {
+        this.properties.get(i).set(j);
     }
 
-    public boolean isNotRestricted(PlayerEntity player) {
-        return !this.restrictedPlayers.contains(player);
+    public boolean isRestricted(PlayerEntity playerEntity) {
+        return !this.restrictedPlayers.contains(playerEntity);
     }
 
     @Environment(EnvType.CLIENT)
@@ -468,89 +452,89 @@ public abstract class Container {
         return this.actionId;
     }
 
-    public void setPlayerRestriction(PlayerEntity player, boolean unrestricted) {
-        if (unrestricted) {
-            this.restrictedPlayers.remove(player);
+    public void setPlayerRestriction(PlayerEntity playerEntity, boolean bl) {
+        if (bl) {
+            this.restrictedPlayers.remove(playerEntity);
         } else {
-            this.restrictedPlayers.add(player);
+            this.restrictedPlayers.add(playerEntity);
         }
     }
 
-    public abstract boolean canUse(PlayerEntity player);
+    public abstract boolean canUse(PlayerEntity playerEntity);
 
-    protected boolean insertItem(ItemStack stack, int startIndex, int endIndex, boolean fromLast) {
-        boolean bl = false;
-        int i = startIndex;
-        if (fromLast) {
-            i = endIndex - 1;
+    protected boolean insertItem(ItemStack itemStack, int i, int j, boolean bl) {
+        boolean bl2 = false;
+        int k = i;
+        if (bl) {
+            k = j - 1;
         }
 
-        if (stack.isStackable()) {
-            while (!stack.isEmpty() && (fromLast ? i >= startIndex : i < endIndex)) {
-                Slot slot = this.slots.get(i);
-                ItemStack itemStack = slot.getStack();
-                if (!itemStack.isEmpty() && canStacksCombine(stack, itemStack)) {
-                    int j = itemStack.getCount() + stack.getCount();
-                    if (j <= stack.getMaxCount()) {
-                        stack.setCount(0);
-                        itemStack.setCount(j);
+        if (itemStack.isStackable()) {
+            while (!itemStack.isEmpty() && (bl ? k >= i : k < j)) {
+                Slot slot = this.slotList.get(k);
+                ItemStack itemStack2 = slot.getStack();
+                if (!itemStack2.isEmpty() && canStacksCombine(itemStack, itemStack2)) {
+                    int l = itemStack2.getCount() + itemStack.getCount();
+                    if (l <= itemStack.getMaxCount()) {
+                        itemStack.setCount(0);
+                        itemStack2.setCount(l);
                         slot.markDirty();
-                        bl = true;
-                    } else if (itemStack.getCount() < stack.getMaxCount()) {
-                        stack.decrement(stack.getMaxCount() - itemStack.getCount());
-                        itemStack.setCount(stack.getMaxCount());
+                        bl2 = true;
+                    } else if (itemStack2.getCount() < itemStack.getMaxCount()) {
+                        itemStack.decrement(itemStack.getMaxCount() - itemStack2.getCount());
+                        itemStack2.setCount(itemStack.getMaxCount());
                         slot.markDirty();
-                        bl = true;
+                        bl2 = true;
                     }
                 }
 
-                if (fromLast) {
-                    i--;
+                if (bl) {
+                    k--;
                 } else {
-                    i++;
+                    k++;
                 }
             }
         }
 
-        if (!stack.isEmpty()) {
-            if (fromLast) {
-                i = endIndex - 1;
+        if (!itemStack.isEmpty()) {
+            if (bl) {
+                k = j - 1;
             } else {
-                i = startIndex;
+                k = i;
             }
 
-            while (fromLast ? i >= startIndex : i < endIndex) {
-                Slot slot2 = this.slots.get(i);
-                ItemStack itemStack2 = slot2.getStack();
-                if (itemStack2.isEmpty() && slot2.canInsert(stack)) {
-                    if (stack.getCount() > slot2.getMaxStackAmount()) {
-                        slot2.setStack(stack.split(slot2.getMaxStackAmount()));
+            while (bl ? k >= i : k < j) {
+                Slot slot2 = this.slotList.get(k);
+                ItemStack itemStack3 = slot2.getStack();
+                if (itemStack3.isEmpty() && slot2.canInsert(itemStack)) {
+                    if (itemStack.getCount() > slot2.getMaxStackAmount()) {
+                        slot2.setStack(itemStack.split(slot2.getMaxStackAmount()));
                     } else {
-                        slot2.setStack(stack.split(stack.getCount()));
+                        slot2.setStack(itemStack.split(itemStack.getCount()));
                     }
 
                     slot2.markDirty();
-                    bl = true;
+                    bl2 = true;
                     break;
                 }
 
-                if (fromLast) {
-                    i--;
+                if (bl) {
+                    k--;
                 } else {
-                    i++;
+                    k++;
                 }
             }
         }
 
-        return bl;
+        return bl2;
     }
 
-    public static int unpackQuickCraftStage(int clickData) {
-        return clickData >> 2 & 3;
+    public static int unpackQuickCraftStage(int i) {
+        return i >> 2 & 3;
     }
 
-    public static int unpackButtonId(int clickData) {
-        return clickData & 3;
+    public static int unpackButtonId(int i) {
+        return i & 3;
     }
 
     public static boolean shouldQuickCraftContinue(int i, PlayerEntity playerEntity) {
@@ -562,8 +546,8 @@ public abstract class Container {
     }
 
     @Environment(EnvType.CLIENT)
-    public static int packClickData(int buttonId, int quickCraftStage) {
-        return buttonId & 3 | (quickCraftStage & 3) << 2;
+    public static int packClickData(int i, int j) {
+        return i & 3 | (j & 3) << 2;
     }
 
     protected void endQuickCraft() {
@@ -571,34 +555,34 @@ public abstract class Container {
         this.quickCraftSlots.clear();
     }
 
-    public static boolean canInsertItemIntoSlot(@Nullable Slot slot, ItemStack stack, boolean bl) {
+    public static boolean canInsertItemIntoSlot(@Nullable Slot slot, ItemStack itemStack, boolean bl) {
         boolean bl2 = slot == null || !slot.hasStack();
-        return !bl2 && stack.isItemEqualIgnoreDamage(slot.getStack()) && ItemStack.areTagsEqual(slot.getStack(), stack)
-            ? slot.getStack().getCount() + (bl ? 0 : stack.getCount()) <= stack.getMaxCount()
+        return !bl2 && itemStack.isItemEqualIgnoreDamage(slot.getStack()) && ItemStack.areTagsEqual(slot.getStack(), itemStack)
+            ? slot.getStack().getCount() + (bl ? 0 : itemStack.getCount()) <= itemStack.getMaxCount()
             : bl2;
     }
 
-    public static void calculateStackSize(Set<Slot> slots, int rmode, ItemStack stack, int stackSize) {
-        switch (rmode) {
+    public static void calculateStackSize(Set<Slot> set, int i, ItemStack itemStack, int j) {
+        switch (i) {
             case 0:
-                stack.setCount(MathHelper.floor((float)stack.getCount() / slots.size()));
+                itemStack.setCount(MathHelper.floor((float)itemStack.getCount() / set.size()));
                 break;
             case 1:
-                stack.setCount(1);
+                itemStack.setCount(1);
                 break;
             case 2:
-                stack.setCount(stack.getItem().getMaxCount());
+                itemStack.setCount(itemStack.getItem().getMaxCount());
         }
 
-        stack.increment(stackSize);
+        itemStack.increment(j);
     }
 
     public boolean canInsertIntoSlot(Slot slot) {
         return true;
     }
 
-    public static int calculateComparatorOutput(@Nullable BlockEntity entity) {
-        return entity instanceof Inventory ? calculateComparatorOutput((Inventory)entity) : 0;
+    public static int calculateComparatorOutput(@Nullable BlockEntity blockEntity) {
+        return blockEntity instanceof Inventory ? calculateComparatorOutput((Inventory)blockEntity) : 0;
     }
 
     public static int calculateComparatorOutput(@Nullable Inventory inventory) {

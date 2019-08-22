@@ -9,9 +9,9 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.CocoaBlock;
 import net.minecraft.block.VineBlock;
 import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.world.ModifiableTestableWorld;
 import net.minecraft.world.ModifiableWorld;
 
@@ -23,42 +23,44 @@ public class OakTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
     private final BlockState log;
     private final BlockState leaves;
 
-    public OakTreeFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> configFactory, boolean emitNeighborBlockUpdates) {
-        this(configFactory, emitNeighborBlockUpdates, 4, LOG, LEAVES, false);
+    public OakTreeFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> function, boolean bl) {
+        this(function, bl, 4, LOG, LEAVES, false);
     }
 
     public OakTreeFeature(
-        Function<Dynamic<?>, ? extends DefaultFeatureConfig> function, boolean bl, int height, BlockState log, BlockState leaves, boolean hasVinesAndCocoa
+        Function<Dynamic<?>, ? extends DefaultFeatureConfig> function, boolean bl, int i, BlockState blockState, BlockState blockState2, boolean bl2
     ) {
         super(function, bl);
-        this.height = height;
-        this.log = log;
-        this.leaves = leaves;
-        this.hasVinesAndCocoa = hasVinesAndCocoa;
+        this.height = i;
+        this.log = blockState;
+        this.leaves = blockState2;
+        this.hasVinesAndCocoa = bl2;
     }
 
     @Override
-    public boolean generate(Set<BlockPos> logPositions, ModifiableTestableWorld world, Random random, BlockPos pos, BlockBox blockBox) {
+    public boolean generate(
+        Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, Random random, BlockPos blockPos, MutableIntBoundingBox mutableIntBoundingBox
+    ) {
         int i = this.getTreeHeight(random);
         boolean bl = true;
-        if (pos.getY() >= 1 && pos.getY() + i + 1 <= 256) {
-            for (int j = pos.getY(); j <= pos.getY() + 1 + i; j++) {
+        if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 <= 256) {
+            for (int j = blockPos.getY(); j <= blockPos.getY() + 1 + i; j++) {
                 int k = 1;
-                if (j == pos.getY()) {
+                if (j == blockPos.getY()) {
                     k = 0;
                 }
 
-                if (j >= pos.getY() + 1 + i - 2) {
+                if (j >= blockPos.getY() + 1 + i - 2) {
                     k = 2;
                 }
 
                 BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                for (int l = pos.getX() - k; l <= pos.getX() + k && bl; l++) {
-                    for (int m = pos.getZ() - k; m <= pos.getZ() + k && bl; m++) {
+                for (int l = blockPos.getX() - k; l <= blockPos.getX() + k && bl; l++) {
+                    for (int m = blockPos.getZ() - k; m <= blockPos.getZ() + k && bl; m++) {
                         if (j < 0 || j >= 256) {
                             bl = false;
-                        } else if (!canTreeReplace(world, mutable.set(l, j, m))) {
+                        } else if (!canTreeReplace(modifiableTestableWorld, mutable.set(l, j, m))) {
                             bl = false;
                         }
                     }
@@ -69,24 +71,24 @@ public class OakTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
                 return false;
             }
 
-            if (isDirtOrGrass(world, pos.down()) && pos.getY() < 256 - i - 1) {
-                this.setToDirt(world, pos.down());
+            if (isDirtOrGrass(modifiableTestableWorld, blockPos.down()) && blockPos.getY() < 256 - i - 1) {
+                this.setToDirt(modifiableTestableWorld, blockPos.down());
                 int n = 3;
                 int o = 0;
 
-                for (int p = pos.getY() - 3 + i; p <= pos.getY() + i; p++) {
-                    int q = p - (pos.getY() + i);
+                for (int p = blockPos.getY() - 3 + i; p <= blockPos.getY() + i; p++) {
+                    int q = p - (blockPos.getY() + i);
                     int r = 1 - q / 2;
 
-                    for (int s = pos.getX() - r; s <= pos.getX() + r; s++) {
-                        int t = s - pos.getX();
+                    for (int s = blockPos.getX() - r; s <= blockPos.getX() + r; s++) {
+                        int t = s - blockPos.getX();
 
-                        for (int u = pos.getZ() - r; u <= pos.getZ() + r; u++) {
-                            int v = u - pos.getZ();
+                        for (int u = blockPos.getZ() - r; u <= blockPos.getZ() + r; u++) {
+                            int v = u - blockPos.getZ();
                             if (Math.abs(t) != r || Math.abs(v) != r || random.nextInt(2) != 0 && q != 0) {
-                                BlockPos blockPos = new BlockPos(s, p, u);
-                                if (isAirOrLeaves(world, blockPos) || isReplaceablePlant(world, blockPos)) {
-                                    this.setBlockState(logPositions, world, blockPos, this.leaves, blockBox);
+                                BlockPos blockPos2 = new BlockPos(s, p, u);
+                                if (isAirOrLeaves(modifiableTestableWorld, blockPos2) || isReplaceablePlant(modifiableTestableWorld, blockPos2)) {
+                                    this.setBlockState(set, modifiableTestableWorld, blockPos2, this.leaves, mutableIntBoundingBox);
                                 }
                             }
                         }
@@ -94,56 +96,56 @@ public class OakTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
                 }
 
                 for (int w = 0; w < i; w++) {
-                    if (isAirOrLeaves(world, pos.up(w)) || isReplaceablePlant(world, pos.up(w))) {
-                        this.setBlockState(logPositions, world, pos.up(w), this.log, blockBox);
+                    if (isAirOrLeaves(modifiableTestableWorld, blockPos.up(w)) || isReplaceablePlant(modifiableTestableWorld, blockPos.up(w))) {
+                        this.setBlockState(set, modifiableTestableWorld, blockPos.up(w), this.log, mutableIntBoundingBox);
                         if (this.hasVinesAndCocoa && w > 0) {
-                            if (random.nextInt(3) > 0 && isAir(world, pos.add(-1, w, 0))) {
-                                this.makeVine(world, pos.add(-1, w, 0), VineBlock.EAST);
+                            if (random.nextInt(3) > 0 && isAir(modifiableTestableWorld, blockPos.add(-1, w, 0))) {
+                                this.makeVine(modifiableTestableWorld, blockPos.add(-1, w, 0), VineBlock.EAST);
                             }
 
-                            if (random.nextInt(3) > 0 && isAir(world, pos.add(1, w, 0))) {
-                                this.makeVine(world, pos.add(1, w, 0), VineBlock.WEST);
+                            if (random.nextInt(3) > 0 && isAir(modifiableTestableWorld, blockPos.add(1, w, 0))) {
+                                this.makeVine(modifiableTestableWorld, blockPos.add(1, w, 0), VineBlock.WEST);
                             }
 
-                            if (random.nextInt(3) > 0 && isAir(world, pos.add(0, w, -1))) {
-                                this.makeVine(world, pos.add(0, w, -1), VineBlock.SOUTH);
+                            if (random.nextInt(3) > 0 && isAir(modifiableTestableWorld, blockPos.add(0, w, -1))) {
+                                this.makeVine(modifiableTestableWorld, blockPos.add(0, w, -1), VineBlock.SOUTH);
                             }
 
-                            if (random.nextInt(3) > 0 && isAir(world, pos.add(0, w, 1))) {
-                                this.makeVine(world, pos.add(0, w, 1), VineBlock.NORTH);
+                            if (random.nextInt(3) > 0 && isAir(modifiableTestableWorld, blockPos.add(0, w, 1))) {
+                                this.makeVine(modifiableTestableWorld, blockPos.add(0, w, 1), VineBlock.NORTH);
                             }
                         }
                     }
                 }
 
                 if (this.hasVinesAndCocoa) {
-                    for (int x = pos.getY() - 3 + i; x <= pos.getY() + i; x++) {
-                        int y = x - (pos.getY() + i);
+                    for (int x = blockPos.getY() - 3 + i; x <= blockPos.getY() + i; x++) {
+                        int y = x - (blockPos.getY() + i);
                         int z = 2 - y / 2;
                         BlockPos.Mutable mutable2 = new BlockPos.Mutable();
 
-                        for (int ab = pos.getX() - z; ab <= pos.getX() + z; ab++) {
-                            for (int bb = pos.getZ() - z; bb <= pos.getZ() + z; bb++) {
+                        for (int ab = blockPos.getX() - z; ab <= blockPos.getX() + z; ab++) {
+                            for (int bb = blockPos.getZ() - z; bb <= blockPos.getZ() + z; bb++) {
                                 mutable2.set(ab, x, bb);
-                                if (isLeaves(world, mutable2)) {
-                                    BlockPos blockPos2 = mutable2.west();
-                                    BlockPos blockPos3 = mutable2.east();
-                                    BlockPos blockPos4 = mutable2.north();
-                                    BlockPos blockPos5 = mutable2.south();
-                                    if (random.nextInt(4) == 0 && isAir(world, blockPos2)) {
-                                        this.makeVineColumn(world, blockPos2, VineBlock.EAST);
+                                if (isLeaves(modifiableTestableWorld, mutable2)) {
+                                    BlockPos blockPos3 = mutable2.west();
+                                    BlockPos blockPos4 = mutable2.east();
+                                    BlockPos blockPos5 = mutable2.north();
+                                    BlockPos blockPos6 = mutable2.south();
+                                    if (random.nextInt(4) == 0 && isAir(modifiableTestableWorld, blockPos3)) {
+                                        this.makeVineColumn(modifiableTestableWorld, blockPos3, VineBlock.EAST);
                                     }
 
-                                    if (random.nextInt(4) == 0 && isAir(world, blockPos3)) {
-                                        this.makeVineColumn(world, blockPos3, VineBlock.WEST);
+                                    if (random.nextInt(4) == 0 && isAir(modifiableTestableWorld, blockPos4)) {
+                                        this.makeVineColumn(modifiableTestableWorld, blockPos4, VineBlock.WEST);
                                     }
 
-                                    if (random.nextInt(4) == 0 && isAir(world, blockPos4)) {
-                                        this.makeVineColumn(world, blockPos4, VineBlock.SOUTH);
+                                    if (random.nextInt(4) == 0 && isAir(modifiableTestableWorld, blockPos5)) {
+                                        this.makeVineColumn(modifiableTestableWorld, blockPos5, VineBlock.SOUTH);
                                     }
 
-                                    if (random.nextInt(4) == 0 && isAir(world, blockPos5)) {
-                                        this.makeVineColumn(world, blockPos5, VineBlock.NORTH);
+                                    if (random.nextInt(4) == 0 && isAir(modifiableTestableWorld, blockPos6)) {
+                                        this.makeVineColumn(modifiableTestableWorld, blockPos6, VineBlock.NORTH);
                                     }
                                 }
                             }
@@ -155,7 +157,12 @@ public class OakTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
                             for (Direction direction : Direction.Type.HORIZONTAL) {
                                 if (random.nextInt(4 - cb) == 0) {
                                     Direction direction2 = direction.getOpposite();
-                                    this.makeCocoa(world, random.nextInt(3), pos.add(direction2.getOffsetX(), i - 5 + cb, direction2.getOffsetZ()), direction);
+                                    this.makeCocoa(
+                                        modifiableTestableWorld,
+                                        random.nextInt(3),
+                                        blockPos.add(direction2.getOffsetX(), i - 5 + cb, direction2.getOffsetZ()),
+                                        direction
+                                    );
                                 }
                             }
                         }
@@ -175,20 +182,20 @@ public class OakTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
         return this.height + random.nextInt(3);
     }
 
-    private void makeCocoa(ModifiableWorld worlf, int age, BlockPos pos, Direction direction) {
-        this.setBlockState(worlf, pos, Blocks.COCOA.getDefaultState().with(CocoaBlock.AGE, age).with(CocoaBlock.FACING, direction));
+    private void makeCocoa(ModifiableWorld modifiableWorld, int i, BlockPos blockPos, Direction direction) {
+        this.setBlockState(modifiableWorld, blockPos, Blocks.COCOA.getDefaultState().with(CocoaBlock.AGE, i).with(CocoaBlock.FACING, direction));
     }
 
-    private void makeVine(ModifiableWorld world, BlockPos pos, BooleanProperty directionProperty) {
-        this.setBlockState(world, pos, Blocks.VINE.getDefaultState().with(directionProperty, true));
+    private void makeVine(ModifiableWorld modifiableWorld, BlockPos blockPos, BooleanProperty booleanProperty) {
+        this.setBlockState(modifiableWorld, blockPos, Blocks.VINE.getDefaultState().with(booleanProperty, true));
     }
 
-    private void makeVineColumn(ModifiableTestableWorld world, BlockPos pos, BooleanProperty directionProperty) {
-        this.makeVine(world, pos, directionProperty);
+    private void makeVineColumn(ModifiableTestableWorld modifiableTestableWorld, BlockPos blockPos, BooleanProperty booleanProperty) {
+        this.makeVine(modifiableTestableWorld, blockPos, booleanProperty);
         int i = 4;
 
-        for (BlockPos var5 = pos.down(); isAir(world, var5) && i > 0; i--) {
-            this.makeVine(world, var5, directionProperty);
+        for (BlockPos var5 = blockPos.down(); isAir(modifiableTestableWorld, var5) && i > 0; i--) {
+            this.makeVine(modifiableTestableWorld, var5, booleanProperty);
             var5 = var5.down();
         }
     }

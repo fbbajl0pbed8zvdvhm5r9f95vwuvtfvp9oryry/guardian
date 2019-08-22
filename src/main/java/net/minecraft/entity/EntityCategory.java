@@ -18,11 +18,11 @@ public enum EntityCategory {
     private final boolean animal;
     private final String name;
 
-    EntityCategory(String name, int spawnCap, boolean peaceful, boolean animal) {
-        this.name = name;
-        this.spawnCap = spawnCap;
-        this.peaceful = peaceful;
-        this.animal = animal;
+    EntityCategory(String string, int i, boolean bl, boolean bl2) {
+        this.name = string;
+        this.spawnCap = i;
+        this.peaceful = bl;
+        this.animal = bl2;
     }
 
     public String getName() {

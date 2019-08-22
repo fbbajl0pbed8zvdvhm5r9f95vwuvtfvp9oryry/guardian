@@ -10,21 +10,21 @@ public class Frustum {
     public final float[] modelViewMatrix = new float[16];
     public final float[] mvpMatrix = new float[16];
 
-    private double getDistanceFromPlane(float[] plane, double x, double y, double z) {
-        return plane[0] * x + plane[1] * y + plane[2] * z + plane[3];
+    private double getDistanceFromPlane(float[] fs, double d, double e, double f) {
+        return fs[0] * d + fs[1] * e + fs[2] * f + fs[3];
     }
 
-    public boolean intersects(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
-        for (int i = 0; i < 6; i++) {
-            float[] fs = this.sides[i];
-            if (!(this.getDistanceFromPlane(fs, minX, minY, minZ) > 0.0)
-                && !(this.getDistanceFromPlane(fs, maxX, minY, minZ) > 0.0)
-                && !(this.getDistanceFromPlane(fs, minX, maxY, minZ) > 0.0)
-                && !(this.getDistanceFromPlane(fs, maxX, maxY, minZ) > 0.0)
-                && !(this.getDistanceFromPlane(fs, minX, minY, maxZ) > 0.0)
-                && !(this.getDistanceFromPlane(fs, maxX, minY, maxZ) > 0.0)
-                && !(this.getDistanceFromPlane(fs, minX, maxY, maxZ) > 0.0)
-                && !(this.getDistanceFromPlane(fs, maxX, maxY, maxZ) > 0.0)) {
+    public boolean intersects(double d, double e, double f, double g, double h, double i) {
+        for (int j = 0; j < 6; j++) {
+            float[] fs = this.sides[j];
+            if (!(this.getDistanceFromPlane(fs, d, e, f) > 0.0)
+                && !(this.getDistanceFromPlane(fs, g, e, f) > 0.0)
+                && !(this.getDistanceFromPlane(fs, d, h, f) > 0.0)
+                && !(this.getDistanceFromPlane(fs, g, h, f) > 0.0)
+                && !(this.getDistanceFromPlane(fs, d, e, i) > 0.0)
+                && !(this.getDistanceFromPlane(fs, g, e, i) > 0.0)
+                && !(this.getDistanceFromPlane(fs, d, h, i) > 0.0)
+                && !(this.getDistanceFromPlane(fs, g, h, i) > 0.0)) {
                 return false;
             }
         }

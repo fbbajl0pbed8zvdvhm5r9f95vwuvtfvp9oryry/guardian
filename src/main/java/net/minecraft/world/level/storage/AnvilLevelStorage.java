@@ -39,8 +39,8 @@ public class AnvilLevelStorage {
         List<File> list2 = Lists.newArrayList();
         List<File> list3 = Lists.newArrayList();
         File file = new File(path.toFile(), string);
-        File file2 = DimensionType.THE_NETHER.getSaveDirectory(file);
-        File file3 = DimensionType.THE_END.getSaveDirectory(file);
+        File file2 = DimensionType.THE_NETHER.getFile(file);
+        File file3 = DimensionType.THE_END.getFile(file);
         LOGGER.info("Scanning folders...");
         addRegionFiles(file, list);
         if (file2.exists()) {
@@ -110,28 +110,28 @@ public class AnvilLevelStorage {
         }
     }
 
-    private static void convertRegions(File file, Iterable<File> iterable, BiomeSource biomeSource, int i, int currentCount, ProgressListener progressListener) {
+    private static void convertRegions(File file, Iterable<File> iterable, BiomeSource biomeSource, int i, int j, ProgressListener progressListener) {
         for (File file2 : iterable) {
-            convertRegion(file, file2, biomeSource, i, currentCount, progressListener);
+            convertRegion(file, file2, biomeSource, i, j, progressListener);
             i++;
-            int j = (int)Math.round(100.0 * i / currentCount);
-            progressListener.progressStagePercentage(j);
+            int k = (int)Math.round(100.0 * i / j);
+            progressListener.progressStagePercentage(k);
         }
     }
 
-    private static void convertRegion(File file, File baseFolder, BiomeSource biomeSource, int i, int progressStart, ProgressListener progressListener) {
-        String string = baseFolder.getName();
+    private static void convertRegion(File file, File file2, BiomeSource biomeSource, int i, int j, ProgressListener progressListener) {
+        String string = file2.getName();
 
         try (
-            RegionFile regionFile = new RegionFile(baseFolder);
+            RegionFile regionFile = new RegionFile(file2);
             RegionFile regionFile2 = new RegionFile(new File(file, string.substring(0, string.length() - ".mcr".length()) + ".mca"));
         ) {
-            for (int j = 0; j < 32; j++) {
-                for (int k = 0; k < 32; k++) {
-                    ChunkPos chunkPos = new ChunkPos(j, k);
+            for (int k = 0; k < 32; k++) {
+                for (int l = 0; l < 32; l++) {
+                    ChunkPos chunkPos = new ChunkPos(k, l);
                     if (regionFile.hasChunk(chunkPos) && !regionFile2.hasChunk(chunkPos)) {
                         CompoundTag compoundTag;
-                        try (DataInputStream dataInputStream = regionFile.getChunkDataInputStream(chunkPos)) {
+                        try (DataInputStream dataInputStream = regionFile.method_21873(chunkPos)) {
                             if (dataInputStream == null) {
                                 LOGGER.warn("Failed to fetch input stream for chunk {}", chunkPos);
                                 continue;
@@ -150,20 +150,20 @@ public class AnvilLevelStorage {
                         compoundTag5.put("Level", compoundTag6);
                         AlphaChunkIo.convertAlphaChunk(alphaChunk, compoundTag6, biomeSource);
 
-                        try (DataOutputStream dataOutputStream = regionFile2.getChunkDataOutputStream(chunkPos)) {
+                        try (DataOutputStream dataOutputStream = regionFile2.method_21881(chunkPos)) {
                             NbtIo.write(compoundTag5, dataOutputStream);
                         }
                     }
                 }
 
-                int l = (int)Math.round(100.0 * (i * 1024) / (progressStart * 1024));
-                int m = (int)Math.round(100.0 * ((j + 1) * 32 + i * 1024) / (progressStart * 1024));
-                if (m > l) {
-                    progressListener.progressStagePercentage(m);
+                int m = (int)Math.round(100.0 * (i * 1024) / (j * 1024));
+                int n = (int)Math.round(100.0 * ((k + 1) * 32 + i * 1024) / (j * 1024));
+                if (n > m) {
+                    progressListener.progressStagePercentage(n);
                 }
             }
         } catch (IOException iOException2) {
-            LOGGER.error("Failed to upgrade region file {}", baseFolder, iOException2);
+            LOGGER.error("Failed to upgrade region file {}", file2, iOException2);
         }
     }
 

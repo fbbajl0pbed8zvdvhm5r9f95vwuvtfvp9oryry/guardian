@@ -52,16 +52,16 @@ public abstract class BaseText implements Text {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (!(obj instanceof BaseText)) {
+        if (!(object instanceof BaseText)) {
             return false;
         }
 
-        BaseText baseText = (BaseText)obj;
+        BaseText baseText = (BaseText)object;
         return this.siblings.equals(baseText.siblings) && this.getStyle().equals(baseText.getStyle());
     }
 

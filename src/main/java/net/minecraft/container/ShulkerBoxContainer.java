@@ -9,49 +9,49 @@ import net.minecraft.item.ItemStack;
 public class ShulkerBoxContainer extends Container {
     private final Inventory inventory;
 
-    public ShulkerBoxContainer(int syncId, PlayerInventory playerInventory) {
-        this(syncId, playerInventory, new BasicInventory(27));
+    public ShulkerBoxContainer(int i, PlayerInventory playerInventory) {
+        this(i, playerInventory, new BasicInventory(27));
     }
 
-    public ShulkerBoxContainer(int syncId, PlayerInventory playerInventory, Inventory inventory) {
-        super(ContainerType.SHULKER_BOX, syncId);
+    public ShulkerBoxContainer(int i, PlayerInventory playerInventory, Inventory inventory) {
+        super(ContainerType.SHULKER_BOX, i);
         checkContainerSize(inventory, 27);
         this.inventory = inventory;
         inventory.onInvOpen(playerInventory.player);
-        int i = 3;
-        int j = 9;
+        int j = 3;
+        int k = 9;
 
-        for (int k = 0; k < 3; k++) {
-            for (int l = 0; l < 9; l++) {
-                this.addSlot(new ShulkerBoxSlot(inventory, l + k * 9, 8 + l * 18, 18 + k * 18));
+        for (int l = 0; l < 3; l++) {
+            for (int m = 0; m < 9; m++) {
+                this.addSlot(new ShulkerBoxSlot(inventory, m + l * 9, 8 + m * 18, 18 + l * 18));
             }
         }
 
-        for (int m = 0; m < 3; m++) {
-            for (int n = 0; n < 9; n++) {
-                this.addSlot(new Slot(playerInventory, n + m * 9 + 9, 8 + n * 18, 84 + m * 18));
+        for (int n = 0; n < 3; n++) {
+            for (int o = 0; o < 9; o++) {
+                this.addSlot(new Slot(playerInventory, o + n * 9 + 9, 8 + o * 18, 84 + n * 18));
             }
         }
 
-        for (int o = 0; o < 9; o++) {
-            this.addSlot(new Slot(playerInventory, o, 8 + o * 18, 142));
+        for (int p = 0; p < 9; p++) {
+            this.addSlot(new Slot(playerInventory, p, 8 + p * 18, 142));
         }
     }
 
     @Override
-    public boolean canUse(PlayerEntity player) {
-        return this.inventory.canPlayerUseInv(player);
+    public boolean canUse(PlayerEntity playerEntity) {
+        return this.inventory.canPlayerUseInv(playerEntity);
     }
 
     @Override
-    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
+    public ItemStack transferSlot(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(invSlot);
+        Slot slot = this.slotList.get(i);
         if (slot != null && slot.hasStack()) {
             ItemStack itemStack2 = slot.getStack();
             itemStack = itemStack2.copy();
-            if (invSlot < this.inventory.getInvSize()) {
-                if (!this.insertItem(itemStack2, this.inventory.getInvSize(), this.slots.size(), true)) {
+            if (i < this.inventory.getInvSize()) {
+                if (!this.insertItem(itemStack2, this.inventory.getInvSize(), this.slotList.size(), true)) {
                     return ItemStack.EMPTY;
                 }
             } else if (!this.insertItem(itemStack2, 0, this.inventory.getInvSize(), false)) {
@@ -69,9 +69,9 @@ public class ShulkerBoxContainer extends Container {
     }
 
     @Override
-    public void close(PlayerEntity player) {
-        super.close(player);
-        this.inventory.onInvClose(player);
+    public void close(PlayerEntity playerEntity) {
+        super.close(playerEntity);
+        this.inventory.onInvClose(playerEntity);
     }
 }
 

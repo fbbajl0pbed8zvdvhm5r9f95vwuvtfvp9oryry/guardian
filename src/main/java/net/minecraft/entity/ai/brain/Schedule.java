@@ -27,8 +27,8 @@ public class Schedule {
         .build();
     private final Map<Activity, ScheduleRule> scheduleRules = Maps.newHashMap();
 
-    protected static ScheduleBuilder register(String id) {
-        Schedule schedule = Registry.register(Registry.SCHEDULE, id, new Schedule());
+    protected static ScheduleBuilder register(String string) {
+        Schedule schedule = Registry.register(Registry.SCHEDULE, string, new Schedule());
         return new ScheduleBuilder(schedule);
     }
 
@@ -46,11 +46,11 @@ public class Schedule {
         return this.scheduleRules.entrySet().stream().filter(entry -> entry.getKey() != activity).map(Entry::getValue).collect(Collectors.toList());
     }
 
-    public Activity getActivityForTime(int time) {
+    public Activity getActivityForTime(int i) {
         return this.scheduleRules
             .entrySet()
             .stream()
-            .max(Comparator.comparingDouble(entry -> entry.getValue().getPriority(time)))
+            .max(Comparator.comparingDouble(entry -> entry.getValue().getPriority(i)))
             .map(Entry::getKey)
             .orElse(Activity.IDLE);
     }

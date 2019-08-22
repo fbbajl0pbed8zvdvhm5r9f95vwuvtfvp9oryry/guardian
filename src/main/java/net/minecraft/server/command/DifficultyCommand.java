@@ -14,7 +14,7 @@ public class DifficultyCommand {
         object -> new TranslatableText("commands.difficulty.failure", object)
     );
 
-    public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
+    public static void register(CommandDispatcher<ServerCommandSource> commandDispatcher) {
         LiteralArgumentBuilder<ServerCommandSource> literalArgumentBuilder = CommandManager.literal("difficulty");
 
         for (Difficulty difficulty : Difficulty.values()) {
@@ -23,21 +23,23 @@ public class DifficultyCommand {
             );
         }
 
-        dispatcher.register(literalArgumentBuilder.requires(serverCommandSource -> serverCommandSource.hasPermissionLevel(2)).executes(commandContext -> {
-            Difficulty difficultyx = commandContext.getSource().getWorld().getDifficulty();
-            commandContext.getSource().sendFeedback(new TranslatableText("commands.difficulty.query", difficultyx.getTranslatableName()), false);
-            return difficultyx.getId();
-        }));
+        commandDispatcher.register(
+            literalArgumentBuilder.requires(serverCommandSource -> serverCommandSource.hasPermissionLevel(2)).executes(commandContext -> {
+                Difficulty difficultyx = commandContext.getSource().getWorld().getDifficulty();
+                commandContext.getSource().sendFeedback(new TranslatableText("commands.difficulty.query", difficultyx.getTranslatableName()), false);
+                return difficultyx.getId();
+            })
+        );
     }
 
-    public static int execute(ServerCommandSource source, Difficulty difficulty) throws CommandSyntaxException {
-        MinecraftServer minecraftServer = source.getMinecraftServer();
+    public static int execute(ServerCommandSource serverCommandSource, Difficulty difficulty) throws CommandSyntaxException {
+        MinecraftServer minecraftServer = serverCommandSource.getMinecraftServer();
         if (minecraftServer.getWorld(DimensionType.OVERWORLD).getDifficulty() == difficulty) {
             throw FAILURE_EXCEPTION.create(difficulty.getName());
         }
 
         minecraftServer.setDifficulty(difficulty, true);
-        source.sendFeedback(new TranslatableText("commands.difficulty.success", difficulty.getTranslatableName()), true);
+        serverCommandSource.sendFeedback(new TranslatableText("commands.difficulty.success", difficulty.getTranslatableName()), true);
         return 0;
     }
 }

@@ -18,18 +18,18 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public boolean shouldRender(double distance) {
-        double d = this.getBoundingBox().getAverageSideLength() * 10.0;
-        if (Double.isNaN(d)) {
-            d = 1.0;
+    public boolean shouldRenderAtDistance(double d) {
+        double e = this.getBoundingBox().averageDimension() * 10.0;
+        if (Double.isNaN(e)) {
+            e = 1.0;
         }
 
-        d *= 64.0 * getRenderDistanceMultiplier();
-        return distance < d * d;
+        e *= 64.0 * getRenderDistanceMultiplier();
+        return d < e * e;
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
+    public boolean damage(DamageSource damageSource, float f) {
         return true;
     }
 
@@ -50,20 +50,20 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
 
     @Override
     public void tickMovement() {
-        if (this.field_6210 > 0) {
-            double d = this.x + (this.field_6224 - this.x) / this.field_6210;
-            double e = this.y + (this.field_6245 - this.y) / this.field_6210;
-            double f = this.z + (this.field_6263 - this.z) / this.field_6210;
-            this.yaw = (float)(this.yaw + MathHelper.wrapDegrees(this.field_6284 - this.yaw) / this.field_6210);
-            this.pitch = (float)(this.pitch + (this.field_6221 - this.pitch) / this.field_6210);
-            this.field_6210--;
-            this.updatePosition(d, e, f);
+        if (this.bodyTrackingIncrements > 0) {
+            double d = this.x + (this.serverX - this.x) / this.bodyTrackingIncrements;
+            double e = this.y + (this.serverY - this.y) / this.bodyTrackingIncrements;
+            double f = this.z + (this.serverZ - this.z) / this.bodyTrackingIncrements;
+            this.yaw = (float)(this.yaw + MathHelper.wrapDegrees(this.serverYaw - this.yaw) / this.bodyTrackingIncrements);
+            this.pitch = (float)(this.pitch + (this.serverPitch - this.pitch) / this.bodyTrackingIncrements);
+            this.bodyTrackingIncrements--;
+            this.setPosition(d, e, f);
             this.setRotation(this.yaw, this.pitch);
         }
 
-        if (this.field_6265 > 0) {
-            this.headYaw = (float)(this.headYaw + MathHelper.wrapDegrees(this.field_6242 - this.headYaw) / this.field_6265);
-            this.field_6265--;
+        if (this.headTrackingIncrements > 0) {
+            this.headYaw = (float)(this.headYaw + MathHelper.wrapDegrees(this.serverHeadYaw - this.headYaw) / this.headTrackingIncrements);
+            this.headTrackingIncrements--;
         }
 
         this.field_7505 = this.field_7483;
@@ -92,8 +92,8 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public void sendMessage(Text message) {
-        MinecraftClient.getInstance().inGameHud.getChatHud().addMessage(message);
+    public void sendMessage(Text text) {
+        MinecraftClient.getInstance().inGameHud.getChatHud().addMessage(text);
     }
 }
 

@@ -42,14 +42,14 @@ public enum TextFormat {
     private final boolean isFormat;
     private final String toString;
 
-    TextFormat(char code) {
-        this(code, false);
+    TextFormat(char c) {
+        this(c, false);
     }
 
-    TextFormat(char code, boolean isFormat) {
-        this.code = code;
-        this.isFormat = isFormat;
-        this.toString = "§" + code;
+    TextFormat(char c, boolean bl) {
+        this.code = c;
+        this.isFormat = bl;
+        this.toString = "§" + c;
     }
 
     public char getChar() {

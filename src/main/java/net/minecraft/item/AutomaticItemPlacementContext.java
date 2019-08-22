@@ -10,9 +10,15 @@ import net.minecraft.world.World;
 public class AutomaticItemPlacementContext extends ItemPlacementContext {
     private final Direction facing;
 
-    public AutomaticItemPlacementContext(World world, BlockPos pos, Direction facing, ItemStack stack, Direction side) {
-        super(world, null, Hand.MAIN_HAND, stack, new BlockHitResult(new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5), side, pos, false));
-        this.facing = facing;
+    public AutomaticItemPlacementContext(World world, BlockPos blockPos, Direction direction, ItemStack itemStack, Direction direction2) {
+        super(
+            world,
+            null,
+            Hand.MAIN_HAND,
+            itemStack,
+            new BlockHitResult(new Vec3d(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5), direction2, blockPos, false)
+        );
+        this.facing = direction;
     }
 
     @Override
@@ -60,7 +66,7 @@ public class AutomaticItemPlacementContext extends ItemPlacementContext {
     }
 
     @Override
-    public boolean shouldCancelInteraction() {
+    public boolean isPlayerSneaking() {
         return false;
     }
 

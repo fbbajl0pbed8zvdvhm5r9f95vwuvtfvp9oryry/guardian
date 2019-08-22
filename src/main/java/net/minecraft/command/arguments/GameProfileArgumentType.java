@@ -1,5 +1,6 @@
 package net.minecraft.command.arguments;
 
+import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -11,12 +12,13 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.class_2191$class_2193;
 import net.minecraft.command.EntitySelector;
 import net.minecraft.command.EntitySelectorReader;
 import net.minecraft.server.command.CommandSource;
 import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
 
 public class GameProfileArgumentType implements ArgumentType<GameProfileArgumentType.GameProfileArgument> {
@@ -31,14 +33,14 @@ public class GameProfileArgumentType implements ArgumentType<GameProfileArgument
         return new GameProfileArgumentType();
     }
 
-    public GameProfileArgumentType.GameProfileArgument parse(StringReader stringReader) throws CommandSyntaxException {
+    public GameProfileArgumentType.GameProfileArgument method_9331(StringReader stringReader) throws CommandSyntaxException {
         if (stringReader.canRead() && stringReader.peek() == '@') {
             EntitySelectorReader entitySelectorReader = new EntitySelectorReader(stringReader);
             EntitySelector entitySelector = entitySelectorReader.read();
             if (entitySelector.includesNonPlayers()) {
                 throw EntityArgumentType.PLAYER_SELECTOR_HAS_ENTITIES_EXCEPTION.create();
             } else {
-                return new class_2191$class_2193(entitySelector);
+                return new GameProfileArgumentType.class_2193(entitySelector);
             }
         } else {
             int i = stringReader.getCursor();
@@ -60,10 +62,10 @@ public class GameProfileArgumentType implements ArgumentType<GameProfileArgument
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        if (context.getSource() instanceof CommandSource) {
-            StringReader stringReader = new StringReader(builder.getInput());
-            stringReader.setCursor(builder.getStart());
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        if (commandContext.getSource() instanceof CommandSource) {
+            StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
+            stringReader.setCursor(suggestionsBuilder.getStart());
             EntitySelectorReader entitySelectorReader = new EntitySelectorReader(stringReader);
 
             try {
@@ -72,7 +74,8 @@ public class GameProfileArgumentType implements ArgumentType<GameProfileArgument
             }
 
             return entitySelectorReader.listSuggestions(
-                builder, suggestionsBuilder -> CommandSource.suggestMatching(((CommandSource)context.getSource()).getPlayerNames(), suggestionsBuilder)
+                suggestionsBuilder,
+                suggestionsBuilderx -> CommandSource.suggestMatching(((CommandSource)commandContext.getSource()).getPlayerNames(), suggestionsBuilderx)
             );
         } else {
             return Suggestions.empty();
@@ -87,6 +90,30 @@ public class GameProfileArgumentType implements ArgumentType<GameProfileArgument
     @FunctionalInterface
     public interface GameProfileArgument {
         Collection<GameProfile> getNames(ServerCommandSource serverCommandSource) throws CommandSyntaxException;
+    }
+
+    public static class class_2193 implements GameProfileArgumentType.GameProfileArgument {
+        private final EntitySelector field_9870;
+
+        public class_2193(EntitySelector entitySelector) {
+            this.field_9870 = entitySelector;
+        }
+
+        @Override
+        public Collection<GameProfile> getNames(ServerCommandSource serverCommandSource) throws CommandSyntaxException {
+            List<ServerPlayerEntity> list = this.field_9870.getPlayers(serverCommandSource);
+            if (list.isEmpty()) {
+                throw EntityArgumentType.PLAYER_NOT_FOUND_EXCEPTION.create();
+            }
+
+            List<GameProfile> list2 = Lists.newArrayList();
+
+            for (ServerPlayerEntity serverPlayerEntity : list) {
+                list2.add(serverPlayerEntity.getGameProfile());
+            }
+
+            return list2;
+        }
     }
 }
 

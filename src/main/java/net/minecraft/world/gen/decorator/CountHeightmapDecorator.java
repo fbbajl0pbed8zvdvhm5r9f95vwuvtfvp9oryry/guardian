@@ -16,7 +16,7 @@ public class CountHeightmapDecorator extends Decorator<CountDecoratorConfig> {
         super(function);
     }
 
-    public Stream<BlockPos> getPositions(
+    public Stream<BlockPos> method_15915(
         IWorld iWorld,
         ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator,
         Random random,

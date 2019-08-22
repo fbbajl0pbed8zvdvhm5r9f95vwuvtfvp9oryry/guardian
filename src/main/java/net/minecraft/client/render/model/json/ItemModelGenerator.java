@@ -7,8 +7,6 @@ import java.util.Map;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_801$class_802;
-import net.minecraft.class_801$class_803;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.util.Identifier;
@@ -18,26 +16,28 @@ import net.minecraft.util.math.Direction;
 public class ItemModelGenerator {
     public static final List<String> LAYERS = Lists.newArrayList("layer0", "layer1", "layer2", "layer3", "layer4");
 
-    public JsonUnbakedModel create(Function<Identifier, Sprite> textureGetter, JsonUnbakedModel blockModel) {
+    public JsonUnbakedModel create(Function<Identifier, Sprite> function, JsonUnbakedModel jsonUnbakedModel) {
         Map<String, String> map = Maps.newHashMap();
         List<ModelElement> list = Lists.newArrayList();
 
         for (int i = 0; i < LAYERS.size(); i++) {
             String string = LAYERS.get(i);
-            if (!blockModel.textureExists(string)) {
+            if (!jsonUnbakedModel.textureExists(string)) {
                 break;
             }
 
-            String string2 = blockModel.resolveTexture(string);
+            String string2 = jsonUnbakedModel.resolveTexture(string);
             map.put(string, string2);
-            Sprite sprite = textureGetter.apply(new Identifier(string2));
+            Sprite sprite = function.apply(new Identifier(string2));
             list.addAll(this.method_3480(i, string, sprite));
         }
 
-        map.put("particle", blockModel.textureExists("particle") ? blockModel.resolveTexture("particle") : map.get("layer0"));
-        JsonUnbakedModel jsonUnbakedModel = new JsonUnbakedModel(null, list, map, false, false, blockModel.getTransformations(), blockModel.getOverrides());
-        jsonUnbakedModel.id = blockModel.id;
-        return jsonUnbakedModel;
+        map.put("particle", jsonUnbakedModel.textureExists("particle") ? jsonUnbakedModel.resolveTexture("particle") : map.get("layer0"));
+        JsonUnbakedModel jsonUnbakedModel2 = new JsonUnbakedModel(
+            null, list, map, false, false, jsonUnbakedModel.getTransformations(), jsonUnbakedModel.getOverrides()
+        );
+        jsonUnbakedModel2.id = jsonUnbakedModel.id;
+        return jsonUnbakedModel2;
     }
 
     private List<ModelElement> method_3480(int i, String string, Sprite sprite) {
@@ -55,7 +55,7 @@ public class ItemModelGenerator {
         float g = sprite.getHeight();
         List<ModelElement> list = Lists.newArrayList();
 
-        for (class_801$class_802 lvt8 : this.method_3478(sprite)) {
+        for (ItemModelGenerator.class_802 lvt8 : this.method_3478(sprite)) {
             float h = 0.0F;
             float j = 0.0F;
             float k = 0.0F;
@@ -69,9 +69,9 @@ public class ItemModelGenerator {
             float s = lvt8.method_3487();
             float t = lvt8.method_3485();
             float u = lvt8.method_3486();
-            class_801$class_803 enum_ = lvt8.method_3484();
+            ItemModelGenerator.class_803 enum_ = lvt8.method_3484();
             switch (enum_) {
-                case field_4281:
+                case UP:
                     m = s;
                     h = s;
                     k = n = t + 1.0F;
@@ -80,7 +80,7 @@ public class ItemModelGenerator {
                     l = u;
                     p = u + 1.0F;
                     break;
-                case field_4277:
+                case DOWN:
                     o = u;
                     p = u + 1.0F;
                     m = s;
@@ -89,7 +89,7 @@ public class ItemModelGenerator {
                     j = u + 1.0F;
                     l = u + 1.0F;
                     break;
-                case field_4278:
+                case LEFT:
                     m = u;
                     h = u;
                     k = u;
@@ -98,7 +98,7 @@ public class ItemModelGenerator {
                     j = s;
                     l = o = t + 1.0F;
                     break;
-                case field_4283:
+                case RIGHT:
                     m = u;
                     n = u + 1.0F;
                     h = u + 1.0F;
@@ -121,16 +121,16 @@ public class ItemModelGenerator {
             Map<Direction, ModelElementFace> map = Maps.newHashMap();
             map.put(enum_.method_3488(), new ModelElementFace(null, i, string, new ModelElementTexture(new float[]{m, o, n, p}, 0)));
             switch (enum_) {
-                case field_4281:
+                case UP:
                     list.add(new ModelElement(new Vector3f(h, j, 7.5F), new Vector3f(k, j, 8.5F), map, null, true));
                     break;
-                case field_4277:
+                case DOWN:
                     list.add(new ModelElement(new Vector3f(h, l, 7.5F), new Vector3f(k, l, 8.5F), map, null, true));
                     break;
-                case field_4278:
+                case LEFT:
                     list.add(new ModelElement(new Vector3f(h, j, 7.5F), new Vector3f(h, l, 8.5F), map, null, true));
                     break;
-                case field_4283:
+                case RIGHT:
                     list.add(new ModelElement(new Vector3f(k, j, 7.5F), new Vector3f(k, l, 8.5F), map, null, true));
             }
         }
@@ -138,19 +138,19 @@ public class ItemModelGenerator {
         return list;
     }
 
-    private List<class_801$class_802> method_3478(Sprite sprite) {
+    private List<ItemModelGenerator.class_802> method_3478(Sprite sprite) {
         int i = sprite.getWidth();
         int j = sprite.getHeight();
-        List<class_801$class_802> list = Lists.newArrayList();
+        List<ItemModelGenerator.class_802> list = Lists.newArrayList();
 
         for (int k = 0; k < sprite.getFrameCount(); k++) {
             for (int l = 0; l < j; l++) {
                 for (int m = 0; m < i; m++) {
                     boolean bl = !this.method_3477(sprite, k, m, l, i, j);
-                    this.method_3476(class_801$class_803.field_4281, list, sprite, k, m, l, i, j, bl);
-                    this.method_3476(class_801$class_803.field_4277, list, sprite, k, m, l, i, j, bl);
-                    this.method_3476(class_801$class_803.field_4278, list, sprite, k, m, l, i, j, bl);
-                    this.method_3476(class_801$class_803.field_4283, list, sprite, k, m, l, i, j, bl);
+                    this.method_3476(ItemModelGenerator.class_803.UP, list, sprite, k, m, l, i, j, bl);
+                    this.method_3476(ItemModelGenerator.class_803.DOWN, list, sprite, k, m, l, i, j, bl);
+                    this.method_3476(ItemModelGenerator.class_803.LEFT, list, sprite, k, m, l, i, j, bl);
+                    this.method_3476(ItemModelGenerator.class_803.RIGHT, list, sprite, k, m, l, i, j, bl);
                 }
             }
         }
@@ -158,19 +158,21 @@ public class ItemModelGenerator {
         return list;
     }
 
-    private void method_3476(class_801$class_803 enum_, List<class_801$class_802> list, Sprite sprite, int i, int j, int k, int l, int m, boolean bl) {
+    private void method_3476(
+        ItemModelGenerator.class_803 enum_, List<ItemModelGenerator.class_802> list, Sprite sprite, int i, int j, int k, int l, int m, boolean bl
+    ) {
         boolean bl2 = this.method_3477(sprite, i, j + enum_.method_3490(), k + enum_.method_3489(), l, m) && bl;
         if (bl2) {
             this.method_3482(list, enum_, j, k);
         }
     }
 
-    private void method_3482(List<class_801$class_802> list, class_801$class_803 enum_, int i, int j) {
-        class_801$class_802 lvt5 = null;
+    private void method_3482(List<ItemModelGenerator.class_802> list, ItemModelGenerator.class_803 enum_, int i, int j) {
+        ItemModelGenerator.class_802 lvt5 = null;
 
-        for (class_801$class_802 lvt7 : list) {
+        for (ItemModelGenerator.class_802 lvt7 : list) {
             if (lvt7.method_3484() == enum_) {
-                int k = class_801$class_803.method_3492(enum_) ? j : i;
+                int k = enum_.method_3491() ? j : i;
                 if (lvt7.method_3486() == k) {
                     lvt5 = lvt7;
                     break;
@@ -178,10 +180,10 @@ public class ItemModelGenerator {
             }
         }
 
-        int l = class_801$class_803.method_3492(enum_) ? j : i;
-        int m = class_801$class_803.method_3492(enum_) ? i : j;
+        int l = enum_.method_3491() ? j : i;
+        int m = enum_.method_3491() ? i : j;
         if (lvt5 == null) {
-            list.add(new class_801$class_802(enum_, m, l));
+            list.add(new ItemModelGenerator.class_802(enum_, m, l));
         } else {
             lvt5.method_3483(m);
         }
@@ -189,6 +191,79 @@ public class ItemModelGenerator {
 
     private boolean method_3477(Sprite sprite, int i, int j, int k, int l, int m) {
         return j >= 0 && k >= 0 && j < l && k < m ? sprite.isPixelTransparent(i, j, k) : true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class class_802 {
+        private final ItemModelGenerator.class_803 field_4271;
+        private int field_4274;
+        private int field_4273;
+        private final int field_4272;
+
+        public class_802(ItemModelGenerator.class_803 enum_, int i, int j) {
+            this.field_4271 = enum_;
+            this.field_4274 = i;
+            this.field_4273 = i;
+            this.field_4272 = j;
+        }
+
+        public void method_3483(int i) {
+            if (i < this.field_4274) {
+                this.field_4274 = i;
+            } else if (i > this.field_4273) {
+                this.field_4273 = i;
+            }
+        }
+
+        public ItemModelGenerator.class_803 method_3484() {
+            return this.field_4271;
+        }
+
+        public int method_3487() {
+            return this.field_4274;
+        }
+
+        public int method_3485() {
+            return this.field_4273;
+        }
+
+        public int method_3486() {
+            return this.field_4272;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum class_803 {
+        UP(Direction.UP, 0, -1),
+        DOWN(Direction.DOWN, 0, 1),
+        LEFT(Direction.EAST, -1, 0),
+        RIGHT(Direction.WEST, 1, 0);
+
+        private final Direction field_4276;
+        private final int field_4280;
+        private final int field_4279;
+
+        class_803(Direction direction, int i, int j) {
+            this.field_4276 = direction;
+            this.field_4280 = i;
+            this.field_4279 = j;
+        }
+
+        public Direction method_3488() {
+            return this.field_4276;
+        }
+
+        public int method_3490() {
+            return this.field_4280;
+        }
+
+        public int method_3489() {
+            return this.field_4279;
+        }
+
+        private boolean method_3491() {
+            return this == DOWN || this == UP;
+        }
     }
 }
 

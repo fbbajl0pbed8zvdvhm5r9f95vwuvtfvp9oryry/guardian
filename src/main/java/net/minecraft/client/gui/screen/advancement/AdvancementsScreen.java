@@ -1,20 +1,21 @@
 package net.minecraft.client.gui.screen.advancement;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4493;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.network.ClientAdvancementManager;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.client.render.GuiLighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.NarratorManager;
-import net.minecraft.network.packet.c2s.play.AdvancementTabC2SPacket;
+import net.minecraft.server.network.packet.AdvancementTabC2SPacket;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -22,8 +23,8 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
     private static final Identifier WINDOW_TEXTURE = new Identifier("textures/gui/advancements/window.png");
     private static final Identifier TABS_TEXTURE = new Identifier("textures/gui/advancements/tabs.png");
     private final ClientAdvancementManager advancementHandler;
-    private final Map<Advancement, AdvancementTab> tabs = Maps.newLinkedHashMap();
-    private AdvancementTab selectedTab;
+    private final Map<Advancement, AdvancementTreeWidget> widgetMap = Maps.newLinkedHashMap();
+    private AdvancementTreeWidget selectedWidget;
     private boolean field_2718;
 
     public AdvancementsScreen(ClientAdvancementManager clientAdvancementManager) {
@@ -33,13 +34,13 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
 
     @Override
     protected void init() {
-        this.tabs.clear();
-        this.selectedTab = null;
+        this.widgetMap.clear();
+        this.selectedWidget = null;
         this.advancementHandler.setListener(this);
-        if (this.selectedTab == null && !this.tabs.isEmpty()) {
-            this.advancementHandler.selectTab(this.tabs.values().iterator().next().method_2307(), true);
+        if (this.selectedWidget == null && !this.widgetMap.isEmpty()) {
+            this.advancementHandler.selectTab(this.widgetMap.values().iterator().next().method_2307(), true);
         } else {
-            this.advancementHandler.selectTab(this.selectedTab == null ? null : this.selectedTab.method_2307(), true);
+            this.advancementHandler.selectTab(this.selectedWidget == null ? null : this.selectedWidget.method_2307(), true);
         }
     }
 
@@ -53,125 +54,122 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
-            int i = (this.width - 252) / 2;
-            int j = (this.height - 140) / 2;
+    public boolean mouseClicked(double d, double e, int i) {
+        if (i == 0) {
+            int j = (this.width - 252) / 2;
+            int k = (this.height - 140) / 2;
 
-            for (AdvancementTab advancementTab : this.tabs.values()) {
-                if (advancementTab.method_2316(i, j, mouseX, mouseY)) {
-                    this.advancementHandler.selectTab(advancementTab.method_2307(), true);
+            for (AdvancementTreeWidget advancementTreeWidget : this.widgetMap.values()) {
+                if (advancementTreeWidget.method_2316(j, k, d, e)) {
+                    this.advancementHandler.selectTab(advancementTreeWidget.method_2307(), true);
                     break;
                 }
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(d, e, i);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.minecraft.options.keyAdvancements.matchesKey(keyCode, scanCode)) {
+    public boolean keyPressed(int i, int j, int k) {
+        if (this.minecraft.options.keyAdvancements.matchesKey(i, j)) {
             this.minecraft.openScreen(null);
             this.minecraft.mouse.lockCursor();
             return true;
         } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(i, j, k);
         }
     }
 
     @Override
-    public void render(int mouseX, int mouseY, float delta) {
-        int i = (this.width - 252) / 2;
-        int j = (this.height - 140) / 2;
+    public void render(int i, int j, float f) {
+        int k = (this.width - 252) / 2;
+        int l = (this.height - 140) / 2;
         this.renderBackground();
-        this.drawAdvancementTree(mouseX, mouseY, i, j);
-        this.drawWidgets(i, j);
-        this.drawWidgetTooltip(mouseX, mouseY, i, j);
+        this.drawAdvancementTree(i, j, k, l);
+        this.drawWidgets(k, l);
+        this.drawWidgetTooltip(i, j, k, l);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (button != 0) {
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        if (i != 0) {
             this.field_2718 = false;
             return false;
         }
 
         if (!this.field_2718) {
             this.field_2718 = true;
-        } else if (this.selectedTab != null) {
-            this.selectedTab.method_2313(deltaX, deltaY);
+        } else if (this.selectedWidget != null) {
+            this.selectedWidget.method_2313(f, g);
         }
 
         return true;
     }
 
-    private void drawAdvancementTree(int mouseX, int mouseY, int x, int y) {
-        AdvancementTab advancementTab = this.selectedTab;
-        if (advancementTab == null) {
-            fill(x + 9, y + 18, x + 9 + 234, y + 18 + 113, -16777216);
+    private void drawAdvancementTree(int i, int j, int k, int l) {
+        AdvancementTreeWidget advancementTreeWidget = this.selectedWidget;
+        if (advancementTreeWidget == null) {
+            fill(k + 9, l + 18, k + 9 + 234, l + 18 + 113, -16777216);
             String string = I18n.translate("advancements.empty");
-            int i = this.font.getStringWidth(string);
-            this.font.draw(string, x + 9 + 117 - i / 2, y + 18 + 56 - 9 / 2, -1);
-            this.font.draw(":(", x + 9 + 117 - this.font.getStringWidth(":(") / 2, y + 18 + 113 - 9, -1);
+            int m = this.font.getStringWidth(string);
+            this.font.draw(string, k + 9 + 117 - m / 2, l + 18 + 56 - 9 / 2, -1);
+            this.font.draw(":(", k + 9 + 117 - this.font.getStringWidth(":(") / 2, l + 18 + 113 - 9, -1);
         } else {
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef(x + 9, y + 18, -400.0F);
-            GlStateManager.enableDepthTest();
-            advancementTab.method_2310();
-            GlStateManager.popMatrix();
-            GlStateManager.depthFunc(515);
-            GlStateManager.disableDepthTest();
+            RenderSystem.pushMatrix();
+            RenderSystem.translatef(k + 9, l + 18, -400.0F);
+            RenderSystem.enableDepthTest();
+            advancementTreeWidget.method_2310();
+            RenderSystem.popMatrix();
+            RenderSystem.depthFunc(515);
+            RenderSystem.disableDepthTest();
         }
     }
 
-    public void drawWidgets(int x, int y) {
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.enableBlend();
-        DiffuseLighting.disable();
+    public void drawWidgets(int i, int j) {
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.enableBlend();
+        GuiLighting.disable();
         this.minecraft.getTextureManager().bindTexture(WINDOW_TEXTURE);
-        this.blit(x, y, 0, 0, 252, 140);
-        if (this.tabs.size() > 1) {
+        this.blit(i, j, 0, 0, 252, 140);
+        if (this.widgetMap.size() > 1) {
             this.minecraft.getTextureManager().bindTexture(TABS_TEXTURE);
 
-            for (AdvancementTab advancementTab : this.tabs.values()) {
-                advancementTab.drawBackground(x, y, advancementTab == this.selectedTab);
+            for (AdvancementTreeWidget advancementTreeWidget : this.widgetMap.values()) {
+                advancementTreeWidget.drawBackground(i, j, advancementTreeWidget == this.selectedWidget);
             }
 
-            GlStateManager.enableRescaleNormal();
-            GlStateManager.blendFuncSeparate(
-                GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ONE,
-                GlStateManager.DestFactor.ZERO
+            RenderSystem.enableRescaleNormal();
+            RenderSystem.blendFuncSeparate(
+                class_4493.class_4535.SRC_ALPHA, class_4493.class_4534.ONE_MINUS_SRC_ALPHA, class_4493.class_4535.ONE, class_4493.class_4534.ZERO
             );
-            DiffuseLighting.enableForItems();
+            GuiLighting.enableForItems();
 
-            for (AdvancementTab advancementTab2 : this.tabs.values()) {
-                advancementTab2.drawIcon(x, y, this.itemRenderer);
+            for (AdvancementTreeWidget advancementTreeWidget2 : this.widgetMap.values()) {
+                advancementTreeWidget2.drawIcon(i, j, this.itemRenderer);
             }
 
-            GlStateManager.disableBlend();
+            RenderSystem.disableBlend();
         }
 
-        this.font.draw(I18n.translate("gui.advancements"), x + 8, y + 6, 4210752);
+        this.font.draw(I18n.translate("gui.advancements"), i + 8, j + 6, 4210752);
     }
 
-    private void drawWidgetTooltip(int mouseX, int mouseY, int x, int y) {
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        if (this.selectedTab != null) {
-            GlStateManager.pushMatrix();
-            GlStateManager.enableDepthTest();
-            GlStateManager.translatef(x + 9, y + 18, 400.0F);
-            this.selectedTab.method_2314(mouseX - x - 9, mouseY - y - 18, x, y);
-            GlStateManager.disableDepthTest();
-            GlStateManager.popMatrix();
+    private void drawWidgetTooltip(int i, int j, int k, int l) {
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        if (this.selectedWidget != null) {
+            RenderSystem.pushMatrix();
+            RenderSystem.enableDepthTest();
+            RenderSystem.translatef(k + 9, l + 18, 400.0F);
+            this.selectedWidget.method_2314(i - k - 9, j - l - 18, k, l);
+            RenderSystem.disableDepthTest();
+            RenderSystem.popMatrix();
         }
 
-        if (this.tabs.size() > 1) {
-            for (AdvancementTab advancementTab : this.tabs.values()) {
-                if (advancementTab.method_2316(x, y, mouseX, mouseY)) {
-                    this.renderTooltip(advancementTab.method_2309(), mouseX, mouseY);
+        if (this.widgetMap.size() > 1) {
+            for (AdvancementTreeWidget advancementTreeWidget : this.widgetMap.values()) {
+                if (advancementTreeWidget.method_2316(k, l, i, j)) {
+                    this.renderTooltip(advancementTreeWidget.method_2309(), i, j);
                 }
             }
         }
@@ -179,9 +177,9 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
 
     @Override
     public void onRootAdded(Advancement advancement) {
-        AdvancementTab advancementTab = AdvancementTab.create(this.minecraft, this, this.tabs.size(), advancement);
-        if (advancementTab != null) {
-            this.tabs.put(advancement, advancementTab);
+        AdvancementTreeWidget advancementTreeWidget = AdvancementTreeWidget.create(this.minecraft, this, this.widgetMap.size(), advancement);
+        if (advancementTreeWidget != null) {
+            this.widgetMap.put(advancement, advancementTreeWidget);
         }
     }
 
@@ -191,9 +189,9 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
 
     @Override
     public void onDependentAdded(Advancement advancement) {
-        AdvancementTab advancementTab = this.getTab(advancement);
-        if (advancementTab != null) {
-            advancementTab.method_2318(advancement);
+        AdvancementTreeWidget advancementTreeWidget = this.getAdvancementTreeWidget(advancement);
+        if (advancementTreeWidget != null) {
+            advancementTreeWidget.method_2318(advancement);
         }
     }
 
@@ -211,28 +209,28 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
 
     @Override
     public void selectTab(@Nullable Advancement advancement) {
-        this.selectedTab = this.tabs.get(advancement);
+        this.selectedWidget = this.widgetMap.get(advancement);
     }
 
     @Override
     public void onClear() {
-        this.tabs.clear();
-        this.selectedTab = null;
+        this.widgetMap.clear();
+        this.selectedWidget = null;
     }
 
     @Nullable
     public AdvancementWidget getAdvancementWidget(Advancement advancement) {
-        AdvancementTab advancementTab = this.getTab(advancement);
-        return advancementTab == null ? null : advancementTab.getWidget(advancement);
+        AdvancementTreeWidget advancementTreeWidget = this.getAdvancementTreeWidget(advancement);
+        return advancementTreeWidget == null ? null : advancementTreeWidget.getWidgetForAdvancement(advancement);
     }
 
     @Nullable
-    private AdvancementTab getTab(Advancement advancement) {
+    private AdvancementTreeWidget getAdvancementTreeWidget(Advancement advancement) {
         while (advancement.getParent() != null) {
             advancement = advancement.getParent();
         }
 
-        return this.tabs.get(advancement);
+        return this.widgetMap.get(advancement);
     }
 }
 

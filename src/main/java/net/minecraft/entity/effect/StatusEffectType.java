@@ -11,8 +11,8 @@ public enum StatusEffectType {
 
     private final Formatting formatting;
 
-    StatusEffectType(Formatting format) {
-        this.formatting = format;
+    StatusEffectType(Formatting formatting) {
+        this.formatting = formatting;
     }
 
     @Environment(EnvType.CLIENT)

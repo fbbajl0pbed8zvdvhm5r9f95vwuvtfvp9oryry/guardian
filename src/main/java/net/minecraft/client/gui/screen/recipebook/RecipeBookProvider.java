@@ -7,6 +7,6 @@ import net.fabricmc.api.Environment;
 public interface RecipeBookProvider {
     void refreshRecipeBook();
 
-    RecipeBookWidget getRecipeBookWidget();
+    RecipeBookWidget getRecipeBookGui();
 }
 

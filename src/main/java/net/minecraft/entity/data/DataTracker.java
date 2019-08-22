@@ -35,28 +35,28 @@ public class DataTracker {
         this.trackedEntity = entity;
     }
 
-    public static <T> TrackedData<T> registerData(Class<? extends Entity> entityClass, TrackedDataHandler<T> dataHandler) {
+    public static <T> TrackedData<T> registerData(Class<? extends Entity> class_, TrackedDataHandler<T> trackedDataHandler) {
         if (LOGGER.isDebugEnabled()) {
             try {
-                Class<?> class_ = Class.forName(Thread.currentThread().getStackTrace()[2].getClassName());
-                if (!class_.equals(entityClass)) {
-                    LOGGER.debug("defineId called for: {} from {}", entityClass, class_, new RuntimeException());
+                Class<?> class_2 = Class.forName(Thread.currentThread().getStackTrace()[2].getClassName());
+                if (!class_2.equals(class_)) {
+                    LOGGER.debug("defineId called for: {} from {}", class_, class_2, new RuntimeException());
                 }
             } catch (ClassNotFoundException var5) {
             }
         }
 
         int i;
-        if (trackedEntities.containsKey(entityClass)) {
-            i = trackedEntities.get(entityClass) + 1;
+        if (trackedEntities.containsKey(class_)) {
+            i = trackedEntities.get(class_) + 1;
         } else {
             int j = 0;
-            Class<?> class_2 = entityClass;
+            Class<?> class_3 = class_;
 
-            while (class_2 != Entity.class) {
-                class_2 = class_2.getSuperclass();
-                if (trackedEntities.containsKey(class_2)) {
-                    j = trackedEntities.get(class_2) + 1;
+            while (class_3 != Entity.class) {
+                class_3 = class_3.getSuperclass();
+                if (trackedEntities.containsKey(class_3)) {
+                    j = trackedEntities.get(class_3) + 1;
                     break;
                 }
             }
@@ -68,12 +68,12 @@ public class DataTracker {
             throw new IllegalArgumentException("Data value id is too big with " + i + "! (Max is " + 254 + ")");
         }
 
-        trackedEntities.put(entityClass, i);
-        return dataHandler.create(i);
+        trackedEntities.put(class_, i);
+        return trackedDataHandler.create(i);
     }
 
-    public <T> void startTracking(TrackedData<T> key, T initialValue) {
-        int i = key.getId();
+    public <T> void startTracking(TrackedData<T> trackedData, T object) {
+        int i = trackedData.getId();
         if (i > 254) {
             throw new IllegalArgumentException("Data value id is too big with " + i + "! (Max is " + 254 + ")");
         }
@@ -82,11 +82,11 @@ public class DataTracker {
             throw new IllegalArgumentException("Duplicate id value for " + i + "!");
         }
 
-        if (TrackedDataHandlerRegistry.getId(key.getType()) < 0) {
-            throw new IllegalArgumentException("Unregistered serializer " + key.getType() + " for " + i + "!");
+        if (TrackedDataHandlerRegistry.getId(trackedData.getType()) < 0) {
+            throw new IllegalArgumentException("Unregistered serializer " + trackedData.getType() + " for " + i + "!");
         }
 
-        this.addTrackedData(key, initialValue);
+        this.addTrackedData(trackedData, object);
     }
 
     private <T> void addTrackedData(TrackedData<T> trackedData, T object) {
@@ -119,11 +119,11 @@ public class DataTracker {
         return this.getEntry(trackedData).get();
     }
 
-    public <T> void set(TrackedData<T> key, T object) {
-        DataTracker.Entry<T> entry = this.getEntry(key);
+    public <T> void set(TrackedData<T> trackedData, T object) {
+        DataTracker.Entry<T> entry = this.getEntry(trackedData);
         if (ObjectUtils.notEqual(object, entry.get())) {
             entry.set(object);
-            this.trackedEntity.onTrackedDataSet(key);
+            this.trackedEntity.onTrackedDataSet(trackedData);
             entry.setDirty(true);
             this.dirty = true;
         }
@@ -167,17 +167,6 @@ public class DataTracker {
 
         this.dirty = false;
         return list;
-    }
-
-    public void toPacketByteBuf(PacketByteBuf packetByteBuf) throws IOException {
-        this.lock.readLock().lock();
-
-        for (DataTracker.Entry<?> entry : this.entries.values()) {
-            writeEntryToPacket(packetByteBuf, entry);
-        }
-
-        this.lock.readLock().unlock();
-        packetByteBuf.writeByte(255);
     }
 
     @Nullable
@@ -290,9 +279,9 @@ public class DataTracker {
         private T value;
         private boolean dirty;
 
-        public Entry(TrackedData<T> data, T value) {
-            this.data = data;
-            this.value = value;
+        public Entry(TrackedData<T> trackedData, T object) {
+            this.data = trackedData;
+            this.value = object;
             this.dirty = true;
         }
 
@@ -300,8 +289,8 @@ public class DataTracker {
             return this.data;
         }
 
-        public void set(T value) {
-            this.value = value;
+        public void set(T object) {
+            this.value = object;
         }
 
         public T get() {
@@ -312,8 +301,8 @@ public class DataTracker {
             return this.dirty;
         }
 
-        public void setDirty(boolean dirty) {
-            this.dirty = dirty;
+        public void setDirty(boolean bl) {
+            this.dirty = bl;
         }
 
         public DataTracker.Entry<T> copy() {

@@ -20,9 +20,9 @@ public class EndCrystalItem extends Item {
     }
 
     @Override
-    public ActionResult useOnBlock(ItemUsageContext context) {
-        World world = context.getWorld();
-        BlockPos blockPos = context.getBlockPos();
+    public ActionResult useOnBlock(ItemUsageContext itemUsageContext) {
+        World world = itemUsageContext.getWorld();
+        BlockPos blockPos = itemUsageContext.getBlockPos();
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() != Blocks.OBSIDIAN && blockState.getBlock() != Blocks.BEDROCK) {
             return ActionResult.FAIL;
@@ -36,7 +36,7 @@ public class EndCrystalItem extends Item {
         double d = blockPos2.getX();
         double e = blockPos2.getY();
         double f = blockPos2.getZ();
-        List<Entity> list = world.getEntities(null, new Box(d, e, f, d + 1.0, e + 2.0, f + 1.0));
+        List<Entity> list = world.getEntities((Entity)null, new Box(d, e, f, d + 1.0, e + 2.0, f + 1.0));
         if (!list.isEmpty()) {
             return ActionResult.FAIL;
         }
@@ -51,13 +51,13 @@ public class EndCrystalItem extends Item {
             }
         }
 
-        context.getStack().decrement(1);
+        itemUsageContext.getStack().decrement(1);
         return ActionResult.SUCCESS;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean hasEnchantmentGlint(ItemStack stack) {
+    public boolean hasEnchantmentGlint(ItemStack itemStack) {
         return true;
     }
 }

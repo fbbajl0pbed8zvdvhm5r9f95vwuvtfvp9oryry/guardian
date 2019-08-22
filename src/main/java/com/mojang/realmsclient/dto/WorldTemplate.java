@@ -20,20 +20,20 @@ public class WorldTemplate extends ValueObject {
     public String recommendedPlayers;
     public WorldTemplate.WorldTemplateType type;
 
-    public static WorldTemplate parse(JsonObject node) {
+    public static WorldTemplate parse(JsonObject jsonObject) {
         WorldTemplate worldTemplate = new WorldTemplate();
 
         try {
-            worldTemplate.id = JsonUtils.getStringOr("id", node, "");
-            worldTemplate.name = JsonUtils.getStringOr("name", node, "");
-            worldTemplate.version = JsonUtils.getStringOr("version", node, "");
-            worldTemplate.author = JsonUtils.getStringOr("author", node, "");
-            worldTemplate.link = JsonUtils.getStringOr("link", node, "");
-            worldTemplate.image = JsonUtils.getStringOr("image", node, null);
-            worldTemplate.trailer = JsonUtils.getStringOr("trailer", node, "");
-            worldTemplate.recommendedPlayers = JsonUtils.getStringOr("recommendedPlayers", node, "");
+            worldTemplate.id = JsonUtils.getStringOr("id", jsonObject, "");
+            worldTemplate.name = JsonUtils.getStringOr("name", jsonObject, "");
+            worldTemplate.version = JsonUtils.getStringOr("version", jsonObject, "");
+            worldTemplate.author = JsonUtils.getStringOr("author", jsonObject, "");
+            worldTemplate.link = JsonUtils.getStringOr("link", jsonObject, "");
+            worldTemplate.image = JsonUtils.getStringOr("image", jsonObject, null);
+            worldTemplate.trailer = JsonUtils.getStringOr("trailer", jsonObject, "");
+            worldTemplate.recommendedPlayers = JsonUtils.getStringOr("recommendedPlayers", jsonObject, "");
             worldTemplate.type = WorldTemplate.WorldTemplateType.valueOf(
-                JsonUtils.getStringOr("type", node, WorldTemplate.WorldTemplateType.WORLD_TEMPLATE.name())
+                JsonUtils.getStringOr("type", jsonObject, WorldTemplate.WorldTemplateType.WORLD_TEMPLATE.name())
             );
         } catch (Exception exception) {
             LOGGER.error("Could not parse WorldTemplate: " + exception.getMessage());

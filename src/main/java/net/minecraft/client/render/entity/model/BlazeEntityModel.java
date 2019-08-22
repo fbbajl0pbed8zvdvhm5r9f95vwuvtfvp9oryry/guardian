@@ -22,46 +22,46 @@ public class BlazeEntityModel<T extends Entity> extends EntityModel<T> {
     }
 
     @Override
-    public void render(T entity, float limbAngle, float limbDistance, float age, float headYaw, float headPitch, float scale) {
-        this.setAngles(entity, limbAngle, limbDistance, age, headYaw, headPitch, scale);
-        this.field_3329.render(scale);
+    public void render(T entity, float f, float g, float h, float i, float j, float k) {
+        this.setAngles(entity, f, g, h, i, j, k);
+        this.field_3329.render(k);
 
         for (ModelPart modelPart : this.field_3328) {
-            modelPart.render(scale);
+            modelPart.render(k);
         }
     }
 
     @Override
-    public void setAngles(T entity, float limbAngle, float limbDistance, float age, float headYaw, float headPitch, float scale) {
-        float f = age * (float) Math.PI * -0.1F;
+    public void setAngles(T entity, float f, float g, float h, float i, float j, float k) {
+        float l = h * (float) Math.PI * -0.1F;
 
-        for (int i = 0; i < 4; i++) {
-            this.field_3328[i].pivotY = -2.0F + MathHelper.cos((i * 2 + age) * 0.25F);
-            this.field_3328[i].pivotX = MathHelper.cos(f) * 9.0F;
-            this.field_3328[i].pivotZ = MathHelper.sin(f) * 9.0F;
-            f += (float) (Math.PI / 2);
+        for (int m = 0; m < 4; m++) {
+            this.field_3328[m].rotationPointY = -2.0F + MathHelper.cos((m * 2 + h) * 0.25F);
+            this.field_3328[m].rotationPointX = MathHelper.cos(l) * 9.0F;
+            this.field_3328[m].rotationPointZ = MathHelper.sin(l) * 9.0F;
+            l += (float) (Math.PI / 2);
         }
 
-        f = (float) (Math.PI / 4) + age * (float) Math.PI * 0.03F;
+        l = (float) (Math.PI / 4) + h * (float) Math.PI * 0.03F;
 
-        for (int j = 4; j < 8; j++) {
-            this.field_3328[j].pivotY = 2.0F + MathHelper.cos((j * 2 + age) * 0.25F);
-            this.field_3328[j].pivotX = MathHelper.cos(f) * 7.0F;
-            this.field_3328[j].pivotZ = MathHelper.sin(f) * 7.0F;
-            f += (float) (Math.PI / 2);
+        for (int n = 4; n < 8; n++) {
+            this.field_3328[n].rotationPointY = 2.0F + MathHelper.cos((n * 2 + h) * 0.25F);
+            this.field_3328[n].rotationPointX = MathHelper.cos(l) * 7.0F;
+            this.field_3328[n].rotationPointZ = MathHelper.sin(l) * 7.0F;
+            l += (float) (Math.PI / 2);
         }
 
-        f = 0.47123894F + age * (float) Math.PI * -0.05F;
+        l = 0.47123894F + h * (float) Math.PI * -0.05F;
 
-        for (int k = 8; k < 12; k++) {
-            this.field_3328[k].pivotY = 11.0F + MathHelper.cos((k * 1.5F + age) * 0.5F);
-            this.field_3328[k].pivotX = MathHelper.cos(f) * 5.0F;
-            this.field_3328[k].pivotZ = MathHelper.sin(f) * 5.0F;
-            f += (float) (Math.PI / 2);
+        for (int o = 8; o < 12; o++) {
+            this.field_3328[o].rotationPointY = 11.0F + MathHelper.cos((o * 1.5F + h) * 0.5F);
+            this.field_3328[o].rotationPointX = MathHelper.cos(l) * 5.0F;
+            this.field_3328[o].rotationPointZ = MathHelper.sin(l) * 5.0F;
+            l += (float) (Math.PI / 2);
         }
 
-        this.field_3329.yaw = headYaw * (float) (Math.PI / 180.0);
-        this.field_3329.pitch = headPitch * (float) (Math.PI / 180.0);
+        this.field_3329.yaw = i * (float) (Math.PI / 180.0);
+        this.field_3329.pitch = j * (float) (Math.PI / 180.0);
     }
 }
 

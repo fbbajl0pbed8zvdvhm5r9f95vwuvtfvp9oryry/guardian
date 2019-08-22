@@ -13,7 +13,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Util;
+import net.minecraft.util.SystemUtil;
 
 @Environment(EnvType.CLIENT)
 public class SoundLoader {
@@ -24,10 +24,10 @@ public class SoundLoader {
         this.resourceManager = resourceManager;
     }
 
-    public CompletableFuture<StaticSound> loadStatic(Identifier id) {
-        return this.loadedSounds.computeIfAbsent(id, identifier -> CompletableFuture.supplyAsync(() -> {
+    public CompletableFuture<StaticSound> loadStatic(Identifier identifier) {
+        return this.loadedSounds.computeIfAbsent(identifier, identifierx -> CompletableFuture.supplyAsync(() -> {
             try (
-                Resource resource = this.resourceManager.getResource(identifier);
+                Resource resource = this.resourceManager.getResource(identifierx);
                 InputStream inputStream = resource.getInputStream();
                 AudioStream audioStream = new OggAudioStream(inputStream);
             ) {
@@ -36,19 +36,19 @@ public class SoundLoader {
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);
             }
-        }, Util.getServerWorkerExecutor()));
+        }, SystemUtil.getServerWorkerExecutor()));
     }
 
-    public CompletableFuture<AudioStream> loadStreamed(Identifier id) {
+    public CompletableFuture<AudioStream> loadStreamed(Identifier identifier) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                Resource resource = this.resourceManager.getResource(id);
+                Resource resource = this.resourceManager.getResource(identifier);
                 InputStream inputStream = resource.getInputStream();
                 return new OggAudioStream(inputStream);
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);
             }
-        }, Util.getServerWorkerExecutor());
+        }, SystemUtil.getServerWorkerExecutor());
     }
 
     public void close() {
@@ -56,8 +56,8 @@ public class SoundLoader {
         this.loadedSounds.clear();
     }
 
-    public CompletableFuture<?> loadStatic(Collection<Sound> sounds) {
-        return CompletableFuture.allOf(sounds.stream().map(sound -> this.loadStatic(sound.getLocation())).toArray(CompletableFuture[]::new));
+    public CompletableFuture<?> loadStatic(Collection<Sound> collection) {
+        return CompletableFuture.allOf(collection.stream().map(sound -> this.loadStatic(sound.getLocation())).toArray(CompletableFuture[]::new));
     }
 }
 

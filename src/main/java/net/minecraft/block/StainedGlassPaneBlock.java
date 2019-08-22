@@ -1,16 +1,16 @@
 package net.minecraft.block;
 
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.block.ColoredBlock;
 import net.minecraft.util.DyeColor;
 
-public class StainedGlassPaneBlock extends PaneBlock implements Stainable {
+public class StainedGlassPaneBlock extends PaneBlock implements ColoredBlock {
     private final DyeColor color;
 
-    public StainedGlassPaneBlock(DyeColor color, Block.Settings settings) {
+    public StainedGlassPaneBlock(DyeColor dyeColor, Block.Settings settings) {
         super(settings);
-        this.color = color;
+        this.color = dyeColor;
         this.setDefaultState(
-            this.stateManager.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(WATERLOGGED, false)
+            this.stateFactory.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(WATERLOGGED, false)
         );
     }
 
@@ -20,8 +20,8 @@ public class StainedGlassPaneBlock extends PaneBlock implements Stainable {
     }
 
     @Override
-    public RenderLayer getRenderLayer() {
-        return RenderLayer.TRANSLUCENT;
+    public BlockRenderLayer getRenderLayer() {
+        return BlockRenderLayer.TRANSLUCENT;
     }
 }
 

@@ -48,13 +48,13 @@ public abstract class AbstractTeam {
         public final int value;
 
         @Nullable
-        public static AbstractTeam.CollisionRule getRule(String name) {
-            return COLLISION_RULES.get(name);
+        public static AbstractTeam.CollisionRule getRule(String string) {
+            return COLLISION_RULES.get(string);
         }
 
-        CollisionRule(String name, int value) {
-            this.name = name;
-            this.value = value;
+        CollisionRule(String string, int i) {
+            this.name = string;
+            this.value = i;
         }
 
         public Text getTranslationKey() {
@@ -74,13 +74,13 @@ public abstract class AbstractTeam {
         public final int value;
 
         @Nullable
-        public static AbstractTeam.VisibilityRule getRule(String name) {
-            return VISIBILITY_RULES.get(name);
+        public static AbstractTeam.VisibilityRule getRule(String string) {
+            return VISIBILITY_RULES.get(string);
         }
 
-        VisibilityRule(String name, int value) {
-            this.name = name;
-            this.value = value;
+        VisibilityRule(String string, int i) {
+            this.name = string;
+            this.value = i;
         }
 
         public Text getTranslationKey() {

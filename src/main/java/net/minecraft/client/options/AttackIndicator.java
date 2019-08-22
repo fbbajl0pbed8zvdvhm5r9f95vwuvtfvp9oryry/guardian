@@ -18,9 +18,9 @@ public enum AttackIndicator {
     private final int id;
     private final String translationKey;
 
-    AttackIndicator(int id, String translationKey) {
-        this.id = id;
-        this.translationKey = translationKey;
+    AttackIndicator(int i, String string) {
+        this.id = i;
+        this.translationKey = string;
     }
 
     public int getId() {
@@ -31,8 +31,8 @@ public enum AttackIndicator {
         return this.translationKey;
     }
 
-    public static AttackIndicator byId(int id) {
-        return VALUES[MathHelper.floorMod(id, VALUES.length)];
+    public static AttackIndicator byId(int i) {
+        return VALUES[MathHelper.floorMod(i, VALUES.length)];
     }
 }
 

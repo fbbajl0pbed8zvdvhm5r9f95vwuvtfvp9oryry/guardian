@@ -3,8 +3,6 @@ package net.minecraft.entity.passive;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1501$class_1503;
-import net.minecraft.class_1501$class_1504;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -24,6 +22,7 @@ import net.minecraft.entity.ai.goal.HorseBondWithPlayerGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -69,8 +68,8 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         return false;
     }
 
-    private void setStrength(int strength) {
-        this.dataTracker.set(ATTR_STRENGTH, Math.max(1, Math.min(5, strength)));
+    private void setStrength(int i) {
+        this.dataTracker.set(ATTR_STRENGTH, Math.max(1, Math.min(5, i)));
     }
 
     private void initializeStrength() {
@@ -83,22 +82,22 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     }
 
     @Override
-    public void writeCustomDataToTag(CompoundTag tag) {
-        super.writeCustomDataToTag(tag);
-        tag.putInt("Variant", this.getVariant());
-        tag.putInt("Strength", this.getStrength());
+    public void writeCustomDataToTag(CompoundTag compoundTag) {
+        super.writeCustomDataToTag(compoundTag);
+        compoundTag.putInt("Variant", this.getVariant());
+        compoundTag.putInt("Strength", this.getStrength());
         if (!this.items.getInvStack(1).isEmpty()) {
-            tag.put("DecorItem", this.items.getInvStack(1).toTag(new CompoundTag()));
+            compoundTag.put("DecorItem", this.items.getInvStack(1).toTag(new CompoundTag()));
         }
     }
 
     @Override
-    public void readCustomDataFromTag(CompoundTag tag) {
-        this.setStrength(tag.getInt("Strength"));
-        super.readCustomDataFromTag(tag);
-        this.setVariant(tag.getInt("Variant"));
-        if (tag.contains("DecorItem", 10)) {
-            this.items.setInvStack(1, ItemStack.fromTag(tag.getCompound("DecorItem")));
+    public void readCustomDataFromTag(CompoundTag compoundTag) {
+        this.setStrength(compoundTag.getInt("Strength"));
+        super.readCustomDataFromTag(compoundTag);
+        this.setVariant(compoundTag.getInt("Variant"));
+        if (compoundTag.containsKey("DecorItem", 10)) {
+            this.items.setInvStack(1, ItemStack.fromTag(compoundTag.getCompound("DecorItem")));
         }
 
         this.updateSaddle();
@@ -116,7 +115,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         this.goalSelector.add(6, new WanderAroundFarGoal(this, 0.7));
         this.goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.add(8, new LookAroundGoal(this));
-        this.targetSelector.add(1, new class_1501$class_1504(this));
+        this.targetSelector.add(1, new LlamaEntity.class_1504(this));
         this.targetSelector.add(2, new LlamaEntity.ChaseWolvesGoal(this));
     }
 
@@ -138,8 +137,8 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         return MathHelper.clamp(this.dataTracker.get(ATTR_VARIANT), 0, 3);
     }
 
-    public void setVariant(int variant) {
-        this.dataTracker.set(ATTR_VARIANT, variant);
+    public void setVariant(int i) {
+        this.dataTracker.set(ATTR_VARIANT, i);
     }
 
     @Override
@@ -148,12 +147,12 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     }
 
     @Override
-    public void updatePassengerPosition(Entity passenger) {
-        if (this.hasPassenger(passenger)) {
-            float f = MathHelper.cos(this.field_6283 * (float) (Math.PI / 180.0));
-            float g = MathHelper.sin(this.field_6283 * (float) (Math.PI / 180.0));
+    public void updatePassengerPosition(Entity entity) {
+        if (this.hasPassenger(entity)) {
+            float f = MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0));
+            float g = MathHelper.sin(this.bodyYaw * (float) (Math.PI / 180.0));
             float h = 0.3F;
-            passenger.updatePosition(this.x + 0.3F * g, this.y + this.getMountedHeightOffset() + passenger.getHeightOffset(), this.z - 0.3F * f);
+            entity.setPosition(this.x + 0.3F * g, this.y + this.getMountedHeightOffset() + entity.getHeightOffset(), this.z - 0.3F * f);
         }
     }
 
@@ -168,23 +167,23 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     }
 
     @Override
-    protected boolean receiveFood(PlayerEntity player, ItemStack item) {
+    protected boolean receiveFood(PlayerEntity playerEntity, ItemStack itemStack) {
         int i = 0;
         int j = 0;
         float f = 0.0F;
         boolean bl = false;
-        Item item2 = item.getItem();
-        if (item2 == Items.WHEAT) {
+        Item item = itemStack.getItem();
+        if (item == Items.WHEAT) {
             i = 10;
             j = 3;
             f = 2.0F;
-        } else if (item2 == Blocks.HAY_BLOCK.asItem()) {
+        } else if (item == Blocks.HAY_BLOCK.asItem()) {
             i = 90;
             j = 6;
             f = 10.0F;
             if (this.isTame() && this.getBreedingAge() == 0 && this.canEat()) {
                 bl = true;
-                this.lovePlayer(player);
+                this.lovePlayer(playerEntity);
             }
         }
 
@@ -243,16 +242,16 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     @Nullable
     @Override
     public EntityData initialize(
-        IWorld world, LocalDifficulty difficulty, SpawnType spawnType, @Nullable EntityData entityData, @Nullable CompoundTag entityTag
+        IWorld iWorld, LocalDifficulty localDifficulty, SpawnType spawnType, @Nullable EntityData entityData, @Nullable CompoundTag compoundTag
     ) {
-        entityData = super.initialize(world, difficulty, spawnType, entityData, entityTag);
+        entityData = super.initialize(iWorld, localDifficulty, spawnType, entityData, compoundTag);
         this.initializeStrength();
         int i;
-        if (entityData instanceof class_1501$class_1503) {
-            i = ((class_1501$class_1503)entityData).field_7001;
+        if (entityData instanceof LlamaEntity.class_1503) {
+            i = ((LlamaEntity.class_1503)entityData).field_7001;
         } else {
             i = this.random.nextInt(4);
-            entityData = new class_1501$class_1503(i);
+            entityData = new LlamaEntity.class_1503(i);
         }
 
         this.setVariant(i);
@@ -270,7 +269,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_LLAMA_HURT;
     }
 
@@ -280,7 +279,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     }
 
     @Override
-    protected void playStepSound(BlockPos pos, BlockState state) {
+    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
         this.playSound(SoundEvents.ENTITY_LLAMA_STEP, 0.15F, 1.0F);
     }
 
@@ -308,9 +307,9 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     }
 
     @Override
-    public boolean canEquip(ItemStack item) {
-        Item item2 = item.getItem();
-        return ItemTags.CARPETS.contains(item2);
+    public boolean canEquip(ItemStack itemStack) {
+        Item item = itemStack.getItem();
+        return ItemTags.CARPETS.contains(item);
     }
 
     @Override
@@ -336,13 +335,13 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         }
     }
 
-    private void setCarpetColor(@Nullable DyeColor color) {
-        this.dataTracker.set(CARPET_COLOR, color == null ? -1 : color.getId());
+    private void setCarpetColor(@Nullable DyeColor dyeColor) {
+        this.dataTracker.set(CARPET_COLOR, dyeColor == null ? -1 : dyeColor.getId());
     }
 
     @Nullable
-    private static DyeColor getColorFromCarpet(ItemStack color) {
-        Block block = Block.getBlockFromItem(color.getItem());
+    private static DyeColor getColorFromCarpet(ItemStack itemStack) {
+        Block block = Block.getBlockFromItem(itemStack.getItem());
         return block instanceof CarpetBlock ? ((CarpetBlock)block).getColor() : null;
     }
 
@@ -358,11 +357,11 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     }
 
     @Override
-    public boolean canBreedWith(AnimalEntity other) {
-        return other != this && other instanceof LlamaEntity && this.canBreed() && ((LlamaEntity)other).canBreed();
+    public boolean canBreedWith(AnimalEntity animalEntity) {
+        return animalEntity != this && animalEntity instanceof LlamaEntity && this.canBreed() && ((LlamaEntity)animalEntity).canBreed();
     }
 
-    public LlamaEntity createChild(PassiveEntity passiveEntity) {
+    public LlamaEntity method_6804(PassiveEntity passiveEntity) {
         LlamaEntity llamaEntity = this.createChild();
         this.setChildAttributes(passiveEntity, llamaEntity);
         LlamaEntity llamaEntity2 = (LlamaEntity)passiveEntity;
@@ -380,11 +379,11 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         return EntityType.LLAMA.create(this.world);
     }
 
-    private void spitAt(LivingEntity target) {
+    private void spitAt(LivingEntity livingEntity) {
         LlamaSpitEntity llamaSpitEntity = new LlamaSpitEntity(this.world, this);
-        double d = target.x - this.x;
-        double e = target.getBoundingBox().y1 + target.getHeight() / 3.0F - llamaSpitEntity.y;
-        double f = target.z - this.z;
+        double d = livingEntity.x - this.x;
+        double e = livingEntity.getBoundingBox().minY + livingEntity.getHeight() / 3.0F - llamaSpitEntity.y;
+        double f = livingEntity.z - this.z;
         float g = MathHelper.sqrt(d * d + f * f) * 0.2F;
         llamaSpitEntity.setVelocity(d, e + g, f, 1.5F, 10.0F);
         this.world
@@ -407,10 +406,10 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     }
 
     @Override
-    public void handleFallDamage(float fallDistance, float damageMultiplier) {
-        int i = MathHelper.ceil((fallDistance * 0.5F - 3.0F) * damageMultiplier);
+    public void handleFallDamage(float f, float g) {
+        int i = MathHelper.ceil((f * 0.5F - 3.0F) * g);
         if (i > 0) {
-            if (fallDistance >= 6.0F) {
+            if (f >= 6.0F) {
                 this.damage(DamageSource.FALL, i);
                 if (this.hasPassengers()) {
                     for (Entity entity : this.getPassengersDeep()) {
@@ -481,18 +480,45 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     }
 
     @Override
-    public void attack(LivingEntity target, float f) {
-        this.spitAt(target);
+    public void attack(LivingEntity livingEntity, float f) {
+        this.spitAt(livingEntity);
     }
 
     static class ChaseWolvesGoal extends FollowTargetGoal<WolfEntity> {
-        public ChaseWolvesGoal(LlamaEntity llama) {
-            super(llama, WolfEntity.class, 16, false, true, livingEntity -> !((WolfEntity)livingEntity).isTamed());
+        public ChaseWolvesGoal(LlamaEntity llamaEntity) {
+            super(llamaEntity, WolfEntity.class, 16, false, true, livingEntity -> !((WolfEntity)livingEntity).isTamed());
         }
 
         @Override
         protected double getFollowRange() {
             return super.getFollowRange() * 0.25;
+        }
+    }
+
+    static class class_1503 implements EntityData {
+        public final int field_7001;
+
+        private class_1503(int i) {
+            this.field_7001 = i;
+        }
+    }
+
+    static class class_1504 extends RevengeGoal {
+        public class_1504(LlamaEntity llamaEntity) {
+            super(llamaEntity);
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            if (this.mob instanceof LlamaEntity) {
+                LlamaEntity llamaEntity = (LlamaEntity)this.mob;
+                if (llamaEntity.field_6999) {
+                    llamaEntity.method_6808(false);
+                    return false;
+                }
+            }
+
+            return super.shouldContinue();
         }
     }
 }

@@ -92,20 +92,20 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
         return this.animationStage;
     }
 
-    public Box getBoundingBox(BlockState state) {
-        return this.getBoundingBox(state.get(ShulkerBoxBlock.FACING));
+    public Box getBoundingBox(BlockState blockState) {
+        return this.getBoundingBox(blockState.get(ShulkerBoxBlock.FACING));
     }
 
-    public Box getBoundingBox(Direction openDirection) {
+    public Box getBoundingBox(Direction direction) {
         float f = this.getAnimationProgress(1.0F);
         return VoxelShapes.fullCube()
             .getBoundingBox()
-            .stretch(0.5F * f * openDirection.getOffsetX(), 0.5F * f * openDirection.getOffsetY(), 0.5F * f * openDirection.getOffsetZ());
+            .stretch(0.5F * f * direction.getOffsetX(), 0.5F * f * direction.getOffsetY(), 0.5F * f * direction.getOffsetZ());
     }
 
-    private Box getCollisionBox(Direction facing) {
-        Direction direction = facing.getOpposite();
-        return this.getBoundingBox(facing).shrink(direction.getOffsetX(), direction.getOffsetY(), direction.getOffsetZ());
+    private Box getCollisionBox(Direction direction) {
+        Direction direction2 = direction.getOpposite();
+        return this.getBoundingBox(direction).shrink(direction2.getOffsetX(), direction2.getOffsetY(), direction2.getOffsetZ());
     }
 
     private void pushEntities() {
@@ -113,7 +113,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
         if (blockState.getBlock() instanceof ShulkerBoxBlock) {
             Direction direction = blockState.get(ShulkerBoxBlock.FACING);
             Box box = this.getCollisionBox(direction).offset(this.pos);
-            List<Entity> list = this.world.getEntities(null, box);
+            List<Entity> list = this.world.getEntities((Entity)null, box);
             if (!list.isEmpty()) {
                 for (int i = 0; i < list.size(); i++) {
                     Entity entity = list.get(i);
@@ -125,27 +125,27 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
                         switch (direction.getAxis()) {
                             case X:
                                 if (direction.getDirection() == Direction.AxisDirection.POSITIVE) {
-                                    d = box.x2 - box2.x1;
+                                    d = box.maxX - box2.minX;
                                 } else {
-                                    d = box2.x2 - box.x1;
+                                    d = box2.maxX - box.minX;
                                 }
 
                                 d += 0.01;
                                 break;
                             case Y:
                                 if (direction.getDirection() == Direction.AxisDirection.POSITIVE) {
-                                    e = box.y2 - box2.y1;
+                                    e = box.maxY - box2.minY;
                                 } else {
-                                    e = box2.y2 - box.y1;
+                                    e = box2.maxY - box.minY;
                                 }
 
                                 e += 0.01;
                                 break;
                             case Z:
                                 if (direction.getDirection() == Direction.AxisDirection.POSITIVE) {
-                                    f = box.z2 - box2.z1;
+                                    f = box.maxZ - box2.minZ;
                                 } else {
-                                    f = box2.z2 - box.z1;
+                                    f = box2.maxZ - box.minZ;
                                 }
 
                                 f += 0.01;
@@ -188,8 +188,8 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     }
 
     @Override
-    public void onInvOpen(PlayerEntity player) {
-        if (!player.isSpectator()) {
+    public void onInvOpen(PlayerEntity playerEntity) {
+        if (!playerEntity.isSpectator()) {
             if (this.viewerCount < 0) {
                 this.viewerCount = 0;
             }
@@ -204,8 +204,8 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     }
 
     @Override
-    public void onInvClose(PlayerEntity player) {
-        if (!player.isSpectator()) {
+    public void onInvClose(PlayerEntity playerEntity) {
+        if (!playerEntity.isSpectator()) {
             this.viewerCount--;
             this.world.addBlockAction(this.pos, this.getCachedState().getBlock(), 1, this.viewerCount);
             if (this.viewerCount <= 0) {
@@ -221,30 +221,30 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     }
 
     @Override
-    public void fromTag(CompoundTag tag) {
-        super.fromTag(tag);
-        this.deserializeInventory(tag);
+    public void fromTag(CompoundTag compoundTag) {
+        super.fromTag(compoundTag);
+        this.deserializeInventory(compoundTag);
     }
 
     @Override
-    public CompoundTag toTag(CompoundTag tag) {
-        super.toTag(tag);
-        return this.serializeInventory(tag);
+    public CompoundTag toTag(CompoundTag compoundTag) {
+        super.toTag(compoundTag);
+        return this.serializeInventory(compoundTag);
     }
 
-    public void deserializeInventory(CompoundTag tag) {
+    public void deserializeInventory(CompoundTag compoundTag) {
         this.inventory = DefaultedList.ofSize(this.getInvSize(), ItemStack.EMPTY);
-        if (!this.deserializeLootTable(tag) && tag.contains("Items", 9)) {
-            Inventories.fromTag(tag, this.inventory);
+        if (!this.deserializeLootTable(compoundTag) && compoundTag.containsKey("Items", 9)) {
+            Inventories.fromTag(compoundTag, this.inventory);
         }
     }
 
-    public CompoundTag serializeInventory(CompoundTag tag) {
-        if (!this.serializeLootTable(tag)) {
-            Inventories.toTag(tag, this.inventory, false);
+    public CompoundTag serializeInventory(CompoundTag compoundTag) {
+        if (!this.serializeLootTable(compoundTag)) {
+            Inventories.toTag(compoundTag, this.inventory, false);
         }
 
-        return tag;
+        return compoundTag;
     }
 
     @Override
@@ -253,8 +253,8 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     }
 
     @Override
-    protected void setInvStackList(DefaultedList<ItemStack> list) {
-        this.inventory = list;
+    protected void setInvStackList(DefaultedList<ItemStack> defaultedList) {
+        this.inventory = defaultedList;
     }
 
     @Override
@@ -269,17 +269,17 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     }
 
     @Override
-    public int[] getInvAvailableSlots(Direction side) {
+    public int[] getInvAvailableSlots(Direction direction) {
         return AVAILABLE_SLOTS;
     }
 
     @Override
-    public boolean canInsertInvStack(int slot, ItemStack stack, @Nullable Direction dir) {
-        return !(Block.getBlockFromItem(stack.getItem()) instanceof ShulkerBoxBlock);
+    public boolean canInsertInvStack(int i, ItemStack itemStack, @Nullable Direction direction) {
+        return !(Block.getBlockFromItem(itemStack.getItem()) instanceof ShulkerBoxBlock);
     }
 
     @Override
-    public boolean canExtractInvStack(int slot, ItemStack stack, Direction dir) {
+    public boolean canExtractInvStack(int i, ItemStack itemStack, Direction direction) {
         return true;
     }
 

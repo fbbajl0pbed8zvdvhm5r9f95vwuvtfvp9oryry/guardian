@@ -8,8 +8,8 @@ public enum BedPart implements StringIdentifiable {
 
     private final String name;
 
-    BedPart(String name) {
-        this.name = name;
+    BedPart(String string) {
+        this.name = string;
     }
 
     @Override

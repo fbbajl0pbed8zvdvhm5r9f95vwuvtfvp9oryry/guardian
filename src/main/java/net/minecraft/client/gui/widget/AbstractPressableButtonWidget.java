@@ -13,17 +13,17 @@ public abstract class AbstractPressableButtonWidget extends AbstractButtonWidget
     public abstract void onPress();
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
+    public void onClick(double d, double e) {
         this.onPress();
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(int i, int j, int k) {
         if (!this.active || !this.visible) {
             return false;
         }
 
-        if (keyCode != 257 && keyCode != 32 && keyCode != 335) {
+        if (i != 257 && i != 32 && i != 335) {
             return false;
         }
 

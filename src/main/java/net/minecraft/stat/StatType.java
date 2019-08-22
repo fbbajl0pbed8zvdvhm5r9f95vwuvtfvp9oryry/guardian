@@ -16,12 +16,12 @@ public class StatType<T> implements Iterable<Stat<T>> {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean hasStat(T key) {
-        return this.stats.containsKey(key);
+    public boolean hasStat(T object) {
+        return this.stats.containsKey(object);
     }
 
-    public Stat<T> getOrCreateStat(T key, StatFormatter formatter) {
-        return this.stats.computeIfAbsent(key, object -> new Stat<>(this, (T)object, formatter));
+    public Stat<T> getOrCreateStat(T object, StatFormatter statFormatter) {
+        return this.stats.computeIfAbsent(object, objectx -> new Stat<>(this, (T)objectx, statFormatter));
     }
 
     public Registry<T> getRegistry() {
@@ -33,8 +33,8 @@ public class StatType<T> implements Iterable<Stat<T>> {
         return this.stats.values().iterator();
     }
 
-    public Stat<T> getOrCreateStat(T key) {
-        return this.getOrCreateStat(key, StatFormatter.DEFAULT);
+    public Stat<T> getOrCreateStat(T object) {
+        return this.getOrCreateStat(object, StatFormatter.DEFAULT);
     }
 
     @Environment(EnvType.CLIENT)

@@ -4,6 +4,7 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import javax.annotation.Nullable;
 import net.minecraft.data.DataCache;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
@@ -26,9 +27,7 @@ public class NbtProvider implements DataProvider {
         Path path = this.root.getOutput();
 
         for (Path path2 : this.root.getInputs()) {
-            Files.walk(path2)
-                .filter(pathx -> pathx.toString().endsWith(".nbt"))
-                .forEach(path3 -> this.method_10493(path3, this.method_10496(path2, path3), path));
+            Files.walk(path2).filter(pathx -> pathx.toString().endsWith(".nbt")).forEach(path3 -> method_10493(path3, this.method_10496(path2, path3), path));
         }
     }
 
@@ -42,7 +41,8 @@ public class NbtProvider implements DataProvider {
         return string.substring(0, string.length() - ".nbt".length());
     }
 
-    private void method_10493(Path path, String string, Path path2) {
+    @Nullable
+    public static Path method_10493(Path path, String string, Path path2) {
         try {
             CompoundTag compoundTag = NbtIo.readCompressed(Files.newInputStream(path));
             Text text = compoundTag.toText("    ", 0);
@@ -55,8 +55,10 @@ public class NbtProvider implements DataProvider {
             }
 
             LOGGER.info("Converted {} from NBT to SNBT", string);
+            return path3;
         } catch (IOException iOException) {
             LOGGER.error("Couldn't convert {} from NBT to SNBT at {}", string, path, iOException);
+            return null;
         }
     }
 }

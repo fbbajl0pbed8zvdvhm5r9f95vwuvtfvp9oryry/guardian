@@ -9,8 +9,8 @@ public enum SlabType implements StringIdentifiable {
 
     private final String name;
 
-    SlabType(String name) {
-        this.name = name;
+    SlabType(String string) {
+        this.name = string;
     }
 
     @Override
