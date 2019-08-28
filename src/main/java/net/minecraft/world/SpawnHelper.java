@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.class_4538;
 import net.minecraft.block.BlockPlacementEnvironment;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -15,6 +16,7 @@ import net.minecraft.entity.SpawnType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.WeightedPicker;
@@ -32,10 +34,10 @@ import org.apache.logging.log4j.Logger;
 public final class SpawnHelper {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public static void spawnEntitiesInChunk(EntityCategory entityCategory, World world, WorldChunk worldChunk, BlockPos blockPos) {
-        ChunkGenerator<?> chunkGenerator = world.getChunkManager().getChunkGenerator();
+    public static void spawnEntitiesInChunk(EntityCategory entityCategory, ServerWorld serverWorld, WorldChunk worldChunk, BlockPos blockPos) {
+        ChunkGenerator<?> chunkGenerator = serverWorld.method_14178().getChunkGenerator();
         int i = 0;
-        BlockPos blockPos2 = getSpawnPos(world, worldChunk);
+        BlockPos blockPos2 = getSpawnPos(serverWorld, worldChunk);
         int j = blockPos2.getX();
         int k = blockPos2.getY();
         int l = blockPos2.getZ();
@@ -59,12 +61,12 @@ public final class SpawnHelper {
                         label115: {
                             label114:
                             if (s < q) {
-                                n += world.random.nextInt(6) - world.random.nextInt(6);
-                                o += world.random.nextInt(6) - world.random.nextInt(6);
+                                n += serverWorld.random.nextInt(6) - serverWorld.random.nextInt(6);
+                                o += serverWorld.random.nextInt(6) - serverWorld.random.nextInt(6);
                                 mutable.set(n, k, o);
                                 float f = n + 0.5F;
                                 float g = o + 0.5F;
-                                PlayerEntity playerEntity = world.getClosestPlayer(f, g, -1.0);
+                                PlayerEntity playerEntity = serverWorld.getClosestPlayer(f, g, -1.0);
                                 if (playerEntity == null) {
                                     break label115;
                                 }
@@ -75,17 +77,17 @@ public final class SpawnHelper {
                                 }
 
                                 ChunkPos chunkPos = new ChunkPos(mutable);
-                                if (!Objects.equals(chunkPos, worldChunk.getPos()) && !world.getChunkManager().shouldTickChunk(chunkPos)) {
+                                if (!Objects.equals(chunkPos, worldChunk.getPos()) && !serverWorld.method_14178().shouldTickChunk(chunkPos)) {
                                     break label115;
                                 }
 
                                 if (spawnEntry == null) {
-                                    spawnEntry = pickRandomSpawnEntry(chunkGenerator, entityCategory, world.random, mutable);
+                                    spawnEntry = pickRandomSpawnEntry(chunkGenerator, entityCategory, serverWorld.random, mutable);
                                     if (spawnEntry == null) {
                                         break label114;
                                     }
 
-                                    q = spawnEntry.minGroupSize + world.random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
+                                    q = spawnEntry.minGroupSize + serverWorld.random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
                                 }
 
                                 if (spawnEntry.type.getCategory() == EntityCategory.MISC || !spawnEntry.type.method_20814() && d > 16384.0) {
@@ -98,15 +100,15 @@ public final class SpawnHelper {
                                 }
 
                                 SpawnRestriction.Location location = SpawnRestriction.getLocation(entityType);
-                                if (!canSpawn(location, world, mutable, entityType)
-                                    || !SpawnRestriction.method_20638(entityType, world, SpawnType.NATURAL, mutable, world.random)
-                                    || !world.doesNotCollide(entityType.createSimpleBoundingBox(f, k, g))) {
+                                if (!canSpawn(location, serverWorld, mutable, entityType)
+                                    || !SpawnRestriction.method_20638(entityType, serverWorld, SpawnType.NATURAL, mutable, serverWorld.random)
+                                    || !serverWorld.doesNotCollide(entityType.createSimpleBoundingBox(f, k, g))) {
                                     break label115;
                                 }
 
                                 MobEntity mobEntity;
                                 try {
-                                    Entity entity = entityType.create(world);
+                                    Entity entity = entityType.create(serverWorld);
                                     if (!(entity instanceof MobEntity)) {
                                         throw new IllegalStateException("Trying to spawn a non-mob: " + Registry.ENTITY_TYPE.getId(entityType));
                                     }
@@ -117,17 +119,19 @@ public final class SpawnHelper {
                                     return;
                                 }
 
-                                mobEntity.setPositionAndAngles(f, k, g, world.random.nextFloat() * 360.0F, 0.0F);
+                                mobEntity.setPositionAndAngles(f, k, g, serverWorld.random.nextFloat() * 360.0F, 0.0F);
                                 if (d > 16384.0 && mobEntity.canImmediatelyDespawn(d)
-                                    || !mobEntity.canSpawn(world, SpawnType.NATURAL)
-                                    || !mobEntity.canSpawn(world)) {
+                                    || !mobEntity.canSpawn(serverWorld, SpawnType.NATURAL)
+                                    || !mobEntity.canSpawn(serverWorld)) {
                                     break label115;
                                 }
 
-                                entityData = mobEntity.initialize(world, world.getLocalDifficulty(new BlockPos(mobEntity)), SpawnType.NATURAL, entityData, null);
+                                entityData = mobEntity.initialize(
+                                    serverWorld, serverWorld.getLocalDifficulty(new BlockPos(mobEntity)), SpawnType.NATURAL, entityData, null
+                                );
                                 i++;
                                 r++;
-                                world.spawnEntity(mobEntity);
+                                serverWorld.spawnEntity(mobEntity);
                                 if (i >= mobEntity.getLimitPerChunk()) {
                                     return;
                                 }
@@ -178,28 +182,30 @@ public final class SpawnHelper {
         }
     }
 
-    public static boolean canSpawn(SpawnRestriction.Location location, ViewableWorld viewableWorld, BlockPos blockPos, @Nullable EntityType<?> entityType) {
+    public static boolean canSpawn(SpawnRestriction.Location location, class_4538 extendedBlockView, BlockPos blockPos, @Nullable EntityType<?> entityType) {
         if (location == SpawnRestriction.Location.NO_RESTRICTIONS) {
             return true;
         }
 
-        if (entityType != null && viewableWorld.getWorldBorder().contains(blockPos)) {
-            BlockState blockState = viewableWorld.getBlockState(blockPos);
-            FluidState fluidState = viewableWorld.getFluidState(blockPos);
+        if (entityType != null && extendedBlockView.getWorldBorder().contains(blockPos)) {
+            BlockState blockState = extendedBlockView.getBlockState(blockPos);
+            FluidState fluidState = extendedBlockView.getFluidState(blockPos);
             BlockPos blockPos2 = blockPos.up();
             BlockPos blockPos3 = blockPos.down();
             switch (location) {
                 case IN_WATER:
                     return fluidState.matches(FluidTags.WATER)
-                        && viewableWorld.getFluidState(blockPos3).matches(FluidTags.WATER)
-                        && !viewableWorld.getBlockState(blockPos2).isSimpleFullBlock(viewableWorld, blockPos2);
+                        && extendedBlockView.getFluidState(blockPos3).matches(FluidTags.WATER)
+                        && !extendedBlockView.getBlockState(blockPos2).isSimpleFullBlock(extendedBlockView, blockPos2);
                 case ON_GROUND:
                 default:
-                    BlockState blockState2 = viewableWorld.getBlockState(blockPos3);
-                    return !blockState2.allowsSpawning(viewableWorld, blockPos3, entityType)
+                    BlockState blockState2 = extendedBlockView.getBlockState(blockPos3);
+                    return !blockState2.allowsSpawning(extendedBlockView, blockPos3, entityType)
                         ? false
-                        : isClearForSpawn(viewableWorld, blockPos, blockState, fluidState)
-                            && isClearForSpawn(viewableWorld, blockPos2, viewableWorld.getBlockState(blockPos2), viewableWorld.getFluidState(blockPos2));
+                        : isClearForSpawn(extendedBlockView, blockPos, blockState, fluidState)
+                            && isClearForSpawn(
+                                extendedBlockView, blockPos2, extendedBlockView.getBlockState(blockPos2), extendedBlockView.getFluidState(blockPos2)
+                            );
             }
         } else {
             return false;
@@ -272,10 +278,10 @@ public final class SpawnHelper {
         }
     }
 
-    private static BlockPos getEntitySpawnPos(ViewableWorld viewableWorld, @Nullable EntityType<?> entityType, int i, int j) {
-        BlockPos blockPos = new BlockPos(i, viewableWorld.getTop(SpawnRestriction.getHeightMapType(entityType), i, j), j);
+    private static BlockPos getEntitySpawnPos(class_4538 extendedBlockView, @Nullable EntityType<?> entityType, int i, int j) {
+        BlockPos blockPos = new BlockPos(i, extendedBlockView.getLightLevel(SpawnRestriction.getHeightMapType(entityType), i, j), j);
         BlockPos blockPos2 = blockPos.down();
-        return viewableWorld.getBlockState(blockPos2).canPlaceAtSide(viewableWorld, blockPos2, BlockPlacementEnvironment.LAND) ? blockPos2 : blockPos;
+        return extendedBlockView.getBlockState(blockPos2).canPlaceAtSide(extendedBlockView, blockPos2, BlockPlacementEnvironment.LAND) ? blockPos2 : blockPos;
     }
 }
 

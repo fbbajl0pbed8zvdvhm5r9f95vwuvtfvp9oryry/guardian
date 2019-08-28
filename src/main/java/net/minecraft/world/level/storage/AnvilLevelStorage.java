@@ -23,7 +23,6 @@ import net.minecraft.world.biome.source.FixedBiomeSourceConfig;
 import net.minecraft.world.biome.source.VanillaLayeredBiomeSource;
 import net.minecraft.world.biome.source.VanillaLayeredBiomeSourceConfig;
 import net.minecraft.world.dimension.DimensionType;
-import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.level.LevelGeneratorType;
 import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.storage.RegionFile;
@@ -58,18 +57,16 @@ public class AnvilLevelStorage {
         BiomeSourceType<VanillaLayeredBiomeSourceConfig, VanillaLayeredBiomeSource> biomeSourceType2 = BiomeSourceType.VANILLA_LAYERED;
         BiomeSource biomeSource;
         if (levelProperties != null && levelProperties.getGeneratorType() == LevelGeneratorType.FLAT) {
-            biomeSource = biomeSourceType.applyConfig(biomeSourceType.getConfig().setBiome(Biomes.PLAINS));
+            biomeSource = biomeSourceType.applyConfig(biomeSourceType.getConfig(levelProperties).setBiome(Biomes.PLAINS));
         } else {
-            biomeSource = biomeSourceType2.applyConfig(
-                biomeSourceType2.getConfig().setLevelProperties(levelProperties).setGeneratorSettings(ChunkGeneratorType.SURFACE.createSettings())
-            );
+            biomeSource = biomeSourceType2.applyConfig(biomeSourceType2.getConfig(levelProperties));
         }
 
         convertRegions(new File(file, "region"), list, biomeSource, 0, i, progressListener);
         convertRegions(
             new File(file2, "region"),
             list2,
-            biomeSourceType.applyConfig(biomeSourceType.getConfig().setBiome(Biomes.NETHER)),
+            biomeSourceType.applyConfig(biomeSourceType.getConfig(levelProperties).setBiome(Biomes.NETHER)),
             list.size(),
             i,
             progressListener
@@ -77,7 +74,7 @@ public class AnvilLevelStorage {
         convertRegions(
             new File(file3, "region"),
             list3,
-            biomeSourceType.applyConfig(biomeSourceType.getConfig().setBiome(Biomes.THE_END)),
+            biomeSourceType.applyConfig(biomeSourceType.getConfig(levelProperties).setBiome(Biomes.THE_END)),
             list.size() + list2.size(),
             i,
             progressListener
@@ -131,7 +128,7 @@ public class AnvilLevelStorage {
                     ChunkPos chunkPos = new ChunkPos(k, l);
                     if (regionFile.hasChunk(chunkPos) && !regionFile2.hasChunk(chunkPos)) {
                         CompoundTag compoundTag;
-                        try (DataInputStream dataInputStream = regionFile.method_21873(chunkPos)) {
+                        try (DataInputStream dataInputStream = regionFile.getChunkInputStream(chunkPos)) {
                             if (dataInputStream == null) {
                                 LOGGER.warn("Failed to fetch input stream for chunk {}", chunkPos);
                                 continue;
@@ -150,7 +147,7 @@ public class AnvilLevelStorage {
                         compoundTag5.put("Level", compoundTag6);
                         AlphaChunkIo.convertAlphaChunk(alphaChunk, compoundTag6, biomeSource);
 
-                        try (DataOutputStream dataOutputStream = regionFile2.method_21881(chunkPos)) {
+                        try (DataOutputStream dataOutputStream = regionFile2.getChunkOutputStream(chunkPos)) {
                             NbtIo.write(compoundTag5, dataOutputStream);
                         }
                     }

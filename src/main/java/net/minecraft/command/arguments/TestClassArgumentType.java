@@ -1,4 +1,4 @@
-package net.minecraft;
+package net.minecraft.command.arguments;
 
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.StringReader;
@@ -10,41 +10,41 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Stream;
 import net.minecraft.server.command.CommandSource;
 import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.test.TestFunction;
+import net.minecraft.test.TestFunctions;
 import net.minecraft.text.LiteralText;
 
-public class class_4530 implements ArgumentType<TestFunction> {
-    private static final Collection<String> field_20589 = Arrays.asList("techtests.piston", "techtests");
+public class TestClassArgumentType implements ArgumentType<String> {
+    private static final Collection<String> field_20580 = Arrays.asList("techtests", "mobtests");
 
-    public TestFunction method_22302(StringReader stringReader) throws CommandSyntaxException {
+    public String method_22261(StringReader stringReader) throws CommandSyntaxException {
         String string = stringReader.readUnquotedString();
-        Optional<TestFunction> optional = class_4519.method_22199(string);
-        if (optional.isPresent()) {
-            return optional.get();
+        if (TestFunctions.testClassExists(string)) {
+            return string;
         }
 
-        Message message = new LiteralText("No such test: " + string);
+        Message message = new LiteralText("No such test class: " + string);
         throw new CommandSyntaxException(new SimpleCommandExceptionType(message), message);
     }
 
-    public static TestFunction method_22303(CommandContext<ServerCommandSource> commandContext, String string) {
-        return commandContext.getArgument(string, TestFunction.class);
+    public static TestClassArgumentType method_22370() {
+        return new TestClassArgumentType();
+    }
+
+    public static String getTestClass(CommandContext<ServerCommandSource> commandContext, String string) {
+        return commandContext.getArgument(string, String.class);
     }
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        Stream<String> stream = class_4519.method_22191().stream().map(TestFunction::method_22296);
-        return CommandSource.suggestMatching(stream, suggestionsBuilder);
+        return CommandSource.suggestMatching(TestFunctions.getTestClasses().stream(), suggestionsBuilder);
     }
 
     @Override
     public Collection<String> getExamples() {
-        return field_20589;
+        return field_20580;
     }
 }
 

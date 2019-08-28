@@ -25,7 +25,7 @@ public class NetherFireFeature extends Feature<DefaultFeatureConfig> {
             BlockPos blockPos2 = blockPos.add(
                 random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
             );
-            if (iWorld.isAir(blockPos2) && iWorld.getBlockState(blockPos2.down()).getBlock() == Blocks.NETHERRACK) {
+            if (iWorld.method_22347(blockPos2) && iWorld.getBlockState(blockPos2.down()).getBlock() == Blocks.NETHERRACK) {
                 iWorld.setBlockState(blockPos2, Blocks.FIRE.getDefaultState(), 2);
             }
         }

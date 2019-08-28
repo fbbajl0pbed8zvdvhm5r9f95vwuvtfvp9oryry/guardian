@@ -24,7 +24,7 @@ public class IceSpikeFeature extends Feature<DefaultFeatureConfig> {
         BlockPos blockPos,
         DefaultFeatureConfig defaultFeatureConfig
     ) {
-        while (iWorld.isAir(blockPos) && blockPos.getY() > 2) {
+        while (iWorld.method_22347(blockPos) && blockPos.getY() > 2) {
             blockPos = blockPos.down();
         }
 

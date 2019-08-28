@@ -236,7 +236,7 @@ public class CloneCommand {
         }
 
         ServerWorld serverWorld = serverCommandSource.getWorld();
-        if (serverWorld.isAreaLoaded(blockPos, blockPos2) && serverWorld.isAreaLoaded(blockPos3, blockPos4)) {
+        if (serverWorld.method_22343(blockPos, blockPos2) && serverWorld.method_22343(blockPos3, blockPos4)) {
             List<CloneCommand.BlockInfo> list = Lists.newArrayList();
             List<CloneCommand.BlockInfo> list2 = Lists.newArrayList();
             List<CloneCommand.BlockInfo> list3 = Lists.newArrayList();

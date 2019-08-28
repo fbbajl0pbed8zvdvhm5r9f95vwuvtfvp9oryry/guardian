@@ -18,7 +18,7 @@ public class WeightedPicker {
 
     public static <T extends WeightedPicker.Entry> T getRandom(Random random, List<T> list, int i) {
         if (i <= 0) {
-            throw (IllegalArgumentException)SystemUtil.method_22320(new IllegalArgumentException());
+            throw (IllegalArgumentException)SystemUtil.throwOrPause(new IllegalArgumentException());
         }
 
         int j = random.nextInt(i);

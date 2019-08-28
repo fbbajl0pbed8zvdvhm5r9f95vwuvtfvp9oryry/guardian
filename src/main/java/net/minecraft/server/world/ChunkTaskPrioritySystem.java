@@ -140,7 +140,7 @@ public class ChunkTaskPrioritySystem implements AutoCloseable, ChunkHolder.Level
     private <T> LevelPrioritizedQueue<Function<Actor<Unit>, T>> getQueue(Actor<T> actor) {
         LevelPrioritizedQueue<? extends Function<Actor<Unit>, ?>> levelPrioritizedQueue = this.queues.get(actor);
         if (levelPrioritizedQueue == null) {
-            throw (IllegalArgumentException)SystemUtil.method_22320(new IllegalArgumentException("No queue for: " + actor));
+            throw (IllegalArgumentException)SystemUtil.throwOrPause(new IllegalArgumentException("No queue for: " + actor));
         } else {
             return (LevelPrioritizedQueue<Function<Actor<Unit>, T>>)levelPrioritizedQueue;
         }

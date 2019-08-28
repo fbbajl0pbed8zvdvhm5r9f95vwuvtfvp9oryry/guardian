@@ -11,6 +11,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4538;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.client.item.TooltipContext;
@@ -23,6 +24,7 @@ import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.BlockItem;
@@ -58,10 +60,8 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.ExtendedBlockView;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.IWorld;
-import net.minecraft.world.ViewableWorld;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.loot.LootSupplier;
@@ -209,7 +209,7 @@ public class Block implements ItemConvertible {
         if (blockState2 != blockState) {
             if (blockState2.isAir()) {
                 if (!iWorld.isClient()) {
-                    iWorld.breakBlock(blockPos, (i & 32) == 0);
+                    iWorld.method_22352(blockPos, (i & 32) == 0);
                 }
             } else {
                 iWorld.setBlockState(blockPos, blockState2, i & -33);
@@ -306,6 +306,11 @@ public class Block implements ItemConvertible {
     }
 
     @Deprecated
+    public boolean method_22358(BlockState blockState, Fluid fluid) {
+        return this.material.isReplaceable() || !this.material.isSolid();
+    }
+
+    @Deprecated
     public float getHardness(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return this.hardness;
     }
@@ -324,14 +329,9 @@ public class Block implements ItemConvertible {
     }
 
     @Deprecated
-    public boolean isOpaque(BlockState blockState) {
-        return this.collidable && this.getRenderLayer() == BlockRenderLayer.SOLID;
-    }
-
-    @Deprecated
     @Environment(EnvType.CLIENT)
-    public int getBlockBrightness(BlockState blockState, ExtendedBlockView extendedBlockView, BlockPos blockPos) {
-        return extendedBlockView.getLightmapIndex(blockPos, blockState.getLuminance());
+    public boolean method_22359(BlockState blockState) {
+        return false;
     }
 
     @Environment(EnvType.CLIENT)
@@ -365,14 +365,19 @@ public class Block implements ItemConvertible {
     }
 
     @Deprecated
-    @Environment(EnvType.CLIENT)
-    public boolean isSideInvisible(BlockState blockState, BlockState blockState2, Direction direction) {
-        return false;
+    public boolean isOpaque(BlockState blockState) {
+        return this.collidable && this.getRenderLayer() == BlockRenderLayer.SOLID;
     }
 
     @Deprecated
     public VoxelShape getOutlineShape(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityContext entityContext) {
         return VoxelShapes.fullCube();
+    }
+
+    @Deprecated
+    @Environment(EnvType.CLIENT)
+    public boolean isSideInvisible(BlockState blockState, BlockState blockState2, Direction direction) {
+        return false;
     }
 
     @Deprecated
@@ -398,11 +403,11 @@ public class Block implements ItemConvertible {
             );
     }
 
-    public static boolean isSolidSmallSquare(ViewableWorld viewableWorld, BlockPos blockPos, Direction direction) {
-        BlockState blockState = viewableWorld.getBlockState(blockPos);
+    public static boolean isSolidSmallSquare(class_4538 extendedBlockView, BlockPos blockPos, Direction direction) {
+        BlockState blockState = extendedBlockView.getBlockState(blockPos);
         return !blockState.matches(BlockTags.LEAVES)
             && !VoxelShapes.matchesAnywhere(
-                blockState.getCollisionShape(viewableWorld, blockPos).getFace(direction), SOLID_SMALL_SQUARE_SHAPE, BooleanBiFunction.ONLY_SECOND
+                blockState.getCollisionShape(extendedBlockView, blockPos).getFace(direction), SOLID_SMALL_SQUARE_SHAPE, BooleanBiFunction.ONLY_SECOND
             );
     }
 
@@ -443,19 +448,19 @@ public class Block implements ItemConvertible {
     }
 
     @Deprecated
-    public void onRandomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        this.onScheduledTick(blockState, world, blockPos, random);
+    public void onRandomTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
+        this.onScheduledTick(blockState, serverWorld, blockPos, random);
     }
 
     @Deprecated
-    public void onScheduledTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-    }
-
-    public void onBroken(IWorld iWorld, BlockPos blockPos, BlockState blockState) {
+    public void onScheduledTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
     }
 
     @Environment(EnvType.CLIENT)
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+    }
+
+    public void onBroken(IWorld iWorld, BlockPos blockPos, BlockState blockState) {
     }
 
     @Deprecated
@@ -463,7 +468,7 @@ public class Block implements ItemConvertible {
         DebugRendererInfoManager.sendNeighborUpdate(world, blockPos);
     }
 
-    public int getTickRate(ViewableWorld viewableWorld) {
+    public int getTickRate(class_4538 extendedBlockView) {
         return 10;
     }
 
@@ -531,13 +536,13 @@ public class Block implements ItemConvertible {
     }
 
     public static List<ItemStack> getDroppedStacks(
-        BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, @Nullable BlockEntity blockEntity, Entity entity, ItemStack itemStack
+        BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemStack itemStack
     ) {
         LootContext.Builder builder = new LootContext.Builder(serverWorld)
             .setRandom(serverWorld.random)
             .put(LootContextParameters.POSITION, blockPos)
             .put(LootContextParameters.TOOL, itemStack)
-            .put(LootContextParameters.THIS_ENTITY, entity)
+            .putNullable(LootContextParameters.THIS_ENTITY, entity)
             .putNullable(LootContextParameters.BLOCK_ENTITY, blockEntity);
         return blockState.getDroppedStacks(builder);
     }
@@ -608,7 +613,7 @@ public class Block implements ItemConvertible {
     }
 
     @Deprecated
-    public boolean canPlaceAt(BlockState blockState, ViewableWorld viewableWorld, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
         return true;
     }
 
@@ -663,17 +668,17 @@ public class Block implements ItemConvertible {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
-    @Environment(EnvType.CLIENT)
-    public Text getName() {
-        return new TranslatableText(this.getTranslationKey());
-    }
-
     public String getTranslationKey() {
         if (this.translationKey == null) {
             this.translationKey = SystemUtil.createTranslationKey("block", Registry.BLOCK.getId(this));
         }
 
         return this.translationKey;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Text getName() {
+        return new TranslatableText(this.getTranslationKey());
     }
 
     @Deprecated
@@ -686,27 +691,27 @@ public class Block implements ItemConvertible {
         return this.material.getPistonBehavior();
     }
 
-    public void onLandedUpon(World world, BlockPos blockPos, Entity entity, float f) {
-        entity.handleFallDamage(f, 1.0F);
-    }
-
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.method_21743(blockView, blockPos) ? 0.2F : 1.0F;
     }
 
-    public void onEntityLand(BlockView blockView, Entity entity) {
-        entity.setVelocity(entity.getVelocity().multiply(1.0, 0.0, 1.0));
+    public void onLandedUpon(World world, BlockPos blockPos, Entity entity, float f) {
+        entity.handleFallDamage(f, 1.0F);
     }
 
-    public void addStacksForDisplay(ItemGroup itemGroup, DefaultedList<ItemStack> defaultedList) {
-        defaultedList.add(new ItemStack(this));
+    public void onEntityLand(BlockView blockView, Entity entity) {
+        entity.setVelocity(entity.getVelocity().multiply(1.0, 0.0, 1.0));
     }
 
     @Environment(EnvType.CLIENT)
     public ItemStack getPickStack(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this);
+    }
+
+    public void addStacksForDisplay(ItemGroup itemGroup, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(this));
     }
 
     @Deprecated
@@ -718,13 +723,13 @@ public class Block implements ItemConvertible {
         return this.slipperiness;
     }
 
+    public void onProjectileHit(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
+    }
+
     @Deprecated
     @Environment(EnvType.CLIENT)
     public long getRenderingSeed(BlockState blockState, BlockPos blockPos) {
         return MathHelper.hashCode(blockPos);
-    }
-
-    public void onProjectileHit(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
     }
 
     public void onBreak(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
@@ -804,12 +809,12 @@ public class Block implements ItemConvertible {
         return "Block{" + Registry.BLOCK.getId(this) + "}";
     }
 
-    @Environment(EnvType.CLIENT)
-    public void buildTooltip(ItemStack itemStack, @Nullable BlockView blockView, List<Text> list, TooltipContext tooltipContext) {
-    }
-
     public static boolean isNaturalStone(Block block) {
         return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void buildTooltip(ItemStack itemStack, @Nullable BlockView blockView, List<Text> list, TooltipContext tooltipContext) {
     }
 
     public static boolean isNaturalDirt(Block block) {

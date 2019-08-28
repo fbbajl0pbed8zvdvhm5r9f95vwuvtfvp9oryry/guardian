@@ -3,6 +3,7 @@ package net.minecraft.entity.mob;
 import java.util.EnumSet;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.class_4538;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -44,7 +45,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.IWorld;
 import net.minecraft.world.LocalDifficulty;
-import net.minecraft.world.ViewableWorld;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
@@ -169,8 +169,8 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public boolean canSpawn(ViewableWorld viewableWorld) {
-        return viewableWorld.intersectsEntities(this);
+    public boolean canSpawn(class_4538 extendedBlockView) {
+        return extendedBlockView.intersectsEntities(this);
     }
 
     public boolean method_7012(@Nullable LivingEntity livingEntity) {
@@ -330,10 +330,10 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         }
 
         @Override
-        protected boolean isTargetPos(ViewableWorld viewableWorld, BlockPos blockPos) {
+        protected boolean isTargetPos(class_4538 extendedBlockView, BlockPos blockPos) {
             BlockPos blockPos2 = blockPos.up();
-            return viewableWorld.isAir(blockPos2) && viewableWorld.isAir(blockPos2.up())
-                ? viewableWorld.getBlockState(blockPos).hasSolidTopSurface(viewableWorld, blockPos, this.drowned)
+            return extendedBlockView.method_22347(blockPos2) && extendedBlockView.method_22347(blockPos2.up())
+                ? extendedBlockView.getBlockState(blockPos).hasSolidTopSurface(extendedBlockView, blockPos, this.drowned)
                 : false;
         }
 

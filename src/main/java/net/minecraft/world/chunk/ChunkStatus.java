@@ -113,7 +113,8 @@ public class ChunkStatus {
         POST_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.PROTOCHUNK,
         (chunkStatus, serverWorld, chunkGenerator, structureManager, serverLightingProvider, function, list, chunk) -> {
-            chunk.setLightingProvider(serverLightingProvider);
+            ProtoChunk protoChunk = (ProtoChunk)chunk;
+            protoChunk.setLightingProvider(serverLightingProvider);
             if (!chunk.getStatus().isAtLeast(chunkStatus)) {
                 Heightmap.populateHeightmaps(
                     chunk,
@@ -122,9 +123,7 @@ public class ChunkStatus {
                     )
                 );
                 chunkGenerator.generateFeatures(new ChunkRegion(serverWorld, list));
-                if (chunk instanceof ProtoChunk) {
-                    ((ProtoChunk)chunk).setStatus(chunkStatus);
-                }
+                protoChunk.setStatus(chunkStatus);
             }
 
             return CompletableFuture.completedFuture(Either.left(chunk));

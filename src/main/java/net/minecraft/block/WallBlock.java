@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import net.minecraft.class_4538;
 import net.minecraft.entity.EntityContext;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
@@ -13,7 +14,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.IWorld;
-import net.minecraft.world.ViewableWorld;
 
 public class WallBlock extends HorizontalConnectedBlock {
     public static final BooleanProperty UP = Properties.UP;
@@ -63,24 +63,24 @@ public class WallBlock extends HorizontalConnectedBlock {
 
     @Override
     public BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
-        ViewableWorld viewableWorld = itemPlacementContext.getWorld();
+        class_4538 extendedBlockView = itemPlacementContext.getWorld();
         BlockPos blockPos = itemPlacementContext.getBlockPos();
         FluidState fluidState = itemPlacementContext.getWorld().getFluidState(itemPlacementContext.getBlockPos());
         BlockPos blockPos2 = blockPos.north();
         BlockPos blockPos3 = blockPos.east();
         BlockPos blockPos4 = blockPos.south();
         BlockPos blockPos5 = blockPos.west();
-        BlockState blockState = viewableWorld.getBlockState(blockPos2);
-        BlockState blockState2 = viewableWorld.getBlockState(blockPos3);
-        BlockState blockState3 = viewableWorld.getBlockState(blockPos4);
-        BlockState blockState4 = viewableWorld.getBlockState(blockPos5);
-        boolean bl = this.shouldConnectTo(blockState, blockState.isSideSolidFullSquare(viewableWorld, blockPos2, Direction.SOUTH), Direction.SOUTH);
-        boolean bl2 = this.shouldConnectTo(blockState2, blockState2.isSideSolidFullSquare(viewableWorld, blockPos3, Direction.WEST), Direction.WEST);
-        boolean bl3 = this.shouldConnectTo(blockState3, blockState3.isSideSolidFullSquare(viewableWorld, blockPos4, Direction.NORTH), Direction.NORTH);
-        boolean bl4 = this.shouldConnectTo(blockState4, blockState4.isSideSolidFullSquare(viewableWorld, blockPos5, Direction.EAST), Direction.EAST);
+        BlockState blockState = extendedBlockView.getBlockState(blockPos2);
+        BlockState blockState2 = extendedBlockView.getBlockState(blockPos3);
+        BlockState blockState3 = extendedBlockView.getBlockState(blockPos4);
+        BlockState blockState4 = extendedBlockView.getBlockState(blockPos5);
+        boolean bl = this.shouldConnectTo(blockState, blockState.isSideSolidFullSquare(extendedBlockView, blockPos2, Direction.SOUTH), Direction.SOUTH);
+        boolean bl2 = this.shouldConnectTo(blockState2, blockState2.isSideSolidFullSquare(extendedBlockView, blockPos3, Direction.WEST), Direction.WEST);
+        boolean bl3 = this.shouldConnectTo(blockState3, blockState3.isSideSolidFullSquare(extendedBlockView, blockPos4, Direction.NORTH), Direction.NORTH);
+        boolean bl4 = this.shouldConnectTo(blockState4, blockState4.isSideSolidFullSquare(extendedBlockView, blockPos5, Direction.EAST), Direction.EAST);
         boolean bl5 = (!bl || bl2 || !bl3 || bl4) && (bl || !bl2 || bl3 || !bl4);
         return this.getDefaultState()
-            .with(UP, bl5 || !viewableWorld.isAir(blockPos.up()))
+            .with(UP, bl5 || !extendedBlockView.method_22347(blockPos.up()))
             .with(NORTH, bl)
             .with(EAST, bl2)
             .with(SOUTH, bl3)
@@ -114,7 +114,7 @@ public class WallBlock extends HorizontalConnectedBlock {
             ? this.shouldConnectTo(blockState2, blockState2.isSideSolidFullSquare(iWorld, blockPos2, direction2), direction2)
             : blockState.get(WEST);
         boolean bl5 = (!bl || bl2 || !bl3 || bl4) && (bl || !bl2 || bl3 || !bl4);
-        return blockState.with(UP, bl5 || !iWorld.isAir(blockPos.up())).with(NORTH, bl).with(EAST, bl2).with(SOUTH, bl3).with(WEST, bl4);
+        return blockState.with(UP, bl5 || !iWorld.method_22347(blockPos.up())).with(NORTH, bl).with(EAST, bl2).with(SOUTH, bl3).with(WEST, bl4);
     }
 
     @Override

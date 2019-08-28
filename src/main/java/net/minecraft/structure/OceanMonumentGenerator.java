@@ -18,6 +18,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.world.IWorld;
+import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class OceanMonumentGenerator {
     public static class Base extends OceanMonumentGenerator.Piece {
@@ -215,7 +216,7 @@ public class OceanMonumentGenerator {
         }
 
         @Override
-        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+        public boolean generate(IWorld iWorld, ChunkGenerator<?> chunkGenerator, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
             int i = Math.max(iWorld.getSeaLevel(), 64) - this.boundingBox.minY;
             this.setAirAndWater(iWorld, mutableIntBoundingBox, 0, 0, 0, 58, i, 58);
             this.method_14761(false, 0, iWorld, random, mutableIntBoundingBox);
@@ -262,7 +263,7 @@ public class OceanMonumentGenerator {
 
             for (OceanMonumentGenerator.Piece piece : this.field_14465) {
                 if (piece.getBoundingBox().intersects(mutableIntBoundingBox)) {
-                    piece.generate(iWorld, random, mutableIntBoundingBox, chunkPos);
+                    piece.generate(iWorld, chunkGenerator, random, mutableIntBoundingBox, chunkPos);
                 }
             }
 
@@ -616,7 +617,7 @@ public class OceanMonumentGenerator {
         }
 
         @Override
-        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+        public boolean generate(IWorld iWorld, ChunkGenerator<?> chunkGenerator, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
             this.method_14771(iWorld, mutableIntBoundingBox, 1, 8, 0, 14, 8, 14, PRISMARINE);
             int i = 7;
             BlockState blockState = PRISMARINE_BRICKS;
@@ -697,19 +698,19 @@ public class OceanMonumentGenerator {
         }
 
         @Override
-        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            OceanMonumentGenerator.class_3388 lvt5 = this.field_14479.field_14487[Direction.EAST.getId()];
-            OceanMonumentGenerator.class_3388 lvt6 = this.field_14479;
+        public boolean generate(IWorld iWorld, ChunkGenerator<?> chunkGenerator, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            OceanMonumentGenerator.class_3388 lvt6 = this.field_14479.field_14487[Direction.EAST.getId()];
+            OceanMonumentGenerator.class_3388 lvt7 = this.field_14479;
             if (this.field_14479.field_14486 / 25 > 0) {
-                this.method_14774(iWorld, mutableIntBoundingBox, 8, 0, lvt5.field_14482[Direction.DOWN.getId()]);
-                this.method_14774(iWorld, mutableIntBoundingBox, 0, 0, lvt6.field_14482[Direction.DOWN.getId()]);
+                this.method_14774(iWorld, mutableIntBoundingBox, 8, 0, lvt6.field_14482[Direction.DOWN.getId()]);
+                this.method_14774(iWorld, mutableIntBoundingBox, 0, 0, lvt7.field_14482[Direction.DOWN.getId()]);
             }
 
-            if (lvt6.field_14487[Direction.UP.getId()] == null) {
+            if (lvt7.field_14487[Direction.UP.getId()] == null) {
                 this.method_14771(iWorld, mutableIntBoundingBox, 1, 4, 1, 7, 4, 6, PRISMARINE);
             }
 
-            if (lvt5.field_14487[Direction.UP.getId()] == null) {
+            if (lvt6.field_14487[Direction.UP.getId()] == null) {
                 this.method_14771(iWorld, mutableIntBoundingBox, 8, 4, 1, 14, 4, 6, PRISMARINE);
             }
 
@@ -730,27 +731,27 @@ public class OceanMonumentGenerator {
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 3, 0, 10, 3, 4, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
             this.addBlock(iWorld, SEA_LANTERN, 6, 2, 3, mutableIntBoundingBox);
             this.addBlock(iWorld, SEA_LANTERN, 9, 2, 3, mutableIntBoundingBox);
-            if (lvt6.field_14482[Direction.SOUTH.getId()]) {
+            if (lvt7.field_14482[Direction.SOUTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 3, 1, 0, 4, 2, 0);
             }
 
-            if (lvt6.field_14482[Direction.NORTH.getId()]) {
+            if (lvt7.field_14482[Direction.NORTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 3, 1, 7, 4, 2, 7);
             }
 
-            if (lvt6.field_14482[Direction.WEST.getId()]) {
+            if (lvt7.field_14482[Direction.WEST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 0, 1, 3, 0, 2, 4);
             }
 
-            if (lvt5.field_14482[Direction.SOUTH.getId()]) {
+            if (lvt6.field_14482[Direction.SOUTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 11, 1, 0, 12, 2, 0);
             }
 
-            if (lvt5.field_14482[Direction.NORTH.getId()]) {
+            if (lvt6.field_14482[Direction.NORTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 11, 1, 7, 12, 2, 7);
             }
 
-            if (lvt5.field_14482[Direction.EAST.getId()]) {
+            if (lvt6.field_14482[Direction.EAST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 15, 1, 3, 15, 2, 4);
             }
 
@@ -768,21 +769,21 @@ public class OceanMonumentGenerator {
         }
 
         @Override
-        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            OceanMonumentGenerator.class_3388 lvt5 = this.field_14479.field_14487[Direction.EAST.getId()];
-            OceanMonumentGenerator.class_3388 lvt6 = this.field_14479;
-            OceanMonumentGenerator.class_3388 lvt7 = lvt6.field_14487[Direction.UP.getId()];
-            OceanMonumentGenerator.class_3388 lvt8 = lvt5.field_14487[Direction.UP.getId()];
+        public boolean generate(IWorld iWorld, ChunkGenerator<?> chunkGenerator, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            OceanMonumentGenerator.class_3388 lvt6 = this.field_14479.field_14487[Direction.EAST.getId()];
+            OceanMonumentGenerator.class_3388 lvt7 = this.field_14479;
+            OceanMonumentGenerator.class_3388 lvt8 = lvt7.field_14487[Direction.UP.getId()];
+            OceanMonumentGenerator.class_3388 lvt9 = lvt6.field_14487[Direction.UP.getId()];
             if (this.field_14479.field_14486 / 25 > 0) {
-                this.method_14774(iWorld, mutableIntBoundingBox, 8, 0, lvt5.field_14482[Direction.DOWN.getId()]);
-                this.method_14774(iWorld, mutableIntBoundingBox, 0, 0, lvt6.field_14482[Direction.DOWN.getId()]);
-            }
-
-            if (lvt7.field_14487[Direction.UP.getId()] == null) {
-                this.method_14771(iWorld, mutableIntBoundingBox, 1, 8, 1, 7, 8, 6, PRISMARINE);
+                this.method_14774(iWorld, mutableIntBoundingBox, 8, 0, lvt6.field_14482[Direction.DOWN.getId()]);
+                this.method_14774(iWorld, mutableIntBoundingBox, 0, 0, lvt7.field_14482[Direction.DOWN.getId()]);
             }
 
             if (lvt8.field_14487[Direction.UP.getId()] == null) {
+                this.method_14771(iWorld, mutableIntBoundingBox, 1, 8, 1, 7, 8, 6, PRISMARINE);
+            }
+
+            if (lvt9.field_14487[Direction.UP.getId()] == null) {
                 this.method_14771(iWorld, mutableIntBoundingBox, 8, 8, 1, 14, 8, 6, PRISMARINE);
             }
 
@@ -821,51 +822,51 @@ public class OceanMonumentGenerator {
             this.addBlock(iWorld, SEA_LANTERN, 5, 4, 5, mutableIntBoundingBox);
             this.addBlock(iWorld, SEA_LANTERN, 10, 4, 2, mutableIntBoundingBox);
             this.addBlock(iWorld, SEA_LANTERN, 10, 4, 5, mutableIntBoundingBox);
-            if (lvt6.field_14482[Direction.SOUTH.getId()]) {
+            if (lvt7.field_14482[Direction.SOUTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 3, 1, 0, 4, 2, 0);
             }
 
-            if (lvt6.field_14482[Direction.NORTH.getId()]) {
+            if (lvt7.field_14482[Direction.NORTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 3, 1, 7, 4, 2, 7);
             }
 
-            if (lvt6.field_14482[Direction.WEST.getId()]) {
+            if (lvt7.field_14482[Direction.WEST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 0, 1, 3, 0, 2, 4);
             }
 
-            if (lvt5.field_14482[Direction.SOUTH.getId()]) {
+            if (lvt6.field_14482[Direction.SOUTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 11, 1, 0, 12, 2, 0);
             }
 
-            if (lvt5.field_14482[Direction.NORTH.getId()]) {
+            if (lvt6.field_14482[Direction.NORTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 11, 1, 7, 12, 2, 7);
             }
 
-            if (lvt5.field_14482[Direction.EAST.getId()]) {
+            if (lvt6.field_14482[Direction.EAST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 15, 1, 3, 15, 2, 4);
             }
 
-            if (lvt7.field_14482[Direction.SOUTH.getId()]) {
+            if (lvt8.field_14482[Direction.SOUTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 3, 5, 0, 4, 6, 0);
             }
 
-            if (lvt7.field_14482[Direction.NORTH.getId()]) {
+            if (lvt8.field_14482[Direction.NORTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 3, 5, 7, 4, 6, 7);
             }
 
-            if (lvt7.field_14482[Direction.WEST.getId()]) {
+            if (lvt8.field_14482[Direction.WEST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 0, 5, 3, 0, 6, 4);
             }
 
-            if (lvt8.field_14482[Direction.SOUTH.getId()]) {
+            if (lvt9.field_14482[Direction.SOUTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 11, 5, 0, 12, 6, 0);
             }
 
-            if (lvt8.field_14482[Direction.NORTH.getId()]) {
+            if (lvt9.field_14482[Direction.NORTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 11, 5, 7, 12, 6, 7);
             }
 
-            if (lvt8.field_14482[Direction.EAST.getId()]) {
+            if (lvt9.field_14482[Direction.EAST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 15, 5, 3, 15, 6, 4);
             }
 
@@ -883,13 +884,13 @@ public class OceanMonumentGenerator {
         }
 
         @Override
-        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+        public boolean generate(IWorld iWorld, ChunkGenerator<?> chunkGenerator, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
             if (this.field_14479.field_14486 / 25 > 0) {
                 this.method_14774(iWorld, mutableIntBoundingBox, 0, 0, this.field_14479.field_14482[Direction.DOWN.getId()]);
             }
 
-            OceanMonumentGenerator.class_3388 lvt5 = this.field_14479.field_14487[Direction.UP.getId()];
-            if (lvt5.field_14487[Direction.UP.getId()] == null) {
+            OceanMonumentGenerator.class_3388 lvt6 = this.field_14479.field_14487[Direction.UP.getId()];
+            if (lvt6.field_14487[Direction.UP.getId()] == null) {
                 this.method_14771(iWorld, mutableIntBoundingBox, 1, 8, 1, 6, 8, 6, PRISMARINE);
             }
 
@@ -905,11 +906,11 @@ public class OceanMonumentGenerator {
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 4, 5, 1, 4, 5, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 4, 5, 5, 4, 6, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 4, 5, 6, 4, 5, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
-            OceanMonumentGenerator.class_3388 lvt6 = this.field_14479;
+            OceanMonumentGenerator.class_3388 lvt7 = this.field_14479;
 
             for (int i = 1; i <= 5; i += 4) {
                 int j = 0;
-                if (lvt6.field_14482[Direction.SOUTH.getId()]) {
+                if (lvt7.field_14482[Direction.SOUTH.getId()]) {
                     this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, i, j, 2, i + 2, j, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
                     this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, i, j, 5, i + 2, j, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
                     this.fillWithOutline(iWorld, mutableIntBoundingBox, 3, i + 2, j, 4, i + 2, j, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
@@ -918,18 +919,18 @@ public class OceanMonumentGenerator {
                     this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, i + 1, j, 7, i + 1, j, PRISMARINE, PRISMARINE, false);
                 }
 
-                int var10 = 7;
-                if (lvt6.field_14482[Direction.NORTH.getId()]) {
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, i, var10, 2, i + 2, var10, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, i, var10, 5, i + 2, var10, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, 3, i + 2, var10, 4, i + 2, var10, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
+                int var11 = 7;
+                if (lvt7.field_14482[Direction.NORTH.getId()]) {
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, i, var11, 2, i + 2, var11, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, i, var11, 5, i + 2, var11, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, 3, i + 2, var11, 4, i + 2, var11, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
                 } else {
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, i, var10, 7, i + 2, var10, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, i + 1, var10, 7, i + 1, var10, PRISMARINE, PRISMARINE, false);
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, i, var11, 7, i + 2, var11, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, i + 1, var11, 7, i + 1, var11, PRISMARINE, PRISMARINE, false);
                 }
 
                 int k = 0;
-                if (lvt6.field_14482[Direction.WEST.getId()]) {
+                if (lvt7.field_14482[Direction.WEST.getId()]) {
                     this.fillWithOutline(iWorld, mutableIntBoundingBox, k, i, 2, k, i + 2, 2, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
                     this.fillWithOutline(iWorld, mutableIntBoundingBox, k, i, 5, k, i + 2, 5, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
                     this.fillWithOutline(iWorld, mutableIntBoundingBox, k, i + 2, 3, k, i + 2, 4, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
@@ -938,17 +939,17 @@ public class OceanMonumentGenerator {
                     this.fillWithOutline(iWorld, mutableIntBoundingBox, k, i + 1, 0, k, i + 1, 7, PRISMARINE, PRISMARINE, false);
                 }
 
-                int var11 = 7;
-                if (lvt6.field_14482[Direction.EAST.getId()]) {
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var11, i, 2, var11, i + 2, 2, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var11, i, 5, var11, i + 2, 5, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var11, i + 2, 3, var11, i + 2, 4, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
+                int var12 = 7;
+                if (lvt7.field_14482[Direction.EAST.getId()]) {
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var12, i, 2, var12, i + 2, 2, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var12, i, 5, var12, i + 2, 5, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var12, i + 2, 3, var12, i + 2, 4, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
                 } else {
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var11, i, 0, var11, i + 2, 7, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var11, i + 1, 0, var11, i + 1, 7, PRISMARINE, PRISMARINE, false);
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var12, i, 0, var12, i + 2, 7, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var12, i + 1, 0, var12, i + 1, 7, PRISMARINE, PRISMARINE, false);
                 }
 
-                lvt6 = lvt5;
+                lvt7 = lvt6;
             }
 
             return true;
@@ -965,21 +966,21 @@ public class OceanMonumentGenerator {
         }
 
         @Override
-        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            OceanMonumentGenerator.class_3388 lvt5 = this.field_14479.field_14487[Direction.NORTH.getId()];
-            OceanMonumentGenerator.class_3388 lvt6 = this.field_14479;
-            OceanMonumentGenerator.class_3388 lvt7 = lvt5.field_14487[Direction.UP.getId()];
+        public boolean generate(IWorld iWorld, ChunkGenerator<?> chunkGenerator, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            OceanMonumentGenerator.class_3388 lvt6 = this.field_14479.field_14487[Direction.NORTH.getId()];
+            OceanMonumentGenerator.class_3388 lvt7 = this.field_14479;
             OceanMonumentGenerator.class_3388 lvt8 = lvt6.field_14487[Direction.UP.getId()];
+            OceanMonumentGenerator.class_3388 lvt9 = lvt7.field_14487[Direction.UP.getId()];
             if (this.field_14479.field_14486 / 25 > 0) {
-                this.method_14774(iWorld, mutableIntBoundingBox, 0, 8, lvt5.field_14482[Direction.DOWN.getId()]);
-                this.method_14774(iWorld, mutableIntBoundingBox, 0, 0, lvt6.field_14482[Direction.DOWN.getId()]);
+                this.method_14774(iWorld, mutableIntBoundingBox, 0, 8, lvt6.field_14482[Direction.DOWN.getId()]);
+                this.method_14774(iWorld, mutableIntBoundingBox, 0, 0, lvt7.field_14482[Direction.DOWN.getId()]);
             }
 
-            if (lvt8.field_14487[Direction.UP.getId()] == null) {
+            if (lvt9.field_14487[Direction.UP.getId()] == null) {
                 this.method_14771(iWorld, mutableIntBoundingBox, 1, 8, 1, 6, 8, 7, PRISMARINE);
             }
 
-            if (lvt7.field_14487[Direction.UP.getId()] == null) {
+            if (lvt8.field_14487[Direction.UP.getId()] == null) {
                 this.method_14771(iWorld, mutableIntBoundingBox, 1, 8, 8, 6, 8, 14, PRISMARINE);
             }
 
@@ -1004,60 +1005,60 @@ public class OceanMonumentGenerator {
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 3, j, 7, 4, j, 8, blockState2, blockState2, false);
             }
 
-            if (lvt6.field_14482[Direction.SOUTH.getId()]) {
+            if (lvt7.field_14482[Direction.SOUTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 3, 1, 0, 4, 2, 0);
             }
 
-            if (lvt6.field_14482[Direction.EAST.getId()]) {
+            if (lvt7.field_14482[Direction.EAST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 7, 1, 3, 7, 2, 4);
             }
 
-            if (lvt6.field_14482[Direction.WEST.getId()]) {
+            if (lvt7.field_14482[Direction.WEST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 0, 1, 3, 0, 2, 4);
             }
 
-            if (lvt5.field_14482[Direction.NORTH.getId()]) {
+            if (lvt6.field_14482[Direction.NORTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 3, 1, 15, 4, 2, 15);
             }
 
-            if (lvt5.field_14482[Direction.WEST.getId()]) {
+            if (lvt6.field_14482[Direction.WEST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 0, 1, 11, 0, 2, 12);
             }
 
-            if (lvt5.field_14482[Direction.EAST.getId()]) {
+            if (lvt6.field_14482[Direction.EAST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 7, 1, 11, 7, 2, 12);
             }
 
-            if (lvt8.field_14482[Direction.SOUTH.getId()]) {
+            if (lvt9.field_14482[Direction.SOUTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 3, 5, 0, 4, 6, 0);
             }
 
-            if (lvt8.field_14482[Direction.EAST.getId()]) {
+            if (lvt9.field_14482[Direction.EAST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 7, 5, 3, 7, 6, 4);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 4, 2, 6, 4, 5, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 1, 2, 6, 3, 2, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 1, 5, 6, 3, 5, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
             }
 
-            if (lvt8.field_14482[Direction.WEST.getId()]) {
+            if (lvt9.field_14482[Direction.WEST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 0, 5, 3, 0, 6, 4);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 4, 2, 2, 4, 5, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 1, 2, 1, 3, 2, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 1, 5, 1, 3, 5, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
             }
 
-            if (lvt7.field_14482[Direction.NORTH.getId()]) {
+            if (lvt8.field_14482[Direction.NORTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 3, 5, 15, 4, 6, 15);
             }
 
-            if (lvt7.field_14482[Direction.WEST.getId()]) {
+            if (lvt8.field_14482[Direction.WEST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 0, 5, 11, 0, 6, 12);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 4, 10, 2, 4, 13, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 1, 10, 1, 3, 10, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 1, 1, 13, 1, 3, 13, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
             }
 
-            if (lvt7.field_14482[Direction.EAST.getId()]) {
+            if (lvt8.field_14482[Direction.EAST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 7, 5, 11, 7, 6, 12);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 4, 10, 6, 4, 13, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 6, 1, 10, 6, 3, 10, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
@@ -1078,19 +1079,19 @@ public class OceanMonumentGenerator {
         }
 
         @Override
-        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
-            OceanMonumentGenerator.class_3388 lvt5 = this.field_14479.field_14487[Direction.NORTH.getId()];
-            OceanMonumentGenerator.class_3388 lvt6 = this.field_14479;
+        public boolean generate(IWorld iWorld, ChunkGenerator<?> chunkGenerator, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+            OceanMonumentGenerator.class_3388 lvt6 = this.field_14479.field_14487[Direction.NORTH.getId()];
+            OceanMonumentGenerator.class_3388 lvt7 = this.field_14479;
             if (this.field_14479.field_14486 / 25 > 0) {
-                this.method_14774(iWorld, mutableIntBoundingBox, 0, 8, lvt5.field_14482[Direction.DOWN.getId()]);
-                this.method_14774(iWorld, mutableIntBoundingBox, 0, 0, lvt6.field_14482[Direction.DOWN.getId()]);
+                this.method_14774(iWorld, mutableIntBoundingBox, 0, 8, lvt6.field_14482[Direction.DOWN.getId()]);
+                this.method_14774(iWorld, mutableIntBoundingBox, 0, 0, lvt7.field_14482[Direction.DOWN.getId()]);
             }
 
-            if (lvt6.field_14487[Direction.UP.getId()] == null) {
+            if (lvt7.field_14487[Direction.UP.getId()] == null) {
                 this.method_14771(iWorld, mutableIntBoundingBox, 1, 4, 1, 6, 4, 7, PRISMARINE);
             }
 
-            if (lvt5.field_14487[Direction.UP.getId()] == null) {
+            if (lvt6.field_14487[Direction.UP.getId()] == null) {
                 this.method_14771(iWorld, mutableIntBoundingBox, 1, 4, 8, 6, 4, 14, PRISMARINE);
             }
 
@@ -1130,27 +1131,27 @@ public class OceanMonumentGenerator {
             this.addBlock(iWorld, PRISMARINE_BRICKS, 5, 3, 5, mutableIntBoundingBox);
             this.addBlock(iWorld, PRISMARINE_BRICKS, 2, 3, 10, mutableIntBoundingBox);
             this.addBlock(iWorld, PRISMARINE_BRICKS, 5, 3, 10, mutableIntBoundingBox);
-            if (lvt6.field_14482[Direction.SOUTH.getId()]) {
+            if (lvt7.field_14482[Direction.SOUTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 3, 1, 0, 4, 2, 0);
             }
 
-            if (lvt6.field_14482[Direction.EAST.getId()]) {
+            if (lvt7.field_14482[Direction.EAST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 7, 1, 3, 7, 2, 4);
             }
 
-            if (lvt6.field_14482[Direction.WEST.getId()]) {
+            if (lvt7.field_14482[Direction.WEST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 0, 1, 3, 0, 2, 4);
             }
 
-            if (lvt5.field_14482[Direction.NORTH.getId()]) {
+            if (lvt6.field_14482[Direction.NORTH.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 3, 1, 15, 4, 2, 15);
             }
 
-            if (lvt5.field_14482[Direction.WEST.getId()]) {
+            if (lvt6.field_14482[Direction.WEST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 0, 1, 11, 0, 2, 12);
             }
 
-            if (lvt5.field_14482[Direction.EAST.getId()]) {
+            if (lvt6.field_14482[Direction.EAST.getId()]) {
                 this.setAirAndWater(iWorld, mutableIntBoundingBox, 7, 1, 11, 7, 2, 12);
             }
 
@@ -1168,7 +1169,7 @@ public class OceanMonumentGenerator {
         }
 
         @Override
-        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+        public boolean generate(IWorld iWorld, ChunkGenerator<?> chunkGenerator, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 3, 0, 2, 3, 7, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 5, 3, 0, 7, 3, 7, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, 2, 0, 1, 2, 7, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
@@ -1204,7 +1205,7 @@ public class OceanMonumentGenerator {
         }
 
         @Override
-        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+        public boolean generate(IWorld iWorld, ChunkGenerator<?> chunkGenerator, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 2, -1, 2, 11, -1, 11, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 0, -1, 0, 1, -1, 11, PRISMARINE, PRISMARINE, false);
             this.fillWithOutline(iWorld, mutableIntBoundingBox, 12, -1, 0, 13, -1, 11, PRISMARINE, PRISMARINE, false);
@@ -1402,7 +1403,7 @@ public class OceanMonumentGenerator {
         }
 
         @Override
-        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+        public boolean generate(IWorld iWorld, ChunkGenerator<?> chunkGenerator, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
             if (this.field_14479.field_14486 / 25 > 0) {
                 this.method_14774(iWorld, mutableIntBoundingBox, 0, 0, this.field_14479.field_14482[Direction.DOWN.getId()]);
             }
@@ -1570,7 +1571,7 @@ public class OceanMonumentGenerator {
         }
 
         @Override
-        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+        public boolean generate(IWorld iWorld, ChunkGenerator<?> chunkGenerator, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
             if (this.field_14479.field_14486 / 25 > 0) {
                 this.method_14774(iWorld, mutableIntBoundingBox, 0, 0, this.field_14479.field_14482[Direction.DOWN.getId()]);
             }
@@ -1626,7 +1627,7 @@ public class OceanMonumentGenerator {
         }
 
         @Override
-        public boolean generate(IWorld iWorld, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
+        public boolean generate(IWorld iWorld, ChunkGenerator<?> chunkGenerator, Random random, MutableIntBoundingBox mutableIntBoundingBox, ChunkPos chunkPos) {
             if (this.field_14481 == 0) {
                 for (int i = 0; i < 4; i++) {
                     this.fillWithOutline(iWorld, mutableIntBoundingBox, 10 - i, 3 - i, 20 - i, 12 + i, 3 - i, 20, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
@@ -1690,24 +1691,24 @@ public class OceanMonumentGenerator {
                 }
 
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 7, 3, 7, 15, 3, 14, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
-                int var11 = 10;
+                int var12 = 10;
 
                 for (int o = 0; o < 2; o++) {
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var11, 0, 10, var11, 6, 10, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var11, 0, 12, var11, 6, 12, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
-                    this.addBlock(iWorld, SEA_LANTERN, var11, 0, 10, mutableIntBoundingBox);
-                    this.addBlock(iWorld, SEA_LANTERN, var11, 0, 12, mutableIntBoundingBox);
-                    this.addBlock(iWorld, SEA_LANTERN, var11, 4, 10, mutableIntBoundingBox);
-                    this.addBlock(iWorld, SEA_LANTERN, var11, 4, 12, mutableIntBoundingBox);
-                    var11 = 12;
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var12, 0, 10, var12, 6, 10, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var12, 0, 12, var12, 6, 12, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
+                    this.addBlock(iWorld, SEA_LANTERN, var12, 0, 10, mutableIntBoundingBox);
+                    this.addBlock(iWorld, SEA_LANTERN, var12, 0, 12, mutableIntBoundingBox);
+                    this.addBlock(iWorld, SEA_LANTERN, var12, 4, 10, mutableIntBoundingBox);
+                    this.addBlock(iWorld, SEA_LANTERN, var12, 4, 12, mutableIntBoundingBox);
+                    var12 = 12;
                 }
 
-                var11 = 8;
+                var12 = 8;
 
                 for (int p = 0; p < 2; p++) {
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var11, 0, 7, var11, 2, 7, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
-                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var11, 0, 14, var11, 2, 14, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
-                    var11 = 14;
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var12, 0, 7, var12, 2, 7, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
+                    this.fillWithOutline(iWorld, mutableIntBoundingBox, var12, 0, 14, var12, 2, 14, PRISMARINE_BRICKS, PRISMARINE_BRICKS, false);
+                    var12 = 14;
                 }
 
                 this.fillWithOutline(iWorld, mutableIntBoundingBox, 8, 3, 8, 8, 3, 13, DARK_PRISMARINE, DARK_PRISMARINE, false);

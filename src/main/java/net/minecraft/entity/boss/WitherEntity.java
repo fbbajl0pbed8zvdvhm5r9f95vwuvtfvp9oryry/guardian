@@ -325,7 +325,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
                                 BlockPos blockPos = new BlockPos(s, t, u);
                                 BlockState blockState = this.world.getBlockState(blockPos);
                                 if (canDestroy(blockState)) {
-                                    bl = this.world.breakBlock(blockPos, true) || bl;
+                                    bl = this.world.breakBlock(blockPos, true, this) || bl;
                                 }
                             }
                         }

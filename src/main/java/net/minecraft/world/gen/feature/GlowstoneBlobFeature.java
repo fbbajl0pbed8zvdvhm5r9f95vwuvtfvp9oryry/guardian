@@ -22,7 +22,7 @@ public class GlowstoneBlobFeature extends Feature<DefaultFeatureConfig> {
         BlockPos blockPos,
         DefaultFeatureConfig defaultFeatureConfig
     ) {
-        if (!iWorld.isAir(blockPos)) {
+        if (!iWorld.method_22347(blockPos)) {
             return false;
         }
 

@@ -43,7 +43,7 @@ public abstract class RegionBasedStorage implements AutoCloseable {
     public CompoundTag getTagAt(ChunkPos chunkPos) throws IOException {
         RegionFile regionFile = this.getRegionFile(chunkPos);
 
-        try (DataInputStream dataInputStream = regionFile.method_21873(chunkPos)) {
+        try (DataInputStream dataInputStream = regionFile.getChunkInputStream(chunkPos)) {
             return dataInputStream == null ? null : NbtIo.read(dataInputStream);
         }
     }
@@ -51,7 +51,7 @@ public abstract class RegionBasedStorage implements AutoCloseable {
     protected void setTagAt(ChunkPos chunkPos, CompoundTag compoundTag) throws IOException {
         RegionFile regionFile = this.getRegionFile(chunkPos);
 
-        try (DataOutputStream dataOutputStream = regionFile.method_21881(chunkPos)) {
+        try (DataOutputStream dataOutputStream = regionFile.getChunkOutputStream(chunkPos)) {
             NbtIo.write(compoundTag, dataOutputStream);
         }
     }

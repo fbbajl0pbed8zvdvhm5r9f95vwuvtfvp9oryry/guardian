@@ -18,6 +18,7 @@ import net.minecraft.fluid.FluidState;
 import net.minecraft.item.map.MapState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Packet;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -214,14 +215,14 @@ public class FilledMapItem extends NetworkSyncedItem {
         return biomes[j * i + k * i * 128 * i].getDepth() >= 0.0F;
     }
 
-    public static void fillExplorationMap(World world, ItemStack itemStack) {
-        MapState mapState = getOrCreateMapState(itemStack, world);
+    public static void fillExplorationMap(ServerWorld serverWorld, ItemStack itemStack) {
+        MapState mapState = getOrCreateMapState(itemStack, serverWorld);
         if (mapState != null) {
-            if (world.dimension.getType() == mapState.dimension) {
+            if (serverWorld.dimension.getType() == mapState.dimension) {
                 int i = 1 << mapState.scale;
                 int j = mapState.xCenter;
                 int k = mapState.zCenter;
-                Biome[] biomes = world.getChunkManager()
+                Biome[] biomes = serverWorld.method_14178()
                     .getChunkGenerator()
                     .getBiomeSource()
                     .sampleBiomes((j / i - 64) * i, (k / i - 64) * i, 128 * i, 128 * i, false);

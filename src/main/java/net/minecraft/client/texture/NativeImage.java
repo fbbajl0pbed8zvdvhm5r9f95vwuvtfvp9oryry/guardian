@@ -17,7 +17,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4536;
 import net.minecraft.client.util.Untracker;
 import org.apache.commons.io.IOUtils;
 import org.lwjgl.stb.STBIWriteCallback;
@@ -80,7 +79,7 @@ public final class NativeImage implements AutoCloseable {
         ByteBuffer byteBuffer = null;
 
         try {
-            byteBuffer = class_4536.readResource(inputStream);
+            byteBuffer = TextureUtil.readResource(inputStream);
             ((Buffer)byteBuffer).rewind();
             return read(format, byteBuffer);
         } finally {
@@ -400,7 +399,7 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    public void method_4319() {
+    public void mirrorVertically() {
         this.checkAllocated();
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {

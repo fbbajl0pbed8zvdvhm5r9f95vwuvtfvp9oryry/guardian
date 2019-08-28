@@ -186,7 +186,7 @@ public class CommandManager {
                 new TranslatableText("command.failed").styled(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text3)))
             );
             if (SharedConstants.isDevelopment) {
-                serverCommandSource.sendError(new LiteralText(SystemUtil.method_22321(exception)));
+                serverCommandSource.sendError(new LiteralText(SystemUtil.getInnermostMessage(exception)));
                 LOGGER.error("'" + string + "' threw an exception", exception);
             }
 

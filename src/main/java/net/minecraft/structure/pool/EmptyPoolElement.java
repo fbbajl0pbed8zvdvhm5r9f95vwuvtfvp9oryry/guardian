@@ -11,6 +11,7 @@ import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.world.IWorld;
+import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class EmptyPoolElement extends StructurePoolElement {
     public static final EmptyPoolElement INSTANCE = new EmptyPoolElement();
@@ -35,6 +36,7 @@ public class EmptyPoolElement extends StructurePoolElement {
     public boolean generate(
         StructureManager structureManager,
         IWorld iWorld,
+        ChunkGenerator<?> chunkGenerator,
         BlockPos blockPos,
         BlockRotation blockRotation,
         MutableIntBoundingBox mutableIntBoundingBox,

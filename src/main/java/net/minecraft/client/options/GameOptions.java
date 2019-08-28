@@ -244,7 +244,7 @@ public class GameOptions {
                 }
             }
 
-            compoundTag = this.method_1626(compoundTag);
+            compoundTag = this.update(compoundTag);
 
             for (String string2 : compoundTag.getKeys()) {
                 String string3 = compoundTag.getString(string2);
@@ -527,7 +527,7 @@ public class GameOptions {
         }
     }
 
-    private CompoundTag method_1626(CompoundTag compoundTag) {
+    private CompoundTag update(CompoundTag compoundTag) {
         int i = 0;
 
         try {

@@ -80,12 +80,12 @@ public class FeaturePoolElement extends StructurePoolElement {
     public boolean generate(
         StructureManager structureManager,
         IWorld iWorld,
+        ChunkGenerator<?> chunkGenerator,
         BlockPos blockPos,
         BlockRotation blockRotation,
         MutableIntBoundingBox mutableIntBoundingBox,
         Random random
     ) {
-        ChunkGenerator<?> chunkGenerator = iWorld.getChunkManager().getChunkGenerator();
         return this.feature.generate(iWorld, (ChunkGenerator<? extends ChunkGeneratorConfig>)chunkGenerator, random, blockPos);
     }
 

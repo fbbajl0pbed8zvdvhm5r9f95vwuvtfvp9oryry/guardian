@@ -52,12 +52,12 @@ public class EntityAttributeInstanceImpl implements EntityAttributeInstance {
     }
 
     @Override
-    public Collection<EntityAttributeModifier> getModifiers(EntityAttributeModifier.Operation operation) {
+    public Set<EntityAttributeModifier> getModifiers(EntityAttributeModifier.Operation operation) {
         return this.modifiersByOperation.get(operation);
     }
 
     @Override
-    public Collection<EntityAttributeModifier> getModifiers() {
+    public Set<EntityAttributeModifier> getModifiers() {
         Set<EntityAttributeModifier> set = Sets.newHashSet();
 
         for (EntityAttributeModifier.Operation operation : EntityAttributeModifier.Operation.values()) {

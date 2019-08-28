@@ -143,8 +143,8 @@ public class PortalForcer {
 
                 label279:
                 for (int t = this.world.getEffectiveHeight() - 1; t >= 0; t--) {
-                    if (this.world.isAir(mutable.set(r, t, s))) {
-                        while (t > 0 && this.world.isAir(mutable.set(r, t - 1, s))) {
+                    if (this.world.method_22347(mutable.set(r, t, s))) {
+                        while (t > 0 && this.world.method_22347(mutable.set(r, t - 1, s))) {
                             t--;
                         }
 
@@ -163,7 +163,7 @@ public class PortalForcer {
                                         int bb = t + z;
                                         int cb = s + (y - 1) * w - x * v;
                                         mutable.set(ab, bb, cb);
-                                        if (z < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || z >= 0 && !this.world.isAir(mutable)) {
+                                        if (z < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || z >= 0 && !this.world.method_22347(mutable)) {
                                             continue label279;
                                         }
                                     }
@@ -194,8 +194,8 @@ public class PortalForcer {
 
                     label216:
                     for (int hb = this.world.getEffectiveHeight() - 1; hb >= 0; hb--) {
-                        if (this.world.isAir(mutable.set(db, hb, fb))) {
-                            while (hb > 0 && this.world.isAir(mutable.set(db, hb - 1, fb))) {
+                        if (this.world.method_22347(mutable.set(db, hb, fb))) {
+                            while (hb > 0 && this.world.method_22347(mutable.set(db, hb - 1, fb))) {
                                 hb--;
                             }
 
@@ -209,7 +209,8 @@ public class PortalForcer {
                                         int ob = hb + mb;
                                         int pb = fb + (lb - 1) * kb;
                                         mutable.set(nb, ob, pb);
-                                        if (mb < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || mb >= 0 && !this.world.isAir(mutable)) {
+                                        if (mb < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid()
+                                            || mb >= 0 && !this.world.method_22347(mutable)) {
                                             continue label216;
                                         }
                                     }
