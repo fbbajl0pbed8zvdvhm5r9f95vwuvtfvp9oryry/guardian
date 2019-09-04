@@ -138,9 +138,9 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig>
         }
 
         if (this.seed != l || this.field_15623 == null || this.field_15618 == null) {
-            Random random = new ChunkRandom(l);
-            this.field_15623 = new OctaveSimplexNoiseSampler(random, 4);
-            this.field_15618 = new OctaveSimplexNoiseSampler(random, 1);
+            ChunkRandom chunkRandom = new ChunkRandom(l);
+            this.field_15623 = new OctaveSimplexNoiseSampler(chunkRandom, 3, 0);
+            this.field_15618 = new OctaveSimplexNoiseSampler(chunkRandom, 0, 0);
         }
 
         this.seed = l;
@@ -149,63 +149,63 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig>
     protected void initLayerBlocks(long l) {
         this.layerBlocks = new BlockState[64];
         Arrays.fill(this.layerBlocks, TERACOTTA);
-        Random random = new ChunkRandom(l);
-        this.field_15619 = new OctaveSimplexNoiseSampler(random, 1);
+        ChunkRandom chunkRandom = new ChunkRandom(l);
+        this.field_15619 = new OctaveSimplexNoiseSampler(chunkRandom, 0, 0);
 
         for (int i = 0; i < 64; i++) {
-            i += random.nextInt(5) + 1;
+            i += chunkRandom.nextInt(5) + 1;
             if (i < 64) {
                 this.layerBlocks[i] = ORANGE_TERRACOTTA;
             }
         }
 
-        int j = random.nextInt(4) + 2;
+        int j = chunkRandom.nextInt(4) + 2;
 
         for (int k = 0; k < j; k++) {
-            int m = random.nextInt(3) + 1;
-            int n = random.nextInt(64);
+            int m = chunkRandom.nextInt(3) + 1;
+            int n = chunkRandom.nextInt(64);
 
             for (int o = 0; n + o < 64 && o < m; o++) {
                 this.layerBlocks[n + o] = YELLOW_TERACOTTA;
             }
         }
 
-        int p = random.nextInt(4) + 2;
+        int p = chunkRandom.nextInt(4) + 2;
 
         for (int q = 0; q < p; q++) {
-            int r = random.nextInt(3) + 2;
-            int s = random.nextInt(64);
+            int r = chunkRandom.nextInt(3) + 2;
+            int s = chunkRandom.nextInt(64);
 
             for (int t = 0; s + t < 64 && t < r; t++) {
                 this.layerBlocks[s + t] = BROWN_TERACOTTA;
             }
         }
 
-        int u = random.nextInt(4) + 2;
+        int u = chunkRandom.nextInt(4) + 2;
 
         for (int v = 0; v < u; v++) {
-            int w = random.nextInt(3) + 1;
-            int x = random.nextInt(64);
+            int w = chunkRandom.nextInt(3) + 1;
+            int x = chunkRandom.nextInt(64);
 
             for (int y = 0; x + y < 64 && y < w; y++) {
                 this.layerBlocks[x + y] = RED_TERACOTTA;
             }
         }
 
-        int z = random.nextInt(3) + 3;
+        int z = chunkRandom.nextInt(3) + 3;
         int ab = 0;
 
         for (int bb = 0; bb < z; bb++) {
             int cb = 1;
-            ab += random.nextInt(16) + 4;
+            ab += chunkRandom.nextInt(16) + 4;
 
             for (int db = 0; ab + db < 64 && db < 1; db++) {
                 this.layerBlocks[ab + db] = WHITE_TERACOTTA;
-                if (ab + db > 1 && random.nextBoolean()) {
+                if (ab + db > 1 && chunkRandom.nextBoolean()) {
                     this.layerBlocks[ab + db - 1] = LIGHT_GRAY_TERACOTTA;
                 }
 
-                if (ab + db < 63 && random.nextBoolean()) {
+                if (ab + db < 63 && chunkRandom.nextBoolean()) {
                     this.layerBlocks[ab + db + 1] = LIGHT_GRAY_TERACOTTA;
                 }
             }
@@ -213,7 +213,7 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig>
     }
 
     protected BlockState method_15207(int i, int j, int k) {
-        int l = (int)Math.round(this.field_15619.sample(i / 512.0, k / 512.0) * 2.0);
+        int l = (int)Math.round(this.field_15619.sample(i / 512.0, k / 512.0, false) * 2.0);
         return this.layerBlocks[(j + l + 64) % 64];
     }
 }

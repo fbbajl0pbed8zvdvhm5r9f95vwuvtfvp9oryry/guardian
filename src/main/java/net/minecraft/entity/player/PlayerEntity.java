@@ -228,7 +228,7 @@ public abstract class PlayerEntity extends LivingEntity {
             }
 
             if (!this.world.isClient && this.world.isDaylight()) {
-                this.wakeUp(false, true, true);
+                this.wakeUp(false, true);
             }
         } else if (this.sleepTimer > 0) {
             this.sleepTimer++;
@@ -823,6 +823,21 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
+    public boolean isInvulnerableTo(DamageSource damageSource) {
+        if (super.isInvulnerableTo(damageSource)) {
+            return true;
+        } else if (damageSource == DamageSource.DROWN) {
+            return !this.world.getGameRules().getBoolean(GameRules.DROWNING_DAMAGE);
+        } else if (damageSource == DamageSource.FALL) {
+            return !this.world.getGameRules().getBoolean(GameRules.FALL_DAMAGE);
+        } else {
+            return damageSource != DamageSource.ON_FIRE && damageSource != DamageSource.IN_FIRE
+                ? false
+                : !this.world.getGameRules().getBoolean(GameRules.FIRE_DAMAGE);
+        }
+    }
+
+    @Override
     public boolean damage(DamageSource damageSource, float f) {
         if (this.isInvulnerableTo(damageSource)) {
             return false;
@@ -1260,6 +1275,10 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void requestRespawn() {
+    }
+
     @Override
     public void remove() {
         super.remove();
@@ -1267,10 +1286,6 @@ public abstract class PlayerEntity extends LivingEntity {
         if (this.container != null) {
             this.container.close(this);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void requestRespawn() {
     }
 
     public boolean isMainPlayer() {
@@ -1293,6 +1308,7 @@ public abstract class PlayerEntity extends LivingEntity {
             }
 
             if (this.world.isDaylight()) {
+                this.setPlayerSpawn(blockPos, false);
                 return Either.left(PlayerEntity.SleepFailureReason.NOT_POSSIBLE_NOW);
             }
 
@@ -1338,6 +1354,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void sleep(BlockPos blockPos) {
         this.resetStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_REST));
+        this.setPlayerSpawn(blockPos, false);
         super.sleep(blockPos);
     }
 
@@ -1355,22 +1372,18 @@ public abstract class PlayerEntity extends LivingEntity {
         return !this.doesNotSuffocate(blockPos2) || !this.doesNotSuffocate(blockPos2.offset(direction.getOpposite()));
     }
 
-    public void wakeUp(boolean bl, boolean bl2, boolean bl3) {
-        Optional<BlockPos> optional = this.getSleepingPosition();
+    public void wakeUp(boolean bl, boolean bl2) {
         super.wakeUp();
         if (this.world instanceof ServerWorld && bl2) {
             ((ServerWorld)this.world).updatePlayersSleeping();
         }
 
         this.sleepTimer = bl ? 0 : 100;
-        if (bl3) {
-            optional.ifPresent(blockPos -> this.setPlayerSpawn(blockPos, false));
-        }
     }
 
     @Override
     public void wakeUp() {
-        this.wakeUp(true, true, false);
+        this.wakeUp(true, true);
     }
 
     public static Optional<Vec3d> method_7288(class_4538 extendedBlockView, BlockPos blockPos, boolean bl) {
@@ -1718,15 +1731,15 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
+    @Override
+    protected boolean canClimb() {
+        return !this.abilities.flying && (!this.onGround || !this.method_21751());
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderName() {
         return true;
-    }
-
-    @Override
-    protected boolean canClimb() {
-        return !this.abilities.flying && (!this.onGround || !this.method_21751());
     }
 
     public void sendAbilitiesUpdate() {
@@ -1822,9 +1835,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public abstract boolean isSpectator();
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean canSeePlayer(PlayerEntity playerEntity) {
@@ -1839,6 +1849,9 @@ public abstract class PlayerEntity extends LivingEntity {
         AbstractTeam abstractTeam = this.getScoreboardTeam();
         return abstractTeam == null || playerEntity == null || playerEntity.getScoreboardTeam() != abstractTeam || !abstractTeam.shouldShowFriendlyInvisibles();
     }
+
+    @Override
+    public abstract boolean isSpectator();
 
     @Override
     public boolean isSwimming() {
@@ -1921,6 +1934,11 @@ public abstract class PlayerEntity extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isSkinOverlayVisible(PlayerModelPart playerModelPart) {
+        return (this.getDataTracker().get(PLAYER_MODEL_BIT_MASK) & playerModelPart.getBitFlag()) == playerModelPart.getBitFlag();
+    }
+
     @Override
     public boolean equip(int i, ItemStack itemStack) {
         if (i >= 0 && i < this.inventory.main.size()) {
@@ -1975,9 +1993,9 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isSkinOverlayVisible(PlayerModelPart playerModelPart) {
-        return (this.getDataTracker().get(PLAYER_MODEL_BIT_MASK) & playerModelPart.getBitFlag()) == playerModelPart.getBitFlag();
+    @Override
+    public Arm getMainArm() {
+        return this.dataTracker.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1988,11 +2006,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    @Override
-    public Arm getMainArm() {
-        return this.dataTracker.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {

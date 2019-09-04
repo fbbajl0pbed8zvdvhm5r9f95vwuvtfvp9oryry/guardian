@@ -15,7 +15,7 @@ public class PlainFlowerFeature extends FlowerFeature {
 
     @Override
     public BlockState getFlowerToPlace(Random random, BlockPos blockPos) {
-        double d = Biome.FOLIAGE_NOISE.sample(blockPos.getX() / 200.0, blockPos.getZ() / 200.0);
+        double d = Biome.FOLIAGE_NOISE.sample(blockPos.getX() / 200.0, blockPos.getZ() / 200.0, false);
         if (d < -0.8) {
             int i = random.nextInt(4);
             switch (i) {

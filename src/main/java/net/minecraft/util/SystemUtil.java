@@ -87,7 +87,18 @@ public class SystemUtil {
             executorService = MoreExecutors.newDirectExecutorService();
         } else {
             executorService = new ForkJoinPool(i, forkJoinPool -> {
-                ForkJoinWorkerThread forkJoinWorkerThread = new ForkJoinWorkerThread(forkJoinPool) {};
+                ForkJoinWorkerThread forkJoinWorkerThread = new ForkJoinWorkerThread(forkJoinPool) {
+                    @Override
+                    protected void onTermination(Throwable throwable) {
+                        if (throwable != null) {
+                            SystemUtil.LOGGER.warn("{} died", this.getName(), throwable);
+                        } else {
+                            SystemUtil.LOGGER.debug("{} shutdown", this.getName());
+                        }
+
+                        super.onTermination(throwable);
+                    }
+                };
                 forkJoinWorkerThread.setName("Server-Worker-" + field_18034.getAndIncrement());
                 return forkJoinWorkerThread;
             }, (thread, throwable) -> {

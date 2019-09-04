@@ -19,6 +19,7 @@ import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4548;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;
@@ -51,7 +52,6 @@ import net.minecraft.world.ChunkTickScheduler;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.TickScheduler;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.light.LightingProvider;
 import net.minecraft.world.gen.chunk.DebugChunkGenerator;
 import net.minecraft.world.level.LevelGeneratorType;
@@ -62,7 +62,7 @@ public class WorldChunk implements Chunk {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final ChunkSection EMPTY_SECTION = null;
     private final ChunkSection[] sections = new ChunkSection[16];
-    private final Biome[] biomeArray;
+    private class_4548 field_20655;
     private final Map<BlockPos, CompoundTag> pendingBlockEntityTags = Maps.newHashMap();
     private boolean loadedToWorld;
     private final World world;
@@ -86,14 +86,14 @@ public class WorldChunk implements Chunk {
     private final ChunkPos pos;
     private volatile boolean isLightOn;
 
-    public WorldChunk(World world, ChunkPos chunkPos, Biome[] biomes) {
-        this(world, chunkPos, biomes, UpgradeData.NO_UPGRADE_DATA, DummyClientTickScheduler.get(), DummyClientTickScheduler.get(), 0L, null, null);
+    public WorldChunk(World world, ChunkPos chunkPos, class_4548 lvt3) {
+        this(world, chunkPos, lvt3, UpgradeData.NO_UPGRADE_DATA, DummyClientTickScheduler.get(), DummyClientTickScheduler.get(), 0L, null, null);
     }
 
     public WorldChunk(
         World world,
         ChunkPos chunkPos,
-        Biome[] biomes,
+        class_4548 lvt3,
         UpgradeData upgradeData,
         TickScheduler<Block> tickScheduler,
         TickScheduler<Fluid> tickScheduler2,
@@ -116,7 +116,7 @@ public class WorldChunk implements Chunk {
             this.entitySections[i] = new TypeFilterableList<>(Entity.class);
         }
 
-        this.biomeArray = biomes;
+        this.field_20655 = lvt3;
         this.blockTickScheduler = tickScheduler;
         this.fluidTickScheduler = tickScheduler2;
         this.inhabitedTime = l;
@@ -546,7 +546,8 @@ public class WorldChunk implements Chunk {
     }
 
     @Environment(EnvType.CLIENT)
-    public void loadFromPacket(PacketByteBuf packetByteBuf, CompoundTag compoundTag, int i, boolean bl) {
+    public void loadFromPacket(@Nullable class_4548 lvt1, PacketByteBuf packetByteBuf, CompoundTag compoundTag, int i) {
+        boolean bl = lvt1 != null;
         Predicate<BlockPos> predicate = bl ? blockPos -> true : blockPos -> (i & 1 << (blockPos.getY() >> 4)) != 0;
         Sets.newHashSet(this.blockEntities.keySet()).stream().filter(predicate).forEach(this.world::removeBlockEntity);
 
@@ -566,10 +567,8 @@ public class WorldChunk implements Chunk {
             }
         }
 
-        if (bl) {
-            for (int k = 0; k < this.biomeArray.length; k++) {
-                this.biomeArray[k] = Registry.BIOME.get(packetByteBuf.readInt());
-            }
+        if (lvt1 != null) {
+            this.field_20655 = lvt1;
         }
 
         for (Heightmap.Type type : Heightmap.Type.values()) {
@@ -585,8 +584,8 @@ public class WorldChunk implements Chunk {
     }
 
     @Override
-    public Biome[] getBiomeArray() {
-        return this.biomeArray;
+    public class_4548 getBiomeArray() {
+        return this.field_20655;
     }
 
     public void setLoadedToWorld(boolean bl) {

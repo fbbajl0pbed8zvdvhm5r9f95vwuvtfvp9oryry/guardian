@@ -331,7 +331,7 @@
         {pos: [7, 2, 10], state: "minecraft:air"},
         {pos: [8, 2, 10], state: "minecraft:air"},
         {pos: [9, 2, 10], state: "minecraft:air"},
-        {pos: [7, 3, 5], state: "minecraft:bell{attachment:ceiling,facing:east}", nbt: {id: "minecraft:bell"}},
+        {pos: [7, 3, 5], state: "minecraft:bell{attachment:ceiling,powered:false,facing:east}", nbt: {id: "minecraft:bell"}},
         {pos: [0, 3, 0], state: "minecraft:air"},
         {pos: [1, 3, 0], state: "minecraft:air"},
         {pos: [2, 3, 0], state: "minecraft:oak_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},
@@ -679,7 +679,7 @@
         "minecraft:tall_grass{half:lower}",
         "minecraft:oak_fence{east:false,waterlogged:false,south:false,north:false,west:false}",
         "minecraft:tall_grass{half:upper}",
-        "minecraft:bell{attachment:ceiling,facing:east}",
+        "minecraft:bell{attachment:ceiling,powered:false,facing:east}",
         "minecraft:yellow_wool",
         "minecraft:white_wool",
         "minecraft:oak_slab{waterlogged:false,type:bottom}"

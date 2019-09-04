@@ -26,7 +26,8 @@ public class HeightmapNoiseBiasedDecorator extends Decorator<TopSolidHeightmapNo
         double d = Biome.FOLIAGE_NOISE
             .sample(
                 blockPos.getX() / topSolidHeightmapNoiseBiasedDecoratorConfig.noiseFactor,
-                blockPos.getZ() / topSolidHeightmapNoiseBiasedDecoratorConfig.noiseFactor
+                blockPos.getZ() / topSolidHeightmapNoiseBiasedDecoratorConfig.noiseFactor,
+                false
             );
         int i = (int)Math.ceil((d + topSolidHeightmapNoiseBiasedDecoratorConfig.noiseOffset) * topSolidHeightmapNoiseBiasedDecoratorConfig.noiseToCountRatio);
         return IntStream.range(0, i).mapToObj(ix -> {

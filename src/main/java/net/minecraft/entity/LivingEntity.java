@@ -59,6 +59,7 @@ import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ElytraItem;
+import net.minecraft.item.FoodComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -2481,7 +2482,7 @@ public abstract class LivingEntity extends Entity {
         if (this.isUsingItem()) {
             if (ItemStack.areItemsEqual(this.getStackInHand(this.getActiveHand()), this.activeItemStack)) {
                 this.activeItemStack.usageTick(this.world, this, this.getItemUseTimeLeft());
-                if (this.getItemUseTimeLeft() <= 25 && this.getItemUseTimeLeft() % 4 == 0) {
+                if (this.method_22382()) {
                     this.spawnConsumptionEffects(this.activeItemStack, 5);
                 }
 
@@ -2492,6 +2493,14 @@ public abstract class LivingEntity extends Entity {
                 this.clearActiveItem();
             }
         }
+    }
+
+    private boolean method_22382() {
+        int i = this.getItemUseTimeLeft();
+        FoodComponent foodComponent = this.activeItemStack.getItem().getFoodComponent();
+        boolean bl = foodComponent != null && foodComponent.isSnack();
+        bl |= i <= this.activeItemStack.getMaxUseTime() - 7;
+        return bl && i % 4 == 0;
     }
 
     private void updateLeaningPitch() {
@@ -2649,11 +2658,6 @@ public abstract class LivingEntity extends Entity {
         return super.isInSwimmingPose() || !this.isFallFlying() && this.getPose() == EntityPose.FALL_FLYING;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getRoll() {
-        return this.roll;
-    }
-
     public boolean teleport(double d, double e, double f, boolean bl) {
         double g = this.x;
         double h = this.y;
@@ -2702,6 +2706,11 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getRoll() {
+        return this.roll;
+    }
+
     public boolean isAffectedBySplashPotions() {
         return true;
     }
@@ -2710,12 +2719,12 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
-    public boolean canPickUp(ItemStack itemStack) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setNearbySongPlaying(BlockPos blockPos, boolean bl) {
+    }
+
+    public boolean canPickUp(ItemStack itemStack) {
+        return false;
     }
 
     @Override
@@ -2785,16 +2794,16 @@ public abstract class LivingEntity extends Entity {
         this.clearSleepingPosition();
     }
 
+    @Override
+    public boolean isInsideWall() {
+        return !this.isSleeping() && super.isInsideWall();
+    }
+
     @Nullable
     @Environment(EnvType.CLIENT)
     public Direction getSleepingDirection() {
         BlockPos blockPos = this.getSleepingPosition().orElse(null);
         return blockPos != null ? BedBlock.getDirection(this.world, blockPos) : null;
-    }
-
-    @Override
-    public boolean isInsideWall() {
-        return !this.isSleeping() && super.isInsideWall();
     }
 
     @Override

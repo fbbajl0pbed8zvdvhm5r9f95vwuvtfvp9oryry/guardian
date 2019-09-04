@@ -2308,6 +2308,14 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             case 2008:
                 this.world.addParticle(ParticleTypes.EXPLOSION, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 break;
+            case 2009:
+                for (int ic = 0; ic < 8; ic++) {
+                    this.world
+                        .addParticle(
+                            ParticleTypes.CLOUD, blockPos.getX() + Math.random(), blockPos.getY() + 1.2, blockPos.getZ() + Math.random(), 0.0, 0.0, 0.0
+                        );
+                }
+                break;
             case 3000:
                 this.world
                     .addParticle(ParticleTypes.EXPLOSION_EMITTER, true, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);

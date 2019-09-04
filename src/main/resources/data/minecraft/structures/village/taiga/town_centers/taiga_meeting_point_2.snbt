@@ -385,7 +385,7 @@
         {pos: [6, 5, 5], state: "minecraft:spruce_log{axis:z}"},
         {pos: [2, 5, 6], state: "minecraft:spruce_log{axis:z}"},
         {pos: [6, 5, 6], state: "minecraft:spruce_log{axis:z}"},
-        {pos: [4, 5, 4], state: "minecraft:bell{attachment:ceiling,facing:north}", nbt: {id: "minecraft:bell"}},
+        {pos: [4, 5, 4], state: "minecraft:bell{attachment:ceiling,powered:false,facing:north}", nbt: {id: "minecraft:bell"}},
         {pos: [0, 5, 0], state: "minecraft:air"},
         {pos: [1, 5, 0], state: "minecraft:air"},
         {pos: [2, 5, 0], state: "minecraft:air"},
@@ -555,7 +555,7 @@
         "minecraft:jigsaw{facing:south}",
         "minecraft:spruce_fence{east:false,waterlogged:false,south:false,north:false,west:false}",
         "minecraft:spruce_log{axis:z}",
-        "minecraft:bell{attachment:ceiling,facing:north}",
+        "minecraft:bell{attachment:ceiling,powered:false,facing:north}",
         "minecraft:wall_torch{facing:north}",
         "minecraft:spruce_fence{east:true,waterlogged:false,south:false,north:false,west:true}",
         "minecraft:wall_torch{facing:south}"
