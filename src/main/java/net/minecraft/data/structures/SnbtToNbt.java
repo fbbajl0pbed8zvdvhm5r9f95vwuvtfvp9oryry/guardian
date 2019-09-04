@@ -10,6 +10,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
@@ -47,12 +50,17 @@ public class SnbtToNbt implements DataProvider {
     @Override
     public void run(HashCache hashCache) throws IOException {
         Path path = this.generator.getOutputFolder();
+        List<CompletableFuture<SnbtToNbt.TaskResult>> list = Lists.newArrayList();
 
         for (Path path2 : this.generator.getInputFolders()) {
             Files.walk(path2)
                 .filter(pathx -> pathx.toString().endsWith(".snbt"))
-                .forEach(path3 -> this.convertStructure(hashCache, path3, this.getName(path2, path3), path));
+                .forEach(
+                    path2x -> list.add(CompletableFuture.supplyAsync(() -> this.readStructure(path2x, this.getName(path2, path2x)), Util.backgroundExecutor()))
+                );
         }
+
+        Util.sequence(list).join().stream().filter(Objects::nonNull).forEach(taskResult -> this.storeStructureIfChanged(hashCache, taskResult, path));
     }
 
     @Override
@@ -65,35 +73,62 @@ public class SnbtToNbt implements DataProvider {
         return string.substring(0, string.length() - ".snbt".length());
     }
 
-    private void convertStructure(HashCache hashCache, Path path, String string, Path path2) {
+    @Nullable
+    private SnbtToNbt.TaskResult readStructure(Path path, String string) {
         try {
-            Path path3 = path2.resolve(string + ".nbt");
-
+            SnbtToNbt.TaskResult var9;
             try (BufferedReader bufferedReader = Files.newBufferedReader(path)) {
                 String string2 = IOUtils.toString(bufferedReader);
                 ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
                 NbtIo.writeCompressed(this.applyFilters(string, TagParser.parseTag(string2)), byteArrayOutputStream);
-                String string3 = SHA1.hashBytes(byteArrayOutputStream.toByteArray()).toString();
-                if (!Objects.equals(hashCache.getHash(path3), string3) || !Files.exists(path3)) {
-                    Files.createDirectories(path3.getParent());
-
-                    try (OutputStream outputStream = Files.newOutputStream(path3)) {
-                        outputStream.write(byteArrayOutputStream.toByteArray());
-                    }
-                }
-
-                hashCache.putNew(path3, string3);
+                byte[] bs = byteArrayOutputStream.toByteArray();
+                String string3 = SHA1.hashBytes(bs).toString();
+                var9 = new SnbtToNbt.TaskResult(string, bs, string3);
             }
+
+            return var9;
         } catch (CommandSyntaxException commandSyntaxException) {
             LOGGER.error("Couldn't convert {} from SNBT to NBT at {} as it's invalid SNBT", string, path, commandSyntaxException);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't convert {} from SNBT to NBT at {}", string, path, iOException);
+        }
+
+        return null;
+    }
+
+    private void storeStructureIfChanged(HashCache hashCache, SnbtToNbt.TaskResult taskResult, Path path) {
+        Path path2 = path.resolve(taskResult.name + ".nbt");
+
+        try {
+            if (!Objects.equals(hashCache.getHash(path2), taskResult.hash) || !Files.exists(path2)) {
+                Files.createDirectories(path2.getParent());
+
+                try (OutputStream outputStream = Files.newOutputStream(path2)) {
+                    outputStream.write(taskResult.payload);
+                }
+            }
+
+            hashCache.putNew(path2, taskResult.hash);
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't write structure {} at {}", taskResult.name, path2, iOException);
         }
     }
 
     @FunctionalInterface
     public interface Filter {
         CompoundTag apply(String string, CompoundTag compoundTag);
+    }
+
+    static class TaskResult {
+        private final String name;
+        private final byte[] payload;
+        private final String hash;
+
+        public TaskResult(String string, byte[] bs, String string2) {
+            this.name = string;
+            this.payload = bs;
+            this.hash = string2;
+        }
     }
 }
 

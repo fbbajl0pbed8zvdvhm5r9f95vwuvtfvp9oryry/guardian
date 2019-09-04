@@ -273,7 +273,7 @@
         {pos: [7, 2, 14], state: "minecraft:sandstone_wall{east:false,waterlogged:false,south:false,north:false,west:false,up:true}"},
         {pos: [10, 2, 14], state: "minecraft:sandstone_wall{east:false,waterlogged:false,south:false,north:false,west:false,up:true}"},
         {pos: [0, 3, 3], state: "minecraft:terracotta"},
-        {pos: [6, 3, 2], state: "minecraft:bell{attachment:ceiling,facing:north}", nbt: {id: "minecraft:bell"}},
+        {pos: [6, 3, 2], state: "minecraft:bell{attachment:ceiling,powered:false,facing:north}", nbt: {id: "minecraft:bell"}},
         {pos: [4, 3, 0], state: "minecraft:sandstone_wall{east:false,waterlogged:false,south:false,north:false,west:false,up:true}"},
         {pos: [7, 3, 0], state: "minecraft:sandstone_wall{east:false,waterlogged:false,south:false,north:false,west:false,up:true}"},
         {pos: [4, 3, 2], state: "minecraft:sandstone_wall{east:false,waterlogged:false,south:false,north:false,west:false,up:true}"},
@@ -352,7 +352,7 @@
         "minecraft:potted_cactus",
         "minecraft:sandstone_slab{waterlogged:false,type:bottom}",
         "minecraft:terracotta",
-        "minecraft:bell{attachment:ceiling,facing:north}",
+        "minecraft:bell{attachment:ceiling,powered:false,facing:north}",
         "minecraft:smooth_sandstone_slab{waterlogged:false,type:bottom}",
         "minecraft:torch"
     ]

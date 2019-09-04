@@ -190,12 +190,16 @@ public class JoinMultiplayerScreen extends Screen {
             return true;
         }
 
-        if (this.serverSelectionList.getSelected() == null || i != 257 && i != 335) {
+        if (this.serverSelectionList.getSelected() != null) {
+            if (i != 257 && i != 335) {
+                return this.serverSelectionList.keyPressed(i, j, k);
+            }
+
+            this.joinSelectedServer();
+            return true;
+        } else {
             return false;
         }
-
-        this.joinSelectedServer();
-        return true;
     }
 
     @Override

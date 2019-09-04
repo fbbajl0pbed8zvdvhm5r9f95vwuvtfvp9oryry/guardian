@@ -143,7 +143,7 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
         }
 
         if (!this.isBaby()) {
-            if (this.isTamed() && player.isSneaking()) {
+            if (this.isTamed() && player.isSecondaryUseActive()) {
                 this.openInventory(player);
                 return true;
             }

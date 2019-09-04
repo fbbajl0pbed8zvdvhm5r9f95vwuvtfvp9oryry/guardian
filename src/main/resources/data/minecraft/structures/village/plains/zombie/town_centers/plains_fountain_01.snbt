@@ -116,7 +116,7 @@
         {pos: [2, 1, 6], state: "minecraft:torch"},
         {pos: [6, 1, 6], state: "minecraft:torch"},
         {pos: [4, 2, 4], state: "minecraft:cobblestone"},
-        {pos: [4, 2, 2], state: "minecraft:bell{attachment:floor,facing:south}", nbt: {id: "minecraft:bell"}},
+        {pos: [4, 2, 2], state: "minecraft:bell{attachment:floor,powered:false,facing:south}", nbt: {id: "minecraft:bell"}},
         {pos: [0, 2, 2], state: "minecraft:air"},
         {pos: [0, 2, 3], state: "minecraft:air"},
         {pos: [4, 2, 3], state: "minecraft:water{level:8}"},
@@ -149,7 +149,7 @@
         "minecraft:torch",
         "minecraft:water{level:1}",
         "minecraft:water{level:8}",
-        "minecraft:bell{attachment:floor,facing:south}",
+        "minecraft:bell{attachment:floor,powered:false,facing:south}",
         "minecraft:water{level:0}"
     ]
 }

@@ -1,12 +1,12 @@
 package net.minecraft.world.level.biome;
 
 import java.util.function.Function;
-import java.util.function.Supplier;
 import net.minecraft.core.Registry;
+import net.minecraft.world.level.storage.LevelData;
 
 public class BiomeSourceType<C extends BiomeSourceSettings, T extends BiomeSource> {
-    public static final BiomeSourceType<CheckerboardBiomeSourceSettings, CheckerboardBiomeSource> CHECKERBOARD = register(
-        "checkerboard", CheckerboardBiomeSource::new, CheckerboardBiomeSourceSettings::new
+    public static final BiomeSourceType<CheckerboardBiomeSourceSettings, CheckerboardColumnBiomeSource> CHECKERBOARD = register(
+        "checkerboard", CheckerboardColumnBiomeSource::new, CheckerboardBiomeSourceSettings::new
     );
     public static final BiomeSourceType<FixedBiomeSourceSettings, FixedBiomeSource> FIXED = register(
         "fixed", FixedBiomeSource::new, FixedBiomeSourceSettings::new
@@ -18,25 +18,25 @@ public class BiomeSourceType<C extends BiomeSourceSettings, T extends BiomeSourc
         "the_end", TheEndBiomeSource::new, TheEndBiomeSourceSettings::new
     );
     private final Function<C, T> factory;
-    private final Supplier<C> settingsFactory;
+    private final Function<LevelData, C> settingsFactory;
 
     private static <C extends BiomeSourceSettings, T extends BiomeSource> BiomeSourceType<C, T> register(
-        String string, Function<C, T> function, Supplier<C> supplier
+        String string, Function<C, T> function, Function<LevelData, C> function2
     ) {
-        return Registry.register(Registry.BIOME_SOURCE_TYPE, string, new BiomeSourceType<>(function, supplier));
+        return Registry.register(Registry.BIOME_SOURCE_TYPE, string, new BiomeSourceType<>(function, function2));
     }
 
-    public BiomeSourceType(Function<C, T> function, Supplier<C> supplier) {
+    public BiomeSourceType(Function<C, T> function, Function<LevelData, C> function2) {
         this.factory = function;
-        this.settingsFactory = supplier;
+        this.settingsFactory = function2;
     }
 
     public T create(C biomeSourceSettings) {
         return this.factory.apply(biomeSourceSettings);
     }
 
-    public C createSettings() {
-        return this.settingsFactory.get();
+    public C createSettings(LevelData levelData) {
+        return this.settingsFactory.apply(levelData);
     }
 }
 

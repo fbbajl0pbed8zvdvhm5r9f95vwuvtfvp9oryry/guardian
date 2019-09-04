@@ -4,7 +4,9 @@ import com.mojang.datafixers.Dynamic;
 import java.util.BitSet;
 import java.util.Random;
 import java.util.function.Function;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.feature.ProbabilityFeatureConfiguration;
 
@@ -19,6 +21,7 @@ public class CaveWorldCarver extends WorldCarver<ProbabilityFeatureConfiguration
 
     public boolean carve(
         ChunkAccess chunkAccess,
+        Function<BlockPos, Biome> function,
         Random random,
         int i,
         int j,
@@ -39,7 +42,7 @@ public class CaveWorldCarver extends WorldCarver<ProbabilityFeatureConfiguration
             if (random.nextInt(4) == 0) {
                 double g = 0.5;
                 float h = 1.0F + random.nextFloat() * 6.0F;
-                this.genRoom(chunkAccess, random.nextLong(), i, l, m, d, e, f, h, 0.5, bitSet);
+                this.genRoom(chunkAccess, function, random.nextLong(), i, l, m, d, e, f, h, 0.5, bitSet);
                 q += random.nextInt(4);
             }
 
@@ -49,7 +52,7 @@ public class CaveWorldCarver extends WorldCarver<ProbabilityFeatureConfiguration
                 float u = this.getThickness(random);
                 int v = n - random.nextInt(n / 4);
                 int w = 0;
-                this.genTunnel(chunkAccess, random.nextLong(), i, l, m, d, e, f, u, s, t, 0, v, this.getYScale(), bitSet);
+                this.genTunnel(chunkAccess, function, random.nextLong(), i, l, m, d, e, f, u, s, t, 0, v, this.getYScale(), bitSet);
             }
         }
 
@@ -77,14 +80,42 @@ public class CaveWorldCarver extends WorldCarver<ProbabilityFeatureConfiguration
         return random.nextInt(random.nextInt(120) + 8);
     }
 
-    protected void genRoom(ChunkAccess chunkAccess, long l, int i, int j, int k, double d, double e, double f, float g, double h, BitSet bitSet) {
+    protected void genRoom(
+        ChunkAccess chunkAccess,
+        Function<BlockPos, Biome> function,
+        long l,
+        int i,
+        int j,
+        int k,
+        double d,
+        double e,
+        double f,
+        float g,
+        double h,
+        BitSet bitSet
+    ) {
         double m = 1.5 + Mth.sin((float) (Math.PI / 2)) * g;
         double n = m * h;
-        this.carveSphere(chunkAccess, l, i, j, k, d + 1.0, e, f, m, n, bitSet);
+        this.carveSphere(chunkAccess, function, l, i, j, k, d + 1.0, e, f, m, n, bitSet);
     }
 
     protected void genTunnel(
-        ChunkAccess chunkAccess, long l, int i, int j, int k, double d, double e, double f, float g, float h, float m, int n, int o, double p, BitSet bitSet
+        ChunkAccess chunkAccess,
+        Function<BlockPos, Biome> function,
+        long l,
+        int i,
+        int j,
+        int k,
+        double d,
+        double e,
+        double f,
+        float g,
+        float h,
+        float m,
+        int n,
+        int o,
+        double p,
+        BitSet bitSet
     ) {
         Random random = new Random(l);
         int q = random.nextInt(o / 2) + o / 4;
@@ -108,10 +139,40 @@ public class CaveWorldCarver extends WorldCarver<ProbabilityFeatureConfiguration
             r += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
             if (t == q && g > 1.0F) {
                 this.genTunnel(
-                    chunkAccess, random.nextLong(), i, j, k, d, e, f, random.nextFloat() * 0.5F + 0.5F, h - (float) (Math.PI / 2), m / 3.0F, t, o, 1.0, bitSet
+                    chunkAccess,
+                    function,
+                    random.nextLong(),
+                    i,
+                    j,
+                    k,
+                    d,
+                    e,
+                    f,
+                    random.nextFloat() * 0.5F + 0.5F,
+                    h - (float) (Math.PI / 2),
+                    m / 3.0F,
+                    t,
+                    o,
+                    1.0,
+                    bitSet
                 );
                 this.genTunnel(
-                    chunkAccess, random.nextLong(), i, j, k, d, e, f, random.nextFloat() * 0.5F + 0.5F, h + (float) (Math.PI / 2), m / 3.0F, t, o, 1.0, bitSet
+                    chunkAccess,
+                    function,
+                    random.nextLong(),
+                    i,
+                    j,
+                    k,
+                    d,
+                    e,
+                    f,
+                    random.nextFloat() * 0.5F + 0.5F,
+                    h + (float) (Math.PI / 2),
+                    m / 3.0F,
+                    t,
+                    o,
+                    1.0,
+                    bitSet
                 );
                 return;
             }
@@ -121,7 +182,7 @@ public class CaveWorldCarver extends WorldCarver<ProbabilityFeatureConfiguration
                     return;
                 }
 
-                this.carveSphere(chunkAccess, l, i, j, k, d, e, f, u, v, bitSet);
+                this.carveSphere(chunkAccess, function, l, i, j, k, d, e, f, u, v, bitSet);
             }
         }
     }

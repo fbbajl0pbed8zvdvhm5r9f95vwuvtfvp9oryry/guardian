@@ -35,10 +35,10 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
         SurfaceBuilderBaseConfiguration surfaceBuilderBaseConfiguration
     ) {
         double e = 0.0;
-        double f = Math.min(Math.abs(d), this.pillarNoise.getValue(i * 0.25, j * 0.25));
+        double f = Math.min(Math.abs(d), this.pillarNoise.getValue(i * 0.25, j * 0.25, false) * 15.0);
         if (f > 0.0) {
             double g = 0.001953125;
-            double h = Math.abs(this.pillarRoofNoise.getValue(i * 0.001953125, j * 0.001953125));
+            double h = Math.abs(this.pillarRoofNoise.getValue(i * 0.001953125, j * 0.001953125, false));
             e = f * f * 2.5;
             double n = Math.ceil(h * 50.0) + 14.0;
             if (e > n) {

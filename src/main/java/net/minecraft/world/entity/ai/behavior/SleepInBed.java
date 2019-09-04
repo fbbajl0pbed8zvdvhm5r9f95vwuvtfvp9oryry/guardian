@@ -6,9 +6,11 @@ import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.SerializableLong;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.schedule.Activity;
@@ -19,7 +21,7 @@ public class SleepInBed extends Behavior<LivingEntity> {
     private long nextOkStartTime;
 
     public SleepInBed() {
-        super(ImmutableMap.of(MemoryModuleType.HOME, MemoryStatus.VALUE_PRESENT));
+        super(ImmutableMap.of(MemoryModuleType.HOME, MemoryStatus.VALUE_PRESENT, MemoryModuleType.LAST_WOKEN, MemoryStatus.REGISTERED));
     }
 
     @Override
@@ -28,8 +30,14 @@ public class SleepInBed extends Behavior<LivingEntity> {
             return false;
         }
 
-        GlobalPos globalPos = livingEntity.getBrain().getMemory(MemoryModuleType.HOME).get();
+        Brain<?> brain = livingEntity.getBrain();
+        GlobalPos globalPos = brain.getMemory(MemoryModuleType.HOME).get();
         if (!Objects.equals(serverLevel.getDimension().getType(), globalPos.dimension())) {
+            return false;
+        }
+
+        Optional<SerializableLong> optional = brain.getMemory(MemoryModuleType.LAST_WOKEN);
+        if (optional.isPresent() && serverLevel.getGameTime() - optional.get().value() < 100L) {
             return false;
         }
 

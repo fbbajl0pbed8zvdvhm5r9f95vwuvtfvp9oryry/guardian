@@ -204,7 +204,7 @@ public class MultiPlayerGameMode {
                     .getSoundManager()
                     .play(
                         new SimpleSoundInstance(
-                            soundType.getHitSound(), SoundSource.NEUTRAL, (soundType.getVolume() + 1.0F) / 8.0F, soundType.getPitch() * 0.5F, blockPos
+                            soundType.getHitSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 8.0F, soundType.getPitch() * 0.5F, blockPos
                         )
                     );
             }
@@ -277,7 +277,7 @@ public class MultiPlayerGameMode {
         }
 
         boolean bl = !localPlayer.getMainHandItem().isEmpty() || !localPlayer.getOffhandItem().isEmpty();
-        boolean bl2 = localPlayer.isSneaking() && bl;
+        boolean bl2 = localPlayer.isSecondaryUseActive() && bl;
         if (!bl2 && multiPlayerLevel.getBlockState(blockPos).use(multiPlayerLevel, localPlayer, interactionHand, blockHitResult)) {
             this.connection.send(new ServerboundUseItemOnPacket(interactionHand, blockHitResult));
             return InteractionResult.SUCCESS;

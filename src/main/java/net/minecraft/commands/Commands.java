@@ -13,7 +13,10 @@ import com.mojang.brigadier.tree.RootCommandNode;
 import java.util.Map;
 import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
+import net.minecraft.Util;
 import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.gametest.framework.TestCommand;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -149,6 +152,10 @@ public class Commands {
         TriggerCommand.register(this.dispatcher);
         WeatherCommand.register(this.dispatcher);
         WorldBorderCommand.register(this.dispatcher);
+        if (SharedConstants.IS_RUNNING_IN_IDE) {
+            TestCommand.register(this.dispatcher);
+        }
+
         if (bl) {
             BanIpCommands.register(this.dispatcher);
             BanListCommands.register(this.dispatcher);
@@ -217,6 +224,7 @@ public class Commands {
         } catch (Exception exception) {
             Component component3 = new TextComponent(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
             if (LOGGER.isDebugEnabled()) {
+                LOGGER.error("Command exception: {}", string, exception);
                 StackTraceElement[] stackTraceElements = exception.getStackTrace();
 
                 for (int j = 0; j < Math.min(stackTraceElements.length, 3); j++) {
@@ -232,6 +240,11 @@ public class Commands {
             commandSourceStack.sendFailure(
                 new TranslatableComponent("command.failed").withStyle(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component3)))
             );
+            if (SharedConstants.IS_RUNNING_IN_IDE) {
+                commandSourceStack.sendFailure(new TextComponent(Util.describeError(exception)));
+                LOGGER.error("'" + string + "' threw an exception", exception);
+            }
+
             var20 = 0;
         } finally {
             commandSourceStack.getServer().getProfiler().pop();
